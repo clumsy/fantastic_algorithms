@@ -1,0 +1,10 @@
+[package]
+name = "fantastic_algorithms"
+version = "0.0.1"
+author = "alexander.jipa@gmail.com"
+edition = "2018"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
