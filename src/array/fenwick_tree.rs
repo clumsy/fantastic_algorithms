@@ -1,20 +1,30 @@
-use std::ops::{Add, AddAssign, BitAnd, Neg};
+use std::ops::Add;
 
 struct FenwickTree<T> {
     tree: Vec<T>,
     default: T,
-    op: fn(T, T) -> T
+    op: fn(T, T) -> T,
 }
 
-impl<T> FenwickTree<T> where T: Default + Copy + Add<Output = T> {
+impl<T> FenwickTree<T>
+where
+    T: Default + Copy + Add<Output = T>,
+{
     pub fn new_sum(len: usize) -> FenwickTree<T> {
         FenwickTree::new(len, Default::default(), |x, y| x + y)
     }
 }
 
-impl<T> FenwickTree<T> where T: Default + Copy {
+impl<T> FenwickTree<T>
+where
+    T: Default + Copy,
+{
     pub fn new(len: usize, default: T, op: fn(T, T) -> T) -> FenwickTree<T> {
-        FenwickTree { tree: vec![default; len + 1], default, op }
+        FenwickTree {
+            tree: vec![default; len + 1],
+            default,
+            op,
+        }
     }
 
     pub fn update(&mut self, pos: usize, val: T) {
