@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>MinHash and LSH</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>MinHash and LSH</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes MinHash, which shrinks a set to a short
+signature such that the fraction of matching positions between two
+signatures estimates how similar the sets are. Combined with
+locality-sensitive hashing (LSH), it finds near-duplicate documents in
+a large collection without comparing every pair. It was developed at
+AltaVista to find near-duplicate web pages. I'm fond of it because the
+key fact, that two sets share a minimum hash with probability equal to
+their similarity, takes two lines to prove.</p>
+
+<h3 id="jaccard-similarity">Jaccard Similarity</h3>
+<p>Turn each document into a set of <em>shingles</em>: overlapping runs
+of $w$ consecutive words. The similarity of two sets is their Jaccard
+index, the size of the intersection over the size of the union:</p>
+<p>$$
+J(A, B) = \frac{|A \cap B|}{|A \cup B|}
+$$</p>
+<p>"the quick brown fox jumps over the lazy dog" and "the quick brown
+fox leaps over the lazy dog" have $7$ three-word shingles each and share
+$4$ of them, out of $10$ distinct in total: $J = 0.4$. One changed word
+breaks every shingle that contains it, which is why $J$ is lower than
+the texts look.</p>
+<p>Computing $J$ exactly for every pair of $N$ documents takes $N^2 /
+2$ set comparisons. For a billion web pages that's out of the
+question.</p>
+
+<h3 id="the-minimum">The Minimum</h3>
+<p>Apply a random hash function $h$ to every element of a set and keep
+only the smallest value, $\min h(A)$. Then</p>
+<p>$$
+\Pr\big[\min h(A) = \min h(B)\big] = J(A, B)
+$$</p>
+<p><b>Why.</b> Look at the element of $A \cup B$ with the smallest hash.
+Every element of the union is equally likely to be it. The two minimums
+are equal exactly when that element is in both sets, which happens
+with probability $|A \cap B| / |A \cup B|$.</p>
+<p>One hash gives a yes-or-no answer, which is too noisy. A
+<em>signature</em> of $k$ independent hash functions gives $k$ such
+answers, and the fraction that agree is an unbiased estimate of $J$
+with standard deviation $\sqrt{J(1-J)/k}$:</p>
+<img src="img/signatures.svg" alt="two ten-position signatures agreeing in four places" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Here $4$ of $10$ positions agree, matching $J = 0.4$. That exact
+match is luck: with $k = 10$ the standard deviation is about $0.15$.
+With $k = 128$ it is about $0.04$, and in the demo's tests the root
+mean square error at $k = 128$ was $0.043$. The signature is a fixed
+size, $k$ numbers, however large the document is.</p>
+
+<h3 id="lsh-bands">LSH Bands</h3>
+<p>Signatures make each comparison cheap, but there are still $N^2/2$
+pairs. Locality-sensitive hashing avoids looking at most of them.
+Split each signature into $b$ <em>bands</em> of $r$ rows, and hash each
+band to a bucket. Two documents become <em>candidates</em> if they
+collide in at least one band, which means all $r$ values of that band
+agree. For a pair with similarity $s$:</p>
+<p>$$
+\Pr[\text{candidate}] = 1 - (1 - s^r)^b
+$$</p>
+<p>That's an S-shaped curve, which is the point. It's close to $0$ below
+a threshold of about $(1/b)^{1/r}$ and close to $1$ above it:</p>
+<img src="img/scurve.svg" alt="probability of becoming a candidate against similarity, for different band settings" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>With $20$ bands of $5$ rows ($100$ hashes), a pair at similarity $0.8$
+is caught with probability $0.9997$ and a pair at $0.3$ with
+probability $0.047$. Only candidate pairs get an exact comparison, so
+the cost scales with the number of near-duplicates, not with $N^2$.
+Choosing $b$ and $r$ trades false negatives against false positives
+and sets where the threshold falls.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>signature(set, k) {
+  return [min over x in set of h_i(x) for i in 1 .. k]
+}
+
+similarity(sigA, sigB) = (number of i with sigA[i] == sigB[i]) / k
+
+near_duplicates(docs, b, r) {                  # k = b * r
+  let buckets = empty map
+  for each doc d {
+    let sig = signature(shingles(d), b * r)
+    for band in 0 .. b-1
+      add d to buckets[(band, sig[band*r .. band*r + r))]
+  }
+  for each bucket, for each pair in it:
+    report the pair if similarity(...) >= threshold
+}
+</code></pre>
+<p>A related sketch, SimHash (Charikar), estimates cosine similarity
+instead: it sums random $\pm 1$ vectors over a document's features and
+keeps the sign of each coordinate, so similar documents get
+fingerprints differing in few bits. Google used it to detect
+near-duplicate pages in its crawler.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can compare two texts: the exact Jaccard similarity of
+their three-word shingles, the MinHash estimate for a chosen
+signature length, and the probability that LSH with $20 \times 5$ bands
+would flag them.</p>
+<script>
+
+// BEGIN core
+function hash32(str, seed) {
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+}
+
+// word shingles of length w
+function shingles(text, w = 3) {
+    const words = text.toLowerCase().match(/[a-z0-9']+/g) || [], out = new Set();
+    for (let i = 0; i + w <= words.length; i++) out.add(words.slice(i, i + w).join(' '));
+    if (words.length && words.length < w) out.add(words.join(' '));
+    return out;
+}
+
+function jaccard(a, b) {
+    let inter = 0;
+    for (const x of a) if (b.has(x)) inter++;
+    const union = a.size + b.size - inter;
+    return union === 0 ? 1 : inter / union;
+}
+
+// MinHash signature: for each of k hash functions, the smallest hash over the set
+function minhash(set, k) {
+    const sig = new Array(k).fill(0xffffffff);
+    for (const x of set) for (let i = 0; i < k; i++) { const h = hash32(x, i + 1); if (h < sig[i]) sig[i] = h; }
+    return sig;
+}
+
+// fraction of positions where two signatures agree estimates the Jaccard similarity
+function estimate(sa, sb) {
+    let same = 0;
+    for (let i = 0; i < sa.length; i++) if (sa[i] === sb[i]) same++;
+    return same / sa.length;
+}
+
+// LSH banding: b bands of r rows; two sets become candidates if any band matches entirely
+function candidateProbability(s, b, r) { return 1 - Math.pow(1 - Math.pow(s, r), b); }
+// END core
+
+function run() {
+    const a = shingles(document.getElementById('a').value), b = shingles(document.getElementById('b').value);
+    const k = parseInt(document.getElementById('k').value, 10);
+    const j = jaccard(a, b), e = estimate(minhash(a, k), minhash(b, k));
+    document.getElementById('out').innerHTML = '<ul><li>Shingles: ' + a.size + ' and ' + b.size + '.</li>' +
+        '<li>Exact Jaccard similarity: <b>' + j.toFixed(3) + '</b>.</li>' +
+        '<li>MinHash estimate with k = ' + k + ': <b>' + e.toFixed(3) + '</b> (expected error about ±' + Math.sqrt(j * (1 - j) / k).toFixed(3) + ').</li>' +
+        '<li>Chance that LSH with 20 bands of 5 rows makes them candidates: ' + candidateProbability(j, 20, 5).toFixed(3) + '.</li></ul>';
+}
+
+</script>
+<div id="demo">
+  <textarea id="a" rows="3" style="width: 100%;">The quick brown fox jumps over the lazy dog, then runs back across the field and hides behind the old barn near the river.</textarea>
+  <textarea id="b" rows="3" style="width: 100%;">The quick brown fox leaps over the lazy dog, then runs back across the field and hides behind the red barn near the river.</textarea>
+  <label>k <select id="k"><option>16</option><option>64</option><option selected>128</option><option>512</option></select></label>
+  <button onClick="run()">Compare</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/SEQUEN.1997.666900">On the Resemblance and Containment of Documents</a> - Broder (1997), MinHash.</li>
+<li><a rel="external" href="http://www.mmds.org/">Mining of Massive Datasets</a> - Leskovec, Rajaraman and Ullman, chapter 3, on shingling, MinHash and banding.</li>
+<li><a rel="external" href="https://doi.org/10.1145/509907.509965">Similarity Estimation Techniques from Rounding Algorithms</a> - Charikar (2002), SimHash.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../dancing-links/index.html">← Dancing Links</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
