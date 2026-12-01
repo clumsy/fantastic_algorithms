@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="510pt" height="318pt" viewBox="0 0 510 318" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="30.0" y="24" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">i</text>
+<text x="70.0" y="24" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">x</text>
+<text x="240.0" y="24" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">counters (count, error)</text>
+<text x="445.0" y="24" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic"></text>
+<path d="M10,32 L500,32" fill="none" stroke="black" stroke-width="1"/>
+<text x="30" y="66" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="70" y="66" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a</text>
+<text x="240.0" y="66" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:1</text>
+<text x="30" y="90" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2</text>
+<text x="70" y="90" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">b</text>
+<text x="240.0" y="90" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:1  b:1</text>
+<text x="30" y="114" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">3</text>
+<text x="70" y="114" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a</text>
+<text x="240.0" y="114" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:2  b:1</text>
+<text x="30" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">4</text>
+<text x="70" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">c</text>
+<text x="240.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:2  b:1  c:1</text>
+<text x="30" y="162" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">5</text>
+<text x="70" y="162" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a</text>
+<text x="240.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:3  b:1  c:1</text>
+<text x="30" y="186" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">6</text>
+<text x="70" y="186" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">b</text>
+<text x="240.0" y="186" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:3  b:2  c:1</text>
+<text x="30" y="210" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">7</text>
+<text x="70" y="210" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">d</text>
+<text x="240.0" y="210" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:3  b:2  d:2 (±1)</text>
+<text x="394" y="210" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">replaces c</text>
+<text x="30" y="234" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">8</text>
+<text x="70" y="234" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a</text>
+<text x="240.0" y="234" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:4  b:2  d:2 (±1)</text>
+<text x="30" y="258" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">9</text>
+<text x="70" y="258" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">e</text>
+<text x="240.0" y="258" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:4  d:2 (±1)  e:3 (±2)</text>
+<text x="394" y="258" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">replaces b</text>
+<text x="30" y="282" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">10</text>
+<text x="70" y="282" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a</text>
+<text x="240.0" y="282" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:5  d:2 (±1)  e:3 (±2)</text>
+<text x="30" y="306" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">11</text>
+<text x="70" y="306" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">b</text>
+<text x="240.0" y="306" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">a:5  b:3 (±2)  e:3 (±2)</text>
+<text x="394" y="306" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">replaces d</text>
+</svg>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Space-Saving</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Space-Saving</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Space-Saving, Metwally, Agrawal and El Abbadi's
+algorithm for finding the most frequent items in a stream with $k$
+counters. It is the "replace the minimum" cousin of
+<a href="../majority-vote/index.html">Misra–Gries</a>: instead of
+decrementing every counter when a new item arrives, it gives the new
+item the smallest counter and remembers how much of that count might
+not be its own. I'm fond of it because the estimates come with their
+own error bars, item by item.</p>
+
+<h3 id="the-rule">The Rule</h3>
+<p>Keep at most $k$ (item, count, error) triples. For each arriving
+item:</p>
+<ul>
+<li>If it has a counter, increment it.</li>
+<li>If there's a free counter, start it at $1$ with error $0$.</li>
+<li>Otherwise take the counter with the smallest count $c_\text{min}$, give it to the new item with count $c_\text{min} + 1$, and record error $c_\text{min}$: the new item may have appeared at most that many times before without being counted.</li>
+</ul>
+<p>With $k = 3$ on the stream a b a c a b d a e a b:</p>
+<img src="img/trace.svg" alt="a trace of Space-Saving with three counters" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>At step $7$, d takes over c's counter, which had count $1$, so d
+gets count $2$ with error $1$. At the end a has $5$, exactly right,
+and b's $3$ might include up to $2$ inherited counts. Its true count is
+$3$, within the bounds.</p>
+
+<h3 id="guarantees">Guarantees</h3>
+<p>The counts always add up to $n$, the number of items seen, because
+every arrival adds exactly one. So the smallest of the $k$ counts is at
+most $n / k$, which gives:</p>
+<ul>
+<li>Every count overestimates by at most its recorded error, and every error is at most $n / k$: $f(x) \leq \text{count}(x) \leq f(x) + n/k$.</li>
+<li>Each counter also gives a guaranteed lower bound, $\text{count} - \text{error}$.</li>
+<li>Any item with true frequency above $n / k$ holds a counter at the end.</li>
+</ul>
+<p>The bound matches Misra–Gries with the same number of counters, but
+the per-item errors let you certify answers: if an item's lower bound
+exceeds the next item's count, it is definitely more frequent. In
+practice Space-Saving's estimates are usually much tighter than the
+bound, because the error of a heavy hitter was fixed when it entered,
+typically early and small. The demo's tests check the bounds on $200$
+random streams.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>add(x) {
+  if x has a counter then count[x] += 1
+  else if fewer than k counters then { count[x] = 1; error[x] = 0 }
+  else {
+    let y = the item with the smallest count
+    let c = count[y]
+    remove y
+    count[x] = c + 1
+    error[x] = c                  # x was seen at most c times before
+  }
+}
+
+top(m) = the m items with the largest counts, each with [count - error, count]
+</code></pre>
+<p>The original paper's <em>stream summary</em> keeps counters in
+buckets of equal count in a doubly linked list, so finding the minimum
+and incrementing are both $O(1)$. A min-heap gives $O(\log k)$; the
+demo uses a linear scan for brevity. Space-Saving and its merged
+variants are the standard top-$k$ sketch in stream processing
+systems.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below, a skewed stream of $50{,}000$ items is summarised with $k$
+counters. The table compares each reported item's true count with its
+estimate and guaranteed range.</p>
+
+<script>
+
+// BEGIN core
+// Space-Saving (Metwally, Agrawal and El Abbadi): k counters. A new item takes
+// over the counter with the smallest count and inherits that count as its error.
+class SpaceSaving {
+    constructor(k) { this.k = k; this.counts = new Map(); this.errors = new Map(); this.n = 0; }
+
+    add(x) {
+        this.n++;
+        if (this.counts.has(x)) { this.counts.set(x, this.counts.get(x) + 1); return null; }
+        if (this.counts.size < this.k) { this.counts.set(x, 1); this.errors.set(x, 0); return null; }
+        let minKey = null, minCount = Infinity;          // linear scan keeps the demo simple; a heap makes it O(log k)
+        for (const [y, c] of this.counts) if (c < minCount) { minCount = c; minKey = y; }
+        this.counts.delete(minKey); this.errors.delete(minKey);
+        this.counts.set(x, minCount + 1);
+        this.errors.set(x, minCount);                    // x may have been seen at most minCount times before
+        return minKey;
+    }
+
+    // estimated count (an overestimate) and the guaranteed lower bound
+    estimate(x) {
+        if (!this.counts.has(x)) return { count: 0, low: 0 };
+        return { count: this.counts.get(x), low: this.counts.get(x) - this.errors.get(x) };
+    }
+
+    top(m = this.k) {
+        return [...this.counts].sort((a, b) => b[1] - a[1]).slice(0, m).map(([x, c]) => ({ item: x, count: c, low: c - this.errors.get(x) }));
+    }
+}
+// END core
+
+function run() {
+    const k = parseInt(document.getElementById('k').value, 10), n = 50000, S = new SpaceSaving(k), truth = new Map();
+    for (let i = 0; i < n; i++) { const x = 'item' + Math.floor(Math.random() ** 3 * 2000); S.add(x); truth.set(x, (truth.get(x) || 0) + 1); }
+    const rows = S.top(12).map(t => '<tr><td>' + t.item + '</td><td>' + (truth.get(t.item) || 0).toLocaleString() + '</td><td>' + t.count.toLocaleString() + '</td><td>' + t.low.toLocaleString() + ' … ' + t.count.toLocaleString() + '</td></tr>').join('');
+    const realTop = [...truth].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([x]) => x);
+    const found = realTop.filter(x => S.counts.has(x)).length;
+    document.getElementById('out').innerHTML = '<table class="trace"><tr><th>item</th><th>true</th><th>estimate</th><th>guaranteed range</th></tr>' + rows + '</table><p>' +
+        truth.size.toLocaleString() + ' distinct items, ' + k + ' counters. ' + found + ' of the true top 12 hold a counter. Bound n/k = ' + Math.round(n / k).toLocaleString() + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>k <select id="k"><option>10</option><option selected>20</option><option>50</option><option>200</option></select></label>
+  <button onClick="run()">New stream</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-540-30570-5_27">Efficient Computation of Frequent and Top-k Elements in Data Streams</a> - Metwally, Agrawal and El Abbadi (2005).</li>
+<li><a rel="external" href="https://doi.org/10.1145/2213556.2213562">Mergeable Summaries</a> - Agarwal et al. (2012), merging Space-Saving and Misra–Gries summaries.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../t-digest/index.html">← The t-Digest</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
