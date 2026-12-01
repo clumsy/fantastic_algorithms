@@ -1,5 +1,10 @@
-/* Themes: light (default), dark and nord. theme.js sets data-theme on <html>. */
+/* Themes: light (default), dark and nord. theme.js sets data-theme on <html>,
+   and the reading settings below as inline CSS variables. */
 :root {
+    --font: 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
+    --font-size: 16px;
+    --letter-spacing: 0em;
+    --line-width: 800px;
     --bg: #fff;
     --fg: #111;
     --muted: #333;
@@ -43,8 +48,9 @@
 }
 
 body {
-    font-family: 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
-    font-size: 16px;
+    font-family: var(--font);
+    font-size: var(--font-size);
+    letter-spacing: var(--letter-spacing);
     background: var(--bg);
     color: var(--fg);
 }
@@ -60,7 +66,7 @@ a, a:visited {
 }
 
 #wrapper {
-    max-width: 800px;
+    max-width: var(--line-width);
     margin: 2em auto;
 }
 
@@ -120,6 +126,10 @@ code {
 
 #demo button {
     cursor: pointer;
+}
+
+#demo textarea {
+    max-width: 100%;
 }
 
 /* Figures and demo graphics are drawn in light-theme colours; dark themes
@@ -249,4 +259,87 @@ nav.home {
 .theme-switch a.current {
     color: var(--fg);
     font-weight: bold;
+}
+
+/* spacing is for prose; code, formulas and drawings keep their own */
+pre, code, mjx-container, svg, #demo table, table.bits {
+    letter-spacing: normal;
+}
+
+/* Reading settings bar (theme.js): hidden until the "Aa" toggle opens it, then
+   drawn over the top of the page. Its own size is fixed so large settings
+   can't push it off screen. */
+.reader-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4em 1.4em;
+    padding: 6px 12px;
+    font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: normal;
+    color: var(--muted);
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease;
+}
+
+.reader-bar.hidden {
+    transform: translateY(-100%);
+    /* after sliding away, also leave the tab order and the accessibility tree */
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s 0.2s;
+}
+
+.reader-bar .close {
+    border: none;
+    background: none;
+    font-size: 1.3em;
+    line-height: 1;
+}
+
+.reader-toggle {
+    font-family: Georgia, serif;
+}
+
+.reader-bar label {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    white-space: nowrap;
+}
+
+.reader-bar input[type="range"] {
+    width: 7em;
+    accent-color: var(--link);
+}
+
+.reader-bar output {
+    min-width: 4em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+}
+
+.reader-bar select, .reader-bar button {
+    font: inherit;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+    padding: 0 0.4em;
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reader-bar { transition: none; }
+}
+
+@media print {
+    .reader-bar { display: none; }
 }

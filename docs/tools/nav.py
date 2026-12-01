@@ -1,7 +1,8 @@
-"""Add previous/next links and the theme script to every post, in the order of index.html.
+"""Add previous/next links, the theme script and the favicon links to every post,
+in the order of index.html.
 
 Idempotent: the block between the pager markers is replaced on each run,
-and the theme script tag is only added where it is missing.
+and the script and icon tags are only added where they are missing.
 """
 import os
 import re
@@ -11,12 +12,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 START, END = "<!-- pager -->", "<!-- /pager -->"
 
 def add_theme(html, script, css):
-    tag = f'<script src="{script}"></script>'
-    if tag not in html:
-        link = f'<link rel="stylesheet" href="{css}" />'
-        if link not in html:
-            sys.exit("stylesheet link not found")
-        html = html.replace(link, link + "\n    " + tag, 1)
+    link = f'<link rel="stylesheet" href="{css}" />'
+    if link not in html:
+        sys.exit("stylesheet link not found")
+    base = css[: -len("style.css")]
+    tags = [
+        f'<link rel="icon" href="{base}favicon.svg" type="image/svg+xml" />',
+        f'<link rel="icon" href="{base}favicon.png" type="image/png" sizes="64x64" />',
+        f'<link rel="apple-touch-icon" href="{base}apple-touch-icon.png" />',
+        f'<script src="{script}"></script>',
+    ]
+    for tag in reversed(tags):              # each goes right after the stylesheet link
+        if tag not in html:
+            html = html.replace(link, link + "\n    " + tag, 1)
     return html
 
 
