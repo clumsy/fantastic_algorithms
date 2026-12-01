@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="578pt" height="150pt" viewBox="0 0 578 150" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect x="70" y="40" width="52" height="32" fill="none" stroke="blue" stroke-width="2"/>
+<text x="96.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue">3C</text>
+<text x="96.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0</text>
+<rect x="122" y="40" width="52" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="148.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">C7</text>
+<text x="148.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">1</text>
+<rect x="174" y="40" width="52" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="200.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">0F</text>
+<text x="200.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">2</text>
+<rect x="236" y="40" width="52" height="32" fill="none" stroke="blue" stroke-width="2"/>
+<text x="262.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue">66</text>
+<text x="262.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3</text>
+<rect x="288" y="40" width="52" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="314.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">00</text>
+<text x="314.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">4</text>
+<rect x="340" y="40" width="52" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="366.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">00</text>
+<text x="366.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">5</text>
+<rect x="402" y="40" width="52" height="32" fill="none" stroke="blue" stroke-width="2"/>
+<text x="428.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue">00</text>
+<text x="428.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">6</text>
+<rect x="454" y="40" width="52" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="480.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">00</text>
+<text x="480.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">7</text>
+<rect x="506" y="40" width="52" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="532.0" y="61" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">00</text>
+<text x="532.0" y="88" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">8</text>
+<text x="148.0" y="106" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">block 0</text>
+<text x="314.0" y="106" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">block 1</text>
+<text x="480.0" y="106" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">block 2</text>
+<text x="70" y="140" text-anchor="start" font-family="Times,serif" font-size="13" fill="blue">has(cat): B[0] ⊕ B[3] ⊕ B[6] = 3C ⊕ 66 ⊕ 00 = 5A = fingerprint(cat)</text>
+</svg>

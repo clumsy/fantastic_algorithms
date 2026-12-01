@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Xor Filters</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Xor Filters</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the xor filter, an approximate set membership
+structure for a fixed set of keys. Like a Bloom filter it answers
+"possibly present" or "definitely absent", but it needs about $1.23
+\log_2(1/\varepsilon)$ bits per key for false-positive rate
+$\varepsilon$, against $1.44 \log_2(1/\varepsilon)$ for a Bloom filter,
+and a query reads exactly three memory locations. I'm fond of it
+because a query is one line, three array reads XORed together, and
+building the array is a neat bit of graph peeling.</p>
+
+<h3 id="three-slots-and-a-fingerprint">Three Slots and a Fingerprint</h3>
+<p>Give each key $x$ a short <em>fingerprint</em> $f(x)$, say $8$
+bits, and three slot positions $h_0(x), h_1(x), h_2(x)$, one in each
+third of an array $B$ of about $1.23n$ fingerprint-sized cells. The
+goal is to fill $B$ so that for every key in the set,</p>
+<p>$$
+B[h_0(x)] \oplus B[h_1(x)] \oplus B[h_2(x)] = f(x)
+$$</p>
+<p>A query checks that equation. For a key in the set it always holds.
+For any other key, the three cells hold unrelated values, so their
+XOR matches its fingerprint with probability $2^{-8} = 1/256$. With
+$k$-bit fingerprints the false-positive rate is $2^{-k}$, and the
+space is $1.23k$ bits per key.</p>
+<p>Below, four keys and the three slots each one maps to, in an array
+of $9$ cells split into three blocks:</p>
+<img src="img/slots.svg" alt="four keys, each pointing to one slot in each of three blocks" style="display: block; width: 75%; margin: 2em auto;"/>
+
+<h3 id="peeling">Peeling</h3>
+<p>Filling $B$ means solving one XOR equation per key, with three
+unknowns each. The trick is to find an order in which each equation
+can be solved by itself.</p>
+<p>Look for a slot used by exactly one key. Whatever the other two
+slots of that key end up holding, this slot can be set afterwards to
+make the key's equation hold, because nothing else depends on it. So
+remove that key, which may leave another slot with only one key, and
+repeat. This is <em>peeling</em>:</p>
+<img src="img/peel.svg" alt="the order in which keys are peeled off" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>Slot $1$ is used only by emu, so emu goes first. Then slot $2$ is
+fox's alone, and after fox, slot $3$ is cat's alone. Finally only dog
+is left.</p>
+<p>Then assign in <em>reverse</em> order. Each key is processed after
+everything peeled later has been assigned, and its special slot is
+still free, so set</p>
+<p>$$
+B[s] = f(x) \oplus B[h_0(x)] \oplus B[h_1(x)] \oplus B[h_2(x)]
+$$</p>
+<p>with $B[s]$ taken as $0$ on the right. Here is the filled array and
+a query for cat:</p>
+<img src="img/query.svg" alt="the filled array and the query for cat" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>Slots that no key claimed stay $0$; they're harmless.</p>
+
+<h3 id="why-1-23">Why $1.23$</h3>
+<p>Peeling fails if at some point every remaining slot is used by two or
+more keys. Those leftover keys and slots form the <em>2-core</em> of a
+random 3-uniform hypergraph, and there's a sharp threshold: with $m$
+slots and $n$ keys, the 2-core is almost surely empty when $m / n >
+1.222\ldots$ and almost surely large below it. The xor filter uses
+$m = 1.23n + 32$, just above the threshold; if a build still fails, it
+tries again with a new hash seed, which rarely takes more than one
+retry. With $100{,}000$ keys the demo's implementation built the
+filter on its first seed, at $9.84$ bits per key, and $0.394\%$ of a
+million keys not in the set were false positives, against $1/256 =
+0.391\%$ expected.</p>
+<p>Splitting the array into three blocks, one per hash, guarantees that
+each key's three slots are distinct.</p>
+
+<h3 id="compared-with-bloom">Compared with Bloom Filters</h3>
+<ul>
+<li><b>Space.</b> $1.23 \log_2(1/\varepsilon)$ bits per key against $1.44 \log_2(1/\varepsilon)$: about $15\%$ less. At $\varepsilon = 1/256$ that's $9.84$ bits per key against $11.5$.</li>
+<li><b>Lookup.</b> Always three reads. A Bloom filter at the same rate reads about $8$.</li>
+<li><b>Static.</b> The xor filter is built once from the whole set; adding a key means rebuilding. A Bloom filter accepts insertions at any time.</li>
+</ul>
+<p>So xor filters suit sets that are built in bulk and queried many
+times: the keys of an immutable file in a log-structured database, or
+a list of known-bad URLs shipped with an application. Binary fuse
+filters, by the same authors, refine the layout to about $1.13$ bits
+per fingerprint bit. For sets that change, quotient and cuckoo filters
+support insertion and deletion at a small cost in space.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>build(keys) {
+  let m = 1.23 * n + 32, B = array of m zeros
+  repeat with new seeds until peeling succeeds {
+    for each slot s: count[s] = 0, xorkey[s] = 0
+    for each key x, for each slot s of x: count[s]++, xorkey[s] ^= x
+    let Q = slots with count == 1, stack = empty
+    while Q not empty {
+      let s = Q.pop()
+      if count[s] != 1 then continue
+      let x = xorkey[s]                       # the only key left using s
+      stack.push((x, s))
+      for each slot t of x: count[t]--, xorkey[t] ^= x, if count[t] == 1 then Q.push(t)
+    }
+    if stack has all n keys then break
+  }
+  while stack not empty {
+    let (x, s) = stack.pop()
+    B[s] <- 0
+    B[s] <- f(x) ^ B[h0(x)] ^ B[h1(x)] ^ B[h2(x)]
+  }
+}
+
+contains(x) = B[h0(x)] ^ B[h1(x)] ^ B[h2(x)] == f(x)
+</code></pre>
+<p>XORing key identifiers into <code>xorkey[s]</code> is the neat part of
+peeling: once a slot's count drops to $1$, the XOR of the keys that used
+it is the one key still there.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can build a filter from $n$ random keys and measure its
+false-positive rate on keys that weren't added. The second part shows
+the threshold: how often peeling succeeds as the array size shrinks
+relative to $n$.</p>
+<script>
+
+// BEGIN core
+// Xor filter with 8-bit fingerprints (Graf and Lemire). Keys are strings.
+function mix64(str, seed) {
+    // two 32-bit FNV-1a/murmur hashes combined into one 53-bit-safe pair
+    let h1 = (2166136261 ^ seed) >>> 0, h2 = (seed * 0x9e3779b1) >>> 0;
+    for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619);
+        h2 = Math.imul(h2 ^ c, 0x01000193) ^ (h2 >>> 13);
+    }
+    const fin = h => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
+    return [fin(h1), fin(h2 ^ h1)];
+}
+
+class XorFilter {
+    // three blocks of `block` slots; capacity about 1.23 * n slots in total
+    static build(keys, maxTries = 64) {
+        const n = keys.length;
+        const block = Math.floor((1.23 * n + 32) / 3) + 1;
+        for (let seed = 1; seed <= maxTries; seed++) {
+            const f = new XorFilter(block, seed);
+            if (f.fill(keys)) return f;
+        }
+        throw new Error('construction failed');
+    }
+
+    constructor(block, seed) { this.block = block; this.seed = seed; this.B = new Uint8Array(3 * block); }
+
+    slots(key) {
+        const [a, b] = mix64(key, this.seed);
+        return [a % this.block, this.block + (b % this.block), 2 * this.block + (((a >>> 11) ^ (b * 7)) >>> 0) % this.block];
+    }
+    fingerprint(key) { const [a, b] = mix64(key, this.seed ^ 0x5bd1e995); return (a ^ b) & 0xff; }
+
+    // peel: repeatedly take a slot used by exactly one key, then assign in reverse
+    fill(keys) {
+        const m = 3 * this.block, count = new Int32Array(m), xorKey = new Int32Array(m);
+        const ids = keys.map((k, i) => i), slotOf = keys.map(k => this.slots(k));
+        for (const i of ids) for (const s of slotOf[i]) { count[s]++; xorKey[s] ^= i; }
+        const queue = [], stack = [];
+        for (let s = 0; s < m; s++) if (count[s] === 1) queue.push(s);
+        while (queue.length) {
+            const s = queue.pop();
+            if (count[s] !== 1) continue;
+            const i = xorKey[s];
+            stack.push([i, s]);
+            for (const t of slotOf[i]) { count[t]--; xorKey[t] ^= i; if (count[t] === 1) queue.push(t); }
+        }
+        if (stack.length !== keys.length) return false;       // a 2-core remains: retry with a new seed
+        for (let k = stack.length - 1; k >= 0; k--) {
+            const [i, s] = stack[k];
+            const [a, b, c] = slotOf[i];
+            this.B[s] = 0;
+            this.B[s] = this.fingerprint(keys[i]) ^ this.B[a] ^ this.B[b] ^ this.B[c];
+        }
+        return true;
+    }
+
+    has(key) { const [a, b, c] = this.slots(key); return (this.B[a] ^ this.B[b] ^ this.B[c]) === this.fingerprint(key); }
+}
+// END core
+
+function build() {
+    const n = Math.max(1, Math.min(200000, parseInt(document.getElementById('n').value, 10) || 10000));
+    const tag = Math.random().toString(36).slice(2, 6);
+    const keys = Array.from({ length: n }, (_, i) => tag + '-in-' + i);
+    const t0 = performance.now();
+    const f = XorFilter.build(keys);
+    const t1 = performance.now();
+    const missing = keys.filter(k => !f.has(k)).length;
+    let fp = 0;
+    const Q = 200000;
+    for (let i = 0; i < Q; i++) if (f.has(tag + '-out-' + i)) fp++;
+    const bloomBits = 1.44 * 8;
+    document.getElementById('built').innerHTML = '<p>Built for ' + n.toLocaleString() + ' keys in ' + (t1 - t0).toFixed(0) + ' ms on seed ' + f.seed + ': ' +
+        f.B.length.toLocaleString() + ' bytes, ' + (8 * f.B.length / n).toFixed(2) + ' bits per key (a Bloom filter with the same rate needs about ' + bloomBits.toFixed(1) + '). ' +
+        'Missing keys: ' + missing + '. False positives: ' + fp.toLocaleString() + ' of ' + Q.toLocaleString() + ' = ' + (100 * fp / Q).toFixed(3) + '% (expected 0.391%).</p>';
+}
+
+function threshold() {
+    const n = 3000, ratios = [1.10, 1.15, 1.18, 1.20, 1.22, 1.24, 1.26, 1.30, 1.35], trials = 30;
+    let rows = '';
+    for (const r of ratios) {
+        let ok = 0;
+        for (let t = 0; t < trials; t++) {
+            const keys = Array.from({ length: n }, (_, i) => t + ':' + i);
+            const f = new XorFilter(Math.ceil(r * n / 3), t + 1);
+            if (f.fill(keys)) ok++;
+        }
+        rows += '<tr><td>' + r.toFixed(2) + '</td><td>' + ok + ' / ' + trials + '</td></tr>';
+    }
+    document.getElementById('thresh').innerHTML = '<table class="trace"><tr><th>slots per key</th><th>peeling succeeded</th></tr>' + rows + '</table><p>' + n.toLocaleString() + ' keys, one seed per trial.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>n <input type="number" id="n" value="50000" min="1" max="200000" style="width: 7em;" /></label>
+  <button onClick="build()">Build and measure</button>
+  <div id="built"></div>
+  <button onClick="threshold()">Measure the threshold</button>
+  <div id="thresh"></div>
+</div>
+<script>
+build();
+threshold();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://arxiv.org/abs/1912.08258">Xor Filters: Faster and Smaller Than Bloom and Cuckoo Filters</a> - Graf and Lemire (2020).</li>
+<li><a rel="external" href="https://arxiv.org/abs/2201.01174">Binary Fuse Filters: Fast and Smaller Than Xor Filters</a> - Graf and Lemire (2022).</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../treap/index.html">← Treaps</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
