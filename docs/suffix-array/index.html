@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Suffix Arrays and LCP</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Suffix Arrays and LCP</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the suffix array, the list of a string's
+suffixes in sorted order, and its companion, the LCP array of
+longest common prefixes between neighbours in that order. Together
+they answer most of the questions a suffix tree does: substring search,
+repeated substrings, distinct substring counts. They use two integer
+arrays instead of a pointer-heavy tree. I'm fond of the LCP
+construction in particular, Kasai's algorithm, because it runs in
+linear time on an argument that fits in one sentence.</p>
+
+<h3 id="sorted-suffixes">Sorted Suffixes</h3>
+<p>The suffix array $SA$ of a string $s$ of length $n$ lists the
+starting positions of its $n$ suffixes in lexicographic order. The LCP
+array stores, for each $i \geq 1$, the length of the longest common
+prefix of the suffixes at $SA[i-1]$ and $SA[i]$. For banana:</p>
+<img src="img/sorted.svg" alt="the sorted suffixes of banana with SA and LCP" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>Shaded characters are the prefix each suffix shares with the one
+above it. For example ana and anana share ana, so that LCP is $3$.</p>
+<p>Every substring of $s$ is a prefix of some suffix, and sorting puts
+all suffixes starting with the same prefix next to each other. That
+single fact drives every application below.</p>
+
+<h3 id="searching">Searching</h3>
+<p>To find a pattern $p$, binary search $SA$ for the first suffix that
+is at least $p$, then walk forward while suffixes start with $p$. The
+occurrences form one contiguous block of $SA$. Above, the two suffixes
+starting with ana (red) are at positions $3$ and $1$. Each comparison
+costs up to $|p|$ characters, so a search is $O(|p| \log n)$; with LCP
+information the $\log n$ comparisons can share work and it drops to
+$O(|p| + \log n)$.</p>
+
+<h3 id="building-sa">Building the Suffix Array</h3>
+<p>Comparing suffixes directly costs up to $n$ per comparison. Prefix
+doubling avoids that. First sort suffixes by their first character and
+give each a rank. If suffixes are already ranked by their first $k$
+characters, then the first $2k$ characters of the suffix at $i$ are
+described by the pair</p>
+<p>$$
+(\text{rank}_k[i],\; \text{rank}_k[i + k])
+$$</p>
+<p>so sorting these pairs ranks suffixes by $2k$ characters. After
+$\lceil \log_2 n \rceil$ rounds every rank is distinct. With radix
+sort each round is $O(n)$, for $O(n \log n)$ overall; the demo uses a
+comparison sort for brevity, which makes it $O(n \log^2 n)$. Linear-time
+constructions such as SA-IS exist and are what production libraries
+use.</p>
+
+<h3 id="kasai">Kasai's LCP Algorithm</h3>
+<p>Computing each LCP from scratch could cost $O(n)$ per pair. Kasai,
+Lee, Arimura, Arikawa and Park observed that if you process suffixes in
+<em>text</em> order, not sorted order, the LCP can drop by at most one
+from each suffix to the next.</p>
+<p>Suppose the suffix at $i$ shares $h$ characters with the suffix just
+before it in sorted order, say the one at $j$. Remove the first
+character of both: the suffixes at $i + 1$ and $j + 1$ share $h - 1$
+characters, and the suffix at $j+1$ still sorts before the one at
+$i+1$. The suffix immediately before $i + 1$ in sorted order lies
+between them, so it shares at least $h - 1$ characters with $i + 1$
+too. So comparison can start at $h - 1$ instead of $0$.</p>
+<p>$h$ goes up by one for each successful character comparison and down
+by at most one per suffix, and it never exceeds $n$, so there are at
+most $2n$ comparisons in total: $O(n)$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>suffix_array(s) {
+  let sa = [0 .. n-1], rank[i] = s[i]
+  for k = 1, 2, 4, ... {
+    sort sa by (rank[i], rank[i + k] or -1 if i + k >= n)
+    recompute rank: equal pairs share a rank, ranks count up from 0
+    if all ranks are distinct then break
+  }
+  return sa
+}
+
+kasai(s, sa) {
+  for i in 0 .. n-1: rank[sa[i]] = i
+  let h = 0
+  for i in 0 .. n-1 {                    # text order
+    if rank[i] > 0 then {
+      let j = sa[rank[i] - 1]            # the suffix before i in sorted order
+      while s[i + h] == s[j + h]: h <- h + 1
+      lcp[rank[i]] <- h
+      if h > 0 then h <- h - 1           # the next suffix starts with at least h - 1
+    } else h <- 0
+  }
+  return lcp
+}
+</code></pre>
+
+<h3 id="applications">Applications</h3>
+<ul>
+<li><b>Longest repeated substring</b> (LeetCode 1044): the largest value in the LCP array. Two equal substrings are prefixes of two suffixes, and the closest such pair is adjacent in sorted order. For banana it's $3$, ana.</li>
+<li><b>Distinct substrings</b>: each suffix of length $\ell$ contributes $\ell$ prefixes, of which the first $\text{lcp}$ were already counted by its neighbour, so the count is $\frac{n(n+1)}{2} - \sum \text{lcp}$. For banana, $21 - 6 = 15$.</li>
+<li><b>Longest common substring of two strings</b>: build the array for $a \mathbin{\#} b$ and take the largest LCP between neighbours that start in different halves.</li>
+<li><b>Range minimum over LCP</b>: the LCP of any two suffixes is the minimum of the LCP array between their positions, which with a sparse table answers in $O(1)$.</li>
+</ul>
+<p>The Burrows–Wheeler transform used by bzip2 and by DNA aligners is
+read straight off the suffix array: its $i$-th character is the one
+just before suffix $SA[i]$.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can build the suffix array and LCP array for any string
+and search it. The longest repeated substring and the number of
+distinct substrings are computed from the LCP array.</p>
+<script>
+
+// BEGIN core
+// Suffix array by prefix doubling (O(n log^2 n) with a comparison sort) and
+// LCP array by Kasai's algorithm (O(n)).
+function suffixArray(s) {
+    const n = s.length;
+    let sa = Array.from({ length: n }, (_, i) => i);
+    let rank = Array.from(s, c => c.charCodeAt(0)), tmp = new Array(n);
+    for (let k = 1; ; k *= 2) {
+        // sort by (rank[i], rank[i + k]): the first 2k characters of each suffix
+        const key = i => [rank[i], i + k < n ? rank[i + k] : -1];
+        sa.sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1]; });
+        tmp[sa[0]] = 0;
+        for (let t = 1; t < n; t++) {
+            const x = key(sa[t - 1]), y = key(sa[t]);
+            tmp[sa[t]] = tmp[sa[t - 1]] + (x[0] !== y[0] || x[1] !== y[1] ? 1 : 0);
+        }
+        rank = tmp.slice();
+        if (n === 0 || rank[sa[n - 1]] === n - 1) break;     // all ranks distinct
+    }
+    return sa;
+}
+
+// lcp[i] = length of the longest common prefix of suffixes sa[i-1] and sa[i]
+function lcpArray(s, sa) {
+    const n = s.length, rank = new Array(n), lcp = new Array(n).fill(0);
+    sa.forEach((p, i) => rank[p] = i);
+    let h = 0;
+    for (let i = 0; i < n; i++) {                 // suffixes in text order
+        if (rank[i] > 0) {
+            const j = sa[rank[i] - 1];
+            while (s[i + h] === s[j + h]) h++;
+            lcp[rank[i]] = h;
+            if (h > 0) h--;                       // the next suffix keeps at least h - 1
+        } else h = 0;
+    }
+    return lcp;
+}
+
+// all occurrences of p, by binary search over the sorted suffixes
+function occurrences(s, sa, p) {
+    let lo = 0, hi = sa.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (s.substr(sa[mid], p.length) < p) lo = mid + 1; else hi = mid; }
+    const out = [];
+    for (let i = lo; i < sa.length && s.substr(sa[i], p.length) === p; i++) out.push(sa[i]);
+    return out.sort((a, b) => a - b);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function run() {
+    const s = document.getElementById('s').value.slice(0, 60), p = document.getElementById('p').value;
+    const sa = suffixArray(s), lcp = lcpArray(s, sa);
+    const hits = p ? new Set(occurrences(s, sa, p)) : new Set();
+    const rows = sa.map((pos, i) => '<tr><td>' + i + '</td><td' + (hits.has(pos) ? ' style="color: red;"' : '') + '>' + pos + '</td><td>' + (i ? lcp[i] : '–') + '</td><td style="text-align:left; font-family: monospace;">' +
+        '<span style="background: #e6ebff;">' + escapeHtml(s.substr(pos, i ? lcp[i] : 0)) + '</span>' + escapeHtml(s.slice(pos + (i ? lcp[i] : 0))) + '</td></tr>').join('');
+    const maxL = Math.max(0, ...lcp), at = lcp.indexOf(maxL);
+    const n = s.length, distinct = n * (n + 1) / 2 - lcp.reduce((a, b) => a + b, 0);
+    document.getElementById('out').innerHTML = '<table class="trace"><tr><th>i</th><th>SA[i]</th><th>LCP</th><th>suffix</th></tr>' + rows + '</table>' +
+        '<p>' + (p ? (hits.size ? escapeHtml(p) + ' occurs at ' + [...hits].sort((a, b) => a - b).join(', ') : escapeHtml(p) + ' does not occur') + '. ' : '') +
+        'Longest repeated substring: ' + (maxL ? '"' + escapeHtml(s.substr(sa[at], maxL)) + '" (length ' + maxL + ')' : 'none') + '. Distinct substrings: ' + distinct + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>s <input type="text" id="s" value="mississippi" size="30" /></label>
+  <label>search <input type="text" id="p" value="ssi" size="8" /></label>
+  <button onClick="run()">Build</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1137/0222058">Suffix Arrays: A New Method for On-Line String Searches</a> - Manber and Myers (1993).</li>
+<li><a rel="external" href="https://doi.org/10.1007/3-540-48194-X_17">Linear-Time Longest-Common-Prefix Computation in Suffix Arrays and Its Applications</a> - Kasai, Lee, Arimura, Arikawa and Park (2001).</li>
+<li><a rel="external" href="https://cp-algorithms.com/string/suffix-array.html">Suffix Array</a> - cp-algorithms, including the $O(n \log n)$ radix version.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../hungarian/index.html">← The Hungarian Algorithm</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
