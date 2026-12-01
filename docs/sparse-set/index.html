@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Sparse Sets</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Sparse Sets</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the sparse set of Briggs and Torczon: a set of
+integers drawn from $0 \ldots U-1$ with constant-time insert, delete,
+membership and clear, and iteration in time proportional to the
+number of members rather than to $U$. Its two arrays never need to be
+initialised. I'm fond of it because it reads memory that may contain
+garbage, on purpose, and is still correct whatever that garbage
+is.</p>
+
+<h3 id="bit-vectors">Bit Vectors</h3>
+<p>The usual set of small integers is a bit vector: one bit per
+possible element. Insert, delete and membership are $O(1)$. But
+clearing the set touches all $U$ bits, and so does listing the
+members, even if there are only three of them.</p>
+<p>That matters when sets are small, cleared often, and drawn from a
+large universe. A register allocator, for example, computes liveness
+sets over thousands of virtual registers, one basic block at a time,
+and each set usually holds a handful of them. A regular expression
+engine simulating an NFA keeps the set of active states for each
+input character and clears it every time.</p>
+
+<h3 id="two-arrays">Two Arrays</h3>
+<p>A sparse set uses two arrays of size $U$ and a count $n$:</p>
+<ul>
+<li><code>dense[0 .. n-1]</code> lists the members, in no particular order.</li>
+<li><code>sparse[x]</code> holds the position of $x$ in <code>dense</code>.</li>
+</ul>
+<p>The two arrays point at each other. Below, $U = 10$ and the set is
+$\lbrace 7, 2, 5 \rbrace$, inserted in that order. Grey cells hold
+whatever happened to be in memory and are never relied on:</p>
+<img src="img/layout.svg" alt="sparse and dense arrays for the set 7, 2, 5" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>Each blue arrow goes from a member in <code>dense</code> to its own
+cell in <code>sparse</code>, which records where it sits: $7$ is at
+$0$, $2$ is at $1$, $5$ is at $2$.</p>
+
+<h3 id="membership">Membership</h3>
+<p>$x$ is in the set exactly when its <code>sparse</code> entry and the
+corresponding <code>dense</code> entry agree:</p>
+<p>$$
+\text{sparse}[x] < n \;\text{ and }\; \text{dense}[\text{sparse}[x]] = x
+$$</p>
+<p>The check doesn't trust either array alone. Consider $5$ and
+$4$:</p>
+<img src="img/member.svg" alt="membership checks for 5 and 4" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>For $5$, $\text{sparse}[5] = 2$ is below $n$ and $\text{dense}[2] =
+5$, so it's a member (blue). For $4$, the garbage in $\text{sparse}[4]$
+happens to be $1$, which is below $n$, but $\text{dense}[1] = 2$
+doesn't point back, so $4$ is rejected (red).</p>
+<p>Why can't garbage ever fool the check? The entries
+$\text{dense}[0 \ldots n-1]$ are all real: each was written by an
+insert. If $\text{dense}[i] = x$ for some $i < n$, then $x$ was
+inserted at position $i$, which is exactly when $x$ is a member. The
+garbage in <code>sparse</code> can only pick which real entry to
+compare against.</p>
+
+<h3 id="insert-and-delete">Insert and Delete</h3>
+<p>To insert $x$, append it: $\text{dense}[n] = x$, $\text{sparse}[x] =
+n$, and increment $n$.</p>
+<p>To delete $x$, the hole it leaves in <code>dense</code> must be
+filled to keep the members contiguous. Move the last member into the
+hole and update that member's <code>sparse</code> entry. Deleting $7$
+from the set above moves $5$ into position $0$:</p>
+<img src="img/delete.svg" alt="deleting 7 by moving 5 into its slot" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>Only the two blue cells were written. The stale $0$ in
+$\text{sparse}[7]$ is left behind, and it's harmless:
+$\text{dense}[0]$ is now $5$, so the check for $7$ fails.</p>
+
+<h3 id="clear">Clear</h3>
+<p>Clearing the set is $n \leftarrow 0$:</p>
+<img src="img/clear.svg" alt="the arrays after clearing" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>Nothing else changes. Every old value is now garbage, and the
+membership check already copes with garbage. Iterating over the set
+reads $\text{dense}[0 \ldots n-1]$, which is $O(n)$ regardless of
+$U$.</p>
+<p>The cost compared with a bit vector is space: two integers per
+possible element instead of one bit, which is $64$ times as much with
+$32$-bit integers. In return, clear and iteration no longer depend on
+$U$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>let dense, sparse be arrays of U integers   # not initialised
+let n = 0
+
+has(x) {
+  let i = sparse[x]
+  return i < n and dense[i] == x             # use an unsigned compare
+}
+
+add(x) {
+  if has(x) then return
+  dense[n] <- x
+  sparse[x] <- n
+  n <- n + 1
+}
+
+delete(x) {
+  if not has(x) then return
+  let i = sparse[x]
+  let last = dense[n - 1]
+  dense[i] <- last                           # fill the hole
+  sparse[last] <- i
+  n <- n - 1
+}
+
+clear() {
+  n <- 0
+}
+</code></pre>
+<p>Making <code>dense</code> an array of (key, value) pairs turns the
+set into a map with the same properties. RE2 ships both, as
+<code>sparse_set.h</code> and <code>sparse_array.h</code>.</p>
+<p>Reading uninitialised memory has practical caveats. Valgrind and
+MemorySanitizer will report it, so RE2's <code>sparse_set.h</code>
+explicitly marks the array as initialised for those tools. Languages
+such as Go zero every allocation, so the Go compiler's sparse set pays
+for zeroing once, when the set is created, and still clears in $O(1)$
+after that. That one-time cost is usually the right trade.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below is a sparse set over $0 \ldots 15$ whose arrays start full of
+random junk. Members are drawn in black, junk in grey. Try
+<em>has</em> on values that aren't in the set.</p>
+<script>
+
+// BEGIN core
+// Briggs-Torczon sparse set over the universe 0 .. U-1.
+// Neither array is initialised: JS can't express that, so the demo fills
+// them with junk to show that no correctness depends on their contents.
+class SparseSet {
+    constructor(U, junk = () => 0) {
+        this.dense = Array.from({ length: U }, junk);
+        this.sparse = Array.from({ length: U }, junk);
+        this.n = 0;
+    }
+    has(x) {
+        const i = this.sparse[x];
+        return i >= 0 && i < this.n && this.dense[i] === x;   // the two must agree
+    }
+    add(x) {
+        if (this.has(x)) return false;
+        this.dense[this.n] = x;
+        this.sparse[x] = this.n;
+        this.n++;
+        return true;
+    }
+    delete(x) {
+        if (!this.has(x)) return false;
+        const i = this.sparse[x], last = this.dense[this.n - 1];
+        this.dense[i] = last;                 // move the last member into the hole
+        this.sparse[last] = i;
+        this.n--;
+        return true;
+    }
+    clear() {
+        this.n = 0;
+    }
+    *[Symbol.iterator]() {
+        for (let i = 0; i < this.n; i++) yield this.dense[i];
+    }
+}
+// END core
+
+const U = 16;
+let set = null;
+
+function fresh() {
+    set = new SparseSet(U, () => Math.floor(Math.random() * U));
+    [7, 2, 5].forEach(x => set.add(x));
+    render('new set {7, 2, 5} on top of junk');
+}
+
+function readX() {
+    let x = parseInt(document.getElementById('x').value, 10);
+    return x >= 0 && x < U ? x : null;
+}
+
+function act(op) {
+    let x = readX();
+    if (op !== 'clear' && x === null) { render('x must be between 0 and ' + (U - 1)); return; }
+    if (op === 'add') render(set.add(x) ? 'added ' + x : x + ' is already a member', { written: [['d', set.n - 1], ['s', x]] });
+    else if (op === 'delete') {
+        let i = set.sparse[x], ok = set.has(x), last = set.dense[set.n - 1];
+        set.delete(x);
+        render(ok ? 'deleted ' + x + (last !== x ? ', moving ' + last + ' into position ' + i : '') : x + ' is not a member',
+            ok ? { written: last !== x ? [['d', i], ['s', last]] : [] } : null);
+    } else if (op === 'has') {
+        let i = set.sparse[x], member = set.has(x);
+        let why = !(i >= 0 && i < set.n) ? 'sparse[' + x + '] = ' + i + ' is not below n = ' + set.n
+            : member ? 'sparse[' + x + '] = ' + i + ' and dense[' + i + '] = ' + x
+            : 'sparse[' + x + '] = ' + i + ' but dense[' + i + '] = ' + set.dense[i] + ', not ' + x;
+        render('has(' + x + ') is ' + member + ': ' + why, { probe: x, member });
+    } else {
+        set.clear();
+        render('cleared: n = 0, nothing else written');
+    }
+}
+
+function render(message, hl) {
+    let CW = 34, CH = 26, X0 = 60, YS = 30, YD = 120;
+    let W = X0 + U * CW + 20, H = 190;
+    let members = new Set(set);
+    let written = new Set(((hl && hl.written) || []).map(([r, i]) => r + i));
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="13">';
+    let marker = (id, c) => '<marker id="' + id + '" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>';
+    svg += '<defs>' + marker('al', '#5555ff') + marker('ab', 'blue') + marker('ar', 'red') + '</defs>';
+    [['s', YS, set.sparse, 'sparse'], ['d', YD, set.dense, 'dense']].forEach(([r, y, arr, name]) => {
+        svg += '<text x="' + (X0 - 8) + '" y="' + (y + 18) + '" text-anchor="end" font-style="italic">' + name + '</text>';
+        for (let i = 0; i < U; i++) {
+            let live = r === 's' ? members.has(i) : i < set.n;
+            let col = written.has(r + i) ? 'blue' : 'black';
+            if (hl && hl.probe !== undefined && r === 's' && i === hl.probe) col = hl.member ? 'blue' : 'red';
+            svg += '<rect x="' + (X0 + i * CW) + '" y="' + y + '" width="' + CW + '" height="' + CH + '" fill="' + (live ? 'white' : '#f2f2f2') + '" stroke="' + col + '" stroke-width="' + (col === 'black' ? 1 : 2) + '"/>';
+            svg += '<text x="' + (X0 + i * CW + CW / 2) + '" y="' + (y + 18) + '" text-anchor="middle" fill="' + (col !== 'black' ? col : live ? 'black' : '#999') + '">' + arr[i] + '</text>';
+            svg += '<text x="' + (X0 + i * CW + CW / 2) + '" y="' + (r === 's' ? y - 5 : y + CH + 14) + '" text-anchor="middle" font-size="10" fill="#999">' + i + '</text>';
+        }
+    });
+    let nx = X0 + set.n * CW;
+    svg += '<line x1="' + nx + '" x2="' + nx + '" y1="' + (YD - 8) + '" y2="' + (YD + CH + 22) + '" stroke="black" stroke-dasharray="4,2"/>';
+    svg += '<text x="' + (nx + 4) + '" y="' + (YD + CH + 32) + '">n = ' + set.n + '</text>';
+    for (let i = 0; i < set.n; i++) {
+        let x = set.dense[i];
+        svg += '<line x1="' + (X0 + i * CW + CW / 2) + '" y1="' + (YD - 2) + '" x2="' + (X0 + x * CW + CW / 2) + '" y2="' + (YS + CH + 2) + '" stroke="#5555ff" marker-end="url(#al)"/>';
+    }
+    if (hl && hl.probe !== undefined) {
+        let i = set.sparse[hl.probe];
+        if (i >= 0 && i < U) svg += '<line x1="' + (X0 + hl.probe * CW + CW / 2) + '" y1="' + (YS + CH + 2) + '" x2="' + (X0 + i * CW + CW / 2) + '" y2="' + (YD - 2) + '" stroke="' + (hl.member ? 'blue' : 'red') + '" stroke-dasharray="5,2" stroke-width="2" marker-end="url(#' + (hl.member ? 'ab' : 'ar') + ')"/>';
+    }
+    svg += '</svg>';
+    document.getElementById('sparse').innerHTML = svg + '<p>' + message + '. Members: {' + [...set].join(', ') + '}.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>x <input type="number" id="x" value="4" min="0" max="15" style="width: 4em;" /></label>
+  <button onClick="act('has')">has</button>
+  <button onClick="act('add')">add</button>
+  <button onClick="act('delete')">delete</button>
+  <button onClick="act('clear')">clear</button>
+  <button onClick="fresh()">New junk</button>
+  <div id="sparse"></div>
+</div>
+<script>
+fresh();
+act('has');
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/176454.176484">An Efficient Representation for Sparse Sets</a> - Briggs and Torczon (1993), with measurements inside a compiler.</li>
+<li><a rel="external" href="https://research.swtch.com/sparse">Using Uninitialized Memory for Fun and Profit</a> - Russ Cox, on the trick's history back to Aho, Hopcroft and Ullman (1974).</li>
+<li><a rel="external" href="https://github.com/golang/go/blob/master/src/cmd/compile/internal/ssa/sparseset.go">sparseset.go</a> - the Go compiler's version.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../morris-counter/index.html">← Morris Counters</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
