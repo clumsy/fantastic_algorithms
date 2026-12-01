@@ -1,0 +1,25 @@
+digraph w {
+  node [fontname="Times"]; edge [fontname="Times", fontsize=11, arrowsize=0.6];
+  n [label=<<font point-size="12">3 1 6 4 7 2 5 0</font><br/><font point-size="12" color="blue">0 0 1 1 1 0 1 0</font><br/><font point-size="9" color="gray">[0..7], 0 = ≤ 3</font>>, shape=box, color=red, penwidth=2];
+  n0 [label=<<font point-size="12">3 1 2 0</font><br/><font point-size="12" color="blue">1 0 1 0</font><br/><font point-size="9" color="gray">[0..3], 0 = ≤ 1</font>>, shape=box, color=red, penwidth=2];
+  n00 [label=<<font point-size="12">1 0</font><br/><font point-size="12" color="blue">1 0</font><br/><font point-size="9" color="gray">[0..1], 0 = ≤ 0</font>>, shape=box];
+  n000 [label=<<font point-size="12">0</font><br/><font point-size="9" color="gray">[0]</font>>, shape=box, style=rounded];
+  n001 [label=<<font point-size="12">1</font><br/><font point-size="9" color="gray">[1]</font>>, shape=box, style=rounded];
+  n01 [label=<<font point-size="12">3 2</font><br/><font point-size="12" color="blue">1 0</font><br/><font point-size="9" color="gray">[2..3], 0 = ≤ 2</font>>, shape=box, color=red, penwidth=2];
+  n010 [label=<<font point-size="12">2</font><br/><font point-size="9" color="gray">[2]</font>>, shape=box, style=rounded, color=red, penwidth=2];
+  n011 [label=<<font point-size="12">3</font><br/><font point-size="9" color="gray">[3]</font>>, shape=box, style=rounded];
+  n1 [label=<<font point-size="12">6 4 7 5</font><br/><font point-size="12" color="blue">1 0 1 0</font><br/><font point-size="9" color="gray">[4..7], 0 = ≤ 5</font>>, shape=box];
+  n10 [label=<<font point-size="12">4 5</font><br/><font point-size="12" color="blue">0 1</font><br/><font point-size="9" color="gray">[4..5], 0 = ≤ 4</font>>, shape=box];
+  n100 [label=<<font point-size="12">4</font><br/><font point-size="9" color="gray">[4]</font>>, shape=box, style=rounded];
+  n101 [label=<<font point-size="12">5</font><br/><font point-size="9" color="gray">[5]</font>>, shape=box, style=rounded];
+  n11 [label=<<font point-size="12">6 7</font><br/><font point-size="12" color="blue">0 1</font><br/><font point-size="9" color="gray">[6..7], 0 = ≤ 6</font>>, shape=box];
+  n110 [label=<<font point-size="12">6</font><br/><font point-size="9" color="gray">[6]</font>>, shape=box, style=rounded];
+  n111 [label=<<font point-size="12">7</font><br/><font point-size="9" color="gray">[7]</font>>, shape=box, style=rounded];
+  n00 -> n000 [label=" 0"]; n00 -> n001 [label=" 1"];
+  n01 -> n010 [label=" 0"]; n01 -> n011 [label=" 1"];
+  n0 -> n00 [label=" 0"]; n0 -> n01 [label=" 1"];
+  n10 -> n100 [label=" 0"]; n10 -> n101 [label=" 1"];
+  n11 -> n110 [label=" 0"]; n11 -> n111 [label=" 1"];
+  n1 -> n10 [label=" 0"]; n1 -> n11 [label=" 1"];
+  n -> n0 [label=" 0"]; n -> n1 [label=" 1"];
+}

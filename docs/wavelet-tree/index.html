@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Wavelet Trees</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Wavelet Trees</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the wavelet tree, which stores a sequence of
+values from an alphabet of size $\sigma$ so that questions about any
+range of positions can be answered in $O(\log \sigma)$ time: the $k$-th
+smallest value in the range, how many values are below some bound, how
+many times a value occurs. Each level of the tree is just one bit per
+element. I'm fond of it because "$k$-th smallest in a subarray" sounds
+like it should need sorting, and here it's a walk down a tree of bit
+vectors.</p>
+
+<h3 id="one-bit-per-level">One Bit per Level</h3>
+<p>The root holds the whole sequence. Split the value range in half:
+mark each element $0$ if its value is in the lower half and $1$ if in
+the upper half. Send the $0$ elements to the left child and the $1$
+elements to the right, <em>keeping their order</em>, and repeat in each
+child on its half of the value range, until each leaf holds a single
+value.</p>
+<p>For $3, 1, 6, 4, 7, 2, 5, 0$ over values $0 \ldots 7$:</p>
+<img src="img/tree.svg" alt="the wavelet tree of 3 1 6 4 7 2 5 0" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>Only the blue bits need to be stored; the sequences in each node are
+shown for reading. There are $\lceil \log_2 \sigma \rceil$ levels of
+$n$ bits each.</p>
+
+<h3 id="ranges-map-to-ranges">Ranges Map to Ranges</h3>
+<p>The tree works because a range of positions in a node maps to a
+range in each child. If positions $[l, r)$ of a node contain $z$ zeros,
+the zeros among them occupy a contiguous range of the left child,
+starting at the number of zeros before $l$. That count, the
+<em>rank</em> of $0$ at $l$, is a prefix count over the bits, and with
+precomputed counts it's $O(1)$.</p>
+<p>So to find the $k$-th smallest value in $[l, r)$, count the zeros
+$z$ in the range. If $k < z$, the answer is in the lower half of the
+values: go left with the mapped range. Otherwise go right, looking for
+the $(k - z)$-th smallest among the ones.</p>
+<p>For the third smallest ($k = 2$) of the whole sequence, highlighted
+in red:</p>
+<ul>
+<li>The root has $4$ zeros (values $\leq 3$), and $2 < 4$, so go left.</li>
+<li>That node's sequence is $3, 1, 2, 0$, with $2$ zeros (values $\leq 1$). $2 \geq 2$, so go right, now looking for $k = 0$.</li>
+<li>In $3, 2$, the first $0$ bit is value $2$, so $k = 0$ goes left and reaches the leaf $2$.</li>
+</ul>
+<p>Three levels, three rank queries. Counting values below a bound
+$x$ in a range works the same way: at each level, if $x$ is in the upper
+half, add the zeros in the range and go right; otherwise go left.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>build(a, lo, hi) {
+  if lo == hi then return leaf
+  let mid = (lo + hi) / 2
+  bits[i] = 0 if a[i] <= mid else 1
+  zeros[i] = number of 0 bits in bits[0 .. i)    # prefix counts, for rank
+  left  = build([x in a with x <= mid], lo, mid)   # stable: order is kept
+  right = build([x in a with x > mid], mid + 1, hi)
+}
+
+kth(node, l, r, k) {                              # k-th smallest, 0-based, in [l, r)
+  if node is a leaf then return its value
+  let zl = zeros[l], zr = zeros[r]                # zeros before l and before r
+  if k < zr - zl then
+    return kth(left, zl, zr, k)
+  return kth(right, l - zl, r - zr, k - (zr - zl))
+}
+</code></pre>
+
+<h3 id="uses">Uses</h3>
+<ul>
+<li><b>Range $k$-th smallest and range median</b>, $O(\log \sigma)$ per query after $O(n \log \sigma)$ preprocessing, with no copying of the subarray.</li>
+<li><b>Counting in a rectangle</b>: points $(i, a_i)$ with $i$ in a range and $a_i$ in a range, as two count-below queries.</li>
+<li><b>Compressed text indexes</b>: storing the Burrows–Wheeler transform of a text in a wavelet tree gives the rank queries an FM-index needs, which is how DNA aligners search genomes in compressed space.</li>
+</ul>
+<p>With succinct bit vectors that answer rank in $O(1)$ using $o(n)$
+extra bits, the whole structure takes $n \log_2 \sigma + o(n \log
+\sigma)$ bits: about the size of the sequence itself. The demo stores
+the prefix counts as plain integer arrays, which is simpler and larger.
+It agrees with sorting the subarray on every query in its tests.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter a sequence of non-negative integers and ask for
+the $k$-th smallest value or the count of values at most $x$ in any
+range. The path a $k$-th query takes is listed level by level.</p>
+<script>
+
+// BEGIN core
+// Wavelet tree over integers in [lo, hi]. Each node splits its value range in
+// half and stores, for every prefix of its sequence, how many went left.
+class WaveletTree {
+    constructor(a, lo = Math.min(...a), hi = Math.max(...a)) {
+        this.lo = lo; this.hi = hi;
+        this.n = a.length;
+        if (lo === hi || a.length === 0) return;
+        const mid = Math.floor((lo + hi) / 2);
+        this.mid = mid;
+        this.leftCount = new Int32Array(a.length + 1);     // leftCount[i]: of a[0..i), how many <= mid
+        const L = [], R = [];
+        a.forEach((x, i) => { this.leftCount[i + 1] = this.leftCount[i] + (x <= mid ? 1 : 0); (x <= mid ? L : R).push(x); });
+        this.bits = a.map(x => (x <= mid ? 0 : 1));
+        this.left = new WaveletTree(L, lo, mid);
+        this.right = new WaveletTree(R, mid + 1, hi);
+    }
+
+    // k-th smallest (0-based) in positions [l, r)
+    kth(l, r, k, path = null) {
+        if (this.lo === this.hi) return this.lo;
+        const ll = this.leftCount[l], lr = this.leftCount[r], inLeft = lr - ll;
+        if (path) path.push({ lo: this.lo, hi: this.hi, l, r, inLeft, goLeft: k < inLeft });
+        if (k < inLeft) return this.left.kth(ll, lr, k, path);
+        return this.right.kth(l - ll, r - lr, k - inLeft, path);
+    }
+
+    // how many of positions [l, r) hold a value <= x
+    countLE(l, r, x) {
+        if (l >= r || x < this.lo) return 0;
+        if (x >= this.hi) return r - l;
+        const ll = this.leftCount[l], lr = this.leftCount[r];
+        return this.left.countLE(ll, lr, x) + this.right.countLE(l - ll, r - lr, x);
+    }
+}
+// END core
+
+function run() {
+    const a = document.getElementById('a').value.split(/[\s,]+/).map(Number).filter(v => Number.isInteger(v) && v >= 0).slice(0, 200);
+    if (!a.length) return;
+    const n = a.length;
+    const l = Math.max(0, Math.min(n - 1, parseInt(document.getElementById('l').value, 10) || 0));
+    const r = Math.max(l + 1, Math.min(n, parseInt(document.getElementById('r').value, 10) || n));
+    const k = Math.max(0, Math.min(r - l - 1, parseInt(document.getElementById('k').value, 10) || 0));
+    const x = parseInt(document.getElementById('xv').value, 10) || 0;
+    const W = new WaveletTree(a, 0, Math.max(...a)), path = [];
+    const ans = W.kth(l, r, k, path);
+    const sorted = a.slice(l, r).sort((p, q) => p - q);
+    const cells = a.map((v, i) => '<td class="' + (i >= l && i < r ? (v === ans ? 'probe' : 'on') : '') + '">' + v + '<br/><small>' + i + '</small></td>').join('');
+    const steps = path.map(p => '<li>values ' + p.lo + '…' + p.hi + ', range [' + p.l + ', ' + p.r + '): ' + p.inLeft + ' in the lower half ⇒ go ' + (p.goLeft ? 'left' : 'right') + '</li>').join('');
+    document.getElementById('out').innerHTML = '<div style="overflow-x:auto"><table class="bits"><tr>' + cells + '</tr></table></div>' +
+        '<p>' + k + '-th smallest (0-based) of positions [' + l + ', ' + r + ') is <b>' + ans + '</b> (sorting the range gives ' + sorted[k] + '). ' +
+        'Values ≤ ' + x + ' in the range: ' + W.countLE(l, r, x) + ' (direct count ' + sorted.filter(v => v <= x).length + '). Tree depth: ' + Math.ceil(Math.log2(Math.max(...a) + 1)) + ' levels.</p><ul>' + steps + '</ul>';
+}
+
+function randomize() {
+    document.getElementById('a').value = Array.from({ length: 24 }, () => Math.floor(Math.random() * 32)).join(' ');
+    run();
+}
+
+</script>
+<div id="demo">
+  <label>sequence <input type="text" id="a" value="3 1 6 4 7 2 5 0" style="width: 60%;" /></label>
+  <button onClick="randomize()">Random</button>
+  <br />
+  <label>l <input type="number" id="l" value="0" min="0" style="width: 4em;" /></label>
+  <label>r <input type="number" id="r" value="8" min="1" style="width: 4em;" /></label>
+  <label>k <input type="number" id="k" value="2" min="0" style="width: 4em;" /></label>
+  <label>x <input type="number" id="xv" value="4" style="width: 4em;" /></label>
+  <button onClick="run()">Query</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li>Grossi, Gupta and Vitter, <em>High-Order Entropy-Compressed Text Indexes</em>, SODA 2003, where the wavelet tree was introduced.</li>
+<li><a rel="external" href="https://doi.org/10.1016/j.jda.2013.07.004">Wavelet Trees for All</a> - Navarro (2014), a survey of what they can answer.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../fenwick-tree/index.html">← Fenwick Trees</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
