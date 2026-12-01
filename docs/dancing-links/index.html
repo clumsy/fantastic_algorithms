@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dancing Links</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Dancing Links</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Knuth's Algorithm X with "dancing links", a
+backtracking search for exact cover problems: choose rows of a 0/1
+matrix so that every column has exactly one $1$. Sudoku, polyomino
+tilings and the $n$-queens problem are all exact cover problems in
+disguise. The dancing links are the data structure: a doubly linked
+list from which a node can be removed and then put back in $O(1)$,
+using only the pointers it still holds. I'm fond of it because undoing
+is free, and backtracking is mostly undoing.</p>
+
+<h3 id="exact-cover">Exact Cover</h3>
+<p>Given a matrix of $0$s and $1$s, find a set of rows that contains
+exactly one $1$ in each column. Knuth's example has seven columns and
+six rows:</p>
+<img src="img/matrix.svg" alt="a seven-column exact cover problem with the solution rows highlighted" style="display: block; width: 45%; margin: 2em auto;"/>
+<p>Rows $1$, $4$ and $5$ together cover every column exactly once:
+$\lbrace C, E, F \rbrace$, $\lbrace A, D \rbrace$ and $\lbrace B, G
+\rbrace$.</p>
+<p>A Sudoku has $324$ columns: each cell must be filled ($81$), and
+each row, column and box must contain each digit once ($3 \times 81$).
+Each of the $729$ candidate placements, digit $d$ in cell $(r, c)$, is a
+row with four $1$s. A filled Sudoku is exactly an exact cover.</p>
+
+<h3 id="algorithm-x">Algorithm X</h3>
+<p>Algorithm X is plain backtracking with one good heuristic:</p>
+<ul>
+<li>If no columns are left, the chosen rows are a solution.</li>
+<li>Pick the column with the fewest $1$s. If it has none, this branch fails.</li>
+<li>For each row with a $1$ in that column: choose the row, remove every column it covers, and remove every other row that would conflict with it. Recurse, then put everything back.</li>
+</ul>
+<p>Choosing the column with fewest options is what makes it fast:
+columns with only one possible row are forced moves, and the search
+tree stays narrow. Most of the time, though, is spent removing rows
+and columns and putting them back.</p>
+
+<h3 id="the-dance">The Dance</h3>
+<p>Store every $1$ of the matrix as a node linked to its four
+neighbours (left, right, up, down) in circular doubly linked lists,
+plus a header node for each column. Removing a node $x$ from a list
+takes two assignments:</p>
+<p>$$
+x.\text{left}.\text{right} \leftarrow x.\text{right}, \qquad x.\text{right}.\text{left} \leftarrow x.\text{left}
+$$</p>
+<p>Crucially, $x$'s own pointers are left alone. It still knows where it
+was:</p>
+<img src="img/dance.svg" alt="removing x from a doubly linked list leaves its own pointers intact" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>So putting it back is the mirror image, $x.\text{left}.\text{right}
+\leftarrow x$ and $x.\text{right}.\text{left} \leftarrow x$, with no
+search for where it belongs. As long as removals are undone in exactly
+reverse order, which backtracking guarantees, every list returns to
+its original state. Knuth called the nodes leaving and rejoining their
+lists a dance.</p>
+<p><em>Covering</em> a column removes its header from the header list,
+and removes every row through that column from all the other columns it
+touches. <em>Uncovering</em> does the same in reverse order. The demo
+solves the Sudoku below with $82$ calls to the search function, most
+of them forced moves.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>cover(c) {
+  c.right.left <- c.left;  c.left.right <- c.right       # unlink the header
+  for each row node i going down from c
+    for each node j going right from i
+      j.down.up <- j.up;  j.up.down <- j.down            # unlink from its column
+      size[j.column] -= 1
+}
+
+uncover(c) {                                             # exactly the reverse order
+  for each row node i going up from c
+    for each node j going left from i
+      size[j.column] += 1
+      j.down.up <- j;  j.up.down <- j
+  c.right.left <- c;  c.left.right <- c
+}
+
+search() {
+  if header.right == header then report solution; return
+  let c = column with the smallest size
+  cover(c)
+  for each row node r going down from c {
+    push r onto the solution
+    for each node j going right from r: cover(j.column)
+    search()
+    for each node j going left from r: uncover(j.column)
+    pop r
+  }
+  uncover(c)
+}
+</code></pre>
+<p>The same structure handles generalised exact cover, with "secondary"
+columns that may be covered at most once rather than exactly once.
+That's how $n$-queens is encoded: the rows and columns of the board
+must each have one queen, while each diagonal may have one or none.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can solve a Sudoku (dots or zeros for blanks) by turning
+it into an exact cover problem and running dancing links. The demo
+also reports whether the puzzle's solution is unique.</p>
+<script>
+
+// BEGIN core
+// Knuth's Algorithm X with Dancing Links, for exact cover. rows: arrays of
+// column indices. Every solution is a set of rows covering each column exactly once.
+function dlx(nCols, rows, limit = Infinity, stats = null) {
+    // node arrays: L, R, U, D, column, row; node 0 is the header root, 1..nCols column headers
+    const L = [], R = [], U = [], D = [], C = [], RowOf = [], S = new Array(nCols + 1).fill(0);
+    for (let c = 0; c <= nCols; c++) { L[c] = c - 1; R[c] = c + 1; U[c] = c; D[c] = c; C[c] = c; RowOf[c] = -1; }
+    L[0] = nCols; R[nCols] = 0;
+    rows.forEach((cols, r) => {
+        let first = -1;
+        for (const c0 of cols) {
+            const c = c0 + 1, x = U.length;
+            C[x] = c; RowOf[x] = r;
+            U[x] = U[c]; D[x] = c; D[U[c]] = x; U[c] = x; S[c]++;
+            if (first < 0) { first = x; L[x] = x; R[x] = x; }
+            else { L[x] = L[first]; R[x] = first; R[L[first]] = x; L[first] = x; }
+        }
+    });
+    const cover = c => {
+        R[L[c]] = R[c]; L[R[c]] = L[c];
+        for (let i = D[c]; i !== c; i = D[i])
+            for (let j = R[i]; j !== i; j = R[j]) { D[U[j]] = D[j]; U[D[j]] = U[j]; S[C[j]]--; }
+    };
+    const uncover = c => {                      // exactly undo cover, in reverse order: the "dance"
+        for (let i = U[c]; i !== c; i = U[i])
+            for (let j = L[i]; j !== i; j = L[j]) { S[C[j]]++; D[U[j]] = j; U[D[j]] = j; }
+        R[L[c]] = c; L[R[c]] = c;
+    };
+    const solutions = [], partial = [];
+    const search = () => {
+        if (stats) stats.nodes++;
+        if (R[0] === 0) { solutions.push(partial.slice()); return solutions.length >= limit; }
+        let c = R[0];
+        for (let j = R[c]; j !== 0; j = R[j]) if (S[j] < S[c]) c = j;   // fewest candidates first
+        if (S[c] === 0) return false;
+        cover(c);
+        for (let r = D[c]; r !== c; r = D[r]) {
+            partial.push(RowOf[r]);
+            for (let j = R[r]; j !== r; j = R[j]) cover(C[j]);
+            const stop = search();
+            for (let j = L[r]; j !== r; j = L[j]) uncover(C[j]);
+            partial.pop();
+            if (stop) { uncover(c); return true; }
+        }
+        uncover(c);
+        return false;
+    };
+    search();
+    return solutions;
+}
+
+// Sudoku as exact cover: 324 columns (cell, row-digit, col-digit, box-digit), 729 rows
+function sudokuRows(grid) {
+    const rows = [], meta = [];
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) for (let d = 1; d <= 9; d++) {
+        const g = grid[r * 9 + c];
+        if (g && g !== d) continue;
+        const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        rows.push([r * 9 + c, 81 + r * 9 + d - 1, 162 + c * 9 + d - 1, 243 + b * 9 + d - 1]);
+        meta.push([r, c, d]);
+    }
+    return { rows, meta };
+}
+// END core
+
+const PUZZLES = {
+    easy: '53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79',
+    hard: '8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4..'
+};
+
+function solve() {
+    const text = document.getElementById('grid').value.replace(/\s+/g, '');
+    const g = text.split('').map(ch => (ch >= '1' && ch <= '9' ? +ch : 0));
+    if (g.length !== 81) { document.getElementById('out').innerHTML = '<p>Enter 81 cells.</p>'; return; }
+    const { rows, meta } = sudokuRows(g), stats = { nodes: 0 };
+    const t0 = performance.now(), sols = dlx(324, rows, 2, stats), t1 = performance.now();
+    if (!sols.length) { document.getElementById('out').innerHTML = '<p>No solution (' + stats.nodes + ' search nodes).</p>'; return; }
+    const out = new Array(81);
+    sols[0].forEach(r => { const [rr, cc, d] = meta[r]; out[rr * 9 + cc] = d; });
+    let html = '<table class="bits" style="font-size: 1.1em;">';
+    for (let r = 0; r < 9; r++) {
+        html += '<tr>';
+        for (let c = 0; c < 9; c++) {
+            const given = g[r * 9 + c] !== 0;
+            const border = 'border-right:' + (c % 3 === 2 ? '2px' : '1px') + ' solid black; border-bottom:' + (r % 3 === 2 ? '2px' : '1px') + ' solid black;';
+            html += '<td style="' + border + (given ? 'font-weight:bold;' : 'color: blue;') + '">' + out[r * 9 + c] + '</td>';
+        }
+        html += '</tr>';
+    }
+    html += '</table>';
+    document.getElementById('out').innerHTML = html + '<p>' + rows.length + ' candidate rows. Solved with ' + stats.nodes.toLocaleString() + ' search nodes in ' + (t1 - t0).toFixed(1) + ' ms; the solution is ' + (sols.length === 1 ? 'unique' : 'not unique') + '. Filled cells are in blue.</p>';
+}
+
+function load(name) { document.getElementById('grid').value = PUZZLES[name].match(/.{9}/g).join('\n'); solve(); }
+
+</script>
+<div id="demo">
+  <textarea id="grid" rows="9" cols="12" style="font-family: monospace;"></textarea>
+  <br />
+  <button onClick="solve()">Solve</button>
+  <button onClick="load('easy')">Easy puzzle</button>
+  <button onClick="load('hard')">Hard puzzle</button>
+  <div id="out"></div>
+</div>
+<script>
+load('easy');
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://arxiv.org/abs/cs/0011047">Dancing Links</a> - Knuth (2000), the paper, with pentomino and queens examples.</li>
+<li>Knuth, <em>The Art of Computer Programming</em>, Volume 4B (2022), section 7.2.2.1, a much longer treatment.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../lyndon-factorization/index.html">← Lyndon Factorization</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
