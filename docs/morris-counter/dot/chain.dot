@@ -1,0 +1,24 @@
+digraph chain {
+  rankdir=LR;
+  node [shape=circle, fontname="Times"];
+  edge [fontname="Times"];
+  nodesep=0.4;
+
+  c0 [label="0", xlabel=<<font color="gray">0</font>>];
+  c1 [label="1", xlabel=<<font color="gray">1</font>>];
+  c2 [label="2", xlabel=<<font color="gray">3</font>>];
+  c3 [label="3", xlabel=<<font color="gray">7</font>>];
+  c4 [label="4", xlabel=<<font color="gray">15</font>>];
+  dots [shape=plaintext, label="…"];
+
+  c0 -> c1 [label="1"];
+  c1 -> c2 [label="1/2"];
+  c2 -> c3 [label="1/4"];
+  c3 -> c4 [label="1/8"];
+  c4 -> dots [label="1/16"];
+
+  c1 -> c1 [label="1/2", color=gray, fontcolor=gray];
+  c2 -> c2 [label="3/4", color=gray, fontcolor=gray];
+  c3 -> c3 [label="7/8", color=gray, fontcolor=gray];
+  c4 -> c4 [label="15/16", color=gray, fontcolor=gray];
+}
