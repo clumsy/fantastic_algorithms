@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Rendezvous Hashing</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Rendezvous Hashing</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes rendezvous hashing (or "highest random
+weight" hashing), a way to assign keys to servers so that adding or
+removing a server only moves the keys that have to move. It does the
+same job as consistent hashing, needs no ring, no virtual nodes and no
+shared state, and fits in a few lines. I'm fond of it because every
+client computes the same answer independently, by holding a small
+election for each key.</p>
+
+<h3 id="the-problem">The Problem</h3>
+<p>We have keys (cache entries, user IDs, shards) and $n$ servers,
+and every client must agree on which server owns which key. The
+obvious answer is $\text{hash}(k) \bmod n$. It spreads keys evenly
+and costs one hash.</p>
+<p>The trouble starts when $n$ changes. Going from $4$ servers to $3$
+changes the remainder of almost every hash, so almost every key moves.
+For a cache, that means nearly every lookup misses at once, right when
+a server has failed and the system is under stress.</p>
+<p>When one of $n$ servers is removed, only its own $1/n$ of the keys
+needs to move. When a server is added, it should take $1/(n+1)$ of
+the keys, evenly from the others, and nothing else should move.</p>
+
+<h3 id="an-election">An Election</h3>
+<p>Rendezvous hashing gives every (key, server) pair a pseudo-random
+score, $\text{hash}(k, s)$, and assigns each key to the server with the
+highest score. Every client can compute every score, so they all agree
+without talking to each other.</p>
+<p>Below are the scores of five keys on four servers, scaled to $[0,
+1)$. The winner of each row is boxed in red:</p>
+<img src="img/scores.svg" alt="scores of five keys on four servers" style="display: block; width: 65%; margin: 2em auto;"/>
+<p>Each server wins about a quarter of all keys, because for a random
+key each of the four scores is equally likely to be the largest.</p>
+
+<h3 id="removing-a-server">Removing a Server</h3>
+<p>Now remove server C. Each row's election is re-run without C's
+column:</p>
+<img src="img/remove.svg" alt="the same scores with server C removed" style="display: block; width: 65%; margin: 2em auto;"/>
+<p>Rows that C did not win are unaffected: their winner had the highest
+score before, and removing a different candidate can't change that.
+Only carol and frank, which C used to win, move, each to its
+runner-up (blue). The runner-ups are different servers, so C's keys
+are spread over the survivors rather than all landing on one.</p>
+<p>Adding a server works the same way in reverse. The new server takes
+exactly the keys on which it outscores the current winner, which is
+about $1/(n+1)$ of them, drawn evenly from everyone.</p>
+<p>Here are $16$ keys under both schemes, before and after removing
+C, with moved keys in red:</p>
+<img src="img/grid.svg" alt="assignments under mod n and rendezvous hashing before and after removing a server" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>With $\text{hash} \bmod n$, $13$ of the $16$ keys move, including
+many that were never on C. With rendezvous hashing exactly the $5$
+keys owned by C move. Over $100{,}000$ keys and $5$ servers, the demo's
+implementation moves $80\%$ of keys under $\bmod n$ when one server is
+removed, and $20.3\%$ under rendezvous hashing, all of them from the
+removed server.</p>
+
+<h3 id="replicas-and-weights">Replicas and Weights</h3>
+<p>Sorting the scores instead of taking the maximum gives a preference
+list for each key. Storing $r$ replicas on the top $r$ servers is then
+natural. When a server fails, each of its keys falls through to its
+next choice, which already holds a replica.</p>
+<p>Servers with different capacities need weights. Turning the score
+$u \in (0, 1)$ into</p>
+<p>$$
+\text{score}(k, s) = \frac{-w_s}{\ln u}
+$$</p>
+<p>makes server $s$ win a fraction $w_s / \sum_t w_t$ of the keys, and
+it keeps the property that only the necessary keys move. The reason:
+$-\ln u$ is exponentially distributed, and the minimum of independent
+exponentials with rates $w_s$ falls on $s$ with probability
+proportional to $w_s$. With weights $1 : 2 : 3$ the demo's
+implementation assigns $16.6\%$, $33.0\%$ and $50.4\%$ of $100{,}000$
+keys.</p>
+
+<h3 id="compared-with-consistent-hashing">Compared with Consistent Hashing</h3>
+<p>Consistent hashing places servers at points on a ring and assigns
+each key to the next server clockwise, which makes a lookup a binary
+search, $O(\log n)$. With one point per server the arcs are very
+uneven, so implementations place each server at $100$ or more points
+and keep that sorted ring up to date on every client.</p>
+<p>Rendezvous hashing has no ring and is evenly balanced with one hash
+per server. The cost is that a lookup computes $n$ hashes, $O(n)$. For
+tens of servers that's cheaper than it sounds, because the hashes are
+independent and branch-free. For thousands, the usual trick is a
+hierarchy: hash the key to a group of servers, then hold the election
+inside the group.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>score(key, server) {
+  # any good hash of the pair, mapped into (0, 1)
+  return (hash(key + separator + server) + 0.5) / 2^32
+}
+
+owner(key, servers) {
+  let best = none
+  for each s in servers
+    if best is none or score(key, s) > score(key, best) then
+      best <- s
+  return best
+}
+
+owners(key, servers, r) {       # replicas: top r scores
+  return the r servers with the highest score(key, s)
+}
+
+weighted_owner(key, servers) {
+  return the s maximising -weight(s) / ln(score(key, s))
+}
+</code></pre>
+<p>The separator matters: without it, key "ab" on server "c" and key
+"a" on server "bc" would get the same score. Ties are vanishingly rare
+with a $32$-bit hash, but breaking them by name ensures every client
+still agrees.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below are $120$ keys assigned to a list of servers. Edit the list
+(remove one, add one, or give weights as <code>name:weight</code>) and
+apply it. Keys that moved are shown in red, for both rendezvous
+hashing and $\text{hash} \bmod n$.</p>
+<script>
+
+// BEGIN core
+// 32-bit FNV-1a followed by the murmur3 finaliser
+function hash32(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return h >>> 0;
+}
+
+// score in (0, 1) for a key on a server; "\u0000" keeps "ab"+"c" apart from "a"+"bc"
+function score(key, server) {
+    return (hash32(key + '\u0000' + server) + 0.5) / 4294967296;
+}
+
+// highest random weight wins; ties broken by name so every client agrees
+function owner(key, servers) {
+    let best = null, bestScore = -1;
+    for (const s of servers) {
+        const sc = score(key, s);
+        if (sc > bestScore || (sc === bestScore && s > best)) { best = s; bestScore = sc; }
+    }
+    return best;
+}
+
+// the r highest-scoring servers, e.g. for replicas
+function owners(key, servers, r) {
+    return servers.map(s => [score(key, s), s]).sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? 1 : -1)).slice(0, r).map(p => p[1]);
+}
+
+// weighted variant: -w / ln(score) is exponentially distributed with rate 1/w
+function weightedOwner(key, servers, weights) {
+    let best = null, bestScore = -Infinity;
+    servers.forEach((s, i) => {
+        const sc = -weights[i] / Math.log(score(key, s));
+        if (sc > bestScore) { best = s; bestScore = sc; }
+    });
+    return best;
+}
+// END core
+
+const KEYS = Array.from({ length: 120 }, (_, i) => 'key-' + i);
+let previous = null;
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function parseServers() {
+    let entries = document.getElementById('servers').value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    let names = [], weights = [];
+    for (let e of entries) {
+        let [name, w] = e.split(':').map(t => t.trim());
+        if (!name || names.includes(name)) continue;
+        names.push(name);
+        weights.push(w !== undefined && parseFloat(w) > 0 ? parseFloat(w) : 1);
+    }
+    return { names, weights };
+}
+
+function apply() {
+    let { names, weights } = parseServers();
+    if (names.length === 0) return;
+    let weighted = weights.some(w => w !== 1);
+    let hrw = KEYS.map(k => weighted ? weightedOwner(k, names, weights) : owner(k, names));
+    let mod = KEYS.map(k => names[hash32(k) % names.length]);
+    let html = grid('Rendezvous' + (weighted ? ' (weighted)' : ''), hrw, previous && previous.hrw, names) +
+               grid('hash mod n', mod, previous && previous.mod, names);
+    previous = { hrw, mod };
+    document.getElementById('assign').innerHTML = html;
+}
+
+function grid(title, now, before, names) {
+    let cols = 30, CW = 20, RH = 20;
+    let rows = Math.ceil(now.length / cols);
+    let W = cols * CW + 2, H = rows * RH + 2;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="12">';
+    let moved = 0;
+    now.forEach((o, i) => {
+        let changed = before && before[i] !== o;
+        if (changed) moved++;
+        let x = 1 + (i % cols) * CW, y = 1 + Math.floor(i / cols) * RH;
+        svg += '<rect x="' + x + '" y="' + y + '" width="' + CW + '" height="' + RH + '" fill="white" stroke="' + (changed ? 'red' : '#999') + '" stroke-width="' + (changed ? 2 : 0.5) + '"/>';
+        svg += '<text x="' + (x + CW / 2) + '" y="' + (y + 14) + '" text-anchor="middle" fill="' + (changed ? 'red' : 'black') + '">' + escapeHtml(o.slice(0, 2)) + '</text>';
+    });
+    svg += '</svg>';
+    let share = names.map(s => escapeHtml(s) + ' ' + now.filter(o => o === s).length).join(', ');
+    return '<p><b>' + title + '</b>: ' + (before ? moved + ' of ' + now.length + ' keys moved. ' : '') + 'Keys per server: ' + share + '.</p>' + svg;
+}
+
+</script>
+<div id="demo">
+  <label>servers <input type="text" id="servers" value="A, B, C, D" style="width: 60%;" /></label>
+  <button onClick="apply()">Apply</button>
+  <div id="assign"></div>
+</div>
+<script>
+apply();
+document.getElementById('servers').value = 'A, B, D';
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/90.663936">Using Name-Based Mappings to Increase Hit Rates</a> - Thaler and Ravishankar (1998), the original description.</li>
+<li><a rel="external" href="https://doi.org/10.1145/1073970.1074008">Weighted Distributed Hash Tables</a> - Schindelhauer and Schomaker (2005), the logarithmic weighting.</li>
+<li><a rel="external" href="https://doi.org/10.1145/258533.258660">Consistent Hashing and Random Trees</a> - Karger et al. (1997), the ring-based alternative.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../sparse-set/index.html">← Sparse Sets</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
