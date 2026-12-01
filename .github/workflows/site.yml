@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # pinned: ubuntu-latest moves between images, and Graphviz packaging differs between them
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
 
@@ -24,7 +25,11 @@ jobs:
           python-version: "3.12"
 
       - name: Install Graphviz
-        run: sudo apt-get update && sudo apt-get install -y graphviz
+        # on Ubuntu 26.04 the graphviz package ships only the dot layout; some figures use neato
+        run: |
+          sudo apt-get update && sudo apt-get install -y graphviz libgvplugin-neato-layout8
+          dot -V
+          echo 'graph { layout=neato; a -- b }' | dot -Tsvg > /dev/null
 
       - name: Regenerate figures
         run: sh docs/build.sh
