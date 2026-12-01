@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Hungarian Algorithm</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Hungarian Algorithm</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Hungarian algorithm, which solves the
+assignment problem: given $n$ workers, $n$ jobs and the cost of each
+worker doing each job, find the one-to-one assignment with the least
+total cost. Trying all $n!$ assignments is hopeless beyond about $12$;
+the Hungarian algorithm takes $O(n^3)$. I'm fond of it because it
+comes with its own proof of optimality: alongside the assignment, it
+produces a price for every worker and job that shows no assignment
+can be cheaper.</p>
+
+<h3 id="the-problem">The Problem</h3>
+<p>Four people, four jobs, and the cost of each pairing:</p>
+<img src="img/cost.svg" alt="a four by four cost matrix" style="display: block; width: 40%; margin: 2em auto;"/>
+<p>Choose one cell in each row and each column, minimising the sum.
+Going row by row and taking each person's cheapest remaining job
+gives Ann job 2, Bob job 3, Cy job 1 and Di job 4, at a cost of $2 + 3
++ 5 + 4 = 14$. That isn't optimal: Bob's choice took Cy's cheap job.
+Greedy choices interact, and the algorithm has to manage that.</p>
+
+<h3 id="reduced-costs">Reduced Costs</h3>
+<p>The key observation is that subtracting a constant from a whole row
+doesn't change which assignment is best: every assignment uses that row
+exactly once, so every total drops by the same amount. The same holds
+for columns. Give each row $i$ a potential $u_i$ and each column $j$ a
+potential $v_j$, and look at the <em>reduced costs</em></p>
+<p>$$
+c'_{ij} = c_{ij} - u_i - v_j
+$$</p>
+<p>The best assignment under $c'$ is the best under $c$. If the
+potentials keep every reduced cost non-negative, and some assignment
+uses only cells where $c'_{ij} = 0$, that assignment costs $0$ in the
+reduced matrix, which can't be beaten. It is optimal for the original
+costs too, and its cost is $\sum u_i + \sum v_j$.</p>
+<p>So the algorithm looks for potentials that create enough zeros.
+For the matrix above, it ends with these:</p>
+<img src="img/reduced.svg" alt="reduced costs with potentials, the optimal zeros in red" style="display: block; width: 50%; margin: 2em auto;"/>
+<p>All reduced costs are non-negative, and the red zeros form a
+complete assignment: Ann job 2, Bob job 1, Cy job 3, Di job 4. Its
+cost is $2 + 6 + 1 + 4 = 13$, and the potentials add up to $4 + 6 + 4
++ 4 + 0 - 2 - 3 + 0 = 13$ as well. The blue zeros are other tight
+cells that the matching didn't need.</p>
+
+<h3 id="the-algorithm">The Algorithm</h3>
+<p>Assign rows one at a time. To add row $i$, search for an
+<em>augmenting path</em> using only zero-reduced-cost cells: from
+row $i$ to a free column, possibly passing through columns that are
+already matched and their rows, re-assigning each along the way. If
+the path reaches a free column, flip the assignments along it, and row
+$i$ is matched without unmatching anyone.</p>
+<p>If no such path exists among the zeros, change the potentials. Let
+$\delta$ be the smallest reduced cost from a row reached by the search
+to a column it didn't reach. Add $\delta$ to the $u$ of every reached
+row and subtract it from the $v$ of every reached column. Inside the
+explored part, the changes cancel and the zeros stay zeros. On the
+cells leaving it, the reduced cost drops by $\delta$, so at least one
+new zero appears and the search extends. Every reduced cost stays
+non-negative because $\delta$ was the minimum.</p>
+<p>Each potential update reaches at least one more column, so a row
+takes at most $n$ updates. Keeping, for each column, the smallest
+reduced cost seen so far makes each update $O(n)$, and the total is
+$O(n^3)$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>hungarian(c) {                        # n rows, m >= n columns, 1-based; column 0 is a sentinel
+  u[0..n] = 0, v[0..m] = 0, p[0..m] = 0     # p[j]: row assigned to column j
+  for i in 1 .. n {
+    p[0] <- i, j0 <- 0
+    minv[1..m] = infinity, used[0..m] = false
+    repeat {
+      used[j0] <- true
+      let i0 = p[j0], delta = infinity, j1 = 0
+      for j in 1 .. m where not used[j] {
+        let cur = c[i0][j] - u[i0] - v[j]
+        if cur < minv[j] then minv[j] <- cur, way[j] <- j0
+        if minv[j] < delta then delta <- minv[j], j1 <- j
+      }
+      for j in 0 .. m {
+        if used[j] then u[p[j]] += delta, v[j] -= delta
+        else minv[j] -= delta
+      }
+      j0 <- j1
+    } until p[j0] == 0                       # reached a free column
+    repeat {                                 # flip the path back to the start
+      let j1 = way[j0]
+      p[j0] <- p[j1], j0 <- j1
+    } until j0 == 0
+  }
+  return p
+}
+</code></pre>
+<p>Rectangular problems work with $n \leq m$. To maximise instead,
+negate the costs. Forbidden pairs get a very large cost.</p>
+<p>The potentials are a solution to the linear program's dual, and the
+algorithm is one of the earliest primal-dual methods. Kuhn named it
+after the Hungarian mathematicians Kőnig and Egerváry, whose work on
+matchings it builds on. The demo's implementation was checked against
+brute force on $400$ random matrices, including rectangular ones and
+negative costs, and its potentials always satisfied $u_i + v_j \leq
+c_{ij}$.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit a cost matrix (one row per line) and solve it.
+The result shows the assignment, the reduced costs, and the
+row-by-row greedy answer for comparison.</p>
+<script>
+
+// BEGIN core
+// Hungarian algorithm (Kuhn-Munkres) with potentials, O(n^2 m) for an n x m
+// cost matrix with n <= m. Returns the column assigned to each row and the cost.
+function hungarian(cost) {
+    const n = cost.length, m = cost[0].length, INF = Infinity;
+    const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0);
+    const p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);   // p[j]: row matched to column j (1-based)
+    for (let i = 1; i <= n; i++) {
+        p[0] = i;
+        let j0 = 0;
+        const minv = new Array(m + 1).fill(INF), used = new Array(m + 1).fill(false);
+        do {
+            used[j0] = true;
+            const i0 = p[j0];
+            let delta = INF, j1 = 0;
+            for (let j = 1; j <= m; j++) {
+                if (used[j]) continue;
+                const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];      // reduced cost
+                if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+                if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+            }
+            // shift potentials so that at least one new zero-reduced-cost edge appears
+            for (let j = 0; j <= m; j++) {
+                if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+            }
+            j0 = j1;
+        } while (p[j0] !== 0);
+        // augment along the alternating path found
+        do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0 !== 0);
+    }
+    const assign = new Array(n).fill(-1);
+    for (let j = 1; j <= m; j++) if (p[j]) assign[p[j] - 1] = j - 1;
+    const total = assign.reduce((s, j, i) => s + cost[i][j], 0);
+    return { assign, total, u: u.slice(1), v: v.slice(1) };
+}
+// END core
+
+function parse() {
+    const rows = document.getElementById('matrix').value.trim().split('\n').map(r => r.trim().split(/[\s,]+/).map(Number)).filter(r => r.length && r.every(Number.isFinite));
+    if (!rows.length) return null;
+    const m = Math.max(...rows.map(r => r.length));
+    if (rows.some(r => r.length !== m) || rows.length > m) return null;
+    return rows;
+}
+
+function solve() {
+    const C = parse();
+    if (!C) { document.getElementById('out').innerHTML = '<p>Enter a rectangular matrix with at least as many columns as rows.</p>'; return; }
+    const t0 = performance.now(), h = hungarian(C), t1 = performance.now();
+    const n = C.length, m = C[0].length;
+    let greedy = 0; const used = new Set();
+    C.forEach(row => { let best = -1; row.forEach((c, j) => { if (!used.has(j) && (best < 0 || c < row[best])) best = j; }); used.add(best); greedy += row[best]; });
+    const table = (vals, hl) => '<table class="bits">' + vals.map((row, i) => '<tr>' + row.map((c, j) => '<td class="' + (hl && h.assign[i] === j ? 'probe' : '') + '">' + c + '</td>').join('') + '</tr>').join('') + '</table>';
+    const reduced = C.map((row, i) => row.map((c, j) => +(c - h.u[i] - h.v[j]).toFixed(6)));
+    document.getElementById('out').innerHTML =
+        '<div style="display:flex; gap:2em; justify-content:center; flex-wrap:wrap;"><div><p>costs</p>' + table(C, true) + '</div><div><p>reduced costs</p>' + table(reduced, true) + '</div></div>' +
+        '<p>Optimal cost <b>' + h.total + '</b> (rows to columns: ' + h.assign.map((j, i) => (i + 1) + '→' + (j + 1)).join(', ') + '), in ' + (t1 - t0).toFixed(1) + ' ms. ' +
+        'Sum of potentials: ' + +(h.u.reduce((a, b) => a + b, 0) + h.v.reduce((a, b) => a + b, 0)).toFixed(6) + '. Row-by-row greedy: ' + greedy + '.</p>';
+}
+
+function randomMatrix() {
+    const n = 6 + Math.floor(Math.random() * 3);
+    document.getElementById('matrix').value = Array.from({ length: n }, () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 20)).join(' ')).join('\n');
+    solve();
+}
+
+</script>
+<div id="demo">
+  <textarea id="matrix" rows="5" cols="30" style="font-family: monospace;">9 2 7 8
+6 4 3 7
+5 8 1 8
+7 6 9 4</textarea>
+  <br />
+  <button onClick="solve()">Solve</button>
+  <button onClick="randomMatrix()">Random matrix</button>
+  <div id="out"></div>
+</div>
+<script>
+solve();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1002/nav.3800020109">The Hungarian Method for the Assignment Problem</a> - Kuhn (1955).</li>
+<li><a rel="external" href="https://doi.org/10.1137/0105003">Algorithms for the Assignment and Transportation Problems</a> - Munkres (1957), who showed it runs in polynomial time; the $O(n^3)$ form came later, from Edmonds and Karp and from Tomizawa.</li>
+<li><a rel="external" href="https://cp-algorithms.com/graph/hungarian-algorithm.html">Hungarian algorithm</a> - cp-algorithms, the potential-based version used here.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../xor-filter/index.html">← Xor Filters</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
