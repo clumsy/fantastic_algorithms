@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>t-digest</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>t-digest</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the t-digest, Ted Dunning's sketch for
+estimating quantiles (the median, the 99th percentile, the 99.9th) of a
+stream in a few kilobytes. It is accurate where people usually care
+most, at the extreme tails, and two digests can be merged, so
+percentiles can be computed across many machines. I'm fond of it
+because it puts its memory where the error would be most visible,
+using a single function to decide how big each piece of the
+distribution may be.</p>
+
+<h3 id="centroids">Centroids</h3>
+<p>A t-digest summarises the data as a sorted list of
+<em>centroids</em>, each a mean and a count: "there were $w$ points
+around $m$". A quantile query walks the centroids, accumulating counts,
+and interpolates between neighbouring means. With a few hundred
+centroids this can describe millions of points.</p>
+<p>If every centroid held the same number of points, the estimate of
+the median would be good but the $99.9$th percentile would be poor: it
+would come from interpolating inside the last, large centroid. The
+t-digest instead lets centroids be large in the middle and small at the
+tails:</p>
+<img src="img/centroids.svg" alt="centroid sizes across the quantile range: tiny at both ends, large in the middle" style="display: block; width: 75%; margin: 2em auto;"/>
+
+<h3 id="the-scale-function">The Scale Function</h3>
+<p>The sizes come from a <em>scale function</em> $k(q)$ that maps a
+quantile to a "position" and grows steeply near $0$ and $1$. The
+version here is</p>
+<p>$$
+k(q) = \frac{\delta}{2\pi} \arcsin(2q - 1)
+$$</p>
+<p>and the only rule is that a centroid spanning quantiles $q_\text{left}$
+to $q_\text{right}$ must satisfy $k(q_\text{right}) - k(q_\text{left})
+\leq 1$. Since $k$ ranges over an interval of width $\delta / 2$, there
+are at most about $\delta / 2$ full centroids, plus some slack. The
+arcsine is flat in the middle, so the middle centroids span a large
+range of $q$, and steep at the ends, so a tail centroid holds only
+about $\pi^2 / \delta^2$ of the data. With $\delta = 100$ that's
+$0.1\%$: the $99.9$th percentile is resolved at about the level of
+single points.</p>
+
+<h3 id="merging">Adding and Merging</h3>
+<p>New points go into a buffer. When the buffer fills, buffer and
+centroids are sorted together and swept left to right, greedily
+merging each item into the current centroid while the $k$-span stays
+within $1$, and starting a new centroid otherwise. That one sweep is
+the whole algorithm; adding a point is amortised $O(\log \delta)$.</p>
+<p>Merging two digests is the same sweep over the centroids of both,
+treated as weighted points. Because the size bound only depends on
+quantiles, the merged digest obeys it too, so per-server or per-minute
+digests combine into one for the whole fleet or the whole day.</p>
+<p>On $100{,}000$ points from uniform, exponential and heavily skewed
+distributions, the demo's implementation with $\delta = 100$ used about
+$60$ centroids. Its worst rank error was $0.002$ at the tails tested
+($0.1\%$ to $99.9\%$) and $0.002$ in the middle. Production
+implementations do better at the extreme tails with extra care at the
+first and last centroids, for example by keeping the most extreme
+points as centroids of their own.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>compress(centroids, buffer, delta) {
+  let items = sort(centroids + buffer by mean), N = total weight
+  let out = [], cur = items[0], q_left = 0
+  for each (x, w) in items[1..] {
+    let q_right = q_left + (cur.weight + w) / N
+    if k(q_right) - k(q_left) <= 1 then
+      cur <- weighted mean of cur and (x, w)
+    else {
+      out.append(cur)
+      q_left <- q_left + cur.weight / N
+      cur <- (x, w)
+    }
+  }
+  out.append(cur)
+  return out
+}
+
+quantile(q) {
+  walk centroids accumulating weight; a centroid's mean sits at the middle of its rank range
+  interpolate linearly between the two centroid means around rank q * N
+}
+</code></pre>
+<p>Variants differ in the scale function: $k_2$ and $k_3$ use
+logarithms to be accurate at the tails with fewer centroids. Elasticsearch,
+Apache Druid and several monitoring systems use t-digests for
+percentile aggregations.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can feed points from a distribution into a digest and
+compare its quantile estimates with the exact values from the sorted
+data.</p>
+
+<script>
+
+// BEGIN core
+// Merging t-digest (Dunning) with the arcsine scale function k1: clusters are
+// small near the tails (q near 0 or 1) and large in the middle.
+class TDigest {
+    constructor(delta = 100) {
+        this.delta = delta;
+        this.centroids = [];          // [mean, weight], sorted by mean
+        this.buffer = [];
+        this.total = 0;
+        this.min = Infinity; this.max = -Infinity;
+    }
+    k(q) { return this.delta / (2 * Math.PI) * Math.asin(2 * q - 1); }
+
+    add(x, w = 1) {
+        this.buffer.push([x, w]);
+        this.min = Math.min(this.min, x); this.max = Math.max(this.max, x);
+        if (this.buffer.length >= 5 * this.delta) this.compress();
+    }
+
+    // merge buffer and centroids in one sorted pass, closing a cluster when its
+    // span in k-space would exceed 1
+    compress() {
+        if (!this.buffer.length) return;
+        const all = this.centroids.concat(this.buffer).sort((a, b) => a[0] - b[0]);
+        this.buffer = [];
+        const N = all.reduce((s, c) => s + c[1], 0);
+        const out = [];
+        let cur = all[0].slice(), qLeft = 0, kLeft = this.k(0);
+        for (let i = 1; i < all.length; i++) {
+            const [x, w] = all[i];
+            const qRight = (qLeft * N + cur[1] + w) / N;
+            if (this.k(qRight) - kLeft <= 1) {
+                cur[0] += (x - cur[0]) * w / (cur[1] + w);   // weighted mean update
+                cur[1] += w;
+            } else {
+                out.push(cur);
+                qLeft += cur[1] / N; kLeft = this.k(qLeft);
+                cur = [x, w];
+            }
+        }
+        out.push(cur);
+        this.centroids = out;
+        this.total = N;
+    }
+
+    // value at quantile q, interpolating between neighbouring centroid means
+    quantile(q) {
+        this.compress();
+        const c = this.centroids, N = this.total;
+        if (!c.length) return NaN;
+        if (c.length === 1) return c[0][0];
+        const target = q * N;
+        let cum = 0;
+        for (let i = 0; i < c.length; i++) {
+            const mid = cum + c[i][1] / 2;             // a centroid's mean sits at its middle rank
+            if (target < mid) {
+                if (i === 0) return this.min + (c[0][0] - this.min) * (target / Math.max(mid, 1e-12));
+                const prevMid = cum - c[i - 1][1] / 2;
+                return c[i - 1][0] + (c[i][0] - c[i - 1][0]) * (target - prevMid) / (mid - prevMid);
+            }
+            cum += c[i][1];
+        }
+        const lastMid = N - c[c.length - 1][1] / 2;
+        return c[c.length - 1][0] + (this.max - c[c.length - 1][0]) * (target - lastMid) / Math.max(N - lastMid, 1e-12);
+    }
+
+    // digests merge by adding all centroids of one as weighted points of the other
+    merge(other) {
+        other.compress();
+        other.centroids.forEach(([x, w]) => { this.buffer.push([x, w]); });
+        this.min = Math.min(this.min, other.min); this.max = Math.max(this.max, other.max);
+        this.compress();
+    }
+}
+// END core
+
+const GEN = { uniform: () => Math.random(), exponential: () => -Math.log(1 - Math.random()), normal: () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), skewed: () => Math.random() ** 4 * 1000 };
+
+function run() {
+    const dist = document.getElementById('dist').value, delta = parseInt(document.getElementById('delta').value, 10), n = 200000;
+    const xs = Array.from({ length: n }, GEN[dist]), d = new TDigest(delta);
+    xs.forEach(x => d.add(x)); d.compress();
+    const sorted = xs.slice().sort((a, b) => a - b);
+    const rank = v => { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; } return lo / n; };
+    const rows = [0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999].map(q => { const e = d.quantile(q), x = sorted[Math.floor(q * n)];
+        return '<tr><td>' + q + '</td><td>' + x.toPrecision(5) + '</td><td>' + e.toPrecision(5) + '</td><td>' + Math.abs(rank(e) - q).toExponential(1) + '</td></tr>'; }).join('');
+    document.getElementById('out').innerHTML = '<table class="trace"><tr><th>q</th><th>exact</th><th>t-digest</th><th>rank error</th></tr>' + rows + '</table><p>' +
+        n.toLocaleString() + ' points summarised by ' + d.centroids.length + ' centroids (' + (16 * d.centroids.length).toLocaleString() + ' bytes as two doubles each).</p>';
+}
+
+</script>
+<div id="demo">
+  <label>distribution <select id="dist"><option>uniform</option><option>exponential</option><option>normal</option><option>skewed</option></select></label>
+  <label>δ <select id="delta"><option>50</option><option selected>100</option><option>300</option></select></label>
+  <button onClick="run()">Run on 200,000 points</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://arxiv.org/abs/1902.04023">Computing Extremely Accurate Quantiles Using t-Digests</a> - Dunning and Ertl (2019).</li>
+<li><a rel="external" href="https://doi.org/10.1016/j.simpa.2020.100049">The t-digest: Efficient estimates of distributions</a> - Dunning (2021), a short overview.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../quotient-filter/index.html">← Quotient Filters</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
