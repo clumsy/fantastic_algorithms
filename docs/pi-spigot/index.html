@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>A Spigot for π</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>A Spigot for π</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the spigot algorithm of Rabinowitz and Wagon,
+which produces the decimal digits of $\pi$ one at a time, left to
+right, using only small integers: no big-number library and no
+floating point. It needs an array of about $\frac{10}{3} n$ integers for
+$n$ digits. I'm fond of it because it treats $\pi$ as a number written
+in a strange mixed-radix base where its digits are all $2$, and simply
+converts that to base ten.</p>
+
+<h3 id="a-strange-base">A Strange Base</h3>
+<p>From a series for $\pi$ one gets the nested form</p>
+<p>$$
+\pi = 2 + \frac{1}{3}\left(2 + \frac{2}{5}\left(2 + \frac{3}{7}\left(2 + \frac{4}{9}\left(2 + \cdots\right)\right)\right)\right)
+$$</p>
+<p>Read it like a number system: in ordinary decimal each digit is worth
+$\frac{1}{10}$ of the one to its left; here digit $i$ is worth
+$\frac{i}{2i+1}$ of the one to its left. In this base, $\pi$ is
+written $2.2222\ldots$:</p>
+<img src="img/radix.svg" alt="the mixed-radix array, all twos, with the radix of each position" style="display: block; width: 80%; margin: 2em auto;"/>
+
+<h3 id="converting-to-decimal">Converting to Decimal</h3>
+<p>To get the first decimal digit of a number in any base, multiply it
+by $10$ and take the integer part. Multiplying the array by $10$ is
+done digit by digit from the right: each position holds $10 \cdot a_i$
+plus the carry from its right neighbour, keeps the remainder modulo its
+own denominator $2i + 1$, and passes the quotient, times $i$, to its
+left. What comes out of the left end is the next decimal digit. Repeat
+$n$ times for $n$ digits.</p>
+<p>The array has to be about $\frac{10}{3} n$ long. Each position's
+radix is close to $\frac{1}{2}$, so each contributes about $\log_{10} 2
+\approx 0.3$ decimal digits of precision, and $n$ digits need about
+$n / 0.3$ positions before the truncated tail can no longer affect
+them.</p>
+
+<h3 id="held-digits">Held Digits</h3>
+<p>One catch: a digit that comes out can be $10$, which means the
+previous digit should have been one larger. So digits are released with
+a delay. Each new digit is held back as a <em>predigit</em>; $9$s are
+counted rather than released, because a later carry could turn a run of
+$9$s into $0$s and bump the digit before them. When a digit that's not
+$9$ arrives, the held ones are released. $\pi$ has a famous run of six
+$9$s starting at decimal place $762$, the "Feynman point", which this
+mechanism handles; the demo's tests check the first $1{,}000$ digits
+against Machin's formula computed with big integers.</p>
+<p>The demo also computes a few extra digits beyond those requested
+and drops them, so that held $9$s at the very end are resolved.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>pi_digits(n) {
+  let len = floor(10 n / 3) + 1, a[1..len] = 2
+  let nines = 0, predigit = 0
+  repeat n times {
+    let q = 0
+    for i from len down to 1 {          # multiply by 10, right to left
+      let x = 10 * a[i] + q * i
+      a[i] <- x mod (2i - 1)
+      q <- x div (2i - 1)
+    }
+    a[1] <- q mod 10;  q <- q div 10    # q is the next digit
+    if q == 9 then nines += 1
+    else if q == 10 then { output predigit + 1, then nines zeros; predigit <- 0; nines <- 0 }
+    else { output predigit, then nines nines; predigit <- q; nines <- 0 }
+  }
+  output predigit
+}
+</code></pre>
+<p>The algorithm is $O(n^2)$, much slower than the Chudnovsky series
+used for record computations, but its memory is a fixed array of small
+integers, which is why it shows up in microcontroller demos and
+programming puzzles. Gibbons' unbounded spigot removes the need to fix
+$n$ in advance, at the cost of big integers.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can generate any number of digits of $\pi$ and check them
+against Machin's formula.</p>
+
+<script>
+
+// BEGIN core
+// Rabinowitz and Wagon's spigot for pi: decimal digits from integer arithmetic
+// on an array in a mixed-radix base, with no big numbers.
+function piDigits(n) {
+    const m = n + 10;                                    // guard digits: held-back 9s near the end can still change
+    const len = Math.floor(10 * m / 3) + 1, a = new Array(len).fill(2);
+    let out = '', nines = 0, predigit = 0;
+    for (let j = 0; j < m; j++) {
+        let q = 0;
+        for (let i = len; i > 0; i--) {                  // multiply by 10 and normalise, right to left
+            const x = 10 * a[i - 1] + q * i;
+            a[i - 1] = x % (2 * i - 1);
+            q = Math.floor(x / (2 * i - 1));
+        }
+        a[0] = q % 10; q = Math.floor(q / 10);
+        if (q === 9) nines++;                            // hold back: a later carry may turn 9s into 0s
+        else if (q === 10) { out += String(predigit + 1) + '0'.repeat(nines); predigit = 0; nines = 0; }
+        else { if (j > 0) out += String(predigit); predigit = q; if (nines) { out += '9'.repeat(nines); nines = 0; } }
+    }
+    return (out + String(predigit) + '9'.repeat(nines)).slice(0, n);
+}
+
+// reference: Machin's formula with BigInt fixed point
+function piMachin(n) {
+    const scale = 10n ** BigInt(n + 10);
+    const arctanInv = x => { let sum = 0n, term = scale / x, k = 1n, sign = 1n; const x2 = x * x; while (term) { sum += sign * term / k; term /= x2; k += 2n; sign = -sign; } return sum; };
+    const pi = 4n * (4n * arctanInv(5n) - arctanInv(239n));
+    return pi.toString().slice(0, n);
+}
+// END core
+
+function run() {
+    const n = Math.max(1, Math.min(3000, parseInt(document.getElementById('n').value, 10) || 100));
+    const t0 = performance.now(), d = piDigits(n), t1 = performance.now(), ref = piMachin(n);
+    const pretty = d[0] + '.' + d.slice(1).replace(/(.{10})/g, '$1 ').trim();
+    const feynman = d.indexOf('999999');
+    document.getElementById('out').innerHTML = '<p style="font-family: monospace; word-break: break-all;">' + pretty + '</p><p>' + n.toLocaleString() + ' digits in ' + (t1 - t0).toFixed(0) + ' ms with an array of ' + (Math.floor(10 * (n + 10) / 3) + 1).toLocaleString() + ' small integers. ' +
+        (d === ref ? 'Matches Machin\'s formula.' : 'Differs from Machin\'s formula!') + (feynman >= 0 ? ' The six 9s start at decimal place ' + feynman + '.' : '') + '</p>';
+}
+
+</script>
+<div id="demo">
+  <label>digits <input type="number" id="n" value="800" min="1" max="3000" style="width: 6em;" /></label>
+  <button onClick="run()">Compute</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.2307/2975006">A Spigot Algorithm for the Digits of π</a> - Rabinowitz and Wagon (1995).</li>
+<li><a rel="external" href="https://doi.org/10.1080/00029890.2006.11920310">Unbounded Spigot Algorithms for the Digits of Pi</a> - Gibbons (2006).</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../fast-inverse-sqrt/index.html">← The Fast Inverse Square Root</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
