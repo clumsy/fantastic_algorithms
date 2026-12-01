@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bitap</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Bitap</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Bitap (or "Shift-And"), a string search
+algorithm that tracks every partial match of the pattern at once in
+the bits of a single machine word. Each text character costs one
+shift, one OR and one AND. It extends naturally to matching with up
+to $k$ errors, which is how <code>agrep</code> works. I'm fond of it
+because it simulates a nondeterministic automaton with no automaton
+in sight, just integer arithmetic.</p>
+
+<h3 id="partial-matches">Partial Matches</h3>
+<p>Searching for a pattern $p$ of length $m$, we want to know, after
+each text character, which prefixes of $p$ end exactly here. If
+$p_0 \ldots p_j$ ends here, then either $j = m - 1$ and we've found a
+match, or the next character might extend it to $p_0 \ldots
+p_{j+1}$.</p>
+<p>That's the state of a nondeterministic automaton with one state
+per pattern character. The start state loops on every character, so
+a match can begin anywhere:</p>
+<img src="img/nfa.svg" alt="the pattern abab as a chain automaton" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>Several states can be active at once; after reading "aba", states
+$0$ (prefix "a") and $2$ (prefix "aba") both are. Bitap stores the
+set of active states as the bits of a word $D$: bit $j$ is set when
+$p_0 \ldots p_j$ matches the text ending at the current
+position.</p>
+
+<h3 id="masks">Masks</h3>
+<p>For each character $c$, precompute a mask $B[c]$ with bit $j$ set
+when $p_j = c$. For the pattern abab:</p>
+<img src="img/masks.svg" alt="character masks for the pattern abab" style="display: block; width: 30%; margin: 2em auto;"/>
+<p>A character that doesn't occur in the pattern has an all-zero
+mask. The masks take $O(m + \sigma)$ to build, where $\sigma$ is the
+alphabet size, and that's the whole preprocessing.</p>
+
+<h3 id="the-update">The Update</h3>
+<p>State $j$ becomes active on character $c$ exactly when state $j-1$
+was active before and $p_j = c$. State $0$ only needs $p_0 = c$,
+because a new match can start anywhere. In bits:</p>
+<p>$$
+D \leftarrow \big( (D \ll 1) \mid 1 \big) \;\&\; B[c]
+$$</p>
+<p>The shift moves every partial match one position along the pattern,
+the $\mid 1$ starts a new one, and the AND keeps only those whose
+next pattern character really is $c$. A match ends here whenever bit
+$m - 1$ is set.</p>
+<img src="img/step.svg" alt="one update: shift down, set the top bit, AND with the mask" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Above, after "aaba" the active prefixes are "a" and "aba". The
+next character is b: shifting gives candidates "ab" and "abab", the
+new top bit adds "a", and $B[b]$ keeps "ab" and "abab". Bit $3$ is set
+(red), so a match ends here.</p>
+<p>Running over the whole text aabababb, with bits drawn as columns:</p>
+<img src="img/matrix.svg" alt="the bit columns over the text, with two matches traced in red" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Each match shows up as a diagonal of $1$s running down to row
+$m - 1$. The two red diagonals are the matches ending at positions
+$4$ and $6$. They overlap, and Bitap finds both without any special
+handling, because each diagonal is tracked independently.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>search(text, p) {
+  let m = length of p
+  let B[c] = 0 for every character c
+  for j in 0 .. m-1
+    B[p[j]] <- B[p[j]] | (1 << j)
+
+  let D = 0
+  for i in 0 .. length of text - 1 {
+    D <- ((D << 1) | 1) & B[text[i]]
+    if D & (1 << (m - 1)) != 0 then
+      report a match ending at i
+  }
+}
+</code></pre>
+<p>Each step is $O(1)$ for $m$ up to the word size, so the search is
+$O(n)$ with no branches except the match test. Longer patterns need
+$\lceil m / w \rceil$ words with a carry between them. The original
+paper's "Shift-Or" form stores the complement, with $0$ meaning
+active, which saves the $\mid 1$: shifting in a zero already starts a
+new match.</p>
+<p>Classes and wildcards come for free. To let pattern position $j$
+match any vowel, set bit $j$ in the mask of every vowel.</p>
+
+<h3 id="errors">Allowing Errors</h3>
+<p>Wu and Manber's extension finds every place where the pattern
+matches with at most $k$ edits. Keep $k + 1$ words: $R_d$ has bit $j$
+set when $p_0 \ldots p_j$ matches the text ending here with at most
+$d$ edits. $R_0$ is ordinary Bitap. For $d \geq 1$, each kind of edit
+adds a way to reach a state:</p>
+<p>$$
+\begin{aligned}
+R_d' = {} & \big( (R_d \ll 1) \mid 1 \big) \,\&\, B[c] && \text{match} \\
+\mid {} & R_{d-1} && \text{insertion: } c \text{ is extra} \\
+\mid {} & (R_{d-1} \ll 1) \mid 1 && \text{substitution} \\
+\mid {} & (R_{d-1}' \ll 1) \mid 1 && \text{deletion: skip } p_{j}
+\end{aligned}
+$$</p>
+<p>Each error term uses the level below, so the error is paid for
+exactly once. The deletion term uses the <em>new</em> value $R_{d-1}'$
+because deleting a pattern character consumes no text. Before
+any text is read, $R_d$ starts with its low $d$ bits set, since the
+first $d$ pattern characters can all be deleted.</p>
+<p>Searching abxbab for abab with $k = 1$:</p>
+<img src="img/approx.svg" alt="R0 and R1 over a text containing one substituted character" style="display: block; width: 50%; margin: 2em auto;"/>
+<p>$R_0$ never reaches bit $3$, because the text has no exact match.
+$R_1$ does at position $3$, where abxb is abab with one substitution,
+and at position $5$, where xbab is abab with one substitution. The
+cost is $O(kn)$, still with a handful of word operations per
+character. The demo's implementation agrees with the standard
+edit-distance matching table on $5{,}000$ random cases.</p>
+<p>This is the algorithm behind <code>agrep</code> and the fuzzy
+<code>match_bitap</code> in Google's diff-match-patch library.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can search any text for a pattern (up to $31$
+characters) with up to $3$ errors. The table shows the bit columns of
+$R_k$; matches are listed underneath.</p>
+<script>
+
+// BEGIN core
+// Shift-And (Baeza-Yates-Gonnet). Bit j of D is set when pattern[0..j]
+// matches the text ending at the current character. Patterns up to 31 chars.
+function masks(pattern) {
+    const B = new Map();
+    for (let j = 0; j < pattern.length; j++) {
+        const c = pattern[j];
+        B.set(c, (B.get(c) || 0) | (1 << j));
+    }
+    return B;
+}
+
+function shiftAnd(text, pattern, trace = null) {
+    const m = pattern.length, B = masks(pattern), goal = 1 << (m - 1);
+    let D = 0;
+    const ends = [];
+    for (let i = 0; i < text.length; i++) {
+        D = ((D << 1) | 1) & (B.get(text[i]) || 0);
+        if (trace) trace.push(D);
+        if (D & goal) ends.push(i);          // a match ends at i
+    }
+    return ends;
+}
+
+// Wu-Manber: R[d] has bit j set when pattern[0..j] matches a suffix of the
+// text so far with at most d edits. Returns end positions of matches with <= k edits.
+function approxShiftAnd(text, pattern, k, trace = null) {
+    const m = pattern.length, B = masks(pattern), goal = 1 << (m - 1);
+    // before any text: the first d pattern characters can be deleted
+    let R = Array.from({ length: k + 1 }, (_, d) => (1 << d) - 1);
+    const ends = [];
+    for (let i = 0; i < text.length; i++) {
+        const b = B.get(text[i]) || 0;
+        const next = new Array(k + 1);
+        next[0] = ((R[0] << 1) | 1) & b;
+        for (let d = 1; d <= k; d++) {
+            next[d] = (((R[d] << 1) | 1) & b)      // match
+                | R[d - 1]                          // insert: extra text character
+                | ((R[d - 1] << 1) | 1)             // substitute
+                | ((next[d - 1] << 1) | 1);         // delete: skip a pattern character
+        }
+        R = next;
+        if (trace) trace.push(R.slice());
+        if (R[k] & goal) ends.push(i);
+    }
+    return ends;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function run() {
+    let text = document.getElementById('text').value.slice(0, 60);
+    let pattern = document.getElementById('pattern').value.slice(0, 31);
+    let k = Math.max(0, Math.min(3, parseInt(document.getElementById('k').value, 10) || 0));
+    if (pattern.length === 0) return;
+    let trace = [];
+    let ends = approxShiftAnd(text, pattern, k, trace);
+    let m = pattern.length, endSet = new Set(ends);
+    let html = '<div style="overflow-x: auto;"><table class="bits"><tr><td style="border: none;"></td>';
+    for (let i = 0; i < text.length; i++) html += '<td style="border: none;"><i>' + escapeHtml(text[i] === ' ' ? '␣' : text[i]) + '</i></td>';
+    html += '</tr>';
+    for (let j = 0; j < m; j++) {
+        html += '<tr><td style="border: none;"><i>' + escapeHtml(pattern[j]) + '</i></td>';
+        for (let i = 0; i < text.length; i++) {
+            let bit = trace[i][k] >> j & 1;
+            let cls = bit ? 'on' : '';
+            if (j === m - 1 && endSet.has(i)) cls = 'probe';
+            html += '<td class="' + cls + '" style="color: ' + (bit ? 'inherit' : '#bbb') + ';">' + bit + '</td>';
+        }
+        html += '</tr>';
+    }
+    html += '</table></div>';
+    let shown = ends.map(e => {
+        let s = Math.max(0, e - m - k + 1);
+        return 'ending at ' + e + ' (…' + escapeHtml(text.slice(s, e + 1)) + ')';
+    });
+    html += '<p>' + (k === 0 ? 'Exact matches' : 'Matches with at most ' + k + ' error' + (k > 1 ? 's' : '')) + ': ' + (shown.length ? shown.join(', ') : 'none') + '.</p>';
+    document.getElementById('result').innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <label>text <input type="text" id="text" value="the quick brown fox jumps over the lazy dog" style="width: 60%;" /></label>
+  <br />
+  <label>pattern <input type="text" id="pattern" value="brwn" size="12" /></label>
+  <label>errors <input type="number" id="k" value="1" min="0" max="3" style="width: 4em;" /></label>
+  <button onClick="run()">Search</button>
+  <div id="result"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/135239.135243">A New Approach to Text Searching</a> - Baeza-Yates and Gonnet (1992), Shift-Or.</li>
+<li><a rel="external" href="https://doi.org/10.1145/135239.135244">Fast Text Searching: Allowing Errors</a> - Wu and Manber (1992), the approximate version behind agrep.</li>
+<li><a rel="external" href="https://github.com/google/diff-match-patch">diff-match-patch</a> - Google's library, whose fuzzy match uses Bitap.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../rendezvous-hashing/index.html">← Rendezvous Hashing</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

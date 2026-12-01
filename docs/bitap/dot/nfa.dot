@@ -1,0 +1,11 @@
+digraph nfa {
+  rankdir=LR;
+  node [shape=circle, fontname="Times", width=0.45, fixedsize=true];
+  edge [fontname="Times"];
+  s [label="", shape=circle, width=0.3];
+  q0 [label="a"]; q1 [label="b"]; q2 [label="a"]; q3 [label="b", shape=doublecircle];
+  s -> s [label="any"];
+  s -> q0 [label="a"]; q0 -> q1 [label="b"]; q1 -> q2 [label="a"]; q2 -> q3 [label="b"];
+  q0 [xlabel=<<font color="gray">bit 0</font>>]; q1 [xlabel=<<font color="gray">bit 1</font>>];
+  q2 [xlabel=<<font color="gray">bit 2</font>>]; q3 [xlabel=<<font color="gray">bit 3</font>>];
+}
