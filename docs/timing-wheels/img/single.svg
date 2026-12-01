@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="300pt" height="260pt" viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<path d="M111.7,37.6 A100,100 0 0 1 188.3,37.6 L167.2,88.4 A45.0,45.0 0 0 0 132.8,88.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="150.0" y="22.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">0</text>
+<path d="M188.3,37.6 A100,100 0 0 1 242.4,91.7 L191.6,112.8 A45.0,45.0 0 0 0 167.2,88.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="229.19595949289334" y="54.80404050710669" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<text x="201.2652416360247" y="83.73475836397532" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">E</text>
+<path d="M242.4,91.7 A100,100 0 0 1 242.4,168.3 L191.6,147.2 A45.0,45.0 0 0 0 191.6,112.8 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="262.0" y="134.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">2</text>
+<path d="M242.4,168.3 A100,100 0 0 1 188.3,222.4 L167.2,171.6 A45.0,45.0 0 0 0 191.6,147.2 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="229.19595949289334" y="213.1959594928933" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<path d="M188.3,222.4 A100,100 0 0 1 111.7,222.4 L132.8,171.6 A45.0,45.0 0 0 0 167.2,171.6 Z" fill="#ffeeee" stroke="red" stroke-width="2"/>
+<text x="150.0" y="246.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">4</text>
+<path d="M111.7,222.4 A100,100 0 0 1 57.6,168.3 L108.4,147.2 A45.0,45.0 0 0 0 132.8,171.6 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="70.80404050710669" y="213.19595949289334" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<path d="M57.6,168.3 A100,100 0 0 1 57.6,91.7 L108.4,112.8 A45.0,45.0 0 0 0 108.4,147.2 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="38.0" y="134.00000000000006" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<text x="77.5" y="135.00000000000003" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">A</text>
+<path d="M57.6,91.7 A100,100 0 0 1 111.7,37.6 L132.8,88.4 A45.0,45.0 0 0 0 108.4,112.8 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="70.80404050710669" y="54.80404050710666" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">7</text>
+<text x="150" y="135" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black" font-style="italic">now = 20</text>
+</svg>

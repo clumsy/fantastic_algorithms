@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="760pt" height="300pt" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<path d="M93.6,52.2 A95,95 0 0 1 166.4,52.2 L146.4,100.5 A42.75,42.75 0 0 0 113.6,100.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="130.0" y="37.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">0</text>
+<path d="M166.4,52.2 A95,95 0 0 1 217.8,103.6 L169.5,123.6 A42.75,42.75 0 0 0 146.4,100.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="205.66042558696057" y="68.33957441303941" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<path d="M217.8,103.6 A95,95 0 0 1 217.8,176.4 L169.5,156.4 A42.75,42.75 0 0 0 169.5,123.6 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="237.0" y="144.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">2</text>
+<path d="M217.8,176.4 A95,95 0 0 1 166.4,227.8 L146.4,179.5 A42.75,42.75 0 0 0 169.5,156.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="205.66042558696057" y="219.66042558696057" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<path d="M166.4,227.8 A95,95 0 0 1 93.6,227.8 L113.6,179.5 A42.75,42.75 0 0 0 146.4,179.5 Z" fill="#ffeeee" stroke="red" stroke-width="2"/>
+<text x="130.0" y="251.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">4</text>
+<path d="M93.6,227.8 A95,95 0 0 1 42.2,176.4 L90.5,156.4 A42.75,42.75 0 0 0 113.6,179.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="54.339574413039415" y="219.66042558696057" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<path d="M42.2,176.4 A95,95 0 0 1 42.2,103.6 L90.5,123.6 A42.75,42.75 0 0 0 90.5,156.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="23.0" y="144.00000000000006" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<text x="61.125" y="145.00000000000003" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">A</text>
+<path d="M42.2,103.6 A95,95 0 0 1 93.6,52.2 L113.6,100.5 A42.75,42.75 0 0 0 90.5,123.6 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="54.33957441303943" y="68.3395744130394" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">7</text>
+<text x="130" y="145" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black" font-style="italic">ticks</text>
+<text x="130" y="272" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">level 0: 1 slot = 1 tick</text>
+<path d="M343.6,52.2 A95,95 0 0 1 416.4,52.2 L396.4,100.5 A42.75,42.75 0 0 0 363.6,100.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="380.0" y="37.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">0</text>
+<path d="M416.4,52.2 A95,95 0 0 1 467.8,103.6 L419.5,123.6 A42.75,42.75 0 0 0 396.4,100.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="455.66042558696057" y="68.33957441303941" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<path d="M467.8,103.6 A95,95 0 0 1 467.8,176.4 L419.5,156.4 A42.75,42.75 0 0 0 419.5,123.6 Z" fill="#ffeeee" stroke="red" stroke-width="2"/>
+<text x="487.0" y="144.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">2</text>
+<path d="M467.8,176.4 A95,95 0 0 1 416.4,227.8 L396.4,179.5 A42.75,42.75 0 0 0 419.5,156.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="455.66042558696057" y="219.66042558696057" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<text x="428.70197955422344" y="193.70197955422344" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">B</text>
+<path d="M416.4,227.8 A95,95 0 0 1 343.6,227.8 L363.6,179.5 A42.75,42.75 0 0 0 396.4,179.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="380.0" y="251.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">4</text>
+<path d="M343.6,227.8 A95,95 0 0 1 292.2,176.4 L340.5,156.4 A42.75,42.75 0 0 0 363.6,179.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="304.33957441303943" y="219.66042558696057" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<path d="M292.2,176.4 A95,95 0 0 1 292.2,103.6 L340.5,123.6 A42.75,42.75 0 0 0 340.5,156.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="273.0" y="144.00000000000006" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<path d="M292.2,103.6 A95,95 0 0 1 343.6,52.2 L363.6,100.5 A42.75,42.75 0 0 0 340.5,123.6 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="304.33957441303943" y="68.3395744130394" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">7</text>
+<text x="380" y="145" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black" font-style="italic">×8</text>
+<text x="380" y="272" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">level 1: 1 slot = 8 ticks</text>
+<path d="M593.6,52.2 A95,95 0 0 1 666.4,52.2 L646.4,100.5 A42.75,42.75 0 0 0 613.6,100.5 Z" fill="#ffeeee" stroke="red" stroke-width="2"/>
+<text x="630.0" y="37.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">0</text>
+<path d="M666.4,52.2 A95,95 0 0 1 717.8,103.6 L669.5,123.6 A42.75,42.75 0 0 0 646.4,100.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="705.6604255869606" y="68.33957441303941" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<text x="678.7019795542235" y="96.29802044577654" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">C</text>
+<path d="M717.8,103.6 A95,95 0 0 1 717.8,176.4 L669.5,156.4 A42.75,42.75 0 0 0 669.5,123.6 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="737.0" y="144.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">2</text>
+<text x="698.875" y="145.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">D</text>
+<path d="M717.8,176.4 A95,95 0 0 1 666.4,227.8 L646.4,179.5 A42.75,42.75 0 0 0 669.5,156.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="705.6604255869606" y="219.66042558696057" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<path d="M666.4,227.8 A95,95 0 0 1 593.6,227.8 L613.6,179.5 A42.75,42.75 0 0 0 646.4,179.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="630.0" y="251.0" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">4</text>
+<path d="M593.6,227.8 A95,95 0 0 1 542.2,176.4 L590.5,156.4 A42.75,42.75 0 0 0 613.6,179.5 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="554.3395744130394" y="219.66042558696057" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<path d="M542.2,176.4 A95,95 0 0 1 542.2,103.6 L590.5,123.6 A42.75,42.75 0 0 0 590.5,156.4 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="523.0" y="144.00000000000006" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<path d="M542.2,103.6 A95,95 0 0 1 593.6,52.2 L613.6,100.5 A42.75,42.75 0 0 0 590.5,123.6 Z" fill="white" stroke="black" stroke-width="1"/>
+<text x="554.3395744130394" y="68.3395744130394" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">7</text>
+<text x="630" y="145" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black" font-style="italic">×64</text>
+<text x="630" y="272" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">level 2: 1 slot = 64 ticks</text>
+</svg>
