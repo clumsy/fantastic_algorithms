@@ -1,0 +1,29 @@
+digraph r {
+  node [fontname="Times", shape=circle, width=0.45, fixedsize=true];
+  edge [arrowhead=none];
+  ordering=out;
+  n1 [label="1", color=blue, fontcolor=blue, penwidth=2];
+  n1 -> n2;
+  n2 [label="2", color=blue, fontcolor=blue, penwidth=2];
+  n2 -> n3;
+  n3 [label="3", color=blue, fontcolor=blue, penwidth=2];
+  n3 -> n7;
+  n7 [label="7", color=blue, fontcolor=blue, penwidth=2];
+  n7 -> n8;
+  n8 [label="8"];
+  e8l [label="", style=invis, width=0.1]; n8 -> e8l [style=invis];
+  e8r [label="", style=invis, width=0.1]; n8 -> e8r [style=invis];
+  e7r [label="", style=invis, width=0.1]; n7 -> e7r [style=invis];
+  n3 -> n9;
+  n9 [label="9"];
+  e9l [label="", style=invis, width=0.1]; n9 -> e9l [style=invis];
+  e9r [label="", style=invis, width=0.1]; n9 -> e9r [style=invis];
+  n2 -> n4;
+  n4 [label="4"];
+  e4l [label="", style=invis, width=0.1]; n4 -> e4l [style=invis];
+  e4r [label="", style=invis, width=0.1]; n4 -> e4r [style=invis];
+  n1 -> n5;
+  n5 [label="5"];
+  e5l [label="", style=invis, width=0.1]; n5 -> e5l [style=invis];
+  e5r [label="", style=invis, width=0.1]; n5 -> e5r [style=invis];
+}
