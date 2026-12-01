@@ -13,6 +13,7 @@
       <div id="content">
         <h1>Algorithms</h1>
         <p>Short, illustrated posts on algorithms and data structures, each with a demo you can run in the page.</p>
+        <p><a href="#" id="random-post">Random post →</a></p>
         <ul id="posts">
           <li><a href="dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>
             <p class="desc">The state, transition and rationale behind the common LeetCode DP problems.</p></li>
@@ -83,5 +84,12 @@
         </ul>
       </div>
     </div>
+    <script>
+      document.getElementById('random-post').addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var links = document.querySelectorAll('#posts li > a');
+        if (links.length) window.location.href = links[Math.floor(Math.random() * links.length)].href;
+      });
+    </script>
   </body>
 </html>
