@@ -1,0 +1,35 @@
+digraph t {
+  node [shape=circle, fontname="Times", width=0.62, fixedsize=true];
+  edge [arrowhead=none];
+  ordering=out;
+  n10 [label=<<b>10</b><br/><font point-size="9" color="gray">95</font>>, color=red, fontcolor=red, penwidth=2];
+  n10 -> n5;
+  n5 [label=<<b>5</b><br/><font point-size="9" color="gray">91</font>>];
+  n5 -> n2;
+  n2 [label=<<b>2</b><br/><font point-size="9" color="gray">63</font>>];
+  n2 -> n1;
+  n1 [label=<<b>1</b><br/><font point-size="9" color="gray">12</font>>];
+  e1l [label="", style=invis, width=0.1]; n1 -> e1l [style=invis];
+  e1r [label="", style=invis, width=0.1]; n1 -> e1r [style=invis];
+  n2 -> n4;
+  n4 [label=<<b>4</b><br/><font point-size="9" color="gray">40</font>>];
+  n4 -> n3;
+  n3 [label=<<b>3</b><br/><font point-size="9" color="gray">18</font>>];
+  e3l [label="", style=invis, width=0.1]; n3 -> e3l [style=invis];
+  e3r [label="", style=invis, width=0.1]; n3 -> e3r [style=invis];
+  e4r [label="", style=invis, width=0.1]; n4 -> e4r [style=invis];
+  n5 -> n8;
+  n8 [label=<<b>8</b><br/><font point-size="9" color="gray">77</font>>];
+  n8 -> n7;
+  n7 [label=<<b>7</b><br/><font point-size="9" color="gray">55</font>>];
+  n7 -> n6;
+  n6 [label=<<b>6</b><br/><font point-size="9" color="gray">25</font>>];
+  e6l [label="", style=invis, width=0.1]; n6 -> e6l [style=invis];
+  e6r [label="", style=invis, width=0.1]; n6 -> e6r [style=invis];
+  e7r [label="", style=invis, width=0.1]; n7 -> e7r [style=invis];
+  n8 -> n9;
+  n9 [label=<<b>9</b><br/><font point-size="9" color="gray">30</font>>];
+  e9l [label="", style=invis, width=0.1]; n9 -> e9l [style=invis];
+  e9r [label="", style=invis, width=0.1]; n9 -> e9r [style=invis];
+  e10r [label="", style=invis, width=0.1]; n10 -> e10r [style=invis];
+}

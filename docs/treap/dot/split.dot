@@ -1,0 +1,36 @@
+digraph t {
+  node [shape=circle, fontname="Times", width=0.62, fixedsize=true];
+  edge [arrowhead=none];
+  ordering=out;
+  subgraph cluster_a { label="keys < 6"; fontname="Times"; style=dashed; color=gray;
+  a5 [label=<<b>5</b><br/><font point-size="9" color="gray">91</font>>, color=blue, fontcolor=blue];
+  a5 -> a2;
+  a2 [label=<<b>2</b><br/><font point-size="9" color="gray">63</font>>, color=blue, fontcolor=blue];
+  a2 -> a1;
+  a1 [label=<<b>1</b><br/><font point-size="9" color="gray">12</font>>, color=blue, fontcolor=blue];
+  ae1l [label="", style=invis, width=0.1]; a1 -> ae1l [style=invis];
+  ae1r [label="", style=invis, width=0.1]; a1 -> ae1r [style=invis];
+  a2 -> a4;
+  a4 [label=<<b>4</b><br/><font point-size="9" color="gray">40</font>>, color=blue, fontcolor=blue];
+  a4 -> a3;
+  a3 [label=<<b>3</b><br/><font point-size="9" color="gray">18</font>>, color=blue, fontcolor=blue];
+  ae3l [label="", style=invis, width=0.1]; a3 -> ae3l [style=invis];
+  ae3r [label="", style=invis, width=0.1]; a3 -> ae3r [style=invis];
+  ae4r [label="", style=invis, width=0.1]; a4 -> ae4r [style=invis];
+  ae5r [label="", style=invis, width=0.1]; a5 -> ae5r [style=invis];
+  }
+  subgraph cluster_b { label="keys ≥ 6"; fontname="Times"; style=dashed; color=gray;
+  b8 [label=<<b>8</b><br/><font point-size="9" color="gray">77</font>>, color=red, fontcolor=red];
+  b8 -> b7;
+  b7 [label=<<b>7</b><br/><font point-size="9" color="gray">55</font>>, color=red, fontcolor=red];
+  b7 -> b6;
+  b6 [label=<<b>6</b><br/><font point-size="9" color="gray">25</font>>, color=red, fontcolor=red];
+  be6l [label="", style=invis, width=0.1]; b6 -> be6l [style=invis];
+  be6r [label="", style=invis, width=0.1]; b6 -> be6r [style=invis];
+  be7r [label="", style=invis, width=0.1]; b7 -> be7r [style=invis];
+  b8 -> b9;
+  b9 [label=<<b>9</b><br/><font point-size="9" color="gray">30</font>>, color=red, fontcolor=red];
+  be9l [label="", style=invis, width=0.1]; b9 -> be9l [style=invis];
+  be9r [label="", style=invis, width=0.1]; b9 -> be9r [style=invis];
+  }
+}

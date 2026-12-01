@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Treaps</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Treaps</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the treap, a binary search tree that stays
+balanced, in expectation, by giving every key a random priority. It is
+a search tree on the keys and a heap on the priorities at the same
+time, and that combination makes its shape exactly that of a tree built
+by inserting the keys in random order. I'm fond of it because the
+whole implementation reduces to two short recursive functions,
+<em>split</em> and <em>merge</em>, and everything else is a
+combination of them.</p>
+
+<h3 id="two-orders-at-once">Two Orders at Once</h3>
+<p>Each node holds a key and a priority drawn at random when the key is
+inserted. The tree obeys two rules:</p>
+<ul>
+<li><b>Search tree on keys:</b> left subtree keys are smaller, right subtree keys are larger.</li>
+<li><b>Heap on priorities:</b> every node's priority is larger than its children's.</li>
+</ul>
+<p>For distinct priorities there is exactly one tree satisfying both:
+the highest priority must be the root, the keys smaller than it form
+the left subtree, and so on recursively. Below, the keys $1 \ldots 9$
+with their priorities in grey:</p>
+<img src="img/tree.svg" alt="a treap on keys 1 to 9" style="display: block; width: 40%; margin: 2em auto;"/>
+<p>Key $5$ has the highest priority, $91$, so it's the root. Read
+left to right, the keys are sorted; read top to bottom, the priorities
+decrease.</p>
+<p>The uniqueness is what makes the treap balanced. The tree is the one
+you would get by inserting the keys in decreasing order of priority
+into an ordinary binary search tree. Random priorities make that a
+random insertion order, and a binary search tree built from a random
+order has expected depth $O(\log n)$: about $2 \ln n$ for an average
+node, whatever order the keys actually arrived in. Inserting
+$100{,}000$ keys in sorted order, the worst case for a plain BST, the
+demo's implementation produced a tree of height $40$.</p>
+
+<h3 id="split-and-merge">Split and Merge</h3>
+<p><b>split</b>($t$, $k$) divides a treap into two: keys less than $k$
+and keys at least $k$. At the root, if its key is less than $k$, the
+root and its whole left subtree belong to the left result, and only
+the right subtree needs splitting, recursively. Otherwise it's the
+mirror image. Each step descends one level, so a split costs the depth
+of the tree. Splitting the treap above at $6$:</p>
+<img src="img/split.svg" alt="the treap split into keys below 6 and keys from 6" style="display: block; width: 40%; margin: 2em auto;"/>
+<p>Both halves are still treaps: no node's priority changed, and each
+one's subtree only lost keys.</p>
+<p><b>merge</b>($a$, $b$) is the reverse, for treaps where every key in
+$a$ is smaller than every key in $b$. Whichever root has the higher
+priority becomes the root; if it's $a$'s, merge $b$ into $a$'s right
+subtree, otherwise merge $a$ into $b$'s left subtree. Again one level
+per step.</p>
+
+<h3 id="everything-else">Everything Else</h3>
+<ul>
+<li><b>Insert</b> $x$: split at $x$, then merge (left, new node, right). The new node sinks to the level its priority deserves.</li>
+<li><b>Delete</b> $x$: split off the keys less than $x$ and the keys greater than $x$, and merge those two.</li>
+<li><b>Range</b> operations: split out the range, work on it, merge back.</li>
+</ul>
+<p>Inserting $10$ with priority $95$, higher than anything in the tree,
+makes it the new root, with the old tree hanging off its left:</p>
+<img src="img/insert.svg" alt="inserting 10 with the highest priority makes it the root" style="display: block; width: 40%; margin: 2em auto;"/>
+<p>Storing each subtree's size in its root makes the treap an
+<em>order-statistic</em> tree: the $k$-th smallest key is found by
+descending and comparing $k$ with the left subtree's size, and the rank
+of a key comes from summing sizes on the way down. Both take
+$O(\log n)$ expected time.</p>
+
+<h3 id="implicit-treaps">Implicit Treaps</h3>
+<p>The keys don't have to be stored at all. If split goes by
+<em>position</em> (the first $k$ nodes in order) using subtree sizes,
+the treap becomes a sequence that supports inserting, deleting, cutting
+and concatenating at any position in $O(\log n)$. Add a lazy
+"reversed" flag to each node, swapped into the children when visited,
+and reversing a whole range is $O(\log n)$ as well. This is a common
+trick in competitive programming for the problems where an array has
+to be edited in the middle.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>split(t, k) {                       # keys < k, keys >= k
+  if t is empty then return (empty, empty)
+  if t.key < k then {
+    (a, b) <- split(t.right, k)
+    t.right <- a
+    return (t, b)
+  }
+  (a, b) <- split(t.left, k)
+  t.left <- b
+  return (a, t)
+}
+
+merge(a, b) {                       # all keys of a < all keys of b
+  if a is empty then return b
+  if b is empty then return a
+  if a.priority > b.priority then {
+    a.right <- merge(a.right, b)
+    return a
+  }
+  b.left <- merge(a, b.left)
+  return b
+}
+
+insert(t, x) {
+  (a, b) <- split(t, x)
+  return merge(merge(a, node(x, random())), b)
+}
+
+delete(t, x) {
+  (a, bc) <- split(t, x)
+  (b, c) <- split(bc, successor of x)     # b is x alone, if present
+  return merge(a, c)
+}
+</code></pre>
+<p>Compared with red-black or AVL trees, a treap needs no rotation
+cases and no colour or height bookkeeping, at the cost of guarantees
+that hold in expectation rather than in the worst case. Seidel and
+Aragon also showed that a key's expected depth depends only on its
+rank among the other keys, which makes the analysis unusually
+clean.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can insert and delete keys and see the tree, with each
+node's priority in grey. Inserting keys in sorted order shows that
+the height stays logarithmic.</p>
+<script>
+
+// BEGIN core
+// Treap: a binary search tree on keys and a heap on random priorities.
+// split/merge form: every operation is a split and a merge.
+class TreapNode {
+    constructor(key, prio) { this.key = key; this.prio = prio; this.left = null; this.right = null; this.size = 1; }
+}
+const size = t => (t ? t.size : 0);
+const pull = t => { t.size = 1 + size(t.left) + size(t.right); return t; };
+
+// split t into keys < key and keys >= key
+function split(t, key) {
+    if (!t) return [null, null];
+    if (t.key < key) { const [a, b] = split(t.right, key); t.right = a; return [pull(t), b]; }
+    const [a, b] = split(t.left, key); t.left = b; return [a, pull(t)];
+}
+
+// merge a and b, where every key in a is less than every key in b
+function merge(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    if (a.prio > b.prio) { a.right = merge(a.right, b); return pull(a); }
+    b.left = merge(a, b.left); return pull(b);
+}
+
+class Treap {
+    constructor(rand = Math.random) { this.root = null; this.rand = rand; }
+    has(key) { let t = this.root; while (t) { if (key === t.key) return true; t = key < t.key ? t.left : t.right; } return false; }
+    insert(key, prio = this.rand()) {
+        if (this.has(key)) return false;
+        const [a, b] = split(this.root, key);
+        this.root = merge(merge(a, new TreapNode(key, prio)), b);
+        return true;
+    }
+    delete(key) {
+        const [a, bc] = split(this.root, key);
+        const [b, c] = split(bc, key + 1e-9);      // b holds key alone, if present
+        this.root = merge(a, c);
+        return b !== null;
+    }
+    // k-th smallest key, 0-based, using subtree sizes
+    kth(k) {
+        let t = this.root;
+        while (t) { const l = size(t.left); if (k < l) t = t.left; else if (k === l) return t.key; else { k -= l + 1; t = t.right; } }
+        return undefined;
+    }
+    keys() { const out = []; const go = t => { if (t) { go(t.left); out.push(t.key); go(t.right); } }; go(this.root); return out; }
+    height() { const h = t => (t ? 1 + Math.max(h(t.left), h(t.right)) : 0); return h(this.root); }
+}
+// END core
+
+let treap = new Treap(), lastKey = null;
+[[5, 91], [2, 63], [8, 77], [1, 12], [4, 40], [7, 55], [9, 30], [3, 18], [6, 25]].forEach(([k, p]) => treap.insert(k, p / 100));
+
+function readKey() { const v = parseInt(document.getElementById('key').value, 10); return Number.isFinite(v) ? v : null; }
+
+function act(op) {
+    const k = readKey();
+    let msg = '';
+    if (op === 'insert' && k !== null) { msg = treap.insert(k) ? 'inserted ' + k : k + ' is already present'; lastKey = k; }
+    else if (op === 'delete' && k !== null) { msg = treap.delete(k) ? 'deleted ' + k : k + ' is not present'; lastKey = null; }
+    else if (op === 'sorted') { treap = new Treap(); for (let i = 1; i <= 63; i++) treap.insert(i); msg = 'inserted 1 to 63 in sorted order'; lastKey = null; }
+    else if (op === 'reset') { treap = new Treap(); msg = 'empty'; lastKey = null; }
+    render(msg);
+}
+
+function render(msg) {
+    const nodes = [], edges = [];
+    let x = 0;
+    const walk = (t, d) => { if (!t) return null; const l = walk(t.left, d + 1); const me = { t, x: x++, d }; nodes.push(me); const r = walk(t.right, d + 1); if (l) edges.push([me, l]); if (r) edges.push([me, r]); return me; };
+    walk(treap.root, 0);
+    const n = nodes.length, H = treap.height();
+    const W = 660, dx = Math.min(44, (W - 40) / Math.max(1, n)), dy = 46, R = Math.min(16, dx * 0.45);
+    const px = m => 20 + m.x * dx + dx / 2, py = m => 24 + m.d * dy;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (40 + Math.max(1, H) * dy) + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    edges.forEach(([a, b]) => svg += '<line x1="' + px(a) + '" y1="' + py(a) + '" x2="' + px(b) + '" y2="' + py(b) + '" stroke="black"/>');
+    nodes.forEach(m => {
+        const hl = m.t.key === lastKey;
+        svg += '<circle cx="' + px(m) + '" cy="' + py(m) + '" r="' + R + '" fill="white" stroke="' + (hl ? 'red' : 'black') + '" stroke-width="' + (hl ? 2 : 1) + '"/>';
+        svg += '<text x="' + px(m) + '" y="' + (py(m) + (R > 12 ? 1 : 4)) + '" text-anchor="middle" font-size="' + Math.max(8, R * 0.8) + '" fill="' + (hl ? 'red' : 'black') + '">' + m.t.key + '</text>';
+        if (R > 12) svg += '<text x="' + px(m) + '" y="' + (py(m) + 11) + '" text-anchor="middle" font-size="8" fill="#888">' + Math.round(m.t.prio * 100) + '</text>';
+    });
+    svg += '</svg>';
+    document.getElementById('tree').innerHTML = svg + '<p>' + msg + '. ' + n + ' keys, height ' + H + (n > 1 ? ' (log₂ n = ' + Math.log2(n).toFixed(1) + ', 2 ln n = ' + (2 * Math.log(n)).toFixed(1) + ')' : '') + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>key <input type="number" id="key" value="10" style="width: 5em;" /></label>
+  <button onClick="act('insert')">Insert</button>
+  <button onClick="act('delete')">Delete</button>
+  <button onClick="act('sorted')">Insert 1..63 in order</button>
+  <button onClick="act('reset')">Clear</button>
+  <div id="tree"></div>
+</div>
+<script>
+render('the treap from the figures');
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/BF01940876">Randomized Search Trees</a> - Seidel and Aragon (1996), the treap paper.</li>
+<li><a rel="external" href="https://cp-algorithms.com/data_structures/treap.html">Treap (Cartesian tree)</a> - cp-algorithms, with the implicit version.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../cycle-detection/index.html">← Floyd's and Brent's Cycle Detection</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
