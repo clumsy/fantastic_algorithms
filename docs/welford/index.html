@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Welford's Algorithm</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Welford's Algorithm</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Welford's algorithm for computing the mean and
+variance of a stream in one pass, with constant memory, without the
+numerical collapse that ruins the textbook one-pass formula. It also
+covers the merge rule that lets partial results from different
+machines be combined exactly. I'm fond of it because the fix is a
+reordering of the same arithmetic, and the update has a neat
+symmetry: the old error times the new error.</p>
+
+<h3 id="the-textbook-formula">The Textbook Formula</h3>
+<p>The sample variance is</p>
+<p>$$
+s^2 = \frac{1}{n - 1} \sum_i (x_i - \bar{x})^2
+$$</p>
+<p>which needs the mean before the sum, so two passes over the data.
+Expanding the square gives a one-pass version:</p>
+<p>$$
+s^2 = \frac{1}{n-1} \left( \sum_i x_i^2 - \frac{1}{n} \Big(\sum_i x_i\Big)^2 \right)
+$$</p>
+<p>Algebraically it's identical. Numerically it subtracts two huge,
+nearly equal numbers. Take $4, 7, 13, 16$ (variance $30$) and add a
+constant offset to every value, which shouldn't change the variance
+at all:</p>
+<img src="img/error.svg" alt="relative error of the naive formula and Welford's as the offset grows" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>With an offset of $10^8$ the naive formula gives $29.33$. At $10^9$
+it gives $-170.67$, a negative variance. At $10^{12}$ it gives $0$.
+The data are timestamps or prices, say, and the computation reports
+that they don't vary. Doubles carry about $16$ significant digits,
+and $\sum x_i^2$ spends twice as many digits as the data have before
+any useful ones are left.</p>
+<p>Welford's result stays exactly $30$ up to an offset of $10^{15}$.
+At $10^{16}$ even the inputs can't be stored exactly in a double
+($10^{16} + 13$ rounds to $10^{16} + 12$), so no method can
+recover them.</p>
+
+<h3 id="the-update">The Update</h3>
+<p>Keep three numbers: the count $n$, the running mean $\bar{x}$, and
+$M_2 = \sum (x_i - \bar{x})^2$ over the values seen so far. When $x$
+arrives:</p>
+<p>$$
+\begin{aligned}
+n &\leftarrow n + 1 \\
+\delta &= x - \bar{x}_{\text{old}} \\
+\bar{x}_{\text{new}} &= \bar{x}_{\text{old}} + \delta / n \\
+M_2 &\leftarrow M_2 + \delta \cdot (x - \bar{x}_{\text{new}})
+\end{aligned}
+$$</p>
+<p>and $s^2 = M_2 / (n - 1)$ at any point. The increment to $M_2$ is
+the distance from the old mean times the distance from the new mean.
+Every quantity is a deviation from the mean, so the arithmetic works
+at the scale of the spread, not the scale of the values.</p>
+<p>For $4, 7, 13, 16$:</p>
+<img src="img/steps.svg" alt="Welford's state after each of four values" style="display: block; width: 45%; margin: 2em auto;"/>
+<p>For instance, $13$ arrives when the mean is $5.5$, so $\delta =
+7.5$; the new mean is $8$, and $M_2$ grows by $7.5 \times 5 = 37.5$.
+At the end $M_2 = 90$ and $s^2 = 90 / 3 = 30$.</p>
+<p><b>Why the update is exact.</b> Adding $x$ changes $M_2$ in two
+ways: a new term for $x$, and a shift of every old term because the
+mean moved by $\delta / n$. Working through the sums, the combined
+change is $\frac{n-1}{n} \delta^2$, and since $x - \bar{x}_{\text{new}} =
+\frac{n-1}{n} \delta$, that equals $\delta \cdot (x -
+\bar{x}_{\text{new}})$. Nothing is approximated; the method only
+avoids forming large intermediate values.</p>
+
+<h3 id="merging">Merging</h3>
+<p>Chan, Golub and LeVeque gave the rule for combining two summaries
+$(n_a, \bar{x}_a, M_{2,a})$ and $(n_b, \bar{x}_b, M_{2,b})$:</p>
+<p>$$
+\begin{aligned}
+n &= n_a + n_b, \qquad \delta = \bar{x}_b - \bar{x}_a \\
+\bar{x} &= \bar{x}_a + \delta \cdot n_b / n \\
+M_2 &= M_{2,a} + M_{2,b} + \delta^2 \cdot n_a n_b / n
+\end{aligned}
+$$</p>
+<p>The last term is the spread <em>between</em> the two groups, added to
+the spread within each. Merging a single value ($n_b = 1$, $M_{2,b} =
+0$) gives back Welford's update. In the demo's tests, merging random
+splits always matches the sequential result to within $10^{-7}$.</p>
+<p>That makes the computation parallel: each thread, shard or
+partition keeps its own triple, and the triples are combined in any
+order or tree shape.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>let n = 0, mean = 0, M2 = 0
+
+push(x) {
+  n <- n + 1
+  let delta = x - mean
+  mean <- mean + delta / n
+  M2 <- M2 + delta * (x - mean)      # uses the updated mean
+}
+
+variance() = M2 / (n - 1)            # sample; M2 / n for population
+
+merge(a, b) {
+  let n = a.n + b.n
+  let delta = b.mean - a.mean
+  return (n,
+          a.mean + delta * b.n / n,
+          a.M2 + b.M2 + delta^2 * a.n * b.n / n)
+}
+</code></pre>
+<p>Higher moments (skewness, kurtosis) and covariance between two
+streams follow the same pattern with more terms. For an
+exponentially weighted version, which forgets old data, replace $1/n$
+with a fixed weight $\alpha$.</p>
+<p>When the data fit in memory, the two-pass formula is just as
+accurate and simpler. Welford's algorithm is for when they don't:
+streams, sensors, query engines, and anything that reports running
+statistics.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter numbers and an offset added to each one, and
+compare the naive formula with Welford's. The second part splits the
+data into two halves, summarises each, and merges them.</p>
+<script>
+
+// BEGIN core
+// Welford's online mean and variance, and Chan et al.'s merge.
+class RunningStats {
+    constructor() { this.n = 0; this.mean = 0; this.m2 = 0; }
+
+    push(x) {
+        this.n++;
+        const d = x - this.mean;           // distance from the old mean
+        this.mean += d / this.n;
+        this.m2 += d * (x - this.mean);    // old distance times new distance
+    }
+
+    variance() { return this.n > 1 ? this.m2 / (this.n - 1) : 0; }  // sample variance
+
+    static merge(a, b) {
+        const out = new RunningStats();
+        out.n = a.n + b.n;
+        if (out.n === 0) return out;
+        const d = b.mean - a.mean;
+        out.mean = a.mean + d * b.n / out.n;
+        out.m2 = a.m2 + b.m2 + d * d * a.n * b.n / out.n;
+        return out;
+    }
+}
+
+// the textbook one-pass formula, for comparison
+function naiveVariance(xs) {
+    let s = 0, s2 = 0;
+    for (const x of xs) { s += x; s2 += x * x; }
+    const n = xs.length;
+    return (s2 - s * s / n) / (n - 1);
+}
+// END core
+
+function readData() {
+    let base = document.getElementById('data').value.split(',').map(s => parseFloat(s.trim())).filter(Number.isFinite);
+    let off = parseFloat(document.getElementById('offset').value);
+    if (!Number.isFinite(off)) off = 0;
+    return { base, off, xs: base.map(v => v + off) };
+}
+
+function fmt(v) {
+    return Number.isFinite(v) ? (Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(6) : String(+v.toFixed(9))) : String(v);
+}
+
+function run() {
+    let { base, off, xs } = readData();
+    if (xs.length < 2) { document.getElementById('out').innerHTML = '<p>Enter at least two numbers.</p>'; return; }
+    // reference: two-pass on the un-offset values (the offset can't change the variance)
+    let mu = base.reduce((a, b) => a + b, 0) / base.length;
+    let truth = base.reduce((a, b) => a + (b - mu) ** 2, 0) / (base.length - 1);
+    let w = new RunningStats();
+    xs.forEach(x => w.push(x));
+    let naive = naiveVariance(xs);
+    let half = Math.floor(xs.length / 2);
+    let A = new RunningStats(), B = new RunningStats();
+    xs.slice(0, half).forEach(x => A.push(x));
+    xs.slice(half).forEach(x => B.push(x));
+    let M = RunningStats.merge(A, B);
+    let rel = v => truth === 0 ? (v === 0 ? '0' : '∞') : (100 * Math.abs(v - truth) / truth).toPrecision(2) + '%';
+    document.getElementById('out').innerHTML =
+        '<ul>' +
+        '<li>True variance (two-pass on the values without the offset): <b>' + fmt(truth) + '</b></li>' +
+        '<li>Naive Σx² − (Σx)²/n: <b style="color: red;">' + fmt(naive) + '</b> (error ' + rel(naive) + ')</li>' +
+        '<li>Welford: <b style="color: blue;">' + fmt(w.variance()) + '</b> (error ' + rel(w.variance()) + ')</li>' +
+        '<li>Merged from halves of ' + A.n + ' and ' + B.n + ': ' + fmt(M.variance()) + ', mean ' + fmt(M.mean) + '</li>' +
+        '</ul>';
+}
+
+</script>
+<div id="demo">
+  <label>numbers <input type="text" id="data" value="4, 7, 13, 16" style="width: 50%;" /></label>
+  <label>offset <select id="offset" onchange="run()">
+    <option value="0">0</option><option value="1e6">10^6</option><option value="1e8">10^8</option>
+    <option value="1e9" selected>10^9</option><option value="1e12">10^12</option><option value="1e15">10^15</option>
+  </select></label>
+  <button onClick="run()">Compute</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1080/00401706.1962.10490022">Note on a Method for Calculating Corrected Sums of Squares and Products</a> - Welford (1962).</li>
+<li><a rel="external" href="https://doi.org/10.1080/00031305.1983.10483115">Algorithms for Computing the Sample Variance: Analysis and Recommendations</a> - Chan, Golub and LeVeque (1983), including the merge rule.</li>
+<li><a rel="external" href="https://www.johndcook.com/blog/standard_deviation/">Accurately computing running variance</a> - John D. Cook, a short practical write-up.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../floyd-sampling/index.html">← Floyd's Sampling Algorithm</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

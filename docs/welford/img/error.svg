@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="560pt" height="280pt" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<path d="M70,234 L550,234" fill="none" stroke="black" stroke-width="1"/>
+<path d="M70,234 L70,12" fill="none" stroke="black" stroke-width="1"/>
+<text x="70.0" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">1</text>
+<text x="128.75" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^2</text>
+<text x="187.5" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^4</text>
+<text x="246.25" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^6</text>
+<text x="305.0" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^8</text>
+<text x="363.75" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^10</text>
+<text x="422.5" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^12</text>
+<text x="481.25" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^14</text>
+<text x="540.0" y="252" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">10^16</text>
+<text x="62" y="226.73684210526315" text-anchor="end" font-family="Times,serif" font-size="11" fill="black">1e-16</text>
+<text x="62" y="181.68421052631578" text-anchor="end" font-family="Times,serif" font-size="11" fill="black">1e-12</text>
+<text x="62" y="136.63157894736844" text-anchor="end" font-family="Times,serif" font-size="11" fill="black">1e-8</text>
+<text x="62" y="91.57894736842104" text-anchor="end" font-family="Times,serif" font-size="11" fill="black">1e-4</text>
+<text x="62" y="46.52631578947367" text-anchor="end" font-family="Times,serif" font-size="11" fill="black">1e0</text>
+<text x="315.0" y="274" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black" font-style="italic">offset added to 4, 7, 13, 16</text>
+<text x="74" y="10" text-anchor="start" font-family="Times,serif" font-size="13" fill="black" font-style="italic">relative error of the variance</text>
+<path d="M70,42.52631578947367 L550,42.52631578947367" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="548" y="37.52631578947367" text-anchor="end" font-family="Times,serif" font-size="11" fill="#999999">100% wrong</text>
+<path d="M70.0,234.0 L99.375,234.0 L128.75,234.0 L158.125,234.0 L187.5,234.0 L216.875,234.0 L246.25,234.0 L275.625,234.0 L305.0,61.14670936568018 L334.375,33.23022357320218 L363.75,20.0 L393.125,42.52631578947367 L422.5,42.52631578947367 L451.875,20.0 L481.25,42.52631578947367 L510.625,42.52631578947367 L540.0,20.0" fill="none" stroke="red" stroke-width="1"/>
+<circle cx="70.0" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="99.375" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="128.75" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="158.125" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="187.5" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="216.875" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="246.25" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="275.625" cy="234.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="305.0" cy="61.14670936568018" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="334.375" cy="33.23022357320218" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="363.75" cy="20.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="393.125" cy="42.52631578947367" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="422.5" cy="42.52631578947367" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="451.875" cy="20.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="481.25" cy="42.52631578947367" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="510.625" cy="42.52631578947367" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<circle cx="540.0" cy="20.0" r="2.5" fill="white" stroke="red" stroke-width="1"/>
+<path d="M70.0,234.0 L99.375,234.0 L128.75,234.0 L158.125,234.0 L187.5,234.0 L216.875,234.0 L246.25,234.0 L275.625,234.0 L305.0,234.0 L334.375,234.0 L363.75,234.0 L393.125,234.0 L422.5,234.0 L451.875,234.0 L481.25,234.0 L510.625,234.0 L540.0,53.27409984315872" fill="none" stroke="blue" stroke-width="1"/>
+<circle cx="70.0" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="99.375" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="128.75" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="158.125" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="187.5" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="216.875" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="246.25" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="275.625" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="305.0" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="334.375" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="363.75" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="393.125" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="422.5" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="451.875" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="481.25" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="510.625" cy="234.0" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<circle cx="540.0" cy="53.27409984315872" r="2.5" fill="white" stroke="blue" stroke-width="1"/>
+<text x="352.0" y="87.57894736842104" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">naive Σx² − (Σx)²/n</text>
+<text x="334.375" y="213.7263157894737" text-anchor="start" font-family="Times,serif" font-size="13" fill="blue">Welford</text>
+</svg>
