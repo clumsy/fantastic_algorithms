@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="688pt" height="230pt" viewBox="0 0 688 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="141.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0</text>
+<rect x="110" y="40" width="62" height="34" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="141.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black"></text>
+<text x="141.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="100" y="100" text-anchor="end" font-family="Times,serif" font-size="12" fill="black" font-style="italic">occupied</text>
+<text x="141.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="100" y="122" text-anchor="end" font-family="Times,serif" font-size="12" fill="black" font-style="italic">continuation</text>
+<text x="141.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="100" y="144" text-anchor="end" font-family="Times,serif" font-size="12" fill="black" font-style="italic">shifted</text>
+<text x="203.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">1</text>
+<rect x="172" y="40" width="62" height="34" fill="white" stroke="red" stroke-width="2"/>
+<text x="203.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">r=2</text>
+<text x="203.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="203.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="203.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="203.0" y="180" text-anchor="middle" font-family="Times,serif" font-size="11" fill="red">home 1</text>
+<text x="265.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">2</text>
+<rect x="234" y="40" width="62" height="34" fill="white" stroke="red" stroke-width="2"/>
+<text x="265.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">r=5</text>
+<text x="265.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="265.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="265.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="265.0" y="180" text-anchor="middle" font-family="Times,serif" font-size="11" fill="red">home 1</text>
+<text x="327.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3</text>
+<rect x="296" y="40" width="62" height="34" fill="white" stroke="red" stroke-width="2"/>
+<text x="327.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">r=6</text>
+<text x="327.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="327.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="327.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="327.0" y="180" text-anchor="middle" font-family="Times,serif" font-size="11" fill="red">home 1</text>
+<text x="389.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">4</text>
+<rect x="358" y="40" width="62" height="34" fill="white" stroke="blue" stroke-width="2"/>
+<text x="389.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">r=1</text>
+<text x="389.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="389.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="389.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="389.0" y="180" text-anchor="middle" font-family="Times,serif" font-size="11" fill="blue">home 3</text>
+<text x="451.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">5</text>
+<rect x="420" y="40" width="62" height="34" fill="white" stroke="blue" stroke-width="2"/>
+<text x="451.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">r=7</text>
+<text x="451.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="451.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="451.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="451.0" y="180" text-anchor="middle" font-family="Times,serif" font-size="11" fill="blue">home 3</text>
+<text x="513.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">6</text>
+<rect x="482" y="40" width="62" height="34" fill="white" stroke="black" stroke-width="1"/>
+<text x="513.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">r=4</text>
+<text x="513.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="513.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="513.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="513.0" y="180" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">home 4</text>
+<text x="575.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">7</text>
+<rect x="544" y="40" width="62" height="34" fill="white" stroke="black" stroke-width="1"/>
+<text x="575.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">r=3</text>
+<text x="575.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="575.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="575.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="575.0" y="180" text-anchor="middle" font-family="Times,serif" font-size="11" fill="black">home 6</text>
+<text x="637.0" y="30" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">8</text>
+<rect x="606" y="40" width="62" height="34" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="637.0" y="62" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black"></text>
+<text x="637.0" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="637.0" y="122" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="637.0" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">0</text>
+<text x="100" y="62" text-anchor="end" font-family="Times,serif" font-size="12" fill="black" font-style="italic">remainder</text>
+<text x="110" y="215" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">run of home 1 (red) fills 1-3; run of home 3 (blue) is shifted to 4-5; 4 and 6 follow; one cluster spans slots 1-7</text>
+</svg>

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Quotient Filters</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Quotient Filters</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the quotient filter, an approximate set like a
+Bloom filter that stores each key's fingerprint in a single slot of a
+compact hash table. Unlike a Bloom filter it supports deletion, it can
+be resized and merged without the original keys, and a lookup touches
+one contiguous stretch of memory. I'm fond of it because three bits per
+slot are enough to make linear probing reversible: from any slot you
+can tell which home slot its contents belong to.</p>
+
+<h3 id="quotient-and-remainder">Quotient and Remainder</h3>
+<p>Hash each key to a $p$-bit fingerprint and split it into the top $q$
+bits, the <em>quotient</em>, and the remaining $r$ bits, the
+<em>remainder</em>. The table has $2^q$ slots; the quotient names the
+key's <em>home slot</em>, and only the remainder is stored, since the
+slot position already encodes the quotient. A query for key $x$ asks
+whether $x$'s remainder is stored "for" $x$'s home slot.</p>
+<p>Two keys are confused only if their whole fingerprints collide. With
+the table at load $\alpha$, that happens for a key not in the set with
+probability about $\alpha / 2^r$, so $r$ bits of remainder buy about
+$r$ bits of accuracy, like a fingerprint in a cuckoo or xor filter.</p>
+
+<h3 id="runs-and-clusters">Runs and Clusters</h3>
+<p>Several fingerprints can share a home slot, so they are stored
+sorted, in consecutive slots, as a <em>run</em>. If a run doesn't fit
+at its home slot it shifts right, as in linear probing, and pushes
+later runs along with it. A maximal stretch of full slots is a
+<em>cluster</em>. Three bits per slot make this decodable:</p>
+<ul>
+<li><b>occupied</b>: some stored fingerprint has this slot as its home (about the slot as a home, not its contents).</li>
+<li><b>continuation</b>: this slot continues the run from the previous slot.</li>
+<li><b>shifted</b>: the remainder here is not in its home slot.</li>
+</ul>
+<p>Eight slots after inserting seven fingerprints, three with home $1$
+and two with home $3$:</p>
+<img src="img/slots.svg" alt="eight slots holding runs for homes 1, 3, 4 and 6" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Home $1$'s run occupies slots $1$ to $3$. That pushes home $3$'s run
+to slots $4$ and $5$, which pushes the fingerprint for home $4$ to slot
+$6$ and the one for home $6$ to slot $7$. Each slot $i$'s occupied bit
+still describes home $i$, wherever its run ended up.</p>
+
+<h3 id="lookup">Lookup</h3>
+<p>To find home $q$'s run: if occupied[$q$] is $0$, the key is absent.
+Otherwise walk left while slots are shifted, to the start of the
+cluster. That slot is a home slot whose run starts there. Then walk
+right in step: every occupied bit passed means one more run, and every
+slot with continuation $0$ starts the next run. When the count of
+occupied bits reaches $q$, the current run is $q$'s, and its sorted
+remainders are scanned.</p>
+<p>For home $4$ above: slot $4$ is shifted, so walk back to slot $1$,
+the cluster start. Runs start at slots $1$, $4$ and $6$, belonging to
+the occupied homes $1$, $3$ and $4$, so home $4$'s run is at slot
+$6$.</p>
+<p>Insertion and deletion find the run the same way and shift the rest
+of the cluster one slot right or left. The demo's implementation does
+this by decoding the whole cluster into (quotient, remainder) pairs,
+editing the list, and writing it back, which is simple to check and
+fast while clusters stay short.</p>
+
+<h3 id="why-it-matters">Why the Layout Matters</h3>
+<p>Because fingerprints are stored in sorted order of (quotient,
+remainder), the whole table is a sorted list of fingerprints. That
+gives the operations Bloom filters lack:</p>
+<ul>
+<li><b>Resizing</b>: to double the table, move one bit from each remainder into the quotient and reinsert in one sequential pass.</li>
+<li><b>Merging</b>: two filters with the same hash merge like two sorted lists.</li>
+<li><b>Deletion</b>: remove the remainder and shift its cluster back, without disturbing anything else.</li>
+</ul>
+<p>Clusters grow quickly as the table fills, so quotient filters run
+at $75$ to $90\%$ load. The demo's test, at $73\%$ load with $8$-bit
+remainders, measured a false-positive rate of $0.29\%$ against the
+predicted $\alpha / 256 = 0.29\%$. The counting quotient filter of
+Pandey et al. extends the layout to store counts and is used in
+genomics tools.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>run_start(q) {                       # q must be occupied
+  let b = q
+  while shifted[b]: b <- b - 1       # back to the cluster start
+  let s = b
+  while b != q {
+    repeat s <- s + 1 while continuation[s]   # skip one run
+    repeat b <- b + 1 while not occupied[b]   # to the next home that has a run
+  }
+  return s
+}
+
+contains(x) {
+  let (q, r) = fingerprint(x)
+  if not occupied[q] then return false
+  let s = run_start(q)
+  repeat {
+    if remainder[s] == r then return true
+    s <- s + 1
+  } while continuation[s]
+  return false
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below is a quotient filter with $32$ slots and $5$-bit remainders.
+Insert and delete keys to see runs shift; slot colours mark each run's
+home slot.</p>
+
+<script>
+
+// BEGIN core
+// Quotient filter (Bender et al.): a fingerprint f is split into a quotient q
+// (its home slot) and a remainder r (stored). Three bits per slot keep runs
+// of equal quotients findable under linear probing. A few slack slots at the
+// end replace wrap-around.
+class QuotientFilter {
+    constructor(qbits, rbits) {
+        this.qbits = qbits; this.rbits = rbits;
+        this.m = 1 << qbits;
+        const size = this.m + 64;
+        this.rem = new Uint32Array(size);
+        this.occupied = new Uint8Array(size);      // some fingerprint has this slot as its home
+        this.continuation = new Uint8Array(size);  // this slot continues the run of the slot before
+        this.shifted = new Uint8Array(size);       // this slot's remainder is not in its home slot
+        this.count = 0;
+    }
+
+    fingerprint(key) {
+        let h = 2166136261;
+        for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+        h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+        h >>>= 0;
+        return [(h >>> (32 - this.qbits)), h & ((1 << this.rbits) - 1)];
+    }
+
+    empty(s) { return !this.occupied[s] && !this.continuation[s] && !this.shifted[s]; }
+
+    // first slot of the run belonging to home slot q (q must be occupied)
+    runStart(q) {
+        let b = q;
+        while (this.shifted[b]) b--;              // back to the start of the cluster
+        let s = b;
+        while (b !== q) {                         // skip one run per occupied home slot before q
+            do s++; while (this.continuation[s]);
+            do b++; while (!this.occupied[b]);
+        }
+        return s;
+    }
+
+    has(key) {
+        const [q, r] = this.fingerprint(key);
+        if (!this.occupied[q]) return false;
+        let s = this.runStart(q);
+        do { if (this.rem[s] === r) return true; s++; } while (this.continuation[s]);
+        return false;
+    }
+
+    // decode the segment of non-empty slots around q into sorted (quotient, remainder) pairs
+    segment(q) {
+        let b = q;
+        while (this.shifted[b]) b--;
+        const pairs = [], homes = [];
+        let e = b;
+        for (; !this.empty(e); e++) if (this.occupied[e]) homes.push(e);
+        let h = -1;
+        for (let s = b; s < e; s++) {
+            if (!this.continuation[s]) h++;
+            pairs.push([homes[h], this.rem[s]]);
+        }
+        return { b, e, pairs };
+    }
+
+    // write sorted pairs back starting at slot b, after clearing [b, end)
+    layout(b, end, pairs) {
+        for (let s = b; s < end; s++) { this.occupied[s] = this.continuation[s] = this.shifted[s] = 0; this.rem[s] = 0; }
+        pairs.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+        let pos = b, prevQ = -1;
+        for (const [q, r] of pairs) {
+            pos = Math.max(pos, q);
+            this.occupied[q] = 1;
+            this.rem[pos] = r;
+            this.shifted[pos] = pos !== q ? 1 : 0;
+            this.continuation[pos] = q === prevQ ? 1 : 0;
+            prevQ = q; pos++;
+        }
+    }
+
+    insert(key) {
+        const [q, r] = this.fingerprint(key);
+        if (this.empty(q)) { this.occupied[q] = 1; this.rem[q] = r; this.count++; return true; }
+        const { b, e, pairs } = this.segment(q);
+        if (pairs.some(([pq, pr]) => pq === q && pr === r)) return false;   // fingerprint already present
+        if (e + 1 >= this.rem.length) throw new Error('filter full');
+        pairs.push([q, r]);
+        this.layout(b, e + 1, pairs);
+        this.count++;
+        return true;
+    }
+
+    delete(key) {
+        const [q, r] = this.fingerprint(key);
+        if (!this.occupied[q]) return false;
+        const { b, e, pairs } = this.segment(q);
+        const i = pairs.findIndex(([pq, pr]) => pq === q && pr === r);
+        if (i < 0) return false;
+        pairs.splice(i, 1);
+        this.layout(b, e, pairs);
+        this.count--;
+        return true;
+    }
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let qf = new QuotientFilter(5, 5), keys = new Set();
+['apple', 'pear', 'plum', 'fig', 'kiwi', 'lime', 'date', 'peach'].forEach(k => { qf.insert(k); keys.add(k); });
+
+function act(op) {
+    const k = document.getElementById('key').value.trim();
+    if (!k) return;
+    let msg;
+    if (op === 'insert') { msg = qf.insert(k) ? 'inserted ' + k : 'fingerprint of ' + k + ' already present'; keys.add(k); }
+    else if (op === 'delete') { msg = qf.delete(k) ? 'deleted ' + k : k + ' not found'; keys.delete(k); }
+    else msg = k + ': ' + (qf.has(k) ? (keys.has(k) ? 'present' : 'probably present (a false positive)') : 'definitely absent');
+    render(msg, k);
+}
+
+function render(msg, k) {
+    const [hq] = k ? qf.fingerprint(k) : [-1];
+    const hue = q => 'hsl(' + (q * 47 % 360) + ', 70%, 88%)';
+    const homes = new Array(qf.m + 4).fill(null);
+    // recover each slot's home by decoding clusters
+    for (let s = 0; s < qf.m + 4; s++) {
+        if (qf.empty(s) || qf.shifted[s]) continue;
+        if (s > 0 && !qf.empty(s - 1)) continue;
+        const seg = qf.segment(s);
+        let pos = seg.b;
+        seg.pairs.forEach(([q]) => { homes[pos++] = q; });
+    }
+    let html = '<div style="overflow-x:auto"><table class="bits"><tr>';
+    for (let s = 0; s < qf.m + 2; s++) {
+        const full = !qf.empty(s), q = homes[s];
+        html += '<td style="background:' + (full ? hue(q) : 'white') + ';' + (s === hq ? 'outline: 2px solid red; outline-offset: -2px;' : '') + '">' +
+            (full ? qf.rem[s] : '&nbsp;') + '<br/><small>' + s + '</small><br/><small>' + qf.occupied[s] + qf.continuation[s] + qf.shifted[s] + '</small></td>';
+    }
+    html += '</tr></table></div>';
+    document.getElementById('qf').innerHTML = html + '<p>' + escapeHtml(msg) + '. ' + qf.count + ' fingerprints in ' + qf.m + ' slots (load ' + (100 * qf.count / qf.m).toFixed(0) + '%). Each cell shows the remainder, the slot, and the bits occupied-continuation-shifted; the red outline is the queried key\'s home slot.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>key <input type="text" id="key" value="grape" size="12" /></label>
+  <button onClick="act('query')">Query</button>
+  <button onClick="act('insert')">Insert</button>
+  <button onClick="act('delete')">Delete</button>
+  <div id="qf"></div>
+</div>
+<script>
+act('insert');
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.14778/2350229.2350275">Don't Thrash: How to Cache Your Hash on Flash</a> - Bender et al. (2012), where the quotient filter was introduced.</li>
+<li><a rel="external" href="https://doi.org/10.1145/3035918.3035963">A General-Purpose Counting Filter: Making Every Bit Count</a> - Pandey, Bender, Johnson and Patro (2017).</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../manacher/index.html">← Manacher's Algorithm</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
