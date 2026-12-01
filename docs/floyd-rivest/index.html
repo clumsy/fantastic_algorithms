@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Floyd-Rivest Selection</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Floyd-Rivest Selection</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Floyd-Rivest selection algorithm, which
+finds the $k$-th smallest of $n$ elements, for example the median,
+with about $n + \min(k, n - k)$ comparisons on average. Quickselect
+with a random pivot needs about $3.4n$ for the median, and no
+algorithm can do with fewer than $1.5n$. Floyd and Rivest get close to
+that limit with one idea: use a small random sample to guess, very
+accurately, where the answer lies. I'm fond of it because the sample is
+tiny, about $n^{2/3}$, yet it removes almost every element from
+consideration in one pass.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>A small random sample shows roughly where the answer sits among all the elements. Pick two sample elements that are almost sure to bracket it, then make one pass that only keeps what falls between them. Nearly every element is looked at once or twice and then dropped, so selection costs little more than reading the input.</p>
+
+<h3 id="two-bracketing-elements">Two Bracketing Elements</h3>
+<p>Quickselect splits around one pivot and continues on the side
+holding position $k$, which on average still contains a large fraction
+of the elements. Floyd-Rivest instead picks two pivots $u$ and $v$ that
+are very likely to lie just below and just above the answer. A random
+sample of $s$ elements tells where those are: the elements of rank
+about $k \cdot s / n$ in the sample, moved apart by a few standard
+deviations of the sampling error.</p>
+<img src="img/bracket.svg" alt="the elements in sorted order; two sampled elements u and v bracket the k-th element" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>One pass then sends each element to one of three groups. Those below
+$u$ and above $v$ are only counted, and the search continues in the
+middle group, which holds about $\sqrt{s}$ times $n / s$ elements, a
+vanishing fraction of $n$ when $s \approx n^{2/3}$. Compare each
+element first with the pivot on the larger side: for $k$ below the
+middle, with $v$. The roughly $n - k$ elements above $v$ need no second
+comparison, and only the remaining $k$ or so are also compared with $u$.
+That is where $n + \min(k, n - k)$ comes from.</p>
+<p>If the bracket misses, which happens with small probability, the
+algorithm simply repeats on the side that holds the answer.</p>
+
+<h3 id="the-classic-implementation">The Classic Implementation</h3>
+<p>Algorithm 489, which Floyd and Rivest published alongside the
+analysis, is shorter than this description. It never builds a
+separate sample array. It takes the elements around position $k$ as the
+sample, which is random if the input is, and calls itself on that
+small range first. That puts a good pivot at position $k$. A normal
+partition around that pivot then shrinks the range to the few elements
+between it and the true answer. Inputs that might arrive in an
+adversarial order should be shuffled first.</p>
+<p>On $10^6$ random numbers, the demo's code found the median with
+$1.65n$ comparisons, against $2.67n$ for quickselect with Hoare's
+partition, and in about the same time, $15$ milliseconds in Node. A
+full sort of a typed array took $71$. Comparisons matter most when they
+are expensive: strings, records with long keys, or calls into user
+code.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>select(a, left, right, k) {
+  while right > left {
+    if right - left > 600 {
+      let n = right - left + 1, i = k - left + 1
+      let s = 0.5 * n^(2/3), sd = 0.5 * sqrt(ln(n) * s * (n - s) / n) * sign(i - n/2)
+      select(a, max(left, k - i*s/n + sd), min(right, k + (n-i)*s/n + sd), k)
+    }
+    partition a[left..right] around t = a[k], ending with t at index j
+    if j <= k then left <- j + 1
+    if k <= j then right <- j - 1
+  }
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can select the element of a given rank from $n$ random
+numbers and compare comparisons and time with quickselect and a full
+sort.</p>
+
+<script>
+
+// BEGIN core
+// Floyd-Rivest selection: put the k-th smallest element of a[left..right] at
+// index k. On large ranges, first select recursively within a small sample
+// around k to get a pivot that lands very close to k; the main partition then
+// leaves only a sliver to search. About n + min(k, n - k) comparisons.
+function floydRivest(a, k, left = 0, right = a.length - 1, stats = null) {
+    const lt = (x, y) => { if (stats) stats.comparisons++; return x < y; };
+    while (right > left) {
+        if (right - left > 600) {
+            // a sample of size s ~ n^(2/3) around k, shifted by about one standard deviation
+            const n = right - left + 1, i = k - left + 1, z = Math.log(n);
+            const s = 0.5 * Math.exp(2 * z / 3);
+            const sd = 0.5 * Math.sqrt(z * s * (n - s) / n) * Math.sign(i - n / 2);
+            const newLeft = Math.max(left, Math.floor(k - i * s / n + sd));
+            const newRight = Math.min(right, Math.floor(k + (n - i) * s / n + sd));
+            floydRivest(a, k, newLeft, newRight, stats);
+        }
+        // partition a[left..right] around t = a[k]
+        const t = a[k];
+        let i = left, j = right;
+        [a[left], a[k]] = [a[k], a[left]];
+        if (lt(t, a[right])) [a[right], a[left]] = [a[left], a[right]];
+        while (i < j) {
+            [a[i], a[j]] = [a[j], a[i]];
+            i++; j--;
+            while (lt(a[i], t)) i++;
+            while (lt(t, a[j])) j--;
+        }
+        if (a[left] === t) [a[left], a[j]] = [a[j], a[left]];
+        else { j++; [a[j], a[right]] = [a[right], a[j]]; }
+        if (j <= k) left = j + 1;
+        if (k <= j) right = j - 1;
+    }
+    return a[k];
+}
+
+// quickselect with a random pivot and Hoare's partition, for comparison
+function quickselect(a, k, stats = null) {
+    const lt = (x, y) => { if (stats) stats.comparisons++; return x < y; };
+    let left = 0, right = a.length - 1;
+    while (left < right) {
+        const p = left + Math.floor(Math.random() * (right - left + 1));
+        [a[left], a[p]] = [a[p], a[left]];
+        const t = a[left];
+        let i = left - 1, j = right + 1;
+        for (;;) {
+            do i++; while (lt(a[i], t));
+            do j--; while (lt(t, a[j]));
+            if (i >= j) break;
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        if (k <= j) right = j; else left = j + 1;
+    }
+    return a[k];
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function frRun() {
+    const n = Math.max(10, Math.min(5000000, parseInt(document.getElementById('frn').value, 10) || 1000000));
+    const frac = parseFloat(document.getElementById('frk').value), k = Math.min(n - 1, Math.floor(frac * n));
+    const a = new Float64Array(n); for (let i = 0; i < n; i++) a[i] = Math.random();
+    const s1 = { comparisons: 0 }, s2 = { comparisons: 0 };
+    let b = a.slice(), t = performance.now(); const v1 = floydRivest(b, k, 0, n - 1, s1); const t1 = performance.now() - t;
+    b = a.slice(); t = performance.now(); const v2 = quickselect(b, k, s2); const t2 = performance.now() - t;
+    b = a.slice(); t = performance.now(); b.sort(); const t3 = performance.now() - t;
+    const row = (name, c, ms, v) => '<tr><td>' + name + '</td><td>' + (c === null ? '—' : (c / n).toFixed(2) + 'n') + '</td><td>' + ms.toFixed(1) + ' ms</td><td>' + v.toFixed(6) + '</td></tr>';
+    document.getElementById('frout').innerHTML = '<p>Rank k = ' + k.toLocaleString() + ' of n = ' + n.toLocaleString() + '. Floyd-Rivest target: n + min(k, n − k) = ' + ((n + Math.min(k, n - k)) / n).toFixed(2) + 'n.</p>' +
+        '<table class="trace"><tr><th>method</th><th>comparisons</th><th>time</th><th>value</th></tr>' +
+        row('Floyd-Rivest', s1.comparisons, t1, v1) + row('quickselect', s2.comparisons, t2, v2) + row('sort', null, t3, b[k]) + '</table>';
+}
+
+</script>
+<div id="demo">
+  <label>n <input type="number" id="frn" value="1000000" min="10" max="5000000" style="width: 8em;" /></label>
+  <label>rank <select id="frk"><option value="0.5" selected>median</option><option value="0.25">lower quartile</option><option value="0.01">1st percentile</option><option value="0">minimum</option></select></label>
+  <button onClick="frRun()">Select</button>
+  <div id="frout"></div>
+</div>
+<script>
+frRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/360680.360691">Expected Time Bounds for Selection</a> - Floyd and Rivest (1975), the analysis.</li>
+<li><a rel="external" href="https://doi.org/10.1145/360680.360694">Algorithm 489: The Algorithm SELECT</a> - Floyd and Rivest (1975), the implementation used here.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Floyd%E2%80%93Rivest_algorithm">Floyd-Rivest algorithm</a> - Wikipedia.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../priority-sampling/index.html">← Priority Sampling</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
