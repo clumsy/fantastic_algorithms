@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Fenwick Trees</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Fenwick Trees</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Fenwick tree (or "binary indexed tree"),
+which maintains an array of numbers under two operations: change one
+element, and sum a prefix. Both take $O(\log n)$ time, and the
+structure is a single array of $n$ numbers with no pointers. I'm
+fond of it because the "tree" is never built: it lives in the binary
+representations of the indices, and both operations are a loop around
+the expression <code>i &amp; -i</code>.</p>
+
+<h3 id="the-trade-off">The Trade-off</h3>
+<p>There are two obvious ways to store an array $a_1, \ldots, a_n$
+when you need prefix sums $a_1 + \cdots + a_i$:</p>
+<ul>
+<li>Store $a$ itself. Updates are $O(1)$, but a prefix sum adds up to $n$ numbers.</li>
+<li>Store the prefix sums. Queries are $O(1)$, but changing $a_1$ changes all $n$ of them.</li>
+</ul>
+<p>A Fenwick tree sits between the two. Each stored number covers a
+block of the array, and the blocks are chosen so that every prefix is
+a union of at most $\log_2 n$ blocks, and every element is in at most
+$\log_2 n$ blocks.</p>
+
+<h3 id="lowest-set-bit">The Lowest Set Bit</h3>
+<p>Write $\text{lowbit}(i)$ for the value of the lowest $1$ bit of
+$i$: $\text{lowbit}(12) = \text{lowbit}(1100_2) = 100_2 = 4$. In
+two's complement, $-i$ flips every bit above the lowest $1$ and keeps
+the rest, so <code>i &amp; -i</code> computes it in one
+instruction.</p>
+<p>Entry $t_i$ of the tree stores the sum of the $\text{lowbit}(i)$
+elements ending at position $i$:</p>
+<p>$$
+t_i = a_{i - \text{lowbit}(i) + 1} + \cdots + a_i
+$$</p>
+<p>Odd indices cover just themselves. Multiples of $2$ cover two
+elements, multiples of $4$ cover four, and so on. For a $16$-element
+array (the binary of each index is shown in grey):</p>
+<img src="img/intervals.svg" alt="the block of the array covered by each tree entry" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>For instance $t_{12}$ covers $a_9 \ldots a_{12}$, because $12 =
+1100_2$ has lowest bit $4$, and $2 + 7 + 1 + 5 = 15$.</p>
+
+<h3 id="prefix-sums">Prefix Sums</h3>
+<p>To sum $a_1 \ldots a_i$, take $t_i$, which covers the last
+$\text{lowbit}(i)$ elements. What remains is the prefix ending at $i -
+\text{lowbit}(i)$, which is $i$ with its lowest $1$ bit cleared.
+Repeat until $i = 0$.</p>
+<p>Consider $\text{prefix}(13)$. In binary, $13 = 1101_2 \to 1100_2
+= 12 \to 1000_2 = 8 \to 0$, so three entries are needed:</p>
+<img src="img/query.svg" alt="prefix sum of the first thirteen elements" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>The three blocks fit together exactly: $t_8$ covers $1 \ldots 8$,
+$t_{12}$ covers $9 \ldots 12$ and $t_{13}$ covers $13$. Each step
+clears one bit, so there are at most $\log_2 n$ steps. A sum over any
+range $l \ldots r$ is $\text{prefix}(r) - \text{prefix}(l - 1)$.</p>
+
+<h3 id="updates">Updates</h3>
+<p>To add $\delta$ to $a_i$, every block containing position $i$ must
+change. The smallest is $t_i$ itself. The next block up is found by
+<em>adding</em> the lowest bit instead of clearing it: $i +
+\text{lowbit}(i)$. Repeat while $i \leq n$.</p>
+<p>Updating position $5$ visits $5 = 101_2 \to 110_2 = 6 \to 1000_2 =
+8 \to 10000_2 = 16$:</p>
+<img src="img/update.svg" alt="entries touched by updating position five" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>These are exactly the four blocks drawn over position $5$. Adding
+the lowest bit always carries into a higher bit, so again there are at
+most $\log_2 n$ steps.</p>
+
+<h3 id="the-implicit-tree">The Implicit Tree</h3>
+<p>The name comes from the shape traced by the query loop. If the
+parent of $i$ is $i - \text{lowbit}(i)$, the indices form a tree
+rooted at $0$, and $\text{prefix}(i)$ sums the entries on the path
+from $i$ up to the root:</p>
+<img src="img/tree.svg" alt="the query tree, with the path for prefix(13)" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>A node's children are found by setting one more bit below its
+lowest bit. The update loop follows a different tree, with parent $i +
+\text{lowbit}(i)$. Neither tree is stored. The array
+<code>t</code> is the entire data structure.</p>
+
+<h3 id="finding-a-prefix">Finding a Prefix</h3>
+<p>The reverse question comes up just as often: given a target $T$,
+what is the smallest $i$ with $\text{prefix}(i) \geq T$? With
+non-negative values the prefix sums are sorted, so binary search over
+$\text{prefix}$ works in $O(\log^2 n)$. The tree allows a direct
+$O(\log n)$ descent instead.</p>
+<p>Start at position $0$ and try steps of $16, 8, 4, 2, 1$, the powers
+of two from the largest that fits. A step from $pos$ to $pos + 2^j$
+lands on an entry $t_{pos + 2^j}$ that covers exactly the block
+$pos + 1 \ldots pos + 2^j$, because $pos$ is a multiple of $2^{j+1}$
+at that point. So if that entry is less than what's still needed, take
+the step and subtract it; otherwise stay. Each power of two is tried
+once:</p>
+<img src="img/descent.svg" alt="descending the tree to find the first prefix of at least 40" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>Looking for $T = 40$: $t_{16} = 73$ is too much; $t_8 = 38$ fits,
+so move to $8$ with $2$ still needed (blue); $t_{12} = 15$, $t_{10} = 9$
+and $t_9 = 2$ are all at least $2$, so stay. The answer is $8 + 1 = 9$:
+$a_1 + \cdots + a_9 = 40$.</p>
+<p>This turns a Fenwick tree of counts into an order-statistic
+structure: with $a_v$ the number of copies of value $v$, the $k$-th
+smallest element is the lower bound of $k$. Weighted random sampling
+with changing weights works the same way: draw $u$ uniformly up to the
+total and find the first prefix of at least $u$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>let t be an array of n + 1 zeros     # 1-based, t[0] unused
+
+lowbit(i) = i & -i
+
+add(i, delta) {
+  while i <= n {
+    t[i] <- t[i] + delta
+    i <- i + lowbit(i)            # next block that contains i
+  }
+}
+
+prefix(i) {
+  let s = 0
+  while i > 0 {
+    s <- s + t[i]
+    i <- i - lowbit(i)            # prefix before this block
+  }
+  return s
+}
+
+lower_bound(T) {                  # smallest i with prefix(i) >= T, values >= 0
+  let pos = 0
+  for step = largest power of two <= n down to 1 {
+    if pos + step <= n and t[pos + step] < T then {
+      pos <- pos + step
+      T <- T - t[pos]
+    }
+  }
+  return pos + 1
+}
+
+build(a) {                        # O(n), instead of n calls to add
+  for i in 1 .. n {
+    t[i] <- t[i] + a[i]
+    let j = i + lowbit(i)
+    if j <= n then
+      t[j] <- t[j] + t[i]         # hand the finished block to its parent
+  }
+}
+</code></pre>
+<p>The same idea works for any operation with an inverse, such as
+addition or XOR. Without an inverse, as with $\min$, range queries
+can't be formed by subtracting prefixes, and a segment tree is the
+usual choice. Storing differences instead of values gives the reverse
+combination: to add $\delta$ to $a_l \ldots a_r$, call
+$\text{add}(l, \delta)$ and $\text{add}(r + 1, -\delta)$; a single
+element is then a prefix sum.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit the array, then query a prefix (red), update a
+position, or find the first prefix reaching a target (both blue). The
+entries each operation touches are outlined.</p>
+<script>
+
+// BEGIN core
+// lowest set bit of i: 12 = 1100 -> 4
+const lowbit = i => i & -i;
+
+class Fenwick {
+    constructor(n) {
+        this.n = n;
+        this.t = new Array(n + 1).fill(0);   // 1-based; t[0] unused
+    }
+
+    // O(n) build: push each partial sum up to its parent once
+    static from(a) {
+        let f = new Fenwick(a.length);
+        for (let i = 1; i <= f.n; i++) {
+            f.t[i] += a[i - 1];
+            let j = i + lowbit(i);
+            if (j <= f.n) f.t[j] += f.t[i];
+        }
+        return f;
+    }
+
+    // a[i] += delta
+    add(i, delta, visit = () => {}) {
+        for (; i <= this.n; i += lowbit(i)) {
+            visit(i);
+            this.t[i] += delta;
+        }
+    }
+
+    // a[1] + ... + a[i]
+    prefix(i, visit = () => {}) {
+        let s = 0;
+        for (; i > 0; i -= lowbit(i)) {
+            visit(i);
+            s += this.t[i];
+        }
+        return s;
+    }
+
+    range(l, r) {
+        return this.prefix(r) - this.prefix(l - 1);
+    }
+
+    // smallest i with prefix(i) >= target, for non-negative values: one descent
+    // from the highest power of two, O(log n) instead of a binary search over prefix()
+    lowerBound(target, visit = () => {}) {
+        let pos = 0;
+        let step = 1;
+        while (step * 2 <= this.n) step *= 2;
+        for (; step > 0; step >>= 1) {
+            const next = pos + step;
+            if (next <= this.n) {
+                visit(next);
+                if (this.t[next] < target) { pos = next; target -= this.t[next]; }
+            }
+        }
+        return pos + 1;      // n + 1 if the total is below target
+    }
+}
+// END core
+
+let arr = [], fen = null;
+
+function load() {
+    arr = document.getElementById('array').value.split(',').map(s => parseFloat(s.trim())).filter(v => Number.isFinite(v)).slice(0, 32);
+    if (arr.length === 0) arr = [0];
+    fen = Fenwick.from(arr);
+    let i = document.getElementById('i');
+    i.max = arr.length;
+    if (parseInt(i.value, 10) > arr.length) i.value = arr.length;
+    render();
+}
+
+function readIndex() {
+    let i = parseInt(document.getElementById('i').value, 10);
+    return i >= 1 && i <= arr.length ? i : null;
+}
+
+function doQuery() {
+    let i = readIndex();
+    if (i === null) return;
+    let visited = [];
+    let s = fen.prefix(i, j => visited.push(j));
+    render({ color: 'red', visited, cells: new Set(Array.from({ length: i }, (_, k) => k + 1)),
+             text: 'prefix(' + i + ') = ' + visited.map(j => 't[' + j + ']').join(' + ') + ' = ' + s + ', using ' + visited.length + (visited.length === 1 ? ' entry' : ' entries') });
+}
+
+function doAdd() {
+    let i = readIndex();
+    if (i === null) return;
+    let d = parseFloat(document.getElementById('delta').value) || 0;
+    let visited = [];
+    fen.add(i, d, j => visited.push(j));
+    arr[i - 1] += d;
+    document.getElementById('array').value = arr.join(', ');
+    render({ color: 'blue', visited, cells: new Set([i]),
+             text: 'add(' + i + ', ' + d + ') updated ' + visited.map(j => 't[' + j + ']').join(', ') });
+}
+
+function doFind() {
+    let T = parseFloat(document.getElementById('target').value);
+    if (!Number.isFinite(T)) return;
+    if (arr.some(v => v < 0)) { render({ color: 'red', visited: [], cells: new Set(), text: 'lower bound needs non-negative values' }); return; }
+    let visited = [];
+    let i = fen.lowerBound(T, j => visited.push(j));
+    let text = i > arr.length ? 'the total ' + fen.prefix(arr.length) + ' is below ' + T : 'first prefix ≥ ' + T + ' ends at ' + i + ' (prefix(' + i + ') = ' + fen.prefix(i) + '), checking ' + visited.map(j => 't[' + j + ']').join(', ');
+    render({ color: 'blue', visited, cells: new Set(i <= arr.length ? [i] : []), text });
+}
+
+function render(hl) {
+    let n = arr.length;
+    let levels = Math.max(1, Math.floor(Math.log2(n)) + 1);
+    let CW = Math.min(38, 620 / n), LH = 28, X0 = 20, Y0 = 8;
+    let base = Y0 + levels * LH;
+    let W = X0 * 2 + n * CW, H = base + 56;
+    let vis = new Set(hl ? hl.visited : []);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="12">';
+    for (let i = 1; i <= n; i++) {
+        let lb = lowbit(i), lvl = Math.log2(lb);
+        let y = base - (lvl + 1) * LH + 5;
+        let x1 = X0 + (i - lb) * CW + 2, x2 = X0 + i * CW - 2;
+        let col = vis.has(i) ? hl.color : 'black';
+        svg += '<rect x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="' + (LH - 10) + '" fill="' + (vis.has(i) ? 'white' : '#eee') + '" stroke="' + col + '" stroke-width="' + (vis.has(i) ? 2 : 1) + '"/>';
+        svg += '<text x="' + ((x1 + x2) / 2) + '" y="' + (y + LH / 2) + '" text-anchor="middle" fill="' + col + '">' + fen.t[i] + '</text>';
+    }
+    for (let i = 1; i <= n; i++) {
+        let col = hl && hl.cells.has(i) ? hl.color : 'black';
+        svg += '<rect x="' + (X0 + (i - 1) * CW) + '" y="' + (base + 4) + '" width="' + CW + '" height="24" fill="none" stroke="' + col + '"/>';
+        svg += '<text x="' + (X0 + (i - 0.5) * CW) + '" y="' + (base + 20) + '" text-anchor="middle" fill="' + col + '">' + arr[i - 1] + '</text>';
+        svg += '<text x="' + (X0 + (i - 0.5) * CW) + '" y="' + (base + 42) + '" text-anchor="middle" font-size="11">' + i + '</text>';
+    }
+    svg += '</svg>';
+    let t = 't = [' + fen.t.slice(1).join(', ') + ']';
+    document.getElementById('fenwick').innerHTML = svg + '<p>' + (hl ? hl.text + '. ' : '') + t + '</p>';
+}
+
+</script>
+<div id="demo">
+  <label>array <input type="text" id="array" value="5, 2, 9, 1, 3, 6, 4, 8, 2, 7, 1, 5, 3, 9, 6, 2" style="width: 70%;" /></label>
+  <button onClick="load()">Load</button>
+  <br />
+  <label>i <input type="number" id="i" value="13" min="1" style="width: 4em;" /></label>
+  <button onClick="doQuery()">Prefix sum</button>
+  <label>δ <input type="number" id="delta" value="10" style="width: 4em;" /></label>
+  <button onClick="doAdd()">Add δ at i</button>
+  <br />
+  <label>T <input type="number" id="target" value="40" style="width: 5em;" /></label>
+  <button onClick="doFind()">First prefix ≥ T</button>
+  <div id="fenwick"></div>
+</div>
+<script>
+load();
+doQuery();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1002/spe.4380240306">A New Data Structure for Cumulative Frequency Tables</a> - Fenwick (1994), the original paper, written for arithmetic coding.</li>
+<li><a rel="external" href="https://cp-algorithms.com/data_structures/fenwick.html">Fenwick Tree</a> - cp-algorithms, covers range updates and 2D trees.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../van-emde-boas/index.html">← van Emde Boas Trees</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
