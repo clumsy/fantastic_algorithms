@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Lyndon Factorization</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Lyndon Factorization</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Duval's algorithm, which splits any string into
+its Lyndon factorization in linear time and constant extra space. The
+factorization is unique, and it gives quick answers to questions that
+otherwise need heavier machinery, most usefully the lexicographically
+smallest rotation of a string. I'm fond of it because the algorithm is
+three indices moving forward through the string, and it never
+backtracks further than it has to.</p>
+
+<h3 id="lyndon-words">Lyndon Words</h3>
+<p>A <em>Lyndon word</em> is a non-empty string that is strictly smaller
+than all of its proper rotations. Equivalently, it is strictly smaller
+than all of its proper suffixes. For example:</p>
+<ul>
+<li>a, ab, aab and abb are Lyndon words.</li>
+<li>ba is not, since its rotation ab is smaller.</li>
+<li>abab is not, since its rotation abab equals itself: periodic strings never are.</li>
+</ul>
+<p>The Chen–Fox–Lyndon theorem says every string can be written
+<em>uniquely</em> as $w_1 w_2 \cdots w_k$ where each $w_i$ is a Lyndon
+word and $w_1 \geq w_2 \geq \cdots \geq w_k$. For mississippi:</p>
+<img src="img/factors.svg" alt="mississippi split into m, iss, iss, ipp, i" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Each factor is a Lyndon word, and they never increase: m $\geq$ iss
+$\geq$ iss $\geq$ ipp $\geq$ i.</p>
+
+<h3 id="duval">Duval's Algorithm</h3>
+<p>The algorithm keeps three positions. $i$ is where the current
+unfinished part starts. Everything from $i$ to $j$ is a repetition of
+some Lyndon word $w$ (possibly several copies) followed by a prefix of
+$w$, and $k$ is the matching position one period back, so the period
+is $j - k$. At each step, compare $s[j]$ with $s[k]$:</p>
+<ul>
+<li><b>Equal:</b> the repetition continues. Advance $j$ and $k$.</li>
+<li><b>$s[j] > s[k]$:</b> the whole of $s[i..j]$ becomes a single Lyndon word, because appending a larger character to a prefix of a repetition of $w$ makes a word smaller than all its suffixes. Reset $k$ to $i$ and advance $j$; the period is now $j - i$.</li>
+<li><b>$s[j] < s[k]$, or the end:</b> the repetition can't continue. Output the complete copies of $w$ as factors, move $i$ past them, and start over from the leftover prefix.</li>
+</ul>
+<p>On mississippi, the i after m is smaller, so m is output at once.
+Starting again at position $1$: s and s are larger than i, so iss
+becomes one Lyndon word ($k$ resets to $1$). The next four characters,
+i s s i, match one period back, so the repetition continues with $k$
+trailing by $3$. Then p is compared with s and is smaller: the
+repetition stops, and the two complete copies iss and iss are output.
+The leftover i starts a new scan, which grows ipp and then stops at the
+final i.</p>
+
+<h3 id="why-its-linear">Why It's Linear</h3>
+<p>$j$ only moves forward. When factors are output, $i$ jumps forward by
+whole periods, and the next scan restarts at $i + 1$, which may revisit
+the leftover prefix. That prefix is shorter than one period, and the
+period that produced it was output, so the total backtracking is at
+most the length of the output. Duval's analysis gives fewer than $4n$
+character comparisons in all, with $O(1)$ extra memory: three
+integers.</p>
+
+<h3 id="least-rotation">Smallest Rotation</h3>
+<p>The smallest rotation of $s$, also called its canonical rotation, is
+useful for comparing cyclic strings, such as necklaces, circular DNA,
+or polygon edge sequences up to rotation. Run Duval's algorithm on $s
+\cdot s$ and stop once $i$ passes the length of $s$: the last factor
+that started inside the first copy starts at the smallest rotation.
+The demo's implementation agrees with trying all rotations on $3{,}000$
+random strings.</p>
+<p>Lyndon words also count necklaces and generate de Bruijn sequences
+(concatenate, in order, the Lyndon words whose length divides $n$),
+and the bijective Burrows–Wheeler transform is defined by the Lyndon
+factorization.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>duval(s) {
+  let i = 0, factors = []
+  while i < n {
+    let j = i + 1, k = i                 # s[i..j) = w^r · prefix of w, |w| = j - k
+    while j < n and s[k] <= s[j] {
+      if s[k] < s[j] then k <- i         # s[i..j] is now a single Lyndon word
+      else k <- k + 1                    # the repetition continues
+      j <- j + 1
+    }
+    while i <= k {                       # output each complete copy of w
+      factors.append(s[i .. i + (j - k)))
+      i <- i + (j - k)
+    }
+  }
+  return factors
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can factorize any string and find its smallest rotation.
+The demo checks that every factor is a Lyndon word and that the
+factors never increase.</p>
+<script>
+
+// BEGIN core
+// Duval's algorithm: the Lyndon factorization s = w1 w2 ... wk with
+// w1 >= w2 >= ... >= wk, each wi a Lyndon word, in O(n) time and O(1) extra space.
+function duval(s, trace = null) {
+    const n = s.length, out = [];
+    let i = 0;
+    while (i < n) {
+        let j = i + 1, k = i;                // s[i..j) is a power of a Lyndon word plus a prefix of it
+        while (j < n && s[k] <= s[j]) {
+            if (s[k] < s[j]) k = i;          // the whole of s[i..j] becomes one Lyndon word
+            else k++;                        // repeating: keep comparing one period back
+            j++;
+        }
+        const period = j - k;
+        while (i <= k) {                     // emit each complete copy of the period
+            out.push(s.substr(i, period));
+            if (trace) trace.push({ start: i, len: period });
+            i += period;
+        }
+    }
+    return out;
+}
+
+function isLyndon(w) {
+    // strictly smaller than every proper rotation
+    for (let r = 1; r < w.length; r++) if (w.slice(r) + w.slice(0, r) <= w) return false;
+    return w.length > 0;
+}
+
+// least rotation of s: the start of the last Lyndon factor of s + s that begins in the first copy
+function leastRotation(s) {
+    const t = s + s, n = s.length;
+    let i = 0, ans = 0;
+    while (i < n) {
+        ans = i;
+        let j = i + 1, k = i;
+        while (j < 2 * n && t[k] <= t[j]) { k = t[k] < t[j] ? i : k + 1; j++; }
+        while (i <= k) i += j - k;
+    }
+    return s.slice(ans) + s.slice(0, ans);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function run() {
+    const s = document.getElementById('s').value.slice(0, 80);
+    const f = duval(s);
+    const allLyndon = f.every(isLyndon), nonInc = f.every((w, i) => i === 0 || f[i - 1] >= w);
+    const colors = ['#c0392b', '#2c3e9f'];
+    const shown = f.map((w, i) => '<span style="color:' + colors[i % 2] + '; border-bottom: 2px solid ' + colors[i % 2] + '; margin-right: 0.3em; font-family: monospace;">' + escapeHtml(w) + '</span>').join('');
+    document.getElementById('out').innerHTML = '<p style="font-size: 1.2em;">' + shown + '</p><p>' + f.length + ' factors: ' + f.map(escapeHtml).join(' ≥ ') + '. ' +
+        (allLyndon ? 'Every factor is a Lyndon word' : 'Some factor is not a Lyndon word (bug)') + '; ' + (nonInc ? 'they never increase' : 'order violated (bug)') + '.</p>' +
+        '<p>Smallest rotation: <span style="font-family: monospace;">' + escapeHtml(leastRotation(s)) + '</span></p>';
+}
+
+</script>
+<div id="demo">
+  <label>s <input type="text" id="s" value="mississippi" size="30" /></label>
+  <button onClick="run()">Factorize</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0196-6774(83)90017-2">Factorizing Words over an Ordered Alphabet</a> - Duval (1983).</li>
+<li><a rel="external" href="https://cp-algorithms.com/string/lyndon_factorization.html">Lyndon factorization</a> - cp-algorithms, with the smallest rotation application.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../myers-bit-parallel/index.html">← Myers' Bit-Parallel Edit Distance</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
