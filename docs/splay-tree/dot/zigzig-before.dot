@@ -1,0 +1,18 @@
+digraph s {
+  node [fontname="Times", width=0.4, height=0.4, fixedsize=true];
+  edge [arrowhead=none];
+  ordering=out;
+  z [shape=circle];
+  z -> y;
+  y [shape=circle];
+  y -> x;
+  x [shape=circle, color=red, fontcolor=red, penwidth=2];
+  x -> A;
+  A [shape=box];
+  x -> B;
+  B [shape=box];
+  y -> C;
+  C [shape=box];
+  z -> D;
+  D [shape=box];
+}
