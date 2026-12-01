@@ -1,0 +1,13 @@
+digraph c {
+  layout=circo;
+  node [shape=circle, fontname="Times", width=0.4, fixedsize=true];
+  edge [arrowsize=0.7];
+  0 -> 7;
+  1 -> 5;
+  2 -> 0;
+  3 -> 1;
+  4 -> 3;
+  5 -> 4;
+  6 -> 6;
+  7 -> 2;
+}

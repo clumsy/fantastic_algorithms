@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="330pt" height="270pt" viewBox="0 0 330 270" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="138.0" y="22" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0</text>
+<text x="174.0" y="22" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">1</text>
+<text x="210.0" y="22" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">2</text>
+<text x="246.0" y="22" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3</text>
+<text x="282.0" y="22" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">4</text>
+<text x="106" y="53.0" text-anchor="end" font-family="Times,serif" font-size="14" fill="black" font-style="italic">start</text>
+<rect x="120" y="30" width="36" height="36" fill="none" stroke="black" stroke-width="1"/>
+<text x="138.0" y="53.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">A</text>
+<rect x="156" y="30" width="36" height="36" fill="none" stroke="black" stroke-width="1"/>
+<text x="174.0" y="53.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">B</text>
+<rect x="192" y="30" width="36" height="36" fill="none" stroke="black" stroke-width="1"/>
+<text x="210.0" y="53.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">C</text>
+<rect x="228" y="30" width="36" height="36" fill="none" stroke="black" stroke-width="1"/>
+<text x="246.0" y="53.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">D</text>
+<rect x="264" y="30" width="36" height="36" fill="none" stroke="black" stroke-width="1"/>
+<text x="282.0" y="53.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">E</text>
+<text x="106" y="99.0" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">i = 4, j = 1</text>
+<rect x="120" y="76" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="138.0" y="99.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">A</text>
+<rect x="156" y="76" width="36" height="36" fill="white" stroke="red" stroke-width="2"/>
+<text x="174.0" y="99.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">E</text>
+<rect x="192" y="76" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="210.0" y="99.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">C</text>
+<rect x="228" y="76" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="246.0" y="99.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">D</text>
+<rect x="264" y="76" width="36" height="36" fill="white" stroke="red" stroke-width="2"/>
+<text x="282.0" y="99.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">B</text>
+<text x="106" y="145.0" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">i = 3, j = 3</text>
+<rect x="120" y="122" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="138.0" y="145.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">A</text>
+<rect x="156" y="122" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="174.0" y="145.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">E</text>
+<rect x="192" y="122" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="210.0" y="145.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">C</text>
+<rect x="228" y="122" width="36" height="36" fill="white" stroke="red" stroke-width="2"/>
+<text x="246.0" y="145.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">D</text>
+<rect x="264" y="122" width="36" height="36" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="282.0" y="145.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">B</text>
+<text x="106" y="191.0" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">i = 2, j = 0</text>
+<rect x="120" y="168" width="36" height="36" fill="white" stroke="red" stroke-width="2"/>
+<text x="138.0" y="191.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">C</text>
+<rect x="156" y="168" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="174.0" y="191.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">E</text>
+<rect x="192" y="168" width="36" height="36" fill="white" stroke="red" stroke-width="2"/>
+<text x="210.0" y="191.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">A</text>
+<rect x="228" y="168" width="36" height="36" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="246.0" y="191.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">D</text>
+<rect x="264" y="168" width="36" height="36" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="282.0" y="191.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">B</text>
+<text x="106" y="237.0" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">i = 1, j = 1</text>
+<rect x="120" y="214" width="36" height="36" fill="white" stroke="black" stroke-width="1"/>
+<text x="138.0" y="237.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">C</text>
+<rect x="156" y="214" width="36" height="36" fill="white" stroke="red" stroke-width="2"/>
+<text x="174.0" y="237.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">E</text>
+<rect x="192" y="214" width="36" height="36" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="210.0" y="237.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">A</text>
+<rect x="228" y="214" width="36" height="36" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="246.0" y="237.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">D</text>
+<rect x="264" y="214" width="36" height="36" fill="#f2f2f2" stroke="black" stroke-width="1"/>
+<text x="282.0" y="237.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">B</text>
+</svg>

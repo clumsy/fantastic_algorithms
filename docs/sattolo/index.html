@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Fisher-Yates and Sattolo</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Fisher-Yates and Sattolo</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Fisher-Yates shuffle, the standard way to
+produce a uniformly random permutation in place, and Sattolo's
+algorithm, which differs from it by a single character and produces a
+uniformly random permutation that is one big cycle. Along the way it
+shows why the shuffle most people write first is biased. I'm fond of
+these because the difference between right, wrong and "something else
+entirely" is the upper bound of one random number.</p>
+
+<h3 id="fisher-yates">Fisher-Yates</h3>
+<p>Fill the array from the back. Position $n-1$ gets a uniformly
+random element out of all $n$; position $n-2$ gets one of the $n-1$
+that remain; and so on. The unplaced elements always sit in $a[0..i]$,
+so "pick one of the remaining" is "pick $j$ uniformly from $[0, i]$
+and swap it into position $i$":</p>
+<img src="img/fy.svg" alt="Fisher-Yates on five elements, one swap per row" style="display: block; width: 50%; margin: 2em auto;"/>
+<p>Grey cells are settled and never touched again. When $j = i$ the
+element stays where it is, as at $i = 3$, and that case is
+necessary.</p>
+<p>Every permutation is produced by exactly one sequence of choices,
+and there are $n \cdot (n-1) \cdots 2 = n!$ equally likely sequences,
+so every permutation has probability $1/n!$. The work is $n - 1$
+swaps and random numbers.</p>
+<p>This in-place form is Durstenfeld's 1964 version. Fisher and
+Yates's original 1938 method was for shuffling by hand: strike out a
+random remaining number from a list and write it down.</p>
+
+<h3 id="the-naive-shuffle">The Naive Shuffle</h3>
+<p>The version that's easy to write by mistake swaps each position
+with <em>any</em> position:</p>
+<pre><code>for i in 0 .. n-1:
+    j = random integer in [0, n)     # should be [0, i] (or [i, n))
+    swap a[i], a[j]
+</code></pre>
+<p>This makes $n^n$ equally likely choice sequences. For it to be
+uniform, $n^n$ would have to split evenly into $n!$ permutations,
+and for $n \geq 3$ it doesn't: $n - 1$ divides $n!$ but shares no
+factor with $n^n$. For $n = 3$, enumerating all $27$ sequences:</p>
+<img src="img/naive.svg" alt="naive shuffle frequencies for three elements" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Three permutations come up $5$ times in $27$ and three only $4$
+times, against $4.5$ for a fair shuffle. The same divisibility
+argument rules out uniformity for every $n \geq 3$; the bias just
+becomes harder to see by eye. Every individual swap looks fair, which
+is why this bug survives code review.</p>
+
+<h3 id="sattolo">Sattolo's Algorithm</h3>
+<p>Now change $j$'s range from $[0, i]$ to $[0, i)$, so position $i$
+always receives a different element:</p>
+<pre><code>for i from n-1 down to 1:
+    j = random integer in [0, i)     # strictly less than i
+    swap a[i], a[j]
+</code></pre>
+<p>The result is not a uniform permutation; it can't be, because it
+makes only $(n-1)!$ choice sequences. It's a uniformly random
+<em>cyclic</em> permutation: following $i \to a[i]$ from any starting
+point visits every element before coming back. There are exactly
+$(n-1)!$ such cycles on $n$ elements, and each is produced once.</p>
+<p>Read as "element $i$ points to $a[i]$", a Fisher-Yates permutation
+usually splits into several cycles, including fixed points. Sattolo's
+never does:</p>
+<img src="img/cycles-fy.svg" alt="a Fisher-Yates permutation of eight elements with three cycles" style="display: inline-block; width: 40%; margin: 2em 4%; vertical-align: middle;"/>
+<img src="img/cycles-sattolo.svg" alt="a Sattolo permutation of eight elements forming one cycle" style="display: inline-block; width: 40%; margin: 2em 4%; vertical-align: middle;"/>
+<p><b>Why one cycle.</b> The output is the product of the swaps
+$(i \; j_i)$ for $i = n-1, \ldots, 1$. Draw each swap as an edge
+between $i$ and $j_i$. Because $j_i < i$, every element except $0$
+has exactly one edge to a smaller element, so the edges form a tree
+connecting all $n$ elements. A classical fact, going back to Dénes (1959), is
+that the product of the transpositions along the edges of a tree, in
+any order, is a single $n$-cycle. In Fisher-Yates, $j_i = i$ is
+allowed and adds no edge, so the graph can split into several trees,
+each giving its own cycle.</p>
+<p><b>Why uniform.</b> As with Fisher-Yates, the choices can be read
+back off the result one position at a time, so different choice
+sequences give different cycles. That's $(n-1)!$ distinct cycles out
+of $(n-1)!$ possible, so each appears exactly once.</p>
+
+<h3 id="why-you-want-a-cycle">Why You'd Want a Cycle</h3>
+<ul>
+<li><b>Pointer chasing benchmarks.</b> To measure memory latency, make each cache line point to the next in a random order, and follow the chain. With a Fisher-Yates permutation, the cycle through the starting line covers only part of the buffer, on average about half, and sometimes a short loop that fits in cache. Sattolo's guarantees the walk visits every line.</li>
+<li><b>Secret Santa.</b> Everyone gives to $a[i]$, nobody draws themselves, and the giving forms a single chain rather than several small closed groups.</li>
+<li><b>Random derangements</b> of a special kind: a single cycle has no fixed points, though not every derangement is a single cycle.</li>
+</ul>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>fisher_yates(a) {
+  for i from n-1 down to 1 {
+    let j = random integer in [0, i]      # inclusive
+    swap a[i], a[j]
+  }
+}
+
+sattolo(a) {
+  for i from n-1 down to 1 {
+    let j = random integer in [0, i)      # exclusive
+    swap a[i], a[j]
+  }
+}
+</code></pre>
+<p>The random integer itself needs care. <code>rand() % (i + 1)</code>
+is slightly biased unless $i + 1$ divides the generator's range, and
+<code>floor(random() * (i + 1))</code> inherits the float's limited
+resolution. Use the language's bounded-integer function when it
+exists, or rejection sampling when it doesn't.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below, each shuffle is run many times on the same small array,
+and the frequency of every outcome is plotted. The dashed line is
+what a uniform choice would give.</p>
+<script>
+
+// BEGIN core
+// randInt(n) returns a uniform integer in [0, n)
+const randInt = (n, rand = Math.random) => Math.floor(rand() * n);
+
+// Fisher-Yates (Durstenfeld): position i receives a uniform pick from a[0..i]
+function fisherYates(a, rand = Math.random) {
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = randInt(i + 1, rand);
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// the common bug: every position swaps with any position
+function naiveShuffle(a, rand = Math.random) {
+    for (let i = 0; i < a.length; i++) {
+        const j = randInt(a.length, rand);
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// Sattolo: j < i strictly, giving a uniform random single n-cycle
+function sattolo(a, rand = Math.random) {
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = randInt(i, rand);
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// cycle lengths of a permutation p (p[i] is where i goes)
+function cycles(p) {
+    const seen = new Array(p.length).fill(false), out = [];
+    for (let s = 0; s < p.length; s++) {
+        if (seen[s]) continue;
+        let len = 0;
+        for (let x = s; !seen[x]; x = p[x]) { seen[x] = true; len++; }
+        out.push(len);
+    }
+    return out;
+}
+// END core
+
+function permutations(n) {
+    if (n === 0) return [[]];
+    let out = [];
+    permutations(n - 1).forEach(p => { for (let k = 0; k <= p.length; k++) out.push([...p.slice(0, k), n - 1, ...p.slice(k)]); });
+    return out;
+}
+
+function run() {
+    let n = parseInt(document.getElementById('n').value, 10);
+    let T = 120000;
+    let names = { naive: naiveShuffle, fy: fisherYates, sattolo: sattolo };
+    let all = permutations(n).map(p => p.join('')).sort();
+    let html = '';
+    for (let [label, key] of [['Naive', 'naive'], ['Fisher-Yates', 'fy'], ['Sattolo', 'sattolo']]) {
+        let counts = new Map(all.map(p => [p, 0]));
+        let cyc = 0;
+        for (let t = 0; t < T; t++) {
+            let p = names[key]([...Array(n).keys()]);
+            counts.set(p.join(''), counts.get(p.join('')) + 1);
+            if (cycles(p).length === 1) cyc++;
+        }
+        html += plot(label, all, counts, T, key === 'sattolo' ? 1 / factorial(n - 1) : 1 / factorial(n), key === 'sattolo');
+        html += '<p>' + label + ': ' + (100 * cyc / T).toFixed(1) + '% of results were a single cycle (' + (100 / n).toFixed(1) + '% expected for a uniform shuffle).</p>';
+    }
+    document.getElementById('plots').innerHTML = html;
+}
+
+function factorial(k) { return k <= 1 ? 1 : k * factorial(k - 1); }
+
+function plot(label, all, counts, T, target, cyclesOnly) {
+    let W = 640, H = 120, pad = 10, bw = (W - 2 * pad) / all.length;
+    let maxF = Math.max(target * 1.6, ...[...counts.values()].map(c => c / T));
+    let y = v => H - 18 - v / maxF * (H - 30);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="10">';
+    all.forEach((p, k) => {
+        let f = counts.get(p) / T;
+        let x = pad + k * bw;
+        svg += '<rect x="' + (x + bw * 0.1) + '" y="' + y(f) + '" width="' + (bw * 0.8) + '" height="' + (y(0) - y(f)) + '" fill="' + (bw < 6 ? 'black' : 'none') + '" stroke="black" stroke-width="' + (bw < 6 ? 0 : 1) + '"/>';
+        if (all.length <= 24) svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + p + '</text>';
+    });
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(target) + '" y2="' + y(target) + '" stroke="' + (cyclesOnly ? 'blue' : 'red') + '" stroke-dasharray="5,2"/>';
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="black"/></svg>';
+    return '<p><b>' + label + '</b></p>' + svg;
+}
+
+</script>
+<div id="demo">
+  <label>n <select id="n" onchange="run()"><option>3</option><option selected>4</option><option>5</option></select></label>
+  <button onClick="run()">Run 120,000 shuffles each</button>
+  <div id="plots"></div>
+</div>
+<script>
+run();
+</script>
+<p>For Sattolo the dashed blue line is $1/(n-1)!$, the uniform rate
+over single cycles; the bars that sit at zero are permutations it can
+never produce.</p>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/364520.364540">Algorithm 235: Random Permutation</a> - Durstenfeld (1964), the in-place shuffle.</li>
+<li><a rel="external" href="https://doi.org/10.1016/0020-0190(86)90073-6">An Algorithm to Generate a Random Cyclic Permutation</a> - Sattolo (1986).</li>
+<li><a rel="external" href="https://danluu.com/sattolo/">Sattolo's algorithm</a> - Dan Luu, on the proof and the pointer-chasing use.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../bitap/index.html">← Bitap</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
