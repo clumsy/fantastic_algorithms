@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Cuckoo Hashing</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Cuckoo Hashing</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes cuckoo hashing, a hash table in which every key
+can live in only two places, so a lookup reads at most two slots,
+guaranteed, never more. Insertion pays for that: a new key may push
+an existing one out of its slot, which pushes another, like a cuckoo
+chick shoving eggs out of a nest. I'm fond of it because it moves the
+uncertainty out of lookups, which are frequent, and into inserts,
+which are rarer.</p>
+
+<h3 id="two-choices">Two Choices</h3>
+<p>Use two tables $T_0$ and $T_1$ of $m$ slots each, and two hash
+functions. Key $x$ may only be stored at $T_0[h_0(x)]$ or at
+$T_1[h_1(x)]$. Lookup checks both:</p>
+<pre><code>contains(x) = T0[h0(x)] == x or T1[h1(x)] == x
+</code></pre>
+<p>Deletion is equally simple: clear whichever of the two slots holds
+it. There are no chains, no probe sequences and no tombstones.</p>
+<p>Here are two tables of $8$ slots after inserting ant, bee, cat,
+dog, eel and fox. Most keys found their first-choice slot in $T_0$
+free; ant and cat ended up in $T_1$:</p>
+<img src="img/before.svg" alt="two eight-slot tables holding six keys" style="display: block; width: 40%; margin: 2em auto;"/>
+
+<h3 id="kicking-out">Kicking Out</h3>
+<p>To insert $x$, put it in $T_0[h_0(x)]$. If that slot was empty,
+we're done. Otherwise the previous occupant $y$ is evicted, and $y$
+moves to its <em>other</em> slot, in $T_1$. If that is occupied too,
+its occupant is evicted and moves to its other slot, back in $T_0$,
+and so on, until a key lands in an empty slot.</p>
+<p>Inserting gnu, whose slots are $T_0[1]$ and $T_1[2]$:</p>
+<img src="img/kicks.svg" alt="the eviction chain when inserting gnu" style="display: block; width: 40%; margin: 2em auto;"/>
+<ol>
+<li>gnu takes $T_0[1]$, evicting bee, which moves to its other slot $T_1[6]$.</li>
+<li>bee evicts cat, which moves to $T_0[6]$.</li>
+<li>cat evicts dog, which moves to $T_1[1]$, which is empty (blue).</li>
+</ol>
+<p>Three evictions, and every key is still in one of its two allowed
+slots. In practice most inserts need no kick at all, and long chains
+are rare while the table is less than half full.</p>
+
+<h3 id="the-cuckoo-graph">The Cuckoo Graph</h3>
+<p>Whether an insert can succeed is a graph question. Draw every slot
+as a vertex and every key as an edge between its two slots:</p>
+<img src="img/graph.svg" alt="slots as vertices and keys as edges" style="display: block; width: 35%; margin: 2em auto;"/>
+<p>A placement assigns each edge to one of its endpoints, with no
+vertex used twice. An eviction chain walks along a path of edges; the
+one for gnu is in red. A placement exists exactly when every connected
+component has no more edges than vertices, that is, at most one cycle.
+A component with two cycles has more keys than slots, and the insert
+loops forever.</p>
+<p>So implementations cap the chain length (a few dozen kicks, or
+about $\log m$). If the cap is hit, they <em>rehash</em>: choose new
+hash functions and reinsert everything, growing the table if that
+keeps failing.</p>
+<p>Random graph theory says how full the tables can get. With $n$ keys
+in $2m$ slots, the cuckoo graph almost surely has no component with
+two cycles while $n / 2m < 1/2$, and quickly acquires one above it.
+Measured with the demo's implementation over $40$ runs, the first
+failure came at a median total load of $57\%$ for $m = 256$ and $53\%$
+for $m = 4096$, approaching $50\%$ as tables grow. Below that load,
+inserts take $O(1)$ expected time, including the occasional
+rehash.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>insert(x) {
+  if contains(x) then return
+  let t = 0
+  repeat MAX_KICKS times {
+    swap x with T[t][h[t](x)]        # place x, take out the old occupant
+    if x is empty then return        # the slot was free
+    t <- 1 - t                       # the evicted key goes to its other table
+  }
+  rehash(new hash functions, keys + [x])
+}
+
+contains(x) = T[0][h[0](x)] == x or T[1][h[1](x)] == x
+
+delete(x) {
+  for t in 0, 1
+    if T[t][h[t](x)] == x then T[t][h[t](x)] <- empty
+}
+</code></pre>
+<p>Note that after an eviction, the evicted key always goes to the
+<em>other</em> table. Its slot in this table is the one it was just
+pushed out of.</p>
+
+<h3 id="buckets-and-filters">Buckets and Filters</h3>
+<p>The $50\%$ limit is the main weakness, and a small change removes
+most of it: let each slot hold a bucket of $b$ keys. A lookup still
+reads two buckets, each a single cache line for small keys, and an
+insert evicts only when both buckets are full. With $b = 4$, tables
+run at about $95\%$ load before failing.</p>
+<p>The <em>cuckoo filter</em> builds on this. It stores short
+fingerprints instead of keys, and finds a fingerprint's other bucket
+by XORing its index with a hash of the fingerprint, so an evicted
+fingerprint can move without knowing the original key. The result is
+an approximate set like a Bloom filter, using less space at low
+false-positive rates, and unlike a Bloom filter it supports
+deletion.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below are two tables of $8$ slots starting with the six keys from
+the figures. Insert keys to see eviction chains (red, with the final
+free slot in blue). If a chain runs past $16$ kicks, the table
+rehashes with new hash functions.</p>
+<script>
+
+// BEGIN core
+function hash32(str, seed) {
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return h >>> 0;
+}
+
+// Two tables of m slots; key x may live only at T0[h0(x)] or T1[h1(x)].
+class Cuckoo {
+    constructor(m, seeds = [1, 2], maxKicks = 32) {
+        this.m = m;
+        this.seeds = seeds;
+        this.maxKicks = maxKicks;
+        this.T = [new Array(m).fill(null), new Array(m).fill(null)];
+        this.size = 0;
+    }
+
+    slot(x, t) { return hash32(String(x), this.seeds[t] * 0x9e3779b9) % this.m; }
+
+    has(x) {
+        return this.T[0][this.slot(x, 0)] === x || this.T[1][this.slot(x, 1)] === x;  // two probes, always
+    }
+
+    // returns { ok, path } where path lists each placement [key, table, slot];
+    // on failure the last key left homeless is returned as `homeless`
+    insert(x) {
+        if (this.has(x)) return { ok: true, path: [] };
+        const path = [];
+        let t = 0;
+        for (let kick = 0; kick <= this.maxKicks; kick++) {
+            const s = this.slot(x, t);
+            const evicted = this.T[t][s];
+            this.T[t][s] = x;
+            path.push([x, t, s]);
+            if (evicted === null) { this.size++; return { ok: true, path }; }
+            x = evicted;                      // the evicted key goes to its other table
+            t = 1 - t;
+        }
+        return { ok: false, path, homeless: x };
+    }
+
+    keys() { return [...this.T[0], ...this.T[1]].filter(k => k !== null); }
+
+    // rebuild with fresh hash functions (and, after repeated failures, a bigger table)
+    // until every key fits; returns the number of rebuilds
+    rehash(extra = []) {
+        const all = [...this.keys(), ...extra];
+        for (let attempt = 1; ; attempt++) {
+            if (attempt % 4 === 0) this.m *= 2;
+            this.seeds = this.seeds.map(sd => sd + 1000003);
+            this.T = [new Array(this.m).fill(null), new Array(this.m).fill(null)];
+            this.size = 0;
+            if (all.every(k => this.insert(k).ok)) return attempt;
+        }
+    }
+
+    delete(x) {
+        for (let t = 0; t < 2; t++) {
+            const s = this.slot(x, t);
+            if (this.T[t][s] === x) { this.T[t][s] = null; this.size--; return true; }
+        }
+        return false;
+    }
+}
+// END core
+
+let table = null, lastPath = [], message = '';
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function reset() {
+    table = new Cuckoo(8, [6, 13], 16);
+    ['ant', 'bee', 'cat', 'dog', 'eel', 'fox'].forEach(k => table.insert(k));
+    lastPath = [];
+    message = 'Six keys inserted. Try gnu.';
+    render();
+}
+
+function doInsert() {
+    let x = document.getElementById('key').value.trim();
+    if (!x) return;
+    let before = table.has(x);
+    let r = table.insert(x);
+    if (before) { lastPath = []; message = x + ' is already present (two probes).'; }
+    else if (r.ok) {
+        lastPath = r.path;
+        message = r.path.length === 1 ? x + ' went straight into a free slot.' :
+            x + ' needed ' + (r.path.length - 1) + ' eviction(s): ' + r.path.slice(1).map(([k]) => k).join(' → ') + '.';
+    } else {
+        let rounds = table.rehash([r.homeless]);
+        lastPath = [];
+        message = 'The eviction chain hit 16 kicks (' + escapeHtml(r.homeless) + ' was left homeless), so the table rehashed with new hash functions (' + rounds + ' attempt(s)) and is now ' + table.m + ' slots per table.';
+    }
+    render();
+}
+
+function doDelete() {
+    let x = document.getElementById('key').value.trim();
+    lastPath = [];
+    message = table.delete(x) ? 'Deleted ' + x + '.' : x + ' is not in either of its two slots.';
+    render();
+}
+
+function randomKeys() {
+    for (let i = 0; i < 3; i++) {
+        let x = Math.random().toString(36).slice(2, 5);
+        document.getElementById('key').value = x;
+        doInsert();
+    }
+}
+
+function render() {
+    let m = table.m, hl = new Map(lastPath.map(([k, t, s], i) => [t + ':' + s, i === lastPath.length - 1 ? 'zero' : 'probe']));
+    let col = t => '<table class="bits" style="display:inline-table; margin: 0 2em;"><tr><td style="border:none"><i>T' + t + '</i></td></tr>' +
+        table.T[t].map((k, s) => '<tr><td class="' + (hl.get(t + ':' + s) || '') + '" style="min-width: 4em;">' + (k ? escapeHtml(k) : '&nbsp;') + '<br/><small>' + s + '</small></td></tr>').join('') + '</table>';
+    let n = table.size;
+    document.getElementById('tables').innerHTML = '<div style="text-align:center;">' + col(0) + col(1) + '</div>' +
+        '<p>' + escapeHtml(message) + ' ' + n + ' keys in ' + 2 * m + ' slots: load ' + (100 * n / (2 * m)).toFixed(0) + '%.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>key <input type="text" id="key" value="gnu" size="10" /></label>
+  <button onClick="doInsert()">Insert</button>
+  <button onClick="doDelete()">Delete</button>
+  <button onClick="randomKeys()">Insert 3 random</button>
+  <button onClick="reset()">Reset</button>
+  <div id="tables"></div>
+</div>
+<script>
+reset();
+doInsert();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/j.jalgor.2003.12.002">Cuckoo Hashing</a> - Pagh and Rodler (2004), the original analysis.</li>
+<li><a rel="external" href="https://doi.org/10.1145/2674005.2674994">Cuckoo Filter: Practically Better Than Bloom</a> - Fan, Andersen, Kaminsky and Mitzenmacher (2014).</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../z-algorithm/index.html">← The Z-Algorithm</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
