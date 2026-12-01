@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="600pt" height="260pt" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="138" y="46" text-anchor="end" font-family="Times,serif" font-size="13" fill="red">c: w = 2, u = 0.65</text>
+<rect x="150" y="34" width="330.79009192840016" height="20" fill="none" stroke="red" stroke-width="2"/>
+<text x="486.79009192840016" y="46" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">0.807</text>
+<text x="138" y="76" text-anchor="end" font-family="Times,serif" font-size="13" fill="red">d: w = 8, u = 0.07</text>
+<rect x="150" y="64" width="295.3101533085456" height="20" fill="none" stroke="red" stroke-width="2"/>
+<text x="451.3101533085456" y="76" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">0.720</text>
+<text x="138" y="106" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">f: w = 3, u = 0.37</text>
+<rect x="150" y="94" width="293.19357979859825" height="20" fill="none" stroke="black" stroke-width="1"/>
+<text x="449.19357979859825" y="106" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">0.715</text>
+<text x="138" y="136" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">b: w = 5, u = 0.15</text>
+<rect x="150" y="124" width="280.8616506899036" height="20" fill="none" stroke="black" stroke-width="1"/>
+<text x="436.8616506899036" y="136" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">0.685</text>
+<text x="138" y="166" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">e: w = 1, u = 0.54</text>
+<rect x="150" y="154" width="219.71162176574256" height="20" fill="none" stroke="black" stroke-width="1"/>
+<text x="375.71162176574256" y="166" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">0.536</text>
+<text x="138" y="196" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">a: w = 1, u = 0.32</text>
+<rect x="150" y="184" width="132.77143358159657" height="20" fill="none" stroke="black" stroke-width="1"/>
+<text x="288.77143358159657" y="196" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">0.324</text>
+<path d="M150,216 L560,216" fill="none" stroke="black" stroke-width="1"/>
+<text x="150" y="232" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0</text>
+<text x="252.5" y="232" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0.25</text>
+<text x="355.0" y="232" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0.5</text>
+<text x="457.5" y="232" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0.75</text>
+<text x="560" y="232" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">1</text>
+<text x="355.0" y="250" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black" font-style="italic">key = u^(1/w); the two largest keys are the sample</text>
+</svg>

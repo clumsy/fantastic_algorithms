@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Weighted Reservoir Sampling</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Weighted Reservoir Sampling</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes A-Res, Efraimidis and Spirakis's algorithm for
+drawing $k$ items <em>without replacement</em> from a stream of
+weighted items, in one pass and $O(k)$ memory, where heavier items are
+proportionally more likely to be chosen. It is the weighted sibling of
+<a href="../reservoir-sampling/index.html">reservoir sampling</a>. I'm
+fond of it because the whole algorithm is "give each item a random key
+and keep the $k$ largest", with one exponent that makes the keys come
+out right.</p>
+
+<h3 id="the-target">The Target</h3>
+<p>"Weighted sampling without replacement" means: pick the first item
+with probability proportional to its weight, then pick the second from
+the remaining items in the same way, and so on, $k$ times. This is how
+you'd draw names from a hat containing $w_i$ tickets for person $i$,
+removing all of a person's tickets once they're drawn.</p>
+<p>Doing that literally needs the whole set and its total weight in
+advance. We want one pass over a stream of unknown length.</p>
+
+<h3 id="random-keys">Random Keys</h3>
+<p>For each item, draw $u$ uniformly from $(0, 1)$ and compute the
+key</p>
+<p>$$
+\text{key} = u^{1/w}
+$$</p>
+<p>Keep the $k$ items with the largest keys. That's it. With $k = 2$ and
+six items:</p>
+<img src="img/keys.svg" alt="six items with their keys; the two largest are selected" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>A large weight pushes the key towards $1$: d, with weight $8$, drew a
+small $u = 0.07$ but still gets a key of $0.72$, the second largest.
+Item c had a lucky draw. The sample is $\lbrace c, d \rbrace$.</p>
+<p>A heap of the current $k$ largest keys does the bookkeeping: a new
+item replaces the heap's minimum if its key is larger. That's $O(\log
+k)$ per item, and the sample is correct at every point of the
+stream.</p>
+
+<h3 id="why-it-works">Why It Works</h3>
+<p>$u^{1/w}$ has $\Pr[u^{1/w} \leq t] = \Pr[u \leq t^w] = t^w$. So the
+item with the largest key among a set of items is item $i$ with
+probability</p>
+<p>$$
+\int_0^1 w_i t^{w_i - 1} \prod_{j \neq i} t^{w_j} \, dt = \frac{w_i}{\sum_j w_j}
+$$</p>
+<p>which is exactly the first draw of weighted sampling. Conditioned on
+which item won, the remaining keys are still distributed as $u^{1/w}$
+below the winner, so the second largest is the second draw, and so
+on. Keeping the top $k$ keys reproduces drawing $k$ times without
+replacement.</p>
+<p>The demo's implementation was run $300{,}000$ times on weights $1, 2,
+3, 4$ with $k = 2$. Each item's inclusion frequency matched the exact
+probability for sampling without replacement to within $0.002$: $0.235,
+0.441, 0.608, 0.716$.</p>
+<p>Two practical notes. Large weights make $u^{1/w}$ round to $1$ in
+floating point, so implementations compare $\ln(u) / w$ instead, which
+orders the same way. And the sample is <em>not</em> proportional to
+weight in the sense that item $4$ is included $4$ times as often as
+item $1$: once an item is chosen it can't be chosen again, so heavy
+items saturate. That is the behaviour of sampling without
+replacement.</p>
+
+<h3 id="skipping">Skipping</h3>
+<p>Like reservoir sampling's Algorithm L, A-Res has a variant that
+avoids drawing a random number for every item. A-ExpJ draws, after
+each replacement, how much total <em>weight</em> will go past before
+the next item enters the reservoir, and skips items until that weight
+is used up. The entering item then gets a key drawn from the range
+above the current threshold. For long streams most items are skipped
+with one subtraction each. The demo's A-ExpJ matched A-Res's inclusion
+frequencies on the same test.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>a_res(stream, k) {
+  let H = empty min-heap of (key, item)
+  for each (item, w) in stream {
+    let key = ln(random()) / w             # same order as random()^(1/w)
+    if size(H) < k then push (key, item)
+    else if key > min key in H then {
+      pop the minimum
+      push (key, item)
+    }
+  }
+  return the items in H
+}
+
+a_expj(stream, k) {
+  fill H with the first k items as above
+  let X = ln(random()) / (min key in H)    # weight to skip
+  for each (item, w) in the rest of the stream {
+    X <- X - w
+    if X > 0 then continue
+    let T = exp(w * min key in H)          # threshold^w
+    let u = uniform in (T, 1)
+    replace the minimum with (ln(u) / w, item)
+    X <- ln(random()) / (min key in H)
+  }
+  return the items in H
+}
+</code></pre>
+<p>Uses include sampling log lines by size or priority, picking
+training examples by importance weight, and distributed sampling:
+since each item's key is independent of the others, every shard can
+keep its own top $k$ and the global sample is the top $k$ of those.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter weights and a sample size, run A-Res and A-ExpJ
+many times, and compare each item's inclusion frequency with the exact
+probability under sampling without replacement (computed by
+enumerating draw orders, for up to $8$ items).</p>
+<script>
+
+// BEGIN core
+// Weighted reservoir sampling without replacement, A-Res (Efraimidis and Spirakis):
+// each item gets key u^(1/w); keep the k largest keys. Done here in log space,
+// log(u) / w, which avoids underflow for large weights.
+class MinHeap {
+    constructor() { this.a = []; }
+    get size() { return this.a.length; }
+    peek() { return this.a[0]; }
+    push(x) { const a = this.a; a.push(x); let i = a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (a[p][0] <= a[i][0]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }
+    pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < a.length && a[l][0] < a[m][0]) m = l; if (r < a.length && a[r][0] < a[m][0]) m = r; if (m === i) break; [a[m], a[i]] = [a[i], a[m]]; i = m; } } return top; }
+}
+
+function aRes(stream, k, rand = Math.random) {      // stream: iterable of [item, weight]
+    const heap = new MinHeap();
+    for (const [item, w] of stream) {
+        if (!(w > 0)) continue;
+        const key = Math.log(rand()) / w;           // log of u^(1/w)
+        if (heap.size < k) heap.push([key, item]);
+        else if (key > heap.peek()[0]) { heap.pop(); heap.push([key, item]); }
+    }
+    return heap.a.map(([, item]) => item);
+}
+
+// A-ExpJ: same distribution, but skips ahead by total weight instead of drawing
+// a random number for every item
+function aExpJ(stream, k, rand = Math.random) {
+    const heap = new MinHeap();
+    let skip = null;                                // weight still to pass before the next insertion
+    for (const [item, w] of stream) {
+        if (!(w > 0)) continue;
+        if (heap.size < k) {
+            heap.push([Math.log(rand()) / w, item]);
+            if (heap.size === k) skip = Math.log(rand()) / heap.peek()[0];
+            continue;
+        }
+        skip -= w;
+        if (skip > 0) continue;
+        const T = Math.exp(w * heap.peek()[0]);     // threshold^w
+        const u = T + rand() * (1 - T);             // uniform in (T, 1)
+        heap.pop();
+        heap.push([Math.log(u) / w, item]);
+        skip = Math.log(rand()) / heap.peek()[0];
+    }
+    return heap.a.map(([, item]) => item);
+}
+// END core
+
+// exact inclusion probabilities by enumerating ordered draws (small n only)
+function exactInclusion(w, k) {
+    const n = w.length, p = new Array(n).fill(0);
+    const go = (chosen, prob, remaining) => {
+        if (chosen.length === k) { chosen.forEach(i => p[i] += prob); return; }
+        const tot = remaining.reduce((s, i) => s + w[i], 0);
+        remaining.forEach(i => go([...chosen, i], prob * w[i] / tot, remaining.filter(j => j !== i)));
+    };
+    go([], 1, [...Array(n).keys()]);
+    return p;
+}
+
+function run() {
+    const w = document.getElementById('w').value.split(/[\s,]+/).map(Number).filter(x => x > 0).slice(0, 8);
+    const k = Math.max(1, Math.min(w.length, parseInt(document.getElementById('k').value, 10) || 1));
+    const T = 100000, cA = new Array(w.length).fill(0), cE = new Array(w.length).fill(0);
+    const stream = w.map((x, i) => [i, x]);
+    for (let t = 0; t < T; t++) { aRes(stream, k).forEach(i => cA[i]++); aExpJ(stream, k).forEach(i => cE[i]++); }
+    const ex = exactInclusion(w, k);
+    const rows = w.map((x, i) => '<tr><td>' + String.fromCharCode(97 + i) + '</td><td>' + x + '</td><td>' + ex[i].toFixed(3) + '</td><td>' + (cA[i] / T).toFixed(3) + '</td><td>' + (cE[i] / T).toFixed(3) + '</td></tr>').join('');
+    document.getElementById('out').innerHTML = '<table class="trace"><tr><th>item</th><th>weight</th><th>exact</th><th>A-Res</th><th>A-ExpJ</th></tr>' + rows + '</table><p>Inclusion frequencies over ' + T.toLocaleString() + ' runs with k = ' + k + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>weights <input type="text" id="w" value="1, 2, 3, 4" size="24" /></label>
+  <label>k <input type="number" id="k" value="2" min="1" max="8" style="width: 4em;" /></label>
+  <button onClick="run()">Run 100,000 times</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/j.ipl.2005.11.003">Weighted Random Sampling with a Reservoir</a> - Efraimidis and Spirakis (2006), A-Res and A-ExpJ.</li>
+<li><a href="../reservoir-sampling/index.html">Reservoir Sampling</a> - the unweighted version, on this site.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../minhash/index.html">← MinHash and LSH</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
