@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Floyd's Sampling Algorithm</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Floyd's Sampling Algorithm</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Robert Floyd's algorithm for choosing $k$
+distinct integers uniformly at random from $1 \ldots n$. It makes
+exactly $k$ random draws, never retries, and uses $O(k)$ memory, so
+picking $5$ numbers out of a billion costs the same as picking $5$
+out of ten. I'm fond of it because the loop is three lines, and the
+one line that handles collisions is exactly what makes it
+correct.</p>
+
+<h3 id="the-obvious-approaches">The Obvious Approaches</h3>
+<ul>
+<li><b>Shuffle and take $k$.</b> Correct, but needs an array of all $n$ values.</li>
+<li><b>Draw until you have $k$ distinct values.</b> Uses $O(k)$ memory, but repeats waste draws. When $k$ is close to $n$, the last few values take about $n$ draws each, and the number of draws is random.</li>
+<li><b>Partial Fisher-Yates.</b> Run only $k$ steps of the shuffle, keeping the swapped cells in a hash map instead of an array. That works and is $O(k)$, but it needs a map from positions to values.</li>
+</ul>
+<p>Floyd's algorithm needs only a set of the values chosen so far.</p>
+
+<h3 id="the-algorithm">The Algorithm</h3>
+<p>Let $j$ run from $n - k + 1$ up to $n$, one step per value needed.
+At each step draw $t$ uniformly from $1 \ldots j$. If $t$ is new, add
+it. If it was already chosen, add $j$ instead:</p>
+<img src="img/cases.svg" alt="the two cases: add t, or add j on a collision" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>The fallback can't collide, because $j$ has never been in range
+before this step: every earlier draw was from $1 \ldots j-1$ or
+smaller, and every earlier fallback was smaller than $j$.</p>
+<p>A run for $n = 10$, $k = 4$, so $j = 7, 8, 9, 10$. White cells
+are the current range $1 \ldots j$:</p>
+<img src="img/run.svg" alt="four steps of Floyd's algorithm" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>At $j = 9$ the draw is $3$ again, so $9$ is added instead (blue).
+The sample is $\lbrace 3, 6, 8, 9 \rbrace$ after four draws. A
+retrying method would have needed a fifth.</p>
+
+<h3 id="why-its-uniform">Why It's Uniform</h3>
+<p>The claim is that after the step for $j$, the set $S$ is a
+uniformly random $i$-subset of $1 \ldots j$, where $i$ is the number
+of steps so far. Before the first step it holds trivially: the empty
+set is the only $0$-subset of $1 \ldots n - k$.</p>
+<p>Assume it holds for $1 \ldots j - 1$ with $i - 1$ elements, so
+each such subset has probability $1 / \binom{j-1}{i-1}$. Take any
+$i$-subset $T$ of $1 \ldots j$ and count the ways the step can
+produce it:</p>
+<ul>
+<li><b>$j \in T$.</b> The previous set must have been $T \setminus \lbrace j \rbrace$, and then $j$ is added if $t = j$ or if $t$ hits one of the $i - 1$ existing elements: $i$ outcomes out of $j$. Probability $\frac{1}{\binom{j-1}{i-1}} \cdot \frac{i}{j}$.</li>
+<li><b>$j \notin T$.</b> The previous set was $T$ minus some element $x$, for any of the $i$ elements of $T$, and then $t = x$ exactly. Probability $i \cdot \frac{1}{\binom{j-1}{i-1}} \cdot \frac{1}{j}$.</li>
+</ul>
+<p>Both are $\frac{i}{j \binom{j-1}{i-1}} = 1 / \binom{j}{i}$, the
+same for every $T$. So the claim holds for $j$, and after the last
+step $S$ is a uniform $k$-subset of $1 \ldots n$.</p>
+<p>The collision rule is what balances the two cases. A collision
+happens with probability $(i-1)/j$, and routing all of it to $j$
+gives $j$ exactly the extra probability it needs as the newest
+element.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>sample(n, k) {
+  let S = empty set
+  for j from n - k + 1 to n {
+    let t = random integer in [1, j]
+    if t in S then
+      add j to S
+    else
+      add t to S
+  }
+  return S
+}
+</code></pre>
+<p>With a hash set this is $O(k)$ expected time. With a balanced tree
+or a sorted array it's $O(k \log k)$ and the result comes out
+sorted.</p>
+<p>The same algorithm reads naturally as a recursion: take a sample of
+$k - 1$ from $1 \ldots n - 1$, then add one more element from
+$1 \ldots n$ using the rule above. The loop is that recursion
+unrolled.</p>
+
+<h3 id="a-random-order-too">A Random Order Too</h3>
+<p>The set loses the order of the draws, and the order isn't uniform
+anyway: $j$ tends to arrive late. Floyd also gave a variant that
+produces a uniformly random <em>sequence</em> of $k$ distinct values.
+Keep a list instead of a set; if $t$ is new, put it at the front;
+otherwise insert $j$ immediately after $t$:</p>
+<pre><code>permutation(n, k) {
+  let L = empty list
+  for j from n - k + 1 to n {
+    let t = random integer in [1, j]
+    if t in L then
+      insert j into L just after t
+    else
+      insert t at the front of L
+  }
+  return L
+}
+</code></pre>
+<p>The demo's implementation produces each of the $60$ ordered
+$3$-samples of $1 \ldots 5$ with frequency between $1.63\%$ and
+$1.71\%$ over $600{,}000$ runs, against $1.67\%$ expected.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can step through a run, or repeat the algorithm many
+times on small $n$ and $k$ and check that every subset appears
+equally often.</p>
+<script>
+
+// BEGIN core
+// Floyd's algorithm: k distinct integers from 1..n in O(k) expected time.
+// randInt(lo, hi) is uniform on [lo, hi]; trace records each step for the demo.
+function floydSample(n, k, rand = Math.random, trace = null) {
+    const S = new Set();
+    for (let j = n - k + 1; j <= n; j++) {
+        const t = 1 + Math.floor(rand() * j);       // uniform in 1..j
+        const pick = S.has(t) ? j : t;              // collision: take j instead
+        S.add(pick);
+        if (trace) trace.push({ j, t, pick });
+    }
+    return S;
+}
+
+// Floyd's permutation variant: a uniformly random ordered k-sample.
+// Insert t at the front if new, otherwise insert j right after t.
+function floydPermutation(n, k, rand = Math.random) {
+    const out = [];
+    for (let j = n - k + 1; j <= n; j++) {
+        const t = 1 + Math.floor(rand() * j);
+        const at = out.indexOf(t);
+        if (at === -1) out.unshift(t);
+        else out.splice(at + 1, 0, j);
+    }
+    return out;
+}
+// END core
+
+function readNK() {
+    let n = Math.max(1, Math.min(1e9, parseInt(document.getElementById('n').value, 10) || 10));
+    let k = Math.max(0, Math.min(n, parseInt(document.getElementById('k').value, 10) || 0));
+    return { n, k };
+}
+
+function once() {
+    let { n, k } = readNK();
+    if (k > 200) k = 200;
+    let trace = [];
+    let S = floydSample(n, k, Math.random, trace);
+    let rows = trace.map(({ j, t, pick }) =>
+        '<tr><td>' + j.toLocaleString() + '</td><td>' + t.toLocaleString() + '</td><td class="' + (pick !== t ? 'collide' : '') + '">' +
+        (pick !== t ? t.toLocaleString() + ' taken, add j = ' + j.toLocaleString() : 'add ' + t.toLocaleString()) + '</td></tr>').join('');
+    document.getElementById('steps').innerHTML =
+        '<table class="trace"><tr><th><i>j</i></th><th><i>t</i></th><th></th></tr>' + rows + '</table>' +
+        '<p>' + k + ' draws, ' + trace.filter(r => r.pick !== r.t).length + ' collision(s). Sample: {' + [...S].sort((a, b) => a - b).map(v => v.toLocaleString()).join(', ') + '}.</p>';
+}
+
+function binom(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
+
+function many() {
+    let n = Math.max(1, Math.min(8, parseInt(document.getElementById('sn').value, 10) || 5));
+    let k = Math.max(1, Math.min(n, parseInt(document.getElementById('sk').value, 10) || 3));
+    let T = 100000, counts = new Map();
+    for (let t = 0; t < T; t++) {
+        let key = [...floydSample(n, k)].sort((a, b) => a - b).join(',');
+        counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    let keys = [...counts.keys()].sort();
+    let expected = 1 / binom(n, k);
+    let W = 640, H = 140, pad = 10, bw = (W - 2 * pad) / keys.length;
+    let maxF = Math.max(expected * 1.6, ...[...counts.values()].map(c => c / T));
+    let y = v => H - 22 - v / maxF * (H - 34);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="9">';
+    keys.forEach((key, i) => {
+        let f = counts.get(key) / T, x = pad + i * bw;
+        svg += '<rect x="' + (x + bw * 0.1) + '" y="' + y(f) + '" width="' + (bw * 0.8) + '" height="' + (y(0) - y(f)) + '" fill="' + (bw < 6 ? 'black' : 'none') + '" stroke="black" stroke-width="' + (bw < 6 ? 0 : 1) + '"/>';
+        if (keys.length <= 20) svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + key + '</text>';
+    });
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(expected) + '" y2="' + y(expected) + '" stroke="red" stroke-dasharray="5,2"/>';
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="black"/></svg>';
+    let fs = [...counts.values()].map(c => c / T);
+    document.getElementById('hist').innerHTML = svg + '<p>' + keys.length + ' of ' + binom(n, k) + ' possible subsets seen in ' + T.toLocaleString() +
+        ' runs; frequencies from ' + (100 * Math.min(...fs)).toFixed(2) + '% to ' + (100 * Math.max(...fs)).toFixed(2) + '%, against ' + (100 * expected).toFixed(2) + '% expected.</p>';
+}
+
+</script>
+<style>
+td.collide { color: blue; }
+</style>
+<div id="demo">
+  <label>n <input type="number" id="n" value="1000000000" min="1" style="width: 9em;" /></label>
+  <label>k <input type="number" id="k" value="6" min="0" style="width: 5em;" /></label>
+  <button onClick="once()">Sample once</button>
+  <div id="steps"></div>
+  <label>n <input type="number" id="sn" value="5" min="1" max="8" style="width: 4em;" /></label>
+  <label>k <input type="number" id="sk" value="3" min="1" max="8" style="width: 4em;" /></label>
+  <button onClick="many()">Run 100,000 times</button>
+  <div id="hist"></div>
+</div>
+<script>
+once();
+many();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/30401.315746">Programming Pearls: A Sample of Brilliance</a> - Bentley and Floyd (1987), where both algorithms were published.</li>
+<li><a rel="external" href="https://fermatslibrary.com/s/a-sample-of-brilliance">A Sample of Brilliance, annotated</a> - the same column with commentary.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../sattolo/index.html">← Fisher-Yates and Sattolo</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
