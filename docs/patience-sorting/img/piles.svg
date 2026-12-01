@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="400pt" height="212pt" viewBox="0 0 400 212" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="65.0" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">pile 1</text>
+<rect x="40" y="60" width="50" height="30" fill="none" stroke="black" stroke-width="1"/>
+<text x="65.0" y="80" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">5</text>
+<rect x="40" y="94" width="50" height="30" fill="none" stroke="red" stroke-width="2"/>
+<text x="65.0" y="114" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">2</text>
+<text x="145.0" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">pile 2</text>
+<rect x="120" y="60" width="50" height="30" fill="none" stroke="black" stroke-width="1"/>
+<text x="145.0" y="80" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">8</text>
+<rect x="120" y="94" width="50" height="30" fill="none" stroke="black" stroke-width="1"/>
+<text x="145.0" y="114" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">6</text>
+<rect x="120" y="128" width="50" height="30" fill="none" stroke="red" stroke-width="2"/>
+<text x="145.0" y="148" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">3</text>
+<text x="225.0" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">pile 3</text>
+<rect x="200" y="60" width="50" height="30" fill="none" stroke="red" stroke-width="2"/>
+<text x="225.0" y="80" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">6</text>
+<text x="305.0" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">pile 4</text>
+<rect x="280" y="60" width="50" height="30" fill="none" stroke="black" stroke-width="1"/>
+<text x="305.0" y="80" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">9</text>
+<rect x="280" y="94" width="50" height="30" fill="none" stroke="red" stroke-width="2"/>
+<text x="305.0" y="114" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">7</text>
+<path d="M120,141 L92,107" fill="none" stroke="red" stroke-width="1" marker-end="url(#arrow-red)"/>
+<path d="M200,73 L172,141" fill="none" stroke="red" stroke-width="1" marker-end="url(#arrow-red)"/>
+<path d="M280,107 L252,73" fill="none" stroke="red" stroke-width="1" marker-end="url(#arrow-red)"/>
+<text x="40" y="192" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">deal order: 5 2 8 6 3 6 9 7   →   longest increasing subsequence 2 3 6 7</text>
+</svg>

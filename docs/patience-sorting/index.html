@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Patience Sorting</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Patience Sorting</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes patience sorting, named after a solitaire game.
+Dealing cards onto piles by one simple rule produces, as a by-product,
+the length of the longest increasing subsequence, plus the
+subsequence itself, in $O(n \log n)$ time. Merging the piles also
+sorts the cards. I'm fond of it because the number of piles answering
+the subsequence question looks like a coincidence until you see the
+two-line proof.</p>
+
+<h3 id="the-game">The Game</h3>
+<p>Deal the cards one at a time. Each card goes on the <em>leftmost</em>
+pile whose top card is greater than or equal to it; if there is no
+such pile, it starts a new pile on the right. Dealing $5, 2, 8, 6, 3,
+6, 9, 7$:</p>
+<img src="img/piles.svg" alt="eight cards dealt onto four piles, with the longest increasing subsequence in red" style="display: block; width: 55%; margin: 2em auto;"/>
+<ul>
+<li>$5$ starts pile $1$. $2$ goes on it, since $2 \leq 5$.</li>
+<li>$8$ fits on no pile and starts pile $2$; $6$ and $3$ go on it.</li>
+<li>The second $6$ is larger than both tops ($2$ and $3$), so it starts pile $3$.</li>
+<li>$9$ starts pile $4$, and $7$ goes on top of it.</li>
+</ul>
+<p>The tops, read left to right, are always increasing, so the pile for
+each card is found by binary search over the tops. That makes the deal
+$O(n \log n)$.</p>
+
+<h3 id="why-piles-count-the-lis">Why Piles Count the LIS</h3>
+<p>Two facts give the answer:</p>
+<ul>
+<li><b>At most one card of an increasing subsequence per pile.</b> Within a pile, cards are non-increasing from bottom to top (a card only lands on something at least as large), so a strictly increasing subsequence can't take two cards from the same pile.</li>
+<li><b>An increasing subsequence through every pile exists.</b> When a card goes on pile $p > 1$, record a pointer to the current top of pile $p - 1$, which is smaller (otherwise the card would have gone there) and came earlier. Following pointers back from any card on the last pile visits one card per pile, in increasing order.</li>
+</ul>
+<p>So the longest increasing subsequence has exactly as many elements as
+there are piles. The red arrows above follow the pointers back from
+$7$: $7 \to 6 \to 3 \to 2$, giving $2, 3, 6, 7$.</p>
+<p>The same argument with the rule "leftmost top strictly greater"
+counts the longest <em>non-decreasing</em> subsequence. Longest
+Increasing Subsequence (LeetCode 300) and Russian Doll Envelopes (354)
+both reduce to this.</p>
+
+<h3 id="finishing-the-sort">Finishing the Sort</h3>
+<p>Each pile's top card is its smallest, so the piles are already
+sorted stacks. Merging them with a priority queue keyed by top card
+produces the sorted sequence in another $O(n \log p)$, where $p$ is the
+number of piles. Sorted input is the worst case, one pile per card,
+while reversed input fits on a single pile. Input made of a few long
+decreasing runs gives few piles and a cheap merge.</p>
+<p>The number of piles for a random permutation is about $2\sqrt{n}$, a
+result connected to the Tracy–Widom distribution and some deep
+combinatorics.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>patience(a) {
+  let tops = [], top_index = [], prev[0..n-1] = none
+  for i in 0 .. n-1 {
+    let p = first pile with tops[p] >= a[i]    # binary search; len(tops) if none
+    if p > 0 then prev[i] <- top_index[p - 1]  # the smaller card one pile left
+    tops[p] <- a[i]; top_index[p] <- i
+  }
+  # walk the pointers back from the top of the last pile
+  let lis = [], i = top_index[last]
+  while i is not none { lis.prepend(a[i]); i <- prev[i] }
+  return lis                                    # length = number of piles
+}
+</code></pre>
+<p>For the length alone, only <code>tops</code> is needed, which gives
+the well-known ten-line LIS solution. This is the same $O(n \log n)$
+algorithm described with a "smallest tail of each length" array in the
+<a href="../dynamic-programming/index.html">dynamic programming
+post</a>: the tops are those tails.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can deal a sequence onto piles and see the longest
+increasing subsequence and the sorted result.</p>
+<script>
+
+// BEGIN core
+// Patience sorting: deal cards onto piles, each card on the leftmost pile whose
+// top is >= it. The number of piles is the length of the longest strictly
+// increasing subsequence; back-pointers recover one.
+function patience(a, trace = null) {
+    const tops = [], topIdx = [], prev = new Array(a.length).fill(-1), piles = [];
+    for (let i = 0; i < a.length; i++) {
+        let lo = 0, hi = tops.length;             // first pile with top >= a[i]
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (tops[mid] < a[i]) lo = mid + 1; else hi = mid; }
+        if (lo > 0) prev[i] = topIdx[lo - 1];     // the top of the pile to the left
+        tops[lo] = a[i]; topIdx[lo] = i;
+        (piles[lo] = piles[lo] || []).push(a[i]);
+        if (trace) trace.push({ i, pile: lo });
+    }
+    const lis = [];
+    for (let i = topIdx[tops.length - 1]; i !== undefined && i !== -1; i = prev[i]) lis.push(a[i]);
+    return { piles, lis: lis.reverse() };
+}
+
+// finish the sort: piles are decreasing from bottom to top, so merge their tops with a heap
+function patienceSort(a) {
+    const { piles } = patience(a);
+    const out = [], heads = piles.map(p => p.length - 1);
+    for (;;) {
+        let best = -1;
+        for (let p = 0; p < piles.length; p++) if (heads[p] >= 0 && (best < 0 || piles[p][heads[p]] < piles[best][heads[best]])) best = p;
+        if (best < 0) return out;
+        out.push(piles[best][heads[best]--]);
+    }
+}
+// END core
+
+function run() {
+    const a = document.getElementById('a').value.split(/[\s,]+/).map(Number).filter(Number.isFinite).slice(0, 60);
+    const { piles, lis } = patience(a);
+    const depth = Math.max(0, ...piles.map(p => p.length));
+    let html = '<table class="trace"><tr>' + piles.map((_, i) => '<th>pile ' + (i + 1) + '</th>').join('') + '</tr>';
+    const used = lis.slice();
+    for (let d = 0; d < depth; d++) {
+        html += '<tr>' + piles.map(p => {
+            const v = p[d];
+            if (v === undefined) return '<td></td>';
+            return '<td class="slot">' + v + '</td>';
+        }).join('') + '</tr>';
+    }
+    html += '</table>';
+    document.getElementById('out').innerHTML = html + '<p>' + piles.length + ' piles. Longest increasing subsequence: <b>' + lis.join(', ') + '</b>. Sorted: ' + patienceSort(a).join(', ') + '.</p>';
+}
+
+function randomize() {
+    const n = 20, a = [...Array(n).keys()].map(i => i + 1);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    document.getElementById('a').value = a.join(' ');
+    run();
+}
+
+</script>
+<div id="demo">
+  <label>cards <input type="text" id="a" value="5 2 8 6 3 6 9 7" style="width: 60%;" /></label>
+  <button onClick="run()">Deal</button>
+  <button onClick="randomize()">Random permutation</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1090/S0273-0979-99-00796-X">Longest Increasing Subsequences: From Patience Sorting to the Baik-Deift-Johansson Theorem</a> - Aldous and Diaconis (1999).</li>
+<li><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the LIS section, on this site.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../weighted-reservoir/index.html">← Weighted Reservoir Sampling</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
