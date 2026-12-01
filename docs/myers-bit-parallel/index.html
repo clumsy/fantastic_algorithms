@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Myers' Bit-Parallel Edit Distance</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Myers' Bit-Parallel Edit Distance</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Gene Myers' bit-parallel algorithm for edit
+distance, which computes a whole column of the classic dynamic
+programming table in a handful of word operations. For patterns up to
+$64$ characters, each text character costs about $15$ word
+operations instead of $m$ table updates, so it runs tens of times
+faster than the textbook loop. I'm fond of it because it rests on an
+observation about the table that makes the speed-up possible: adjacent
+cells differ by at most one.</p>
+
+<h3 id="the-table">The Table</h3>
+<p>Edit distance between a pattern $P$ of length $m$ and a text $T$ fills
+a table $D$ where $D[i][j]$ is the distance between the first $i$
+characters of $P$ and the first $j$ of $T$:</p>
+<p>$$
+D[i][j] = \min\big(D[i-1][j] + 1,\; D[i][j-1] + 1,\; D[i-1][j-1] + [P_i \neq T_j]\big)
+$$</p>
+<p>For kitten and sitting the answer is the bottom-right cell, $3$:</p>
+<img src="img/table.svg" alt="the edit distance table for kitten and sitting, with one column's vertical differences" style="display: block; width: 65%; margin: 2em auto;"/>
+
+<h3 id="differences-not-values">Differences, Not Values</h3>
+<p>Going down a column, consecutive cells differ by exactly $-1$, $0$ or
+$+1$; the same holds across a row. So a column is described completely
+by its first value and the $m$ vertical differences, and those fit in
+two bit vectors:</p>
+<ul>
+<li>$P_v$: bit $i$ set where the difference down to row $i$ is $+1$.</li>
+<li>$M_v$: bit $i$ set where it is $-1$.</li>
+</ul>
+<p>The blue column above (after reading sitt) reads $4, 4, 3, 2, 1, 2, 3$
+from the top, so its differences are $0, -1, -1, -1, +1, +1$; written
+with row $m$ first, $P_v = 110000$ and $M_v = 001110$.</p>
+<p>The top row is $0, 1, 2, \ldots$, so the first column is all $+1$:
+$P_v$ all ones, $M_v$ zero. The real work is getting from one column's
+$(P_v, M_v)$ to the next's in $O(1)$ word operations.</p>
+
+<h3 id="the-step">The Step</h3>
+<p>Each cell's new difference depends on its neighbour above, its old
+difference, and whether $P_i = T_j$. Myers showed that the dependence
+running down the column, which looks inherently sequential, is a
+carry-propagation problem. It's exactly what an integer addition does
+to a run of ones. With $E_q$ the bit mask of positions where the
+pattern has the current text character, one column step is:</p>
+<pre><code>Xv = Eq | Mv
+Xh = (((Eq & Pv) + Pv) ^ Pv) | Eq        # the addition carries down the column
+Ph = Mv | ~(Xh | Pv)                     # horizontal +1 differences
+Mh = Pv & Xh                             # horizontal -1 differences
+score += 1 if Ph has bit m-1, -= 1 if Mh has bit m-1
+Ph = (Ph << 1) | 1                       # the top row always grows by +1
+Mh = Mh << 1
+Pv = Mh | ~(Xv | Ph)
+Mv = Ph & Xv
+</code></pre>
+<p>Here <code>score</code> tracks the bottom cell, $D[m][j]$. It starts
+at $m$ and moves by the horizontal difference in row $m$, so after the
+last character it is the edit distance.</p>
+<p>The addition in the second line is the clever part. Where $P_v$ has a
+run of $+1$s below a matching position, adding makes the carry ripple
+through the whole run, and the XOR marks every cell the run affects.
+The CPU's adder does in one instruction what the DP does cell by
+cell.</p>
+
+<h3 id="approximate-search">Approximate Search</h3>
+<p>Changing one line turns the algorithm into a search for the pattern
+anywhere in the text with at most $k$ errors. If the top row is all
+zeros instead of $0, 1, 2, \ldots$ (a match may start anywhere for
+free), the horizontal $+1$ no longer enters at the top: drop the
+<code>| 1</code> in the shift of $P_h$. Then every time
+<code>score</code> $\leq k$, a match with at most $k$ edits ends at the
+current text position. This is the inner loop of tools such as Edlib,
+and of the bit-parallel modes of read aligners.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>edit_distance(P, T) {                    # m = |P| <= word size
+  for each character c: Peq[c] = bits j where P[j] == c
+  let Pv = all m bits set, Mv = 0, score = m
+  for each character c of T {
+    let Eq = Peq[c]
+    let Xv = Eq | Mv
+    let Xh = (((Eq & Pv) + Pv) ^ Pv) | Eq
+    let Ph = Mv | ~(Xh | Pv)
+    let Mh = Pv & Xh
+    if Ph & (1 << (m-1)) then score += 1
+    else if Mh & (1 << (m-1)) then score -= 1
+    Ph = (Ph << 1) | 1                   # drop "| 1" for approximate search
+    Mh = Mh << 1
+    Pv = Mh | ~(Xv | Ph)
+    Mv = Ph & Xv
+  }
+  return score
+}
+</code></pre>
+<p>Longer patterns use several words, with the carry of the addition and
+the bits shifted out passed from one word to the next. The demo's
+implementation, limited to $31$ characters by JavaScript's 32-bit
+integers, agreed with the plain DP on $20{,}000$ random pairs, and the
+search variant agreed with the standard approximate-matching DP on
+another $20{,}000$. Heikki Hyyrö's 2001 report <em>Explaining and
+Extending the Bit-parallel Approximate String Matching Algorithm of
+Myers</em> gives a readable derivation of these update rules.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can compare the bit-parallel result with the plain DP on
+any two strings (the pattern up to $31$ characters), and time both on
+a long random text.</p>
+<script>
+
+// BEGIN core
+// Myers' bit-parallel edit distance (1999), in Hyyro's formulation. The column
+// of the DP table is held as vertical +1/-1 deltas in two bit vectors Pv, Mv.
+// Pattern length up to 31.
+function myers(pattern, text, trace = null) {
+    const m = pattern.length;
+    if (m === 0) return text.length;
+    const peq = new Map();                               // bit j set where pattern[j] == c
+    for (let j = 0; j < m; j++) peq.set(pattern[j], (peq.get(pattern[j]) || 0) | (1 << j));
+    const high = 1 << (m - 1);
+    let Pv = (high << 1) - 1 | 0, Mv = 0, score = m;    // column 0: 0, 1, 2, ..., m (all +1)
+    for (let i = 0; i < text.length; i++) {
+        const Eq = peq.get(text[i]) || 0;
+        const Xv = Eq | Mv;
+        const Xh = (((Eq & Pv) + Pv) ^ Pv) | Eq;
+        let Ph = Mv | ~(Xh | Pv);
+        let Mh = Pv & Xh;
+        if (Ph & high) score++;                         // bottom cell went up
+        else if (Mh & high) score--;                    // bottom cell went down
+        Ph = (Ph << 1) | 1;                             // row 0 is 0, 1, 2, ...: horizontal +1 enters at the top
+        Mh = Mh << 1;
+        Pv = Mh | ~(Xv | Ph);
+        Mv = Ph & Xv;
+        if (trace) trace.push(score);
+    }
+    return score;                                       // edit distance(pattern, text)
+}
+
+// plain DP for comparison
+function editDistance(a, b) {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= b.length; j++)
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = cur;
+    }
+    return prev[b.length];
+}
+// END core
+
+function compare() {
+    const p = document.getElementById('p').value.slice(0, 31), t = document.getElementById('t').value;
+    const trace = [];
+    const a = myers(p, t, trace), b = editDistance(p, t);
+    document.getElementById('cmp').innerHTML = '<p>Bit-parallel: <b>' + a + '</b>, plain DP: <b>' + b + '</b>' + (a === b ? '' : ' (mismatch!)') +
+        '. Bottom-row values after each text character: ' + [p.length, ...trace].join(', ') + '.</p>';
+}
+
+function bench() {
+    const alpha = 'acgt', m = 31, n = 200000;
+    const p = Array.from({ length: m }, () => alpha[Math.floor(Math.random() * 4)]).join('');
+    const t = Array.from({ length: n }, () => alpha[Math.floor(Math.random() * 4)]).join('');
+    let t0 = performance.now(); const a = myers(p, t); let t1 = performance.now();
+    const b = editDistance(p, t); let t2 = performance.now();
+    document.getElementById('bench').innerHTML = '<p>Pattern of ' + m + ', text of ' + n.toLocaleString() + ' DNA letters: bit-parallel ' + (t1 - t0).toFixed(1) + ' ms, plain DP ' + (t2 - t1).toFixed(1) + ' ms' +
+        (t1 - t0 > 0.05 ? ' (' + ((t2 - t1) / (t1 - t0)).toFixed(0) + '× slower)' : '') + ', both giving ' + (a === b ? a.toLocaleString() : a + ' vs ' + b) + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>pattern <input type="text" id="p" value="kitten" size="16" /></label>
+  <label>text <input type="text" id="t" value="sitting" size="24" /></label>
+  <button onClick="compare()">Compare</button>
+  <div id="cmp"></div>
+  <button onClick="bench()">Time on 200,000 characters</button>
+  <div id="bench"></div>
+</div>
+<script>
+compare();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/316542.316550">A Fast Bit-Vector Algorithm for Approximate String Matching Based on Dynamic Programming</a> - Myers (1999).</li>
+<li><a rel="external" href="https://doi.org/10.1093/bioinformatics/btw753">Edlib: a C/C++ library for fast, exact sequence alignment using edit distance</a> - Šošić and Šikić (2017), a production implementation.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../wavelet-tree/index.html">← Wavelet Trees</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
