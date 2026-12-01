@@ -1,0 +1,166 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
+    font-size: 16px;
+    background: #fff;
+}
+
+footer {
+    display: block;
+    height: 4em;
+}
+
+a, a:visited {
+    text-decoration: none;
+    color: #341f97;
+}
+
+#wrapper {
+    max-width: 800px;
+    margin: 2em auto;
+}
+
+#content {
+    width: 90%;
+    margin: 2em auto;
+}
+
+#content h1, #content h2, #content h3, #content h4 {
+    font-weight: lighter;
+}
+
+#content h3 {
+    margin-top: 1.5em;
+}
+
+#content p {
+    margin: 1em 0;
+    line-height: 1.8;
+}
+
+#content ul {
+    margin-left: 1.8em;
+}
+
+#content li {
+    list-style: disc;
+    line-height: 1.8;
+}
+
+pre {
+    padding-left: 1em;
+    margin: 1em 0 1em 1em;
+    border-left: 2px solid #341f97;
+    overflow-x: auto;
+}
+
+code {
+    font-family: 'Source Code Pro', Menlo, monospace;
+    font-size: .8em;
+}
+
+#demo {
+    width: 100%;
+    line-height: 2;
+}
+
+#demo input, #demo button {
+    font-family: inherit;
+    font-size: 1em;
+}
+
+table.trace {
+    border-collapse: collapse;
+    margin: 1em auto;
+}
+
+table.trace th, table.trace td {
+    padding: 2px 8px;
+    text-align: center;
+    font-weight: normal;
+}
+
+table.trace td.slot {
+    border: 1px solid black;
+    min-width: 2em;
+}
+
+table.trace td.hit {
+    color: red;
+    border-color: red;
+}
+
+table.trace td.miss {
+    color: gray;
+}
+
+nav.home {
+    width: 90%;
+    margin: 0 auto;
+    font-size: 0.95em;
+}
+
+/* bit / register arrays in demos */
+table.bits {
+    border-collapse: collapse;
+    margin: 1em auto;
+}
+
+table.bits td {
+    border: 1px solid black;
+    min-width: 1.8em;
+    padding: 2px 4px;
+    text-align: center;
+    line-height: 1.2;
+}
+
+table.bits td small {
+    font-size: 0.7em;
+    color: #666;
+}
+
+table.bits td.probe {
+    outline: 2px solid red;
+    outline-offset: -2px;
+    color: red;
+}
+
+table.bits td.zero {
+    outline: 2px solid blue;
+    outline-offset: -2px;
+    color: blue;
+}
+
+table.bits td.on {
+    background: #eeeeee;
+}
+
+#posts {
+    margin: 1em 0 1em 1.8em;
+}
+
+#posts li {
+    margin-bottom: 0.5em;
+}
+
+#posts li p.desc {
+    color: #333;
+    margin: 0;
+    font-size: 0.98em;
+    line-height: 1.5;
+}
+
+nav.pager {
+    width: 90%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 2em;
+    padding-top: 1em;
+    border-top: 1px solid #ddd;
+}

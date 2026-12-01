@@ -1,0 +1,31 @@
+"""Add previous/next links to every post, in the order of index.html.
+
+Idempotent: the block between the pager markers is replaced on each run.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+START, END = "<!-- pager -->", "<!-- /pager -->"
+
+index = open(os.path.join(ROOT, "index.html")).read()
+posts = re.findall(r'<li><a href="([^"/]+)/index.html">([^<]+)</a>', index)
+if not posts:
+    sys.exit("no posts found in index.html")
+
+for k, (slug, title) in enumerate(posts):
+    path = os.path.join(ROOT, slug, "index.html")
+    html = open(path).read()
+    prev_link = f'<a href="../{posts[k - 1][0]}/index.html">← {posts[k - 1][1]}</a>' if k > 0 else "<span></span>"
+    next_link = f'<a href="../{posts[k + 1][0]}/index.html">{posts[k + 1][1]} →</a>' if k + 1 < len(posts) else "<span></span>"
+    block = f'{START}\n      <nav class="pager">{prev_link}{next_link}</nav>\n      {END}'
+    if START in html:
+        html = re.sub(re.escape(START) + r".*?" + re.escape(END), block, html, flags=re.S)
+    else:
+        anchor = "      </div>\n    </div>\n    <footer></footer>"
+        if anchor not in html:
+            sys.exit(f"{slug}: layout anchor not found")
+        html = html.replace(anchor, "      " + block + "\n" + anchor, 1)
+    open(path, "w").write(html)
+    print(f"{k + 1:2d}. {slug}")
