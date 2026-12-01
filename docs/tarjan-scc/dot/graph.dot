@@ -1,0 +1,27 @@
+digraph g {
+  rankdir=LR; node [fontname="Times", shape=circle, width=0.6, fixedsize=true];
+  edge [arrowsize=0.7];
+  newrank=true;
+  subgraph cluster_2 { style=dashed; color=darkgreen; label=""; c b a; }
+  subgraph cluster_1 { style=dashed; color=blue; label=""; f e d; }
+  subgraph cluster_0 { style=dashed; color=red; label=""; g h; }
+  a [color=darkgreen, fontcolor=darkgreen, label=<a<br/><font point-size="10" color="gray">0/0</font>>];
+  b [color=darkgreen, fontcolor=darkgreen, label=<b<br/><font point-size="10" color="gray">1/0</font>>];
+  c [color=darkgreen, fontcolor=darkgreen, label=<c<br/><font point-size="10" color="gray">2/0</font>>];
+  d [color=blue, fontcolor=blue, label=<d<br/><font point-size="10" color="gray">3/3</font>>];
+  e [color=blue, fontcolor=blue, label=<e<br/><font point-size="10" color="gray">4/3</font>>];
+  f [color=blue, fontcolor=blue, label=<f<br/><font point-size="10" color="gray">5/3</font>>];
+  g [color=red, fontcolor=red, label=<g<br/><font point-size="10" color="gray">7/6</font>>];
+  h [color=red, fontcolor=red, label=<h<br/><font point-size="10" color="gray">6/6</font>>];
+  a -> b;
+  b -> c;
+  c -> a [style=dashed];
+  c -> d;
+  d -> e;
+  e -> f;
+  f -> d [style=dashed];
+  e -> g [style=dashed];
+  g -> h [style=dashed];
+  h -> g;
+  f -> h;
+}

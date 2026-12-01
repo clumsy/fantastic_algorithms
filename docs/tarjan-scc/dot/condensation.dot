@@ -1,0 +1,9 @@
+digraph c {
+  rankdir=LR; node [fontname="Times", shape=box, style=rounded, height=0.4];
+  edge [arrowsize=0.7];
+  c0 [label="{g, h}", color=red, fontcolor=red, xlabel=<<font point-size="10" color="gray">found 1st</font>>];
+  c1 [label="{d, e, f}", color=blue, fontcolor=blue, xlabel=<<font point-size="10" color="gray">found 2nd</font>>];
+  c2 [label="{a, b, c}", color=darkgreen, fontcolor=darkgreen, xlabel=<<font point-size="10" color="gray">found 3rd</font>>];
+  c1 -> c0;
+  c2 -> c1;
+}
