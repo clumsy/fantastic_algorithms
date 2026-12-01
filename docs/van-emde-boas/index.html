@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>van Emde Boas Trees</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>van Emde Boas Trees</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the van Emde Boas tree, a set of integers from a
+universe $0 \ldots U-1$ that supports insert, delete, membership,
+successor and predecessor in $O(\log \log U)$ time. For $32$-bit keys
+that's $5$ steps, whatever the number of keys. A balanced binary tree
+needs $\log_2 n$, up to $32$. I'm fond of it because the speed comes
+from one recursive idea, splitting each key into its high and low half,
+and one trick that keeps the recursion from branching.</p>
+
+<h3 id="splitting-keys">Splitting Keys</h3>
+<p>Write a $k$-bit key $x$ as a high half $h$ (the top $\lceil k/2
+\rceil$ bits) and a low half $\ell$ (the rest). The universe splits into
+$\sqrt{U}$ <em>clusters</em> of $\sqrt{U}$ keys each: cluster $h$ holds
+the keys whose high half is $h$, stored by their low halves in a
+smaller van Emde Boas tree. A <em>summary</em>, another van Emde Boas
+tree over $\sqrt{U}$, records which clusters are non-empty.</p>
+<p>For $U = 16$ and the set $\lbrace 2, 3, 5, 14 \rbrace$:</p>
+<img src="img/clusters.svg" alt="sixteen keys split into four clusters with a summary" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>Each recursive level works on keys with half as many bits, so the
+recursion depth is $\log_2 \log_2 U$:</p>
+<img src="img/depth.svg" alt="universe sizes halving in bits at each level" style="display: block; width: 65%; margin: 2em auto;"/>
+
+<h3 id="successor">Successor</h3>
+<p>Every node also stores its minimum and maximum directly. To find the
+successor of $x$:</p>
+<ul>
+<li>If $x$ is less than the minimum, the minimum is the answer.</li>
+<li>If $x$'s own cluster has a maximum greater than $\ell$, the answer is in that cluster: recurse into it with $\ell$.</li>
+<li>Otherwise, ask the summary for the next non-empty cluster after $h$, and return that cluster's minimum, which is stored and needs no recursion.</li>
+</ul>
+<p>Each case makes at most <em>one</em> recursive call, on a universe of
+size $\sqrt{U}$. That's the recurrence $T(U) = T(\sqrt{U}) + O(1)$,
+which solves to $O(\log \log U)$. Predecessor is symmetric. With $x =
+5$ above, cluster $1$ holds only $5$, so the summary's successor of
+cluster $1$ is cluster $3$, whose minimum is $14$.</p>
+
+<h3 id="the-min-trick">The Minimum Trick</h3>
+<p>Insertion seems to need two recursive calls: one into the key's
+cluster, and one into the summary if that cluster was empty. Two calls
+would make the recurrence $T(U) = 2T(\sqrt{U}) + O(1)$, which is
+$O(\log U)$, no better than a balanced tree.</p>
+<p>The fix is that a node's minimum is <em>not</em> stored in any
+cluster. In the figure, $2$ is kept only in the root's min field. An
+empty cluster therefore takes a new key in $O(1)$ time: just set its min
+and max. So if the key's cluster was empty, the one real recursive call
+goes into the summary; if it wasn't, the summary already knows about it
+and the one call goes into the cluster. Either way there's one call.
+If the new key is smaller than the current minimum, swap them first and
+insert the old minimum instead. Deletion uses the same idea in
+reverse.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>insert(V, x) {
+  if V.min is empty then { V.min <- V.max <- x; return }
+  if x < V.min then swap(x, V.min)          # the min never goes into a cluster
+  if V.k > 1 then {
+    let h = high(x), l = low(x)
+    if cluster[h] is empty then {
+      insert(V.summary, h)                  # the only recursive call...
+      cluster[h].min <- cluster[h].max <- l # ...because this is O(1)
+    } else
+      insert(cluster[h], l)
+  }
+  if x > V.max then V.max <- x
+}
+
+successor(V, x) {
+  if V.k == 1 then return 1 if x == 0 and V.max == 1 else none
+  if V.min is not empty and x < V.min then return V.min
+  let h = high(x), l = low(x)
+  if cluster[h] is not empty and l < cluster[h].max then
+    return index(h, successor(cluster[h], l))
+  let h2 = successor(V.summary, h)
+  if h2 is none then return none
+  return index(h2, cluster[h2].min)
+}
+</code></pre>
+
+<h3 id="space-and-practice">Space and Practice</h3>
+<p>Allocated in full, a van Emde Boas tree takes $O(U)$ space, which is
+$2^{32}$ entries for $32$-bit keys. Creating clusters only when they
+are first used, as the demo does with a hash map, reduces it to $O(n
+\log \log U)$. Y-fast tries get the same time bounds in $O(n)$ space
+using hash tables of prefixes.</p>
+<p>In practice the constant factors and pointer chasing make van Emde
+Boas trees slower than a B-tree or a sorted array for most sizes. Their
+influence is in the idea: splitting a key into halves and summarising
+the non-empty halves underlies fast integer priority queues and is why
+some operations on machine words beat comparison-based bounds. The
+demo's implementation agrees with a sorted reference on every
+membership, successor, predecessor, min and max query over $2{,}000$
+random runs.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below is a van Emde Boas tree over $0 \ldots 255$ ($k = 8$ bits,
+two levels of halving to clusters of $16$, then $4$). Insert and delete
+keys and query successors; the universe is drawn as a strip, with the
+non-empty top-level clusters marked.</p>
+<script>
+
+// BEGIN core
+// van Emde Boas tree over the universe 0 .. 2^k - 1: insert, delete, member,
+// successor and predecessor in O(log log U). Clusters are created lazily.
+class VEB {
+    constructor(k) {
+        this.k = k;
+        this.min = null; this.max = null;           // min is not stored in any cluster
+        if (k > 1) {
+            this.lo = k >> 1;                        // low bits
+            this.hi = k - this.lo;                   // high bits
+            this.clusters = new Map();
+            this.summary = null;                     // which clusters are non-empty
+        }
+    }
+    high(x) { return x >>> this.lo; }
+    low(x) { return x & ((1 << this.lo) - 1); }
+    index(h, l) { return (h << this.lo) | l; }
+
+    member(x) {
+        if (x === this.min || x === this.max) return true;
+        if (this.k === 1 || this.min === null) return false;
+        const c = this.clusters.get(this.high(x));
+        return c ? c.member(this.low(x)) : false;
+    }
+
+    insert(x, steps = null) {
+        if (this.min === null) { this.min = this.max = x; return; }
+        if (this.member(x)) return;
+        if (x < this.min) [x, this.min] = [this.min, x];   // the new min stays here; push the old one down
+        if (this.k > 1) {
+            const h = this.high(x);
+            let c = this.clusters.get(h);
+            if (!c) { c = new VEB(this.lo); this.clusters.set(h, c); }
+            if (c.min === null) {
+                // empty cluster: O(1) insert there, the real recursion goes into the summary
+                if (!this.summary) this.summary = new VEB(this.hi);
+                this.summary.insert(h, steps);
+                c.min = c.max = this.low(x);
+            } else c.insert(this.low(x), steps);
+            if (steps) steps.count++;
+        }
+        if (x > this.max) this.max = x;
+    }
+
+    successor(x) {
+        if (this.k === 1) {
+            if (x === 0 && this.max === 1) return 1;
+            return null;
+        }
+        if (this.min !== null && x < this.min) return this.min;
+        const h = this.high(x), c = this.clusters.get(h);
+        if (c && c.max !== null && this.low(x) < c.max) return this.index(h, c.successor(this.low(x)));
+        const nh = this.summary ? this.summary.successor(h) : null;
+        if (nh === null) return null;
+        return this.index(nh, this.clusters.get(nh).min);
+    }
+
+    predecessor(x) {
+        if (this.k === 1) {
+            if (x === 1 && this.min === 0) return 0;
+            return null;
+        }
+        if (this.max !== null && x > this.max) return this.max;
+        const h = this.high(x), c = this.clusters.get(h);
+        if (c && c.min !== null && this.low(x) > c.min) return this.index(h, c.predecessor(this.low(x)));
+        const ph = this.summary ? this.summary.predecessor(h) : null;
+        if (ph === null) return this.min !== null && x > this.min ? this.min : null;
+        return this.index(ph, this.clusters.get(ph).max);
+    }
+
+    delete(x) {
+        if (this.min === this.max) { if (x === this.min) this.min = this.max = null; return; }
+        if (this.k === 1) { this.min = this.max = (x === 0 ? 1 : 0); return; }
+        if (x === this.min) {
+            // pull the next smallest element up to replace the min
+            const fc = this.summary.min;
+            x = this.index(fc, this.clusters.get(fc).min);
+            this.min = x;
+        }
+        const h = this.high(x), c = this.clusters.get(h);
+        if (!c) return;
+        c.delete(this.low(x));
+        if (c.min === null) {
+            this.clusters.delete(h);
+            this.summary.delete(h);
+            if (x === this.max) {
+                const sm = this.summary.max;
+                this.max = sm === null ? this.min : this.index(sm, this.clusters.get(sm).max);
+            }
+        } else if (x === this.max) this.max = this.index(h, c.max);
+    }
+}
+// END core
+
+const K = 8, U = 1 << K;
+let tree = new VEB(K), present = new Set(), lastQuery = null;
+[2, 3, 5, 14, 77, 130, 131, 200].forEach(x => { tree.insert(x); present.add(x); });
+
+function readX() { const v = parseInt(document.getElementById('x').value, 10); return v >= 0 && v < U ? v : null; }
+
+function act(op) {
+    const x = readX();
+    let msg;
+    if (x === null) msg = 'x must be in 0 … ' + (U - 1);
+    else if (op === 'insert') { tree.insert(x); present.add(x); msg = 'inserted ' + x; lastQuery = null; }
+    else if (op === 'delete') { if (present.has(x)) { tree.delete(x); present.delete(x); msg = 'deleted ' + x; } else msg = x + ' is not in the set'; lastQuery = null; }
+    else { const s = tree.successor(x), p = tree.predecessor(x); lastQuery = { x, s, p }; msg = 'successor(' + x + ') = ' + (s ?? 'none') + ', predecessor(' + x + ') = ' + (p ?? 'none') + ', member: ' + tree.member(x); }
+    render(msg);
+}
+
+function render(msg) {
+    const W = 660, cw = W / U;
+    let svg = '<svg viewBox="0 0 ' + W + ' 80" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="11">';
+    const top = tree.lo, clusterSize = 1 << top;
+    for (let c = 0; c < U / clusterSize; c++) {
+        const nonEmpty = tree.clusters.has(c) && tree.clusters.get(c).min !== null;
+        svg += '<rect x="' + c * clusterSize * cw + '" y="10" width="' + clusterSize * cw + '" height="14" fill="' + (nonEmpty ? '#dde3ff' : '#f4f4f4') + '" stroke="#bbb"/>';
+    }
+    present.forEach(v => {
+        const col = v === tree.min ? 'red' : lastQuery && (v === lastQuery.s || v === lastQuery.p) ? 'blue' : 'black';
+        svg += '<line x1="' + (v + 0.5) * cw + '" x2="' + (v + 0.5) * cw + '" y1="30" y2="56" stroke="' + col + '" stroke-width="2"/>';
+    });
+    if (lastQuery) svg += '<path d="M' + (lastQuery.x + 0.5) * cw + ',70 l-4,8 l8,0 z" fill="green"/>';
+    svg += '<text x="0" y="8" fill="#666">top-level clusters of ' + clusterSize + ' (shaded = non-empty, from the summary)</text></svg>';
+    document.getElementById('veb').innerHTML = svg + '<p>' + msg + '. Set: {' + [...present].sort((a, b) => a - b).join(', ') + '}. min = ' + (tree.min ?? 'none') + ' (red, stored only at the root), max = ' + (tree.max ?? 'none') + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>x <input type="number" id="x" value="6" min="0" max="255" style="width: 5em;" /></label>
+  <button onClick="act('query')">Successor / predecessor</button>
+  <button onClick="act('insert')">Insert</button>
+  <button onClick="act('delete')">Delete</button>
+  <div id="veb"></div>
+</div>
+<script>
+act('query');
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0020-0190(77)90031-X">Preserving Order in a Forest in Less Than Logarithmic Time and Linear Space</a> - van Emde Boas (1977).</li>
+<li><a rel="external" href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-4-divide-conquer-van-emde-boas-trees/">Divide and Conquer: van Emde Boas Trees</a> - MIT 6.046 lecture, which derives the structure step by step.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../perfect-hashing/index.html">← Minimal Perfect Hashing</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

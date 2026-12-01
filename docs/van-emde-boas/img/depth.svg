@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="640pt" height="260pt" viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect x="20" y="20" width="448" height="24" fill="white" stroke="black" stroke-width="1"/>
+<text x="478" y="37" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">universe 2<tspan baseline-shift="super" font-size="9">32</tspan></text>
+<rect x="20" y="54" width="224" height="24" fill="white" stroke="black" stroke-width="1"/>
+<text x="254" y="71" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">universe 2<tspan baseline-shift="super" font-size="9">16</tspan></text>
+<rect x="20" y="88" width="112" height="24" fill="white" stroke="black" stroke-width="1"/>
+<text x="142" y="105" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">universe 2<tspan baseline-shift="super" font-size="9">8</tspan></text>
+<rect x="20" y="122" width="56" height="24" fill="white" stroke="black" stroke-width="1"/>
+<text x="86" y="139" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">universe 2<tspan baseline-shift="super" font-size="9">4</tspan></text>
+<rect x="20" y="156" width="28" height="24" fill="white" stroke="black" stroke-width="1"/>
+<text x="58" y="173" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">universe 2<tspan baseline-shift="super" font-size="9">2</tspan></text>
+<rect x="20" y="190" width="14" height="24" fill="white" stroke="black" stroke-width="1"/>
+<text x="44" y="207" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">universe 2<tspan baseline-shift="super" font-size="9">1</tspan>  (base case)</text>
+<text x="20" y="246" text-anchor="start" font-family="Times,serif" font-size="13" fill="blue">5 levels of recursion for 32-bit keys: log₂ log₂ 2³² = 5</text>
+</svg>
