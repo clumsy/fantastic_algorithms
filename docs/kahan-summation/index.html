@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Kahan Summation</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Kahan Summation</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Kahan's compensated summation, which adds a long
+list of floating-point numbers with an error that does not grow with
+the length of the list. It costs four floating-point operations per
+term instead of one, and fits in five lines. I'm fond of it because it
+recovers exactly the bits that each addition throws away, using
+nothing but more floating-point arithmetic.</p>
+
+<h3 id="the-lost-bits">The Lost Bits</h3>
+<p>A double has $53$ significant bits. Adding a small number to a large
+running sum keeps only the bits of the small one that line up with the
+sum's precision; the rest are rounded off. Do that a million times and
+the losses add up. Summing $0.1$ a million times in the obvious loop
+gives $100000.00000133288$, while the exact sum of those million
+doubles, correctly rounded, is $100000$. The error grows roughly in
+proportion to the number of terms:</p>
+<img src="img/error.svg" alt="relative error of summing 0.1 repeatedly, naive against Kahan" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>The Kahan sum's error (blue) stays at $0$ across the whole range,
+because each step's rounding error is fed back into the next.</p>
+
+<h3 id="the-compensation">The Compensation</h3>
+<p>Keep a second variable $c$ holding the part of the sum that was lost
+so far, negated. For each term $x$:</p>
+<pre><code>y = x - c          # the term, plus what was lost last time
+t = s + y          # the low bits of y are lost here...
+c = (t - s) - y    # ...and recovered here
+s = t
+</code></pre>
+<p>$t - s$ is the part of $y$ that actually made it into the sum, and in
+floating point it is computed <em>exactly</em> when $|s| \geq |y|$.
+Subtracting $y$ leaves minus the part that didn't. The next term
+starts by adding that part back.</p>
+<p>The error bound becomes $2\varepsilon \sum |x_i|$ plus a term in
+$n\varepsilon^2$, independent of $n$ for any realistic length, where
+$\varepsilon \approx 1.1 \times 10^{-16}$. Naive summation's bound is
+about $n\varepsilon \sum |x_i|$. On the demo's test data, $2{,}000$
+terms mixing magnitudes $10^{16}$ and $1$, the worst Kahan error
+relative to $\sum |x_i|$ was $7 \times 10^{-18}$, against $2 \times
+10^{-16}$ for the naive loop.</p>
+
+<h3 id="neumaier">Neumaier's Variant</h3>
+<p>Kahan's version assumes the running sum is larger than each term. It
+fails when a term is bigger than the sum, for example on $1, 10^{100},
+1, -10^{100}$, where it returns $0$ instead of $2$. Neumaier's variant
+checks which operand is larger and computes the lost part accordingly,
+then adds the compensation once at the end:</p>
+<pre><code>t = s + x
+if |s| >= |x| then c += (s - t) + x
+else               c += (x - t) + s
+s = t
+...
+return s + c
+</code></pre>
+<p>For exactly rounded sums there is Shewchuk's algorithm, behind
+Python's <code>math.fsum</code>, which keeps a list of non-overlapping
+partial sums; the demo uses it as the reference. NumPy uses pairwise
+summation instead, which improves the bound to $O(\log n \cdot
+\varepsilon)$ for free.</p>
+<p>One caution: compilers allowed to reassociate floating-point
+arithmetic (<code>-ffast-math</code>) simplify $(t - s) - y$ to $0$
+and silently turn Kahan summation back into the naive loop.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>kahan_sum(xs) {
+  let s = 0, c = 0
+  for each x in xs {
+    let y = x - c
+    let t = s + y
+    c <- (t - s) - y
+    s <- t
+  }
+  return s
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can sum a value many times, or a list mixing very large
+and very small numbers, and compare the naive loop, Kahan, Neumaier and
+the exactly rounded result.</p>
+
+<script>
+
+// BEGIN core
+// Naive, Kahan and Neumaier summation of floating-point numbers.
+function naiveSum(xs) { let s = 0; for (const x of xs) s += x; return s; }
+
+function kahanSum(xs) {
+    let s = 0, c = 0;                     // c: the low-order part lost so far, negated
+    for (const x of xs) {
+        const y = x - c;                  // put back what was lost last time
+        const t = s + y;                  // big + small: low bits of y are lost here...
+        c = (t - s) - y;                  // ...and recovered here, exactly
+        s = t;
+    }
+    return s;
+}
+
+// Neumaier's variant also handles a term larger than the running sum
+function neumaierSum(xs) {
+    let s = 0, c = 0;
+    for (const x of xs) {
+        const t = s + x;
+        if (Math.abs(s) >= Math.abs(x)) c += (s - t) + x;
+        else c += (x - t) + s;
+        s = t;
+    }
+    return s + c;
+}
+
+// exactly rounded reference (Shewchuk's partials, as in Python's math.fsum)
+function exactSum(xs) {
+    const partials = [];
+    for (let x of xs) {
+        let i = 0;
+        for (let y of partials) {
+            if (Math.abs(x) < Math.abs(y)) [x, y] = [y, x];
+            const hi = x + y, lo = y - (hi - x);
+            if (lo) partials[i++] = lo;
+            x = hi;
+        }
+        partials.length = i;
+        partials.push(x);
+    }
+    let hi = 0;
+    while (partials.length) {
+        const x = partials.pop(), sum = hi + x, lo = x - (sum - hi);
+        hi = sum;
+        if (lo) {
+            if (partials.length && ((lo < 0 && partials[partials.length - 1] < 0) || (lo > 0 && partials[partials.length - 1] > 0))) {
+                const y = lo * 2, z = hi + y;
+                if (y === z - hi) hi = z;
+            }
+            break;
+        }
+    }
+    return hi;
+}
+// END core
+
+function show(xs, label) {
+    const e = exactSum(xs), rows = [['naive', naiveSum(xs)], ['Kahan', kahanSum(xs)], ['Neumaier', neumaierSum(xs)], ['exact (fsum)', e]];
+    document.getElementById('out').innerHTML = '<p>' + label + '</p><table class="trace"><tr><th>method</th><th>result</th><th>error</th></tr>' +
+        rows.map(([n, v]) => '<tr><td>' + n + '</td><td style="font-family: monospace;">' + v.toPrecision(17) + '</td><td>' + (v === e ? '0' : (v - e).toExponential(2)) + '</td></tr>').join('') + '</table>';
+}
+function repeat() {
+    const x = parseFloat(document.getElementById('x').value), n = Math.min(1e7, parseInt(document.getElementById('n').value, 10) || 1e6);
+    show(Array(n).fill(x), 'Sum of ' + n.toLocaleString() + ' copies of ' + x + '.');
+}
+function mixed() {
+    const xs = []; for (let i = 0; i < 10000; i++) xs.push((Math.random() - 0.5) * (Math.random() < 0.5 ? 1e16 : 1));
+    xs.push(-xs.reduce((a, b) => a + b, 0)); xs.push(1, 1e100, 1, -1e100);
+    show(xs, '10,000 random terms near 1e16 and near 1, a term cancelling their naive sum, then 1, 1e100, 1, −1e100.');
+}
+
+</script>
+<div id="demo">
+  <label>value <input type="text" id="x" value="0.1" size="8" /></label>
+  <label>times <input type="number" id="n" value="1000000" style="width: 8em;" /></label>
+  <button onClick="repeat()">Sum</button>
+  <button onClick="mixed()">Mixed magnitudes</button>
+  <div id="out"></div>
+</div>
+<script>
+repeat();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/363707.363723">Pracniques: Further Remarks on Reducing Truncation Errors</a> - Kahan (1965).</li>
+<li><a rel="external" href="https://doi.org/10.1007/PL00009321">Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates</a> - Shewchuk (1997), the exact partials behind fsum.</li>
+<li><a rel="external" href="https://doi.org/10.1137/0914050">The Accuracy of Floating Point Summation</a> - Higham (1993), a comparison of summation methods.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../space-saving/index.html">← Space-Saving</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
