@@ -39,6 +39,9 @@ $O(\sqrt{V})$ rounds, for $O(E\sqrt{V})$ overall. I'm fond of it because
 the speed-up comes from an observation about path lengths, not from any
 clever data structure.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Instead of improving the matching along one detour at a time, improve it along many of the shortest detours at once. Each round makes the shortest remaining detour longer, and there cannot be many long detours, so a few rounds finish the job.</p>
+
 <h3 id="augmenting-paths">Augmenting Paths</h3>
 <p>Given a matching, an <em>augmenting path</em> starts at a free left
 vertex, ends at a free right vertex, and alternates between edges

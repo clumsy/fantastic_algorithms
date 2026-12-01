@@ -38,6 +38,9 @@ and a query reads exactly three memory locations. I'm fond of it
 because a query is one line, three array reads XORed together, and
 building the array is a neat bit of graph peeling.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Store a short fingerprint of each key as the XOR of three table cells, and check a key by reading its three cells. Building the table is a puzzle that solves itself: some cell is always used by just one remaining key, so set it for that key, set the key aside, and repeat. The table needs about 1.23 fingerprints' worth of space per key.</p>
+
 <h3 id="three-slots-and-a-fingerprint">Three Slots and a Fingerprint</h3>
 <p>Give each key $x$ a short <em>fingerprint</em> $f(x)$, say $8$
 bits, and three slot positions $h_0(x), h_1(x), h_2(x)$, one in each

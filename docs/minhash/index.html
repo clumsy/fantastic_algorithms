@@ -38,6 +38,9 @@ AltaVista to find near-duplicate web pages. I'm fond of it because the
 key fact, that two sets share a minimum hash with probability equal to
 their similarity, takes two lines to prove.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Shuffle all possible elements and see which element of each set comes first. Two sets share that first element exactly as often as the fraction of elements they have in common. Many independent shuffles turn this into a short signature per set, and comparing parts of the signatures lets similar sets find each other without comparing every pair.</p>
+
 <h3 id="jaccard-similarity">Jaccard Similarity</h3>
 <p>Turn each document into a set of <em>shingles</em>: overlapping runs
 of $w$ consecutive words. The similarity of two sets is their Jaccard

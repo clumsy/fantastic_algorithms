@@ -38,6 +38,9 @@ list from which a node can be removed and then put back in $O(1)$,
 using only the pointers it still holds. I'm fond of it because undoing
 is free, and backtracking is mostly undoing.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Backtracking search keeps removing options and putting them back in the reverse order. In a doubly linked list a removed node still remembers its neighbours, so putting it back takes two pointer writes and no search. Build the whole puzzle out of such lists, and undoing a move is as cheap as making it.</p>
+
 <h3 id="exact-cover">Exact Cover</h3>
 <p>Given a matrix of $0$s and $1$s, find a set of rows that contains
 exactly one $1$ in each column. Knuth's example has seven columns and

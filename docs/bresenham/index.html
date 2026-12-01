@@ -37,6 +37,9 @@ terminal-art program. I'm fond of it because it replaces the line
 equation with a single running error term that says, at each step,
 whether the ideal line has drifted far enough to move up a row.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Walk along the long axis one pixel at a time and decide at each step whether to also step along the short axis. Keep a running error: how far the true line is from the pixel just drawn. Each step changes the error by a fixed amount, so every decision is one addition and one comparison, all in integers.</p>
+
 <h3 id="the-idea">The Idea</h3>
 <p>Take a line from $(0, 0)$ to $(d_x, d_y)$ with $0 \leq d_y \leq
 d_x$, a shallow slope. Step $x$ one pixel at a time. At each step the

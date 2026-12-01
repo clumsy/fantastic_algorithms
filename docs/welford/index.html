@@ -37,6 +37,9 @@ machines be combined exactly. I'm fond of it because the fix is a
 reordering of the same arithmetic, and the update has a neat
 symmetry: the old error times the new error.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Instead of adding up squares of large numbers and subtracting at the end, where most of the digits cancel, keep a running mean and nudge it with each new value. The spread is updated by how far the new value lies from the mean before and after the nudge. Every quantity stays small, so nothing cancels badly, and two summaries merge as easily as a value is added.</p>
+
 <h3 id="the-textbook-formula">The Textbook Formula</h3>
 <p>The sample variance is</p>
 <p>$$

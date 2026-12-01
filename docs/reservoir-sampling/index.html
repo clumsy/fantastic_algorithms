@@ -35,6 +35,9 @@ advance, in a single pass, using $O(k)$ memory. I'm fond of this
 algorithm because the whole thing fits in four lines, yet the reason
 it's correct takes a moment to see.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Each new item gets a seat in the sample with a chance that shrinks as the stream grows, and when it takes a seat it evicts a random occupant. The odds are set so that, at every moment, everything seen so far has the same chance of being in the sample. If that is true after every item, it is true when the stream ends, however long it was.</p>
+
 <h3 id="the-problem">The Problem</h3>
 <p>Suppose items $x_1, x_2, x_3, \ldots$ arrive one at a time: lines of
 a log file, packets on a wire, rows from a query. We want a sample of

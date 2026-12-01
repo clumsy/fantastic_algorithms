@@ -37,6 +37,9 @@ because it gives up exactness in a controlled way. The counter is
 off by a random amount, but the expected value is exactly right and
 the error can be tuned.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>To count up to a billion, it is almost enough to know how many digits the count has. So store only the exponent, and bump it with a probability that shrinks as it grows, so that on average each bump stands for the right number of events. Any single count is approximate, but its expected value is exact, and the counter fits in a handful of bits.</p>
+
 <h3 id="counting-the-exponent">Counting the Exponent</h3>
 <p>An exact counter that reaches $n$ needs $\log_2 n$ bits; there is
 no way around storing the number. But if we only want $n$ to within a

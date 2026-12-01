@@ -38,6 +38,9 @@ arrays instead of a pointer-heavy tree. I'm fond of the LCP
 construction in particular, Kasai's algorithm, because it runs in
 linear time on an argument that fits in one sentence.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>List every suffix of the text in sorted order. Each occurrence of a pattern is the start of a suffix that begins with the pattern, and those suffixes sit next to each other in sorted order, so one binary search finds them all. Recording how much neighbouring suffixes have in common then answers many questions about repeats as well.</p>
+
 <h3 id="sorted-suffixes">Sorted Suffixes</h3>
 <p>The suffix array $SA$ of a string $s$ of length $n$ lists the
 starting positions of its $n$ suffixes in lexicographic order. The LCP

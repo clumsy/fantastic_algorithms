@@ -37,6 +37,9 @@ chick shoving eggs out of a nest. I'm fond of it because it moves the
 uncertainty out of lookups, which are frequent, and into inserts,
 which are rarer.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Give every key two possible homes. If both are taken, the newcomer moves in anyway and the evicted key moves to its own other home, perhaps evicting someone else in turn. Lookups always check just two places. The price is paid at insertion, and only rarely, when the evictions go round in a loop and the table is rebuilt.</p>
+
 <h3 id="two-choices">Two Choices</h3>
 <p>Use two tables $T_0$ and $T_1$ of $m$ slots each, and two hash
 functions. Key $x$ may only be stored at $T_0[h_0(x)]$ or at

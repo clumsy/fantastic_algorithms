@@ -37,6 +37,9 @@ shows why the shuffle most people write first is biased. I'm fond of
 these because the difference between right, wrong and "something else
 entirely" is the upper bound of one random number.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Fisher-Yates shuffles by filling positions from the end, each with a random element from those not placed yet. Sattolo's one-character change forbids an element from staying where it is at its step. That small restriction guarantees a single cycle: following “where does this element go” from any start visits every element before coming back.</p>
+
 <h3 id="fisher-yates">Fisher-Yates</h3>
 <p>Fill the array from the back. Position $n-1$ gets a uniformly
 random element out of all $n$; position $n-2$ gets one of the $n-1$

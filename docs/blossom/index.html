@@ -38,6 +38,9 @@ one of the papers that made "polynomial time" the standard definition
 of efficient. I'm fond of it because it handles the troublesome odd
 cycles by shrinking each one to a single vertex.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>In a graph with odd cycles, a search can reach a vertex from two directions and use the wrong one. Edmonds' answer is to treat such an odd cycle as a single vertex while searching. Shrinking it loses no paths, and once a path is found, the cycle is expanded again and walked the right way round.</p>
+
 <h3 id="the-trouble-with-odd-cycles">The Trouble with Odd Cycles</h3>
 <p>As in the bipartite case, a matching can be grown along an
 <em>augmenting path</em>: a path between two unmatched vertices whose

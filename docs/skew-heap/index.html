@@ -36,6 +36,9 @@ time, and unlike a leftist heap it stores no balance information at
 all. I'm fond of it because the balancing rule is "always swap the
 children", which sounds like it shouldn't work.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Two heaps merge by walking down their right edges in order, like merging two sorted lists. A skew heap then swaps the children of every node it passed. That blind swap moves the long path it just built out of the way, so merges stay short on average without the heap storing any balance information.</p>
+
 <h3 id="meld">Meld</h3>
 <p>A skew heap is a binary tree in heap order: every node's key is at
 most its children's keys. To meld two heaps, walk down their right

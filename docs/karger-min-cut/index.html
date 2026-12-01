@@ -38,6 +38,9 @@ makes failure as unlikely as you like. I'm fond of it because it
 needs no flows or augmenting paths, and the proof of that
 probability is one paragraph.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Pick a random edge and merge its two ends, again and again, until only two vertices are left; the edges between them are a cut. The smallest cut has few edges, so random picks rarely land on it and it often survives to the end. Repeat the whole process enough times and one of the runs almost surely finds it.</p>
+
 <h3 id="cuts">Cuts</h3>
 <p>A <em>cut</em> splits the vertices of a connected graph into two
 non-empty groups, and its size is the number of edges between the

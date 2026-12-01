@@ -37,6 +37,9 @@ many years. I'm fond of them because the hierarchical version is an
 odometer: timers ride the digits of their expiry time and drop down a
 wheel each time a digit rolls over.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>A clock does not track every second of the day separately: the second hand covers the current minute, the minute hand the current hour. Timers are stored the same way, each on the finest wheel that can hold it, so distant timers wait on coarse wheels. When time reaches them they drop to finer wheels, like an odometer rolling over. Each timer is handled a few times at most, however many timers are pending.</p>
+
 <h3 id="the-problem">The Problem</h3>
 <p>A network server may have a timeout for every connection, every
 request and every retransmission: millions of timers, almost all of

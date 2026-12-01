@@ -37,6 +37,9 @@ one contiguous stretch of memory. I'm fond of it because three bits per
 slot are enough to make linear probing reversible: from any slot you
 can tell which home slot its contents belong to.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Split each key's fingerprint in two: the first part chooses a slot, and only the second part is stored there. The slot's position remembers the first part, so no information is lost. Keys that want the same slot are kept in sorted runs close by, and three flag bits per slot are enough to tell which run belongs to which slot.</p>
+
 <h3 id="quotient-and-remainder">Quotient and Remainder</h3>
 <p>Hash each key to a $p$-bit fingerprint and split it into the top $q$
 bits, the <em>quotient</em>, and the remaining $r$ bits, the

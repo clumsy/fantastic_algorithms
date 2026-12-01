@@ -36,6 +36,9 @@ term instead of one, and fits in five lines. I'm fond of it because it
 recovers exactly the bits that each addition throws away, using
 nothing but more floating-point arithmetic.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Every floating-point addition rounds off a few tiny bits. Kahan keeps those crumbs in a second variable and adds them back with the next number, so nothing is lost for good. The crumbs are computed exactly, using nothing but more floating-point arithmetic.</p>
+
 <h3 id="the-lost-bits">The Lost Bits</h3>
 <p>A double has $53$ significant bits. Adding a small number to a large
 running sum keeps only the bits of the small one that line up with the

@@ -39,6 +39,9 @@ down to $O(m \log n)$ and appear in many dynamic-graph algorithms. I'm fond of
 them because they reduce a hard problem on trees to splay trees on
 paths, plus one pointer.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Split the tree into vertical paths and keep each path in a splay tree. A question about the path from the root to a node becomes a question about a single path, once the right pieces are spliced together. Splicing touches few pieces on average, so linking, cutting and path queries all stay fast as the forest changes.</p>
+
 <h3 id="preferred-paths">Preferred Paths</h3>
 <p>Root each tree and let every vertex choose at most one
 <em>preferred</em> child: the one through which it was last accessed.

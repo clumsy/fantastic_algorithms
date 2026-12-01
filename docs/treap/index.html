@@ -38,6 +38,9 @@ whole implementation reduces to two short recursive functions,
 <em>split</em> and <em>merge</em>, and everything else is a
 combination of them.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Give every key a random priority and require the tree to be sorted by key from left to right and by priority from top to bottom. Exactly one tree satisfies both, and it is the tree you would get by inserting the keys in random order, which is balanced on average. Randomness does the balancing, and split and merge do the rest.</p>
+
 <h3 id="two-orders-at-once">Two Orders at Once</h3>
 <p>Each node holds a key and a priority drawn at random when the key is
 inserted. The tree obeys two rules:</p>

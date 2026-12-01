@@ -38,6 +38,9 @@ for the keys too. Asking about a key outside the set returns either
 I'm fond of it because the lookup is three reads and two XORs, and
 the construction is a puzzle that solves itself in linear time.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Each key's value is hidden as the XOR of three cells. Filling the cells is a puzzle that can always be solved one step at a time: find a cell that only one remaining key uses, set it for that key, and repeat, like a Sudoku that always has a square with only one possible digit. Lookups never see the keys at all.</p>
+
 <h3 id="three-cells">Three Cells per Key</h3>
 <p>Hash each key to three cells of an array $C$, one in each third.
 The value of key $k$ is defined as the XOR of its three cells:

@@ -38,6 +38,9 @@ comes with its own proof of optimality: alongside the assignment, it
 produces a price for every worker and job that shows no assignment
 can be cheaper.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Subtracting the same amount from a whole row or a whole column of costs does not change which assignment is best, because every assignment uses exactly one entry of that row or column. Keep subtracting until there is an assignment that uses only zeros. The algorithm is a careful way of choosing those subtractions so that the zeros appear where they are needed.</p>
+
 <h3 id="the-problem">The Problem</h3>
 <p>Four people, four jobs, and the cost of each pairing:</p>
 <img src="img/cost.svg" alt="a four by four cost matrix" style="display: block; width: 40%; margin: 2em auto;"/>

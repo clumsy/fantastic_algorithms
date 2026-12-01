@@ -38,6 +38,9 @@ I'm fond of it because that array, the <em>prefix function</em>,
 turns up again in string periodicity, in the least rotation of a
 cyclic string and in many contest problems.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>When a match fails, you already know the last few text characters, because they are the part of the pattern you just matched. So you never need to read them again. The pattern alone tells you how far you can safely slide, and that can be worked out once, before the search starts.</p>
+
 <h3 id="borders">Borders</h3>
 <p>A <em>border</em> of a string is a proper prefix that is also a
 suffix. The prefix function $\pi[i]$ is the length of the longest

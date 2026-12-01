@@ -37,6 +37,9 @@ initialised. I'm fond of it because it reads memory that may contain
 garbage, on purpose, and is still correct whatever that garbage
 is.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Keep the members packed together in one array, and in a second array record where each member sits. A number counts as a member only if the two arrays point at each other, so whatever garbage the rest of memory holds can never fake membership. Clearing the set is just forgetting how many members there are.</p>
+
 <h3 id="bit-vectors">Bit Vectors</h3>
 <p>The usual set of small integers is a bit vector: one bit per
 possible element. Insert, delete and membership are $O(1)$. But

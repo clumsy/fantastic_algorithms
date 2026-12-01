@@ -37,6 +37,9 @@ needs $\log_2 n$, up to $32$. I'm fond of it because the speed comes
 from one recursive idea, splitting each key into its high and low half,
 and one trick that keeps the recursion from branching.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Split each number into a high half and a low half, like an area code and a local number. To find the next number after x, first look in x's own block; only if nothing follows there, ask a summary which later block is non-empty. Each step halves the number of bits, so a 64-bit key needs only about six steps.</p>
+
 <h3 id="splitting-keys">Splitting Keys</h3>
 <p>Write a $k$-bit key $x$ as a high half $h$ (the top $\lceil k/2
 \rceil$ bits) and a low half $\ell$ (the rest). The universe splits into

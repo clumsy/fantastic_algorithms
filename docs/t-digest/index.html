@@ -38,6 +38,9 @@ because it puts its memory where the error would be most visible,
 using a single function to decide how big each piece of the
 distribution may be.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Summarise the data as clusters, each just a mean and a count. Keep the clusters tiny near the smallest and largest values, and let them grow large in the middle. Percentiles near the extremes, where precision matters most, are then read from small clusters and come out accurate, while the bulk of the data costs very little space.</p>
+
 <h3 id="centroids">Centroids</h3>
 <p>A t-digest summarises the data as a sorted list of
 <em>centroids</em>, each a mean and a count: "there were $w$ points

@@ -38,6 +38,9 @@ fond of it because the whole algorithm is "give each item a random key
 and keep the $k$ largest", with one exponent that makes the keys come
 out right.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Give each item a random key that tends to be larger when its weight is larger, and keep the k items with the largest keys. Each key depends only on the item's own weight and its own random draw, so the stream is processed in one pass with a small heap, and heavier items are kept exactly as often as they should be.</p>
+
 <h3 id="the-target">The Target</h3>
 <p>"Weighted sampling without replacement" means: pick the first item
 with probability proportional to its weight, then pick the second from

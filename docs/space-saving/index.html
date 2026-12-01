@@ -38,6 +38,9 @@ item the smallest counter and remembers how much of that count might
 not be its own. I'm fond of it because the estimates come with their
 own error bars, item by item.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Keep a fixed number of counters. A new item without a counter takes over the smallest one and adds one to it, inheriting that count as a possible overestimate. An item that appears often soon outgrows the smallest counter and keeps its place, and every estimate is too high by at most what it inherited.</p>
+
 <h3 id="the-rule">The Rule</h3>
 <p>Keep at most $k$ (item, count, error) triples. For each arriving
 item:</p>

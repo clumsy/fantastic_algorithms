@@ -39,6 +39,9 @@ does it in one pass over $s + s$ with a <a href="../kmp/index.html">KMP</a>
 failure function. I'm fond of it because it reuses the KMP idea for a
 problem that has nothing to do with searching.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Scan the string written twice, keeping the best starting point found so far. Rotations that agree with the best one for a while are tracked the way KMP tracks partial matches, so nothing is read twice. The moment one of them shows a smaller character, it becomes the new best.</p>
+
 <h3 id="rotations">Rotations</h3>
 <p>Every rotation of $s$ is a substring of length $n$ of $s + s$. Here
 are the six rotations of "baacaa":</p>

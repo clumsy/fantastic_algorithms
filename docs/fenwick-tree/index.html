@@ -37,6 +37,9 @@ fond of it because the "tree" is never built: it lives in the binary
 representations of the indices, and both operations are a loop around
 the expression <code>i &amp; -i</code>.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Any prefix of an array splits into a few chunks whose lengths are powers of two, following the binary digits of its length. Store each such chunk's sum once. A prefix sum then adds a few chunks, and an update touches the few chunks that contain the changed position, both found by peeling off the lowest set bit.</p>
+
 <h3 id="the-trade-off">The Trade-off</h3>
 <p>There are two obvious ways to store an array $a_1, \ldots, a_n$
 when you need prefix sums $a_1 + \cdots + a_i$:</p>

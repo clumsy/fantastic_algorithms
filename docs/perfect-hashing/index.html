@@ -38,6 +38,9 @@ The method here is BBHash's, which I'm fond of because it's a cascade
 of ordinary bit arrays, each one catching whatever the previous one
 couldn't.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Hash all keys into a bit array and keep the ones that landed alone: they are done. The keys that collided try again in a smaller array with a fresh hash function, and so on until none are left. A key's number is then just the count of set bits before its own, so the structure needs only a few bits per key.</p>
+
 <h3 id="the-goal">The Goal</h3>
 <p>An ordinary hash table stores the keys so it can tell them apart
 after collisions. If the key set never changes, a better deal is

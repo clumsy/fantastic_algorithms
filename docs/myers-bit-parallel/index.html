@@ -38,6 +38,9 @@ faster than the textbook loop. I'm fond of it because it rests on an
 observation about the table that makes the speed-up possible: adjacent
 cells differ by at most one.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>In the edit-distance table, neighbouring cells differ by minus one, zero or plus one. Store only those differences, as bits, a whole column in one machine word. The rule for the next column becomes a handful of bitwise operations and one addition, whose carries do the work of a loop down the column.</p>
+
 <h3 id="the-table">The Table</h3>
 <p>Edit distance between a pattern $P$ of length $m$ and a text $T$ fills
 a table $D$ where $D[i][j]$ is the distance between the first $i$

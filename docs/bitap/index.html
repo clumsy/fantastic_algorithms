@@ -37,6 +37,9 @@ to $k$ errors, which is how <code>agrep</code> works. I'm fond of it
 because it simulates a nondeterministic automaton with no automaton
 in sight, just integer arithmetic.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Track every partial match at once, one bit per pattern position: a bit says that the last few text characters match the same number of characters at the start of the pattern. A new text character moves all those partial matches one step forward together and keeps only the ones it continues. For the whole pattern, that is one shift and one AND.</p>
+
 <h3 id="partial-matches">Partial Matches</h3>
 <p>Searching for a pattern $p$ of length $m$, we want to know, after
 each text character, which prefixes of $p$ end exactly here. If

@@ -37,6 +37,9 @@ out of ten. I'm fond of it because the loop is three lines, and the
 one line that handles collisions is exactly what makes it
 correct.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>To pick k distinct numbers, grow the range one number at a time and draw once per step from the current range. If the draw is already taken, take the newest number of the range instead. That fallback is exactly what keeps every possible set equally likely, and it means k draws are enough, with no retries.</p>
+
 <h3 id="the-obvious-approaches">The Obvious Approaches</h3>
 <ul>
 <li><b>Shuffle and take $k$.</b> Correct, but needs an array of all $n$ values.</li>

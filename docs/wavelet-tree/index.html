@@ -38,6 +38,9 @@ element. I'm fond of it because "$k$-th smallest in a subarray" sounds
 like it should need sorting, and here it's a walk down a tree of bit
 vectors.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Instead of storing the values, store one bit per value at each level: is it in the lower or the upper half of the remaining range? Splitting by that bit and repeating gives a tree in which a range of positions maps to a range at the next level. Questions such as “the k-th smallest in this range” walk down one level at a time, using only counts of bits.</p>
+
 <h3 id="one-bit-per-level">One Bit per Level</h3>
 <p>The root holds the whole sequence. Split the value range in half:
 mark each element $0$ if its value is in the lower half and $1$ if in

@@ -37,6 +37,9 @@ sorts the cards. I'm fond of it because the number of piles answering
 the subsequence question looks like a coincidence until you see the
 two-line proof.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Deal the cards into piles, putting each card on the leftmost pile whose top card is not smaller, or starting a new pile. The cards in one pile only go down, so an increasing sequence can take at most one card from each pile. And the piles always contain an increasing sequence with one card from every pile, so the number of piles is exactly the length of the longest one.</p>
+
 <h3 id="the-game">The Game</h3>
 <p>Deal the cards one at a time. Each card goes on the <em>leftmost</em>
 pile whose top card is greater than or equal to it; if there is no

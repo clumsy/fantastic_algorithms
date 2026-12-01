@@ -38,6 +38,9 @@ told which ones they are. I'm fond of splay trees because the analysis
 rests on one rotation order that looks arbitrary and turns out to be
 the whole trick.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Whatever you touch moves to the top, like putting each sheet of paper back on top of the pile on your desk. Things you use often stay near the top without anyone counting uses. The trick is to make the moves two levels at a time, which also roughly halves the distance to everything else on the path, so no access is wasted.</p>
+
 <h3 id="splaying">Splaying</h3>
 <p>Rotating the accessed node $x$ up one level at a time brings it to
 the root, but leaves the rest of the path as long as before. Splaying

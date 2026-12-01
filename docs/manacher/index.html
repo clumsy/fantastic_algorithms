@@ -38,6 +38,9 @@ palindrome, the right half is a mirror image of the left, so the
 answers on the right can be read off the answers already computed on
 the left.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>A palindrome is its own mirror image. Inside a long palindrome already found, the palindromes on its right half mirror ones already measured on its left half, so their lengths are known for free up to the long palindrome's edge. Only growing past that edge costs comparisons, and the edge only moves right.</p>
+
 <h3 id="radii">Radii</h3>
 <p>For each position $i$, let $d_1[i]$ be the number of odd-length
 palindromes centred at $i$: the palindrome $s[i - d_1[i] + 1 \ldots i +

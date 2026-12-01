@@ -36,6 +36,9 @@ Setup takes $O(n)$ time and two arrays. I'm fond of it because the
 construction is a simple greedy rearrangement of rectangles, and once
 you see the picture it's obvious why it works.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Picture the probabilities as bars of different heights, and the goal as a row of columns of equal height. Cut pieces off the tall bars to top up the short ones, so that every column holds at most two outcomes. Sampling is then one random column and one biased coin flip between its two outcomes, however lopsided the original probabilities were.</p>
+
 <h3 id="the-problem">The Problem</h3>
 <p>We have outcomes with probabilities $p_1, \ldots, p_n$ and want to
 draw from them many times: picking the next token from a language

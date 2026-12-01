@@ -37,6 +37,9 @@ shared state, and fits in a few lines. I'm fond of it because every
 client computes the same answer independently, by holding a small
 election for each key.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Every key holds an election: each server gets a score by hashing the server's name together with the key, and the highest score wins. When a server leaves, only the keys it had won vote again; every other key keeps its winner. There is no ring and no table to share, only the same hash function on every machine.</p>
+
 <h3 id="the-problem">The Problem</h3>
 <p>We have keys (cache entries, user IDs, shards) and $n$ servers,
 and every client must agree on which server owns which key. The

@@ -37,6 +37,9 @@ smallest rotation of a string. I'm fond of it because the algorithm is
 three indices moving forward through the string, and it never
 backtracks further than it has to.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>A Lyndon word is a string that is strictly smaller than all its rotations, like “aab”. Every string splits in exactly one way into a sequence of Lyndon words that never increases. Duval's algorithm finds them in one pass by comparing the text with itself a fixed distance back: while it repeats or grows the current word continues, and the first drop ends it.</p>
+
 <h3 id="lyndon-words">Lyndon Words</h3>
 <p>A <em>Lyndon word</em> is a non-empty string that is strictly smaller
 than all of its proper rotations. Equivalently, it is strictly smaller

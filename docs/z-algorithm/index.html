@@ -37,6 +37,9 @@ occurrence. It does the same job as KMP, but I find it much easier to
 reconstruct from memory: it keeps one window and reuses what's
 inside it.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Each position asks how far the text starting there agrees with the text's own beginning. If an earlier match already covers the position, most of the answer was computed before, at the mirrored spot near the beginning. Only characters beyond the furthest match so far ever need new comparisons, and that frontier only moves right.</p>
+
 <h3 id="the-z-array">The Z Array</h3>
 <p>For a string $s$ of length $n$, $Z[i]$ is the length of the longest
 common prefix of $s$ and the suffix $s[i..]$. By convention $Z[0]$ is

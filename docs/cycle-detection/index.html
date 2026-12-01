@@ -36,6 +36,9 @@ Brent's variant makes fewer calls to $f$ and is what Pollard's rho
 factoring uses in practice. I'm fond of them because they answer a
 question about an unbounded sequence with two variables.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Send two walkers along the sequence, one twice as fast as the other. If the sequence loops, the fast one eventually laps the slow one inside the loop, like runners on a circular track. One more walk from where they meet finds where the loop begins. Brent's version needs fewer steps by moving the slow walker up to the fast one at powers of two.</p>
+
 <h3 id="the-rho">The Rho</h3>
 <p>If $f$ maps a finite set to itself, the sequence must eventually
 revisit a value, and from then on it repeats forever. Its picture is

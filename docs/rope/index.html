@@ -37,6 +37,9 @@ editors and the string type of several garbage-collected languages use
 them. I'm fond of ropes because one small integer per node is enough to
 turn a tree of fragments back into an indexable string.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Instead of one long string, keep many short strings at the leaves of a tree, with each node remembering how many characters lie in its left half. Editing in the middle re-links a few nodes instead of copying everything after the cursor. Finding a character walks down the tree, guided by those counts.</p>
+
 <h3 id="the-tree">The Tree</h3>
 <p>Leaves hold the text. Each internal node holds its <em>weight</em>,
 the length of the text in its left subtree. Reading the leaves left to

@@ -41,6 +41,9 @@ palindromes are the same. I'm fond of the eertree because, like a
 suffix automaton, it is built online with suffix links, and it fits in
 thirty lines.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Every palindrome longer than one letter is a shorter palindrome, possibly the empty one, with the same letter added on both ends. So make each palindrome a node, linked to the one it grew from. When a letter arrives, the new longest palindrome ending there grows out of one already in the tree, found by following links to shorter palindromic endings, and each letter adds at most one node.</p>
+
 <h3 id="nodes-and-edges">Nodes and Edges</h3>
 <p>Each node is a palindrome. An edge labelled $c$ from node $u$ leads
 to the palindrome $c\,u\,c$. Two roots start the chains: one of length

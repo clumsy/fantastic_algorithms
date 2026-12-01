@@ -38,6 +38,9 @@ many evaluations by reusing one point each step. I'm fond of the
 refinement because the golden ratio appears for a practical reason:
 it's the only split that lets the old point be reused.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>If a function rises and then falls, comparing it at two inner points tells you which end cannot hold the peak, so that part can be thrown away. Golden-section search places the two points so that one of them is reused in the next round, which needs one new evaluation per round instead of two.</p>
+
 <h3 id="discarding-a-third">Discarding a Third</h3>
 <p>On $[lo, hi]$, evaluate the function at the two points that divide
 the interval into thirds, $m_1$ and $m_2$. If $f(m_1) < f(m_2)$, the

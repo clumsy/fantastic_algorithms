@@ -38,6 +38,9 @@ has $\lceil e / \varepsilon \rceil \times \lceil \ln(1/\delta)
 \rceil$ counters. I'm fond of it because the query is a single
 $\min$, and that $\min$ is the whole idea.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Give every item a few shared counters instead of a private one. Other items that share a counter can only push it up, never down, so the smallest of an item's counters is the one closest to its true count. With several independent rows, it is unlikely that all of an item's counters are crowded at once.</p>
+
 <h3 id="the-grid">The Grid</h3>
 <p>The sketch is $d$ rows of $w$ counters, all starting at $0$, with
 one hash function per row mapping items to a column:</p>

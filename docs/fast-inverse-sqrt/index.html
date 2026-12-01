@@ -38,6 +38,9 @@ root were slow. I'm fond of it because it works by reading a float's
 bits as an integer, which is a crude but surprisingly good
 logarithm.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>A float's bits, read as an integer, are roughly the logarithm of the number. In logarithms, taking one over the square root is just multiplying by minus a half, which on the integer becomes a shift and a subtraction from a constant. That gives a good first guess, and one step of Newton's method polishes it.</p>
+
 <h3 id="bits-as-a-logarithm">Bits as a Logarithm</h3>
 <p>A positive float $x = (1 + m) \cdot 2^{e}$ is stored as the integer
 $I_x = 2^{23}(e + 127) + 2^{23} m$, with $m \in [0, 1)$ the mantissa

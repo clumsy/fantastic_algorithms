@@ -39,6 +39,9 @@ no graph contraction. I'm fond of it because it says there are at most
 $n - 1$ distinct minimum-cut values in any graph, which is not at all
 obvious.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>The cheapest ways to separate different pairs of vertices can always be chosen so that they never cross. Cuts that never cross nest inside each other, and nested things fit in a tree. So a tree of n − 1 cuts answers every pair: the weakest link on the path between two vertices is the cheapest cut between them.</p>
+
 <h3 id="cuts-and-flows">Cuts and Flows</h3>
 <p>A cut between $s$ and $t$ splits the vertices into two sides, one
 containing $s$ and the other $t$; its weight is the total weight of

@@ -37,6 +37,9 @@ $k - 1$ counters. I'm fond of these because the proof that they work
 is a single idea, cancellation, and the second algorithm is the first
 with the idea applied $k$ ways.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Pair each vote with a vote for someone else and throw both away. A candidate with more than half of the votes can't be paired off completely, so it is what is left at the end. One remembered candidate and one counter are enough to do this pairing on the fly. Misra-Gries keeps a few candidates instead of one, and catches every item that appears more than a given fraction of the time.</p>
+
 <h3 id="the-problem">The Problem</h3>
 <p>Given a sequence of $n$ items, is there one that makes up more than
 half of it? Counting every distinct item needs a hash table as large

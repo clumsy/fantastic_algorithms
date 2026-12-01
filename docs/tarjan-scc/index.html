@@ -38,6 +38,9 @@ use it on call graphs and data-flow graphs, and 2-SAT solvers use it to
 decide satisfiability. I'm fond of it because one integer per vertex,
 the <em>low-link</em>, is enough to see where each component ends.</p>
 
+<h3 id="intuition">Intuition</h3>
+<p>Do one depth-first search and remember, for every vertex, the earliest-found vertex it can climb back to that has not been placed in a component yet. A vertex that cannot climb back above itself is the entry point of a component: everything discovered after it and not yet claimed belongs with it. Components come out one at a time as the search unwinds.</p>
+
 <h3 id="index-and-low-link">Index and Low-Link</h3>
 <p>Run a depth-first search and number the vertices in the order they
 are first visited; that is the vertex's <em>index</em>. Push each
