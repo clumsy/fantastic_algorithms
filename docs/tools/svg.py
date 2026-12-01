@@ -58,7 +58,6 @@ class SVG:
                 f'<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
                 f'<svg width="{self.w}pt" height="{self.h}pt" viewBox="0 0 {self.w} {self.h}" '
                 f'xmlns="http://www.w3.org/2000/svg">\n<defs>{defs}</defs>\n'
-                f'<rect width="100%" height="100%" fill="white"/>\n'
                 + "\n".join(self.parts)
                 + "\n</svg>\n"
             )

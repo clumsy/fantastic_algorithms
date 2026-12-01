@@ -8,7 +8,8 @@ for f in */dot/*.dot; do
   [ -e "$f" ] || continue
   post=${f%%/*}
   mkdir -p "$post/img"
-  dot -Tsvg "$f" -o "$post/img/$(basename "$f" .dot).svg"
+  # transparent background so dark themes can invert the figure
+  dot -Tsvg -Gbgcolor=transparent "$f" -o "$post/img/$(basename "$f" .dot).svg"
   echo "dot  $f"
 done
 

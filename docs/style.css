@@ -1,3 +1,41 @@
+/* Themes: light (default), dark and nord. theme.js sets data-theme on <html>. */
+:root {
+    --bg: #fff;
+    --fg: #111;
+    --muted: #333;
+    --link: #341f97;
+    --rule: #ddd;
+    --input-bg: #fff;
+    --input-border: #999;
+    --blue: blue;
+    --fig-filter: none;
+}
+
+:root[data-theme="dark"] {
+    --bg: #1e1e22;
+    --fg: #e2e2e2;
+    --muted: #b8b8b8;
+    --link: #a9b8ff;
+    --rule: #3a3a40;
+    --input-bg: #2a2a30;
+    --input-border: #555;
+    --blue: #7aa2ff;
+    /* figures are drawn black on transparent: invert lines to light, keep hues */
+    --fig-filter: invert(0.88) hue-rotate(180deg);
+}
+
+:root[data-theme="nord"] {
+    --bg: #2e3440;
+    --fg: #d8dee9;
+    --muted: #b6bfcd;
+    --link: #88c0d0;
+    --rule: #434c5e;
+    --input-bg: #3b4252;
+    --input-border: #4c566a;
+    --blue: #81a1c1;
+    --fig-filter: invert(0.85) hue-rotate(180deg);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -7,7 +45,8 @@
 body {
     font-family: 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
     font-size: 16px;
-    background: #fff;
+    background: var(--bg);
+    color: var(--fg);
 }
 
 footer {
@@ -17,7 +56,7 @@ footer {
 
 a, a:visited {
     text-decoration: none;
-    color: #341f97;
+    color: var(--link);
 }
 
 #wrapper {
@@ -55,7 +94,7 @@ a, a:visited {
 pre {
     padding-left: 1em;
     margin: 1em 0 1em 1em;
-    border-left: 2px solid #341f97;
+    border-left: 2px solid var(--link);
     overflow-x: auto;
 }
 
@@ -69,9 +108,40 @@ code {
     line-height: 2;
 }
 
-#demo input, #demo button {
+#demo input, #demo button, #demo select {
     font-family: inherit;
     font-size: 1em;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+    padding: 0 0.3em;
+}
+
+#demo button {
+    cursor: pointer;
+}
+
+/* Figures and demo graphics are drawn in light-theme colours; dark themes
+   invert them. Their own text is forced dark first so the inversion makes it light. */
+article img,
+#demo svg,
+#demo table {
+    filter: var(--fig-filter);
+}
+
+#demo table {
+    color: #111;
+}
+
+/* inline highlight colours used in demo text outside the filtered graphics */
+:root[data-theme="dark"] [style*="color: blue"], :root[data-theme="dark"] [style*="color:blue"],
+:root[data-theme="nord"] [style*="color: blue"], :root[data-theme="nord"] [style*="color:blue"] {
+    color: var(--blue) !important;
+}
+
+:root[data-theme="nord"] [style*="color: red"], :root[data-theme="nord"] [style*="color:red"] {
+    color: #bf616a !important;
 }
 
 table.trace {
@@ -149,7 +219,7 @@ table.bits td.on {
 }
 
 #posts li p.desc {
-    color: #333;
+    color: var(--muted);
     margin: 0;
     font-size: 0.98em;
     line-height: 1.5;
@@ -162,5 +232,21 @@ nav.pager {
     justify-content: space-between;
     gap: 2em;
     padding-top: 1em;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--rule);
+}
+
+nav.home {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.theme-switch {
+    font-size: 0.9em;
+    color: var(--muted);
+}
+
+.theme-switch a.current {
+    color: var(--fg);
+    font-weight: bold;
 }
