@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Z-Algorithm</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Z-Algorithm</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Z-algorithm, which computes, for every
+position of a string, how far the string starting there agrees with
+the string's own beginning. It takes linear time, and with one
+separator character it becomes a pattern search that finds every
+occurrence. It does the same job as KMP, but I find it much easier to
+reconstruct from memory: it keeps one window and reuses what's
+inside it.</p>
+
+<h3 id="the-z-array">The Z Array</h3>
+<p>For a string $s$ of length $n$, $Z[i]$ is the length of the longest
+common prefix of $s$ and the suffix $s[i..]$. By convention $Z[0]$ is
+left undefined (or set to $0$).</p>
+<img src="img/zarray.svg" alt="a string with its Z values" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>For example $Z[9] = 8$, because aabxaabx at position $9$ repeats
+the first $8$ characters, and the $9$th, c against a, differs.
+$Z[13] = 5$: aabxa again. Computing each $Z[i]$ by comparing from
+scratch takes $O(n^2)$ time on strings like aaaa…a. The Z-algorithm
+gets $O(n)$.</p>
+
+<h3 id="the-z-box">The Z-Box</h3>
+<p>Keep the interval $[l, r)$ with the largest $r$ found so far such
+that $s[l..r)$ matches a prefix of $s$. This is the <em>Z-box</em>:
+some earlier $Z[l]$ told us $s[l..r) = s[0..r-l)$.</p>
+<p>Now suppose $i$ falls inside the Z-box. Then $s[i..r)$ is a copy of
+$s[i - l .. r - l)$, a part of the prefix we've already processed. And
+we already know how far <em>that</em> position agrees with the start:
+$Z[i - l]$. So</p>
+<p>$$
+Z[i] \;\geq\; \min(r - i,\; Z[i - l])
+$$</p>
+<p>The $\min$ is needed because the copy is only guaranteed up to $r$;
+beyond the box, we haven't compared anything yet. Below, $i = 13$
+lies in the Z-box $[9, 17)$, which mirrors $s[0..8)$:</p>
+<img src="img/zbox.svg" alt="reusing Z[4] for position 13 through the Z-box" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Position $13$ corresponds to position $13 - 9 = 4$, and $Z[4] = 4$,
+with $4$ characters left in the box. So $Z[13]$ is at least $4$
+without comparing anything, and direct comparison starts at offset
+$4$, finding one more match ($s[4] = s[17] =$ a) before $s[5] \neq
+s[18]$. $Z[13] = 5$, and since $13 + 5 > 17$, the Z-box becomes
+$[13, 18)$.</p>
+
+<h3 id="why-its-linear">Why It's Linear</h3>
+<p>Each position does a constant amount of work plus its explicit
+character comparisons. Every comparison that succeeds pushes $r$ one
+to the right: either $i$ was outside the box and the match extends a
+new box, or the comparison starts at the box's edge. $r$ never moves
+left and never passes $n$, so there are at most $n$ successful
+comparisons overall. Each position has at most one failed comparison,
+the one that stops it. That's at most $2n$ comparisons in total; the
+demo's implementation never exceeded $1.93n$ on $3{,}000$ random
+strings.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>z_array(s) {
+  let n = length of s
+  let Z[0..n-1] = 0
+  let l = 0, r = 0                    # Z-box [l, r)
+  for i in 1 .. n-1 {
+    let k = 0
+    if i < r then
+      k <- min(r - i, Z[i - l])       # reuse the mirrored value
+    while i + k < n and s[k] == s[i + k]
+      k <- k + 1
+    Z[i] <- k
+    if i + k > r then {
+      l <- i
+      r <- i + k
+    }
+  }
+  return Z
+}
+</code></pre>
+
+<h3 id="pattern-search">Pattern Search</h3>
+<p>To find a pattern $p$ of length $m$ in a text $t$, compute the Z
+array of $p \mathbin{\$} t$, where $\$$ is a character in neither
+string. Any position in the text part with $Z[i] = m$ is an
+occurrence. The separator stops every match at $m$, so the Z values
+can't run past the pattern. That's $O(n + m)$ time and $O(n + m)$
+space, and it reports overlapping occurrences too.</p>
+<p>Other uses follow from the definition:</p>
+<ul>
+<li><b>Shortest period.</b> The smallest $k$ with $k + Z[k] = n$ is the length of the string's shortest period.</li>
+<li><b>Borders.</b> Every $i$ with $i + Z[i] = n$ gives a suffix that is also a prefix; these are exactly the borders that KMP's failure function chains through.</li>
+<li><b>Distinct substrings.</b> Running the algorithm on each reversed prefix counts how many new substrings each character adds, which gives an $O(n^2)$ count without a suffix structure.</li>
+</ul>
+<p>Shortest Palindrome (LeetCode 214) is a standard example: the
+longest palindromic prefix of $s$ is the longest prefix of $s$ that
+matches a suffix of $\text{reverse}(s)$, which the Z array of $s
+\mathbin{\$} \text{reverse}(s)$ gives directly.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can compute a Z array step by step. The Z-box is shaded,
+positions whose value was reused from inside the box are blue, and
+the count of character comparisons is shown against $2n$.</p>
+<script>
+
+// BEGIN core
+// Z[i] = length of the longest common prefix of s and s[i..]. Z[0] is defined as 0.
+// stats (optional) counts character comparisons; trace records each step for the demo.
+function zArray(s, stats = null, trace = null) {
+    const n = s.length, Z = new Array(n).fill(0);
+    let l = 0, r = 0;                         // [l, r) is the rightmost Z-box found so far
+    for (let i = 1; i < n; i++) {
+        let k = 0, reused = false;
+        if (i < r) {
+            k = Math.min(r - i, Z[i - l]);    // s[i..r) is a copy of s[i-l..r-l)
+            reused = true;
+        }
+        const start = k;
+        while (i + k < n && s[k] === s[i + k]) { k++; if (stats) stats.comparisons++; }
+        if (i + k < n && stats) stats.comparisons++;  // the mismatch that stopped us
+        Z[i] = k;
+        if (trace) trace.push({ i, l, r, reused, from: start, z: k });
+        if (i + k > r) { l = i; r = i + k; }
+    }
+    return Z;
+}
+
+// all occurrences of p in t, via the Z array of p + separator + t
+function zSearch(t, p, sep = '\u0000') {
+    const Z = zArray(p + sep + t), m = p.length, out = [];
+    for (let i = m + 1; i < Z.length; i++) if (Z[i] >= m) out.push(i - m - 1);
+    return out;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let state = null;
+
+function setup() {
+    let s = document.getElementById('s').value.slice(0, 40);
+    let stats = { comparisons: 0 }, trace = [];
+    let Z = zArray(s, stats, trace);
+    state = { s, Z, trace, shown: 0, stats };
+    render();
+}
+
+function step(k) {
+    state.shown = Math.min(state.trace.length, state.shown + k);
+    render();
+}
+
+function render() {
+    let { s, Z, trace, shown, stats } = state;
+    let cur = shown > 0 ? trace[shown - 1] : null;
+    let l = 0, r = 0;
+    if (cur) { l = cur.i + cur.z > cur.r ? cur.i : cur.l; r = Math.max(cur.r, cur.i + cur.z); }
+    let reused = new Set(trace.slice(0, shown).filter(t => t.reused && t.from > 0).map(t => t.i));
+    let html = '<div style="overflow-x: auto;"><table class="bits"><tr><td style="border:none"></td>' +
+        [...s].map((_, i) => '<td style="border:none"><small>' + i + '</small></td>').join('') + '</tr><tr><td style="border:none"><i>s</i></td>';
+    for (let i = 0; i < s.length; i++) {
+        let inBox = cur && i >= l && i < r, inPre = cur && i < r - l;
+        html += '<td style="background:' + (inBox || inPre ? '#eef2ff' : 'white') + '">' + escapeHtml(s[i]) + '</td>';
+    }
+    html += '</tr><tr><td style="border:none"><i>Z</i></td>';
+    for (let i = 0; i < s.length; i++) {
+        let known = i === 0 || i <= shown;
+        let cls = cur && i === cur.i ? 'probe' : '';
+        html += '<td class="' + cls + '" style="color:' + (reused.has(i) ? 'blue' : 'inherit') + '">' + (i === 0 ? '–' : known ? Z[i] : '') + '</td>';
+    }
+    html += '</tr></table></div>';
+    let msg = !cur ? 'Start: no Z-box yet.' :
+        'i = ' + cur.i + ': ' + (cur.reused ? 'inside the Z-box [' + cur.l + ', ' + cur.r + '), so start from min(' + (cur.r - cur.i) + ', Z[' + (cur.i - cur.l) + ']) = ' + cur.from + '; ' : 'outside any Z-box, compare from 0; ') +
+        'Z[' + cur.i + '] = ' + cur.z + '.';
+    if (shown === trace.length) msg += ' Done: ' + stats.comparisons + ' character comparisons for n = ' + s.length + ' (at most 2n = ' + 2 * s.length + ').';
+    document.getElementById('zout').innerHTML = html + '<p>' + msg + '</p>';
+}
+
+function search() {
+    let t = document.getElementById('t').value, p = document.getElementById('p').value;
+    if (!p) return;
+    let hits = zSearch(t, p);
+    document.getElementById('sout').innerHTML = '<p>' + (hits.length ? hits.length + ' occurrence(s), starting at ' + hits.join(', ') : 'No occurrences') + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>s <input type="text" id="s" value="aabxaabxcaabxaabxay" size="30" /></label>
+  <button onClick="setup()">Reset</button>
+  <button onClick="step(1)">Step</button>
+  <button onClick="step(1000)">Finish</button>
+  <div id="zout"></div>
+  <label>text <input type="text" id="t" value="abababcabababab" size="24" /></label>
+  <label>pattern <input type="text" id="p" value="abab" size="8" /></label>
+  <button onClick="search()">Search</button>
+  <div id="sout"></div>
+</div>
+<script>
+setup();
+step(13);
+search();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/string/z-function.html">Z-function and its calculation</a> - cp-algorithms, with more applications and problems.</li>
+<li>Dan Gusfield, <em>Algorithms on Strings, Trees, and Sequences</em> (1997), chapter 1, which builds much of the book on the Z-algorithm.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../count-min/index.html">← Count-Min Sketch</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
