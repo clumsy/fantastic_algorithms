@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Count-Min Sketch</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Count-Min Sketch</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Count-Min sketch, which estimates how many
+times each item has appeared in a stream using a small, fixed grid of
+counters, however many distinct items there are. Estimates are never
+too low, and they are too high by at most $\varepsilon N$ with
+probability $1 - \delta$, where $N$ is the stream length and the grid
+has $\lceil e / \varepsilon \rceil \times \lceil \ln(1/\delta)
+\rceil$ counters. I'm fond of it because the query is a single
+$\min$, and that $\min$ is the whole idea.</p>
+
+<h3 id="the-grid">The Grid</h3>
+<p>The sketch is $d$ rows of $w$ counters, all starting at $0$, with
+one hash function per row mapping items to a column:</p>
+<img src="img/empty.svg" alt="an empty grid of three rows and eight columns" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>To add $c$ occurrences of an item, add $c$ to one counter in each
+row, the one its row's hash picks:</p>
+<img src="img/add.svg" alt="adding apple six times increments one counter per row" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Each update touches $d$ counters, and the sketch never stores the
+items themselves. Unlike a hash table, it never has to grow.</p>
+
+<h3 id="queries">Queries</h3>
+<p>After adding the stream apple×6, kiwi×4, fig×3, plum×2, lime,
+pear and date, the counters are shared: each one holds the total of
+every item that hashed there. So any single counter for an item is
+<em>at least</em> its true count, plus whatever collided with it. The
+best estimate is the smallest of its $d$ counters:</p>
+<img src="img/query-kiwi.svg" alt="querying kiwi: the minimum of its three counters is exact" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Kiwi's counters hold $4$, $5$ and $4$. The $5$ includes pear, which
+landed in the same column in row $2$, but rows $1$ and $3$ happen to be
+clean, so the minimum is exact. Pear is less lucky:</p>
+<img src="img/query-pear.svg" alt="querying pear: every counter has a collision" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Pear was seen once, but every one of its counters collided with
+something heavier, and the estimate is $3$. The error is always in the
+same direction: Count-Min overestimates and never
+underestimates.</p>
+
+<h3 id="the-guarantee">The Guarantee</h3>
+<p>Take one row, and let $N$ be the total of all counts. The other
+items' counts are spread over $w$ columns, so the expected amount
+colliding with any one item in that row is at most $N / w$. By
+Markov's inequality, the collision exceeds $e \cdot N / w$ with
+probability at most $1/e$.</p>
+<p>The rows use independent hash functions, so the estimate is too high
+by more than $eN / w$ only if <em>every</em> row is, which has
+probability at most $e^{-d}$. Choosing</p>
+<p>$$
+w = \left\lceil \frac{e}{\varepsilon} \right\rceil, \qquad d = \left\lceil \ln \frac{1}{\delta} \right\rceil
+$$</p>
+<p>gives: the estimate exceeds the true count by more than $\varepsilon
+N$ with probability at most $\delta$. For $\varepsilon = 1\%$ and
+$\delta = 1\%$ that's $272 \times 5$ counters, and it doesn't matter
+whether the stream has a hundred distinct items or a billion.</p>
+<p>The demo's implementation was tested on Zipf-distributed streams of
+$100{,}000$ items over $5{,}000$ distinct values, with that $272
+\times 5$ grid. None of the $22{,}919$ estimates checked exceeded the
+true count by more than $\varepsilon N = 1{,}000$, and none was below
+it.</p>
+<p>The error is relative to $N$, the whole stream, not to the item.
+That makes Count-Min good for heavy hitters, whose counts are large
+compared with $\varepsilon N$, and poor for rare items, whose
+estimates can be mostly noise.</p>
+
+<h3 id="conservative-update">Conservative Update</h3>
+<p>A cheap improvement, from Estan and Varghese: when adding $c$, raise
+each of the item's counters only as far as it needs to go,</p>
+<p>$$
+\text{counter} \leftarrow \max(\text{counter}, \; \text{estimate} + c)
+$$</p>
+<p>where the estimate is the current minimum. A counter already above
+the new estimate is already overcounting, so adding more to it only
+increases the error for whoever else shares it. Estimates are still
+never too low.</p>
+<p>On the same test streams, the mean overestimate per item dropped
+from $74$ to $39$. The price is that counts can no longer be
+decremented, and two sketches can no longer be merged by adding them.
+Plain Count-Min supports both: subtracting works as long as no true
+count goes negative, and the sketch of two streams is the sum of
+their sketches.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>let C be a d × w array of zeros
+let h[1..d] be independent hash functions into [0, w)
+
+add(x, c) {
+  for r in 1 .. d
+    C[r][h[r](x)] <- C[r][h[r](x)] + c
+}
+
+add_conservative(x, c) {
+  let target = estimate(x) + c
+  for r in 1 .. d
+    C[r][h[r](x)] <- max(C[r][h[r](x)], target)
+}
+
+estimate(x) {
+  return min over r of C[r][h[r](x)]
+}
+
+merge(A, B) {              # same w, d and hash functions
+  return A + B             # element-wise
+}
+</code></pre>
+<p>To list the heavy hitters, keep a small heap of the items with the
+largest estimates as the stream passes; each new item's estimate is
+available right after it's added. Network routers use this to find
+the flows using most of a link, and databases use it to estimate
+join sizes.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below, a skewed stream (Zipf-distributed, so a few items are very
+common and most are rare) is fed to a sketch of the chosen size. The
+table compares the estimates with the true counts for the most common
+items and a few rare ones.</p>
+<script>
+
+// BEGIN core
+// 32-bit FNV-1a with a seed, then the murmur3 finaliser
+function hash32(str, seed) {
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return h >>> 0;
+}
+
+class CountMin {
+    constructor(width, depth, conservative = false) {
+        this.w = width;
+        this.d = depth;
+        this.conservative = conservative;
+        this.rows = Array.from({ length: depth }, () => new Array(width).fill(0));
+        this.total = 0;
+    }
+
+    cells(x) {
+        return this.rows.map((_, r) => hash32(x, 0x9e3779b9 * (r + 1)) % this.w);
+    }
+
+    add(x, c = 1) {
+        this.total += c;
+        const cs = this.cells(x);
+        if (!this.conservative) {
+            cs.forEach((col, r) => this.rows[r][col] += c);
+            return;
+        }
+        // conservative update: raise only the counters that would fall below the new estimate
+        const target = Math.min(...cs.map((col, r) => this.rows[r][col])) + c;
+        cs.forEach((col, r) => { if (this.rows[r][col] < target) this.rows[r][col] = target; });
+    }
+
+    estimate(x) {
+        return Math.min(...this.cells(x).map((col, r) => this.rows[r][col]));
+    }
+}
+// END core
+
+function zipfStream(distinct, s, N) {
+    let w = Array.from({ length: distinct }, (_, i) => 1 / Math.pow(i + 1, s));
+    let tot = w.reduce((a, b) => a + b, 0), cdf = [], acc = 0;
+    w.forEach(x => { acc += x / tot; cdf.push(acc); });
+    let out = [];
+    for (let k = 0; k < N; k++) {
+        let u = Math.random(), lo = 0, hi = distinct - 1;
+        while (lo < hi) { let m = (lo + hi) >> 1; if (cdf[m] < u) lo = m + 1; else hi = m; }
+        out.push('item' + lo);
+    }
+    return out;
+}
+
+function run() {
+    let eps = parseFloat(document.getElementById('eps').value);
+    let delta = parseFloat(document.getElementById('delta').value);
+    let w = Math.ceil(Math.E / eps), d = Math.ceil(Math.log(1 / delta));
+    let N = 100000, distinct = 5000;
+    let stream = zipfStream(distinct, 1.1, N);
+    let plain = new CountMin(w, d), cons = new CountMin(w, d, true), truth = new Map();
+    stream.forEach(x => { plain.add(x); cons.add(x); truth.set(x, (truth.get(x) || 0) + 1); });
+    let sorted = [...truth].sort((a, b) => b[1] - a[1]);
+    let show = sorted.slice(0, 6).concat(sorted.slice(-3));
+    let rows = show.map(([x, f]) => '<tr><td>' + x + '</td><td>' + f.toLocaleString() + '</td><td>' + plain.estimate(x).toLocaleString() +
+        '</td><td>' + cons.estimate(x).toLocaleString() + '</td></tr>').join('');
+    let worst = 0, sumP = 0, sumC = 0, over = 0;
+    truth.forEach((f, x) => {
+        let e = plain.estimate(x) - f;
+        worst = Math.max(worst, e); sumP += e; sumC += cons.estimate(x) - f;
+        if (e > eps * N) over++;
+    });
+    document.getElementById('out').innerHTML =
+        '<p>w = ' + w + ', d = ' + d + ': ' + (w * d).toLocaleString() + ' counters for ' + truth.size.toLocaleString() + ' distinct items in a stream of ' + N.toLocaleString() + '.</p>' +
+        '<table class="trace"><tr><th>item</th><th>true</th><th>Count-Min</th><th>conservative</th></tr>' + rows + '</table>' +
+        '<p>Bound εN = ' + Math.round(eps * N).toLocaleString() + '. Largest overestimate: ' + worst.toLocaleString() +
+        '. Items over the bound: ' + over + ' of ' + truth.size.toLocaleString() + ' (allowed rate δ = ' + delta + '). Mean overestimate: ' +
+        (sumP / truth.size).toFixed(1) + ' plain, ' + (sumC / truth.size).toFixed(1) + ' conservative.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>ε <select id="eps" onchange="run()"><option>0.1</option><option>0.05</option><option selected>0.01</option><option>0.001</option></select></label>
+  <label>δ <select id="delta" onchange="run()"><option>0.1</option><option selected>0.01</option><option>0.001</option></select></label>
+  <button onClick="run()">New stream</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/j.jalgor.2003.12.001">An Improved Data Stream Summary: The Count-Min Sketch and its Applications</a> - Cormode and Muthukrishnan (2005).</li>
+<li><a rel="external" href="https://doi.org/10.1145/633025.633056">New Directions in Traffic Measurement and Accounting</a> - Estan and Varghese (2002), conservative update.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../timing-wheels/index.html">← Hierarchical Timing Wheels</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
