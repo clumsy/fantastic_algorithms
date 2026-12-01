@@ -1,0 +1,22 @@
+digraph rho {
+  rankdir=LR;
+  node [shape=circle, fontname="Times", width=0.55, fixedsize=true, fontsize=12];
+  n0 [label=<2<br/><font point-size="8" color="gray">x0=2</font>>];
+  n1 [label=<5<br/><font point-size="8" color="gray">x1=5</font>>];
+  n2 [label=<26<br/><font point-size="8" color="gray">x2=26</font>>];
+  n3 [label=<13<br/><font point-size="8" color="gray">x3=677</font>>];
+  n4 [label=<4<br/><font point-size="8" color="gray">x4=5648</font>>, penwidth=2, color=red, fontcolor=red];
+  n5 [label=<17<br/><font point-size="8" color="gray">x5=2590</font>>];
+  n6 [label=<41<br/><font point-size="8" color="gray">x6=1701</font>>];
+  n7 [label=<22<br/><font point-size="8" color="gray">x7=1267</font>>];
+  n8 [label=<70<br/><font point-size="8" color="gray">x8=4137</font>>];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+  n5 -> n6;
+  n6 -> n7;
+  n7 -> n8;
+  n8 -> n4 [constraint=false];
+}
