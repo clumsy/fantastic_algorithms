@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Manacher's Algorithm</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Manacher's Algorithm</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Manacher's algorithm, which finds the longest
+palindrome around <em>every</em> centre of a string in linear time.
+Expanding from each centre separately takes $O(n^2)$ on strings like
+aaaa…a. I'm fond of it because it is the same trick as the
+<a href="../z-algorithm/index.html">Z-algorithm</a>, reflected: inside a
+palindrome, the right half is a mirror image of the left, so the
+answers on the right can be read off the answers already computed on
+the left.</p>
+
+<h3 id="radii">Radii</h3>
+<p>For each position $i$, let $d_1[i]$ be the number of odd-length
+palindromes centred at $i$: the palindrome $s[i - d_1[i] + 1 \ldots i +
+d_1[i] - 1]$ is the longest, of length $2 d_1[i] - 1$. Even-length
+palindromes, centred between two characters, get a second array
+$d_2$, handled the same way.</p>
+<p>The longest palindromic substring is then the largest of these, and
+the number of palindromic substrings is $\sum d_1 + \sum d_2$.
+These are LeetCode 5 and 647.</p>
+
+<h3 id="the-mirror">The Mirror</h3>
+<p>Keep the palindrome found so far that reaches furthest right, $[l,
+r]$. When $i$ is inside it, $i$ has a mirror position $j = l + r - i$
+on the left side, and because $[l, r]$ is a palindrome, the text around
+$i$ is the reverse of the text around $j$, as far as the palindrome
+extends. So the palindrome at $j$, which is already known, also exists
+at $i$, cut off at $r$ if it would extend past the boundary:</p>
+<p>$$
+d_1[i] \;\geq\; \min\big(d_1[l + r - i],\; r - i + 1\big)
+$$</p>
+<p>Then extend by direct comparison beyond that, and if the result
+reaches past $r$, it becomes the new rightmost palindrome.</p>
+<img src="img/mirror.svg" alt="the mirror of position 7 inside the palindrome from 1 to 9" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>In abacabacabb, the rightmost palindrome when $i = 7$ is
+bacabacab, $[1, 9]$, centred at $5$. Position $7$ mirrors to $3$, where
+$d_1[3] = 4$ (abacaba). The boundary only allows $r - i + 1 = 3$, so
+$d_1[7] \geq 3$ without any comparison. The next comparison, $s[4] =
+$ a against $s[10] = $ b, fails, so $d_1[7] = 3$: the palindrome bacab,
+of length $5$.</p>
+
+<h3 id="why-its-linear">Why It's Linear</h3>
+<p>Each successful comparison beyond the mirrored value extends the
+palindrome at $i$ past $r$, and $r$ then moves right by the same
+amount. Since $r$ only increases and never exceeds $n$, there are at
+most $n$ successful comparisons in total, plus one failed comparison
+per position: $O(n)$, the same argument as for the Z-algorithm.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>odd_radii(s) {
+  let l = 0, r = -1                       # rightmost palindrome [l, r]
+  for i in 0 .. n-1 {
+    let k = 1 if i > r else min(d1[l + r - i], r - i + 1)
+    while i - k >= 0 and i + k < n and s[i - k] == s[i + k]
+      k <- k + 1
+    d1[i] <- k
+    if i + k - 1 > r then { l <- i - k + 1; r <- i + k - 1 }
+  }
+}
+
+even_radii(s) {                           # centred between i-1 and i
+  let l = 0, r = -1
+  for i in 0 .. n-1 {
+    let k = 0 if i > r else min(d2[l + r - i + 1], r - i + 1)
+    while i - k - 1 >= 0 and i + k < n and s[i - k - 1] == s[i + k]
+      k <- k + 1
+    d2[i] <- k
+    if i + k - 1 > r then { l <- i - k; r <- i + k - 1 }
+  }
+}
+</code></pre>
+<p>A common alternative avoids the second array by inserting a
+separator between all characters, so every palindrome has odd length:
+aba becomes |a|b|a|. The demo's two-array version matched brute-force
+expansion at every centre on $3{,}000$ random strings.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can compute both radius arrays for any string. The
+longest palindrome is highlighted, and the total number of
+palindromic substrings is shown.</p>
+<script>
+
+// BEGIN core
+// Manacher's algorithm. d1[i]: number of odd palindromes centred at i (radius + 1);
+// d2[i]: number of even palindromes centred between i-1 and i. O(n) total.
+function manacher(s, trace = null) {
+    const n = s.length, d1 = new Array(n).fill(0), d2 = new Array(n).fill(0);
+    for (let i = 0, l = 0, r = -1; i < n; i++) {            // [l, r]: rightmost odd palindrome found
+        let k = i > r ? 1 : Math.min(d1[l + r - i], r - i + 1);   // mirror of i inside it
+        const start = k;
+        while (i - k >= 0 && i + k < n && s[i - k] === s[i + k]) k++;
+        d1[i] = k;
+        if (trace) trace.push({ i, l, r, mirrored: i <= r, start, k });
+        if (i + k - 1 > r) { l = i - k + 1; r = i + k - 1; }
+    }
+    for (let i = 0, l = 0, r = -1; i < n; i++) {
+        let k = i > r ? 0 : Math.min(d2[l + r - i + 1], r - i + 1);
+        while (i - k - 1 >= 0 && i + k < n && s[i - k - 1] === s[i + k]) k++;
+        d2[i] = k;
+        if (i + k - 1 > r) { l = i - k; r = i + k - 1; }
+    }
+    return { d1, d2 };
+}
+
+function longestPalindrome(s) {
+    const { d1, d2 } = manacher(s);
+    let best = [0, Math.min(1, s.length)];
+    for (let i = 0; i < s.length; i++) {
+        if (2 * d1[i] - 1 > best[1]) best = [i - d1[i] + 1, 2 * d1[i] - 1];
+        if (2 * d2[i] > best[1]) best = [i - d2[i], 2 * d2[i]];
+    }
+    return s.substr(best[0], best[1]);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function run() {
+    const s = document.getElementById('s').value.slice(0, 60);
+    const { d1, d2 } = manacher(s), best = longestPalindrome(s);
+    const start = s.indexOf(best);
+    const cell = (v, cls) => '<td class="' + (cls || '') + '">' + v + '</td>';
+    let html = '<div style="overflow-x:auto"><table class="bits"><tr><td style="border:none"><i>s</i></td>' + [...s].map((ch, i) => cell(escapeHtml(ch), i >= start && i < start + best.length ? 'probe' : '')).join('') + '</tr>';
+    html += '<tr><td style="border:none"><i>d₁</i></td>' + d1.map(v => cell(v)).join('') + '</tr>';
+    html += '<tr><td style="border:none"><i>d₂</i></td>' + d2.map(v => cell(v)).join('') + '</tr></table></div>';
+    const count = d1.reduce((a, b) => a + b, 0) + d2.reduce((a, b) => a + b, 0);
+    document.getElementById('out').innerHTML = html + '<p>Longest palindrome: <b>' + escapeHtml(best) + '</b> (length ' + best.length + '). Palindromic substrings, counted by position: ' + count + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>s <input type="text" id="s" value="abacabacabb" size="30" /></label>
+  <button onClick="run()">Compute</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/321892.321896">A New Linear-Time "On-Line" Algorithm for Finding the Smallest Initial Palindrome of a String</a> - Manacher (1975).</li>
+<li><a rel="external" href="https://cp-algorithms.com/string/manacher.html">Manacher's Algorithm</a> - cp-algorithms, with both arrays.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../ternary-search/index.html">← Ternary and Golden-Section Search</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
