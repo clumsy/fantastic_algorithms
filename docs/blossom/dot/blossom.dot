@@ -1,0 +1,20 @@
+graph g {
+  layout=neato;
+  node [fontname="Times", shape=circle, width=0.4, fixedsize=true];
+  r [label="r", pos="0.00,0.00!", style=dashed];
+  a [label="a", pos="1.10,0.00!"];
+  b [label="b", pos="2.20,0.00!", color=blue, fontcolor=blue, penwidth=2];
+  c [label="c", pos="2.86,0.90!"];
+  d [label="d", pos="3.92,0.56!"];
+  e [label="e", pos="3.92,-0.56!"];
+  f [label="f", pos="2.86,-0.90!"];
+  g [label="g", pos="3.06,1.90!", style=dashed];
+  r -- a [color=gray];
+  a -- b [penwidth=3];
+  b -- c [color=red, style=dashed];
+  c -- d [penwidth=3, color=red];
+  d -- e [color=red, style=dashed];
+  e -- f [penwidth=3, color=red];
+  f -- b [color=red, style=dashed];
+  c -- g [color=gray];
+}
