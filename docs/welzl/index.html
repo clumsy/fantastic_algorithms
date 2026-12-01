@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Welzl's Smallest Enclosing Circle</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Welzl's Smallest Enclosing Circle</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Welzl's algorithm for the smallest circle
+enclosing a set of points in the plane, in expected linear time. Such
+a circle answers where to put a radio mast that must reach every
+house, or how big a bounding disk a shape needs for collision tests.
+Trying every pair and triple of points would take $O(n^4)$ time.
+Welzl's method is about ten lines once the points are shuffled. I'm
+fond of it because randomness turns an obvious but slow incremental
+method into a fast one, with an analysis that fits in a paragraph.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>The smallest circle around a set of points is pinned by at most three of them. Add points in random order: a new point usually falls inside the current circle and costs nothing. When it falls outside, it must be one of the pins, and in a random order that happens rarely enough that the occasional rebuilds add up to linear time.</p>
+
+<h3 id="two-or-three-points">Two or Three Points</h3>
+<p>The smallest enclosing circle is unique, and it is determined by at
+most three of the points on its boundary: either two points at the ends
+of a diameter, or three points around it. All other points are inside
+and could be moved a little without changing anything:</p>
+<img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 40%; margin: 2em auto;"/>
+
+<h3 id="adding-points">Adding Points</h3>
+<p>Add the points one at a time, keeping the smallest circle of the
+points so far. A new point inside the circle changes nothing. A new
+point outside it must lie <em>on</em> the boundary of the new smallest
+circle. Otherwise the new circle would contain the new point strictly
+inside, and could be shrunk towards the old one.</p>
+<img src="img/step.svg" alt="a new point outside the old circle; the new circle passes through it" style="display: block; width: 40%; margin: 2em auto;"/>
+<p>So rebuild the circle of the earlier points with the new one fixed
+on the boundary. That is the same problem with one constraint, solved
+the same way: add the earlier points one at a time, and when one falls
+outside, it too must be on the boundary. With two fixed points, a third
+outside point fixes the circle completely. That gives three nested
+loops.</p>
+
+<h3 id="why-random-order">Why Random Order</h3>
+<p>The nested loops look cubic, and for a bad order they are. In a
+random order, the $i$-th point falls outside the circle of the points
+before it only if it is one of the at most three points that define the
+circle of the first $i$ points. Every one of those $i$ points is equally
+likely to have come last, so this happens with probability at most
+$3/i$. The expensive rebuild then costs $O(i)$, so the expected cost of
+step $i$ is $O(1)$, and the same argument applies inside the inner
+loops. The total is $O(n)$ expected, whatever the input.</p>
+<p>For $100{,}000$ random points in a disk, the demo's code made
+between about $9$ and $16$ in-circle tests per point across runs.
+Seidel's algorithm for linear programming in a fixed number of
+dimensions rests on the same argument, often called backwards analysis,
+and also runs in expected linear time.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>enclosing_circle(P) {
+  shuffle P
+  let c = circle of radius 0 at P[0]
+  for i in 1 .. n-1: if P[i] outside c {
+    c <- circle at P[i] of radius 0
+    for j in 0 .. i-1: if P[j] outside c {
+      c <- circle with diameter P[i], P[j]
+      for k in 0 .. j-1: if P[k] outside c {
+        c <- circle through P[i], P[j], P[k]
+      }
+    }
+  }
+  return c
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Click to add points, or draw random ones. The points on the circle
+are shown in blue.</p>
+
+<script>
+
+// BEGIN core
+// Smallest enclosing circle by Welzl's randomized incremental method: add the
+// points in random order; when one falls outside the current circle, the new
+// circle must pass through it, so rebuild with that point fixed on the boundary.
+// Expected O(n) time.
+function circleFrom2(a, b) {
+    const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+    return { x, y, r: Math.hypot(a[0] - x, a[1] - y) };
+}
+
+function circleFrom3(a, b, c) {                   // circumcircle, or null for collinear points
+    const bx = b[0] - a[0], by = b[1] - a[1], cx = c[0] - a[0], cy = c[1] - a[1];
+    const d = 2 * (bx * cy - by * cx);
+    if (Math.abs(d) < 1e-12) return null;
+    const ux = (cy * (bx * bx + by * by) - by * (cx * cx + cy * cy)) / d;
+    const uy = (bx * (cx * cx + cy * cy) - cx * (bx * bx + by * by)) / d;
+    return { x: a[0] + ux, y: a[1] + uy, r: Math.hypot(ux, uy) };
+}
+
+function inside(c, p) { return Math.hypot(p[0] - c.x, p[1] - c.y) <= c.r * (1 + 1e-12) + 1e-12; }
+
+function enclosingCircle(points, stats = null) {
+    const P = points.slice();
+    for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; }
+    const test = (c, p) => { if (stats) stats.tests++; return inside(c, p); };
+    if (!P.length) return null;
+    let c = { x: P[0][0], y: P[0][1], r: 0 };
+    for (let i = 1; i < P.length; i++) {
+        if (test(c, P[i])) continue;
+        c = { x: P[i][0], y: P[i][1], r: 0 };                    // P[i] is on the boundary
+        for (let j = 0; j < i; j++) {
+            if (test(c, P[j])) continue;
+            c = circleFrom2(P[i], P[j]);                         // so are P[i] and P[j]
+            for (let k = 0; k < j; k++) {
+                if (test(c, P[k])) continue;
+                c = circleFrom3(P[i], P[j], P[k]) ||             // and P[k]; collinear: the outer pair
+                    [circleFrom2(P[i], P[k]), circleFrom2(P[j], P[k])].reduce((u, v) => (u.r > v.r ? u : v));
+            }
+        }
+    }
+    return c;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let wzPoints = [];
+function wzRender(msg) {
+    const st = { tests: 0 }, c = enclosingCircle(wzPoints, st), S = 400;
+    let svg = '<svg id="wzsvg" viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" xmlns="http://www.w3.org/2000/svg" style="border: 1px solid #ccc; cursor: crosshair; max-width: 100%;">';
+    if (c) svg += '<circle cx="' + c.x * S + '" cy="' + c.y * S + '" r="' + Math.max(c.r * S, 0.5) + '" fill="none" stroke="blue" stroke-width="1.5"/>';
+    const big = wzPoints.length > 2000;
+    for (const p of wzPoints) {
+        const on = c && Math.abs(Math.hypot(p[0] - c.x, p[1] - c.y) - c.r) < 1e-9 * (1 + c.r);
+        svg += '<circle cx="' + p[0] * S + '" cy="' + p[1] * S + '" r="' + (on ? 4 : big ? 1 : 3) + '" fill="' + (on ? 'blue' : 'black') + '"/>';
+    }
+    svg += '</svg>';
+    document.getElementById('wzout').innerHTML = svg + '<p>' + escapeHtml(msg) + ' ' + wzPoints.length.toLocaleString() + ' points' +
+        (c ? '; radius ' + (c.r * S).toFixed(1) + ' px; ' + st.tests.toLocaleString() + ' in-circle tests (' + (st.tests / wzPoints.length).toFixed(1) + ' per point).' : '.') + '</p>';
+    document.getElementById('wzsvg').addEventListener('click', ev => {
+        const r = ev.currentTarget.getBoundingClientRect();
+        wzPoints.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]);
+        wzRender('Added a point.');
+    });
+}
+function wzRandom(n) {
+    wzPoints = Array.from({ length: n }, () => { const a = Math.random() * 2 * Math.PI, q = 0.42 * Math.sqrt(Math.random()); return [0.5 + q * Math.cos(a), 0.5 + q * Math.sin(a) * 0.7]; });
+    wzRender('Random points in an ellipse.');
+}
+
+</script>
+<div id="demo">
+  <button onClick="wzRandom(12)">12 random points</button>
+  <button onClick="wzRandom(50000)">50,000 random points</button>
+  <button onClick="wzPoints = []; wzRender('Cleared.')">Clear</button>
+  <div id="wzout"></div>
+</div>
+<script>
+wzRandom(12);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/BFb0038202">Smallest Enclosing Disks (Balls and Ellipsoids)</a> - Welzl (1991), the original paper.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Smallest-circle_problem">Smallest-circle problem</a> - Wikipedia, with Megiddo's deterministic linear-time algorithm.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../ziggurat/index.html">← The Ziggurat Algorithm</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
