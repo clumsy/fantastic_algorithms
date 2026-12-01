@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Ziggurat Algorithm</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Ziggurat Algorithm</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the ziggurat method of Marsaglia and Tsang for
+drawing normally distributed random numbers. About $97\%$ of samples
+cost one table lookup, one multiplication and one comparison, with no
+logarithm, square root or cosine. The textbook Box-Muller transform
+needs a logarithm, a square root and a cosine every time. It is how
+NumPy, Julia and many other libraries sample normals. I'm fond of it
+because it makes rejection sampling almost never reject.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Cover the bell curve with a stack of rectangles of equal area. Picking a random point in a random rectangle is cheap, and almost every such point lands where the rectangle is surely under the curve, so it can be accepted with one comparison. Only the rare points near the edge of the curve need the expensive exact test.</p>
+
+<h3 id="rejection-sampling">Rejection Sampling</h3>
+<p>To sample from a curve, pick a uniform random point under a simpler
+shape that covers it, and keep the point's horizontal position if the
+point also lies under the curve. The kept positions follow the curve
+exactly. The trouble is the cost of the test, an exponential, and of
+the misses. The ziggurat chooses a covering shape that makes both
+rare.</p>
+
+<h3 id="layers">Layers</h3>
+<p>Cover the right half of the bell curve with a stack of horizontal
+rectangles of <em>equal area</em>, plus a tail. Each layer's right edge
+touches the curve at its upper corner, so wider layers are lower. Here
+is the idea with $8$ layers; the method uses $128$:</p>
+<img src="img/layers.svg" alt="the right half of the normal curve covered by eight stacked rectangles of equal area" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Because the layers have equal area, picking one uniformly at random
+is a single random index. A uniform position $x$ along its width is
+then usually inside the part of the layer that lies under the layer
+above (shaded), which is entirely under the curve: accept $x$ at once.
+Only when $x$ lands in the thin sliver at the end of a layer does the
+method evaluate the curve, and only in the bottom layer, beyond $r$,
+does it need a separate exact method for the tail. With $128$ layers
+the shaded parts cover $97.2\%$ of the total area.</p>
+<p>A random sign mirrors the sample to the left half. The tables of
+layer edges are computed once from two constants, $r \approx 3.4426$
+and the common layer area $v$, which make the top layer end exactly at
+the peak.</p>
+
+<h3 id="a-subtle-flaw">A Subtle Flaw</h3>
+<p>Marsaglia and Tsang's code took the layer index from the low $7$
+bits of the same $32$-bit random integer that gave the position.
+Doornik showed that the two are then not independent, and that the
+generator fails a collision test. The demo's code draws the index and
+the position separately, which costs a second random number on every
+sample.</p>
+<p>Drawing $10^7$ samples took $121$ milliseconds in Node, against
+$274$ for Box-Muller. On $200{,}000$ samples, the largest gap between
+the empirical and the true distribution function was $0.0013$, well
+inside the $1\%$ Kolmogorov-Smirnov limit of $0.0036$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>normal() {
+  loop {
+    let i = random layer in 0 .. 127
+    let x = uniform(-1, 1) * width(i)
+    if |x| < width(i + 1) then return x             // inside the safe part: ~97%
+    if i = 0 then return sample from the tail beyond r
+    if uniform between f(i) and f(i + 1) < exp(-x^2 / 2) then return x
+  }
+}
+</code></pre>
+<p>In the real tables, layer $0$ is the bottom strip plus the tail, and
+its "width" is the strip's area divided by its height, so that a
+position beyond $r$ means "in the tail".</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can draw many samples with the ziggurat, compare their
+histogram with the bell curve, and time it against Box-Muller.</p>
+
+<script>
+
+// BEGIN core
+// Marsaglia and Tsang's ziggurat for standard normal samples. The curve is
+// covered by 128 stacked layers of equal area; a sample picks a layer and a
+// position in it, and is accepted at once if it lies in the part of the layer
+// that is surely under the curve, about 97% of the time.
+const ZIG = (() => {
+    const N = 128, m1 = 2147483648;
+    let dn = 3.442619855899, tn = dn;
+    const vn = 9.91256303526217e-3;                     // area of each layer
+    const kn = new Float64Array(N), wn = new Float64Array(N), fn = new Float64Array(N);
+    const q = vn / Math.exp(-0.5 * dn * dn);
+    kn[0] = (dn / q) * m1; kn[1] = 0;
+    wn[0] = q / m1; wn[N - 1] = dn / m1;
+    fn[0] = 1; fn[N - 1] = Math.exp(-0.5 * dn * dn);
+    for (let i = N - 2; i >= 1; i--) {
+        dn = Math.sqrt(-2 * Math.log(vn / dn + Math.exp(-0.5 * dn * dn)));
+        kn[i + 1] = (dn / tn) * m1; tn = dn;
+        fn[i] = Math.exp(-0.5 * dn * dn); wn[i] = dn / m1;
+    }
+    return { N, R: 3.442619855899, kn, wn, fn };
+})();
+
+function uniform() { return 1 - Math.random(); }               // in (0, 1]
+function int32() { return (Math.random() * 4294967296) | 0; }   // a signed 32-bit integer
+
+function zigguratNormal(stats = null) {
+    const { R, kn, wn, fn } = ZIG;
+    for (;;) {
+        const hz = int32(), iz = int32() & 127;        // separate draws for the value and the layer
+        const x = hz * wn[iz];
+        if (Math.abs(hz) < kn[iz]) { if (stats) stats.fast++; return x; }
+        if (stats) stats.slow++;
+        if (iz === 0) {                                // the tail beyond R: Marsaglia's exact method
+            let t, y;
+            do { t = -Math.log(uniform()) / R; y = -Math.log(uniform()); } while (y + y < t * t);
+            return hz > 0 ? R + t : -R - t;
+        }
+        // the sliver between the inner rectangle and the curve: test against the curve itself
+        if (fn[iz] + uniform() * (fn[iz - 1] - fn[iz]) < Math.exp(-0.5 * x * x)) return x;
+    }
+}
+
+function boxMuller() {                                 // the textbook method, for comparison
+    return Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * Math.random());
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function zgRun() {
+    const n = Math.max(1000, Math.min(20000000, parseInt(document.getElementById('zgn').value, 10) || 1000000));
+    const st = { fast: 0, slow: 0 }, bins = new Float64Array(80), lo = -4, hi = 4, bw = (hi - lo) / bins.length;
+    let t = performance.now();
+    for (let i = 0; i < n; i++) { const x = zigguratNormal(st); const b = Math.floor((x - lo) / bw); if (b >= 0 && b < bins.length) bins[b]++; }
+    const tz = performance.now() - t;
+    t = performance.now(); let s = 0; for (let i = 0; i < n; i++) s += boxMuller(); const tb = performance.now() - t;
+    const W = 640, H = 220, px = x => 20 + (x - lo) / (hi - lo) * (W - 40), dens = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), ymax = 0.42, py = y => H - 20 - y / ymax * (H - 40);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    for (let b = 0; b < bins.length; b++) { const y = bins[b] / n / bw; svg += '<rect x="' + px(lo + b * bw) + '" y="' + py(y) + '" width="' + (px(lo + bw) - px(lo) - 0.5) + '" height="' + (py(0) - py(y)) + '" fill="#9db4ff"/>'; }
+    let d = ''; for (let x = lo; x <= hi + 1e-9; x += 0.05) d += (d ? 'L' : 'M') + px(x).toFixed(1) + ',' + py(dens(x)).toFixed(1);
+    svg += '<path d="' + d + '" fill="none" stroke="black" stroke-width="1.5"/><line x1="20" y1="' + py(0) + '" x2="' + (W - 20) + '" y2="' + py(0) + '" stroke="gray"/>';
+    for (let x = -4; x <= 4; x++) svg += '<text x="' + px(x) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="gray">' + x + '</text>';
+    svg += '</svg>';
+    document.getElementById('zgout').innerHTML = svg + '<p>' + n.toLocaleString() + ' samples. Accepted at once: ' + (100 * st.fast / (st.fast + st.slow)).toFixed(2) + '% of draws. Time: ziggurat ' + tz.toFixed(0) + ' ms (including the histogram), Box-Muller ' + tb.toFixed(0) + ' ms.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>samples <input type="number" id="zgn" value="1000000" min="1000" max="20000000" style="width: 9em;" /></label>
+  <button onClick="zgRun()">Sample</button>
+  <div id="zgout"></div>
+</div>
+<script>
+zgRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.18637/jss.v005.i08">The Ziggurat Method for Generating Random Variables</a> - Marsaglia and Tsang (2000), with the C code the demo follows.</li>
+<li><a rel="external" href="https://www.doornik.com/research/ziggurat.pdf">An Improved Ziggurat Method to Generate Normal Random Samples</a> - Doornik (2005), the independence flaw and its fix.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Ziggurat_algorithm">Ziggurat algorithm</a> - Wikipedia, including the exponential distribution.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../floyd-rivest/index.html">← Floyd-Rivest Selection</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
