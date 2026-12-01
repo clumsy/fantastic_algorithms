@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Ternary and Golden-Section Search</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Ternary and Golden-Section Search</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes ternary search, which finds the maximum of a
+<em>unimodal</em> function, one that rises to a single peak and then
+falls, by repeatedly discarding a third of the interval. It needs no
+derivatives, only the ability to evaluate the function. Its refinement,
+golden-section search, gets the same precision with fewer than half as
+many evaluations by reusing one point each step. I'm fond of the
+refinement because the golden ratio appears for a practical reason:
+it's the only split that lets the old point be reused.</p>
+
+<h3 id="discarding-a-third">Discarding a Third</h3>
+<p>On $[lo, hi]$, evaluate the function at the two points that divide
+the interval into thirds, $m_1$ and $m_2$. If $f(m_1) < f(m_2)$, the
+peak can't be left of $m_1$: if it were, the function would be
+decreasing from $m_1$ to $m_2$. So $[lo, m_1]$ is discarded.
+Otherwise $[m_2, hi]$ is.</p>
+<img src="img/step.svg" alt="one ternary search step discarding the left third" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Each step keeps $2/3$ of the interval for $2$ evaluations. Reaching
+a precision of $\varepsilon$ from width $W$ takes $\log_{3/2}(W /
+\varepsilon)$ steps: about $47$ steps and $94$ evaluations to go from
+width $20$ to $10^{-7}$.</p>
+<p>The function must be <em>strictly</em> unimodal, or at least have no
+flat stretches away from the peak. If $f(m_1) = f(m_2)$ on a plateau,
+the comparison can't tell which side the peak is on.</p>
+
+<h3 id="golden-section">Golden-Section Search</h3>
+<p>Ternary search throws away one of its two evaluations every step,
+even though the surviving one is inside the new interval. If the two
+probe points were placed so that the survivor lands exactly where the
+next step's probe would go, each step would cost only one new
+evaluation.</p>
+<p>Put the probes at fractions $1 - g$ and $g$ of the interval. After
+discarding the left part, the new interval is the old $[1 - g, 1]$, of
+length $g$, and the old right probe at $g$ must become the new left
+probe at fraction $1 - g$ of the new interval:</p>
+<p>$$
+g - (1 - g) = (1 - g)\, g \quad\Longrightarrow\quad g^2 + g - 1 = 0 \quad\Longrightarrow\quad g = \frac{\sqrt5 - 1}{2} \approx 0.618
+$$</p>
+<p>That's $1/\varphi$, the reciprocal of the golden ratio. Each step now
+keeps $0.618$ of the interval for one evaluation, against ternary
+search's $(2/3)^{1/2} \approx 0.816$ per evaluation. In the demo's
+tests, reaching $10^{-7}$ on $[-10, 10]$ took $96$ evaluations with
+ternary search and $42$ with golden-section search.</p>
+
+<h3 id="on-arrays">On Arrays</h3>
+<p>For an array that rises and then falls, ternary search on indices
+works, but there's a simpler option: binary search on the slope.
+Compare $a[mid]$ with $a[mid + 1]$; if the array is still rising, the
+peak is to the right, otherwise it's at or left of $mid$. That's one
+comparison per halving, $\log_2 n$ steps, and it's the standard
+solution to Find Peak Element (LeetCode 162). Ternary search earns its
+keep on continuous functions, where there is no "next element" to
+compare with.</p>
+<p>Typical uses are finding the best parameter of a convex cost
+(minimise by maximising $-f$): the meeting point that minimises the
+largest distance, the angle that minimises a projection, the time at
+which two moving objects are closest.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>ternary_max(f, lo, hi, eps) {
+  while hi - lo > eps {
+    let m1 = lo + (hi - lo) / 3
+    let m2 = hi - (hi - lo) / 3
+    if f(m1) < f(m2) then lo <- m1 else hi <- m2
+  }
+  return (lo + hi) / 2
+}
+
+golden_max(f, lo, hi, eps) {
+  let g = (sqrt(5) - 1) / 2
+  let x1 = hi - g (hi - lo), x2 = lo + g (hi - lo)
+  let f1 = f(x1), f2 = f(x2)
+  while hi - lo > eps {
+    if f1 < f2 then {
+      lo <- x1; x1 <- x2; f1 <- f2              # reuse
+      x2 <- lo + g (hi - lo); f2 <- f(x2)
+    } else {
+      hi <- x2; x2 <- x1; f2 <- f1              # reuse
+      x1 <- hi - g (hi - lo); f1 <- f(x1)
+    }
+  }
+  return (lo + hi) / 2
+}
+</code></pre>
+<p>On a list, the loop can stop once three candidates remain and check
+them directly, which avoids off-by-one trouble with integer thirds.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter a function of $x$ (a JavaScript expression,
+using <code>Math</code>) and an interval, and compare the two searches.
+The intervals of the first ternary steps are listed.</p>
+<script>
+
+// BEGIN core
+// Ternary search for the maximum of a unimodal function on [lo, hi].
+// Real-valued version: stops when the interval is shorter than eps.
+function ternaryMax(f, lo, hi, eps = 1e-9, trace = null) {
+    let evals = 0;
+    while (hi - lo > eps) {
+        const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
+        const f1 = f(m1), f2 = f(m2);
+        evals += 2;
+        if (trace) trace.push({ lo, hi, m1, m2, f1, f2 });
+        if (f1 < f2) lo = m1;        // the maximum can't be left of m1
+        else hi = m2;                // ... or right of m2
+    }
+    return { x: (lo + hi) / 2, evals };
+}
+
+// Integer version for arrays: binary search on the slope (strictly unimodal input)
+function peakIndex(a) {
+    let lo = 0, hi = a.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (a[mid] < a[mid + 1]) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+}
+
+// Golden-section search: like ternary search, but reuses one evaluation per step
+function goldenMax(f, lo, hi, eps = 1e-9) {
+    const g = (Math.sqrt(5) - 1) / 2;            // 0.618...
+    let x1 = hi - g * (hi - lo), x2 = lo + g * (hi - lo), f1 = f(x1), f2 = f(x2), evals = 2;
+    while (hi - lo > eps) {
+        if (f1 < f2) { lo = x1; x1 = x2; f1 = f2; x2 = lo + g * (hi - lo); f2 = f(x2); }
+        else { hi = x2; x2 = x1; f2 = f1; x1 = hi - g * (hi - lo); f1 = f(x1); }
+        evals++;
+    }
+    return { x: (lo + hi) / 2, evals };
+}
+// END core
+
+function run() {
+    const expr = document.getElementById('f').value;
+    const lo = parseFloat(document.getElementById('lo').value), hi = parseFloat(document.getElementById('hi').value);
+    let f;
+    try { f = new Function('x', 'with (Math) { return (' + expr + '); }'); f(lo); }
+    catch (e) { document.getElementById('out').innerHTML = '<p>Could not evaluate the expression: ' + e.message + '</p>'; return; }
+    const trace = [];
+    const t = ternaryMax(f, lo, hi, 1e-9, trace), g = goldenMax(f, lo, hi, 1e-9);
+    const steps = trace.slice(0, 5).map(s => '<li>[' + s.lo.toFixed(4) + ', ' + s.hi.toFixed(4) + ']: f(m₁) = ' + s.f1.toFixed(4) + (s.f1 < s.f2 ? ' < ' : ' ≥ ') + 'f(m₂) = ' + s.f2.toFixed(4) + ', drop the ' + (s.f1 < s.f2 ? 'left' : 'right') + ' third</li>').join('');
+    document.getElementById('out').innerHTML = '<ul>' + steps + '</ul><p>Ternary: x = ' + t.x.toFixed(8) + ', f(x) = ' + f(t.x).toFixed(8) + ', ' + t.evals + ' evaluations. Golden-section: x = ' + g.x.toFixed(8) + ', ' + g.evals + ' evaluations.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>f(x) = <input type="text" id="f" value="sin(x) + 0.3 * x" size="30" /></label>
+  <label>lo <input type="number" id="lo" value="0" style="width: 5em;" /></label>
+  <label>hi <input type="number" id="hi" value="3" style="width: 5em;" /></label>
+  <button onClick="run()">Search</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<p>The expression runs as JavaScript in your browser; it can only affect
+this page.</p>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1090/S0002-9939-1953-0055639-3">Sequential Minimax Search for a Maximum</a> - Kiefer (1953), who showed that golden-section (Fibonacci) search is optimal.</li>
+<li><a rel="external" href="https://cp-algorithms.com/num_methods/ternary_search.html">Ternary Search</a> - cp-algorithms.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../patience-sorting/index.html">← Patience Sorting</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
