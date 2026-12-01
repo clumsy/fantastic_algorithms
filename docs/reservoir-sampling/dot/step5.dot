@@ -1,0 +1,22 @@
+digraph step5 {
+  node [shape=circle, fontname="Times"];
+  edge [fontname="Times"];
+  nodesep=0.35;
+
+  { rank=same;
+    a -> b -> c -> d -> e -> f -> g -> h;
+  }
+  a [color=gray, fontcolor=gray]; b [color=gray, fontcolor=gray]; c [color=gray, fontcolor=gray]; d [color=gray, fontcolor=gray];
+  e [penwidth=2];
+  f [style=dashed]; g [style=dashed]; h [style=dashed];
+
+  R [shape=plaintext, label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="10">
+      <tr><td port="s1">a</td><td port="s2">d</td><td port="s3">c</td></tr>
+      <tr><td border="0"><font point-size="11">1</font></td><td border="0"><font point-size="11">2</font></td><td border="0"><font point-size="11">3</font></td></tr>
+    </table>>];
+
+  trash [shape=plaintext, label="discarded", fontcolor=gray];
+  e -> trash [style=dashed, color=gray, fontcolor=gray, label=" j = 5"];
+  { rank=same; R; trash; }
+}

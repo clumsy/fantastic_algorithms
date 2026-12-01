@@ -1,0 +1,20 @@
+digraph fill {
+  node [shape=circle, fontname="Times"];
+  edge [fontname="Times"];
+  nodesep=0.35;
+
+  { rank=same;
+    a -> b -> c -> d -> e -> f -> g -> h;
+    more [shape=plaintext, label="…"];
+    h -> more;
+  }
+  d [style=dashed]; e [style=dashed]; f [style=dashed]; g [style=dashed]; h [style=dashed];
+
+  R [shape=plaintext, label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="10">
+      <tr><td port="s1">a</td><td port="s2">b</td><td port="s3">c</td></tr>
+      <tr><td border="0"><font point-size="11">1</font></td><td border="0"><font point-size="11">2</font></td><td border="0"><font point-size="11">3</font></td></tr>
+    </table>>, xlabel="reservoir"];
+
+  a -> R:s1:n; b -> R:s2:n; c -> R:s3:n;
+}

@@ -1,0 +1,32 @@
+digraph skip {
+  node [shape=circle, fontname="Times", width=0.35, fixedsize=true, fontsize=11];
+  edge [fontname="Times", fontsize=11];
+  nodesep=0.12;
+
+  { rank=same;
+    n1 [label="1", style=filled, fillcolor="#dddddd"];
+    n2 [label="2", style=filled, fillcolor="#dddddd"];
+    n3 [label="3", style=filled, fillcolor="#dddddd"];
+    n4 [label="4", style=dashed, color=gray, fontcolor=gray];
+    n5 [label="5", style=dashed, color=gray, fontcolor=gray];
+    n6 [label="6", penwidth=2];
+    n7 [label="7", style=dashed, color=gray, fontcolor=gray];
+    n8 [label="8", style=dashed, color=gray, fontcolor=gray];
+    n9 [label="9", style=dashed, color=gray, fontcolor=gray];
+    n10 [label="10", style=dashed, color=gray, fontcolor=gray];
+    n11 [label="11", penwidth=2];
+    n12 [label="12", style=dashed, color=gray, fontcolor=gray];
+    n13 [label="13", style=dashed, color=gray, fontcolor=gray];
+    n14 [label="14", style=dashed, color=gray, fontcolor=gray];
+    n15 [label="15", style=dashed, color=gray, fontcolor=gray];
+    n16 [label="16", style=dashed, color=gray, fontcolor=gray];
+    n17 [label="17", style=dashed, color=gray, fontcolor=gray];
+    n18 [label="18", style=dashed, color=gray, fontcolor=gray];
+    n19 [label="19", penwidth=2];
+    n20 [label="20", style=dashed, color=gray, fontcolor=gray];
+    n1 -> n2 -> n3 -> n4 -> n5 -> n6 -> n7 -> n8 -> n9 -> n10 -> n11 -> n12 -> n13 -> n14 -> n15 -> n16 -> n17 -> n18 -> n19 -> n20 [style=invis];
+  }
+  n3:n -> n6:n [color=blue, fontcolor=blue, label="skip 2"];
+  n6:n -> n11:n [color=blue, fontcolor=blue, label="skip 4"];
+  n11:n -> n19:n [color=blue, fontcolor=blue, label="skip 7"];
+}

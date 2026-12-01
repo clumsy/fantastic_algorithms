@@ -1,0 +1,22 @@
+digraph survival {
+  node [shape=circle, fontname="Times"];
+  edge [fontname="Times"];
+  nodesep=0.6; ranksep=0.8;
+
+  { rank=same;
+    start [shape=plaintext, label=<<i>x<sub>i</sub></i> arrives>];
+    i [label=<<i>i</i>>]; i1 [label=<<i>i</i>+1>]; i2 [label=<<i>i</i>+2>];
+    dots [shape=plaintext, label="…"];
+    n [label=<<i>n</i>>, shape=doublecircle];
+    start -> i [label=<  <i>k</i>/<i>i</i>  >];
+    i -> i1 [label=<  <i>i</i>/(<i>i</i>+1)  >];
+    i1 -> i2 [label=<  (<i>i</i>+1)/(<i>i</i>+2)  >];
+    i2 -> dots;
+    dots -> n [label=<  (<i>n</i>−1)/<i>n</i>  >];
+  }
+  gone [shape=plaintext, label="evicted", fontcolor=red];
+  i -> gone [color=red, style=dashed, fontcolor=red, xlabel=<1/(<i>i</i>+1)>];
+  i1 -> gone [color=red, style=dashed, fontcolor=red, xlabel=<1/(<i>i</i>+2)>];
+  i2 -> gone [color=red, style=dashed, fontcolor=red, xlabel=<1/(<i>i</i>+3)>];
+  dots -> gone [color=red, style=dashed, fontcolor=red, xlabel=<1/<i>n</i>>];
+}

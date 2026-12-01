@@ -1,0 +1,22 @@
+digraph step4 {
+  node [shape=circle, fontname="Times"];
+  edge [fontname="Times"];
+  nodesep=0.35;
+
+  { rank=same;
+    a -> b -> c -> d -> e -> f -> g -> h;
+  }
+  a [color=gray, fontcolor=gray]; b [color=gray, fontcolor=gray]; c [color=gray, fontcolor=gray];
+  d [penwidth=2];
+  e [style=dashed]; f [style=dashed]; g [style=dashed]; h [style=dashed];
+
+  R [shape=plaintext, label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="10">
+      <tr><td port="s1">a</td><td port="s2" color="red"><font color="red">d</font></td><td port="s3">c</td></tr>
+      <tr><td border="0"><font point-size="11">1</font></td><td border="0"><font point-size="11">2</font></td><td border="0"><font point-size="11">3</font></td></tr>
+    </table>>];
+
+  d -> R:s2:n [color=red, fontcolor=red, label=" j = 2"];
+  out [label="b", color=gray, fontcolor=gray, style=dashed];
+  R:s2:s -> out [color=gray, style=dashed, label=" evicted", fontcolor=gray];
+}

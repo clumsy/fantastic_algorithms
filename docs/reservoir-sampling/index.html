@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Reservoir Sampling</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Reservoir Sampling</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes reservoir sampling: a way to pick $k$ items
+uniformly at random from a stream whose length you don't know in
+advance, in a single pass, using $O(k)$ memory. I'm fond of this
+algorithm because the whole thing fits in four lines, yet the reason
+it's correct takes a moment to see.</p>
+
+<h3 id="the-problem">The Problem</h3>
+<p>Suppose items $x_1, x_2, x_3, \ldots$ arrive one at a time: lines of
+a log file, packets on a wire, rows from a query. We want a sample of
+$k$ of them such that, when the stream ends after $n$ items, every
+item had the same chance, $k/n$, of being in the sample.</p>
+<p>If $n$ were known, we could draw $k$ random indices up front and
+keep those items as they pass. If the stream fit in memory, we could
+store it and shuffle. Reservoir sampling assumes neither: $n$ is only
+known once the stream is exhausted, and we may only hold $k$ items at
+any time.</p>
+
+<h3 id="the-reservoir">The Reservoir</h3>
+<p>The "reservoir" is an array of $k$ slots. The first $k$ items go
+straight into it; at that point the sample is trivially uniform,
+because it contains everything seen so far.</p>
+<p>See the reservoir below, with $k = 3$, after the stream
+$a, b, c, d, e, f, g, h$ has delivered its first three items (dashed
+nodes have not arrived yet):</p>
+<img src="img/fill.svg" alt="reservoir filled with the first three items" style="display: block; width: 90%; margin: 2em auto;"/>
+
+<h3 id="replacement">Replacement</h3>
+<p>From item $k+1$ onwards the reservoir is full, so every new item
+must either replace something or be thrown away. For the $i$-th item,
+pick a random integer $j$ uniformly from $[1, i]$. If $j \leq k$,
+the new item overwrites slot $j$. Otherwise, it is discarded.</p>
+<p>This means item $x_i$ enters the reservoir with probability
+$k/i$, and when it does, it evicts a uniformly chosen occupant.</p>
+<p>Consider $d$, the 4th item. We draw $j$ from $[1, 4]$ and get
+$2$, so $d$ takes slot $2$ and $b$ is evicted:</p>
+<img src="img/step4.svg" alt="item d replaces b in slot 2" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Next comes $e$. We draw $j$ from $[1, 5]$ and get $5$. Since
+$5 > k$, $e$ never enters the reservoir, and nothing changes:</p>
+<img src="img/step5.svg" alt="item e is discarded" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Note that discarding $e$ is final. Once an item is passed over or
+evicted, it is gone; the algorithm never looks back.</p>
+<p>Running the whole stream, with the draws shown in the $j$ column
+(grey draws exceed $k$ and cause no change), gives:</p>
+<img src="img/trace.svg" alt="full trace of reservoir sampling over eight items" style="display: block; width: 30%; margin: 2em auto;"/>
+<p>The final sample is $\lbrace f, d, h \rbrace$. A different run
+would draw different $j$ values and produce a different sample, which
+is the point.</p>
+
+<h3 id="why-it-works">Why It Works</h3>
+<p>The claim is that after $n$ items, each one is in the reservoir
+with probability exactly $k/n$. It's easiest to follow a single item,
+$x_i$ with $i > k$, through the rest of the stream.</p>
+<p>It enters with probability $k/i$. At each later step $t$, the new
+item $x_t$ is admitted with probability $k/t$ and, if admitted, lands
+on $x_i$'s slot with probability $1/k$. So $x_i$ is evicted at step
+$t$ with probability $\frac{k}{t} \cdot \frac{1}{k} = \frac{1}{t}$,
+and survives with probability $\frac{t-1}{t}$:</p>
+<img src="img/survival.svg" alt="survival probabilities of item x_i across later steps" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>Multiplying along the top path, the product telescopes:</p>
+<p>$$
+\frac{k}{i} \cdot \frac{i}{i+1} \cdot \frac{i+1}{i+2} \cdots \frac{n-1}{n} = \frac{k}{n}
+$$</p>
+<p>For the first $k$ items the argument is the same, except they enter
+with probability $1$ and the product starts at $\frac{k}{k+1}$, which
+also gives $k/n$.</p>
+<p>A useful way to read this: the invariant "the reservoir is a uniform
+$k$-sample of everything seen so far" holds after every step, not
+only at the end. You can stop the stream at any point and the sample
+is already correct.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<p>This is Algorithm R, as described by Vitter (who credits Alan
+Waterman):</p>
+<pre><code>let R be an array of k slots
+let i = 0
+
+for each x in stream {
+  i <- i + 1
+
+  if i <= k then
+    # still filling: keep everything
+    R[i] <- x
+  else {
+    # x is admitted with probability k / i
+    let j = random integer in [1, i]
+    if j <= k then
+      R[j] <- x
+  }
+}
+
+return R
+</code></pre>
+<p>The cost is one random number per item after the first $k$, and
+$O(k)$ space. If the stream has fewer than $k$ items, $R$ simply
+holds all of them.</p>
+
+<h3 id="skipping-ahead">Skipping Ahead</h3>
+<p>Algorithm R inspects every item and draws a random number for each.
+Late in a long stream, nearly all those draws are rejections: at item
+$i$ the chance of admission is only $k/i$. In expectation only about
+$k \ln(n/k)$ items are ever admitted, so most of the random numbers
+are wasted.</p>
+<p>Algorithm L (Li, 1994) instead computes how many items to skip
+before the next admission, and jumps straight there. Each admitted item
+still replaces a uniformly random slot; only the gaps are generated
+differently. The gaps grow as the stream gets longer:</p>
+<img src="img/skip.svg" alt="Algorithm L skipping over items between admissions" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>Above, with $k = 3$, the shaded items fill the reservoir, then the
+algorithm skips $2$, $4$ and $7$ items, examining only items $6$, $11$
+and $19$. The skip lengths are geometric with a parameter $W$ that
+shrinks after each admission:</p>
+<pre><code>fill R with the first k items
+let W = exp(log(random()) / k)
+let i = k
+
+loop {
+  # number of items to pass over before the next admission
+  i <- i + floor(log(random()) / log(1 - W)) + 1
+  if stream has no item i then
+    break
+
+  R[random integer in [1, k]] <- item i
+  W <- W * exp(log(random()) / k)
+}
+</code></pre>
+<p>This needs $O(k(1 + \log(n/k)))$ random numbers in expectation,
+rather than $n$. The catch is that "jump to item $i$" is only cheap if
+the source supports it (an array, a file with fixed-width records). On
+a true stream you still have to read and drop the skipped items, but
+you avoid the random number generation for each one.</p>
+
+<h3 id="weighted-sampling">Weighted Sampling</h3>
+<p>If items carry weights $w_i$ and should be sampled in proportion to
+them, the same single-pass shape still works. In Algorithm A-Res
+(Efraimidis and Spirakis), each item gets a key $u_i^{1/w_i}$, with
+$u_i$ uniform on $(0, 1)$, and the reservoir keeps the $k$ items with
+the largest keys, usually in a min-heap. With all weights equal to
+$1$, this reduces to keeping the $k$ largest random numbers, which is
+another way of producing a uniform sample.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can step through Algorithm R on a stream of your own, or
+run it many times and check that every item is chosen about $k/n$ of
+the time:</p>
+<script>
+
+// Algorithm R over an array; rand(m) returns a uniform integer in [1, m]
+function reservoir(stream, k, rand) {
+    let R = [];
+    for (let i = 1; i <= stream.length; i++) {
+        let x = stream[i - 1];
+        if (i <= k) {
+            R.push(x);
+        } else {
+            let j = rand(i);
+            if (j <= k) R[j - 1] = x;
+        }
+    }
+    return R;
+}
+
+function randInt(m) {
+    return 1 + Math.floor(Math.random() * m);
+}
+
+function readInputs() {
+    let stream = document.getElementById('stream').value
+        .split(',').map(s => s.trim()).filter(s => s.length > 0);
+    let k = parseInt(document.getElementById('k').value, 10);
+    if (!(k >= 1)) k = 1;
+    return { stream, k };
+}
+
+// step-through state
+let state = null;
+
+function reset() {
+    let { stream, k } = readInputs();
+    state = { stream, k, i: 0, R: [], log: [] };
+    renderStep();
+}
+
+function step() {
+    if (state === null) reset();
+    let s = state;
+    if (s.i >= s.stream.length) return;
+    s.i++;
+    let x = s.stream[s.i - 1];
+    if (s.i <= s.k) {
+        s.R.push(x);
+        s.log.push({ i: s.i, x, j: null, slot: s.i });
+    } else {
+        let j = randInt(s.i);
+        let slot = j <= s.k ? j : null;
+        if (slot !== null) s.R[slot - 1] = x;
+        s.log.push({ i: s.i, x, j, slot });
+    }
+    renderStep();
+}
+
+function cell(text, cls) {
+    return '<td class="' + (cls || '') + '">' + text + '</td>';
+}
+
+function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderStep() {
+    let s = state;
+    let html = '<table class="trace"><tr><th><i>i</i></th><th><i>x<sub>i</sub></i></th><th><i>j</i></th><th colspan="' + s.k + '">reservoir</th></tr>';
+    // replay the log to show the reservoir after each step
+    let R = [];
+    s.log.forEach(e => {
+        if (e.slot !== null) R[e.slot - 1] = e.x;
+        html += '<tr>' + cell(e.i) + cell(escapeHtml(e.x));
+        html += cell(e.j === null ? '–' : e.j, e.slot === null ? 'miss' : '');
+        for (let t = 1; t <= s.k; t++) {
+            let v = R[t - 1];
+            html += cell(v === undefined ? '' : escapeHtml(v), 'slot' + (t === e.slot ? ' hit' : ''));
+        }
+        html += '</tr>';
+    });
+    html += '</table>';
+    let left = s.stream.length - s.i;
+    html += '<p>' + (left > 0 ? left + ' item(s) still to arrive.' : 'Stream exhausted. Sample: {' + s.R.map(escapeHtml).join(', ') + '}') + '</p>';
+    document.getElementById('steps').innerHTML = html;
+}
+
+// run many trials and plot how often each item is chosen
+function trials() {
+    let { stream, k } = readInputs();
+    let n = stream.length;
+    let T = 20000;
+    let counts = new Array(n).fill(0);
+    let idx = stream.map((_, t) => t);
+    for (let r = 0; r < T; r++) {
+        reservoir(idx, k, randInt).forEach(t => counts[t]++);
+    }
+
+    let expected = Math.min(1, k / n);
+    let W = 640, H = 200, pad = 30;
+    let bw = (W - 2 * pad) / n;
+    let maxY = Math.max(expected * 1.5, ...counts.map(c => c / T));
+    let y = v => H - pad - (v / maxY) * (H - 2 * pad);
+
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="12">';
+    counts.forEach((c, t) => {
+        let v = c / T;
+        let x = pad + t * bw;
+        svg += '<rect x="' + (x + bw * 0.15) + '" y="' + y(v) + '" width="' + (bw * 0.7) + '" height="' + (y(0) - y(v)) + '" fill="none" stroke="black"/>';
+        if (n <= 30) svg += '<text x="' + (x + bw / 2) + '" y="' + (H - pad + 15) + '" text-anchor="middle">' + escapeHtml(stream[t]) + '</text>';
+    });
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(expected) + '" y2="' + y(expected) + '" stroke="red" stroke-dasharray="5,2"/>';
+    svg += '<text x="' + (W - pad) + '" y="' + (y(expected) - 5) + '" text-anchor="end" fill="red">k/n = ' + expected.toFixed(3) + '</text>';
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="black"/>';
+    svg += '</svg>';
+    svg += '<p>Fraction of ' + T.toLocaleString() + ' runs in which each item ended up in the sample.</p>';
+    document.getElementById('histogram').innerHTML = svg;
+}
+
+</script>
+<div id="demo">
+  <label>stream <input type="text" id="stream" value="a,b,c,d,e,f,g,h" size="30" /></label>
+  <label>k <input type="number" id="k" value="3" min="1" style="width: 4em;" /></label>
+  <br />
+  <button onClick="reset()">Reset</button>
+  <button onClick="step()">Step</button>
+  <button onClick="trials()">Run 20,000 trials</button>
+  <div id="steps"></div>
+  <div id="histogram"></div>
+</div>
+<script>
+reset();
+trials();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://www.cs.umd.edu/~samir/498/vitter.pdf">Random Sampling with a Reservoir</a> - Vitter (1985), describes Algorithm R and faster skip-based variants.</li>
+<li><a rel="external" href="https://dl.acm.org/doi/10.1145/198429.198435">Reservoir-Sampling Algorithms of Time Complexity O(n(1 + log(N/n)))</a> - Li (1994), introduces Algorithm L.</li>
+<li><a rel="external" href="https://utopia.duth.gr/~pefraimi/research/data/2007EncOfAlg.pdf">Weighted Random Sampling</a> - Efraimidis and Spirakis, the A-Res weighted variant.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><span></span><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
