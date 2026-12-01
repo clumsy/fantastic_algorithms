@@ -172,6 +172,7 @@ run it many times and check that every item is chosen about $k/n$ of
 the time:</p>
 <script>
 
+// BEGIN core
 // Algorithm R over an array; rand(m) returns a uniform integer in [1, m]
 function reservoir(stream, k, rand) {
     let R = [];
@@ -190,6 +191,7 @@ function reservoir(stream, k, rand) {
 function randInt(m) {
     return 1 + Math.floor(Math.random() * m);
 }
+// END core
 
 function readInputs() {
     let stream = document.getElementById('stream').value

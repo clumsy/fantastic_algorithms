@@ -1,0 +1,40 @@
+name: site
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      - name: Regenerate figures
+        run: sh docs/build.sh
+
+      # Graphviz versions lay out slightly differently, so changed SVGs are reported, not fatal
+      - name: Report figures that differ from the committed ones
+        run: git status --porcelain docs | tee /dev/stderr | wc -l
+
+      - name: Test the demo code of every post
+        run: node tests/run.js
+
+      - name: Check links, index and page structure
+        run: python3 tests/check_site.py

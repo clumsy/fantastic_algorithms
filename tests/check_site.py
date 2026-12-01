@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Site consistency checks: every relative link and image resolves, the index
+lists exactly the post folders, each post has the theme script, a pager and
+a "// BEGIN core" block, and no post links to the repository's code branches."""
+import os
+import re
+import sys
+from html import unescape
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, "docs") if os.path.isfile(os.path.join(ROOT, "docs", "index.html")) else ROOT
+problems = []
+
+index = open(os.path.join(DOCS, "index.html")).read()
+listed = re.findall(r'<li><a href="([^"/]+)/index.html"', index)
+folders = sorted(d for d in os.listdir(DOCS) if os.path.isfile(os.path.join(DOCS, d, "index.html")) and not d.startswith("_"))
+if sorted(listed) != folders:
+    problems.append(f"index lists {sorted(set(listed) ^ set(folders))} inconsistently with the post folders")
+if len(listed) != len(set(listed)):
+    problems.append("index lists a post twice")
+
+for r, _, files in os.walk(DOCS):
+    if "/_" in r.replace(DOCS, ""):
+        continue
+    for f in files:
+        if not f.endswith(".html"):
+            continue
+        p = os.path.join(r, f)
+        s = open(p).read()
+        for ref in re.findall(r'(?:href|src)="([^"]+)"', s):
+            if re.match(r"(https?:|mailto:|#|data:)", ref) or "'" in ref or "+" in ref:
+                continue
+            target = os.path.normpath(os.path.join(r, unescape(ref).split("#")[0].split("?")[0]))
+            if not os.path.exists(target):
+                problems.append(f"{os.path.relpath(p, DOCS)}: broken link {ref}")
+        if re.search(r"fantastic_algorithms/(blob|tree)/", s):
+            problems.append(f"{os.path.relpath(p, DOCS)}: links to a code branch")
+
+for slug in listed:
+    s = open(os.path.join(DOCS, slug, "index.html")).read()
+    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('class="pager"', "pager"), ("// BEGIN core", "core block")]:
+        if needle not in s:
+            problems.append(f"{slug}: missing {what}")
+
+for p in problems:
+    print("FAIL", p)
+print(f"{len(listed)} posts checked, {len(problems)} problem(s)")
+sys.exit(1 if problems else 0)

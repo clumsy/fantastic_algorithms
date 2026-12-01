@@ -1,0 +1,9 @@
+'use strict';
+module.exports = (C, { R }) => {
+    const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    for (let t = 0; t < 1500; t++) { const s = Array.from({ length: R(40) }, () => 'ab'[Math.random() < 0.7 ? 0 : 1]).join(''), st = { comparisons: 0 }, z = C.zArray(s, st);
+      for (let i = 1; i < s.length; i++) { let k = 0; while (i + k < s.length && s[k] === s[i + k]) k++; ok(z[i] === k, 'z value'); }
+      ok(st.comparisons <= 2 * s.length, 'linear');
+      const p = Array.from({ length: 1 + R(3) }, () => 'ab'[R(2)]).join(''), want = []; for (let i = 0; i + p.length <= s.length; i++) if (s.substr(i, p.length) === p) want.push(i);
+      ok(JSON.stringify(C.zSearch(s, p)) === JSON.stringify(want), 'search'); }
+};
