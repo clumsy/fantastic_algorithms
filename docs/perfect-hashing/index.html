@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Minimal Perfect Hashing</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Minimal Perfect Hashing</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes minimal perfect hashing: for a fixed set of $n$
+keys, a function that maps them to $0 \ldots n-1$ with no collisions at
+all, built so that the function itself takes only a few bits per key
+and never stores the keys. It's what lets a search engine or a genome
+index map a billion strings to array slots using about $3$ bits each.
+The method here is BBHash's, which I'm fond of because it's a cascade
+of ordinary bit arrays, each one catching whatever the previous one
+couldn't.</p>
+
+<h3 id="the-goal">The Goal</h3>
+<p>An ordinary hash table stores the keys so it can tell them apart
+after collisions. If the key set never changes, a better deal is
+possible: a function $h$ that is <em>perfect</em> (no two keys share a
+value) and <em>minimal</em> (the values are exactly $0 \ldots n-1$).
+The values can then index a plain array of whatever data goes with the
+keys. A key outside the set gets some arbitrary index, so if that
+matters, store a fingerprint next to the data to check.</p>
+<p>The information-theoretic lower bound for such a function is $\log_2
+e \approx 1.44$ bits per key. Storing the keys themselves would cost
+far more.</p>
+
+<h3 id="levels">Levels</h3>
+<p>Hash all $n$ keys into a bit array of $\gamma n$ positions, using
+the level's own hash function. Some positions receive exactly one key;
+set those bits to $1$. Those keys are <em>settled</em>. Positions hit
+by two or more keys stay $0$, and their keys move on to the next level,
+a smaller array of $\gamma$ times the number remaining. Repeat until
+every key is settled.</p>
+<p>Eight keys with $\gamma = 1.5$:</p>
+<img src="img/levels.svg" alt="keys cascading through four levels of bit arrays" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>At level $0$, fox, gnu and ant land alone (blue). Hen, eel and cat
+collide in slot $0$, and dog and bee in slot $10$, so those five
+continue. Level $1$ settles eel. Level $2$ settles nothing, which can
+happen with tiny arrays. Level $3$ settles the rest.</p>
+<p>A key is settled at a level with probability about $e^{-1/\gamma}$:
+the chance that none of the other keys hit its position. With $\gamma
+= 2$ that's $61\%$, so each level keeps $39\%$ of the keys and the
+total space is a geometric series:</p>
+<p>$$
+\gamma n \left(1 + 0.39 + 0.39^2 + \cdots\right) = \frac{\gamma n}{e^{-1/\gamma}} \approx 3.3\,n \text{ bits}
+$$</p>
+<p>For $100{,}000$ keys the demo's implementation used $13$ levels and
+$3.29$ bits per key, matching the formula. Larger $\gamma$ builds and
+queries faster with more space; $\gamma = 1$ gets close to $3$ bits per
+key.</p>
+
+<h3 id="lookup">Lookup</h3>
+<p>To find a key's index, hash it at level $0$. If the bit is $1$, the
+key settled there. Otherwise go to the next level, and so on. Its index
+is the <em>rank</em> of its bit: the number of $1$ bits before it,
+counting through all earlier levels. In the figure, fox, gnu and ant
+take $0, 1, 2$, eel takes $3$, and the last four take $4$ to $7$.</p>
+<p>Counting $1$s is made constant-time with a small table of running
+counts, one entry per block of bits, which adds a few percent of space.
+Most keys are found in the first level or two, so a lookup is a couple
+of hashes and memory reads.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>build(keys, gamma) {
+  let rest = keys, level = 0
+  while rest is not empty {
+    let size = ceil(gamma * |rest|)
+    count[0..size-1] = 0
+    for each key x in rest: count[hash(x, level) mod size]++
+    bits[level][p] = 1 exactly where count[p] == 1
+    rest <- keys in rest whose position has count > 1
+    level <- level + 1
+  }
+  precompute running counts of 1-bits for rank queries
+}
+
+lookup(x) {
+  for each level l {
+    let p = hash(x, l) mod size[l]
+    if bits[l][p] == 1 then
+      return (1-bits in levels before l) + rank(bits[l], p)
+  }
+}
+</code></pre>
+<p>Construction is a few passes over the keys with tiny state, and each
+level can be built in parallel or streamed from disk, which is why
+BBHash scales to billions of keys. Newer schemes such as PTHash and
+RecSplit get closer to the $1.44$ bound at the cost of more elaborate
+construction.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can build a minimal perfect hash for $n$ random keys with
+a chosen $\gamma$, check that every key gets a distinct index in $0
+\ldots n-1$, and see how many keys each level settled.</p>
+<script>
+
+// BEGIN core
+// Minimal perfect hashing in the style of BBHash (Limasset et al.): levels of
+// bit arrays; a key settles at the first level where it has no collision.
+function hash32(str, seed) {
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+}
+
+class BBHash {
+    // gamma: bits per remaining key at each level (larger = faster build, more space)
+    constructor(keys, gamma = 2, maxLevels = 32, trace = null) {
+        this.levels = [];
+        let rest = keys.slice();
+        for (let l = 0; l < maxLevels && rest.length; l++) {
+            const size = Math.max(1, Math.ceil(gamma * rest.length));
+            const hits = new Uint8Array(size);
+            for (const k of rest) { const p = hash32(k, l + 1) % size; hits[p] = Math.min(2, hits[p] + 1); }
+            const bits = hits.map(h => (h === 1 ? 1 : 0));        // keep only collision-free positions
+            const next = rest.filter(k => hits[hash32(k, l + 1) % size] !== 1);
+            if (trace) trace.push({ level: l, size, keys: rest.length, settled: rest.length - next.length });
+            this.levels.push(bits);
+            rest = next;
+        }
+        if (rest.length) throw new Error(rest.length + ' keys left after ' + maxLevels + ' levels');
+        // rank support: number of 1-bits before each level, and prefix counts within it
+        this.prefix = [];
+        let before = 0;
+        this.offsets = this.levels.map(bits => {
+            const pre = new Uint32Array(bits.length + 1);
+            for (let i = 0; i < bits.length; i++) pre[i + 1] = pre[i] + bits[i];
+            this.prefix.push(pre);
+            const o = before; before += pre[bits.length]; return o;
+        });
+        this.n = before;
+    }
+
+    // index in 0..n-1 for a key of the original set (arbitrary for other keys)
+    lookup(key) {
+        for (let l = 0; l < this.levels.length; l++) {
+            const bits = this.levels[l], p = hash32(key, l + 1) % bits.length;
+            if (bits[p]) return this.offsets[l] + this.prefix[l][p];      // rank of this 1-bit
+        }
+        return -1;
+    }
+
+    bits() { return this.levels.reduce((s, b) => s + b.length, 0); }
+}
+// END core
+
+function run() {
+    const n = Math.max(1, Math.min(500000, parseInt(document.getElementById('n').value, 10) || 100000));
+    const gamma = parseFloat(document.getElementById('gamma').value);
+    const tag = Math.random().toString(36).slice(2, 6);
+    const keys = Array.from({ length: n }, (_, i) => tag + ':' + i);
+    const trace = [], t0 = performance.now();
+    const h = new BBHash(keys, gamma, 64, trace);
+    const t1 = performance.now();
+    const seen = new Uint8Array(n);
+    let ok = true, depth = 0;
+    for (const k of keys) {
+        const v = h.lookup(k);
+        if (v < 0 || v >= n || seen[v]) ok = false; else seen[v] = 1;
+    }
+    trace.forEach(t => depth += t.settled * (t.level + 1));
+    const rows = trace.slice(0, 8).map(t => '<tr><td>' + t.level + '</td><td>' + t.keys.toLocaleString() + '</td><td>' + t.size.toLocaleString() + '</td><td>' + t.settled.toLocaleString() + ' (' + (100 * t.settled / t.keys).toFixed(0) + '%)</td></tr>').join('');
+    document.getElementById('out').innerHTML = '<table class="trace"><tr><th>level</th><th>keys in</th><th>bits</th><th>settled</th></tr>' + rows + (trace.length > 8 ? '<tr><td colspan="4">… ' + (trace.length - 8) + ' more levels</td></tr>' : '') + '</table>' +
+        '<p>' + (ok ? 'Every key got a distinct index in 0 … ' + (n - 1).toLocaleString() : 'Collision found (this should not happen)') + '. ' + trace.length + ' levels, ' + (h.bits() / n).toFixed(2) + ' bits per key before rank tables (predicted γ/e^(−1/γ) = ' + (gamma / Math.exp(-1 / gamma)).toFixed(2) + '). ' +
+        'Average levels probed per lookup: ' + (depth / n).toFixed(2) + '. Built in ' + (t1 - t0).toFixed(0) + ' ms.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>n <input type="number" id="n" value="100000" min="1" max="500000" style="width: 7em;" /></label>
+  <label>γ <select id="gamma"><option>1</option><option>1.5</option><option selected>2</option><option>3</option><option>5</option></select></label>
+  <button onClick="run()">Build</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://arxiv.org/abs/1702.03154">Fast and Scalable Minimal Perfect Hashing for Massive Key Sets</a> - Limasset, Rizk, Chikhi and Peterlongo (2017), BBHash.</li>
+<li><a rel="external" href="https://arxiv.org/abs/2104.10402">PTHash: Revisiting FCH Minimal Perfect Hashing</a> - Pibiri and Trani (2021).</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../suffix-array/index.html">← Suffix Arrays and LCP</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
