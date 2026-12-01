@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dynamic Programming, Pattern by Pattern</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Dynamic Programming, Pattern by Pattern</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post covers the dynamic programming patterns behind most
+LeetCode DP problems. For each one it gives the state, the
+transition, and, most importantly, <em>why</em> that state is the
+right one, because that's the part that transfers to problems you
+haven't seen. Every recurrence here was checked against the official
+examples of the problem it solves, and the problem numbers are
+LeetCode's.</p>
+<p>There's one idea underneath all of them. Dynamic programming is
+recursion where the same subproblems come up repeatedly, so each one
+is solved once and its answer stored.</p>
+
+<h3 id="overlapping-subproblems">Overlapping Subproblems</h3>
+<p>Climbing Stairs (70) asks for the number of ways to climb $n$ steps
+taking $1$ or $2$ at a time. The last move was either a $1$-step from
+$n-1$ or a $2$-step from $n-2$, and those two cases don't overlap, so
+$f(n) = f(n-1) + f(n-2)$. Calling this recursively recomputes the
+same values over and over:</p>
+<img src="img/tree.svg" alt="recursion tree for f(5) with repeated subproblems" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>$f(3)$ is computed twice (red) and $f(2)$ three times (blue). The
+tree has exponentially many nodes, but only $n + 1$ distinct ones. If
+we merge the duplicates, the tree collapses into a graph with one node
+per subproblem and an edge for each "depends on":</p>
+<img src="img/dag.svg" alt="the same computation as a DAG of six subproblems" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>Every DP is a walk over a graph like this, and the graph must have
+no cycles; a subproblem can't depend on itself. There are two ways
+to do the walk:</p>
+<ul>
+<li><b>Memoisation (top-down).</b> Write the recursion and cache each result. Only reachable states are computed, and the code mirrors the recurrence.</li>
+<li><b>Tabulation (bottom-up).</b> Fill an array in an order where dependencies come first. No recursion depth limit, and it's easy to keep only the rows still needed.</li>
+</ul>
+<p>Both do the same work. When designing a solution, think top-down,
+and convert to bottom-up only if recursion depth or memory becomes a
+problem.</p>
+
+<h3 id="the-recipe">The Recipe</h3>
+<p>Every solution below answers the same five questions:</p>
+<ul>
+<li><b>State.</b> What does $dp[\ldots]$ mean, in one sentence?</li>
+<li><b>Transition.</b> How is a state built from smaller ones? Usually by asking "what was the last decision?"</li>
+<li><b>Base cases.</b> Which states have answers without any decision?</li>
+<li><b>Order.</b> In what order can the table be filled so dependencies are ready?</li>
+<li><b>Answer.</b> Which state, or combination of states, is the result?</li>
+</ul>
+<p>The first question is the hard one. A good state contains exactly
+what the future needs to know about the past, and nothing more. If two
+partial solutions agree on the state, the best way to finish them must
+be the same, so only the better one is worth keeping. When the state
+is missing something the future depends on, the recurrence gives wrong
+answers. When it includes things the future doesn't depend on, the
+table becomes needlessly large. Most of the patterns below are
+standard answers to "what does the future need to know?"</p>
+
+<h3 id="take-or-skip">1. Take or Skip</h3>
+<p><b>House Robber (198).</b> Houses in a row hold <code>nums[i]</code>;
+you can't rob two adjacent ones. Maximise the total.</p>
+<p><b>State:</b> $dp[i]$ is the best total from the first $i$
+houses.<br/>
+<b>Why:</b> to decide about house $i$, the only thing about the past
+that matters is whether house $i-1$ was robbed, and the two options
+below already account for that.</p>
+<p>$$
+dp[i] = \max(\underbrace{dp[i-1]}_{\text{skip house } i},\; \underbrace{dp[i-2] + \text{nums}[i]}_{\text{rob it, so skip } i-1})
+$$</p>
+<img src="img/rob.svg" alt="house robber table, with dp[3] built from dp[2] and dp[1] plus nums" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>For $[2, 7, 9, 3, 1]$, cell $3$ (blue) compares skipping house $3$,
+which keeps $dp[2] = 7$ (grey), with robbing its $9$ on top of $dp[1]
+= 2$ (red). Robbing wins with $11$, and the final answer is $12$.</p>
+<pre><code>def rob(nums):
+    prev2, prev1 = 0, 0          # dp[i-2], dp[i-1]
+    for x in nums:
+        prev2, prev1 = prev1, max(prev1, prev2 + x)
+    return prev1
+</code></pre>
+<p>Only the last two values are used, so the table becomes two
+variables. That's true whenever a recurrence looks back a fixed
+distance.</p>
+<p><b>Variants.</b> House Robber II (213) puts the houses in a circle,
+so the first and last can't both be robbed. Rather than adding that
+to the state, split into two linear problems, without the first house
+and without the last, and take the better result. Delete and Earn (740) reduces to House
+Robber after bucketing the values. Climbing Stairs (70) and Decode
+Ways (91) have the same shape but <em>add</em> the cases instead of
+taking a max, because they count ways rather than optimise.</p>
+
+<h3 id="ending-at-i">2. "Ending at $i$"</h3>
+<p><b>Maximum Subarray (53).</b> Find the contiguous subarray with the
+largest sum.</p>
+<p>"Best subarray within the first $i$ elements" is a bad state: to
+extend it with element $i+1$ you'd need to know whether the best
+subarray touches the end, which the state doesn't record.</p>
+<p><b>State:</b> $dp[i]$ is the best sum of a subarray that
+<em>ends exactly at</em> $i$.<br/>
+<b>Why:</b> anchoring the end makes extension local. A subarray ending
+at $i$ is either just $\text{nums}[i]$ or a subarray ending at $i-1$
+plus $\text{nums}[i]$:</p>
+<p>$$
+dp[i] = \max(\text{nums}[i],\; dp[i-1] + \text{nums}[i])
+$$</p>
+<p>The answer is $\max_i dp[i]$, because the best subarray ends
+somewhere. This is Kadane's algorithm: drop the running sum as soon
+as it goes negative.</p>
+<p><b>Longest Increasing Subsequence (300)</b> uses the same trick. Let
+$dp[i]$ be the longest increasing subsequence <em>ending at</em> $i$;
+it extends any earlier, smaller element:</p>
+<p>$$
+dp[i] = 1 + \max \lbrace dp[j] : j < i,\; \text{nums}[j] < \text{nums}[i] \rbrace
+$$</p>
+<p>(or $1$ if there is no such $j$). The ending element is in the state
+because it's exactly what the next element needs to know: whether it
+may follow.</p>
+<img src="img/lis.svg" alt="LIS table with predecessor arcs, the optimal chain in red" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Each arc points from an element to the predecessor that achieved
+its best length. Following them back from $101$ gives $2, 5, 7, 101$,
+of length $4$.</p>
+<pre><code>def length_of_lis(nums):
+    dp = [1] * len(nums)
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] < nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp)
+</code></pre>
+<p>That's $O(n^2)$. The $O(n \log n)$ version changes the state to
+$\text{tails}[L]$, the smallest possible last element of an increasing
+subsequence of length $L + 1$. Keeping the smallest tail is never
+worse, because it leaves the most room to extend. Then
+<code>tails</code> is sorted, and each element binary searches its
+place in it.</p>
+<p><b>Rule of thumb:</b> when the answer is about a contiguous piece or
+a chain, anchor one end in the state and take the max over all
+anchors at the end. Longest String Chain (1048), Number of LIS (673)
+and Maximum Product Subarray (152) all work this way. Maximum Product
+Subarray keeps both the max and the min ending at $i$, because
+multiplying by a negative number swaps them.</p>
+
+<h3 id="grids">3. Grids</h3>
+<p><b>Unique Paths (62)</b> and <b>Minimum Path Sum (64).</b> Move only
+right or down from the top-left to the bottom-right.</p>
+<p><b>State:</b> $dp[r][c]$ is the answer for reaching cell $(r, c)$.<br/>
+<b>Why:</b> the only moves into a cell come from above or the left,
+and how you got to those cells doesn't affect what comes next.</p>
+<p>$$
+dp[r][c] = \text{grid}[r][c] + \min(dp[r-1][c],\; dp[r][c-1])
+$$</p>
+<p>(For Unique Paths, add the two instead and leave out the grid
+term.)</p>
+<img src="img/grid.svg" alt="minimum path sum grid and table, optimal path in red" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Row-major order works because both dependencies come earlier. One
+row of storage is enough: when updating left to right,
+<code>row[c]</code> still holds the value from above, and
+<code>row[c-1]</code> has already been updated to the value on the
+left.</p>
+<p><b>Why it breaks with four-way movement.</b> If you can also move
+up and left, cells depend on each other in a cycle, and the graph is
+no longer acyclic. That's a shortest path problem (Dijkstra or BFS),
+not DP. Being able to tell the difference matters.</p>
+<p><b>Variants:</b> Unique Paths II (63) puts $0$ in obstacle cells.
+Triangle (120) runs bottom-up so each row has a single answer at the
+apex. Maximal Square (221) uses $dp[r][c] = 1 + \min(\text{up},
+\text{left}, \text{up-left})$, the largest square with its corner at
+$(r, c)$, which is the "ending at" idea in two dimensions.</p>
+
+<h3 id="two-sequences">4. Two Sequences</h3>
+<p><b>Edit Distance (72).</b> Minimum insertions, deletions and
+replacements to turn $a$ into $b$. <b>Longest Common Subsequence
+(1143)</b> has the same shape.</p>
+<p><b>State:</b> $dp[i][j]$ is the answer for the prefixes $a[0..i)$
+and $b[0..j)$.<br/>
+<b>Why:</b> look at the last characters. Each operation consumes the
+end of one prefix or both, so whatever was done earlier is an
+instance of the same problem on shorter prefixes.</p>
+<p>$$
+dp[i][j] = \begin{cases}
+dp[i-1][j-1] & a_i = b_j \\
+1 + \min(\underbrace{dp[i-1][j-1]}_{\text{replace}},\; \underbrace{dp[i-1][j]}_{\text{delete } a_i},\; \underbrace{dp[i][j-1]}_{\text{insert } b_j}) & \text{otherwise}
+\end{cases}
+$$</p>
+<p>Row $0$ and column $0$ represent the empty prefix $\varepsilon$:
+turning $i$ characters into nothing takes $i$ deletions. These edges
+are where most off-by-one bugs live, and indexing the table by prefix
+<em>length</em> rather than by character position is what makes them
+clean.</p>
+<img src="img/edit.svg" alt="edit distance table for horse and ros with the optimal path" style="display: block; width: 35%; margin: 2em auto;"/>
+<p>For horse → ros the answer is $3$. Following the red path back from
+the corner gives one optimal script: replace h with r, keep o, delete
+r, keep s, delete e. A diagonal step on equal characters costs
+nothing; every other step costs one.</p>
+<p>LCS uses the same table with different costs: a match moves
+diagonally and adds $1$, otherwise take the better of dropping the
+last character of $a$ or of $b$.</p>
+<p><b>Variants:</b> Distinct Subsequences (115) counts instead of
+optimising. Interleaving String (97) is a boolean table. Regular
+Expression Matching (10) and Wildcard Matching (44) are the same
+two-prefix state, where <code>*</code> can stay in place (consume a
+character of the string) or be dropped (move past it in the
+pattern).</p>
+
+<h3 id="knapsack">5. Knapsack</h3>
+<p>Problems where you pick items to hit or bound a total are knapsack
+problems. The state is the total so far, and the item type sets the
+loop order.</p>
+<p><b>Coin Change (322)</b>, unlimited coins, fewest coins to make
+<code>amount</code>:</p>
+<p>$$
+dp[s] = 1 + \min_{c \,\leq\, s} dp[s - c], \qquad dp[0] = 0
+$$</p>
+<p><b>Why:</b> the last coin used is some $c$, and what remains is the
+same problem for $s - c$. Unreachable amounts start at $\infty$ and
+become $-1$ at the end.</p>
+<p><b>Partition Equal Subset Sum (416)</b>, each item used at most once:
+$dp[s]$ is whether some subset sums to $s$, and the answer is
+$dp[\text{total}/2]$. This is where loop direction matters. With a
+one-dimensional table, for each item $x$ we set $dp[s] \mathrel{|}=
+dp[s - x]$. Going <em>upwards</em> through $s$ reads cells that were
+already updated for the same item, so the item gets used again:</p>
+<img src="img/knapsack.svg" alt="processing item 2 upwards reuses it, downwards does not" style="display: block; width: 50%; margin: 2em auto;"/>
+<p>Processing item $2$ upwards, $dp[2]$ becomes true from $dp[0]$
+(blue), and then $dp[4]$ becomes true from that same new $dp[2]$
+(red). That's $2 + 2$, using the item twice. Going downwards,
+$dp[4]$ reads $dp[2]$ before it changes. So:</p>
+<ul>
+<li><b>Each item once (0/1 knapsack):</b> loop capacity downwards.</li>
+<li><b>Unlimited copies:</b> loop capacity upwards, which deliberately allows reuse.</li>
+</ul>
+<p><b>Combinations or orderings?</b> Coin Change II (518) counts
+combinations, so $\lbrace 1, 2 \rbrace$ and $\lbrace 2, 1 \rbrace$
+are the same way. Combination Sum IV (377) counts sequences, where
+they differ. The recurrence is the same and only the loops swap:</p>
+<pre><code>def combinations(coins, amount):     # 518: coins outer
+    dp = [1] + [0] * amount
+    for c in coins:
+        for s in range(c, amount + 1):
+            dp[s] += dp[s - c]
+    return dp[amount]
+
+def orderings(nums, target):          # 377: amount outer
+    dp = [1] + [0] * target
+    for s in range(1, target + 1):
+        for x in nums:
+            if x <= s:
+                dp[s] += dp[s - x]
+    return dp[target]
+</code></pre>
+<p><b>Why:</b> with coins in the outer loop, all uses of coin $1$ are
+counted before any coin $2$ is considered, so every combination is
+built in one fixed order and counted once. With amounts in the outer
+loop, any coin can be last at every amount, so each ordering is
+counted separately. For $[1, 2, 5]$ and amount $5$ there are $4$
+combinations. For $[1, 2, 3]$ and target $4$ there are $7$
+orderings.</p>
+<p><b>Reductions.</b> Target Sum (494) puts $+$ or $-$ before each
+number. If $P$ is the sum of the positive ones, $P - (\text{total} -
+P) = \text{target}$, so $P = (\text{total} + \text{target}) / 2$, and
+the question becomes how many subsets sum to $P$, a 0/1 counting
+knapsack. Last Stone Weight II (1049) and Ones and Zeroes (474) are
+also 0/1 knapsacks; Ones and Zeroes has two capacities, both looped
+downwards.</p>
+
+<h3 id="intervals">6. Intervals</h3>
+<p><b>Longest Palindromic Subsequence (516).</b> When the problem is
+about a contiguous range and decisions can happen at either end,
+the state is the range.</p>
+<p><b>State:</b> $dp[i][j]$ is the answer for $s[i..j]$.<br/>
+<b>Why:</b> a palindrome is defined from the outside in, by its
+two ends:</p>
+<p>$$
+dp[i][j] = \begin{cases}
+dp[i+1][j-1] + 2 & s_i = s_j \\
+\max(dp[i+1][j],\; dp[i][j-1]) & \text{otherwise}
+\end{cases}
+$$</p>
+<img src="img/interval.svg" alt="interval table for bbbab, filled by increasing length" style="display: block; width: 35%; margin: 2em auto;"/>
+<p>Each cell depends on shorter ranges, so fill the table by
+increasing length, or with $i$ running from $n-1$ down to $0$. For
+bbbab, the corner (red) has equal ends, b and b, so it is $2$ more
+than the inner range bba (blue), giving $4$.</p>
+<p><b>Burst Balloons (312)</b> is the classic hard case. Bursting
+balloon $k$ scores $\text{nums}[k-1] \cdot \text{nums}[k] \cdot
+\text{nums}[k+1]$ using its <em>current</em> neighbours. If $k$ is
+the first balloon burst in a range, its neighbours change, and the two
+sides are no longer independent. Choosing $k$ as the <em>last</em>
+balloon burst in the open range $(i, j)$ fixes the problem: while
+everything else in the range is burst, $k$ is still there, so the
+sides don't interact, and when $k$ goes its neighbours are exactly the
+boundaries $i$ and $j$:</p>
+<p>$$
+dp[i][j] = \max_{i < k < j} \left( dp[i][k] + \text{nums}[i] \cdot \text{nums}[k] \cdot \text{nums}[j] + dp[k][j] \right)
+$$</p>
+<p>with a $1$ padded at each end. That's $O(n^3)$, and $[3, 1, 5, 8]$
+gives $167$. <b>Lesson:</b> if choosing the first move makes the
+subproblems interact, try choosing the last one. Minimum Cost to Cut
+a Stick (1547) and Strange Printer (664) use the same interval
+state.</p>
+
+<h3 id="state-machines">7. State Machines</h3>
+<p><b>Best Time to Buy and Sell Stock with Cooldown (309).</b> Buy and
+sell as often as you like, but not on the day right after a sale.</p>
+<p>The day alone isn't enough state. What you're allowed to do next
+depends on whether you hold a share and whether you just sold. Make
+that the state: one variable per mode, updated each day along the
+edges of a small automaton:</p>
+<img src="img/stock.svg" alt="three-state machine: rest, hold, sold" style="display: block; width: 55%; margin: 2em auto;"/>
+<pre><code>def max_profit(prices):
+    hold, sold, rest = float('-inf'), float('-inf'), 0
+    for p in prices:
+        hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)
+    return max(sold, rest)
+</code></pre>
+<p>Each variable is the best profit that ends today in that mode. The
+simultaneous assignment matters: every new value must be computed
+from <em>yesterday's</em> values.</p>
+<p><b>Why this generalises:</b> any limit on <em>how</em> you may act
+becomes part of the state. At most $k$ transactions (123, 188)?
+Track $\text{buy}[t]$ and $\text{sell}[t]$ for each $t \leq k$, with
+$\text{buy}[t] = \max(\text{buy}[t], \text{sell}[t-1] - p)$. A fee per
+trade (714)? Subtract it on one edge. Paint House (256) and similar
+problems use the previous colour as the mode.</p>
+
+<h3 id="trees">8. Trees</h3>
+<p><b>House Robber III (337).</b> The houses form a binary tree, and you
+can't rob a node and its parent.</p>
+<p><b>State:</b> for each node, a pair: the best total for its subtree
+if the node is robbed, and if it isn't.<br/>
+<b>Why:</b> a parent's decision only depends on whether its children
+were robbed, so each subtree reports both options and the parent
+picks. The table is spread over the tree, and a post-order traversal
+is the fill order.</p>
+<img src="img/robtree.svg" alt="tree with (robbed, not robbed) pairs at each node" style="display: block; width: 30%; margin: 2em auto;"/>
+<pre><code>def rob(root):
+    def go(node):                       # returns (with node, without node)
+        if not node:
+            return 0, 0
+        lw, lo = go(node.left)
+        rw, ro = go(node.right)
+        return node.val + lo + ro, max(lw, lo) + max(rw, ro)
+    return max(go(root))
+</code></pre>
+<p>Each node shows its pair: robbed (red), not robbed (blue). The
+root's pair is $(8, 9)$, so the answer is $9$: rob $4$ and $5$ and
+skip the root. Binary Tree Maximum Path Sum (124) and Diameter of
+Binary Tree (543) have the same shape: return what the parent can
+extend (a path going down from this node), and update a global
+answer with what it can't (a path bending through this node).</p>
+
+<h3 id="subsets-and-digits">9. Subsets and Digits</h3>
+<p>Two more patterns show up mostly in hard problems. Both come from
+asking what the future needs to know.</p>
+<p><b>Bitmask DP.</b> When the future depends on <em>which</em> items
+have been used, and $n \leq 20$ or so, store that set as a bitmask.
+For the travelling salesman problem, $dp[\text{mask}][v]$ is the
+cheapest path that visits exactly the set $\text{mask}$ and ends at
+$v$. The order of the earlier visits doesn't matter to the future,
+only the set and the current endpoint. That's $O(2^n n^2)$ instead of
+$O(n!)$. Shortest Path Visiting All Nodes (847) runs BFS over the same
+(node, mask) states, and Partition to K Equal Sum Subsets (698) and
+Smallest Sufficient Team (1125) also use masks.</p>
+<p><b>Digit DP.</b> To count numbers up to $N$ with some digit
+property, build the number one digit at a time from the left. The
+state is the position, a <em>tight</em> flag (whether the prefix
+equals $N$'s prefix, which caps the next digit), and whatever the
+property needs (for Number of Digit One (233), the count of ones so
+far). The tight flag is the key rationale: once a prefix drops below
+$N$'s, every later digit is free, so all those suffixes behave the
+same and can be counted together.</p>
+
+<h3 id="recognising-dp">Recognising DP</h3>
+<p>Signs that a problem is DP:</p>
+<ul>
+<li>It asks for a count, a minimum or maximum, or whether something is possible, rather than for the actual list of all solutions.</li>
+<li>Choices are made in a sequence, and an early choice limits later ones.</li>
+<li>A brute-force recursion would revisit the same arguments.</li>
+</ul>
+<p>When the state is unclear, write the brute-force recursion first,
+then look at its arguments: they are the state. Anything you pass
+along that the future doesn't depend on (the actual path taken, say)
+should be removed. If something it does depend on is missing (whether
+you're holding a share), add it.</p>
+<p>Common bugs:</p>
+<ul>
+<li><b>Prefix length versus index.</b> Make the table one larger, so $dp[0]$ means "empty".</li>
+<li><b>Initial value.</b> Use $0$ for sums, $\infty$ for minimums, $-\infty$ for maximums over states that may be impossible, and $1$ for "ways to make $0$".</li>
+<li><b>Loop order.</b> Knapsack direction and the combinations-versus-orderings swap change the answer without any error.</li>
+<li><b>Overwriting a value still needed.</b> When compressing to one row, check whether the cell you read was already updated this round, and update simultaneously in state machines.</li>
+<li><b>Greedy masquerading as DP.</b> If keeping one best choice at each step is provably enough (Jump Game (55), Best Time to Buy and Sell Stock (121)), the table is unnecessary.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can watch an edit distance or LCS table fill in row by
+row, with the traceback drawn once it's complete. The second part runs
+the combinations and orderings loops on the same coins.</p>
+<script>
+
+// BEGIN core
+// Edit distance (LC 72) and LCS (LC 1143) tables, plus the cell order
+// in which they're filled, so the demo can replay it.
+function editDistance(a, b) {
+    const t = Array.from({ length: a.length + 1 }, (_, i) =>
+        Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+    for (let i = 1; i <= a.length; i++)
+        for (let j = 1; j <= b.length; j++)
+            t[i][j] = a[i - 1] === b[j - 1]
+                ? t[i - 1][j - 1]
+                : 1 + Math.min(t[i - 1][j - 1], t[i - 1][j], t[i][j - 1]);
+    return t;
+}
+
+function lcs(a, b) {
+    const t = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = 1; i <= a.length; i++)
+        for (let j = 1; j <= b.length; j++)
+            t[i][j] = a[i - 1] === b[j - 1]
+                ? t[i - 1][j - 1] + 1
+                : Math.max(t[i - 1][j], t[i][j - 1]);
+    return t;
+}
+
+// walk back from the bottom-right corner, returning the cells on one optimal path
+function traceback(kind, a, b, t) {
+    let i = a.length, j = b.length, path = [[i, j]];
+    while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && a[i - 1] === b[j - 1] &&
+            t[i][j] === t[i - 1][j - 1] + (kind === 'lcs' ? 1 : 0)) { i--; j--; }
+        else if (kind === 'edit' && i > 0 && j > 0 && t[i][j] === t[i - 1][j - 1] + 1) { i--; j--; }
+        else if (i > 0 && t[i][j] === t[i - 1][j] + (kind === 'edit' ? 1 : 0)) i--;
+        else j--;
+        path.push([i, j]);
+    }
+    return path;
+}
+
+// Coin Change II (LC 518) vs Combination Sum IV (LC 377): same recurrence,
+// different loop order. coinsOuter counts combinations, amountOuter orderings.
+function countWays(coins, amount, coinsOuter) {
+    const dp = new Array(amount + 1).fill(0);
+    dp[0] = 1;
+    if (coinsOuter) {
+        for (const c of coins) for (let s = c; s <= amount; s++) dp[s] += dp[s - c];
+    } else {
+        for (let s = 1; s <= amount; s++) for (const c of coins) if (c <= s) dp[s] += dp[s - c];
+    }
+    return dp;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let demo = null;
+
+function setup() {
+    let a = document.getElementById('a').value.slice(0, 12);
+    let b = document.getElementById('b').value.slice(0, 12);
+    let kind = document.getElementById('kind').value;
+    let t = kind === 'edit' ? editDistance(a, b) : lcs(a, b);
+    // cells in fill order: row 0 and column 0 are base cases, shown at once
+    let order = [];
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) order.push([i, j]);
+    demo = { a, b, kind, t, order, shown: 0 };
+    drawTable();
+}
+
+function stepCells(k) {
+    if (!demo) setup();
+    demo.shown = Math.min(demo.order.length, demo.shown + k);
+    drawTable();
+}
+
+function drawTable() {
+    let { a, b, kind, t, order, shown } = demo;
+    let visible = new Set(order.slice(0, shown).map(([i, j]) => i + ',' + j));
+    let current = shown > 0 ? order[shown - 1] : null;
+    let done = shown === order.length;
+    let path = done ? new Set(traceback(kind, a, b, t).map(([i, j]) => i + ',' + j)) : new Set();
+    let deps = new Set();
+    if (current && !done) {
+        let [i, j] = current;
+        deps = new Set([(i - 1) + ',' + (j - 1), (i - 1) + ',' + j, i + ',' + (j - 1)]);
+    }
+    let html = '<table class="trace dp"><tr><th></th><th><i>ε</i></th>' + [...b].map(ch => '<th><i>' + escapeHtml(ch) + '</i></th>').join('') + '</tr>';
+    for (let i = 0; i <= a.length; i++) {
+        html += '<tr><th><i>' + (i === 0 ? 'ε' : escapeHtml(a[i - 1])) + '</i></th>';
+        for (let j = 0; j <= b.length; j++) {
+            let key = i + ',' + j;
+            let base = i === 0 || j === 0;
+            let show = base || visible.has(key);
+            let cls = 'slot' + (path.has(key) ? ' hit' : current && key === current.join(',') && !done ? ' cur' : deps.has(key) ? ' dep' : '');
+            html += '<td class="' + cls + '">' + (show ? t[i][j] : '') + '</td>';
+        }
+        html += '</tr>';
+    }
+    html += '</table>';
+    let msg;
+    if (done) msg = (kind === 'edit' ? 'Edit distance' : 'LCS length') + ' = ' + t[a.length][b.length] + '. The red cells are one optimal path back to the corner.';
+    else if (current) {
+        let [i, j] = current;
+        let same = a[i - 1] === b[j - 1];
+        msg = 'Cell (' + i + ', ' + j + '): ' + escapeHtml(a[i - 1]) + (same ? ' = ' : ' ≠ ') + escapeHtml(b[j - 1]) + ', so it ' +
+            (same ? (kind === 'edit' ? 'copies the diagonal' : 'is the diagonal plus 1') : (kind === 'edit' ? 'is 1 + the smallest of its three neighbours (outlined)' : 'takes the larger of up and left')) + '.';
+    } else msg = 'Row 0 and column 0 are the empty-prefix base cases.';
+    document.getElementById('table').innerHTML = html + '<p>' + msg + '</p>';
+}
+
+function ways() {
+    let coins = [...new Set(document.getElementById('coins').value.split(',').map(s => parseInt(s.trim(), 10)).filter(v => v > 0))].sort((x, y) => x - y);
+    let amount = Math.max(0, Math.min(200, parseInt(document.getElementById('amount').value, 10) || 0));
+    if (coins.length === 0) return;
+    let comb = countWays(coins, amount, true), perm = countWays(coins, amount, false);
+    document.getElementById('ways').innerHTML =
+        '<p>Coins outer (518, combinations): <b>' + comb[amount].toLocaleString() + '</b>. Amount outer (377, orderings): <b>' + perm[amount].toLocaleString() + '</b>.</p>' +
+        '<p>dp by amount, combinations: [' + comb.slice(0, 13).join(', ') + (amount > 12 ? ', …' : '') + ']<br/>dp by amount, orderings: [' + perm.slice(0, 13).join(', ') + (amount > 12 ? ', …' : '') + ']</p>';
+}
+
+</script>
+<style>
+table.dp td.cur { outline: 2px solid blue; outline-offset: -2px; color: blue; }
+table.dp td.dep { outline: 2px dashed #999; outline-offset: -2px; }
+table.dp th { font-weight: normal; }
+</style>
+<div id="demo">
+  <label>a <input type="text" id="a" value="horse" size="10" /></label>
+  <label>b <input type="text" id="b" value="ros" size="10" /></label>
+  <select id="kind" onchange="setup()">
+    <option value="edit">edit distance</option>
+    <option value="lcs">longest common subsequence</option>
+  </select>
+  <button onClick="setup()">Reset</button>
+  <button onClick="stepCells(1)">Step</button>
+  <button onClick="stepCells(1000)">Fill</button>
+  <div id="table"></div>
+  <label>coins <input type="text" id="coins" value="1, 2, 5" size="10" /></label>
+  <label>amount <input type="number" id="amount" value="5" min="0" max="200" style="width: 5em;" /></label>
+  <button onClick="ways()">Count</button>
+  <div id="ways"></div>
+</div>
+<script>
+setup();
+stepCells(1000);
+ways();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf">Dynamic Programming</a> - chapter 3 of Jeff Erickson's free <em>Algorithms</em>, with a careful treatment of how to choose a state.</li>
+<li><a rel="external" href="https://doi.org/10.1090/S0002-9904-1954-09848-8">The Theory of Dynamic Programming</a> - Bellman (1954), an early survey by the method's inventor, including the principle of optimality.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><span></span><a href="../reservoir-sampling/index.html">Reservoir Sampling →</a></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

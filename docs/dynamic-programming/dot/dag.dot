@@ -1,0 +1,8 @@
+digraph dag {
+  rankdir=LR;
+  node [shape=circle, fontname="Times", width=0.6, fixedsize=true];
+  edge [fontname="Times", fontsize=11];
+  f0 [label=<f(0)<br/><font point-size="10" color="gray">1</font>>]; f1 [label=<f(1)<br/><font point-size="10" color="gray">1</font>>]; f2 [label=<f(2)<br/><font point-size="10" color="gray">2</font>>]; f3 [label=<f(3)<br/><font point-size="10" color="gray">3</font>>]; f4 [label=<f(4)<br/><font point-size="10" color="gray">5</font>>]; f5 [label=<f(5)<br/><font point-size="10" color="gray">8</font>>, penwidth=2];
+  f0 -> f1; f1 -> f2; f2 -> f3; f3 -> f4; f4 -> f5;
+  f0 -> f2 [constraint=false]; f1 -> f3 [constraint=false]; f2 -> f4 [constraint=false]; f3 -> f5 [constraint=false];
+}

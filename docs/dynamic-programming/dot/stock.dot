@@ -1,0 +1,13 @@
+digraph stock {
+  rankdir=LR;
+  node [shape=circle, fontname="Times", width=0.8, fixedsize=true];
+  edge [fontname="Times"];
+  rest [label="rest", penwidth=2];
+  hold [label="hold"];
+  sold [label="sold"];
+  rest -> hold [label=" buy: −p ", color=blue, fontcolor=blue];
+  hold -> sold [label=" sell: +p ", color=red, fontcolor=red];
+  sold -> rest [label=" cooldown "];
+  rest -> rest [label="wait"];
+  hold -> hold [label="wait"];
+}

@@ -1,0 +1,11 @@
+digraph robtree {
+  node [shape=circle, fontname="Times", width=0.7, fixedsize=true];
+  edge [arrowhead=none];
+  r [label=<<b>3</b><br/><font point-size="10" color="red">8</font><font point-size="10">, </font><font point-size="10" color="blue">9</font>>];
+  a [label=<<b>4</b><br/><font point-size="10" color="red">4</font><font point-size="10">, </font><font point-size="10" color="blue">4</font>>];
+  b [label=<<b>5</b><br/><font point-size="10" color="red">5</font><font point-size="10">, </font><font point-size="10" color="blue">1</font>>];
+  c [label=<<b>1</b><br/><font point-size="10" color="red">1</font><font point-size="10">, </font><font point-size="10" color="blue">0</font>>];
+  d [label=<<b>3</b><br/><font point-size="10" color="red">3</font><font point-size="10">, </font><font point-size="10" color="blue">0</font>>];
+  e [label=<<b>1</b><br/><font point-size="10" color="red">1</font><font point-size="10">, </font><font point-size="10" color="blue">0</font>>];
+  r -> a; r -> b; a -> c; a -> d; b -> e;
+}

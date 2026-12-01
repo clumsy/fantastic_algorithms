@@ -1,0 +1,19 @@
+digraph tree {
+  node [shape=circle, fontname="Times", width=0.5, fixedsize=true];
+  edge [arrowhead=none];
+  a [label="f(5)"];
+  b [label="f(4)"]; c [label="f(3)", color=red, fontcolor=red];
+  a -> b; a -> c;
+  d [label="f(3)", color=red, fontcolor=red]; e [label="f(2)", color=blue, fontcolor=blue];
+  b -> d; b -> e;
+  f [label="f(2)", color=blue, fontcolor=blue]; g [label="f(1)"];
+  c -> f; c -> g;
+  h [label="f(2)", color=blue, fontcolor=blue]; i [label="f(1)"];
+  d -> h; d -> i;
+  j [label="f(1)"]; k [label="f(0)"];
+  e -> j; e -> k;
+  l [label="f(1)"]; m [label="f(0)"];
+  f -> l; f -> m;
+  n [label="f(1)"]; o [label="f(0)"];
+  h -> n; h -> o;
+}
