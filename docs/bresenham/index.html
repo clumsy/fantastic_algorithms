@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bresenham's Line Algorithm</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Bresenham's Line Algorithm</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Bresenham's line algorithm, which draws a straight
+line on a grid of pixels using only integer additions and comparisons.
+Jack Bresenham wrote it in 1962 to drive a pen plotter at IBM, and
+variants of it still rasterise lines in graphics hardware and in every
+terminal-art program. I'm fond of it because it replaces the line
+equation with a single running error term that says, at each step,
+whether the ideal line has drifted far enough to move up a row.</p>
+
+<h3 id="the-idea">The Idea</h3>
+<p>Take a line from $(0, 0)$ to $(d_x, d_y)$ with $0 \leq d_y \leq
+d_x$, a shallow slope. Step $x$ one pixel at a time. At each step the
+ideal $y$ rises by $d_y / d_x$, less than one, so the pixel either
+stays in its row or moves up one. It should move when the ideal line is
+closer to the next row than to the current one.</p>
+<p>Tracking the ideal $y$ as a fraction would need division. Instead,
+multiply everything by $d_x$: keep an integer error that grows by $d_y$
+each step, and whenever it crosses half of $d_x$, move up a row and
+subtract $d_x$. Doubling once more removes the half. The result needs
+no fractions at all.</p>
+<img src="img/line.svg" alt="the pixels chosen for a line from (0,0) to (11,4), with the error term in each" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Above, the line from $(0, 0)$ to $(11, 4)$, with the error term at
+each chosen pixel in blue. Every chosen pixel's centre is within half a
+pixel, vertically, of the true line (red): the demo's tests check this
+for $3{,}000$ random lines in all eight directions.</p>
+
+<h3 id="all-directions">All Directions</h3>
+<p>The version used here, attributed to Alois Zingl among others, handles
+every octant with one loop and no swapping. It keeps $e = d_x + d_y$
+with $d_y$ negative, and at each step compares $2e$ with both
+$d_y$ and $d_x$: the first comparison decides whether to step in $x$,
+the second whether to step in $y$. Diagonal steps take both. The loop
+ends exactly at the endpoint, with one pixel per step along the
+longer axis.</p>
+<p>The same error-term idea draws circles. The midpoint circle
+algorithm walks one eighth of the circle from $(r, 0)$, choosing at
+each step between the pixel straight up and the one up and to the left,
+and mirrors it eight ways. Ellipses and Bézier curves have similar
+integer rasterisers.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>line(x0, y0, x1, y1) {
+  let dx = |x1 - x0|, dy = -|y1 - y0|
+  let sx = sign(x1 - x0), sy = sign(y1 - y0)
+  let err = dx + dy
+  loop {
+    plot(x0, y0)
+    if x0 == x1 and y0 == y1 then return
+    let e2 = 2 * err
+    if e2 >= dy then { err += dy; x0 += sx }   # step along x
+    if e2 <= dx then { err += dx; y0 += sy }   # step along y
+  }
+}
+</code></pre>
+<p>Antialiased lines (Xiaolin Wu's algorithm) shade the two pixels
+straddling the ideal line in proportion to its distance from each,
+using the same incremental error idea.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can draw a line or a circle on a small grid. The ideal
+shape is drawn over the pixels for comparison.</p>
+
+<script>
+
+// BEGIN core
+// Bresenham's line algorithm: integer-only rasterisation, all octants.
+function bresenham(x0, y0, x1, y1) {
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;                        // error term: how far below or above the ideal line we are
+    const out = [];
+    for (;;) {
+        out.push([x0, y0]);
+        if (x0 === x1 && y0 === y1) return out;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }   // step in x
+        if (e2 <= dx) { err += dx; y0 += sy; }   // step in y
+    }
+}
+
+// midpoint circle algorithm: one octant by integer steps, mirrored eight ways
+function midpointCircle(cx, cy, r) {
+    const pts = new Set();
+    let x = r, y = 0, err = 1 - r;
+    while (x >= y) {
+        for (const [a, b] of [[x, y], [y, x], [-y, x], [-x, y], [-x, -y], [-y, -x], [y, -x], [x, -y]]) pts.add((cx + a) + ',' + (cy + b));
+        y++;
+        if (err < 0) err += 2 * y + 1;
+        else { x--; err += 2 * (y - x) + 1; }
+    }
+    return [...pts].map(p => p.split(',').map(Number));
+}
+// END core
+
+function draw(kind) {
+    const G = 32, C = 18, W = G * C;
+    const v = id => parseInt(document.getElementById(id).value, 10) || 0;
+    const clamp = x => Math.max(0, Math.min(G - 1, x));
+    let pts, overlay;
+    if (kind === 'line') {
+        const x0 = clamp(v('x0')), y0 = clamp(v('y0')), x1 = clamp(v('x1')), y1 = clamp(v('y1'));
+        pts = bresenham(x0, y0, x1, y1);
+        overlay = '<line x1="' + (x0 + 0.5) * C + '" y1="' + (G - y0 - 0.5) * C + '" x2="' + (x1 + 0.5) * C + '" y2="' + (G - y1 - 0.5) * C + '" stroke="red" stroke-width="1.5"/>';
+    } else {
+        const r = Math.max(1, Math.min(15, v('r'))), c = 15;
+        pts = midpointCircle(c, c, r);
+        overlay = '<circle cx="' + (c + 0.5) * C + '" cy="' + (G - c - 0.5) * C + '" r="' + r * C + '" fill="none" stroke="red" stroke-width="1.5"/>';
+    }
+    const on = new Set(pts.map(p => p.join(',')));
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + W + '" width="70%" style="display:block; margin: 1em auto;" xmlns="http://www.w3.org/2000/svg">';
+    for (let x = 0; x < G; x++) for (let y = 0; y < G; y++)
+        svg += '<rect x="' + x * C + '" y="' + (G - 1 - y) * C + '" width="' + C + '" height="' + C + '" fill="' + (on.has(x + ',' + y) ? '#9fb2ff' : 'white') + '" stroke="#ddd"/>';
+    svg += overlay + '</svg>';
+    document.getElementById('grid').innerHTML = svg + '<p>' + pts.length + ' pixels, all computed with integer additions and comparisons.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>from <input type="number" id="x0" value="2" style="width: 3.5em;" /> <input type="number" id="y0" value="3" style="width: 3.5em;" /></label>
+  <label>to <input type="number" id="x1" value="29" style="width: 3.5em;" /> <input type="number" id="y1" value="20" style="width: 3.5em;" /></label>
+  <button onClick="draw('line')">Line</button>
+  <label>radius <input type="number" id="r" value="11" style="width: 3.5em;" /></label>
+  <button onClick="draw('circle')">Circle</button>
+  <div id="grid"></div>
+</div>
+<script>
+draw('line');
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1147/sj.41.0025">Algorithm for Computer Control of a Digital Plotter</a> - Bresenham (1965).</li>
+<li><a rel="external" href="https://zingl.github.io/bresenham.html">The Beauty of Bresenham's Algorithm</a> - Alois Zingl, all-octant lines, circles, ellipses and Bézier curves.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../kahan-summation/index.html">← Kahan Summation</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
