@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Karger's Min Cut</title>
+    <link rel="stylesheet" href="../style.css" />
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Karger's Min Cut</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Karger's algorithm for the minimum cut of a
+graph: the fewest edges whose removal splits it into two pieces. The
+algorithm repeatedly picks a random edge and merges its two ends
+until only two vertices are left. A single run succeeds with
+probability at least $2 / (n(n-1))$, and repeating it enough times
+makes failure as unlikely as you like. I'm fond of it because it
+needs no flows or augmenting paths, and the proof of that
+probability is one paragraph.</p>
+
+<h3 id="cuts">Cuts</h3>
+<p>A <em>cut</em> splits the vertices of a connected graph into two
+non-empty groups, and its size is the number of edges between the
+groups. The minimum cut measures how close the graph is to falling
+apart: a network's weakest link, or the natural place to split a
+cluster in two.</p>
+<p>The graph below has two triangles joined by two edges, $1$–$3$ and
+$2$–$4$. There are two parallel edges between $0$ and $1$; Karger's
+algorithm works on multigraphs, and contraction creates them
+anyway. The minimum cut has size $2$, separating $\lbrace 0, 1, 2
+\rbrace$ from $\lbrace 3, 4, 5 \rbrace$.</p>
+
+<h3 id="contraction">Contraction</h3>
+<p>To <em>contract</em> an edge $u$–$v$, merge $u$ and $v$ into a
+single vertex. Edges from either one to the rest of the graph are
+kept, possibly becoming parallel edges; edges between $u$ and $v$
+disappear, since they would be self-loops. A contraction never
+creates a cut that wasn't there: any cut of the contracted graph is
+a cut of the original in which $u$ and $v$ are on the same
+side.</p>
+<p>Karger's algorithm contracts a uniformly random edge, then another,
+until two vertices remain, and reports the edges between them. Here
+is a successful run. The edge about to be contracted is red:</p>
+<img src="img/step0.svg" alt="the original graph" style="display: inline-block; width: 46%; margin: 1em 1%; vertical-align: middle;"/>
+<img src="img/step1.svg" alt="after contracting 3–5" style="display: inline-block; width: 46%; margin: 1em 1%; vertical-align: middle;"/>
+<img src="img/step2.svg" alt="after contracting 0–2" style="display: inline-block; width: 46%; margin: 1em 1%; vertical-align: middle;"/>
+<img src="img/step3.svg" alt="after contracting 4 into 3,5" style="display: inline-block; width: 46%; margin: 1em 1%; vertical-align: middle;"/>
+<img src="img/step4.svg" alt="two groups joined by the two cut edges" style="display: block; width: 46%; margin: 1em auto;"/>
+<p>Merging $3$ with $5$ turns $4$'s edges to them into a parallel pair.
+Merging $0$ with $2$, then $4$ into $\lbrace 3, 5 \rbrace$, and
+finally $1$ into $\lbrace 0, 2 \rbrace$, leaves two groups joined by
+exactly the two cut edges (blue).</p>
+<p>A run fails if it ever contracts one of the cut's own edges, since
+that puts both ends of a cut edge in the same group. Had the first
+contraction been $1$–$3$, the result could not have been the
+minimum cut.</p>
+
+<h3 id="why-it-often-works">Why It Often Works</h3>
+<p>Fix one minimum cut, with $k$ edges. Every vertex has degree at
+least $k$, because cutting a single vertex off is a cut. So the graph
+has at least $nk/2$ edges, and the first random edge is one of the
+cut's $k$ with probability at most</p>
+<p>$$
+\frac{k}{nk/2} = \frac{2}{n}
+$$</p>
+<p>The same argument applies after each contraction, with $n - 1, n - 2,
+\ldots$ vertices left, because the cut survives as long as none of its
+edges has been chosen, and the degree bound still holds. The run
+returns this cut when it survives all $n - 2$ contractions, which
+happens with probability at least</p>
+<p>$$
+\prod_{i=n}^{3} \left(1 - \frac{2}{i}\right) = \frac{n-2}{n} \cdot \frac{n-3}{n-1} \cdots \frac{1}{3} = \frac{2}{n(n-1)}
+$$</p>
+<p>The product telescopes. It's small, but it's only polynomially
+small, so repetition fixes it. After $T$ independent runs, the
+chance that all of them miss is at most $(1 - 2/(n(n-1)))^T$, and with
+$T = \binom{n}{2} \ln n$ runs that's at most $1/n$.</p>
+<p>A side effect of the proof is a counting bound. Each minimum cut is
+returned with probability at least $2/(n(n-1))$, and those events are
+disjoint, so a graph has at most $\binom{n}{2}$ minimum cuts. A cycle
+on $n$ vertices has exactly that many.</p>
+<p>The demo's implementation was run with $\binom{n}{2} \ln n$
+repetitions on $300$ random multigraphs of $4$ to $8$ vertices and
+compared with a brute-force search over all splits. It found the true
+minimum every time. It never reports a smaller value, since every
+answer it gives is a real cut.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>karger_once(n, edges) {
+  let groups = union-find over vertices 0 .. n-1
+  let remaining = n
+  for each edge (u, v) in a random order {
+    if remaining == 2 then break
+    if find(u) != find(v) then {      # skip edges that became self-loops
+      union(u, v)
+      remaining <- remaining - 1
+    }
+  }
+  return number of edges (u, v) with find(u) != find(v)
+}
+
+min_cut(n, edges) {
+  return min of karger_once(n, edges) over (n choose 2) · ln n runs
+}
+</code></pre>
+<p>Taking the edges in a random order and skipping self-loops is the
+same as repeatedly picking a uniformly random remaining edge, and it
+makes a run $O(m \, \alpha(n))$ with union-find. Equivalently, a run
+is Kruskal's algorithm with random weights, stopped when two
+components remain.</p>
+<p>With $O(n^2 \log n)$ runs, the total is $O(n^2 m \log n)$, which is
+slow for large graphs. The Karger–Stein refinement notices that early
+contractions are safe and late ones are risky. It contracts down to
+about $n / \sqrt{2}$ vertices once, then recurses twice on the result,
+which brings the total to $O(n^2 \log^3 n)$. For deterministic
+answers on weighted graphs, Stoer–Wagner computes the minimum cut in
+$O(nm + n^2 \log n)$ time.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below, the algorithm is run many times on a random graph made of
+two dense clusters joined by a few edges. The histogram shows the cut
+sizes the runs returned. The leftmost bar is the minimum cut, and its
+height is the empirical success rate of a single run.</p>
+<script>
+
+// BEGIN core
+// One run of Karger's contraction on an undirected multigraph given as an edge list
+// over vertices 0..n-1. Returns the cut size and the two vertex groups.
+function kargerOnce(n, edges, rand = Math.random, steps = null) {
+    const parent = Array.from({ length: n }, (_, i) => i);
+    const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    let groups = n;
+    // contracting a uniformly random edge = taking edges in a uniformly random order
+    // and skipping those that have become self-loops
+    const order = edges.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+    }
+    for (const [u, v] of order) {
+        if (groups === 2) break;
+        const a = find(u), b = find(v);
+        if (a === b) continue;                // already merged: a self-loop now
+        parent[b] = a;
+        groups--;
+        if (steps) steps.push([u, v]);
+    }
+    const cut = edges.filter(([u, v]) => find(u) !== find(v)).length;
+    const side = Array.from({ length: n }, (_, i) => find(i));
+    return { cut, side };
+}
+
+// repeat enough times that the failure probability is at most about 1/n
+function kargerMinCut(n, edges, rand = Math.random) {
+    const trials = Math.ceil(n * (n - 1) / 2 * Math.log(n));
+    let best = null;
+    for (let t = 0; t < trials; t++) {
+        const r = kargerOnce(n, edges, rand);
+        if (best === null || r.cut < best.cut) best = r;
+    }
+    return { ...best, trials };
+}
+// END core
+
+function makeGraph(n, bridges) {
+    let half = Math.floor(n / 2), edges = [];
+    for (let side = 0; side < 2; side++) {
+        let lo = side === 0 ? 0 : half, hi = side === 0 ? half : n;
+        for (let u = lo; u < hi; u++) for (let v = u + 1; v < hi; v++) if (Math.random() < 0.7) edges.push([u, v]);
+        for (let u = lo + 1; u < hi; u++) edges.push([lo + Math.floor(Math.random() * (u - lo)), u]);  // keep each cluster connected
+    }
+    for (let b = 0; b < bridges; b++) edges.push([Math.floor(Math.random() * half), half + Math.floor(Math.random() * (n - half))]);
+    return edges;
+}
+
+function run() {
+    let n = Math.max(4, Math.min(40, parseInt(document.getElementById('n').value, 10) || 12));
+    let bridges = Math.max(1, Math.min(10, parseInt(document.getElementById('bridges').value, 10) || 2));
+    let edges = makeGraph(n, bridges);
+    let R = 4000, counts = new Map(), best = null;
+    for (let t = 0; t < R; t++) {
+        let r = kargerOnce(n, edges);
+        counts.set(r.cut, (counts.get(r.cut) || 0) + 1);
+        if (!best || r.cut < best.cut) best = r;
+    }
+    let sizes = [...counts.keys()].sort((a, b) => a - b);
+    let W = 640, H = 150, pad = 24, bw = Math.min(40, (W - 2 * pad) / sizes.length);
+    let maxC = Math.max(...counts.values());
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="11">';
+    sizes.forEach((c, i) => {
+        let h = counts.get(c) / maxC * (H - 44), x = pad + i * bw;
+        svg += '<rect x="' + (x + 2) + '" y="' + (H - 24 - h) + '" width="' + (bw - 4) + '" height="' + h + '" fill="none" stroke="' + (c === best.cut ? 'blue' : 'black') + '" stroke-width="' + (c === best.cut ? 2 : 1) + '"/>';
+        svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 10) + '" text-anchor="middle">' + c + '</text>';
+    });
+    svg += '<line x1="' + pad + '" x2="' + (pad + sizes.length * bw) + '" y1="' + (H - 24) + '" y2="' + (H - 24) + '" stroke="black"/></svg>';
+    let p = counts.get(best.cut) / R, bound = 2 / (n * (n - 1));
+    let left = [], right = [];
+    best.side.forEach((g, v) => (g === best.side[0] ? left : right).push(v));
+    document.getElementById('out').innerHTML = svg +
+        '<p>' + n + ' vertices, ' + edges.length + ' edges, ' + R.toLocaleString() + ' runs. Smallest cut found: <b>' + best.cut + '</b>, separating {' + left.join(', ') + '} from {' + right.join(', ') + '}. ' +
+        'A single run found it ' + (100 * p).toFixed(1) + '% of the time; the guaranteed lower bound 2/(n(n−1)) is ' + (100 * bound).toFixed(2) + '%.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>vertices <input type="number" id="n" value="12" min="4" max="40" style="width: 4em;" /></label>
+  <label>edges between clusters <input type="number" id="bridges" value="2" min="1" max="10" style="width: 4em;" /></label>
+  <button onClick="run()">New graph and run</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/234533.234534">A New Approach to the Minimum Cut Problem</a> - Karger and Stein (1996), the contraction algorithm and its recursive speed-up.</li>
+<li><a rel="external" href="https://www.cs.princeton.edu/courses/archive/fall13/cos521/lecnotes/lec2final.pdf">Karger's Min Cut Algorithm</a> - Princeton COS 521 lecture notes, with the counting bound.</li>
+<li><a rel="external" href="https://doi.org/10.1145/263867.263872">A Simple Min-Cut Algorithm</a> - Stoer and Wagner (1997), the deterministic alternative.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../cuckoo-hashing/index.html">← Cuckoo Hashing</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

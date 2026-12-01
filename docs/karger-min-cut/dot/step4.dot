@@ -1,0 +1,9 @@
+graph g {
+  layout=neato;
+  node [shape=ellipse, fontname="Times", style=filled, fillcolor=white];
+  edge [fontname="Times"];
+  g0 [label="0,1,2", pos="0.43,0.80!", penwidth=2];
+  g4 [label="3,4,5", pos="3.53,0.80!", penwidth=2];
+  g0 -- g4 [color=blue, penwidth=2];
+  g0 -- g4 [color=blue, penwidth=2];
+}
