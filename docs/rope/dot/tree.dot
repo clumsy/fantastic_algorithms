@@ -1,0 +1,12 @@
+digraph rope {
+  node [fontname="Times", shape=circle, width=0.5, fixedsize=true];
+  edge [arrowhead=none];
+  r [label="11"]; a [label="5"]; b [label="5"];
+  l1 [shape=box, width=0.9, label="\"Hello\"", style=rounded];
+  l2 [shape=box, width=0.9, label="\"_my_na\"", style=rounded];
+  l3 [shape=box, width=0.9, label="\"me_is\"", style=rounded];
+  l4 [shape=box, width=0.9, label="\"_Simon\"", style=rounded];
+  r -> a; r -> b; a -> l1; a -> l2; b -> l3; b -> l4;
+  r [xlabel=<<font color="gray" point-size="10">length 22</font>>];
+  r [color=red, fontcolor=red, penwidth=2]; b [color=red, fontcolor=red, penwidth=2]; l3 [color=red, fontcolor=red, penwidth=2];
+}
