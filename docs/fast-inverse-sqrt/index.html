@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Fast Inverse Square Root</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Fast Inverse Square Root</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the "fast inverse square root" from the Quake
+III Arena source, which computes $1/\sqrt{x}$ for a 32-bit float with
+one integer shift, one subtraction from a magic constant, and one step
+of Newton's method, accurate to $0.18\%$. Normalising vectors for
+lighting needs $1/\sqrt{x}$ constantly, and in 1999 division and square
+root were slow. I'm fond of it because it works by reading a float's
+bits as an integer, which is a crude but surprisingly good
+logarithm.</p>
+
+<h3 id="bits-as-a-logarithm">Bits as a Logarithm</h3>
+<p>A positive float $x = (1 + m) \cdot 2^{e}$ is stored as the integer
+$I_x = 2^{23}(e + 127) + 2^{23} m$, with $m \in [0, 1)$ the mantissa
+fraction. Since $\log_2(1 + m) \approx m$, reading the bits as an
+integer gives approximately</p>
+<p>$$
+I_x \approx 2^{23}\left(\log_2 x + 127\right)
+$$</p>
+<p>off by a small wobble between powers of two:</p>
+<img src="img/log.svg" alt="the integer view of a float follows a scaled logarithm" style="display: block; width: 75%; margin: 2em auto;"/>
+
+<h3 id="the-magic-constant">The Magic Constant</h3>
+<p>Taking logarithms, $y = x^{-1/2}$ means $\log_2 y = -\frac{1}{2}
+\log_2 x$. Translating both sides through the approximation above:</p>
+<p>$$
+I_y \approx \tfrac{3}{2} \cdot 2^{23} \cdot 127 - \tfrac{1}{2} I_x
+$$</p>
+<p>So <code>magic - (i >> 1)</code>, with <code>magic</code> near $\frac{3}{2}
+\cdot 2^{23} \cdot 127 = $ <code>0x5F400000</code>, is already a rough
+inverse square root. Adjusting the constant slightly to balance the
+wobble's error gives the famous <code>0x5F3759DF</code>, and a
+relative error within $3.5\%$.</p>
+<p>One Newton step for $f(y) = 1/y^2 - x$ then refines it:</p>
+<p>$$
+y \leftarrow y \left(\tfrac{3}{2} - \tfrac{x}{2} y^2\right)
+$$</p>
+<p>Newton's method roughly squares the relative error each step, so
+$3.4\%$ becomes $0.175\%$, and a second step would give $0.0005\%$:</p>
+<img src="img/error.svg" alt="relative error of the guess and after one Newton step, over one period" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>The error repeats every factor of $4$ in $x$, so one period shows all
+of it. The demo's tests measure maxima of $0.0344$ for the guess,
+$0.00175$ after one step and $4.7 \times 10^{-6}$ after two, and
+confirm that Chris Lomont's constant <code>0x5F375A86</code>, found by
+optimising for the result <em>after</em> the Newton step, does slightly
+better.</p>
+
+<h3 id="today">Today</h3>
+<p>Modern CPUs have a dedicated instruction (<code>rsqrtss</code> on
+x86, <code>frsqrte</code> on ARM) that gives a $12$-bit estimate in a
+few cycles, and compilers use it, so the trick is no longer faster. The
+idea lives on: reading floats as integers gives fast approximate
+logarithms and exponentials, and the same constant-and-shift approach
+gives approximate cube roots and reciprocals.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>fast_inv_sqrt(x) {                      # x a positive 32-bit float
+  let i = bits of x as a 32-bit integer
+  i <- 0x5F3759DF - (i >> 1)            # the initial guess, in integer arithmetic
+  let y = i reinterpreted as a float
+  y <- y * (1.5 - 0.5 * x * y * y)      # one step of Newton's method
+  return y
+}
+</code></pre>
+<p>In C the reinterpretation should use <code>memcpy</code> or a union;
+the original pointer cast is undefined behaviour under strict aliasing.
+The demo does it with a <code>Float32Array</code> and a
+<code>Uint32Array</code> sharing one buffer.</p>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can compute the fast inverse square root of any number,
+see the intermediate bits, and try other magic constants.</p>
+
+<script>
+
+// BEGIN core
+// The Quake III fast inverse square root: reinterpret the float's bits as an
+// integer, which is roughly a scaled log2, and get 1/sqrt(x) by a shift and a subtraction.
+const buf = new ArrayBuffer(4), f32 = new Float32Array(buf), u32 = new Uint32Array(buf);
+
+function bitsOf(x) { f32[0] = x; return u32[0]; }
+function floatOf(i) { u32[0] = i >>> 0; return f32[0]; }
+
+function fastInvSqrt(x, magic = 0x5f3759df, newtonSteps = 1) {
+    const half = 0.5 * x;
+    let y = floatOf(magic - (bitsOf(x) >>> 1));   // the initial guess
+    for (let k = 0; k < newtonSteps; k++) y = Math.fround(y * (1.5 - half * y * y));  // Newton's method for 1/y^2 - x = 0
+    return y;
+}
+
+function maxRelativeError(magic, newtonSteps, samples = 20000) {
+    let worst = 0;
+    for (let i = 0; i < samples; i++) {
+        const x = Math.fround(1 + 3 * i / samples);   // the error repeats every factor of 4
+        worst = Math.max(worst, Math.abs(fastInvSqrt(x, magic, newtonSteps) * Math.sqrt(x) - 1));
+    }
+    return worst;
+}
+// END core
+
+function run() {
+    const x = Math.fround(parseFloat(document.getElementById('x').value));
+    const magic = parseInt(document.getElementById('magic').value, 16) >>> 0;
+    if (!(x > 0)) { document.getElementById('out').innerHTML = '<p>Enter a positive number.</p>'; return; }
+    const i = bitsOf(x), g = floatOf(magic - (i >>> 1)), y1 = fastInvSqrt(x, magic, 1), y2 = fastInvSqrt(x, magic, 2), exact = 1 / Math.sqrt(x);
+    const hex = v => '0x' + (v >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    document.getElementById('out').innerHTML = '<ul>' +
+        '<li>bits of x: ' + hex(i) + ', so magic − (bits ≫ 1) = ' + hex(magic - (i >>> 1)) + '</li>' +
+        '<li>initial guess ' + g.toPrecision(7) + ' (error ' + (100 * (g / exact - 1)).toFixed(3) + '%)</li>' +
+        '<li>after one Newton step ' + y1.toPrecision(7) + ' (error ' + (100 * (y1 / exact - 1)).toFixed(4) + '%)</li>' +
+        '<li>after two ' + y2.toPrecision(7) + ' (error ' + (100 * (y2 / exact - 1)).toFixed(6) + '%)</li>' +
+        '<li>exact 1/√x = ' + exact.toPrecision(7) + '</li></ul>' +
+        '<p>Worst relative error over all x with this constant: guess ' + (100 * maxRelativeError(magic, 0)).toFixed(3) + '%, one step ' + (100 * maxRelativeError(magic, 1)).toFixed(4) + '%.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>x <input type="text" id="x" value="2" size="10" /></label>
+  <label>magic <select id="magic"><option value="5F3759DF">0x5F3759DF (Quake III)</option><option value="5F375A86">0x5F375A86 (Lomont)</option><option value="5F400000">0x5F400000 (no tuning)</option></select></label>
+  <button onClick="run()">Compute</button>
+  <div id="out"></div>
+</div>
+<script>
+run();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://web.archive.org/web/20090228101111/http://www.lomont.org/Math/Papers/2003/InvSqrt.pdf">Fast Inverse Square Root</a> - Chris Lomont (2003), the analysis and the improved constant.</li>
+<li><a rel="external" href="https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/q_math.c">q_math.c</a> - the original Q_rsqrt in the Quake III Arena source.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../bresenham/index.html">← Bresenham's Line Algorithm</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
