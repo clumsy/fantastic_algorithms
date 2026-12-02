@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Convex Hull by Monotone Chain</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Convex Hull by Monotone Chain</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Andrew's monotone chain algorithm for the convex
+hull of a set of points: the smallest convex polygon containing them
+all, like a rubber band snapped around nails. It sorts the points and
+then makes one pass in each direction with a stack, $O(n \log n)$ in
+total, and handles collinear and duplicate points without special
+cases. The hull is the first step of many geometric computations, such
+as the farthest pair, found here with rotating calipers. I'm fond of it
+because the whole test is the sign of one cross product.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Sort the points from left to right and walk along them, keeping a chain that must always turn the same way. When a new point would make the chain bend inwards, the previous point cannot be on the hull, so drop it. One pass builds the bottom of the hull and a pass back builds the top.</p>
+
+<h3 id="turning-left">Turning Left</h3>
+<p>For three points $o$, $a$, $b$, the cross product $(a - o) \times (b
+- o) = (a_x - o_x)(b_y - o_y) - (a_y - o_y)(b_x - o_x)$ is positive when
+the path $o \to a \to b$ turns left, negative when it turns right, and
+zero when the points are collinear. Sort the points by $x$, breaking
+ties by $y$. Walk them left to right, pushing each onto a stack; before
+pushing, pop the top while the last two stack points and the new point
+fail to turn left. What remains is the <em>lower hull</em> (blue). The
+same walk right to left gives the <em>upper hull</em> (red):</p>
+<img src="img/hull.svg" alt="sixteen points with their lower hull in blue and upper hull in red" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Each point is pushed once and popped at most once per half, so after
+sorting the work is linear. Using "at most zero" rather than "below
+zero" as the popping test drops collinear points from the hull, keeping
+only its corners.</p>
+
+<h3 id="rotating-calipers">Rotating Calipers</h3>
+<p>The farthest pair of points is a pair of hull vertices. Rotate a pair
+of parallel lines around the hull, one touching each side: for each
+hull edge in turn, advance a second pointer to the vertex farthest from
+that edge, which only ever moves forward. Each such antipodal pair is a
+candidate, and both pointers go around once, so the diameter costs
+$O(h)$ for a hull of $h$ vertices. Of $10^6$ random points in a disk,
+$336$ were on the hull, found in $0.65$ seconds in Node; in a square
+only $35$, since the hull of random points in a polygon grows only
+logarithmically.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>convex_hull(points) {
+  sort points by (x, y)
+  lower <- []
+  for p in points {
+    while |lower| >= 2 and cross(lower[-2], lower[-1], p) <= 0: pop lower
+    push p onto lower
+  }
+  upper <- the same over the points in reverse order
+  return lower without its last point, then upper without its last point
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Click to add points, or scatter random ones. The hull is blue and its
+diameter red.</p>
+
+<script>
+
+// BEGIN core
+// Andrew's monotone chain: the convex hull in O(n log n). Sort the points by x,
+// then build the lower and the upper hull with a stack, popping the last point
+// while it would make a clockwise (or straight) turn.
+function cross(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+
+function convexHull(points, stats = null) {      // returns the hull counter-clockwise, without repeats
+    const P = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (P.length < 3) return [...new Map(P.map(p => [p.join(), p])).values()];
+    const half = list => {
+        const h = [];
+        for (const p of list) {
+            while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) { h.pop(); if (stats) stats.pops++; }
+            h.push(p);
+        }
+        h.pop();                                  // the last point starts the other half
+        return h;
+    };
+    const hull = half(P).concat(half(P.slice().reverse()));
+    return hull.length ? hull : [P[0]];
+}
+
+// rotating calipers on the hull: the diameter (farthest pair) in O(h)
+function diameter(hull) {
+    const h = hull.length;
+    if (h === 1) return { d: 0, pair: [hull[0], hull[0]] };
+    if (h === 2) return { d: Math.hypot(hull[0][0] - hull[1][0], hull[0][1] - hull[1][1]), pair: hull };
+    let best = 0, pair = null, j = 1;
+    for (let i = 0; i < h; i++) {
+        const a = hull[i], b = hull[(i + 1) % h];
+        while (Math.abs(cross(a, b, hull[(j + 1) % h])) > Math.abs(cross(a, b, hull[j]))) j = (j + 1) % h;
+        for (const p of [a, b]) { const d = Math.hypot(p[0] - hull[j][0], p[1] - hull[j][1]); if (d > best) { best = d; pair = [p, hull[j]]; } }
+    }
+    return { d: best, pair };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let chP = [];
+function chDraw(msg) {
+    const st = { pops: 0 }, H = chP.length ? convexHull(chP, st) : [], D = H.length ? diameter(H) : null, S = 380;
+    let svg = '<svg id="chsvg" viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" style="max-width: 100%; border: 1px solid #ccc; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg">';
+    if (H.length > 1) svg += '<polygon points="' + H.map(p => p[0] * S + ',' + p[1] * S).join(' ') + '" fill="#eef2ff" stroke="blue" stroke-width="1.5"/>';
+    if (D && D.d > 0) svg += '<line x1="' + D.pair[0][0] * S + '" y1="' + D.pair[0][1] * S + '" x2="' + D.pair[1][0] * S + '" y2="' + D.pair[1][1] * S + '" stroke="red" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    const small = chP.length > 2000;
+    for (const p of chP) svg += '<circle cx="' + p[0] * S + '" cy="' + p[1] * S + '" r="' + (small ? 0.8 : 3) + '" fill="black"/>';
+    document.getElementById('chout').innerHTML = svg + '</svg><p>' + escapeHtml(msg) + ' ' + chP.length.toLocaleString() + ' points, ' + H.length + ' on the hull, ' + st.pops.toLocaleString() + ' pops' + (D ? ', diameter ' + (D.d * S).toFixed(1) + ' px' : '') + '.</p>';
+    document.getElementById('chsvg').addEventListener('click', ev => { const r = ev.currentTarget.getBoundingClientRect(); chP.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]); chDraw('Added a point.'); });
+}
+function chRandom(n, disk) {
+    chP = Array.from({ length: n }, () => { if (!disk) return [0.05 + 0.9 * Math.random(), 0.05 + 0.9 * Math.random()]; const a = Math.random() * 2 * Math.PI, r = 0.45 * Math.sqrt(Math.random()); return [0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a)]; });
+    chDraw('Random points.');
+}
+
+</script>
+<div id="demo">
+  <button onClick="chRandom(30, true)">30 in a disk</button>
+  <button onClick="chRandom(100000, true)">100,000 in a disk</button>
+  <button onClick="chRandom(100000, false)">100,000 in a square</button>
+  <button onClick="chP = []; chDraw('Cleared.')">Clear</button>
+  <div id="chout"></div>
+</div>
+<script>
+chRandom(30, true);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0020-0190(79)90072-3">Another Efficient Algorithm for Convex Hulls in Two Dimensions</a> - Andrew (1979), the monotone chain.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Rotating_calipers">Rotating calipers</a> - Wikipedia, with the diameter, width and minimum bounding box.</li>
+<li><a href="../welzl/index.html">Welzl's Smallest Enclosing Circle</a> - another shape wrapped around a point set.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../closest-pair/index.html">← Closest Pair of Points</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
