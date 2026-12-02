@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="392pt" height="392pt" viewBox="0 0 392 392" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M40,328 L374.4,328" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<path d="M40,328 L40,28.8" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<path d="M84,284 L128,196" fill="none" stroke="blue" stroke-width="2"/>
+<path d="M128,196 L128,108" fill="none" stroke="blue" stroke-width="2"/>
+<path d="M128,108 L172,64" fill="none" stroke="blue" stroke-width="2"/>
+<path d="M172,64 L260,64" fill="none" stroke="blue" stroke-width="2"/>
+<path d="M172,240 L216,152" fill="none" stroke="red" stroke-width="2"/>
+<path d="M216,152 L348,108" fill="none" stroke="red" stroke-width="2"/>
+<path d="M260,284 L304,196" fill="none" stroke="#2a8a2a" stroke-width="2"/>
+<circle cx="84" cy="284" r="5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="128" cy="196" r="5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="128" cy="108" r="5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="172" cy="64" r="5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="260" cy="64" r="5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="172" cy="240" r="5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="216" cy="152" r="5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="348" cy="108" r="5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="260" cy="284" r="5" fill="#2a8a2a" stroke="#2a8a2a" stroke-width="1"/>
+<circle cx="304" cy="196" r="5" fill="#2a8a2a" stroke="#2a8a2a" stroke-width="1"/>
+<circle cx="216" cy="152" r="10" fill="none" stroke="black" stroke-width="1" stroke-dasharray="5,2"/>
+<circle cx="304" cy="196" r="10" fill="none" stroke="black" stroke-width="1" stroke-dasharray="5,2"/>
+<circle cx="172" cy="64" r="10" fill="none" stroke="black" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="40" y="382" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">3 chains (colours), and an antichain of 3 points (dashed circles)</text>
+</svg>
