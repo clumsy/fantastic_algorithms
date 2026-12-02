@@ -95,7 +95,7 @@ once.</p>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n + m)$ expected, $O(nm)$ worst case" data-memory="$O(1)$">
 <li><strong>Time:</strong> $O(n + m)$ expected for a pattern of length $m$ in a text of length $n$; $O(nm)$ in the worst case, when every window's hash collides and needs a check. The longest repeated substring by binary search on the length is $O(n \log n)$ expected.</li>
 <li><strong>Memory:</strong> $O(1)$ for one search; $O(n)$ for the hash set of the repeated-substring search.</li>
 </ul>

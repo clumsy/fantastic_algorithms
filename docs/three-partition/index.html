@@ -79,7 +79,7 @@ middle or heuristics take over.</p>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n S^2)$" data-memory="$O(S^2)$; $O(n S^2)$ to recover the groups">
 <li><strong>Time:</strong> $O(n S^2)$ with $S$ the target sum of each group: for each number, every reachable pair of the first two group sums is extended three ways.</li>
 <li><strong>Memory:</strong> $O(S^2)$ to decide; the demo keeps one choice table per number to recover the groups, $O(n S^2)$ bytes.</li>
 </ul>

@@ -244,6 +244,39 @@ table.bits td.on {
     line-height: 1.5;
 }
 
+/* Complexity cheat sheet (complexity.html, written by tools/cheatsheet.py) */
+.cheatsheet-wrap {
+    overflow-x: auto;
+}
+
+table.cheatsheet {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.8em;
+    line-height: 1.4;
+}
+
+table.cheatsheet th, table.cheatsheet td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.35em 0.6em;
+    border-bottom: 1px solid var(--rule);
+}
+
+table.cheatsheet th {
+    position: sticky;
+    top: 0;
+    background: var(--bg, inherit);
+}
+
+table.cheatsheet {
+    table-layout: fixed;
+}
+
+table.cheatsheet th:first-child {
+    width: 30%;
+}
+
 nav.pager {
     width: 90%;
     margin: 0 auto;

@@ -421,7 +421,7 @@ you're holding a share), add it.</p>
 </ul>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="states times transitions; $O(nm)$ for edit distance" data-memory="one entry per state; $O(nm)$ for edit distance">
 <li><strong>Time:</strong> The number of states times the work per transition. Edit distance and LCS on strings of lengths $n$ and $m$ fill $nm$ cells at $O(1)$ each, $O(nm)$; counting coin change ways for an amount $A$ with $c$ coins is $O(cA)$.</li>
 <li><strong>Memory:</strong> One entry per state: $O(nm)$ for the full tables, which the demo keeps so it can trace a solution back. When only the value is needed, two rows suffice, $O(\min(n, m))$; coin change needs $O(A)$.</li>
 </ul>

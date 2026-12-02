@@ -135,7 +135,7 @@ Extending the Bit-parallel Approximate String Matching Algorithm of
 Myers</em> gives a readable derivation of these update rules.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\lceil m / w \rceil n)$" data-memory="$O(m)$">
 <li><strong>Time:</strong> $O(n)$ word operations for a text of length $n$ and a pattern that fits in a word, against $O(nm)$ for the plain table; $O(\lceil m / w \rceil n)$ for longer patterns and word size $w$.</li>
 <li><strong>Memory:</strong> One bit mask per distinct pattern character, $O(m)$, and a few state words.</li>
 </ul>

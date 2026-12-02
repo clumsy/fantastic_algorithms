@@ -11,6 +11,7 @@
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
     <script src="../figures.js"></script>
+    <script src="../player.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -109,7 +110,7 @@ aba becomes |a|b|a|. The demo's two-array version matched brute-force
 expansion at every centre on $3{,}000$ random strings.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n)$" data-memory="$O(n)$">
 <li><strong>Time:</strong> $O(n)$: the right edge of the rightmost palindrome only moves forward, so the total work of the expansions is linear.</li>
 <li><strong>Memory:</strong> $O(n)$ for the two radius arrays.</li>
 </ul>
@@ -151,12 +152,47 @@ function longestPalindrome(s) {
     }
     return s.substr(best[0], best[1]);
 }
+// the odd-radius pass one step at a time, for the step-through player
+function manacherSteps(s) {
+    const n = s.length, d1 = new Array(n).fill(0), frames = [];
+    let l = 0, r = -1;
+    const snap = (line, i, k, note, extra = {}) => frames.push({ line, i, k, l, r, d1: d1.slice(), note, ...extra });
+    for (let i = 0; i < n; i++) {
+        let k = 1;
+        if (i > r) snap(1, i, 1, (r < 0 ? 'i = ' + i + ': no palindrome found yet' : 'i = ' + i + ' is right of the palindrome [' + l + ', ' + r + ']') + ': start from radius 1');
+        else { const m = l + r - i; k = Math.min(d1[m], r - i + 1); snap(1, i, k, 'i = ' + i + ' mirrors ' + m + ' inside [' + l + ', ' + r + ']: start from min(d1[' + m + '], r - i + 1) = min(' + d1[m] + ', ' + (r - i + 1) + ') = ' + k, { mirror: m }); }
+        const from = k;
+        while (i - k >= 0 && i + k < n && s[i - k] === s[i + k]) k++;
+        d1[i] = k;
+        snap(2, i, k, (k > from ? 'expand by ' + (k - from) : 'no expansion') + ': d1[' + i + '] = ' + k + ', the palindrome ' + s.substr(i - k + 1, 2 * k - 1), { from });
+        if (i + k - 1 > r) { l = i - k + 1; r = i + k - 1; snap(3, i, k, 'it reaches past r: the rightmost palindrome is now [' + l + ', ' + r + ']'); }
+    }
+    frames.push({ line: 4, i: -1, k: 0, l, r, d1: d1.slice(), note: 'done: the odd palindromes around every centre, in ' + n + ' steps' });
+    return frames;
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+const MAN_CODE = ['for i in 0 .. n-1 {', '  k <- 1 if i > r, else min(d1[l + r - i], r - i + 1)', '  while s[i - k] = s[i + k]: k <- k + 1;  d1[i] <- k', '  if i + k - 1 > r: [l, r] <- [i - k + 1, i + k - 1]', 'return d1'];
+let manPlayer = null;
+function manDraw(f) {
+    const s = manPlayer.s, n = s.length, CW = 26, X0 = 26, W = X0 + n * CW + 4;
+    let svg = '<svg viewBox="0 0 ' + W + ' 104" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the string, the rightmost palindrome and the odd radii">';
+    svg += '<text x="2" y="44" font-size="15" font-style="italic">s</text><text x="2" y="76" font-size="15">d₁</text>';
+    for (let j = 0; j < n; j++) {
+        const x = X0 + j * CW, box = j >= f.l && j <= f.r, pal = f.i >= 0 && f.line >= 2 && Math.abs(j - f.i) < f.k;
+        svg += '<text x="' + (x + CW / 2) + '" y="14" text-anchor="middle" font-size="11" fill="gray">' + j + '</text>';
+        svg += '<rect x="' + x + '" y="24" width="' + CW + '" height="28" fill="' + (pal ? '#dff2dd' : box ? '#eef2ff' : 'white') + '" stroke="' + (j === f.i ? 'red' : j === f.mirror ? 'blue' : 'black') + '" stroke-width="' + (j === f.i || j === f.mirror ? 2.5 : 1) + '"/>';
+        svg += '<text x="' + (x + CW / 2) + '" y="44" text-anchor="middle" font-size="16">' + escapeHtml(s[j]) + '</text>';
+        const known = j < f.i || (j === f.i && f.line >= 2) || f.line === 4;
+        svg += '<rect x="' + x + '" y="58" width="' + CW + '" height="26" fill="white" stroke="#999999"/><text x="' + (x + CW / 2) + '" y="76" text-anchor="middle" font-size="15">' + (known ? f.d1[j] : '') + '</text>';
+    }
+    if (f.r >= f.l) svg += '<text x="' + (X0 + f.l * CW) + '" y="100" font-size="12" fill="blue">rightmost palindrome [' + f.l + ', ' + f.r + ']</text>';
+    return svg + '</svg>';
+}
 function run() {
     const s = document.getElementById('s').value.slice(0, 60);
     const { d1, d2 } = manacher(s), best = longestPalindrome(s);
@@ -166,6 +202,9 @@ function run() {
     html += '<tr><td style="border:none"><i>d₁</i></td>' + d1.map(v => cell(v)).join('') + '</tr>';
     html += '<tr><td style="border:none"><i>d₂</i></td>' + d2.map(v => cell(v)).join('') + '</tr></table></div>';
     const count = d1.reduce((a, b) => a + b, 0) + d2.reduce((a, b) => a + b, 0);
+    if (!manPlayer) manPlayer = new Player(document.getElementById('manplayer'), { code: MAN_CODE, frames: [], draw: manDraw });
+    manPlayer.s = s.slice(0, 30);                     // read by manDraw
+    manPlayer.load(manacherSteps(manPlayer.s));
     document.getElementById('out').innerHTML = html + '<p>Longest palindrome: <b>' + escapeHtml(best) + '</b> (length ' + best.length + '). Palindromic substrings, counted by position: ' + count + '.</p>';
 }
 
@@ -174,6 +213,8 @@ function run() {
   <label>s <input type="text" id="s" value="abacabacabb" size="30" /></label>
   <button onClick="run()">Compute</button>
   <div id="out"></div>
+  <p>The player steps through the odd radii $d_1$ for the first $30$ characters. The rightmost palindrome $[l, r]$ is shaded, the current centre is outlined red and its mirror blue, and the palindrome found at the centre is green.</p>
+  <div id="manplayer"></div>
 </div>
 <script>
 run();

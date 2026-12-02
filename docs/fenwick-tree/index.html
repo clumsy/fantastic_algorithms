@@ -11,6 +11,8 @@
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
     <script src="../figures.js"></script>
+    <script src="../player.js"></script>
+    <script src="../growth.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -182,7 +184,7 @@ $\text{add}(l, \delta)$ and $\text{add}(r + 1, -\delta)$; a single
 element is then a prefix sum.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log n)$ update and prefix sum, $O(n)$ build" data-memory="$O(n)$">
 <li><strong>Time:</strong> $O(\log n)$ for a point update, a prefix sum and a search for a prefix; $O(n)$ to build from an array.</li>
 <li><strong>Memory:</strong> $n + 1$ numbers, $O(n)$, the same as the array itself.</li>
 </ul>
@@ -252,9 +254,61 @@ class Fenwick {
         return pos + 1;      // n + 1 if the total is below target
     }
 }
+// prefix(i) and then add(i, delta), one frame per tree entry touched, for the step-through player
+function fenwickSteps(a, i, delta) {
+    const f = Fenwick.from(a), frames = [], vals = a.slice();
+    let sum = 0;
+    const snap = (line, j, seen, phase, note) => frames.push({ line, j, seen: seen.slice(), phase, t: f.t.slice(), a: vals.slice(), sum, note });
+    const seen = [];
+    snap(0, -1, seen, 'prefix', 'prefix(' + i + '): start with s = 0');
+    for (let j = i; j > 0; j -= lowbit(j)) {
+        sum += f.t[j]; seen.push(j);
+        snap(1, j, seen, 'prefix', 't[' + j + '] covers positions ' + (j - lowbit(j) + 1) + ' to ' + j + ': s = ' + sum + '; next i = ' + j + ' - ' + lowbit(j) + ' = ' + (j - lowbit(j)));
+    }
+    const touched = [];
+    vals[i - 1] += delta;
+    snap(2, -1, touched, 'add', 'prefix(' + i + ') = ' + sum + ' from ' + seen.length + ' entries; now add(' + i + ', ' + delta + ')');
+    for (let j = i; j <= f.n; j += lowbit(j)) {
+        f.t[j] += delta; touched.push(j);
+        snap(3, j, touched, 'add', 't[' + j + '] covers position ' + i + ': add ' + delta + '; next i = ' + j + ' + ' + lowbit(j) + ' = ' + (j + lowbit(j)));
+    }
+    snap(4, -1, touched, 'add', 'add touched ' + touched.length + ' entries; both operations are O(log n)');
+    return frames;
+}
 // END core
 
 let arr = [], fen = null;
+const FEN_CODE = ['prefix(i): s <- 0', '  while i > 0: s <- s + t[i]; i <- i - lowbit(i)', 'add(i, delta):', '  while i <= n: t[i] <- t[i] + delta; i <- i + lowbit(i)', 'both touch at most log2(n) + 1 entries'];
+let fenPlayer = null;
+function fenDraw(f) {
+    const n = f.a.length, levels = Math.max(1, Math.floor(Math.log2(n)) + 1), CW = Math.min(38, 620 / n), LH = 28, X0 = 20, Y0 = 8, base = Y0 + levels * LH, W = X0 * 2 + n * CW, H = base + 56;
+    const col = f.phase === 'prefix' ? 'red' : 'blue', seen = new Set(f.seen);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="12" aria-label="the tree entries as blocks over the array">';
+    for (let i = 1; i <= n; i++) {
+        const lb = lowbit(i), y = base - (Math.log2(lb) + 1) * LH + 5, x1 = X0 + (i - lb) * CW + 2, x2 = X0 + i * CW - 2, on = seen.has(i), cur = i === f.j;
+        svg += '<rect x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="' + (LH - 10) + '" fill="' + (on ? 'white' : '#eee') + '" stroke="' + (cur ? 'darkorange' : on ? col : 'black') + '" stroke-width="' + (cur ? 3 : on ? 2 : 1) + '"/>';
+        svg += '<text x="' + ((x1 + x2) / 2) + '" y="' + (y + LH / 2) + '" text-anchor="middle" fill="' + (on ? col : 'black') + '">' + f.t[i] + '</text>';
+    }
+    for (let i = 1; i <= n; i++) {
+        svg += '<rect x="' + (X0 + (i - 1) * CW) + '" y="' + (base + 4) + '" width="' + CW + '" height="24" fill="none" stroke="black"/>';
+        svg += '<text x="' + (X0 + (i - 0.5) * CW) + '" y="' + (base + 20) + '" text-anchor="middle">' + f.a[i - 1] + '</text>';
+        svg += '<text x="' + (X0 + (i - 0.5) * CW) + '" y="' + (base + 42) + '" text-anchor="middle" font-size="11" fill="gray">' + i + '</text>';
+    }
+    return svg + '</svg>';
+}
+function fenPlay() {
+    const i = readIndex(), d = parseFloat(document.getElementById('delta').value) || 0;
+    if (i === null) return;
+    if (!fenPlayer) fenPlayer = new Player(document.getElementById('fenplayer'), { code: FEN_CODE, frames: [], draw: fenDraw });
+    fenPlayer.load(fenwickSteps(arr, i, d));
+}
+function fenGrowth() {
+    growthChart(document.getElementById('fengrowth'), { sizes: [1000, 10000, 100000],
+        make: n => ({ a: Array.from({ length: n }, () => Math.floor(Math.random() * 100)), ops: Array.from({ length: n }, () => 1 + Math.floor(Math.random() * n)) }),
+        methods: [{ name: 'Fenwick tree', run: x => { const f = Fenwick.from(x.a); let c = 0; x.ops.forEach((i, k) => { if (k & 1) c += f.prefix(i); else f.add(i, 1); }); return c; }, order: n => n * Math.log2(n) },
+                  { name: 'plain array', run: x => { const a = x.a.slice(); let c = 0; x.ops.forEach((i, k) => { if (k & 1) { let s = 0; for (let j = 0; j < i; j++) s += a[j]; c += s; } else a[i - 1] += 1; }); return c; }, order: n => n * n }],
+        same: (a, b) => a === b });
+}
 
 function load() {
     arr = document.getElementById('array').value.split(',').map(s => parseFloat(s.trim())).filter(v => Number.isFinite(v)).slice(0, 32);
@@ -342,10 +396,17 @@ function render(hl) {
   <label>T <input type="number" id="target" value="40" style="width: 5em;" /></label>
   <button onClick="doFind()">First prefix ≥ T</button>
   <div id="fenwick"></div>
+  <p>The player runs prefix($i$) and then add($i$, $\delta$) with the values above: entries read by the prefix sum are red, entries updated by add blue, and the current one orange.</p>
+  <button onClick="fenPlay()">Play prefix(i), then add(i, δ)</button>
+  <div id="fenplayer"></div>
+  <p>The growth chart times $n$ operations on an array of $n$ numbers, alternating an update at a random position with a prefix sum to a random position. The plain array updates in $O(1)$ but sums each prefix from scratch.</p>
+  <div id="fengrowth"></div>
 </div>
 <script>
 load();
 doQuery();
+fenPlay();
+fenGrowth();
 </script>
 <br />
 

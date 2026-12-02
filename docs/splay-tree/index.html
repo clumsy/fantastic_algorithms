@@ -108,7 +108,7 @@ many rope and range-query implementations splay internally.</p>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log n)$ amortised per access" data-memory="$O(n)$">
 <li><strong>Time:</strong> $O(\log n)$ amortised per access, so $m$ operations on $n$ keys take $O((m + n) \log n)$; a single access can take $O(n)$.</li>
 <li><strong>Memory:</strong> $O(n)$ nodes with a key, two children and a parent, and no balance information.</li>
 </ul>

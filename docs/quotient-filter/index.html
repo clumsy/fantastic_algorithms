@@ -132,7 +132,7 @@ contains(x) {
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(1)$ expected per operation" data-memory="$2^q (r + 3)$ bits">
 <li><strong>Time:</strong> A lookup, insert or delete scans one cluster, $O(1)$ expected while the load factor stays bounded below $1$; clusters grow quickly as the table fills.</li>
 <li><strong>Memory:</strong> $2^q$ slots of $r + 3$ bits each, for $q$ quotient bits and $r$ remainder bits. The demo keeps the remainders and the three flags in separate typed arrays for readability, which uses more bytes per slot.</li>
 </ul>

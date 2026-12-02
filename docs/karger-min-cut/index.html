@@ -142,7 +142,7 @@ answers on weighted graphs, Stoer–Wagner computes the minimum cut in
 $O(nm + n^2 \log n)$ time.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(m \, \alpha(n))$ per run, $O(n^2 m \log n)$ in all" data-memory="$O(n + m)$">
 <li><strong>Time:</strong> One contraction run is $O(m \, \alpha(n))$ with union-find over the edges in random order. The $O(n^2 \log n)$ runs needed for a high chance of success make $O(n^2 m \log n)$.</li>
 <li><strong>Memory:</strong> $O(n + m)$: the edge list and the union-find arrays, reused for every run.</li>
 </ul>

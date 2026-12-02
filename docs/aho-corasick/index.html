@@ -107,7 +107,7 @@ search(text) {
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(L)$ build, $O(n + z)$ search" data-memory="$O(L)$">
 <li><strong>Time:</strong> $O(L)$ to build the trie and its links for patterns of total length $L$; the search is $O(n + z)$ for a text of length $n$ with $z$ matches, however many patterns there are.</li>
 <li><strong>Memory:</strong> $O(L)$: at most $L + 1$ trie nodes, each with its edges, a failure link and an output link.</li>
 </ul>

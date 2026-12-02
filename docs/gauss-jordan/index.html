@@ -91,7 +91,7 @@ dense systems took $19$ milliseconds in Node.</p>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n^3)$" data-memory="$O(n^2)$">
 <li><strong>Time:</strong> $O(n^3)$ for $n$ equations in $n$ unknowns: $n$ pivots, each eliminating its column from $n$ rows of $n + 1$ entries. Inverting through $[A \mid I]$ is also $O(n^3)$.</li>
 <li><strong>Memory:</strong> $O(n^2)$ for the augmented matrix.</li>
 </ul>

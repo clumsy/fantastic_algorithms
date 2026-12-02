@@ -127,7 +127,7 @@ membership, successor, predecessor, min and max query over $2{,}000$
 random runs.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log \log U)$ per operation" data-memory="$O(U)$; $O(n \log \log U)$ lazily">
 <li><strong>Time:</strong> $O(\log \log U)$ for insert, delete, membership, successor and predecessor, since each operation recurses into a single half-size universe.</li>
 <li><strong>Memory:</strong> $O(U)$ when allocated in full; $O(n \log \log U)$ for $n$ keys when clusters are created lazily in a hash map, as in the demo.</li>
 </ul>

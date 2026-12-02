@@ -144,7 +144,7 @@ edit-distance matching table on $5{,}000$ random cases.</p>
 <code>match_bitap</code> in Google's diff-match-patch library.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n)$ word operations; $O(kn)$ with $k$ errors" data-memory="$O(m)$ masks">
 <li><strong>Time:</strong> Building the masks is $O(m)$ for a pattern of length $m$; the search is $O(n)$ word operations on a text of length $n$, for patterns that fit in a machine word. Allowing $k$ errors keeps $k + 1$ words and costs $O(kn)$.</li>
 <li><strong>Memory:</strong> One mask per distinct pattern character, $O(m)$, and $O(k)$ state words.</li>
 </ul>

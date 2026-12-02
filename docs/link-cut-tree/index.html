@@ -107,7 +107,7 @@ path_sum(u, v) { evert(u); access(v); return v.sum }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log n)$ amortised per operation" data-memory="$O(n)$">
 <li><strong>Time:</strong> $O(\log n)$ amortised for link, cut, evert, connectivity and path sums.</li>
 <li><strong>Memory:</strong> $O(n)$: per vertex, a parent, two children, a reversal flag, a value and a path sum.</li>
 </ul>

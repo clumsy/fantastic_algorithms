@@ -119,7 +119,7 @@ get(k) {
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(1)$ lookup, $O(n)$ expected build" data-memory="about $1.23 n$ cells">
 <li><strong>Time:</strong> A lookup is $O(1)$: three reads and two XORs. Building is $O(n)$ expected by peeling, with a retry on a new seed when it fails.</li>
 <li><strong>Memory:</strong> About $1.23 n$ cells of value bits plus check bits: $39.4$ bits per key for the demo's $32$-bit cells.</li>
 </ul>

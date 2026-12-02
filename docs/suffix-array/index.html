@@ -11,6 +11,7 @@
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
     <script src="../figures.js"></script>
+    <script src="../growth.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -134,7 +135,7 @@ read straight off the suffix array: its $i$-th character is the one
 just before suffix $SA[i]$.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n \log^2 n)$ build, $O(n)$ LCP, $O(|p| \log n)$ search" data-memory="$O(n)$">
 <li><strong>Time:</strong> Building by prefix doubling is $O(n \log^2 n)$ with the comparison sort used here, $O(n \log n)$ with radix sort. Kasai's LCP pass is $O(n)$, and a search for a pattern $p$ is $O(|p| \log n)$.</li>
 <li><strong>Memory:</strong> $O(n)$ integers for the suffix array, the ranks, a scratch array and the LCP array.</li>
 </ul>
@@ -197,6 +198,14 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function saGrowth() {
+    const block = Array.from({ length: 50 }, () => 'acgt'[Math.floor(Math.random() * 4)]).join('');
+    growthChart(document.getElementById('sagrowth'), { sizes: [1000, 10000, 100000],
+        make: n => block.repeat(n / 50),
+        methods: [{ name: 'prefix doubling', run: t => suffixArray(t), order: n => n * Math.log2(n) * Math.log2(n) },
+                  { name: 'sort the suffixes as strings', run: t => Array.from({ length: t.length }, (_, i) => i).sort((x, y) => { const a = t.slice(x), b = t.slice(y); return a < b ? -1 : a > b ? 1 : 0; }), order: n => n * n * Math.log2(n) }],
+        same: (a, b) => a.join() === b.join() });
+}
 function run() {
     const s = document.getElementById('s').value.slice(0, 60), p = document.getElementById('p').value;
     const sa = suffixArray(s), lcp = lcpArray(s, sa);
@@ -216,9 +225,12 @@ function run() {
   <label>search <input type="text" id="p" value="ssi" size="8" /></label>
   <button onClick="run()">Build</button>
   <div id="out"></div>
+  <p>The growth chart builds the suffix array of a text of length $n$ made of one random block of $50$ letters repeated, so neighbouring suffixes share long prefixes. The naive method sorts the suffixes as strings. Each comparison is fast native code, but on a text like this it reads up to $n$ characters.</p>
+  <div id="sagrowth"></div>
 </div>
 <script>
 run();
+saGrowth();
 </script>
 <br />
 

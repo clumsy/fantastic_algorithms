@@ -84,7 +84,7 @@ covered(node) = (count(node) > 0) ? length(node) : covered(left) + covered(right
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n \log n)$" data-memory="$O(n)$">
 <li><strong>Time:</strong> $O(n \log n)$ for $n$ rectangles: sorting the $2n$ edges, then a segment tree update of $O(\log n)$ per edge.</li>
 <li><strong>Memory:</strong> $O(n)$ for the events, the distinct $y$ coordinates and the segment tree.</li>
 </ul>

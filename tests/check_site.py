@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site consistency checks: every relative link and image resolves, the index
 lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a complexity section with time and memory, a pager and
-a "// BEGIN core" block, and no post links to the repository's code branches."""
+a "// BEGIN core" block, the complexity cheat sheet lists every post, and no post links to the repository's code branches."""
 import os
 import re
 import sys
@@ -41,6 +41,16 @@ for slug in listed:
     for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<h3 id="intuition">', "intuition section"), ('<h3 id="complexity">', "complexity section"), ('<li><strong>Time:</strong>', "time complexity"), ('<li><strong>Memory:</strong>', "memory complexity"), ('class="pager"', "pager"), ("// BEGIN core", "core block")]:
         if needle not in s:
             problems.append(f"{slug}: missing {what}")
+
+sheet = os.path.join(DOCS, "complexity.html")
+if not os.path.exists(sheet):
+    problems.append("complexity.html is missing (run tools/cheatsheet.py)")
+else:
+    rows = re.findall(r'<td><a href="([^"/]+)/index.html#complexity">', open(sheet).read())
+    if rows != listed:
+        problems.append("complexity.html does not list the posts of the index in order (run tools/cheatsheet.py)")
+if 'href="complexity.html"' not in index:
+    problems.append("the index does not link to complexity.html")
 
 for p in problems:
     print("FAIL", p)

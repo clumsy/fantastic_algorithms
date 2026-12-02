@@ -79,7 +79,7 @@ over sums is faster still.</p>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(2^{n/2} n)$" data-memory="$O(2^{n/2})$">
 <li><strong>Time:</strong> $O(2^{n/2} n)$: listing $2^{n/2}$ subset sums per half, sorting one list, and a binary search for each sum of the other.</li>
 <li><strong>Memory:</strong> $O(2^{n/2})$ for the two lists of sums, about a million numbers each for $n = 40$.</li>
 </ul>
@@ -136,6 +136,14 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function mmGrowth() {
+    growthChart(document.getElementById('mmgrowth'), { sizes: [16, 24, 32],
+        make: n => ({ xs: Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 1e9)), target: -1 }),
+        methods: [{ name: 'meet in the middle', run: x => subsetSumMITM(x.xs, x.target) === null, order: n => Math.pow(2, n / 2) * n },
+                  { name: 'every subset', run: x => { const n = x.xs.length; let s = 0, found = s === x.target; for (let g = 1; g < 2 ** n; g++) { const b = 31 - Math.clz32(g & -g); s += (((g ^ (g >> 1)) >> b) & 1) ? x.xs[b] : -x.xs[b]; if (s === x.target) found = true; } return !found; }, order: n => Math.pow(2, n) }],
+        same: (a, b) => a === b });
+}
+
 function mmRunSS() {
     const xs = document.getElementById('mmx').value.split(/[\s,]+/).filter(Boolean).map(Number), target = Number(document.getElementById('mmt').value), out = document.getElementById('mmout2');
     if (xs.length > 46 || xs.some(x => !Number.isInteger(x)) || !Number.isInteger(target)) { out.innerHTML = '<p>enter up to 46 integers and an integer target</p>'; return; }
@@ -151,15 +159,18 @@ function mmRandom() {
 }
 
 </script>
+<script src="../growth.js"></script>
 <div id="demo">
   <textarea id="mmx" rows="2" cols="60">8 3 11 6 2 9</textarea><br/>
   <label>target <input type="text" id="mmt" value="25" size="14" /></label>
   <button onClick="mmRunSS()">Search</button>
   <button onClick="mmRandom()">40 random numbers</button>
   <div id="mmout2"></div>
+  <p>The growth chart times both methods on n random numbers and an unreachable target, so both methods must search everything; the brute force walks all $2^n$ subsets in Gray-code order, one addition each.</p>
+  <div id="mmgrowth"></div>
 </div>
 <script>
-mmRunSS();
+mmRunSS(); mmGrowth();
 </script>
 <br />
 

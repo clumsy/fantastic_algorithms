@@ -128,7 +128,7 @@ That's how $n$-queens is encoded: the rows and columns of the board
 must each have one queen, while each diagonal may have one or none.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="exponential worst case; $O(1)$ per link change" data-memory="$O(N)$ for $N$ ones">
 <li><strong>Time:</strong> Exponential in the worst case, since exact cover is NP-complete. Removing or restoring a node is $O(1)$, and covering a column takes time proportional to the nodes in its rows.</li>
 <li><strong>Memory:</strong> $O(N)$ for the $N$ ones of the matrix plus one header per column: a Sudoku has $729$ rows of $4$ ones, $2{,}916$ nodes.</li>
 </ul>

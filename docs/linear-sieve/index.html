@@ -77,7 +77,7 @@ factor(m) = while m > 1: output spf[m]; m <- m / spf[m]
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n)$" data-memory="$O(n)$">
 <li><strong>Time:</strong> $O(n)$: each composite is crossed out exactly once, by its smallest prime factor. Factorizing a number with the smallest-factor table is then $O(\log n)$.</li>
 <li><strong>Memory:</strong> $O(n)$ for the smallest-factor table, plus the $\pi(n) \approx n / \ln n$ primes.</li>
 </ul>
@@ -124,6 +124,14 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function lsGrowth() {
+    growthChart(document.getElementById('lsgrowth'), { sizes: [100000, 1000000, 10000000],
+        make: n => n,
+        methods: [{ name: 'linear sieve', run: n => linearSieve(n).primes.length, order: n => n },
+                  { name: 'Eratosthenes', run: n => eratosthenes(n).length, order: n => n * Math.log(Math.log(n)) }],
+        same: (a, b) => a === b });
+}
+
 let lsT = null;
 function lsSieve() {
     const n = Math.max(2, Math.min(5e7, parseInt(document.getElementById('lsn').value, 10) || 1e6));
@@ -140,15 +148,18 @@ function lsFactor() {
 }
 
 </script>
+<script src="../growth.js"></script>
 <div id="demo">
   <label>n <input type="number" id="lsn" value="1000000" min="2" max="50000000" style="width: 9em;" /></label>
   <button onClick="lsSieve()">Sieve</button>
   <div id="lsinfo"></div>
   <label>factor <input type="number" id="lsm" value="720720" style="width: 9em;" oninput="lsFactor()" /></label>
   <div id="lsout"></div>
+  <p>The growth chart times both methods on all primes up to n; the linear sieve also records every number's smallest prime factor, and $\\log \\log n$ grows so slowly that the two lines stay almost parallel.</p>
+  <div id="lsgrowth"></div>
 </div>
 <script>
-lsSieve();
+lsSieve(); lsGrowth();
 </script>
 <br />
 

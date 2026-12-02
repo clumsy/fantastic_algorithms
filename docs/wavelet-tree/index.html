@@ -110,7 +110,7 @@ the prefix counts as plain integer arrays, which is simpler and larger.
 It agrees with sorting the subarray on every query in its tests.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log \sigma)$ per query, $O(n \log \sigma)$ build" data-memory="about $n \log_2 \sigma$ bits, succinctly">
 <li><strong>Time:</strong> $O(\log \sigma)$ per query, one step per level; $O(n \log \sigma)$ to build.</li>
 <li><strong>Memory:</strong> The demo stores a prefix count per position at each level, $O(n \log \sigma)$ words. With succinct bit vectors it takes $n \log_2 \sigma + o(n \log \sigma)$ bits, about the size of the sequence.</li>
 </ul>

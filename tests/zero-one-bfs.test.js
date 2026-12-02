@@ -9,6 +9,12 @@ module.exports = (C, { R }) => {
         for (let k = 0; k < n; k++) for (const [u, v, w] of E) if (bf[u] + w < bf[v]) bf[v] = bf[u] + w;
         ok(d.join() === bf.join(), 'distances');
     }
+    for (let t = 0; t < 200; t++) {                // the step-through ends with the same distances
+        const n = 1 + R(10), adj = Array.from({ length: n }, () => []);
+        for (let i = 0; i < R(3 * n); i++) adj[R(n)].push([R(n), R(2)]);
+        const fr = C.zeroOneSteps(n, adj, 0), last = fr[fr.length - 1];
+        ok(last.line === 6 && last.dist.join() === C.zeroOneBFS(n, adj, 0).join(), 'steps give the same distances');
+    }
     const q = new C.Deque(); for (let i = 0; i < 100; i++) { if (i % 3) q.pushBack(i); else q.pushFront(i); }
     const out = []; while (q.size) out.push(q.popFront());
     const want = []; for (let i = 0; i < 100; i++) { if (i % 3) want.push(i); else want.unshift(i); }

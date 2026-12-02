@@ -152,7 +152,7 @@ for zeroing once, when the set is created, and still clears in $O(1)$
 after that. That one-time cost is usually the right trade.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(1)$ per operation, including clear" data-memory="$O(U)$, uninitialised">
 <li><strong>Time:</strong> $O(1)$ for insert, delete, membership and clear; iteration takes time proportional to the number of members, not to $U$.</li>
 <li><strong>Memory:</strong> Two arrays of $U$ entries, $O(U)$, which need no initialisation.</li>
 </ul>

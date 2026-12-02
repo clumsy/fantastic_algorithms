@@ -21,3 +21,6 @@ for f in */dot/*.dot; do
   dot -Tsvg -Gbgcolor=transparent "$f" -o "$post/img/$(basename "$f" .dot).svg"
   echo "dot  $f"
 done
+
+# the complexity cheat sheet, from the Complexity section of every post
+python3 tools/cheatsheet.py

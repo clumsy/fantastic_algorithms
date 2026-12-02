@@ -7,6 +7,8 @@ module.exports = (C, { R }) => {
         for (let i = 0; i < h.length; i++) { let m = Infinity; for (let j = i; j < h.length; j++) { m = Math.min(m, h[j]); best = Math.max(best, m * (j - i + 1)); } }
         const r = C.largestRectangle(h);
         ok(r.area === best, 'histogram ' + r.area + ' vs ' + best);
+        const fr = C.largestRectangleSteps(h);
+        ok(fr[fr.length - 1].best.area === best, 'steps: same area');
         if (best) ok(Math.min(...h.slice(r.left, r.right)) >= r.height && r.height * (r.right - r.left) === best, 'rectangle fits');
     }
     for (let t = 0; t < 200; t++) {

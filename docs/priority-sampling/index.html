@@ -97,7 +97,7 @@ estimate(subset) = sum of estimates of the sampled items in the subset
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n \log k)$" data-memory="$O(k)$">
 <li><strong>Time:</strong> $O(n \log k)$ for a stream with a heap of $k + 1$ items; the offline version sorts, $O(n \log n)$. Estimating a subset's weight is $O(k)$.</li>
 <li><strong>Memory:</strong> $O(k)$ for the stream version.</li>
 </ul>

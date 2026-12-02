@@ -98,7 +98,7 @@ push(v, f) {
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(V^2 E)$; $O(E\sqrt{V})$ for bipartite matching" data-memory="$O(V + E)$">
 <li><strong>Time:</strong> $O(V^2 E)$ in general: at most $V$ phases, each a BFS and a blocking flow in $O(VE)$. On unit-capacity bipartite graphs it is $O(E\sqrt{V})$.</li>
 <li><strong>Memory:</strong> $O(V + E)$ for the residual graph, the levels and the edge pointers.</li>
 </ul>

@@ -125,7 +125,7 @@ fingerprints differing in few bits. Google used it to detect
 near-duplicate pages in its crawler.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(ks)$ per signature, $O(k)$ per comparison" data-memory="$k$ numbers per set">
 <li><strong>Time:</strong> A signature of $k$ values for a set of $s$ shingles takes $O(ks)$ hashes. Comparing two signatures is $O(k)$, and LSH finds candidate pairs with one bucket lookup per band instead of comparing all pairs.</li>
 <li><strong>Memory:</strong> $k$ numbers per set, independent of the size of the set.</li>
 </ul>

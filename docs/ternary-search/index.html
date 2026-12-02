@@ -121,7 +121,7 @@ golden_max(f, lo, hi, eps) {
 them directly, which avoids off-by-one trouble with integer thirds.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log(L/\varepsilon))$ evaluations" data-memory="$O(1)$">
 <li><strong>Time:</strong> $O(\log(L/\varepsilon))$ evaluations to shrink an interval of length $L$ below $\varepsilon$. Ternary search spends two evaluations per step, about $3.4 \log_2(L/\varepsilon)$, and golden-section search one, about $1.44 \log_2(L/\varepsilon)$. On an array of $n$ values, $O(\log n)$.</li>
 <li><strong>Memory:</strong> $O(1)$.</li>
 </ul>

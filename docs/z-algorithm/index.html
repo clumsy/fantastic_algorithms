@@ -11,6 +11,7 @@
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
     <script src="../figures.js"></script>
+    <script src="../player.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -126,15 +127,17 @@ matches a suffix of $\text{reverse}(s)$, which the Z array of $s
 \mathbin{\$} \text{reverse}(s)$ gives directly.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n)$; $O(n + m)$ to search" data-memory="$O(n + m)$">
 <li><strong>Time:</strong> $O(n)$ for the Z array, since every comparison either fails or moves the right end of the Z-box forward. Searching for a pattern of length $m$ in a text of length $n$ is $O(n + m)$.</li>
 <li><strong>Memory:</strong> $O(n + m)$ for the Z array of the pattern, a separator and the text.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can compute a Z array step by step. The Z-box is shaded,
-positions whose value was reused from inside the box are blue, and
-the count of character comparisons is shown against $2n$.</p>
+<p>Below you can step through the Z array of any string. The Z-box
+and the prefix it copies are shaded, the current position is outlined
+red and its mirror inside the prefix blue, and characters matched by
+new comparisons are green. The last step counts the comparisons
+against $2n$.</p>
 <script>
 
 // BEGIN core
@@ -165,51 +168,54 @@ function zSearch(t, p, sep = '\u0000') {
     for (let i = m + 1; i < Z.length; i++) if (Z[i] >= m) out.push(i - m - 1);
     return out;
 }
+// one frame per step of the loop, for the step-through player
+function zSteps(s) {
+    const n = s.length, Z = new Array(n).fill(0), frames = [];
+    let l = 0, r = 0, comparisons = 0;
+    const snap = (line, i, k, note, extra = {}) => frames.push({ line, i, k, l, r, Z: Z.slice(), comparisons, note, ...extra });
+    snap(0, 0, 0, 'Z[0] is left undefined; no Z-box yet');
+    for (let i = 1; i < n; i++) {
+        let k = 0;
+        if (i < r) { k = Math.min(r - i, Z[i - l]); snap(1, i, k, 'i = ' + i + ' is inside the Z-box [' + l + ', ' + r + '): start from min(r - i, Z[' + (i - l) + ']) = min(' + (r - i) + ', ' + Z[i - l] + ') = ' + k, { mirror: i - l }); }
+        else snap(1, i, 0, 'i = ' + i + ' is outside the Z-box: start from 0');
+        const from = k;
+        while (i + k < n && s[k] === s[i + k]) { k++; comparisons++; }
+        if (i + k < n) comparisons++;
+        Z[i] = k;
+        snap(2, i, k, (k > from ? 'compare from offset ' + from + ': ' + (k - from) + ' more character' + (k - from > 1 ? 's' : '') + ' match' : 'compare from offset ' + from + ': no further match') + ', so Z[' + i + '] = ' + k, { from });
+        if (i + k > r) { l = i; r = i + k; snap(3, i, k, 'the match reaches past r: the Z-box becomes [' + l + ', ' + r + ')'); }
+    }
+    snap(4, -1, 0, 'done: ' + comparisons + ' character comparisons for n = ' + n + ', at most 2n = ' + 2 * n);
+    return frames;
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-let state = null;
-
+const Z_CODE = ['for i in 1 .. n-1 {', '  k <- min(r - i, Z[i - l]) if i < r, else 0', '  while s[k] = s[i + k]: k <- k + 1;  Z[i] <- k', '  if i + k > r: the Z-box becomes [i, i + k)', 'return Z'];
+let zPlayer = null;
+function zDraw(f) {
+    const s = zPlayer.s, n = s.length, CW = 26, X0 = 26, W = X0 + n * CW + 4;
+    let svg = '<svg viewBox="0 0 ' + W + ' 104" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the string, the Z-box and the Z values">';
+    svg += '<text x="2" y="44" font-size="15" font-style="italic">s</text><text x="2" y="76" font-size="15" font-style="italic">Z</text>';
+    for (let j = 0; j < n; j++) {
+        const x = X0 + j * CW, box = f.r > f.l && j >= f.l && j < f.r, pre = f.r > f.l && j < f.r - f.l, cmp = f.line === 2 && j >= f.i + f.from && j < f.i + f.k;
+        svg += '<text x="' + (x + CW / 2) + '" y="14" text-anchor="middle" font-size="11" fill="gray">' + j + '</text>';
+        svg += '<rect x="' + x + '" y="24" width="' + CW + '" height="28" fill="' + (cmp ? '#dff2dd' : box || pre ? '#eef2ff' : 'white') + '" stroke="' + (j === f.i ? 'red' : j === f.mirror ? 'blue' : 'black') + '" stroke-width="' + (j === f.i || j === f.mirror ? 2.5 : 1) + '"/>';
+        svg += '<text x="' + (x + CW / 2) + '" y="44" text-anchor="middle" font-size="16">' + escapeHtml(s[j]) + '</text>';
+        const known = j > 0 && (j < f.i || (j === f.i && f.line >= 2) || f.line === 4);
+        svg += '<rect x="' + x + '" y="58" width="' + CW + '" height="26" fill="white" stroke="#999999"/><text x="' + (x + CW / 2) + '" y="76" text-anchor="middle" font-size="15">' + (j === 0 ? '–' : known ? f.Z[j] : '') + '</text>';
+    }
+    if (f.r > f.l) svg += '<text x="' + (X0 + f.l * CW) + '" y="100" font-size="12" fill="blue">Z-box [' + f.l + ', ' + f.r + ')</text>';
+    return svg + '</svg>';
+}
 function setup() {
-    let s = document.getElementById('s').value.slice(0, 40);
-    let stats = { comparisons: 0 }, trace = [];
-    let Z = zArray(s, stats, trace);
-    state = { s, Z, trace, shown: 0, stats };
-    render();
-}
-
-function step(k) {
-    state.shown = Math.min(state.trace.length, state.shown + k);
-    render();
-}
-
-function render() {
-    let { s, Z, trace, shown, stats } = state;
-    let cur = shown > 0 ? trace[shown - 1] : null;
-    let l = 0, r = 0;
-    if (cur) { l = cur.i + cur.z > cur.r ? cur.i : cur.l; r = Math.max(cur.r, cur.i + cur.z); }
-    let reused = new Set(trace.slice(0, shown).filter(t => t.reused && t.from > 0).map(t => t.i));
-    let html = '<div style="overflow-x: auto;"><table class="bits"><tr><td style="border:none"></td>' +
-        [...s].map((_, i) => '<td style="border:none"><small>' + i + '</small></td>').join('') + '</tr><tr><td style="border:none"><i>s</i></td>';
-    for (let i = 0; i < s.length; i++) {
-        let inBox = cur && i >= l && i < r, inPre = cur && i < r - l;
-        html += '<td style="background:' + (inBox || inPre ? '#eef2ff' : 'white') + '">' + escapeHtml(s[i]) + '</td>';
-    }
-    html += '</tr><tr><td style="border:none"><i>Z</i></td>';
-    for (let i = 0; i < s.length; i++) {
-        let known = i === 0 || i <= shown;
-        let cls = cur && i === cur.i ? 'probe' : '';
-        html += '<td class="' + cls + '" style="color:' + (reused.has(i) ? 'blue' : 'inherit') + '">' + (i === 0 ? '–' : known ? Z[i] : '') + '</td>';
-    }
-    html += '</tr></table></div>';
-    let msg = !cur ? 'Start: no Z-box yet.' :
-        'i = ' + cur.i + ': ' + (cur.reused ? 'inside the Z-box [' + cur.l + ', ' + cur.r + '), so start from min(' + (cur.r - cur.i) + ', Z[' + (cur.i - cur.l) + ']) = ' + cur.from + '; ' : 'outside any Z-box, compare from 0; ') +
-        'Z[' + cur.i + '] = ' + cur.z + '.';
-    if (shown === trace.length) msg += ' Done: ' + stats.comparisons + ' character comparisons for n = ' + s.length + ' (at most 2n = ' + 2 * s.length + ').';
-    document.getElementById('zout').innerHTML = html + '<p>' + msg + '</p>';
+    const s = document.getElementById('s').value.slice(0, 40);
+    if (!zPlayer) zPlayer = new Player(document.getElementById('zout'), { code: Z_CODE, frames: [], draw: zDraw });
+    zPlayer.s = s;                                    // read by zDraw
+    zPlayer.load(zSteps(s));
 }
 
 function search() {
@@ -221,10 +227,7 @@ function search() {
 
 </script>
 <div id="demo">
-  <label>s <input type="text" id="s" value="aabxaabxcaabxaabxay" size="30" /></label>
-  <button onClick="setup()">Reset</button>
-  <button onClick="step(1)">Step</button>
-  <button onClick="step(1000)">Finish</button>
+  <label>s <input type="text" id="s" value="aabxaabxcaabxaabxay" size="30" onchange="setup()" /></label>
   <div id="zout"></div>
   <label>text <input type="text" id="t" value="abababcabababab" size="24" /></label>
   <label>pattern <input type="text" id="p" value="abab" size="8" /></label>
@@ -233,7 +236,6 @@ function search() {
 </div>
 <script>
 setup();
-step(13);
 search();
 </script>
 <br />

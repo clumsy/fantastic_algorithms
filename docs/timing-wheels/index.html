@@ -158,7 +158,7 @@ fired on exactly its expiry tick.</p>
 </ul>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(1)$ start, cancel and tick; $O(L)$ cascades per timer" data-memory="$O(Ls + n)$">
 <li><strong>Time:</strong> $O(1)$ to start or cancel a timer and to advance the clock one tick, plus cascading: a timer moves down a wheel at most once per level, so $O(L)$ over its life with $L$ wheels.</li>
 <li><strong>Memory:</strong> $O(L s + n)$ for $L$ wheels of $s$ slots holding $n$ timers.</li>
 </ul>

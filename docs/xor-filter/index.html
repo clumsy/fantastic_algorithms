@@ -142,7 +142,7 @@ peeling: once a slot's count drops to $1$, the XOR of the keys that used
 it is the one key still there.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(1)$ query, $O(n)$ expected build" data-memory="$1.23k$ bits per key">
 <li><strong>Time:</strong> A query is $O(1)$: three reads and two XORs. Building is $O(n)$ expected; when peeling fails the build retries with a new seed, which happens a constant number of times on average.</li>
 <li><strong>Memory:</strong> About $1.23 n$ fingerprints, $1.23k$ bits per key for $k$-bit fingerprints, plus $O(n)$ temporary space while building.</li>
 </ul>

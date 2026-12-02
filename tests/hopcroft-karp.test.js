@@ -12,6 +12,13 @@ module.exports = (C, { R }) => {
         ok(cov.left.length + cov.right.length === h.size, 'Konig: cover size = matching size');
         adj.forEach((vs, u) => vs.forEach(v => ok(L.has(u) || Rr.has(v), 'cover covers every edge')));
     }
+    for (let t = 0; t < 200; t++) {                // the step-through finds a matching of the same size
+        const nL = 1 + R(9), nR = 1 + R(9), adj = Array.from({ length: nL }, () => [...new Set(Array.from({ length: R(4) }, () => R(nR)))]);
+        const s = C.hopcroftKarpSteps(nL, nR, adj), last = s.frames[s.frames.length - 1];
+        ok(s.size === C.hopcroftKarp(nL, nR, adj).size && last.size === s.size, 'steps: same size');
+        last.matchL.forEach((v, u) => { if (v >= 0) ok(adj[u].includes(v) && last.matchR[v] === u, 'steps: consistent'); });
+        s.frames.filter(f => f.line === 3).forEach(f => { ok(f.path.length >= 1 && f.path.every(([u, v]) => adj[u].includes(v)), 'path edges exist'); ok(f.path.slice(1).every(([u], i) => f.matchL[f.path[i][0]] === f.path[i][1] && u !== f.path[i][0]), 'path alternates'); });
+    }
     const n = 2000, adj = Array.from({ length: n }, (_, u) => [u, (u + 1) % n, (u * 7 + 3) % n]), st = { phases: 0 };
     ok(C.hopcroftKarp(n, n, adj, st).size === n && st.phases <= 2 * Math.sqrt(2 * n), 'phases ' + st.phases);
     return st.phases + ' phases for 2000 + 2000 vertices';

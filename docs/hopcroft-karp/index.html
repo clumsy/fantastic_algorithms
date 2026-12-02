@@ -120,7 +120,7 @@ while bfs(): for each free left u: dfs(u)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(E\sqrt{V})$" data-memory="$O(V)$">
 <li><strong>Time:</strong> $O(E\sqrt{V})$: each phase is one BFS and one DFS, $O(E)$, and there are $O(\sqrt{V})$ phases.</li>
 <li><strong>Memory:</strong> $O(V)$ for the matching and the layer distances, besides the graph.</li>
 </ul>
@@ -177,10 +177,60 @@ function vertexCover(nLeft, adj, matchL, matchR) {
     for (let v = 0; v < matchR.length; v++) if (visR[v]) right.push(v);
     return { left, right };
 }
+// the same phases with a frame for each layering and each augmenting path, for the player
+function hopcroftKarpSteps(nLeft, nRight, adj, name = u => String(u)) {     // name(u): a left vertex's label
+    const matchL = new Array(nLeft).fill(-1), matchR = new Array(nRight).fill(-1), dist = new Array(nLeft).fill(-1), frames = [];
+    let size = 0, phase = 0;
+    const snap = (line, path, note) => frames.push({ line, path, dist: dist.slice(), matchL: matchL.slice(), matchR: matchR.slice(), size, phase, note });
+    snap(0, [], 'start with the empty matching');
+    for (;;) {
+        const q = []; let found = false;
+        for (let u = 0; u < nLeft; u++) { if (matchL[u] < 0) { dist[u] = 0; q.push(u); } else dist[u] = -1; }
+        for (let i = 0; i < q.length; i++) for (const v of adj[q[i]]) { const w = matchR[v]; if (w < 0) found = true; else if (dist[w] < 0) { dist[w] = dist[q[i]] + 1; q.push(w); } }
+        if (!found) { snap(5, [], 'no augmenting path is left: the matching of size ' + size + ' is maximum'); break; }
+        phase++;
+        snap(1, [], 'phase ' + phase + ': breadth-first search from the free left vertices puts each left vertex in a layer');
+        const path = [];
+        const dfs = u => {
+            for (const v of adj[u]) {
+                const w = matchR[v];
+                path.push([u, v]);
+                if (w < 0 || (dist[w] === dist[u] + 1 && dfs(w))) { matchL[u] = v; matchR[v] = u; return true; }
+                path.pop();
+            }
+            dist[u] = -1;
+            return false;
+        };
+        for (let u = 0; u < nLeft; u++) if (matchL[u] < 0) {
+            path.length = 0;
+            if (dfs(u)) { size++; snap(3, path.slice(), 'augment along a shortest path of ' + (2 * path.length - 1) + ' edge' + (path.length > 1 ? 's' : '') + ', flipping which of its edges are matched: matching size ' + size); }
+            else snap(4, [], 'no shortest augmenting path from ' + name(u) + ' in this phase: a dead end');
+        }
+    }
+    return { size, frames };
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const HK_CODE = ['matching <- empty', 'while bfs(): layer the left vertices', '  for each free left vertex u:', '    if dfs(u) finds a path: augment', '    else: u is a dead end this phase', 'the matching is maximum'];
+let hkPlayer = null;
+function hkDrawStep(f) {
+    const { L, R, adj } = hkPlayer, W = 360, dy = 34, H = 30 + dy * Math.max(L.length, R.length), xl = 80, xr = 280, yl = i => 22 + i * dy, r = 13;
+    const onPath = new Set(f.path.map(([u, v]) => u + ',' + v));
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a bipartite graph and its matching">';
+    adj.forEach((vs, u) => vs.forEach(v => {
+        const m = f.matchL[u] === v, p = onPath.has(u + ',' + v);
+        svg += '<line x1="' + xl + '" y1="' + yl(u) + '" x2="' + xr + '" y2="' + yl(v) + '" stroke="' + (p ? 'darkorange' : m ? 'red' : 'gray') + '" stroke-width="' + (p || m ? 3 : 1) + '"/>';
+    }));
+    L.forEach((s, i) => {
+        svg += '<circle cx="' + xl + '" cy="' + yl(i) + '" r="' + r + '" fill="white" stroke="black"' + (f.matchL[i] < 0 ? ' stroke-dasharray="3,2"' : '') + '/><text x="' + xl + '" y="' + (yl(i) + 5) + '" text-anchor="middle" font-size="14">' + escapeHtml(s) + '</text>';
+        if (f.line === 1 && f.dist[i] >= 0) svg += '<text x="' + (xl - 24) + '" y="' + (yl(i) + 5) + '" text-anchor="end" font-size="12" fill="blue">layer ' + f.dist[i] + '</text>';
+    });
+    R.forEach((s, i) => svg += '<circle cx="' + xr + '" cy="' + yl(i) + '" r="' + r + '" fill="white" stroke="black"' + (f.matchR[i] < 0 ? ' stroke-dasharray="3,2"' : '') + '/><text x="' + xr + '" y="' + (yl(i) + 5) + '" text-anchor="middle" font-size="14">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
 }
 
 function hkRandom() {
@@ -196,6 +246,9 @@ function hkRun() {
         E.push([li[a], ri[b]]);
     });
     const adj = L.map(() => []); E.forEach(([u, v]) => { if (!adj[u].includes(v)) adj[u].push(v); });
+    if (!hkPlayer) hkPlayer = new Player(document.getElementById('hkplayer'), { code: HK_CODE, frames: [], draw: hkDrawStep });
+    hkPlayer.L = L; hkPlayer.R = R; hkPlayer.adj = adj;            // read by hkDrawStep
+    hkPlayer.load(hopcroftKarpSteps(L.length, R.length, adj, u => L[u]).frames);
     const st = { phases: 0 }, { size, matchL, matchR } = hopcroftKarp(L.length, R.length, adj, st), cover = vertexCover(L.length, adj, matchL, matchR);
     const cl = new Set(cover.left), cr = new Set(cover.right);
     const W = 360, dy = 34, H = 30 + dy * Math.max(L.length, R.length), xl = 80, xr = 280, yl = i => 22 + i * dy, r = 13;
@@ -210,10 +263,13 @@ function hkRun() {
 }
 
 </script>
+<script src="../player.js"></script>
 <div id="demo">
   <textarea id="hkedges" rows="3" cols="60">a 1, a 2, b 1, c 2, c 3, c 5, d 3, e 4</textarea><br/>
   <button onClick="hkRun()">Match</button>
   <button onClick="hkRandom()">Random graph</button>
+  <p>The player shows the phases on the same graph: the layers from the breadth-first search, then each augmenting path (orange) as the depth-first search finds it. Matched edges are red, unmatched vertices dashed.</p>
+  <div id="hkplayer"></div>
   <div id="hkout"></div>
 </div>
 <script>

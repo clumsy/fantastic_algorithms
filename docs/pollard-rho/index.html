@@ -93,7 +93,7 @@ factor(n) = if is_prime(n) then [n] else factor(d) ++ factor(n / d), with d = rh
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="about $\sqrt{p}$ steps, $O(n^{1/4})$" data-memory="$O(1)$">
 <li><strong>Time:</strong> About $\sqrt{p}$ steps to find a factor $p$, so $O(n^{1/4})$ multiplications modulo $n$ for the smallest prime factor, heuristically. Each step is a BigInt multiplication and a gcd on numbers the size of $n$.</li>
 <li><strong>Memory:</strong> $O(1)$ numbers, since Floyd's cycle detection keeps only the tortoise and the hare.</li>
 </ul>

@@ -92,7 +92,7 @@ pop(heap)       = (heap.key, meld(heap.left, heap.right))
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log n)$ amortised per operation" data-memory="$O(n)$">
 <li><strong>Time:</strong> Meld, insert and delete-min are $O(\log n)$ amortised; a single meld can take $O(n)$.</li>
 <li><strong>Memory:</strong> $O(n)$ nodes with a key and two children, and no balance information.</li>
 </ul>

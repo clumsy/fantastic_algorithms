@@ -175,7 +175,7 @@ $1$, this reduces to keeping the $k$ largest random numbers, which is
 another way of producing a uniform sample.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n)$; fewer random numbers with skips" data-memory="$O(k)$">
 <li><strong>Time:</strong> $O(n)$ for Algorithm R, one random number per item. Skipping ahead draws only $O(k(1 + \log(n/k)))$ random numbers, because replacements become rare as the stream grows.</li>
 <li><strong>Memory:</strong> $O(k)$ for the reservoir, however long the stream.</li>
 </ul>

@@ -112,7 +112,7 @@ min_cut_value(u, v) = min weight on the tree path from u to v
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$n - 1$ max flows" data-memory="$O(V + E)$">
 <li><strong>Time:</strong> $n - 1$ maximum-flow computations; with Dinic's $O(V^2 E)$ each, $O(V^3 E)$ in the worst case and much less in practice.</li>
 <li><strong>Memory:</strong> $O(V + E)$ for the residual graph of one flow at a time, and $O(V)$ for the tree.</li>
 </ul>

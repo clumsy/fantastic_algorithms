@@ -98,7 +98,7 @@ variants are the standard top-$k$ sketch in stream processing
 systems.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log k)$ per item with a heap" data-memory="$O(k)$">
 <li><strong>Time:</strong> $O(1)$ for an item already counted. A new item replaces the smallest counter, which the demo finds by a linear scan, $O(k)$; a heap makes it $O(\log k)$, and the stream-summary list of the original paper $O(1)$.</li>
 <li><strong>Memory:</strong> $O(k)$: $k$ counters and their errors.</li>
 </ul>

@@ -147,7 +147,7 @@ with a $32$-bit hash, but breaking them by name ensures every client
 still agrees.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(n)$ per lookup for $n$ servers" data-memory="$O(1)$ beyond the server list">
 <li><strong>Time:</strong> A lookup computes one hash per server, $O(n)$ for $n$ servers. The $r$ replicas are found by sorting the scores, $O(n \log n)$, or $O(n \log r)$ with a small heap.</li>
 <li><strong>Memory:</strong> Nothing beyond the list of servers: there is no ring or table to keep up to date.</li>
 </ul>

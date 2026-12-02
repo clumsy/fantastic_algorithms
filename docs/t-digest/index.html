@@ -120,7 +120,7 @@ Apache Druid and several monitoring systems use t-digests for
 percentile aggregations.</p>
 
 <h3 id="complexity">Complexity</h3>
-<ul>
+<ul class="complexity" data-time="$O(\log \delta)$ amortised per point" data-memory="$O(\delta)$">
 <li><strong>Time:</strong> Adding a point is amortised $O(\log \delta)$: points are buffered, then sorted and merged into the centroids in one pass. A quantile query scans the centroids, $O(\delta)$.</li>
 <li><strong>Memory:</strong> $O(\delta)$ centroids and a buffer of $5\delta$ points, for compression parameter $\delta$, however long the stream.</li>
 </ul>
