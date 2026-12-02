@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg width="700pt" height="216pt" viewBox="0 0 700 216" xmlns="http://www.w3.org/2000/svg">
+<svg width="600pt" height="216pt" viewBox="0 0 600 216" xmlns="http://www.w3.org/2000/svg">
 <defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
-<text x="20" y="24" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">proposers</text>
-<text x="20" y="50" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">A:  y &gt; x &gt; z</text>
-<text x="20" y="74" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">B:  x &gt; y &gt; z</text>
-<text x="20" y="98" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">C:  x &gt; z &gt; y</text>
-<text x="170" y="24" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">acceptors</text>
-<text x="170" y="50" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">x:  A &gt; C &gt; B</text>
-<text x="170" y="74" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">y:  B &gt; A &gt; C</text>
-<text x="170" y="98" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">z:  A &gt; B &gt; C</text>
-<text x="330" y="24" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">proposals, in order</text>
-<text x="330" y="50" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">1. A → y: accepted</text>
-<text x="330" y="74" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">2. B → x: accepted</text>
-<text x="330" y="98" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">3. C → x: accepted, x drops B</text>
-<text x="330" y="122" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">4. B → y: accepted, y drops A</text>
-<text x="330" y="146" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">5. A → x: accepted, x drops C</text>
-<text x="330" y="170" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">6. C → z: accepted</text>
-<text x="20" y="146" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">stable matching: A–x, B–y, C–z</text>
+<text x="10" y="24" text-anchor="start" font-family="Times,serif" font-size="13" fill="#999999">proposers</text>
+<text x="10" y="50" text-anchor="start" font-family="Times,serif" font-size="16" fill="black">A:  y &gt; x &gt; z</text>
+<text x="10" y="74" text-anchor="start" font-family="Times,serif" font-size="16" fill="black">B:  x &gt; y &gt; z</text>
+<text x="10" y="98" text-anchor="start" font-family="Times,serif" font-size="16" fill="black">C:  x &gt; z &gt; y</text>
+<text x="140" y="24" text-anchor="start" font-family="Times,serif" font-size="13" fill="#999999">acceptors</text>
+<text x="140" y="50" text-anchor="start" font-family="Times,serif" font-size="16" fill="black">x:  A &gt; C &gt; B</text>
+<text x="140" y="74" text-anchor="start" font-family="Times,serif" font-size="16" fill="black">y:  B &gt; A &gt; C</text>
+<text x="140" y="98" text-anchor="start" font-family="Times,serif" font-size="16" fill="black">z:  A &gt; B &gt; C</text>
+<text x="275" y="24" text-anchor="start" font-family="Times,serif" font-size="13" fill="#999999">proposals, in order</text>
+<text x="275" y="50" text-anchor="start" font-family="Times,serif" font-size="16" fill="blue">1. A → y: accepted</text>
+<text x="275" y="74" text-anchor="start" font-family="Times,serif" font-size="16" fill="blue">2. B → x: accepted</text>
+<text x="275" y="98" text-anchor="start" font-family="Times,serif" font-size="16" fill="blue">3. C → x: accepted, x drops B</text>
+<text x="275" y="122" text-anchor="start" font-family="Times,serif" font-size="16" fill="blue">4. B → y: accepted, y drops A</text>
+<text x="275" y="146" text-anchor="start" font-family="Times,serif" font-size="16" fill="blue">5. A → x: accepted, x drops C</text>
+<text x="275" y="170" text-anchor="start" font-family="Times,serif" font-size="16" fill="blue">6. C → z: accepted</text>
+<text x="10" y="146" text-anchor="start" font-family="Times,serif" font-size="16" fill="black">stable matching: A–x, B–y, C–z</text>
 </svg>
