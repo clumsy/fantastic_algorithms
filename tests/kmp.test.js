@@ -12,5 +12,10 @@ module.exports = (C, { R }) => {
         const d = C.kmpAutomaton(p, 'ab'); let state = 0; const viaDfa = [];
         for (let i = 0; i < s.length; i++) { state = d[state][s[i]]; if (state === p.length) viaDfa.push(i - p.length + 1); }
         ok(JSON.stringify(viaDfa) === JSON.stringify(want), 'automaton');
+        if (t < 300) {                              // the recorded steps find the same matches, in at most 3n + 1 frames
+            const st = C.kmpSteps(s, p);
+            ok(st.hits.join() === want.join(), 'steps: matches');
+            ok(st.frames.length <= 3 * s.length + 1 && st.frames.every(f => f.k >= 0 && f.k <= p.length), 'steps: frames');
+        }
     }
 };

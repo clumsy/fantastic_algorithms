@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Site consistency checks: every relative link and image resolves, the index
-lists exactly the post folders, each post has the theme and contents scripts, the favicon, an intuition section, a pager and
+lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a pager and
 a "// BEGIN core" block, and no post links to the repository's code branches."""
 import os
 import re
@@ -38,7 +38,7 @@ for r, _, files in os.walk(DOCS):
 
 for slug in listed:
     s = open(os.path.join(DOCS, slug, "index.html")).read()
-    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../toc.js"></script>', "contents script"), ('<h3 id="intuition">', "intuition section"), ('class="pager"', "pager"), ("// BEGIN core", "core block")]:
+    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<h3 id="intuition">', "intuition section"), ('class="pager"', "pager"), ("// BEGIN core", "core block")]:
         if needle not in s:
             problems.append(f"{slug}: missing {what}")
 

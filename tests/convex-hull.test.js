@@ -12,6 +12,7 @@ module.exports = (C, { R }) => {
             for (const p of uniq) for (let i = 0; i < h; i++) ok(C.cross(H[i], H[(i + 1) % h], p) >= 0, 'all points inside');
         }
         for (const p of H) ok(uniq.some(q => q.join() === p.join()), 'vertices are input points');
+        if (uniq.length === n && n >= 3) { const fr = C.hullSteps(P), last = fr[fr.length - 1], idx = last.lower.concat(last.upper); ok(idx.map(i => P[i].join()).join('|') === H.map(p => p.join()).join('|'), 'steps give the same hull'); }
         // diameter against all pairs
         let best = 0; for (const a of uniq) for (const b of uniq) best = Math.max(best, Math.hypot(a[0] - b[0], a[1] - b[1]));
         ok(Math.abs(C.diameter(H).d - best) < 1e-9, 'diameter ' + C.diameter(H).d + ' vs ' + best);

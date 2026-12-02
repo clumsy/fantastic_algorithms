@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -126,6 +127,14 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function kaGrowth() {
+    growthChart(document.getElementById('kagrowth'), { sizes: [1000, 10000, 100000],
+        make: n => [0, 1].map(() => Array.from({ length: n }, (_, i) => i === n - 1 ? 1 + Math.floor(Math.random() * 9) : Math.floor(Math.random() * 10))),
+        methods: [{ name: 'Karatsuba', run: ([a, b]) => karatsuba(a, b), order: n => Math.pow(n, Math.log2(3)) },
+                  { name: 'schoolbook', run: ([a, b]) => schoolbook(a, b), order: n => n * n }],
+        same: (a, b) => a.join('') === b.join(''), budget: 6000 });
+}
+
 function kaRun() {
     const x = document.getElementById('kax').value.replace(/\D/g, '') || '0', y = document.getElementById('kay').value.replace(/\D/g, '') || '0';
     const st = { mults: 0 }, s2 = { mults: 0 }, p = fromDigits(karatsuba(toDigits(x), toDigits(y), st, 1)); schoolbook(toDigits(x), toDigits(y), s2);
@@ -141,15 +150,18 @@ function kaRace() {
 }
 
 </script>
+<script src="../growth.js"></script>
 <div id="demo">
   <label>x <input type="text" id="kax" value="1234" size="24" oninput="kaRun()" /></label>
   <label>y <input type="text" id="kay" value="5678" size="24" oninput="kaRun()" /></label><br/>
   <label>race with <select id="kad"><option>1000</option><option selected>4000</option><option>16000</option></select> digits</label>
   <button onClick="kaRace()">Race</button>
   <div id="kaout"></div>
+  <p>The growth chart times both methods on two random numbers of n digits each, at three sizes, in this browser.</p>
+  <div id="kagrowth"></div>
 </div>
 <script>
-kaRun();
+kaRun(); kaGrowth();
 </script>
 <br />
 

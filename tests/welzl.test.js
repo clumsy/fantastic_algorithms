@@ -18,6 +18,9 @@ module.exports = (C, { R }) => {
         const c = C.enclosingCircle(P), b = brute(P);
         ok(covers(c, P), 'covers');
         ok(Math.abs(c.r - b.r) < 1e-6 * (1 + b.r), 'smallest: ' + c.r + ' vs ' + b.r);
+        const fr = C.welzlSteps(P), last = fr[fr.length - 1];
+        ok(last.line === 7 && Math.abs(last.c.r - b.r) < 1e-6 * (1 + b.r) && covers(last.c, P), 'steps give the smallest circle');
+        ok(last.fixed.every(i => Math.abs(Math.hypot(P[i][0] - last.c.x, P[i][1] - last.c.y) - last.c.r) < 1e-6 * (1 + last.c.r)), 'fixed points on the circle');
     }
     const n = 100000, P = Array.from({ length: n }, () => { const a = Math.random() * 2 * Math.PI, r = Math.sqrt(Math.random()); return [r * Math.cos(a), r * Math.sin(a)]; });
     const st = { tests: 0 }, c = C.enclosingCircle(P, st);

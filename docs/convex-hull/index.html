@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -50,8 +51,10 @@ zero when the points are collinear. Sort the points by $x$, breaking
 ties by $y$. Walk them left to right, pushing each onto a stack; before
 pushing, pop the top while the last two stack points and the new point
 fail to turn left. What remains is the <em>lower hull</em> (blue). The
-same walk right to left gives the <em>upper hull</em> (red):</p>
-<img src="img/hull.svg" alt="sixteen points with their lower hull in blue and upper hull in red" style="display: block; width: 60%; margin: 2em auto;"/>
+same walk right to left gives the <em>upper hull</em> (red). Step through
+it below; you can also drag the points, click to add one, or double-click
+one to remove it:</p>
+<div id="hullfig"><img src="img/hull.svg" alt="sixteen points with their lower hull in blue and upper hull in red" style="display: block; width: 60%; margin: 2em auto;"/></div>
 <p>Each point is pushed once and popped at most once per half, so after
 sorting the work is linear. Using "at most zero" rather than "below
 zero" as the popping test drops collinear points from the hull, keeping
@@ -122,11 +125,62 @@ function diameter(hull) {
     }
     return { d: best, pair };
 }
+// the monotone chain step by step, for the player. Lines: 0 sort, 1 consider p,
+// 2 pop a point that does not turn left, 3 push p, 4 join the halves.
+// Points carry their input index so the figure can show which is which.
+function hullSteps(points) {
+    const P = points.map((p, i) => [p[0], p[1], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const frames = [{ line: 0, lower: [], upper: [], cur: -1, half: 'lower', note: 'sort the ' + P.length + ' points by x' }];
+    const done = { lower: [], upper: [] };
+    for (const half of ['lower', 'upper']) {
+        const list = half === 'lower' ? P : P.slice().reverse(), h = [];
+        const snap = (line, cur, note, popped) => frames.push({ line, half, cur, popped, lower: half === 'lower' ? h.map(p => p[2]) : done.lower, upper: half === 'upper' ? h.map(p => p[2]) : [], note });
+        for (const p of list) {
+            snap(1, p[2], 'next point for the ' + half + ' hull');
+            while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) {
+                const q = h.pop();
+                snap(2, p[2], 'the turn at the last point is not to the left: pop it', q[2]);
+            }
+            h.push(p);
+            snap(3, p[2], 'push it onto the ' + half + ' hull');
+        }
+        h.pop();
+        done[half] = h.map(p => p[2]);
+    }
+    frames.push({ line: 4, half: 'done', cur: -1, lower: done.lower, upper: done.upper, note: 'the hull: ' + (done.lower.length + done.upper.length) + ' corners' });
+    return frames;
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+const HULL_CODE = ['sort the points by (x, y)', 'for p in the points (then backwards, for the upper hull) {', '  while the last two stack points and p do not turn left: pop', '  push p', 'the hull: the lower half, then the upper half'];
+const hullPts = [[46, 150], [46, 72], [98, 280], [150, 254], [150, 124], [228, 254], [228, 98], [254, 124], [332, 98], [358, 72], [358, 46], [436, 124], [436, 72], [488, 280], [488, 150], [514, 306]];
+let hullPlayer = null;
+function hullDrawStep(f) {
+    const P = hullPts, W = 560, H = 380;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    const chain = (idx, col) => idx.length > 1 ? '<polyline points="' + idx.map(i => P[i].join(',')).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2.5"/>' : '';
+    svg += chain(f.lower, 'blue') + chain(f.upper, 'red');
+    if (f.line === 4 && f.lower.length && f.upper.length) svg += chain([f.upper[f.upper.length - 1], f.lower[0]], 'red');
+    if (f.popped !== undefined) { const [x, y] = P[f.popped]; svg += '<line x1="' + (x - 9) + '" y1="' + (y - 9) + '" x2="' + (x + 9) + '" y2="' + (y + 9) + '" stroke="gray" stroke-width="2"/><line x1="' + (x - 9) + '" y1="' + (y + 9) + '" x2="' + (x + 9) + '" y2="' + (y - 9) + '" stroke="gray" stroke-width="2"/>'; }
+    const onHull = new Set(f.lower.concat(f.upper));
+    P.forEach(([x, y], i) => {
+        svg += '<circle data-i="' + i + '" cx="' + x + '" cy="' + y + '" r="7" fill="' + (onHull.has(i) ? 'black' : 'white') + '" stroke="' + (i === f.cur ? 'darkorange' : 'black') + '" stroke-width="' + (i === f.cur ? 3 : 1.5) + '" style="cursor: grab;"/>';
+    });
+    return svg + '</svg>';
+}
+function hullInit() {
+    const host = document.getElementById('hullfig');
+    hullPlayer = new Player(host, { code: HULL_CODE, frames: [], draw: hullDrawStep });
+    const steps = () => hullSteps(hullPts.map(([x, y]) => [x, 380 - y]));      // SVG y points down; the algorithm's points up
+    const refresh = () => { const fr = steps(), at = hullPlayer.i; hullPlayer.load(fr); hullPlayer.go(at > 0 ? fr.length - 1 : 0); };
+    editable(hullPlayer.view, { points: hullPts, add: true, remove: true, onChange: refresh });
+    hullPlayer.load(steps());
+}
+
 
 let chP = [];
 function chDraw(msg) {
@@ -145,6 +199,8 @@ function chRandom(n, disk) {
 }
 
 </script>
+<script src="../player.js"></script>
+<script src="../livefig.js"></script>
 <div id="demo">
   <button onClick="chRandom(30, true)">30 in a disk</button>
   <button onClick="chRandom(100000, true)">100,000 in a disk</button>
@@ -153,7 +209,7 @@ function chRandom(n, disk) {
   <div id="chout"></div>
 </div>
 <script>
-chRandom(30, true);
+chRandom(30, true); hullInit();
 </script>
 <br />
 

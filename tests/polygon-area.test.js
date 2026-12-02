@@ -21,4 +21,9 @@ module.exports = (C, { R }) => {
         ok(C.signedArea(pts) > 0 && C.signedArea(pts.slice().reverse()) < 0, 'orientation sign');
     }
     ok(C.signedArea([[0, 0], [4, 0], [4, 3]]) === 6, 'triangle');
+    for (let t = 0; t < 200; t++) {                // the step-through ends with the same area and Pick count
+        const n = 3 + R(8), P = Array.from({ length: n }, () => [R(15), R(15)]), fr = C.shoelaceSteps(P), last = fr[fr.length - 1];
+        ok(fr.length === n + 2 && last.sum === C.signedArea(P) && fr[n].sum === last.sum, 'shoelace steps');
+        ok(last.note.endsWith('I = |A| - B/2 + 1 = ' + C.latticeCounts(P).interior), 'Pick in the last step');
+    }
 };

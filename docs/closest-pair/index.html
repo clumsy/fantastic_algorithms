@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -48,10 +49,11 @@ right half. Solve each half recursively; let $d$ be the smaller of the
 two answers. The closest pair overall is either one of those or a pair
 with one point on each side, and such a pair is closer than $d$ only if
 both points lie within $d$ of the dividing line (the shaded strip):</p>
-<img src="img/strip.svg" alt="points split by a vertical line; the best pair crosses the line inside the strip" style="display: block; width: 65%; margin: 2em auto;"/>
+<div id="cpfig"><img src="img/strip.svg" alt="points split by a vertical line; the best pair crosses the line inside the strip" style="display: block; width: 65%; margin: 2em auto;"/></div>
 <p>In this example the best pairs on each side (blue) are beaten by a
 pair straddling the line (red), which is exactly what the strip
-check finds.</p>
+check finds. Drag the points to move the line and the strip, click to
+add a point, double-click to remove one.</p>
 
 <h3 id="the-strip">The Strip</h3>
 <p>The strip can still hold every point, so comparing all pairs in it
@@ -113,10 +115,60 @@ function closestPair(points, stats = null) {
     if (P.length >= 2) solve(0, P.length);
     return { distance: best, pair };
 }
+// the top level of the recursion, for the live figure: the two halves' answers,
+// the strip within d of the dividing line, and the best pair across it
+function closestSplit(points) {
+    const idx = points.map((p, i) => i).sort((a, b) => points[a][0] - points[b][0] || points[a][1] - points[b][1]);
+    const mid = idx.length >> 1, midX = points[idx[mid]][0];
+    const half = ids => { const r = closestPair(ids.map(i => points[i])); return { distance: r.distance, pair: r.pair && r.pair.map(k => ids[k]) }; };
+    const L = idx.slice(0, mid), Rt = idx.slice(mid), left = half(L), right = half(Rt);
+    const d = Math.min(left.distance, right.distance);
+    const strip = idx.filter(i => Math.abs(points[i][0] - midX) < d);
+    let cross = null, cd = d;
+    const onLeft = new Set(L);
+    for (const a of strip) for (const b of strip) if (onLeft.has(a) && !onLeft.has(b)) {
+        const e = Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]);
+        if (e < cd) { cd = e; cross = [a, b]; }
+    }
+    return { midX, left, right, d, strip, cross, distance: cd, pair: cross || (left.distance <= right.distance ? left.pair : right.pair) };
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function cpGrowth() {
+    growthChart(document.getElementById('cpgrowth'), { sizes: [1000, 10000, 100000],
+        make: n => Array.from({ length: n }, () => [Math.random(), Math.random()]),
+        methods: [{ name: 'divide and conquer', run: P => closestPair(P).distance, order: n => n * Math.log2(n) },
+                  { name: 'all pairs', run: P => { let b = Infinity; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if (d < b) b = d; } return b; }, order: n => n * n }],
+        same: (a, b) => a === b });
+}
+
+const cpFigP = [[69, 208], [115, 291], [134, 60], [143, 292], [176, 144], [214, 277], [248, 296], [263, 271], [276, 243], [281, 236], [307, 132], [362, 80], [377, 258], [393, 266], [405, 94], [428, 296], [445, 95], [452, 77]];
+function cpFigDraw() {
+    const P = cpFigP, host = document.getElementById('cpfig'), W = 520, H = 340;
+    let svg = '<svg class="fig" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="display: block; margin: 2em auto 0.5em; max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" aria-label="points split by a vertical line, with the strip around it">', note = 'Add points: the split needs at least four.';
+    const seg = (pr, col, w) => pr ? '<line x1="' + P[pr[0]][0] + '" y1="' + P[pr[0]][1] + '" x2="' + P[pr[1]][0] + '" y2="' + P[pr[1]][1] + '" stroke="' + col + '" stroke-width="' + w + '"/>' : '';
+    let s = null;
+    if (P.length >= 4) {
+        s = closestSplit(P);
+        const d = isFinite(s.d) ? s.d : 0;
+        svg += '<rect x="' + (s.midX - d) + '" y="0" width="' + 2 * d + '" height="' + H + '" fill="#eef2ff"/>';
+        svg += '<line x1="' + s.midX + '" y1="0" x2="' + s.midX + '" y2="' + H + '" stroke="#999999" stroke-dasharray="5,2"/>';
+        svg += seg(s.left.pair, 'blue', 1.5) + seg(s.right.pair, 'blue', 1.5) + seg(s.cross, 'red', 2.5);
+        if (s.cross) for (const i of s.cross) svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="11" fill="none" stroke="red" stroke-width="1.5"/>';
+        note = 'Left best ' + s.left.distance.toFixed(1) + ', right best ' + s.right.distance.toFixed(1) + ', so d = ' + s.d.toFixed(1) + '; ' + s.strip.length + ' of ' + P.length + ' points lie in the strip. ' +
+            (s.cross ? 'A pair across the line is closer: ' + s.distance.toFixed(1) + '.' : 'No pair across the line beats d.');
+    }
+    const strip = new Set(s ? s.strip : []);
+    P.forEach(([x, y], i) => svg += '<circle data-i="' + i + '" cx="' + x + '" cy="' + y + '" r="6" fill="' + (strip.has(i) ? 'blue' : 'black') + '" stroke="black" stroke-width="1" style="cursor: grab;"/>');
+    host.innerHTML = svg + '</svg><p class="player-note" style="text-align: center;">' + note + '</p>';
+}
+function cpFigInit() {
+    cpFigDraw();
+    editable(document.getElementById('cpfig'), { points: cpFigP, add: true, remove: true, onChange: cpFigDraw });
 }
 
 function cpRun() {
@@ -136,13 +188,17 @@ function cpRun() {
 }
 
 </script>
+<script src="../growth.js"></script>
+<script src="../livefig.js"></script>
 <div id="demo">
   <label>points <input type="number" id="cpn" value="500" min="2" max="300000" style="width: 7em;" /></label>
   <button onClick="cpRun()">Random points</button>
   <div id="cpout"></div>
+  <p>The growth chart times both methods on random points in the unit square, at three sizes, in this browser.</p>
+  <div id="cpgrowth"></div>
 </div>
 <script>
-cpRun();
+cpRun(); cpFigInit(); cpGrowth();
 </script>
 <br />
 

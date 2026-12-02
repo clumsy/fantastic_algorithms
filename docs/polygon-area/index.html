@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -62,7 +63,11 @@ An edge from $(x_1, y_1)$ to $(x_2, y_2)$ passes through $\gcd(|x_2 -
 x_1|, |y_2 - y_1|)$ grid points, not counting one end, so $B$ is a sum
 of gcds, and $I$ follows from the area without visiting a single
 interior point:</p>
-<img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37" style="display: block; width: 50%; margin: 2em auto;"/>
+<div id="pgfig"><img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37" style="display: block; width: 50%; margin: 2em auto;"/></div>
+<p>Step through the shoelace sum: each edge adds the signed area of
+the triangle it makes with the origin, shaded blue when added and red
+when subtracted. Drag the corners, click to add one, double-click to
+remove one.</p>
 
 <h3 id="inside-or-outside">Inside or Outside</h3>
 <p>To test a point, cast a ray from it to the right and count how many
@@ -132,10 +137,50 @@ function pointInPolygon(poly, p) {
     }
     return inside ? 1 : -1;
 }
+// the shoelace sum one edge at a time, for the step-through figure
+function shoelaceSteps(poly) {
+    const n = poly.length, frames = [{ line: 0, edge: -1, sum: 0, note: 'start with A = 0' }];
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+        const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % n], t = x1 * y2 - x2 * y1;
+        s += t;
+        frames.push({ line: 1, edge: i, term: t / 2, sum: s / 2, note: 'edge ' + (i + 1) + ': the triangle from the origin has signed area ' + t / 2 + ' (' + (t > 0 ? 'counter-clockwise, added' : t < 0 ? 'clockwise, subtracted' : 'flat') + '); A = ' + s / 2 });
+    }
+    const L = n >= 3 ? latticeCounts(poly) : { boundary: 0, interior: 0 };
+    frames.push({ line: 2, edge: -1, sum: s / 2, note: 'A = ' + s / 2 + (s > 0 ? ', counter-clockwise' : s < 0 ? ', clockwise' : '') + '; B = ' + L.boundary + ' from the gcds, so Pick gives I = |A| - B/2 + 1 = ' + L.interior });
+    return frames;
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const PG_CODE = ['A <- 0', 'for each edge (a, b): A <- A + (a.x * b.y - b.x * a.y) / 2', 'Pick: I = |A| - B/2 + 1, with B a sum of gcds'];
+const pgFigV = [[1, 2], [8, 3], [9, 7], [5, 6], [3, 9], [0, 6]];
+let pgPlayer = null;
+function pgFigDraw(f) {
+    const V = pgFigV, N = 10, S = 34, X = x => 30 + x * S, Y = y => 360 - y * S, W = 390, H = 380;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" aria-label="a lattice polygon and the shoelace sum">';
+    for (let x = 0; x <= N; x++) for (let y = 0; y <= N; y++) {
+        const r = f.line === 2 && V.length >= 3 ? pointInPolygon(V, [x, y]) : -1;
+        svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (r === -1 ? 1.5 : 3.5) + '" fill="' + (r === 1 ? 'blue' : r === 0 ? 'red' : '#cccccc') + '"/>';
+    }
+    if (f.edge >= 0) {
+        const a = V[f.edge], b = V[(f.edge + 1) % V.length];
+        svg += '<polygon points="' + X(0) + ',' + Y(0) + ' ' + X(a[0]) + ',' + Y(a[1]) + ' ' + X(b[0]) + ',' + Y(b[1]) + '" fill="' + (f.term >= 0 ? '#dde6ff' : '#ffe2d9') + '" stroke="' + (f.term >= 0 ? 'blue' : 'red') + '" stroke-width="1"/>';
+    }
+    if (V.length >= 3) svg += '<polygon points="' + V.map(([x, y]) => X(x) + ',' + Y(y)).join(' ') + '" fill="none" stroke="black" stroke-width="1.5"/>';
+    if (f.edge >= 0) { const a = V[f.edge], b = V[(f.edge + 1) % V.length]; svg += '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" stroke="darkorange" stroke-width="4"/>'; }
+    V.forEach(([x, y], i) => svg += '<circle data-i="' + i + '" cx="' + X(x) + '" cy="' + Y(y) + '" r="7" fill="white" stroke="black" stroke-width="1.5" style="cursor: grab;"/>');
+    return svg + '</svg>';
+}
+function pgFigInit() {
+    pgPlayer = new Player(document.getElementById('pgfig'), { code: PG_CODE, frames: [], draw: pgFigDraw });
+    const clamp = v => Math.max(0, Math.min(10, v));
+    const refresh = () => { const fr = shoelaceSteps(pgFigV), at = pgPlayer.i; pgPlayer.load(fr); pgPlayer.go(at > 0 ? fr.length - 1 : 0); };
+    editable(pgPlayer.view, { points: pgFigV, add: true, remove: true, snap: 1, toData: ([x, y]) => [clamp((x - 30) / 34), clamp((360 - y) / 34)], onChange: refresh });
+    pgPlayer.load(shoelaceSteps(pgFigV));
 }
 
 let pgV = [[2, 2], [12, 3], [13, 9], [7, 7], [4, 11], [1, 7]];
@@ -164,13 +209,15 @@ function pgDraw() {
 }
 
 </script>
+<script src="../player.js"></script>
+<script src="../livefig.js"></script>
 <div id="demo">
   <button onClick="pgV = []; pgDraw()">Clear</button>
   <button onClick="pgV.pop(); pgDraw()">Undo</button>
   <div id="pgout"></div>
 </div>
 <script>
-pgDraw();
+pgDraw(); pgFigInit();
 </script>
 <br />
 

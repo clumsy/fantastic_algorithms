@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -102,7 +103,10 @@ for each vertex v without an index: strongconnect(v)
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the edge list (one "u v" pair per line or
 comma-separated) and find the components. They are listed in the order
-the algorithm pops them.</p>
+the algorithm pops them. The player steps through the search on the same
+graph: the current vertex is outlined red, each vertex shows
+index/low, the stack is listed below, and finished components take a
+colour.</p>
 
 <script>
 
@@ -147,11 +151,76 @@ function condensation(n, adj, comps) {
     for (let v = 0; v < n; v++) for (const w of adj[v]) if (id[v] !== id[w]) edges.add(id[v] + '>' + id[w]);
     return { id: Array.from(id), edges: [...edges].map(e => e.split('>').map(Number)) };
 }
+// the same search, recorded step by step for the player. Lines: 0 visit, 1 tree edge,
+// 2 edge to a vertex on the stack, 3 edge to a finished component, 4 finish and pass
+// low up, 5 pop a component
+function tarjanSteps(n, adj, nm = v => String(v)) {
+    const index = new Array(n).fill(-1), low = new Array(n).fill(-1), onStack = new Array(n).fill(false), comp = new Array(n).fill(-1);
+    const stack = [], frames = [];
+    let counter = 0, nComp = 0;
+    const snap = (line, v, w, note) => frames.push({ line, v, w, note, index: index.slice(), low: low.slice(), stack: stack.slice(), comp: comp.slice() });
+    for (let s = 0; s < n; s++) {
+        if (index[s] >= 0) continue;
+        const work = [[s, 0]];
+        index[s] = low[s] = counter++; stack.push(s); onStack[s] = true;
+        snap(0, s, -1, 'visit ' + nm(s) + ': index = low = ' + index[s] + ', push it');
+        while (work.length) {
+            const top = work[work.length - 1], v = top[0];
+            if (top[1] < adj[v].length) {
+                const w = adj[v][top[1]++];
+                if (index[w] < 0) {
+                    index[w] = low[w] = counter++; stack.push(w); onStack[w] = true; work.push([w, 0]);
+                    snap(1, w, v, 'edge ' + nm(v) + ' → ' + nm(w) + ' leads somewhere new: visit ' + nm(w) + ', index = low = ' + index[w]);
+                } else if (onStack[w]) {
+                    low[v] = Math.min(low[v], index[w]);
+                    snap(2, v, w, 'edge ' + nm(v) + ' → ' + nm(w) + ' goes back to the stack: low(' + nm(v) + ') = ' + low[v]);
+                } else snap(3, v, w, 'edge ' + nm(v) + ' → ' + nm(w) + ' leads into a finished component: ignore it');
+            } else {
+                work.pop();
+                if (low[v] === index[v]) {
+                    const c = []; let w;
+                    do { w = stack.pop(); onStack[w] = false; comp[w] = nComp; c.push(w); } while (w !== v);
+                    nComp++;
+                    snap(5, v, -1, 'low(' + nm(v) + ') = index(' + nm(v) + '): pop the component {' + c.sort((a, b) => a - b).map(nm).join(', ') + '}');
+                }
+                if (work.length) {
+                    const u = work[work.length - 1][0];
+                    low[u] = Math.min(low[u], low[v]);
+                    snap(4, u, v, nm(v) + ' is finished; low(' + nm(u) + ') = min(low(' + nm(u) + '), low(' + nm(v) + ')) = ' + low[u]);
+                }
+            }
+        }
+    }
+    return frames;
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+const SCC_CODE = ['visit v: index(v) <- low(v) <- counter++; push v', '  edge v -> w, w unvisited: visit w', '  edge v -> w, w on the stack: low(v) <- min(low(v), index(w))', '  edge v -> w, w in a finished component: ignore', '  after w: low(v) <- min(low(v), low(w))', '  low(v) = index(v): pop down to v, one component'];
+let sccPlayer = null;
+function sccDrawStep(f) {
+    const { names, edges } = sccPlayer, n = names.length, W = 420, cx = W / 2, cy = 170, R = 135, r = 19;
+    const palette = ['#2a8a2a', 'blue', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="420" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="sccstep" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker></defs>';
+    edges.forEach(([u, v]) => {
+        if (u === v) return;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d, on = (u === f.v && v === f.w) || (u === f.w && v === f.v && (f.line === 1 || f.line === 4));
+        svg += '<line x1="' + (x1 + ux * r) + '" y1="' + (y1 + uy * r) + '" x2="' + (x2 - ux * r) + '" y2="' + (y2 - uy * r) + '" stroke="' + (on ? 'red' : 'gray') + '" stroke-width="' + (on ? 2.5 : 1) + '" marker-end="url(#sccstep)"/>';
+    });
+    names.forEach((s, i) => {
+        const c = f.comp[i] >= 0 ? palette[f.comp[i] % palette.length] : 'black', cur = i === f.v;
+        svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (f.index[i] >= 0 && f.comp[i] < 0 ? '#eef2ff' : 'white') + '" stroke="' + (cur ? 'red' : c) + '" stroke-width="' + (cur ? 3 : 1.5) + '"/>';
+        svg += '<text x="' + P[i][0] + '" y="' + (P[i][1] - 2) + '" text-anchor="middle" font-size="14" fill="' + c + '">' + escapeHtml(s) + '</text>';
+        if (f.index[i] >= 0) svg += '<text x="' + P[i][0] + '" y="' + (P[i][1] + 12) + '" text-anchor="middle" font-size="10" fill="gray">' + f.index[i] + '/' + f.low[i] + '</text>';
+    });
+    svg += '<text x="10" y="370" font-size="14" fill="black">stack: ' + (f.stack.length ? f.stack.map(v => escapeHtml(names[v])).join(' ') : '(empty)') + '</text>';
+    return svg + '</svg>';
+}
+
 
 function sccRun() {
     const names = [], id = {}, edges = [];
@@ -162,6 +231,9 @@ function sccRun() {
     const n = names.length, adj = Array.from({ length: n }, () => []);
     edges.forEach(([u, v]) => adj[u].push(v));
     const { comps, index, low } = tarjanSCC(n, adj), { id: cid } = condensation(n, adj, comps);
+    if (!sccPlayer) sccPlayer = new Player(document.getElementById('sccplayer'), { code: SCC_CODE, frames: [], draw: sccDrawStep });
+    sccPlayer.names = names; sccPlayer.edges = edges;          // read by sccDrawStep
+    sccPlayer.load(tarjanSteps(n, adj, v => names[v]));
     const palette = ['red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'olive', 'navy'];
     const col = v => comps[cid[v]].length > 1 ? palette[cid[v] % palette.length] : 'gray';
     const W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
@@ -181,10 +253,12 @@ function sccRun() {
 }
 
 </script>
+<script src="../player.js"></script>
 <div id="demo">
   <textarea id="sccedges" rows="4" cols="60">a b, b c, c a, c d, d e, e f, f d, e g, g h, h g, f h</textarea><br/>
   <button onClick="sccRun()">Find components</button>
   <div id="sccout"></div>
+  <div id="sccplayer"></div>
 </div>
 <script>
 sccRun();

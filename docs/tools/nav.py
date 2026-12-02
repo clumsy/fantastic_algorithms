@@ -1,4 +1,4 @@
-"""Add previous/next links, the theme and contents scripts and the favicon links to every post,
+"""Add previous/next links, the theme, contents and figure scripts and the favicon links to every post,
 in the order of index.html.
 
 Idempotent: the block between the pager markers is replaced on each run,
@@ -22,8 +22,9 @@ def add_theme(html, script, css):
         f'<link rel="apple-touch-icon" href="{base}apple-touch-icon.png" />',
         f'<script src="{script}"></script>',
     ]
-    if base:                                # posts only: the index has no sections
+    if base:                                # posts only: the index has no sections or figures
         tags.append(f'<script src="{base}toc.js"></script>')
+        tags.append(f'<script src="{base}figures.js"></script>')
     prev = link                             # each missing tag goes right after the one before it
     for tag in tags:
         if tag not in html:

@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -109,9 +110,12 @@ search(text, p) {
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can search a pattern in a text. The demo shows the prefix
-function, highlights the matches, and counts character comparisons
-against the naive search.</p>
+<p>Step through the search below, one character comparison at a time:
+the pattern slides under the text, matched characters are blue, the
+current text character is outlined, and the highlighted line is the
+pseudocode being run. Then search any pattern in any text, with the
+prefix function and a count of comparisons against the naive
+search.</p>
 
 <script>
 
@@ -154,11 +158,76 @@ function kmpAutomaton(p, alphabet) {
     }
     return delta;
 }
+// the search again, recording every step for the step-through player
+// (line numbers refer to the search pseudocode: 0 loop, 1 fall back, 2 match, 3 report;
+// start is where the pattern sits under the text, k how many of its characters match)
+function kmpSteps(text, p) {
+    const pi = prefixFunction(p), frames = [], hits = [];
+    let k = 0;
+    for (let i = 0; i < text.length; i++) {
+        frames.push({ line: 0, i, k, start: i - k, hits: hits.slice(), note: 'read text[' + i + '] = "' + text[i] + '" with ' + k + ' pattern characters matched' });
+        while (k > 0 && text[i] !== p[k]) {
+            const from = k; k = pi[k - 1];
+            frames.push({ line: 1, i, k, start: i - k, from, hits: hits.slice(), note: '"' + text[i] + '" ≠ "' + p[from] + '": fall back from ' + from + ' to π[' + (from - 1) + '] = ' + k + ', shifting the pattern by ' + (from - k) });
+        }
+        if (text[i] === p[k]) { k++; frames.push({ line: 2, i, k, start: i - k + 1, hits: hits.slice(), note: '"' + text[i] + '" matches: ' + k + ' characters matched' }); }
+        else frames.push({ line: 2, i, k, start: i, miss: true, hits: hits.slice(), note: '"' + text[i] + '" ≠ "' + p[0] + '": nothing matched, move on' });
+        if (k === p.length) {
+            hits.push(i - p.length + 1);
+            const from = k; k = pi[k - 1];
+            frames.push({ line: 3, i, k, start: i - k + 1, from, hits: hits.slice(), note: 'match at ' + (i - p.length + 1) + '; continue from π[' + (from - 1) + '] = ' + k });
+        }
+    }
+    return { pi, frames, hits };
+}
 // END core
 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+function kmpGrowth() {
+    growthChart(document.getElementById('kmpgrowth'), { sizes: [1000, 10000, 100000],
+        make: n => ({ t: 'a'.repeat(n), p: 'a'.repeat(n / 10 - 1) + 'b' }),
+        methods: [{ name: 'KMP', run: x => kmpSearch(x.t, x.p).length, order: n => n },
+                  { name: 'naive', run: x => { let c = 0; for (let i = 0; i + x.p.length <= x.t.length; i++) { let j = 0; while (j < x.p.length && x.t[i + j] === x.p[j]) j++; if (j === x.p.length) c++; } return c; }, order: n => n * n }],
+        same: (a, b) => a === b });
+}
+
+const KMP_CODE = ['for i in 0 .. n-1 {', '  while k > 0 and text[i] != p[k]: k <- pi[k-1]', '  if text[i] = p[k] then k <- k + 1', '  if k = m { report i - m + 1; k <- pi[k-1] }', '}'];
+let kmpPlayer = null;
+function kmpDrawStep(f) {
+    const text = kmpPlayer.text, p = kmpPlayer.pat, pi = kmpPlayer.pi, CW = 32, X0 = 50, n = text.length;
+    const shift = f.start;
+    const W = X0 + Math.max(n, shift + p.length) * CW + 10;
+    let svg = '<svg viewBox="0 0 ' + W + ' 140" width="' + Math.min(W, 760) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    svg += '<text x="' + (X0 - 8) + '" y="38" text-anchor="end" font-size="13" font-style="italic" fill="gray">text</text><text x="' + (X0 - 8) + '" y="80" text-anchor="end" font-size="13" font-style="italic" fill="gray">p</text>';
+    const hit = new Uint8Array(n); f.hits.forEach(h => hit.fill(1, h, h + p.length));
+    for (let j = 0; j < n; j++) {
+        const cur = j === f.i;
+        svg += '<text x="' + (X0 + j * CW + CW / 2) + '" y="14" text-anchor="middle" font-size="9" fill="gray">' + j + '</text>';
+        svg += '<rect x="' + (X0 + j * CW) + '" y="20" width="' + CW + '" height="' + CW + '" fill="' + (hit[j] ? '#dff2dd' : 'white') + '" stroke="' + (cur ? 'red' : 'black') + '" stroke-width="' + (cur ? 2.5 : 1) + '"/>';
+        svg += '<text x="' + (X0 + j * CW + CW / 2) + '" y="38" text-anchor="middle" font-size="18" fill="black">' + escapeHtml(text[j]) + '</text>';
+    }
+    for (let q = 0; q < p.length; q++) {
+        const x = X0 + (shift + q) * CW, matched = q < f.k;
+        svg += '<rect x="' + x + '" y="62" width="' + CW + '" height="' + CW + '" fill="' + (matched ? '#dde8ff' : 'white') + '" stroke="black"/>';
+        svg += '<text x="' + (x + CW / 2) + '" y="80" text-anchor="middle" font-size="18" fill="' + (matched ? 'blue' : 'black') + '">' + escapeHtml(p[q]) + '</text>';
+        svg += '<text x="' + (x + CW / 2) + '" y="104" text-anchor="middle" font-size="10" fill="gray">' + pi[q] + '</text>';
+    }
+    svg += '<text x="' + (X0 - 8) + '" y="104" text-anchor="end" font-size="11" fill="gray">π</text>';
+    svg += '<text x="' + X0 + '" y="130" font-size="12" fill="blue">k = ' + f.k + ' matched</text></svg>';
+    return svg;
+}
+function kmpPlay() {
+    const text = document.getElementById('kmpst').value.slice(0, 40), pat = document.getElementById('kmpsp').value.slice(0, 12);
+    if (!pat) return;
+    const r = kmpSteps(text, pat);
+    if (!kmpPlayer) kmpPlayer = new Player(document.getElementById('kmpplayer'), { code: KMP_CODE, frames: [], draw: kmpDrawStep });
+    kmpPlayer.text = text; kmpPlayer.pat = pat; kmpPlayer.pi = r.pi;     // read by kmpDrawStep
+    kmpPlayer.load(r.frames);
+}
+
 
 function kmpRun() {
     const p = document.getElementById('kmpp').value, t = document.getElementById('kmpt').value;
@@ -180,14 +249,21 @@ function kmpWorst() {
 }
 
 </script>
+<script src="../growth.js"></script>
+<script src="../player.js"></script>
 <div id="demo">
+  <label>text <input type="text" id="kmpst" value="abababcabababcaab" size="24" onchange="kmpPlay()" /></label>
+  <label>pattern <input type="text" id="kmpsp" value="ababcab" size="10" onchange="kmpPlay()" /></label>
+  <div id="kmpplayer"></div>
   <label>pattern <input type="text" id="kmpp" value="ababaca" size="16" oninput="kmpRun()" /></label>
   <button onClick="kmpWorst()">Naive worst case</button><br/>
   <textarea id="kmpt" rows="3" cols="60" oninput="kmpRun()">bacbababaabcbababacababacabab</textarea>
   <div id="kmpout"></div>
+  <p>The growth chart times both methods on the naive worst case: a text of n letters a, and a pattern of n/10 letters ending in b, at three sizes, in this browser.</p>
+  <div id="kmpgrowth"></div>
 </div>
 <script>
-kmpRun();
+kmpRun(); kmpPlay(); kmpGrowth();
 </script>
 <br />
 

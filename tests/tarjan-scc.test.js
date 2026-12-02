@@ -9,6 +9,8 @@ module.exports = (C, { R }) => {
         ok(comps.reduce((s, c) => s + c.length, 0) === n, 'partition');
         for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) ok((id[a] === id[b]) === !!(reach[a][b] && reach[b][a]), 'same component iff mutually reachable');
         for (const [x, y] of edges) ok(x > y, 'reverse topological order');
+        const fr = C.tarjanSteps(n, adj), last = fr[fr.length - 1];
+        ok(!n || (last.comp.every(c => c >= 0) && new Set(last.comp).size === comps.length), 'steps end with the same components');
     }
     const n = 200000, adj = Array.from({ length: n }, (_, i) => [(i + 1) % n]);
     ok(C.tarjanSCC(n, adj).comps.length === 1, 'deep cycle without stack overflow');

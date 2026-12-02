@@ -22,6 +22,7 @@ module.exports = (C, { R }) => {
         const p = C.eulerianTour(n, E, directed);
         ok((p !== null) === brute(n, E, directed), 'existence ' + JSON.stringify(E) + ' ' + directed);
         if (p) ok(check(E, p, directed), 'valid tour');
+        if (p) { const fr = C.eulerianSteps(n, E, directed, p[0]); ok(fr[fr.length - 1].tour.slice().reverse().join() === p.join(), 'steps give the same tour'); }
     }
     // de Bruijn sequence: an Eulerian circuit of the de Bruijn graph contains every k-letter word once
     const k = 10, n = 1 << (k - 1), E = [];

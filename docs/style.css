@@ -116,7 +116,7 @@ code {
     line-height: 2;
 }
 
-#demo input, #demo button, #demo select {
+#demo input, #demo button, #demo select, #demo textarea {
     font-family: inherit;
     font-size: 1em;
     color: var(--fg);
@@ -131,13 +131,20 @@ code {
 }
 
 #demo textarea {
+    font-family: 'Source Code Pro', Menlo, monospace;
+    font-size: 0.8em;
+}
+
+#demo textarea {
     max-width: 100%;
 }
 
-/* Figures and demo graphics are drawn in light-theme colours; dark themes
-   invert them. Their own text is forced dark first so the inversion makes it light. */
+/* Figures are drawn in light-theme colours. Inlined figures and demo graphics are
+   recoloured by the palette at the end of this file; what cannot be recoloured,
+   figure images on pages opened from disk and demo tables with inline colours,
+   is inverted in dark themes instead. Table text is forced dark first so the
+   inversion makes it light. */
 article img,
-#demo svg,
 #demo table {
     filter: var(--fig-filter);
 }
@@ -426,3 +433,376 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     content: " #";
     color: var(--muted);
 }
+
+/* Step-through player (player.js) */
+.player {
+    margin: 1.5em 0;
+    padding: 0.8em 1em;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    outline: none;
+}
+
+.player:focus-visible {
+    border-color: var(--link);
+}
+
+.player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+    font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: normal;
+}
+
+.player-controls button, .player-controls select {
+    font: inherit;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+    padding: 0 0.5em;
+    min-width: 2.2em;
+    cursor: pointer;
+}
+
+.player-controls input[type="range"] {
+    flex: 1;
+    min-width: 6em;
+    accent-color: var(--link);
+}
+
+.player-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 4.5em;
+}
+
+.player-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    align-items: flex-start;
+    margin-top: 0.6em;
+}
+
+.player-view {
+    flex: 1 1 22em;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.player-code {
+    flex: 0 1 auto;
+    margin: 0;
+    padding: 0.4em 0.6em;
+    border-left: none;
+    font-family: 'Source Code Pro', Menlo, monospace;
+    font-size: 0.65em;
+    line-height: 1.5;
+    background: var(--input-bg);
+    border-radius: 4px;
+}
+
+.player-line {
+    display: inline-block;
+    width: 100%;
+    padding: 0 0.3em;
+}
+
+.player-line.current {
+    background: var(--player-hl, #fff3b0);
+    color: #111;
+    border-radius: 3px;
+}
+
+:root[data-theme="dark"] .player-line.current { --player-hl: #5c5320; color: #fff; }
+:root[data-theme="nord"] .player-line.current { --player-hl: #5e6b46; color: #eceff4; }
+
+.player-note {
+    margin: 0.6em 0 0;
+    min-height: 1.8em;
+}
+
+/* Theme-aware figures and demo graphics: every colour they use is a variable, so
+   each theme gets its own palette. figures.js inlines the figure SVGs so these rules
+   reach them; light keeps the original colours. */
+:root {
+    --fig-c0: black;
+    --fig-c1: white;
+    --fig-c2: #ffffff;
+    --fig-c3: gray;
+    --fig-c4: #999999;
+    --fig-c5: #999;
+    --fig-c6: #888;
+    --fig-c7: #666;
+    --fig-c8: #555;
+    --fig-c9: #444;
+    --fig-c10: #bbbbbb;
+    --fig-c11: #bbb;
+    --fig-c12: #cccccc;
+    --fig-c13: #ccc;
+    --fig-c14: #dddddd;
+    --fig-c15: #ddd;
+    --fig-c16: #e8e8e8;
+    --fig-c17: #eeeeee;
+    --fig-c18: #eee;
+    --fig-c19: #f2f2f2;
+    --fig-c20: #f4f4f4;
+    --fig-c21: #f6f6f6;
+    --fig-c22: #eef2ff;
+    --fig-c23: #e8eeff;
+    --fig-c24: #dde6ff;
+    --fig-c25: #dfe6ff;
+    --fig-c26: #dde8ff;
+    --fig-c27: #dde3ff;
+    --fig-c28: #cfd8ff;
+    --fig-c29: #9db4ff;
+    --fig-c30: #9fb2ff;
+    --fig-c31: #ffe2d9;
+    --fig-c32: #ffeeee;
+    --fig-c33: #ffe5e5;
+    --fig-c34: #f1e1e1;
+    --fig-c35: #ff8080;
+    --fig-c36: #dff2dd;
+    --fig-c37: #f3e0ff;
+    --fig-c38: blue;
+    --fig-c39: #5555ff;
+    --fig-c40: #3050c0;
+    --fig-c41: #2c3e9f;
+    --fig-c42: navy;
+    --fig-c43: red;
+    --fig-c44: #c0392b;
+    --fig-c45: darkgreen;
+    --fig-c46: green;
+    --fig-c47: #2a8a2a;
+    --fig-c48: olive;
+    --fig-c49: teal;
+    --fig-c50: purple;
+    --fig-c51: magenta;
+    --fig-c52: brown;
+    --fig-c53: darkorange;
+}
+:root[data-theme="dark"] {
+    --fig-c0: #e2e2e2;
+    --fig-c1: #1e1e22;
+    --fig-c2: #1e1e22;
+    --fig-c3: #8f8f99;
+    --fig-c4: #8f8f99;
+    --fig-c5: #8f8f99;
+    --fig-c6: #8f8f99;
+    --fig-c7: #a0a0aa;
+    --fig-c8: #b0b0ba;
+    --fig-c9: #c0c0ca;
+    --fig-c10: #64646d;
+    --fig-c11: #64646d;
+    --fig-c12: #55555d;
+    --fig-c13: #55555d;
+    --fig-c14: #45454d;
+    --fig-c15: #45454d;
+    --fig-c16: #34343b;
+    --fig-c17: #2f2f36;
+    --fig-c18: #2f2f36;
+    --fig-c19: #2b2b31;
+    --fig-c20: #2a2a30;
+    --fig-c21: #28282e;
+    --fig-c22: #262d45;
+    --fig-c23: #283049;
+    --fig-c24: #2b3557;
+    --fig-c25: #2b3557;
+    --fig-c26: #2b3557;
+    --fig-c27: #2b3557;
+    --fig-c28: #334068;
+    --fig-c29: #3f5291;
+    --fig-c30: #3f5291;
+    --fig-c31: #4a2e29;
+    --fig-c32: #3d2a2a;
+    --fig-c33: #442b2b;
+    --fig-c34: #3d2c2c;
+    --fig-c35: #a84848;
+    --fig-c36: #25402a;
+    --fig-c37: #3a2b4a;
+    --fig-c38: #7aa2ff;
+    --fig-c39: #8aa8ff;
+    --fig-c40: #7aa2ff;
+    --fig-c41: #7aa2ff;
+    --fig-c42: #8fb3ff;
+    --fig-c43: #ff7b72;
+    --fig-c44: #ff7b72;
+    --fig-c45: #5fd37a;
+    --fig-c46: #5fd37a;
+    --fig-c47: #5fd37a;
+    --fig-c48: #c9c95a;
+    --fig-c49: #4fd1c5;
+    --fig-c50: #c792ff;
+    --fig-c51: #ff79e0;
+    --fig-c52: #d9a066;
+    --fig-c53: #ffa94d;
+}
+:root[data-theme="nord"] {
+    --fig-c0: #d8dee9;
+    --fig-c1: #2e3440;
+    --fig-c2: #2e3440;
+    --fig-c3: #8892a6;
+    --fig-c4: #8892a6;
+    --fig-c5: #8892a6;
+    --fig-c6: #8892a6;
+    --fig-c7: #9aa3b5;
+    --fig-c8: #a7b0c0;
+    --fig-c9: #b6bfcd;
+    --fig-c10: #5d677c;
+    --fig-c11: #5d677c;
+    --fig-c12: #4c566a;
+    --fig-c13: #4c566a;
+    --fig-c14: #434c5e;
+    --fig-c15: #434c5e;
+    --fig-c16: #3b4252;
+    --fig-c17: #3b4252;
+    --fig-c18: #3b4252;
+    --fig-c19: #353c4a;
+    --fig-c20: #343b49;
+    --fig-c21: #333a47;
+    --fig-c22: #344056;
+    --fig-c23: #354259;
+    --fig-c24: #38475f;
+    --fig-c25: #38475f;
+    --fig-c26: #38475f;
+    --fig-c27: #38475f;
+    --fig-c28: #3f5068;
+    --fig-c29: #5e81ac;
+    --fig-c30: #5e81ac;
+    --fig-c31: #4d3c3f;
+    --fig-c32: #463a40;
+    --fig-c33: #4a3a40;
+    --fig-c34: #463a40;
+    --fig-c35: #bf616a;
+    --fig-c36: #3a4a40;
+    --fig-c37: #45394f;
+    --fig-c38: #81a1c1;
+    --fig-c39: #88c0d0;
+    --fig-c40: #81a1c1;
+    --fig-c41: #81a1c1;
+    --fig-c42: #81a1c1;
+    --fig-c43: #bf616a;
+    --fig-c44: #bf616a;
+    --fig-c45: #a3be8c;
+    --fig-c46: #a3be8c;
+    --fig-c47: #a3be8c;
+    --fig-c48: #ebcb8b;
+    --fig-c49: #8fbcbb;
+    --fig-c50: #b48ead;
+    --fig-c51: #b48ead;
+    --fig-c52: #d08770;
+    --fig-c53: #d08770;
+}
+svg.fig [fill="black" i], #demo svg [fill="black" i], .player svg [fill="black" i] { fill: var(--fig-c0); }
+svg.fig [stroke="black" i], #demo svg [stroke="black" i], .player svg [stroke="black" i] { stroke: var(--fig-c0); }
+svg.fig [fill="white" i], #demo svg [fill="white" i], .player svg [fill="white" i] { fill: var(--fig-c1); }
+svg.fig [stroke="white" i], #demo svg [stroke="white" i], .player svg [stroke="white" i] { stroke: var(--fig-c1); }
+svg.fig [fill="#ffffff" i], #demo svg [fill="#ffffff" i], .player svg [fill="#ffffff" i] { fill: var(--fig-c2); }
+svg.fig [stroke="#ffffff" i], #demo svg [stroke="#ffffff" i], .player svg [stroke="#ffffff" i] { stroke: var(--fig-c2); }
+svg.fig [fill="gray" i], #demo svg [fill="gray" i], .player svg [fill="gray" i] { fill: var(--fig-c3); }
+svg.fig [stroke="gray" i], #demo svg [stroke="gray" i], .player svg [stroke="gray" i] { stroke: var(--fig-c3); }
+svg.fig [fill="#999999" i], #demo svg [fill="#999999" i], .player svg [fill="#999999" i] { fill: var(--fig-c4); }
+svg.fig [stroke="#999999" i], #demo svg [stroke="#999999" i], .player svg [stroke="#999999" i] { stroke: var(--fig-c4); }
+svg.fig [fill="#999" i], #demo svg [fill="#999" i], .player svg [fill="#999" i] { fill: var(--fig-c5); }
+svg.fig [stroke="#999" i], #demo svg [stroke="#999" i], .player svg [stroke="#999" i] { stroke: var(--fig-c5); }
+svg.fig [fill="#888" i], #demo svg [fill="#888" i], .player svg [fill="#888" i] { fill: var(--fig-c6); }
+svg.fig [stroke="#888" i], #demo svg [stroke="#888" i], .player svg [stroke="#888" i] { stroke: var(--fig-c6); }
+svg.fig [fill="#666" i], #demo svg [fill="#666" i], .player svg [fill="#666" i] { fill: var(--fig-c7); }
+svg.fig [stroke="#666" i], #demo svg [stroke="#666" i], .player svg [stroke="#666" i] { stroke: var(--fig-c7); }
+svg.fig [fill="#555" i], #demo svg [fill="#555" i], .player svg [fill="#555" i] { fill: var(--fig-c8); }
+svg.fig [stroke="#555" i], #demo svg [stroke="#555" i], .player svg [stroke="#555" i] { stroke: var(--fig-c8); }
+svg.fig [fill="#444" i], #demo svg [fill="#444" i], .player svg [fill="#444" i] { fill: var(--fig-c9); }
+svg.fig [stroke="#444" i], #demo svg [stroke="#444" i], .player svg [stroke="#444" i] { stroke: var(--fig-c9); }
+svg.fig [fill="#bbbbbb" i], #demo svg [fill="#bbbbbb" i], .player svg [fill="#bbbbbb" i] { fill: var(--fig-c10); }
+svg.fig [stroke="#bbbbbb" i], #demo svg [stroke="#bbbbbb" i], .player svg [stroke="#bbbbbb" i] { stroke: var(--fig-c10); }
+svg.fig [fill="#bbb" i], #demo svg [fill="#bbb" i], .player svg [fill="#bbb" i] { fill: var(--fig-c11); }
+svg.fig [stroke="#bbb" i], #demo svg [stroke="#bbb" i], .player svg [stroke="#bbb" i] { stroke: var(--fig-c11); }
+svg.fig [fill="#cccccc" i], #demo svg [fill="#cccccc" i], .player svg [fill="#cccccc" i] { fill: var(--fig-c12); }
+svg.fig [stroke="#cccccc" i], #demo svg [stroke="#cccccc" i], .player svg [stroke="#cccccc" i] { stroke: var(--fig-c12); }
+svg.fig [fill="#ccc" i], #demo svg [fill="#ccc" i], .player svg [fill="#ccc" i] { fill: var(--fig-c13); }
+svg.fig [stroke="#ccc" i], #demo svg [stroke="#ccc" i], .player svg [stroke="#ccc" i] { stroke: var(--fig-c13); }
+svg.fig [fill="#dddddd" i], #demo svg [fill="#dddddd" i], .player svg [fill="#dddddd" i] { fill: var(--fig-c14); }
+svg.fig [stroke="#dddddd" i], #demo svg [stroke="#dddddd" i], .player svg [stroke="#dddddd" i] { stroke: var(--fig-c14); }
+svg.fig [fill="#ddd" i], #demo svg [fill="#ddd" i], .player svg [fill="#ddd" i] { fill: var(--fig-c15); }
+svg.fig [stroke="#ddd" i], #demo svg [stroke="#ddd" i], .player svg [stroke="#ddd" i] { stroke: var(--fig-c15); }
+svg.fig [fill="#e8e8e8" i], #demo svg [fill="#e8e8e8" i], .player svg [fill="#e8e8e8" i] { fill: var(--fig-c16); }
+svg.fig [stroke="#e8e8e8" i], #demo svg [stroke="#e8e8e8" i], .player svg [stroke="#e8e8e8" i] { stroke: var(--fig-c16); }
+svg.fig [fill="#eeeeee" i], #demo svg [fill="#eeeeee" i], .player svg [fill="#eeeeee" i] { fill: var(--fig-c17); }
+svg.fig [stroke="#eeeeee" i], #demo svg [stroke="#eeeeee" i], .player svg [stroke="#eeeeee" i] { stroke: var(--fig-c17); }
+svg.fig [fill="#eee" i], #demo svg [fill="#eee" i], .player svg [fill="#eee" i] { fill: var(--fig-c18); }
+svg.fig [stroke="#eee" i], #demo svg [stroke="#eee" i], .player svg [stroke="#eee" i] { stroke: var(--fig-c18); }
+svg.fig [fill="#f2f2f2" i], #demo svg [fill="#f2f2f2" i], .player svg [fill="#f2f2f2" i] { fill: var(--fig-c19); }
+svg.fig [stroke="#f2f2f2" i], #demo svg [stroke="#f2f2f2" i], .player svg [stroke="#f2f2f2" i] { stroke: var(--fig-c19); }
+svg.fig [fill="#f4f4f4" i], #demo svg [fill="#f4f4f4" i], .player svg [fill="#f4f4f4" i] { fill: var(--fig-c20); }
+svg.fig [stroke="#f4f4f4" i], #demo svg [stroke="#f4f4f4" i], .player svg [stroke="#f4f4f4" i] { stroke: var(--fig-c20); }
+svg.fig [fill="#f6f6f6" i], #demo svg [fill="#f6f6f6" i], .player svg [fill="#f6f6f6" i] { fill: var(--fig-c21); }
+svg.fig [stroke="#f6f6f6" i], #demo svg [stroke="#f6f6f6" i], .player svg [stroke="#f6f6f6" i] { stroke: var(--fig-c21); }
+svg.fig [fill="#eef2ff" i], #demo svg [fill="#eef2ff" i], .player svg [fill="#eef2ff" i] { fill: var(--fig-c22); }
+svg.fig [stroke="#eef2ff" i], #demo svg [stroke="#eef2ff" i], .player svg [stroke="#eef2ff" i] { stroke: var(--fig-c22); }
+svg.fig [fill="#e8eeff" i], #demo svg [fill="#e8eeff" i], .player svg [fill="#e8eeff" i] { fill: var(--fig-c23); }
+svg.fig [stroke="#e8eeff" i], #demo svg [stroke="#e8eeff" i], .player svg [stroke="#e8eeff" i] { stroke: var(--fig-c23); }
+svg.fig [fill="#dde6ff" i], #demo svg [fill="#dde6ff" i], .player svg [fill="#dde6ff" i] { fill: var(--fig-c24); }
+svg.fig [stroke="#dde6ff" i], #demo svg [stroke="#dde6ff" i], .player svg [stroke="#dde6ff" i] { stroke: var(--fig-c24); }
+svg.fig [fill="#dfe6ff" i], #demo svg [fill="#dfe6ff" i], .player svg [fill="#dfe6ff" i] { fill: var(--fig-c25); }
+svg.fig [stroke="#dfe6ff" i], #demo svg [stroke="#dfe6ff" i], .player svg [stroke="#dfe6ff" i] { stroke: var(--fig-c25); }
+svg.fig [fill="#dde8ff" i], #demo svg [fill="#dde8ff" i], .player svg [fill="#dde8ff" i] { fill: var(--fig-c26); }
+svg.fig [stroke="#dde8ff" i], #demo svg [stroke="#dde8ff" i], .player svg [stroke="#dde8ff" i] { stroke: var(--fig-c26); }
+svg.fig [fill="#dde3ff" i], #demo svg [fill="#dde3ff" i], .player svg [fill="#dde3ff" i] { fill: var(--fig-c27); }
+svg.fig [stroke="#dde3ff" i], #demo svg [stroke="#dde3ff" i], .player svg [stroke="#dde3ff" i] { stroke: var(--fig-c27); }
+svg.fig [fill="#cfd8ff" i], #demo svg [fill="#cfd8ff" i], .player svg [fill="#cfd8ff" i] { fill: var(--fig-c28); }
+svg.fig [stroke="#cfd8ff" i], #demo svg [stroke="#cfd8ff" i], .player svg [stroke="#cfd8ff" i] { stroke: var(--fig-c28); }
+svg.fig [fill="#9db4ff" i], #demo svg [fill="#9db4ff" i], .player svg [fill="#9db4ff" i] { fill: var(--fig-c29); }
+svg.fig [stroke="#9db4ff" i], #demo svg [stroke="#9db4ff" i], .player svg [stroke="#9db4ff" i] { stroke: var(--fig-c29); }
+svg.fig [fill="#9fb2ff" i], #demo svg [fill="#9fb2ff" i], .player svg [fill="#9fb2ff" i] { fill: var(--fig-c30); }
+svg.fig [stroke="#9fb2ff" i], #demo svg [stroke="#9fb2ff" i], .player svg [stroke="#9fb2ff" i] { stroke: var(--fig-c30); }
+svg.fig [fill="#ffe2d9" i], #demo svg [fill="#ffe2d9" i], .player svg [fill="#ffe2d9" i] { fill: var(--fig-c31); }
+svg.fig [stroke="#ffe2d9" i], #demo svg [stroke="#ffe2d9" i], .player svg [stroke="#ffe2d9" i] { stroke: var(--fig-c31); }
+svg.fig [fill="#ffeeee" i], #demo svg [fill="#ffeeee" i], .player svg [fill="#ffeeee" i] { fill: var(--fig-c32); }
+svg.fig [stroke="#ffeeee" i], #demo svg [stroke="#ffeeee" i], .player svg [stroke="#ffeeee" i] { stroke: var(--fig-c32); }
+svg.fig [fill="#ffe5e5" i], #demo svg [fill="#ffe5e5" i], .player svg [fill="#ffe5e5" i] { fill: var(--fig-c33); }
+svg.fig [stroke="#ffe5e5" i], #demo svg [stroke="#ffe5e5" i], .player svg [stroke="#ffe5e5" i] { stroke: var(--fig-c33); }
+svg.fig [fill="#f1e1e1" i], #demo svg [fill="#f1e1e1" i], .player svg [fill="#f1e1e1" i] { fill: var(--fig-c34); }
+svg.fig [stroke="#f1e1e1" i], #demo svg [stroke="#f1e1e1" i], .player svg [stroke="#f1e1e1" i] { stroke: var(--fig-c34); }
+svg.fig [fill="#ff8080" i], #demo svg [fill="#ff8080" i], .player svg [fill="#ff8080" i] { fill: var(--fig-c35); }
+svg.fig [stroke="#ff8080" i], #demo svg [stroke="#ff8080" i], .player svg [stroke="#ff8080" i] { stroke: var(--fig-c35); }
+svg.fig [fill="#dff2dd" i], #demo svg [fill="#dff2dd" i], .player svg [fill="#dff2dd" i] { fill: var(--fig-c36); }
+svg.fig [stroke="#dff2dd" i], #demo svg [stroke="#dff2dd" i], .player svg [stroke="#dff2dd" i] { stroke: var(--fig-c36); }
+svg.fig [fill="#f3e0ff" i], #demo svg [fill="#f3e0ff" i], .player svg [fill="#f3e0ff" i] { fill: var(--fig-c37); }
+svg.fig [stroke="#f3e0ff" i], #demo svg [stroke="#f3e0ff" i], .player svg [stroke="#f3e0ff" i] { stroke: var(--fig-c37); }
+svg.fig [fill="blue" i], #demo svg [fill="blue" i], .player svg [fill="blue" i] { fill: var(--fig-c38); }
+svg.fig [stroke="blue" i], #demo svg [stroke="blue" i], .player svg [stroke="blue" i] { stroke: var(--fig-c38); }
+svg.fig [fill="#5555ff" i], #demo svg [fill="#5555ff" i], .player svg [fill="#5555ff" i] { fill: var(--fig-c39); }
+svg.fig [stroke="#5555ff" i], #demo svg [stroke="#5555ff" i], .player svg [stroke="#5555ff" i] { stroke: var(--fig-c39); }
+svg.fig [fill="#3050c0" i], #demo svg [fill="#3050c0" i], .player svg [fill="#3050c0" i] { fill: var(--fig-c40); }
+svg.fig [stroke="#3050c0" i], #demo svg [stroke="#3050c0" i], .player svg [stroke="#3050c0" i] { stroke: var(--fig-c40); }
+svg.fig [fill="#2c3e9f" i], #demo svg [fill="#2c3e9f" i], .player svg [fill="#2c3e9f" i] { fill: var(--fig-c41); }
+svg.fig [stroke="#2c3e9f" i], #demo svg [stroke="#2c3e9f" i], .player svg [stroke="#2c3e9f" i] { stroke: var(--fig-c41); }
+svg.fig [fill="navy" i], #demo svg [fill="navy" i], .player svg [fill="navy" i] { fill: var(--fig-c42); }
+svg.fig [stroke="navy" i], #demo svg [stroke="navy" i], .player svg [stroke="navy" i] { stroke: var(--fig-c42); }
+svg.fig [fill="red" i], #demo svg [fill="red" i], .player svg [fill="red" i] { fill: var(--fig-c43); }
+svg.fig [stroke="red" i], #demo svg [stroke="red" i], .player svg [stroke="red" i] { stroke: var(--fig-c43); }
+svg.fig [fill="#c0392b" i], #demo svg [fill="#c0392b" i], .player svg [fill="#c0392b" i] { fill: var(--fig-c44); }
+svg.fig [stroke="#c0392b" i], #demo svg [stroke="#c0392b" i], .player svg [stroke="#c0392b" i] { stroke: var(--fig-c44); }
+svg.fig [fill="darkgreen" i], #demo svg [fill="darkgreen" i], .player svg [fill="darkgreen" i] { fill: var(--fig-c45); }
+svg.fig [stroke="darkgreen" i], #demo svg [stroke="darkgreen" i], .player svg [stroke="darkgreen" i] { stroke: var(--fig-c45); }
+svg.fig [fill="green" i], #demo svg [fill="green" i], .player svg [fill="green" i] { fill: var(--fig-c46); }
+svg.fig [stroke="green" i], #demo svg [stroke="green" i], .player svg [stroke="green" i] { stroke: var(--fig-c46); }
+svg.fig [fill="#2a8a2a" i], #demo svg [fill="#2a8a2a" i], .player svg [fill="#2a8a2a" i] { fill: var(--fig-c47); }
+svg.fig [stroke="#2a8a2a" i], #demo svg [stroke="#2a8a2a" i], .player svg [stroke="#2a8a2a" i] { stroke: var(--fig-c47); }
+svg.fig [fill="olive" i], #demo svg [fill="olive" i], .player svg [fill="olive" i] { fill: var(--fig-c48); }
+svg.fig [stroke="olive" i], #demo svg [stroke="olive" i], .player svg [stroke="olive" i] { stroke: var(--fig-c48); }
+svg.fig [fill="teal" i], #demo svg [fill="teal" i], .player svg [fill="teal" i] { fill: var(--fig-c49); }
+svg.fig [stroke="teal" i], #demo svg [stroke="teal" i], .player svg [stroke="teal" i] { stroke: var(--fig-c49); }
+svg.fig [fill="purple" i], #demo svg [fill="purple" i], .player svg [fill="purple" i] { fill: var(--fig-c50); }
+svg.fig [stroke="purple" i], #demo svg [stroke="purple" i], .player svg [stroke="purple" i] { stroke: var(--fig-c50); }
+svg.fig [fill="magenta" i], #demo svg [fill="magenta" i], .player svg [fill="magenta" i] { fill: var(--fig-c51); }
+svg.fig [stroke="magenta" i], #demo svg [stroke="magenta" i], .player svg [stroke="magenta" i] { stroke: var(--fig-c51); }
+svg.fig [fill="brown" i], #demo svg [fill="brown" i], .player svg [fill="brown" i] { fill: var(--fig-c52); }
+svg.fig [stroke="brown" i], #demo svg [stroke="brown" i], .player svg [stroke="brown" i] { stroke: var(--fig-c52); }
+svg.fig [fill="darkorange" i], #demo svg [fill="darkorange" i], .player svg [fill="darkorange" i] { fill: var(--fig-c53); }
+svg.fig [stroke="darkorange" i], #demo svg [stroke="darkorange" i], .player svg [stroke="darkorange" i] { stroke: var(--fig-c53); }
+svg.fig text:not([fill]), #demo svg text:not([fill]), .player svg text:not([fill]), #demo svg marker path:not([fill]) { fill: var(--fig-c0); }   /* unset fill means black */
+svg.fig { display: block; max-width: 100%; }

@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -162,6 +163,15 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function frGrowth() {
+    growthChart(document.getElementById('frgrowth'), { sizes: [1000, 10000, 100000],
+        make: n => Float64Array.from({ length: n }, Math.random),
+        copy: a => a.slice(),
+        methods: [{ name: 'Floyd-Rivest', run: a => floydRivest(a, a.length >> 1), order: n => n },
+                  { name: 'sort, then index', run: a => a.sort()[a.length >> 1], order: n => n * Math.log2(n) }],
+        same: (a, b) => a === b });
+}
+
 function frRun() {
     const n = Math.max(10, Math.min(5000000, parseInt(document.getElementById('frn').value, 10) || 1000000));
     const frac = parseFloat(document.getElementById('frk').value), k = Math.min(n - 1, Math.floor(frac * n));
@@ -177,14 +187,17 @@ function frRun() {
 }
 
 </script>
+<script src="../growth.js"></script>
 <div id="demo">
   <label>n <input type="number" id="frn" value="1000000" min="10" max="5000000" style="width: 8em;" /></label>
   <label>rank <select id="frk"><option value="0.5" selected>median</option><option value="0.25">lower quartile</option><option value="0.01">1st percentile</option><option value="0">minimum</option></select></label>
   <button onClick="frRun()">Select</button>
   <div id="frout"></div>
+  <p>The growth chart times both methods on the median of n random numbers, at three sizes, in this browser.</p>
+  <div id="frgrowth"></div>
 </div>
 <script>
-frRun();
+frRun(); frGrowth();
 </script>
 <br />
 

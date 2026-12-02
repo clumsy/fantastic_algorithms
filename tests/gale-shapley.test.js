@@ -8,6 +8,8 @@ module.exports = (C, { R }) => {
         const m = C.galeShapley(P, A);
         ok(new Set(m).size === n, 'perfect matching');
         ok(C.blockingPairs(m, P, A).length === 0, 'stable');
+        const fr = C.galeShapleySteps(P, A), last = fr[fr.length - 1].partner;
+        ok(last.every((p, a) => m[p] === a), 'steps end with the same matching');
         // proposer-optimal: no stable matching gives any proposer a better partner
         const stable = perms(n).filter(q => C.blockingPairs(q, P, A).length === 0);
         for (const q of stable) for (let p = 0; p < n; p++) ok(P[p].indexOf(m[p]) <= P[p].indexOf(q[p]), 'proposer-optimal');

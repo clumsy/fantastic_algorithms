@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -147,6 +148,14 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function ffGrowth() {
+    growthChart(document.getElementById('ffgrowth'), { sizes: [1000, 10000, 100000],
+        make: n => [0, 1].map(() => Array.from({ length: n }, () => Math.floor(Math.random() * 10))),
+        methods: [{ name: 'FFT', run: ([a, b]) => multiplyPoly(a, b), order: n => n * Math.log2(n) },
+                  { name: 'schoolbook', run: ([a, b]) => { const c = new Array(a.length + b.length - 1).fill(0); for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) c[i + j] += a[i] * b[j]; return c; }, order: n => n * n }],
+        same: (a, b) => a.length === b.length && a.every((x, i) => x === b[i]) });
+}
+
 function ffRun() {
     const p = document.getElementById('ffp').value.split(/[\s,]+/).filter(Boolean).map(Number), q = document.getElementById('ffq').value.split(/[\s,]+/).filter(Boolean).map(Number);
     if (!p.length || !q.length || p.some(isNaN) || q.some(isNaN)) { document.getElementById('ffout').innerHTML = '<p>enter coefficients, constant term first</p>'; return; }
@@ -162,15 +171,18 @@ function ffRace() {
 }
 
 </script>
+<script src="../growth.js"></script>
 <div id="demo">
   <label>p <input type="text" id="ffp" value="1 2 3" size="20" oninput="ffRun()" /></label>
   <label>q <input type="text" id="ffq" value="4 0 -1 1" size="20" oninput="ffRun()" /></label><br/>
   <label>race with degree <select id="ffn"><option value="1024">1,023</option><option value="8192" selected>8,191</option><option value="32768">32,767</option></select></label>
   <button onClick="ffRace()">Race</button>
   <div id="ffout"></div>
+  <p>The growth chart times both methods on two random polynomials of n coefficients each, from 0 to 9, at three sizes, in this browser.</p>
+  <div id="ffgrowth"></div>
 </div>
 <script>
-ffRun();
+ffRun(); ffGrowth();
 </script>
 <br />
 

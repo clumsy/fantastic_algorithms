@@ -8,6 +8,11 @@ module.exports = (C, { R }) => {
         const r = C.closestPair(P);
         ok(r.distance === best, 'distance ' + r.distance + ' vs ' + best);
         const [a, b] = r.pair; ok(a !== b && Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]) === best, 'pair');
+        if (n >= 4) {                              // the top-level split finds the same distance
+            const s = C.closestSplit(P), [u, v] = s.pair;
+            ok(s.distance === best && Math.hypot(P[u][0] - P[v][0], P[u][1] - P[v][1]) === best, 'split ' + s.distance + ' vs ' + best);
+            ok(s.strip.every(i => Math.abs(P[i][0] - s.midX) < s.d), 'strip');
+        }
     }
     ok(C.closestPair([[1, 1]]).pair === null, 'one point');
     const n = 200000, P = Array.from({ length: n }, () => [Math.random(), Math.random()]), st = { distances: 0 };
