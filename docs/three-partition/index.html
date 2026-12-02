@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Three-Way Partition</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Three-Way Partition</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to split a list of non-negative integers
+into three groups with equal sums, by dynamic programming over pairs of
+group sums. The problem is NP-complete, yet when the numbers are small
+the table has only $(S + 1)^2$ cells for a group sum of $S$, so the
+algorithm runs in $O(n S^2)$, <em>pseudo-polynomial</em> time. Splitting
+an inheritance, balancing three machines or dividing the loot among
+three pirates are this problem. It is a case of multiway number
+partitioning, not the "3-partition problem" of complexity theory, which
+splits numbers into triples. I'm fond of it because the third group needs
+no bookkeeping at all.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Each group must reach a third of the total. Go through the numbers keeping track of which pairs of sums the first two groups can reach so far; the third group simply takes whatever is left, so its sum never needs tracking. If both of the first two groups can reach a third of the total, the third reaches it too.</p>
+
+<h3 id="two-sums-are-enough">Two Sums Are Enough</h3>
+<p>If the total is not divisible by $3$, there is no split; otherwise
+each group must sum to $S = \text{total} / 3$. Process the numbers one
+at a time, keeping the set of pairs $(a, b)$ such that the numbers seen
+so far can be placed with sum $a$ in group $1$ and $b$ in group $2$.
+Group $3$ holds the rest, so its sum is determined. Each number either
+goes to group $1$, to group $2$, or to group $3$, which leaves the pair
+unchanged:</p>
+<img src="img/reach.svg" alt="reachable sum pairs on a 7 by 7 grid after each of six numbers; the top-right cell is reached" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>For $4, 5, 2, 3, 1, 3$, the total is $18$ and $S = 6$. After the last
+number the pair $(6, 6)$ is reachable (red), so groups $1$ and $2$ sum
+to $6$ and so does group $3$. Remembering, for every reached cell, where
+the last number went lets the groups be read back: for example $\{5,
+1\}$, $\{4, 2\}$ and $\{3, 3\}$.</p>
+<p>Pairs with $a > S$ or $b > S$ can never lead to a solution, so the
+table stays $(S + 1)^2$. For $30$ numbers summing to $498$, it has
+$27{,}889$ cells per step and the demo's code answered in $6$
+milliseconds. With large numbers, $S^2$ is the problem, and meet in the
+middle or heuristics take over.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>three_partition(xs) {
+  if sum(xs) mod 3 != 0 then return none
+  S <- sum(xs) / 3
+  reach <- {(0, 0)}
+  for x in xs {
+    reach <- { (a, b), (a + x, b), (a, b + x) for (a, b) in reach }
+             restricted to a <= S and b <= S
+  }
+  return (S, S) in reach                  // group 3 then sums to S as well
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter numbers, or draw random ones, and split them into
+three groups of equal sum.</p>
+
+<script>
+
+// BEGIN core
+// Partition numbers into three groups of equal sum. Each group must sum to
+// S = total / 3. Dynamic programming over pairs: reach[a][b] says some
+// assignment of the numbers seen so far puts sum a in group 1 and b in group 2
+// (the rest in group 3). O(n S^2) time, pseudo-polynomial: fine for small sums.
+function threePartition(xs) {
+    const total = xs.reduce((s, x) => s + x, 0);
+    if (total % 3 !== 0 || xs.some(x => x < 0)) return null;
+    const S = total / 3, W = S + 1;
+    // from[k][a * W + b]: how number k was placed to reach (a, b) after k + 1 numbers (1, 2 or 3), 0 = unreachable
+    let reach = new Uint8Array(W * W); reach[0] = 1;
+    const from = [];
+    for (let k = 0; k < xs.length; k++) {
+        const x = xs[k], next = new Uint8Array(W * W), how = new Uint8Array(W * W);
+        for (let a = 0; a <= S; a++) for (let b = 0; b <= S; b++) {
+            if (!reach[a * W + b]) continue;
+            if (!how[a * W + b]) { next[a * W + b] = 1; how[a * W + b] = 3; }                   // into group 3
+            if (a + x <= S && !how[(a + x) * W + b]) { next[(a + x) * W + b] = 1; how[(a + x) * W + b] = 1; }
+            if (b + x <= S && !how[a * W + b + x]) { next[a * W + b + x] = 1; how[a * W + b + x] = 2; }
+        }
+        from.push(how); reach = next;
+    }
+    if (!reach[S * W + S]) return null;           // group 3 then also sums to S
+    const group = new Array(xs.length);
+    for (let k = xs.length - 1, a = S, b = S; k >= 0; k--) {
+        const g = from[k][a * W + b]; group[k] = g;
+        if (g === 1) a -= xs[k]; else if (g === 2) b -= xs[k];
+    }
+    return group;                                 // group number 1, 2 or 3 for each number
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function tpRun() {
+    const xs = document.getElementById('tpx').value.split(/[\s,]+/).filter(Boolean).map(Number), out = document.getElementById('tpout');
+    if (!xs.length || xs.some(x => !Number.isInteger(x) || x < 0)) { out.innerHTML = '<p>enter non-negative integers</p>'; return; }
+    const total = xs.reduce((s, x) => s + x, 0);
+    if (total / 3 > 3000) { out.innerHTML = '<p>the group sum ' + total / 3 + ' is too large for the table in this demo</p>'; return; }
+    const t = performance.now(), g = threePartition(xs), ms = performance.now() - t;
+    if (!g) { out.innerHTML = '<p><b>No split</b>: ' + (total % 3 ? 'the total ' + total + ' is not divisible by 3.' : 'the total is ' + total + ', but no three groups of ' + total / 3 + ' exist.') + ' ' + ms.toFixed(1) + ' ms.</p>'; return; }
+    const groups = [1, 2, 3].map(k => xs.filter((_, i) => g[i] === k));
+    out.innerHTML = '<p><b>Split</b> into three groups of ' + total / 3 + ': ' + groups.map(gr => '{' + gr.join(', ') + '}').join('  ') + '. ' + ms.toFixed(1) + ' ms.</p>';
+}
+function tpRandom() {
+    const xs = Array.from({ length: 30 }, () => 1 + Math.floor(Math.random() * 30));
+    while (xs.reduce((s, x) => s + x, 0) % 3) xs[0]++;
+    document.getElementById('tpx').value = xs.join(' '); tpRun();
+}
+
+</script>
+<div id="demo">
+  <label>numbers <input type="text" id="tpx" value="4 5 2 3 1 3" size="40" oninput="tpRun()" /></label>
+  <button onClick="tpRandom()">30 random numbers</button>
+  <div id="tpout"></div>
+</div>
+<script>
+tpRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Multiway_number_partitioning">Multiway number partitioning</a> - Wikipedia, on splitting numbers into k groups of near-equal sum.</li>
+<li><a href="../meet-in-the-middle/index.html">Meet in the Middle</a> - subset sum when the numbers are large.</li>
+<li><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the two-way version, Partition Equal Subset Sum.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../meet-in-the-middle/index.html">← Meet in the Middle</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
