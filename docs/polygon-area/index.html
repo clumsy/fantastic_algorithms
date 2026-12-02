@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Polygon Area and Point in Polygon</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Polygon Area and Point in Polygon</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes three small polygon formulas: the
+<em>shoelace formula</em> for the area of any simple polygon from its
+vertices, <em>Pick's theorem</em> relating the area of a polygon on a
+grid to the grid points it contains, and the <em>crossing-number
+test</em> for whether a point lies inside. Each is a single loop over
+the edges. Surveyors used the shoelace formula on plots of land long
+before computers, and the point test is how a map decides which region a
+click falls in. I'm fond of them because they turn geometry into
+bookkeeping.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Walk around the polygon and add up the signed areas of thin triangles from a fixed point to each edge: the parts outside cancel and the area remains. On a grid, the area also counts the grid points inside plus half those on the edges. And a point is inside exactly when a ray from it crosses the boundary an odd number of times.</p>
+
+<h3 id="the-shoelace-formula">The Shoelace Formula</h3>
+<p>For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
+$$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i), $$
+with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Each term is twice the signed
+area of the triangle from the origin to one edge. Triangles over the
+polygon count positively, the parts outside cancel, and the sign of $A$
+tells the orientation: positive for counter-clockwise vertices. The
+cross products written out in a column look like the lacing of a shoe,
+hence the name.</p>
+
+<h3 id="picks-theorem">Pick's Theorem</h3>
+<p>If every vertex has integer coordinates, the area is determined by
+counting grid points: with $I$ points strictly inside and $B$ on the
+boundary,
+$$ A = I + \frac{B}{2} - 1. $$
+An edge from $(x_1, y_1)$ to $(x_2, y_2)$ passes through $\gcd(|x_2 -
+x_1|, |y_2 - y_1|)$ grid points, not counting one end, so $B$ is a sum
+of gcds, and $I$ follows from the area without visiting a single
+interior point:</p>
+<img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37" style="display: block; width: 50%; margin: 2em auto;"/>
+
+<h3 id="inside-or-outside">Inside or Outside</h3>
+<p>To test a point, cast a ray from it to the right and count how many
+edges cross it: odd means inside, even means outside. Counting an edge
+only when one end is strictly above the ray and the other is not makes
+the count right when the ray passes exactly through a vertex. Points on
+the boundary are reported separately, by checking whether they lie on an
+edge. The test works for any simple polygon, convex or not, in $O(n)$
+time. The demo's test checks Pick's count against the crossing test at
+every grid point of $300$ random polygons.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>area(P) = 1/2 * sum over edges (a, b) of (a.x * b.y - b.x * a.y)
+
+inside(P, p) {
+  c <- false
+  for each edge (a, b) {
+    if p lies on segment ab then return "on the boundary"
+    if (a.y > p.y) != (b.y > p.y) and p.x < x where the edge meets the line y = p.y:
+      c <- not c
+  }
+  return c
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Click grid points to add vertices in order. The polygon closes
+itself; interior points are blue and boundary points red.</p>
+
+<script>
+
+// BEGIN core
+// Polygons given as vertex lists. The shoelace formula gives the signed area
+// (positive when counter-clockwise); Pick's theorem counts lattice points; the
+// crossing-number test decides whether a point is inside.
+function signedArea(poly) {
+    let s = 0;
+    for (let i = 0, n = poly.length; i < n; i++) {
+        const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % n];
+        s += x1 * y2 - x2 * y1;                    // twice the signed area of the triangle (0, p_i, p_i+1)
+    }
+    return s / 2;
+}
+
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; }
+
+// lattice polygon: boundary points B, and interior points I from Pick's theorem A = I + B/2 - 1
+function latticeCounts(poly) {
+    let B = 0;
+    for (let i = 0, n = poly.length; i < n; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % n]; B += gcd(x2 - x1, y2 - y1); }
+    const A = Math.abs(signedArea(poly));
+    return { area: A, boundary: B, interior: A - B / 2 + 1 };
+}
+
+// 1 inside, 0 on the boundary, -1 outside
+function pointInPolygon(poly, p) {
+    let inside = false;
+    for (let i = 0, n = poly.length; i < n; i++) {
+        const a = poly[i], b = poly[(i + 1) % n];
+        const c = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+        if (c === 0 && Math.min(a[0], b[0]) <= p[0] && p[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= p[1] && p[1] <= Math.max(a[1], b[1])) return 0;
+        // count edges crossing the horizontal ray to the right of p (half-open in y)
+        if ((a[1] > p[1]) !== (b[1] > p[1])) {
+            const x = a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]);
+            if (x > p[0]) inside = !inside;
+        }
+    }
+    return inside ? 1 : -1;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let pgV = [[2, 2], [12, 3], [13, 9], [7, 7], [4, 11], [1, 7]];
+function pgDraw() {
+    const N = 16, S = 24, W = (N + 1) * S;
+    let svg = '<svg id="pgsvg" viewBox="0 0 ' + W + ' ' + W + '" width="' + W + '" style="max-width: 100%; border: 1px solid #ccc; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg">';
+    const X = x => S / 2 + x * S, Y = y => W - S / 2 - y * S;
+    if (pgV.length >= 3) svg += '<polygon points="' + pgV.map(([x, y]) => X(x) + ',' + Y(y)).join(' ') + '" fill="#eef2ff" stroke="black" stroke-width="1.5"/>';
+    else if (pgV.length === 2) svg += '<line x1="' + X(pgV[0][0]) + '" y1="' + Y(pgV[0][1]) + '" x2="' + X(pgV[1][0]) + '" y2="' + Y(pgV[1][1]) + '" stroke="black"/>';
+    let I = 0, B = 0;
+    for (let x = 0; x <= N; x++) for (let y = 0; y <= N; y++) {
+        const r = pgV.length >= 3 ? pointInPolygon(pgV, [x, y]) : -1;
+        if (r === 1) I++; if (r === 0) B++;
+        svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (r === -1 ? 1.5 : 3) + '" fill="' + (r === 1 ? 'blue' : r === 0 ? 'red' : '#bbb') + '"/>';
+    }
+    let info = 'Click to add vertices.';
+    if (pgV.length >= 3) {
+        const a = signedArea(pgV), L = latticeCounts(pgV);
+        info = 'Signed area ' + a + ' (' + (a > 0 ? 'counter-clockwise' : a < 0 ? 'clockwise' : 'degenerate') + '). Counted: I = ' + I + ', B = ' + B + '. Pick predicts I = ' + L.interior + ' from the area and B = ' + L.boundary + ' from gcds' + (I === L.interior && B === L.boundary ? '.' : ', which differ: the polygon crosses itself, and the formulas need a simple polygon.');
+    }
+    document.getElementById('pgout').innerHTML = svg + '</svg><p>' + info + '</p>';
+    document.getElementById('pgsvg').addEventListener('click', ev => {
+        const r = ev.currentTarget.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, sy = (ev.clientY - r.top) / r.height * W;
+        pgV.push([Math.round((sx - S / 2) / S), Math.round((W - S / 2 - sy) / S)]); pgDraw();
+    });
+}
+
+</script>
+<div id="demo">
+  <button onClick="pgV = []; pgDraw()">Clear</button>
+  <button onClick="pgV.pop(); pgDraw()">Undo</button>
+  <div id="pgout"></div>
+</div>
+<script>
+pgDraw();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Shoelace_formula">Shoelace formula</a> - Wikipedia.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Pick%27s_theorem">Pick's theorem</a> - Wikipedia, with proofs.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Point_in_polygon">Point in polygon</a> - Wikipedia, comparing the crossing number with the winding number.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../convex-hull/index.html">← Convex Hull by Monotone Chain</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
