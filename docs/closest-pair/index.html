@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Closest Pair of Points</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Closest Pair of Points</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the divide-and-conquer algorithm for the closest
+pair of points in the plane, by Shamos and Hoey. Comparing all pairs
+takes $O(n^2)$; this takes $O(n \log n)$, which is optimal for
+comparison-based algorithms. It is the textbook example of a
+divide-and-conquer whose combine step looks expensive but is not.
+Collision detection, clustering and air-traffic monitoring ask this
+question. I'm fond of it because a packing argument shows each point
+needs only a handful of comparisons across the divide.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Split the points down the middle and solve each half. A closer pair across the split must lie in a thin strip along it, and points in each half of that strip are spread out by at least the best distance so far. So each strip point can only have a few close neighbours to check, and combining the halves costs linear time.</p>
+
+<h3 id="divide">Divide</h3>
+<p>Sort the points by $x$ and split them at the median into a left and a
+right half. Solve each half recursively; let $d$ be the smaller of the
+two answers. The closest pair overall is either one of those or a pair
+with one point on each side, and such a pair is closer than $d$ only if
+both points lie within $d$ of the dividing line (the shaded strip):</p>
+<img src="img/strip.svg" alt="points split by a vertical line; the best pair crosses the line inside the strip" style="display: block; width: 65%; margin: 2em auto;"/>
+<p>In this example the best pairs on each side (blue) are beaten by a
+pair straddling the line (red), which is exactly what the strip
+check finds.</p>
+
+<h3 id="the-strip">The Strip</h3>
+<p>The strip can still hold every point, so comparing all pairs in it
+would be quadratic again. Sort the strip by $y$ and compare each point
+only with the points above it that are less than $d$ higher. Those lie
+in a $2d \times d$ rectangle, and within each half of the rectangle,
+points are at least $d$ apart, so at most four fit in each $d \times d$
+square: at most $7$ others to check. The combine step is linear, and
+$T(n) = 2T(n/2) + O(n) = O(n \log n)$.</p>
+<p>Producing the $y$ order by merging the halves' orders, as in merge
+sort, avoids sorting inside each call. On $200{,}000$ random points
+the demo's code computed about one distance per point and took $0.19$
+seconds; comparing all pairs of only $20{,}000$ of them took $0.57$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>closest(P) {                          // P sorted by x; returns P sorted by y
+  if |P| <= 3 then compare all pairs; sort P by y; return
+  split P at the median x into L and R
+  closest(L); closest(R)               // d = best distance so far
+  merge L and R by y
+  strip <- points with |x - mid x| < d, in y order
+  for each p in strip:
+    compare p with the earlier strip points less than d below it
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can scatter random points and find the closest pair,
+compared with checking every pair.</p>
+
+<script>
+
+// BEGIN core
+// Closest pair of points by divide and conquer, O(n log n): split at the median
+// x, solve both halves, and check only the points within d of the dividing line,
+// sorted by y; each needs comparing with at most the next 7 of them.
+function closestPair(points, stats = null) {
+    const P = points.map((p, i) => [p[0], p[1], i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    let best = Infinity, pair = null;
+    const consider = (a, b) => { if (stats) stats.distances++; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < best) { best = d; pair = [a[2], b[2]]; } };
+    const tmp = new Array(P.length);
+    const solve = (lo, hi) => {                    // sorts P[lo..hi) by y on the way out (merge sort)
+        if (hi - lo <= 3) {
+            for (let i = lo; i < hi; i++) for (let j = i + 1; j < hi; j++) consider(P[i], P[j]);
+            P.slice(lo, hi).sort((a, b) => a[1] - b[1]).forEach((p, k) => P[lo + k] = p);
+            return;
+        }
+        const mid = (lo + hi) >> 1, midX = P[mid][0];
+        solve(lo, mid); solve(mid, hi);
+        let i = lo, j = mid, k = lo;              // merge the halves by y
+        while (i < mid || j < hi) tmp[k++] = (j >= hi || (i < mid && P[i][1] <= P[j][1])) ? P[i++] : P[j++];
+        for (k = lo; k < hi; k++) P[k] = tmp[k];
+        const strip = [];                          // points near the dividing line, in y order
+        for (k = lo; k < hi; k++) if (Math.abs(P[k][0] - midX) < best) {
+            for (let s = strip.length - 1; s >= 0 && P[k][1] - strip[s][1] < best; s--) consider(P[k], strip[s]);
+            strip.push(P[k]);
+        }
+    };
+    if (P.length >= 2) solve(0, P.length);
+    return { distance: best, pair };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function cpRun() {
+    const n = Math.max(2, Math.min(300000, parseInt(document.getElementById('cpn').value, 10) || 500));
+    const P = Array.from({ length: n }, () => [Math.random(), Math.random()]);
+    const st = { distances: 0 }, t = performance.now(), r = closestPair(P, st), ms = performance.now() - t;
+    let brute = '';
+    if (n <= 20000) { const t2 = performance.now(); let b = Infinity; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if (d < b) b = d; } brute = ' All pairs: ' + (n * (n - 1) / 2).toLocaleString() + ' distances, ' + (performance.now() - t2).toFixed(1) + ' ms, same answer: ' + (b === r.distance) + '.'; }
+    let svg = '';
+    if (n <= 3000) {
+        const S = 380, X = p => 10 + p[0] * (S - 20), Y = p => 10 + p[1] * (S - 20);
+        svg = '<svg viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" style="max-width: 100%; border: 1px solid #ccc;" xmlns="http://www.w3.org/2000/svg">';
+        P.forEach(p => svg += '<circle cx="' + X(p) + '" cy="' + Y(p) + '" r="' + (n > 500 ? 1.2 : 2.5) + '" fill="black"/>');
+        const [a, b] = r.pair; svg += '<circle cx="' + X(P[a]) + '" cy="' + Y(P[a]) + '" r="8" fill="none" stroke="red" stroke-width="2"/><circle cx="' + X(P[b]) + '" cy="' + Y(P[b]) + '" r="8" fill="none" stroke="red" stroke-width="2"/></svg>';
+    }
+    document.getElementById('cpout').innerHTML = svg + '<p>' + n.toLocaleString() + ' points: closest distance ' + r.distance.toExponential(3) + ', ' + st.distances.toLocaleString() + ' distances computed, ' + ms.toFixed(1) + ' ms.' + brute + '</p>';
+}
+
+</script>
+<div id="demo">
+  <label>points <input type="number" id="cpn" value="500" min="2" max="300000" style="width: 7em;" /></label>
+  <button onClick="cpRun()">Random points</button>
+  <div id="cpout"></div>
+</div>
+<script>
+cpRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/SFCS.1975.8">Closest-Point Problems</a> - Shamos and Hoey (1975), the divide-and-conquer algorithm.</li>
+<li><a rel="external" href="https://doi.org/10.1145/800113.803652">Divide-and-Conquer in Multidimensional Space</a> - Bentley and Shamos (1976), the extension to higher dimensions.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../zero-one-bfs/index.html">← 0-1 BFS</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
