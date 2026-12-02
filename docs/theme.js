@@ -59,6 +59,8 @@
         root.style.setProperty('--letter-spacing', prefs.spacing + 'em');
         root.style.setProperty('--line-height', String(prefs.lines));
         root.style.setProperty('--line-width', prefs.width + 'px');
+        // let other scripts (the contents list) react to a new layout
+        try { document.dispatchEvent(new Event('readerchange')); } catch (e) { }
     }
     applyPrefs();
 
