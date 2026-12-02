@@ -19,8 +19,10 @@
 <text x="325" y="183" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue">x</text>
 <rect x="430" y="140" width="70" height="36" fill="none" stroke="black" stroke-width="1"/>
 <text x="465" y="163" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">R</text>
-<path d="M220,148 C300,118 360,118 428,148" fill="none" stroke="red" stroke-width="1" marker-end="url(#arrow-red)"/>
-<path d="M430,170 C360,146 300,146 222,170" fill="none" stroke="red" stroke-width="1" marker-end="url(#arrow-red)"/>
+<path d="M220,148 C296.74,119.22 355.07,118.05 419.72,144.48" fill="none" stroke="red" stroke-width="1"/>
+<path d="M428.00,148.00 L417.96,148.62 L421.48,140.34 z" fill="red" stroke="red"/>
+<path d="M430,170 C362.60,146.89 304.47,146.03 230.62,167.42" fill="none" stroke="red" stroke-width="1"/>
+<path d="M222.00,170.00 L229.34,163.11 L231.91,171.74 z" fill="red" stroke="red"/>
 <path d="M325,160 L222,158" fill="none" stroke="blue" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#arrow-blue)"/>
 <path d="M325,194 L428,162" fill="none" stroke="blue" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#arrow-blue)"/>
 <text x="150" y="222" text-anchor="start" font-family="Times,serif" font-size="12" fill="blue">x.left.right = x.right;  x.right.left = x.left   (x still points at L and R)</text>

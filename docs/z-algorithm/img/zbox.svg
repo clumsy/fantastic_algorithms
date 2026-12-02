@@ -62,7 +62,8 @@
 <text x="162.0" y="84" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">s[0 .. r−l)</text>
 <path d="M304,60 L304,68 L524,68 L524,60" fill="none" stroke="blue" stroke-width="1"/>
 <text x="414.0" y="84" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">Z-box s[9 .. 17)</text>
-<path d="M428.0,96 C428.0,130 176.0,130 176.0,98" fill="none" stroke="red" stroke-width="1" marker-end="url(#arrow-red)"/>
+<path d="M428.0,96 C428.00,127.13 216.77,129.76 181.09,105.42" fill="none" stroke="red" stroke-width="1"/>
+<path d="M176.00,98.00 L184.80,102.88 L177.38,107.97 z" fill="red" stroke="red"/>
 <text x="302.0" y="140" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">Z[13] ≥ min(r − i, Z[4]) = min(4, 4) = 4</text>
 <text x="302.0" y="160" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">then compare from offset 4: Z[13] = 5</text>
 </svg>

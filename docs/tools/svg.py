@@ -4,6 +4,8 @@ Matches the Graphviz look used elsewhere: Times font, thin black strokes,
 red/blue highlights, filled triangular arrowheads.
 """
 
+import math
+import re
 from html import escape
 
 COLORS = {"black": "black", "red": "red", "blue": "blue", "gray": "#999999"}
@@ -41,10 +43,19 @@ class SVG:
 
     def path(self, d, color="black", dash=False, arrow=True, sw=1):
         da = ' stroke-dasharray="5,2"' if dash else ""
+        c = COLORS.get(color, color)
+        curve = _split_last_cubic(d) if arrow else None
+        if curve:
+            # A marker follows the tangent at the very end of a curve, which is
+            # often perpendicular to the target. Stop the curve where the
+            # arrowhead begins and point the head from there to the tip, so it
+            # follows the direction the curve actually arrives from.
+            d, base, tip = curve
+            self.parts.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw}"{da}/>')
+            self.parts.append(_arrowhead(base, tip, c))
+            return
         m = f' marker-end="url(#arrow-{color})"' if arrow else ""
-        self.parts.append(
-            f'<path d="{d}" fill="none" stroke="{COLORS.get(color, color)}" stroke-width="{sw}"{da}{m}/>'
-        )
+        self.parts.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw}"{da}{m}/>')
 
     def save(self, filename):
         defs = "".join(
@@ -61,3 +72,55 @@ class SVG:
                 + "\n".join(self.parts)
                 + "\n</svg>\n"
             )
+
+
+ARROW_LEN, ARROW_HALF = 9.0, 4.5             # the same size as the line markers
+
+
+def _bezier(p, t):
+    """Point at t on a cubic Bezier, and the control points of its [0, t] part."""
+    a = [(1 - t) * p[i][k] + t * p[i + 1][k] for i in range(3) for k in range(2)]
+    a = [(a[0], a[1]), (a[2], a[3]), (a[4], a[5])]
+    b = [((1 - t) * a[i][0] + t * a[i + 1][0], (1 - t) * a[i][1] + t * a[i + 1][1]) for i in range(2)]
+    e = ((1 - t) * b[0][0] + t * b[1][0], (1 - t) * b[0][1] + t * b[1][1])
+    return e, [p[0], a[0], b[0], e]
+
+
+def _split_last_cubic(d):
+    """If d ends with an absolute cubic segment, cut it ARROW_LEN short of its end.
+
+    Returns (new d, base of the arrowhead, tip) or None for other paths."""
+    tokens = re.findall(r"[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?", d)
+    if not tokens or any(t.isalpha() and t not in "MLC" for t in tokens):
+        return None
+    cmds, i = [], 0
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            cmds.append([tokens[i]]); i += 1
+        else:
+            cmds[-1].append(float(tokens[i])); i += 1
+    if len(cmds) < 2 or cmds[-1][0] != "C" or len(cmds[-1]) != 7:
+        return None
+    prev = cmds[-2][-2:]
+    p = [tuple(prev), tuple(cmds[-1][1:3]), tuple(cmds[-1][3:5]), tuple(cmds[-1][5:7])]
+    tip = p[3]
+    lo, hi = 0.0, 1.0                             # find t with |B(t) - tip| = ARROW_LEN
+    if math.dist(p[0], tip) <= ARROW_LEN:
+        return None
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if math.dist(_bezier(p, mid)[0], tip) > ARROW_LEN: lo = mid
+        else: hi = mid
+    base, part = _bezier(p, lo)
+    head = d[: d.rindex("C")]
+    new = head + "C" + " ".join(f"{x:.2f},{y:.2f}" for x, y in part[1:])
+    return new, base, tip
+
+
+def _arrowhead(base, tip, color):
+    ux, uy = tip[0] - base[0], tip[1] - base[1]
+    n = math.hypot(ux, uy) or 1
+    ux, uy = ux / n, uy / n
+    bx, by = tip[0] - ARROW_LEN * ux, tip[1] - ARROW_LEN * uy
+    pts = [tip, (bx - ARROW_HALF * uy, by + ARROW_HALF * ux), (bx + ARROW_HALF * uy, by - ARROW_HALF * ux)]
+    return f'<path d="M{pts[0][0]:.2f},{pts[0][1]:.2f} L{pts[1][0]:.2f},{pts[1][1]:.2f} L{pts[2][0]:.2f},{pts[2][1]:.2f} z" fill="{color}" stroke="{color}"/>'

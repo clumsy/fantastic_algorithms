@@ -67,7 +67,21 @@ while (r, c) != (0, 0):
         c -= 1
     path.add((r, c))
 C2 = 50
-s = SVG(2 * 3 * C2 + 100, 3 * C2 + 50)
+s = SVG(2 * 3 * C2 + 100, 3 * C2 + 56)
+def pred(rr, cc):                            # the neighbour each dp value came from
+    if rr == 0: return (0, cc - 1)
+    if cc == 0: return (rr - 1, 0)
+    return (rr - 1, cc) if t[rr - 1][cc] <= t[rr][cc - 1] else (rr, cc - 1)
+
+
+def arrow(s, x0, a, b, col):                 # from cell a to cell b, between their edges
+    (r1, c1), (r2, c2) = a, b
+    ax, ay = x0 + c1 * C2 + C2 / 2, 28 + r1 * C2 + C2 / 2
+    bx, by = x0 + c2 * C2 + C2 / 2, 28 + r2 * C2 + C2 / 2
+    dx, dy = (bx - ax) / C2, (by - ay) / C2
+    s.line(ax + dx * 12, ay + dy * 12, bx - dx * 12, by - dy * 12, color=col, sw=1.5 if col == "red" else 1)
+
+
 for panel, (title, data) in enumerate([("grid", g), ("dp", t)]):
     x0 = 20 + panel * (3 * C2 + 60)
     s.text(x0 + 1.5 * C2, 18, title, italic=True)
@@ -75,6 +89,13 @@ for panel, (title, data) in enumerate([("grid", g), ("dp", t)]):
         for cc in range(3):
             col = "red" if (rr, cc) in path else "black"
             cell(s, x0 + cc * C2, 28 + rr * C2, data[rr][cc], col=col, w=C2, h=C2)
+    for rr in range(3):
+        for cc in range(3):
+            if (rr, cc) == (0, 0): continue
+            on = (rr, cc) in path and pred(rr, cc) in path
+            if panel == 0 and not on: continue    # grid: just the moves of the best path
+            arrow(s, x0, pred(rr, cc), (rr, cc), "red" if on else "gray")
+s.text(20, 3 * C2 + 46, "arrows in dp: where each minimum came from", anchor="start", size=12, color="gray")
 s.save("img/grid.svg")
 print("grid", best, t)
 
