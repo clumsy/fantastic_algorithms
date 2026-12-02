@@ -48,11 +48,11 @@ the root, but leaves the rest of the path as long as before. Splaying
 instead looks two levels up, at $x$'s parent $y$ and grandparent $z$.
 When $x$ and $y$ are both left children (or both right), the
 <em>zig-zig</em> step rotates $y$ over $z$ first, then $x$ over $y$:</p>
-<div style="display: flex; justify-content: center; align-items: center; gap: 3em; margin: 2em auto;"><img src="img/zigzig-before.svg" alt="x, a left child of y, a left child of z" style="width: 130pt;"/><span>→</span><img src="img/zigzig-after.svg" alt="x at the top with y and z down its right side" style="width: 130pt;"/></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1em 3em; margin: 2em auto;"><img src="img/zigzig-before.svg" alt="x, a left child of y, a left child of z" style="width: 130pt;"/><span>→</span><img src="img/zigzig-after.svg" alt="x at the top with y and z down its right side" style="width: 130pt;"/></div>
 <p>When $x$ is a right child and $y$ a left child (or the mirror
 image), the <em>zig-zag</em> step rotates $x$ over $y$ and then over
 $z$, which leaves $y$ and $z$ as its two children:</p>
-<div style="display: flex; justify-content: center; align-items: center; gap: 3em; margin: 2em auto;"><img src="img/zigzag-before.svg" alt="x, a right child of y, a left child of z" style="width: 107pt;"/><span>→</span><img src="img/zigzag-after.svg" alt="x at the top with children y and z" style="width: 178pt;"/></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1em 3em; margin: 2em auto;"><img src="img/zigzag-before.svg" alt="x, a right child of y, a left child of z" style="width: 107pt;"/><span>→</span><img src="img/zigzag-after.svg" alt="x at the top with children y and z" style="width: 178pt;"/></div>
 <p>Subtrees $A$ to $D$ keep their left-to-right order, so the result is
 still a search tree. If $x$ ends one level below the root, a single
 rotation (<em>zig</em>) finishes the job.</p>

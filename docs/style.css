@@ -400,3 +400,29 @@ article h3[id] {
 @media print {
     nav.toc { display: none !important; }
 }
+
+/* narrow screens: wide formulas scroll sideways instead of widening the
+   page, and figures and inputs never exceed the text column */
+mjx-container[display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+}
+
+article img {
+    max-width: 100%;
+}
+
+#demo input[type="text"], #demo textarea {
+    max-width: 100%;
+}
+
+/* section headings link to themselves (toc.js); a # appears on hover */
+a.heading-link, a.heading-link:visited {
+    color: inherit;
+}
+
+a.heading-link:hover::after, a.heading-link:focus-visible::after {
+    content: " #";
+    color: var(--muted);
+}

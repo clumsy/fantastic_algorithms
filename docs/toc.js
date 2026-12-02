@@ -1,6 +1,7 @@
-// Contents list for a post: a sticky column of links to the section headings,
-// shown in the left margin when there is room for it, with the section being
-// read highlighted.
+// Section navigation for a post: every section heading becomes a link to
+// itself, so its address can be copied, and a sticky column of links to the
+// headings is shown in the left margin when there is room for it, with the
+// section being read highlighted.
 (function () {
     var MIN_GAP = 210;          // margin width (px) needed beside the text column
 
@@ -13,6 +14,14 @@
         var wrapper = document.getElementById('wrapper');
         if (!article || !wrapper) return;
         var heads = Array.prototype.slice.call(article.querySelectorAll('h3[id]'));
+        heads.forEach(function (h) {               // wrap each heading's content in a link to itself
+            if (h.querySelector('a')) return;
+            var a = document.createElement('a');
+            a.className = 'heading-link';
+            a.href = '#' + h.id;
+            while (h.firstChild) a.appendChild(h.firstChild);
+            h.appendChild(a);
+        });
         if (heads.length < 3) return;
 
         var nav = document.createElement('nav');
