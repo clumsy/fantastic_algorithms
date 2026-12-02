@@ -1,0 +1,29 @@
+graph p {
+  layout=neato;
+  node [fontname="Times", shape=circle, width=0.4, fixedsize=true];
+  0 [pos="0.00,2.00!", color=red, fontcolor=red, penwidth=2, xlabel=<<font point-size="9" color="gray">0</font>>];
+  1 [pos="-1.90,0.62!", xlabel=<<font point-size="9" color="gray">1</font>>];
+  2 [pos="-1.18,-1.62!", xlabel=<<font point-size="9" color="gray">2</font>>];
+  3 [pos="1.18,-1.62!", xlabel=<<font point-size="9" color="gray">2</font>>];
+  4 [pos="1.90,0.62!", xlabel=<<font point-size="9" color="gray">1</font>>];
+  5 [pos="0.00,1.00!", xlabel=<<font point-size="9" color="gray">1</font>>];
+  6 [pos="-0.95,0.31!", xlabel=<<font point-size="9" color="gray">2</font>>];
+  7 [pos="-0.59,-0.81!", xlabel=<<font point-size="9" color="gray">2</font>>];
+  8 [pos="0.59,-0.81!", xlabel=<<font point-size="9" color="gray">2</font>>];
+  9 [pos="0.95,0.31!", xlabel=<<font point-size="9" color="gray">2</font>>];
+  0 -- 1 [color=red, penwidth=2.5];
+  1 -- 2 [color=red, penwidth=2.5];
+  2 -- 3 [color=red, penwidth=2.5, style=dashed];
+  3 -- 4 [color=red, penwidth=2.5];
+  4 -- 0 [color=red, penwidth=2.5];
+  0 -- 5 [color=gray];
+  1 -- 6 [color=gray];
+  2 -- 7 [color=gray];
+  3 -- 8 [color=gray];
+  4 -- 9 [color=gray];
+  5 -- 7 [color=gray];
+  7 -- 9 [color=gray];
+  9 -- 6 [color=gray];
+  6 -- 8 [color=gray];
+  8 -- 5 [color=gray];
+}
