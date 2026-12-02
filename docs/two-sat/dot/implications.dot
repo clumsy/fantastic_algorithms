@@ -1,0 +1,23 @@
+digraph g {
+  rankdir=LR; nodesep=0.3;
+  node [fontname="Times", shape=circle, width=0.45, fixedsize=true];
+  edge [arrowsize=0.6];
+  "a" [label="a", color=purple, fontcolor=purple, penwidth=1, style="", fillcolor="#eeeeee"];
+  "-a" [label="¬a", color=blue, fontcolor=blue, penwidth=2.5, style="filled", fillcolor="#eeeeee"];
+  "b" [label="b", color=blue, fontcolor=blue, penwidth=2.5, style="filled", fillcolor="#eeeeee"];
+  "-b" [label="¬b", color=purple, fontcolor=purple, penwidth=1, style="", fillcolor="#eeeeee"];
+  "c" [label="c", color=purple, fontcolor=purple, penwidth=1, style="", fillcolor="#eeeeee"];
+  "-c" [label="¬c", color=blue, fontcolor=blue, penwidth=2.5, style="filled", fillcolor="#eeeeee"];
+  "d" [label="d", color=black, fontcolor=black, penwidth=1, style="", fillcolor="#eeeeee"];
+  "-d" [label="¬d", color=black, fontcolor=black, penwidth=2.5, style="filled", fillcolor="#eeeeee"];
+  "-a" -> "b";
+  "-b" -> "a";
+  "a" -> "c";
+  "-c" -> "-a";
+  "b" -> "-c";
+  "c" -> "-b";
+  "c" -> "d";
+  "-d" -> "-c";
+  "-b" -> "-d";
+  "d" -> "b";
+}
