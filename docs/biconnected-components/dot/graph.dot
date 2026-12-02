@@ -1,0 +1,26 @@
+graph g {
+  layout=neato; overlap=false; sep="+10";
+  node [fontname="Times", shape=circle, width=0.4, fixedsize=true];
+  0 [pos="0,1!"];
+  1 [pos="1,1.7!", penwidth=2.5, style=filled, fillcolor="#eeeeee"];
+  2 [pos="1,0.3!", penwidth=2.5, style=filled, fillcolor="#eeeeee"];
+  3 [pos="2.2,0.3!", penwidth=2.5, style=filled, fillcolor="#eeeeee"];
+  4 [pos="3.4,0.3!", penwidth=2.5, style=filled, fillcolor="#eeeeee"];
+  5 [pos="2.8,-0.7!", penwidth=2.5, style=filled, fillcolor="#eeeeee"];
+  6 [pos="2.0,-1.4!"];
+  7 [pos="4.6,0.9!"];
+  8 [pos="4.6,-0.3!"];
+  9 [pos="2.0,2.3!"];
+  0 -- 1 [color=darkorange, penwidth=2];
+  1 -- 2 [color=darkorange, penwidth=2];
+  2 -- 0 [color=darkorange, penwidth=2];
+  2 -- 3 [color=red, penwidth=2, style=dashed];
+  3 -- 4 [color=darkgreen, penwidth=2];
+  4 -- 5 [color=darkgreen, penwidth=2];
+  5 -- 3 [color=darkgreen, penwidth=2];
+  5 -- 6 [color=red, penwidth=2, style=dashed];
+  4 -- 7 [color=blue, penwidth=2];
+  7 -- 8 [color=blue, penwidth=2];
+  8 -- 4 [color=blue, penwidth=2];
+  1 -- 9 [color=red, penwidth=2, style=dashed];
+}

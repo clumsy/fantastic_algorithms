@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bridges and Biconnected Components</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Bridges and Biconnected Components</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to find the weak points of an undirected
+graph in one depth-first search: the <em>bridges</em>, edges whose
+removal disconnects the graph, the <em>articulation points</em> (cut
+vertices), vertices whose removal does, and the <em>biconnected
+components</em>, the pieces in which no single vertex is critical.
+Networks, power grids and road maps are checked for single points of
+failure this way. The algorithm is Hopcroft and Tarjan's, and it runs
+in linear time. I'm fond of it because one number per vertex, the same
+low-link as in <a href="../tarjan-scc/index.html">Tarjan's strongly
+connected components</a>, answers all three questions.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>During a depth-first search, record for each vertex how high up the search tree its descendants can climb using one shortcut edge. If nothing below an edge can climb above it, cutting that edge disconnects the graph. If nothing below a vertex can climb past it, removing that vertex does. One number per vertex reveals every weak point.</p>
+
+<h3 id="the-pieces">The Pieces</h3>
+<p>In this graph, the bridges are dashed red and the cut vertices are
+shaded. Every other edge belongs to a biconnected component, drawn in
+its own colour:</p>
+<img src="img/graph.svg" alt="a graph with three triangles joined by bridges and shared vertices" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>Vertex $4$ belongs to two components, the green and the blue
+triangle: removing it separates them. Vertex $1$ is a cut vertex
+because it holds the bridge to $9$. Every edge belongs to exactly one
+component, and a bridge is a component of a single edge.</p>
+
+<h3 id="low-links">Low-Links</h3>
+<p>Run a depth-first search, numbering vertices in discovery order.
+Every non-tree edge of an undirected DFS joins a vertex to one of its
+ancestors; call it a <em>back edge</em>. Let $\text{low}(v)$ be the
+smallest discovery number reachable from $v$'s subtree using tree edges
+down and at most one back edge up.</p>
+<ul>
+<li>A tree edge $(p, v)$ is a <b>bridge</b> exactly when $\text{low}(v)
+> \text{disc}(p)$: nothing in $v$'s subtree reaches back to $p$ or
+above, so this edge is the only link.</li>
+<li>A non-root $p$ is a <b>cut vertex</b> exactly when some child has
+$\text{low}(v) \geq \text{disc}(p)$: that subtree can climb back to $p$
+but not past it. The root is a cut vertex when it has two or more tree
+children.</li>
+<li>Pushing edges on a stack as they are explored, each time
+$\text{low}(v) \geq \text{disc}(p)$ the edges down to $(p, v)$ form one
+<b>biconnected component</b>.</li>
+</ul>
+<p>Parallel edges need care: a second edge between the same two
+vertices makes a cycle, so the search skips only the very edge it
+arrived by, not every edge to the parent. The demo's code keeps an
+explicit stack, so a path of $100{,}000$ vertices does not overflow the
+call stack.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>dfs(v, entering edge pe) {
+  disc(v) <- low(v) <- time++
+  for each edge e = (v, w), e != pe {
+    if w unvisited {
+      push e; dfs(w, e)
+      low(v) <- min(low(v), low(w))
+      if low(w) >= disc(v) {
+        v is a cut vertex (if not the root, or if the root has 2+ children)
+        pop edges down to e: one biconnected component
+        if low(w) > disc(v): e is a bridge
+      }
+    } else if disc(w) < disc(v) {
+      push e; low(v) <- min(low(v), disc(w))       // back edge
+    }
+  }
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit the edges (one "u v" pair per line or
+comma-separated) and see the components, bridges and cut vertices.</p>
+
+<script>
+
+// BEGIN core
+// Bridges, articulation points and biconnected components of an undirected
+// graph in one depth-first search. low[v] is the smallest discovery time
+// reachable from v's subtree using one back edge; a tree edge (p, v) is a
+// bridge when low[v] > disc[p], and p separates v's subtree when low[v] >= disc[p].
+function biconnected(n, edges) {                  // edges: [u, v] pairs; parallel edges allowed
+    const adj = Array.from({ length: n }, () => []);
+    edges.forEach(([u, v], i) => { adj[u].push([v, i]); adj[v].push([u, i]); });
+    const disc = new Int32Array(n).fill(-1), low = new Int32Array(n);
+    const bridges = [], cut = new Set(), comps = [], estack = [];
+    let time = 0;
+    for (let s = 0; s < n; s++) {
+        if (disc[s] >= 0) continue;
+        disc[s] = low[s] = time++;
+        let rootKids = 0;
+        const work = [[s, -1, 0]];                // vertex, edge used to enter it, next neighbour index
+        while (work.length) {
+            const top = work[work.length - 1], [v, pe] = top;
+            if (top[2] < adj[v].length) {
+                const [w, ei] = adj[v][top[2]++];
+                if (ei === pe) continue;          // don't go back along the same edge (parallel edges still count)
+                if (disc[w] < 0) {
+                    estack.push(ei);
+                    disc[w] = low[w] = time++;
+                    if (v === s) rootKids++;
+                    work.push([w, ei, 0]);
+                } else if (disc[w] < disc[v]) {   // back edge to an ancestor
+                    estack.push(ei);
+                    low[v] = Math.min(low[v], disc[w]);
+                }
+            } else {
+                work.pop();
+                if (!work.length) break;
+                const p = work[work.length - 1][0];
+                low[p] = Math.min(low[p], low[v]);
+                if (low[v] >= disc[p]) {          // p separates v's subtree: pop one biconnected component
+                    if (p !== s) cut.add(p);
+                    const comp = [];
+                    let e;
+                    do { e = estack.pop(); comp.push(e); } while (e !== pe);
+                    comps.push(comp);
+                    if (low[v] > disc[p]) bridges.push(pe);
+                }
+            }
+        }
+        if (rootKids > 1) cut.add(s);
+    }
+    return { bridges, cutVertices: [...cut].sort((a, b) => a - b), components: comps };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+function bcRun() {
+    const { names, E } = gdParse(document.getElementById('bcedges').value, false);
+    const r = biconnected(names.length, E.map(([u, v]) => [u, v]));
+    const comp = new Int32Array(E.length).fill(-1);
+    r.components.forEach((c, k) => c.forEach(e => comp[e] = k));
+    const bridges = new Set(r.bridges), cut = new Set(r.cutVertices);
+    let k2 = 0; const colorOf = {};
+    r.components.forEach((c, k) => { if (c.length > 1 || !bridges.has(c[0])) colorOf[k] = GD_PALETTE[k2++ % GD_PALETTE.length]; });
+    const svg = gdDraw(names, E, { edgeColor: i => bridges.has(i) ? 'red' : colorOf[comp[i]], edgeDash: i => bridges.has(i), nodeFill: v => cut.has(v) ? '#dddddd' : 'white' });
+    document.getElementById('bcout').innerHTML = svg + '<p>' + r.components.length + ' biconnected components. Bridges: ' + (r.bridges.length ? r.bridges.map(i => escapeHtml(names[E[i][0]]) + '–' + escapeHtml(names[E[i][1]])).join(', ') : 'none') +
+        '. Cut vertices: ' + (r.cutVertices.length ? r.cutVertices.map(v => escapeHtml(names[v])).join(', ') : 'none') + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <textarea id="bcedges" rows="3" cols="60">0 1, 1 2, 2 0, 2 3, 3 4, 4 5, 5 3, 5 6, 4 7, 7 8, 8 4, 1 9</textarea><br/>
+  <button onClick="bcRun()">Find components</button>
+  <div id="bcout"></div>
+</div>
+<script>
+bcRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/362248.362272">Algorithm 447: Efficient Algorithms for Graph Manipulation</a> - Hopcroft and Tarjan (1973), biconnected components in linear time.</li>
+<li><a rel="external" href="https://doi.org/10.1137/0201010">Depth-First Search and Linear Graph Algorithms</a> - Tarjan (1972), low-links for strong and biconnected components.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../predictive-text/index.html">← Predictive Text</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
