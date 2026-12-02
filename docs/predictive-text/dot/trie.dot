@@ -1,0 +1,33 @@
+digraph t {
+  node [fontname="Times", shape=box, style=rounded, fontsize=12, height=0.3];
+  edge [fontname="Times", fontsize=12, arrowsize=0.6];
+  r [label=<ε<br/><font point-size="10" color="gray">→ the</font>>];
+  r -> r_t [label="t"];
+  r_t [label=<t<br/><font point-size="10" color="gray">→ the</font>>];
+  r_t -> r_t_h [label="h"];
+  r_t_h [label=<th<br/><font point-size="10" color="gray">→ the</font>>, color=blue, fontcolor=blue, penwidth=2];
+  r_t_h -> r_t_h_e [label="e"];
+  r_t_h_e [label=<the ✓<br/><font point-size="10" color="gray">→ the</font>>];
+  r_t_h_e -> r_t_h_e_n [label="n"];
+  r_t_h_e_n [label=<then ✓<br/><font point-size="10" color="gray">→ then</font>>];
+  r_t_h_e -> r_t_h_e_y [label="y"];
+  r_t_h_e_y [label=<they ✓<br/><font point-size="10" color="gray">→ they</font>>];
+  r_t_h -> r_t_h_i [label="i"];
+  r_t_h_i [label=<thi<br/><font point-size="10" color="gray">→ this</font>>];
+  r_t_h_i -> r_t_h_i_s [label="s"];
+  r_t_h_i_s [label=<this ✓<br/><font point-size="10" color="gray">→ this</font>>];
+  r_t -> r_t_o [label="o"];
+  r_t_o [label=<to ✓<br/><font point-size="10" color="gray">→ to</font>>];
+  r_t_o -> r_t_o_e [label="e"];
+  r_t_o_e [label=<toe ✓<br/><font point-size="10" color="gray">→ toe</font>>];
+  r_t -> r_t_r [label="r"];
+  r_t_r [label=<tr<br/><font point-size="10" color="gray">→ tree</font>>];
+  r_t_r -> r_t_r_e [label="e"];
+  r_t_r_e [label=<tre<br/><font point-size="10" color="gray">→ tree</font>>];
+  r_t_r_e -> r_t_r_e_e [label="e"];
+  r_t_r_e_e [label=<tree ✓<br/><font point-size="10" color="gray">→ tree</font>>];
+  r_t_r -> r_t_r_i [label="i"];
+  r_t_r_i [label=<tri<br/><font point-size="10" color="gray">→ trie</font>>];
+  r_t_r_i -> r_t_r_i_e [label="e"];
+  r_t_r_i_e [label=<trie ✓<br/><font point-size="10" color="gray">→ trie</font>>];
+}
