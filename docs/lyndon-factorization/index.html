@@ -119,6 +119,12 @@ factorization.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$: Duval's algorithm makes fewer than $4n$ character comparisons. The smallest rotation, found by factorizing $s + s$, is also $O(n)$.</li>
+<li><strong>Memory:</strong> $O(1)$ beyond the string and the output, three indices.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can factorize any string and find its smallest rotation.
 The demo checks that every factor is a Lyndon word and that the

@@ -146,6 +146,12 @@ weighted_owner(key, servers) {
 with a $32$-bit hash, but breaking them by name ensures every client
 still agrees.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> A lookup computes one hash per server, $O(n)$ for $n$ servers. The $r$ replicas are found by sorting the scores, $O(n \log n)$, or $O(n \log r)$ with a small heap.</li>
+<li><strong>Memory:</strong> Nothing beyond the list of servers: there is no ring or table to keep up to date.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below are $120$ keys assigned to a list of servers. Edit the list
 (remove one, add one, or give weights as <code>name:weight</code>) and

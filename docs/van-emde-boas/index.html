@@ -126,6 +126,12 @@ demo's implementation agrees with a sorted reference on every
 membership, successor, predecessor, min and max query over $2{,}000$
 random runs.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(\log \log U)$ for insert, delete, membership, successor and predecessor, since each operation recurses into a single half-size universe.</li>
+<li><strong>Memory:</strong> $O(U)$ when allocated in full; $O(n \log \log U)$ for $n$ keys when clusters are created lazily in a hash map, as in the demo.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below is a van Emde Boas tree over $0 \ldots 255$ ($k = 8$ bits,
 two levels of halving to clusters of $16$, then $4$). Insert and delete

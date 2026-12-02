@@ -109,6 +109,12 @@ extra bits, the whole structure takes $n \log_2 \sigma + o(n \log
 the prefix counts as plain integer arrays, which is simpler and larger.
 It agrees with sorting the subarray on every query in its tests.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(\log \sigma)$ per query, one step per level; $O(n \log \sigma)$ to build.</li>
+<li><strong>Memory:</strong> The demo stores a prefix count per position at each level, $O(n \log \sigma)$ words. With succinct bit vectors it takes $n \log_2 \sigma + o(n \log \sigma)$ bits, about the size of the sequence.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter a sequence of non-negative integers and ask for
 the $k$-th smallest value or the count of values at most $x$ in any

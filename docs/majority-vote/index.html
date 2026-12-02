@@ -157,6 +157,12 @@ misra_gries(stream, k) {
 <p>The decrement loop costs $O(k)$, but it runs at most $n/k$ times,
 so the total work over the stream is still $O(n)$.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ for the majority vote. Misra-Gries is also $O(n)$ with a hash map: each decrement round removes $k$ units of count that were each added by one earlier item, so its cost of $O(k)$ is paid for in advance. A second pass to confirm the candidates is another $O(n)$.</li>
+<li><strong>Memory:</strong> $O(1)$, one candidate and one counter, for the majority vote; $O(k)$ counters for Misra-Gries.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter a stream (one character per item, or
 space-separated words) and a $k$. The table shows the counters after

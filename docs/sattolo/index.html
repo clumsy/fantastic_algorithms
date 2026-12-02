@@ -137,6 +137,12 @@ is slightly biased unless $i + 1$ divides the generator's range, and
 resolution. Use the language's bounded-integer function when it
 exists, or rejection sampling when it doesn't.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$: one random number and one swap per position, for both shuffles.</li>
+<li><strong>Memory:</strong> $O(1)$ beyond the array, which is shuffled in place.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below, each shuffle is run many times on the same small array,
 and the frequency of every outcome is plotted. The dashed line is

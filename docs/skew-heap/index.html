@@ -91,6 +91,12 @@ push(heap, key) = meld(heap, node(key))
 pop(heap)       = (heap.key, meld(heap.left, heap.right))
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> Meld, insert and delete-min are $O(\log n)$ amortised; a single meld can take $O(n)$.</li>
+<li><strong>Memory:</strong> $O(n)$ nodes with a key and two children, and no balance information.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can push and pop keys or meld in a second random heap,
 and watch the tree change shape. The counter shows the meld steps of

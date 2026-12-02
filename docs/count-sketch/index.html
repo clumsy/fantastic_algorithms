@@ -96,6 +96,12 @@ estimate(x) = median over i of s_i(x) * counter[i][h_i(x)]
 second_moment() = median over i of (sum of counter[i][b]^2 over buckets b)
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(d)$ per update, one hash and sign per row; a query also takes the median of $d$ values.</li>
+<li><strong>Memory:</strong> $w \times d$ counters, with $w = O(1/\varepsilon^2)$ for error $\varepsilon$ times the stream's $L_2$ norm and $d = O(\log(1/\delta))$, independent of the number of distinct items.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can sketch a skewed stream, where item $i$ appears about
 $1/i$ as often as item $1$, and compare Count Sketch with a count-min

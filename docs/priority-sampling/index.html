@@ -96,6 +96,12 @@ sampling</a>, with a different key and an estimator attached.</p>
 estimate(subset) = sum of estimates of the sampled items in the subset
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n \log k)$ for a stream with a heap of $k + 1$ items; the offline version sorts, $O(n \log n)$. Estimating a subset's weight is $O(k)$.</li>
+<li><strong>Memory:</strong> $O(k)$ for the stream version.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below, $10{,}000$ flows get heavy-tailed byte counts. Each run draws
 a new sample of $k$ flows and estimates the bytes of every seventh flow,

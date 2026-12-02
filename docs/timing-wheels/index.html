@@ -157,6 +157,12 @@ fired on exactly its expiry tick.</p>
 <li><b>Linux</b> used a cascading wheel for kernel timers until 2016. The current design drops cascading: a timer stays at the level it was placed on and may fire slightly late, at that level's granularity. Most kernel timers are timeouts that are cancelled anyway, and the occasional precise timer uses a separate high-resolution mechanism.</li>
 </ul>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(1)$ to start or cancel a timer and to advance the clock one tick, plus cascading: a timer moves down a wheel at most once per level, so $O(L)$ over its life with $L$ wheels.</li>
+<li><strong>Memory:</strong> $O(L s + n)$ for $L$ wheels of $s$ slots holding $n$ timers.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below is a hierarchy of three wheels with $8$ slots each. Start
 timers, advance the clock, and watch timers cascade down and fire.</p>

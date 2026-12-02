@@ -103,6 +103,12 @@ algorithm described with a "smallest tail of each length" array in the
 <a href="../dynamic-programming/index.html">dynamic programming
 post</a>: the tops are those tails.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n \log p)$ for the longest increasing subsequence, with a binary search over the $p$ piles for each card. Merging the piles with a heap finishes the sort in another $O(n \log p)$.</li>
+<li><strong>Memory:</strong> $O(n)$ for the piles and the back-pointers.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can deal a sequence onto piles and see the longest
 increasing subsequence and the sorted result.</p>

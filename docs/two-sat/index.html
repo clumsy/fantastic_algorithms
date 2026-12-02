@@ -86,6 +86,12 @@ trying all assignments every time.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n + m)$ for $n$ variables and $m$ clauses: the implication graph has $2n$ vertices and $2m$ edges, and Tarjan's algorithm is linear.</li>
+<li><strong>Memory:</strong> $O(n + m)$ for the implication graph and the components.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter clauses, one pair of literals per line or
 comma-separated, with "-" for negation, such as "-a b".</p>

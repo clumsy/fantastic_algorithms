@@ -101,6 +101,12 @@ the original pointer cast is undefined behaviour under strict aliasing.
 The demo does it with a <code>Float32Array</code> and a
 <code>Uint32Array</code> sharing one buffer.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(1)$: a shift, a subtraction and one Newton step of three multiplications.</li>
+<li><strong>Memory:</strong> $O(1)$; the magic constant is the only table.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can compute the fast inverse square root of any number,
 see the intermediate bits, and try other magic constants.</p>

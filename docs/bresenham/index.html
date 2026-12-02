@@ -91,6 +91,12 @@ integer rasterisers.</p>
 straddling the ideal line in proportion to its distance from each,
 using the same incremental error idea.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(\max(|\Delta x|, |\Delta y|))$, one pixel per step with integer additions and a comparison; the midpoint circle of radius $r$ is $O(r)$.</li>
+<li><strong>Memory:</strong> $O(1)$ besides the pixels produced.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can draw a line or a circle on a small grid. The ideal
 shape is drawn over the pixels for comparison.</p>

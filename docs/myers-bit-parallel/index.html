@@ -134,6 +134,12 @@ another $20{,}000$. Heikki Hyyrö's 2001 report <em>Explaining and
 Extending the Bit-parallel Approximate String Matching Algorithm of
 Myers</em> gives a readable derivation of these update rules.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ word operations for a text of length $n$ and a pattern that fits in a word, against $O(nm)$ for the plain table; $O(\lceil m / w \rceil n)$ for longer patterns and word size $w$.</li>
+<li><strong>Memory:</strong> One bit mask per distinct pattern character, $O(m)$, and a few state words.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can compare the bit-parallel result with the plain DP on
 any two strings (the pattern up to $31$ characters), and time both on

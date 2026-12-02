@@ -82,6 +82,12 @@ unrank(n, r) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n \log n)$ Fenwick tree operations for the counts. The rank is a number up to $n!$, about $n \log_2 n$ bits, so for large $n$ the BigInt multiply-adds cost more than the counting.</li>
+<li><strong>Memory:</strong> $O(n)$ words for the Fenwick tree, plus the table of factorials, $O(n^2 \log n)$ bits in all.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can rank a permutation of $0$ to $n - 1$, unrank a number,
 or shuffle a deck by unranking a random rank.</p>

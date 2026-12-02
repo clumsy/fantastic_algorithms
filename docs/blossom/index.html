@@ -113,6 +113,12 @@ each blossom.</p>
 for each unmatched v: flip the path ending at find_path(v)
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(V^3)$: up to $V$ searches for an augmenting path, each $O(V^2)$ with blossom bases kept in arrays.</li>
+<li><strong>Memory:</strong> $O(V)$ for the matching, parents, bases and marks, besides the graph.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the edges (one "u v" pair per line or
 comma-separated) and find a maximum matching. The count of contracted

@@ -118,6 +118,12 @@ get(k) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> A lookup is $O(1)$: three reads and two XORs. Building is $O(n)$ expected by peeling, with a retry on a new seed when it fails.</li>
+<li><strong>Memory:</strong> About $1.23 n$ cells of value bits plus check bits: $39.4$ bits per key for the demo's $32$-bit cells.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the key-value pairs, build the filter and query
 any key. Values are integers below $2^{24}$.</p>

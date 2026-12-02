@@ -76,6 +76,12 @@ corner needs $129$ dark cells.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(V + E)$: each vertex is settled once and each edge relaxed once.</li>
+<li><strong>Memory:</strong> $O(V + E)$: the distances, and the deque, which can hold stale copies of vertices up to one per edge.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below, click cells to toggle walls on and off, and see how many walls
 must be broken to reach each cell from the top left.</p>

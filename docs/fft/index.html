@@ -89,6 +89,12 @@ complex roots of unity by roots modulo a prime and are exact.</p>
 multiply(p, q) = round(fft(fft(p) * fft(q), invert))
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n \log n)$ to multiply two polynomials whose product has fewer than $n$ coefficients, with $n$ a power of two: three transforms and one pointwise product.</li>
+<li><strong>Memory:</strong> $O(n)$: four arrays of $n$ floating-point numbers.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can multiply polynomials given by their coefficients, or race
 the FFT against the direct product on random polynomials.</p>

@@ -129,6 +129,12 @@ otherwise insert $j$ immediately after $t$:</p>
 $3$-samples of $1 \ldots 5$ with frequency between $1.63\%$ and
 $1.71\%$ over $600{,}000$ runs, against $1.67\%$ expected.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(k)$ expected for $k$ samples, with a hash set answering each membership test in $O(1)$. The ordered variant inserts into a plain list, which makes the demo's version $O(k^2)$.</li>
+<li><strong>Memory:</strong> $O(k)$ for the chosen numbers, whatever the size of $n$.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can step through a run, or repeat the algorithm many
 times on small $n$ and $k$ and check that every subset appears

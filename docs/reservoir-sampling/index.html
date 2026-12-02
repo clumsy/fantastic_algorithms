@@ -174,6 +174,12 @@ the largest keys, usually in a min-heap. With all weights equal to
 $1$, this reduces to keeping the $k$ largest random numbers, which is
 another way of producing a uniform sample.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ for Algorithm R, one random number per item. Skipping ahead draws only $O(k(1 + \log(n/k)))$ random numbers, because replacements become rare as the stream grows.</li>
+<li><strong>Memory:</strong> $O(k)$ for the reservoir, however long the stream.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can step through Algorithm R on a stream of your own, or
 run it many times and check that every item is chosen about $k/n$ of

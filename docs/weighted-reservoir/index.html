@@ -136,6 +136,12 @@ training examples by importance weight, and distributed sampling:
 since each item's key is independent of the others, every shard can
 keep its own top $k$ and the global sample is the top $k$ of those.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> A-Res is $O(\log k)$ per item for the heap, $O(n \log k)$ in total. Exponential jumps cut the random numbers and heap updates to about $O(k \log(n/k))$.</li>
+<li><strong>Memory:</strong> $O(k)$: the heap of the $k$ largest keys.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter weights and a sample size, run A-Res and A-ExpJ
 many times, and compare each item's inclusion frequency with the exact

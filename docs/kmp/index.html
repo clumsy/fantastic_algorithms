@@ -109,6 +109,12 @@ search(text, p) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(m)$ for the prefix function of a pattern of length $m$, and $O(n)$ for the search, with at most $2n$ comparisons. The automaton is built in $O(m \sigma)$ for an alphabet of size $\sigma$.</li>
+<li><strong>Memory:</strong> $O(m)$ for the prefix function; $O(m \sigma)$ for the automaton.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Step through the search below, one character comparison at a time:
 the pattern slides under the text, matched characters are blue, the

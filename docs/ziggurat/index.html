@@ -96,6 +96,12 @@ inside the $1\%$ Kolmogorov-Smirnov limit of $0.0036$.</p>
 its "width" is the strip's area divided by its height, so that a
 position beyond $r$ means "in the tail".</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(1)$ expected per sample: about $97\%$ of draws need only two random integers, a table lookup, a multiplication and a comparison. The rest evaluate the curve or sample the tail.</li>
+<li><strong>Memory:</strong> $O(\text{layers})$ for the tables, $128$ layers here, computed once.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can draw many samples with the ziggurat, compare their
 histogram with the bell curve, and time it against Box-Muller.</p>

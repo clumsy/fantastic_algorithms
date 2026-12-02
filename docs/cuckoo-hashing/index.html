@@ -132,6 +132,12 @@ an approximate set like a Bloom filter, using less space at low
 false-positive rates, and unlike a Bloom filter it supports
 deletion.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> A lookup or delete reads at most two slots, $O(1)$ in the worst case. An insert is $O(1)$ expected; the demo stops after $32$ evictions and rebuilds with new hash functions, which costs $O(n)$ but is rare while the tables are under half full.</li>
+<li><strong>Memory:</strong> Two tables of $m$ slots, which must stay under half full in total: $O(n)$.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below are two tables of $8$ slots starting with the six keys from
 the figures. Insert keys to see eviction chains (red, with the final

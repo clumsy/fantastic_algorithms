@@ -74,6 +74,12 @@ further for very large numbers.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $T(n) = 3T(n/2) + O(n)$, which is $O(n^{\log_2 3}) = O(n^{1.585})$ digit operations. Below $32$ digits the code switches to the school method, which is faster at that size.</li>
+<li><strong>Memory:</strong> $O(n)$ in use at any moment, since each level of the recursion holds pieces half the size of the one above. The demo's arrays allocate $O(n^{1.585})$ in total over the run.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can multiply two numbers and compare with JavaScript's
 BigInt, or race the two methods on random numbers.</p>

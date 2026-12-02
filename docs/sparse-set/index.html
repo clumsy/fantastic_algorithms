@@ -151,6 +151,12 @@ such as Go zero every allocation, so the Go compiler's sparse set pays
 for zeroing once, when the set is created, and still clears in $O(1)$
 after that. That one-time cost is usually the right trade.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(1)$ for insert, delete, membership and clear; iteration takes time proportional to the number of members, not to $U$.</li>
+<li><strong>Memory:</strong> Two arrays of $U$ entries, $O(U)$, which need no initialisation.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below is a sparse set over $0 \ldots 15$ whose arrays start full of
 random junk. Members are drawn in black, junk in grey. Try

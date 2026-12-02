@@ -105,6 +105,12 @@ integers, which is why it shows up in microcontroller demos and
 programming puzzles. Gibbons' unbounded spigot removes the need to fix
 $n$ in advance, at the cost of big integers.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n^2)$ for $n$ digits: each digit passes once over an array of about $10n/3$ entries.</li>
+<li><strong>Memory:</strong> $O(n)$ small integers, fixed before the first digit is produced.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can generate any number of digits of $\pi$ and check them
 against Machin's formula.</p>

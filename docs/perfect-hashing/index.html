@@ -119,6 +119,12 @@ BBHash scales to billions of keys. Newer schemes such as PTHash and
 RecSplit get closer to the $1.44$ bound at the cost of more elaborate
 construction.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> Building is $O(n)$ expected, since each level holds $39\%$ of the keys of the one before. A lookup checks $O(1)$ levels on average, each in $O(1)$.</li>
+<li><strong>Memory:</strong> About $3.3$ bits per key with $\gamma = 2$ for the bit arrays. To keep the code short, the demo also stores a $32$-bit prefix count for every bit. A real implementation samples the rank every few hundred bits instead, which adds only a few percent.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can build a minimal perfect hash for $n$ random keys with
 a chosen $\gamma$, check that every key gets a distinct index in $0

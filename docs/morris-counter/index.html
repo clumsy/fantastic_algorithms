@@ -135,6 +135,12 @@ while $c \leq 5$, for a configurable factor $f$. That counter grows roughly like
 of the access count, saturates at $255$, and costs one byte per
 key.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(1)$ per increment: one random number and a comparison.</li>
+<li><strong>Memory:</strong> $O(\log \log n)$ bits to count to $n$, since only the exponent is stored.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can feed events to a counter and compare its estimate with
 the true count. The second part runs $2{,}000$ fresh counters to the

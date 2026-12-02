@@ -181,6 +181,12 @@ combination: to add $\delta$ to $a_l \ldots a_r$, call
 $\text{add}(l, \delta)$ and $\text{add}(r + 1, -\delta)$; a single
 element is then a prefix sum.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(\log n)$ for a point update, a prefix sum and a search for a prefix; $O(n)$ to build from an array.</li>
+<li><strong>Memory:</strong> $n + 1$ numbers, $O(n)$, the same as the array itself.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the array, then query a prefix (red), update a
 position, or find the first prefix reaching a target (both blue). The

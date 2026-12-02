@@ -107,6 +107,12 @@ add(c) {                       // s[i] = c
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ to build, with hash maps for edges: the suffix-link walks are paid for by a depth that grows by at most one per character.</li>
+<li><strong>Memory:</strong> At most $n + 2$ nodes and $n$ edges, $O(n)$.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can type a string and see every distinct palindrome in it,
 in order of appearance, with its number of occurrences and suffix

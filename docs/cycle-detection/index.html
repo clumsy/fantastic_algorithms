@@ -144,6 +144,12 @@ around $\sqrt{p} \leq N^{1/4}$ steps, in constant memory. Brent
 published his variant as an improvement to exactly this
 algorithm.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(\mu + \lambda)$ evaluations of $f$ for both methods, where $\mu$ is the tail length and $\lambda$ the cycle length. Brent's method usually needs fewer of them.</li>
+<li><strong>Memory:</strong> $O(1)$: two or three values of the sequence, never the sequence itself.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can choose $f(x) = (x^2 + c) \bmod m$ and a starting
 value, and compare the two algorithms. The sequence is listed with

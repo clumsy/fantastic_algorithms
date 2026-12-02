@@ -108,6 +108,12 @@ separator between all characters, so every palindrome has odd length:
 aba becomes |a|b|a|. The demo's two-array version matched brute-force
 expansion at every centre on $3{,}000$ random strings.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$: the right edge of the rightmost palindrome only moves forward, so the total work of the expansions is linear.</li>
+<li><strong>Memory:</strong> $O(n)$ for the two radius arrays.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can compute both radius arrays for any string. The
 longest palindrome is highlighted, and the total number of

@@ -94,6 +94,12 @@ minimise(dfa) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(|S|)$ per refinement, independent of the sizes of the classes. Minimising a DFA with $n$ states over $k$ letters is $O(nk \log n)$, because each state is in the smaller half of a split at most $\log_2 n$ times.</li>
+<li><strong>Memory:</strong> $O(n)$ for the partition; the DFA minimisation adds $O(nk)$ for the predecessor lists.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can draw a random automaton and see its states grouped
 into equivalence classes, or type pivot sets and refine a partition of

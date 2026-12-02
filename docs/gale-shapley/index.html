@@ -80,6 +80,12 @@ proposers got, on average, their $7.5$-th choice.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n^2)$: each proposer proposes to each acceptor at most once, and a rank table makes each comparison $O(1)$.</li>
+<li><strong>Memory:</strong> $O(n^2)$ for the preference lists and the rank table.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can draw random preferences for $n$ of each and see how
 well each side does, depending on who proposes. For up to $8$ of each,

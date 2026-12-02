@@ -97,6 +97,12 @@ demo uses a linear scan for brevity. Space-Saving and its merged
 variants are the standard top-$k$ sketch in stream processing
 systems.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(1)$ for an item already counted. A new item replaces the smallest counter, which the demo finds by a linear scan, $O(k)$; a heap makes it $O(\log k)$, and the stream-summary list of the original paper $O(1)$.</li>
+<li><strong>Memory:</strong> $O(k)$: $k$ counters and their errors.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below, a skewed stream of $50{,}000$ items is summarised with $k$
 counters. The table compares each reported item's true count with its

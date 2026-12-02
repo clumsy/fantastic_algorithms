@@ -84,6 +84,12 @@ took $93$.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(k n^2)$ for $k$ rounds of three matrix-vector products, against $O(n^3)$ to recompute the product; a wrong product passes with probability at most $2^{-k}$.</li>
+<li><strong>Memory:</strong> $O(n)$ for the random vector and the products, besides the matrices.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can build random $n \times n$ matrices, compute their
 product, optionally corrupt one entry, and check it. The second button

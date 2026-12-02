@@ -92,6 +92,12 @@ fire(r) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> Linear in the size of the formula: each rule's counter is decremented at most once per body literal.</li>
+<li><strong>Memory:</strong> $O(n + N)$ for the counters and the list of rules each variable appears in, with $N$ literals in total.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter rules, one per line, as "body -> head": the body
 is a space-separated list of variables (empty for a fact), the head a

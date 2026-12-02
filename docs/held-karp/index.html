@@ -83,6 +83,12 @@ is expected; the point is that $2^n$ is far smaller than $n!$.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(2^n n^2)$: $2^n n$ states, each with $n$ choices for the previous city.</li>
+<li><strong>Memory:</strong> $O(2^n n)$: a distance and a back-pointer for every set and end city, about $190$ MB at $n = 20$.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can place random cities and find the shortest tour. Up to
 about $18$ cities run quickly.</p>

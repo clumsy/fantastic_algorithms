@@ -127,6 +127,12 @@ columns that may be covered at most once rather than exactly once.
 That's how $n$-queens is encoded: the rows and columns of the board
 must each have one queen, while each diagonal may have one or none.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> Exponential in the worst case, since exact cover is NP-complete. Removing or restoring a node is $O(1)$, and covering a column takes time proportional to the nodes in its rows.</li>
+<li><strong>Memory:</strong> $O(N)$ for the $N$ ones of the matrix plus one header per column: a Sudoku has $729$ rows of $4$ ones, $2{,}916$ nodes.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can solve a Sudoku (dots or zeros for blanks) by turning
 it into an exact cover problem and running dancing links. The demo

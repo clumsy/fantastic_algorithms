@@ -87,6 +87,12 @@ complete(prefix) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> Inserting a word of length $\ell$ is $O(\ell)$, offering it as the best word at each node on its path. A suggestion for a prefix of length $p$ is $O(p)$.</li>
+<li><strong>Memory:</strong> $O(C)$ trie nodes for a vocabulary of $C$ characters in total, each with its edges and a pointer to its best word.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below, a short list of common English words is weighted by its
 position in the list. Type letters, or digits for T9.</p>

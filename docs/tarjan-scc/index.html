@@ -100,6 +100,12 @@ vertices plus $115{,}050$ singletons.</p>
 for each vertex v without an index: strongconnect(v)
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(V + E)$: one depth-first search, with each vertex pushed and popped once.</li>
+<li><strong>Memory:</strong> $O(V)$ for the indices, low-links and the two stacks, besides the graph.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the edge list (one "u v" pair per line or
 comma-separated) and find the components. They are listed in the order

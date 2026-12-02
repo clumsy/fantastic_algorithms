@@ -125,6 +125,12 @@ longest palindromic prefix of $s$ is the longest prefix of $s$ that
 matches a suffix of $\text{reverse}(s)$, which the Z array of $s
 \mathbin{\$} \text{reverse}(s)$ gives directly.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ for the Z array, since every comparison either fails or moves the right end of the Z-box forward. Searching for a pattern of length $m$ in a text of length $n$ is $O(n + m)$.</li>
+<li><strong>Memory:</strong> $O(n + m)$ for the Z array of the pattern, a separator and the text.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can compute a Z array step by step. The Z-box is shaded,
 positions whose value was reused from inside the box are blue, and

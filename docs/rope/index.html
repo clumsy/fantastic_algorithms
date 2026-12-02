@@ -105,6 +105,12 @@ split(node, i) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(\text{depth})$ for indexing, split and concatenation, which is $O(\log n)$ while the tree is balanced; joining two ropes alone is $O(1)$. A rebuild is $O(n)$.</li>
+<li><strong>Memory:</strong> $O(n)$ characters plus $O(n / B)$ nodes for leaves of $B$ characters. The demo uses $B = 8$ so the structure is visible; real ropes use leaves of hundreds of characters, so the tree adds little.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can insert text at a position or delete a range, and watch
 the tree. Leaves hold at most $8$ characters here so the structure

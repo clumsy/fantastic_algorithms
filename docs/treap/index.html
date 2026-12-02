@@ -150,6 +150,12 @@ Aragon also showed that a key's expected depth depends only on its
 rank among the other keys, which makes the analysis unusually
 clean.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> Insert, delete, search, split and merge take $O(\log n)$ expected time, because random priorities make the expected depth logarithmic whatever the keys.</li>
+<li><strong>Memory:</strong> $O(n)$: one node per key, holding the key, its priority and two children.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can insert and delete keys and see the tree, with each
 node's priority in grey. Inserting keys in sorted order shows that

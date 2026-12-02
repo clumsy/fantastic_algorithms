@@ -83,6 +83,12 @@ computed the area of the union, $0.925$, in $0.29$ seconds in Node.</p>
 covered(node) = (count(node) > 0) ? length(node) : covered(left) + covered(right)
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n \log n)$ for $n$ rectangles: sorting the $2n$ edges, then a segment tree update of $O(\log n)$ per edge.</li>
+<li><strong>Memory:</strong> $O(n)$ for the events, the distinct $y$ coordinates and the segment tree.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can scatter random rectangles and compare the sweep's answer
 with the sum of their areas and a random-sampling estimate.</p>

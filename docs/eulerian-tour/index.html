@@ -88,6 +88,12 @@ finds the circuit of $1{,}024$ edges directly.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(V + E)$: each edge is used once, and each vertex keeps a pointer to its next unused edge.</li>
+<li><strong>Memory:</strong> $O(V + E)$ for the used flags, the stack and the tour.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the edges and find a tour. Edge labels give the
 order in which the tour uses them; an empty result explains which

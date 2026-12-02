@@ -76,6 +76,12 @@ can fill in the same loop.</p>
 factor(m) = while m > 1: output spf[m]; m <- m / spf[m]
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$: each composite is crossed out exactly once, by its smallest prime factor. Factorizing a number with the smallest-factor table is then $O(\log n)$.</li>
+<li><strong>Memory:</strong> $O(n)$ for the smallest-factor table, plus the $\pi(n) \approx n / \ln n$ primes.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can sieve up to $n$ and factor any number up to it.</p>
 

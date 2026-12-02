@@ -93,6 +93,12 @@ inside(P, p) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ for the area and for the point-in-polygon test of an $n$-vertex polygon. Pick's boundary count adds a gcd per edge, $O(\log C)$ for coordinates up to $C$.</li>
+<li><strong>Memory:</strong> $O(1)$ beyond the vertices.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Click grid points to add vertices in order. The polygon closes
 itself; interior points are blue and boundary points red.</p>

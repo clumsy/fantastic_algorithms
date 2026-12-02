@@ -95,6 +95,12 @@ code.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ expected, with about $n + \min(k, n - k)$ comparisons; the worst case is $O(n^2)$, as for quickselect, but vanishingly unlikely.</li>
+<li><strong>Memory:</strong> In place; the recursion runs on ever smaller samples, of size about $n^{2/3}$, so it is only $O(\log \log n)$ calls deep.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can select the element of a given rank from $n$ random
 numbers and compare comparisons and time with quickselect and a full

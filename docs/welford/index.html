@@ -144,6 +144,12 @@ accurate and simpler. Welford's algorithm is for when they don't:
 streams, sensors, query engines, and anything that reports running
 statistics.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(1)$ per value, and $O(1)$ to merge two summaries.</li>
+<li><strong>Memory:</strong> $O(1)$: a count, a mean and a sum of squared deviations.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter numbers and an offset added to each one, and
 compare the naive formula with Welford's. The second part splits the

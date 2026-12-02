@@ -78,6 +78,12 @@ middle or heuristics take over.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n S^2)$ with $S$ the target sum of each group: for each number, every reachable pair of the first two group sums is extended three ways.</li>
+<li><strong>Memory:</strong> $O(S^2)$ to decide; the demo keeps one choice table per number to recover the groups, $O(n S^2)$ bytes.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter numbers, or draw random ones, and split them into
 three groups of equal sum.</p>

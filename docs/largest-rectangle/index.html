@@ -81,6 +81,12 @@ row. One histogram pass per row gives $O(\text{rows} \times
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$ for a histogram of $n$ bars, since each bar is pushed and popped once. A binary grid is $O(\text{rows} \times \text{cols})$, one histogram per row.</li>
+<li><strong>Memory:</strong> $O(n)$ for the stack; $O(\text{cols})$ for the grid, reusing one row of heights.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter bar heights, or draw a random grid and find its
 largest all-ones rectangle.</p>

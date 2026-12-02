@@ -106,6 +106,12 @@ search(text) {
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(L)$ to build the trie and its links for patterns of total length $L$; the search is $O(n + z)$ for a text of length $n$ with $z$ matches, however many patterns there are.</li>
+<li><strong>Memory:</strong> $O(L)$: at most $L + 1$ trie nodes, each with its edges, a failure link and an output link.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the patterns and the text. The matches are
 highlighted, and the table shows the state after each character.</p>

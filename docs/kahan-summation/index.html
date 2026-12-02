@@ -108,6 +108,12 @@ and silently turn Kahan summation back into the naive loop.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$, four floating-point operations per number instead of one.</li>
+<li><strong>Memory:</strong> $O(1)$: the sum and one compensation term.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can sum a value many times, or a list mixing very large
 and very small numbers, and compare the naive loop, Kahan, Neumaier and

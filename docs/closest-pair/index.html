@@ -80,6 +80,12 @@ seconds; comparing all pairs of only $20{,}000$ of them took $0.57$.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n \log n)$: one sort by $x$, then $T(n) = 2T(n/2) + O(n)$, with the $y$ order produced by merging.</li>
+<li><strong>Memory:</strong> $O(n)$ for the sorted copy, the merge buffer and the strip; the recursion is $O(\log n)$ deep.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can scatter random points and find the closest pair,
 compared with checking every pair.</p>

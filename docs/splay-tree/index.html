@@ -107,6 +107,12 @@ many rope and range-query implementations splay internally.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(\log n)$ amortised per access, so $m$ operations on $n$ keys take $O((m + n) \log n)$; a single access can take $O(n)$.</li>
+<li><strong>Memory:</strong> $O(n)$ nodes with a key, two children and a parent, and no balance information.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can access, insert and delete keys. The accessed key comes
 to the root (red); the counter shows how many rotations it took. Try

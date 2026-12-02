@@ -85,6 +85,12 @@ demo's code took $14$ milliseconds.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(VE)$: $V$ rounds of relaxing every edge, then $O(V^2)$ for the minimum over vertices.</li>
+<li><strong>Memory:</strong> $O(V^2)$ for the table of lightest walks of exactly $k$ edges, kept with parents to recover the cycle.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the weighted edges (one "u v weight" triple per
 line or comma-separated) and find the minimum mean cycle.</p>

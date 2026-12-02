@@ -147,6 +147,12 @@ time in total; the two worklists make it $O(n)$.</p>
 $u \cdot n$ picks the column and the fractional part is the coin.
 This works but spends the precision of one float on two jobs.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> Building the table is $O(n)$, since each step of Vose's method finishes one column. A sample is $O(1)$: one random column and one biased coin.</li>
+<li><strong>Memory:</strong> $O(n)$: a probability and an alias for each of the $n$ columns.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter weights (they needn't sum to $1$), build the
 table and draw from it. The histogram compares the observed

@@ -141,6 +141,12 @@ available right after it's added. Network routers use this to find
 the flows using most of a link, and databases use it to estimate
 join sizes.</p>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(d)$ per update or query, one hash and one counter per row, with $d = \lceil \ln(1/\delta) \rceil$ rows.</li>
+<li><strong>Memory:</strong> $w \times d$ counters with $w = \lceil e / \varepsilon \rceil$: $O(\varepsilon^{-1} \log(1/\delta))$, independent of the number of distinct items.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below, a skewed stream (Zipf-distributed, so a few items are very
 common and most are rare) is fed to a sketch of the chosen size. The

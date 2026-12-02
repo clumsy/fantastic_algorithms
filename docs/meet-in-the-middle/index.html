@@ -78,6 +78,12 @@ over sums is faster still.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(2^{n/2} n)$: listing $2^{n/2}$ subset sums per half, sorting one list, and a binary search for each sum of the other.</li>
+<li><strong>Memory:</strong> $O(2^{n/2})$ for the two lists of sums, about a million numbers each for $n = 40$.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter numbers and a target, or draw $40$ random large
 numbers with a target that has a solution.</p>

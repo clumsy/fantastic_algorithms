@@ -119,6 +119,12 @@ dfs(u) {                             // follow the layers to a free vertex
 while bfs(): for each free left u: dfs(u)
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(E\sqrt{V})$: each phase is one BFS and one DFS, $O(E)$, and there are $O(\sqrt{V})$ phases.</li>
+<li><strong>Memory:</strong> $O(V)$ for the matching and the layer distances, besides the graph.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the edges (one "left right" pair per line or
 comma-separated), or draw a random graph, and find a maximum matching

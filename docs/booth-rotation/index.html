@@ -110,6 +110,12 @@ integers.</p>
 }
 </code></pre>
 
+<h3 id="complexity">Complexity</h3>
+<ul>
+<li><strong>Time:</strong> $O(n)$: a KMP-style failure function over $s + s$, whose start only moves forward.</li>
+<li><strong>Memory:</strong> $O(n)$ for the failure function over the doubled string.</li>
+</ul>
+
 <h3 id="demo">Demo</h3>
 <p>Below you can enter a string and see its least rotation, the
 positions where the candidate changed, and a check against trying every
