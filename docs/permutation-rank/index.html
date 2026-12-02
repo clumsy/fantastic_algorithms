@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Ranking Permutations</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Ranking Permutations</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to number the permutations of $n$ items:
+turning a permutation into its position in lexicographic order
+(<em>ranking</em>) and back (<em>unranking</em>). With the factorial
+number system both directions take $n$ steps, and a Fenwick tree makes
+each step $O(\log n)$. A rank is a compact key for a permutation in a
+hash table or a search over puzzle states, and unranking a random number
+gives a uniformly random permutation. I'm fond of it because $n!$
+orderings get a number system of their own.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>In sorted order, permutations come in blocks: all those starting with the smallest value, then the next, each block of the same size. So a permutation's number is how many blocks come before it at the first position, plus its number inside its block, worked out the same way for the rest. Those block counts are the digits of a number system whose place values are factorials.</p>
+
+<h3 id="the-factorial-number-system">The Factorial Number System</h3>
+<p>In lexicographic order, the permutations of $\{0, 1, 2, 3\}$ come in
+four blocks of $3! = 6$, by first element. A permutation starting with
+$2$ comes after the blocks starting with $0$ and $1$: two blocks, $12$
+permutations. Within its block, the second element decides among
+$2!$-sized blocks of the values left, and so on:</p>
+<img src="img/rank.svg" alt="ranking 2 0 3 1: 2 times 3 factorial plus 0 plus 1 plus 0 gives 13" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>So the rank is $\sum_i c_i \,(n - 1 - i)!$, where $c_i$ counts the
+values smaller than $p_i$ not used before position $i$. The digits
+$c_i$ satisfy $0 \leq c_i \leq n - 1 - i$: they are the rank written in
+the <em>factorial number system</em>, whose place values are $3!, 2!,
+1!, 0!$. Unranking divides by those place values to recover the digits,
+and then picks the $c_i$-th smallest value still unused.</p>
+<p>Counting smaller unused values naively is $O(n)$ per position, so
+$O(n^2)$ in all; a Fenwick tree over the unused values gives the count,
+and its descent gives the $k$-th unused value, in $O(\log n)$ each.
+Ranks of long permutations exceed $2^{53}$ quickly, so the demo's code
+uses BigInt: the orderings of a $52$-card deck are numbered by $68$-digit
+ranks. Myrvold and Ruskey give a linear-time ranking for a different,
+non-lexicographic order.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>rank(p) {
+  r <- 0; mark all values unused
+  for i in 0 .. n-1 {
+    r <- r + (number of unused values below p[i]) * (n - 1 - i)!
+    mark p[i] used
+  }
+  return r
+}
+
+unrank(n, r) {
+  for i in 0 .. n-1 {
+    let c = r div (n - 1 - i)!; r <- r mod (n - 1 - i)!
+    p[i] <- the c-th smallest unused value; mark it used
+  }
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can rank a permutation of $0$ to $n - 1$, unrank a number,
+or shuffle a deck by unranking a random rank.</p>
+
+<script>
+
+// BEGIN core
+// Ranking and unranking permutations in lexicographic order with the factorial
+// number system: the rank of p is sum over i of (number of later elements
+// smaller than p[i]) * (n - 1 - i)!. A Fenwick tree makes both O(n log n).
+function factorials(n) { const f = [1n]; for (let i = 1; i <= n; i++) f.push(f[i - 1] * BigInt(i)); return f; }
+
+class BIT {                                       // counts of still-available values 0..n-1
+    constructor(n) { this.n = n; this.t = new Int32Array(n + 1); }
+    add(i, d) { for (i++; i <= this.n; i += i & -i) this.t[i] += d; }
+    prefix(i) { let s = 0; for (; i > 0; i -= i & -i) s += this.t[i]; return s; }      // available values < i
+    kth(k) {                                      // the k-th (0-based) available value
+        let pos = 0, step = 1; while (step * 2 <= this.n) step *= 2;
+        for (; step; step >>= 1) if (pos + step <= this.n && this.t[pos + step] <= k) { pos += step; k -= this.t[pos]; }
+        return pos;
+    }
+}
+
+function rankPermutation(p) {                     // p: a permutation of 0..n-1; returns a BigInt
+    const n = p.length, f = factorials(n), bit = new BIT(n);
+    for (let v = 0; v < n; v++) bit.add(v, 1);
+    let r = 0n;
+    for (let i = 0; i < n; i++) {
+        r += BigInt(bit.prefix(p[i])) * f[n - 1 - i];      // smaller values not used yet
+        bit.add(p[i], -1);
+    }
+    return r;
+}
+
+function unrankPermutation(n, r) {                // the permutation of 0..n-1 with rank r
+    const f = factorials(n), bit = new BIT(n), p = [];
+    for (let v = 0; v < n; v++) bit.add(v, 1);
+    r = BigInt(r);
+    for (let i = 0; i < n; i++) {
+        const d = r / f[n - 1 - i]; r %= f[n - 1 - i];        // the digit of r in the factorial base
+        const v = bit.kth(Number(d));
+        p.push(v); bit.add(v, -1);
+    }
+    return p;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function rpRank() {
+    const p = document.getElementById('rpp').value.split(/[\s,]+/).filter(Boolean).map(Number), n = p.length, out = document.getElementById('rpout');
+    if (!n || [...p].sort((a, b) => a - b).some((v, i) => v !== i)) { out.innerHTML = '<p>enter a permutation of 0 to n - 1</p>'; return; }
+    const r = rankPermutation(p), f = factorials(n);
+    out.innerHTML = '<p>Rank <b>' + r + '</b> of ' + f[n] + ' permutations (' + n + '!). Unranking it gives back ' + unrankPermutation(n, r).join(' ') + '.</p>';
+}
+function rpUnrank() {
+    const n = Math.max(1, Math.min(200, parseInt(document.getElementById('rpn').value, 10) || 8)), f = factorials(n), out = document.getElementById('rpout');
+    let r; try { r = BigInt(document.getElementById('rpr').value.trim() || '0'); } catch (e) { out.innerHTML = '<p>the rank must be an integer</p>'; return; }
+    if (r < 0n || r >= f[n]) { out.innerHTML = '<p>the rank must be between 0 and ' + n + '! − 1 = ' + (f[n] - 1n) + '</p>'; return; }
+    const p = unrankPermutation(n, r); document.getElementById('rpp').value = p.join(' ');
+    out.innerHTML = '<p>Permutation number ' + r + ' of ' + n + ' items: <b>' + p.join(' ') + '</b>.</p>';
+}
+function rpDeck() {
+    const f = factorials(52); let r = 0n; for (let i = 0; i < 8; i++) r = (r << 32n) | BigInt(Math.floor(Math.random() * 4294967296));
+    r %= f[52];                                       // 256 random bits, reduced: a negligible bias for a demo
+    const suits = '♠♥♦♣', ranks = 'A23456789TJQK', p = unrankPermutation(52, r);
+    document.getElementById('rpout').innerHTML = '<p>Deck number ' + r + ':</p><p style="font-family: monospace; word-break: break-all;">' + p.map(c => ranks[c % 13] + suits[Math.floor(c / 13)]).join(' ') + '</p>';
+}
+
+</script>
+<div id="demo">
+  <label>permutation <input type="text" id="rpp" value="2 0 3 1" size="24" oninput="rpRank()" /></label><br/>
+  <label>n <input type="number" id="rpn" value="8" min="1" max="200" style="width: 4em;" /></label>
+  <label>rank <input type="text" id="rpr" value="10000" size="24" /></label>
+  <button onClick="rpUnrank()">Unrank</button>
+  <button onClick="rpDeck()">Random deck</button>
+  <div id="rpout"></div>
+</div>
+<script>
+rpRank();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Factorial_number_system">Factorial number system</a> - Wikipedia, also called factoradic.</li>
+<li><a rel="external" href="https://doi.org/10.1016/S0020-0190(01)00141-7">Ranking and Unranking Permutations in Linear Time</a> - Myrvold and Ruskey (2001).</li>
+<li><a href="../fenwick-tree/index.html">Fenwick Trees</a> - the counting structure used here.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../gauss-jordan/index.html">← Gauss-Jordan Elimination</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
