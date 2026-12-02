@@ -35,12 +35,13 @@
             links[i].classList.toggle('current', links[i].getAttribute('data-theme') === theme);
         }
     }
-    var param = /[?&]theme=(\w+)/.exec(window.location.search);
-    var initial = param ? param[1] : load('theme');
-    if (THEMES.indexOf(initial) === -1) {
-        initial = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    function pickTheme() {                        // ?theme= in the URL, then the saved choice, then the system's
+        var param = /[?&]theme=(\w+)/.exec(window.location.search);
+        var t = param ? param[1] : load('theme');
+        if (THEMES.indexOf(t) !== -1) return t;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
-    applyTheme(initial);
+    applyTheme(pickTheme());
 
     // ---- typography: stored as JSON, applied as CSS variables read by style.css
     function readPrefs() {
@@ -70,6 +71,18 @@
         if (k === 'lines') return v.toFixed(1) + '×';
         return v + RANGES[k][4];
     }
+
+    // Pages restored from the back-forward cache keep the theme and settings
+    // they were left with, and other tabs may change them: apply the saved ones again.
+    var syncControls = null;
+    function refresh() {
+        applyTheme(pickTheme());
+        prefs = readPrefs();
+        applyPrefs();
+        if (syncControls) syncControls();
+    }
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted) refresh(); });
+    window.addEventListener('storage', function (ev) { if (!ev.key || ev.key === 'theme' || ev.key === 'reader') refresh(); });
 
     // ---- the settings bar: hidden until opened with the "Aa" toggle in the top
     // line; it overlays the page instead of taking space, and closes with the
@@ -128,6 +141,11 @@
             applyPrefs();
         });
         button('×', 'Close', function () { close(); toggle.focus(); }).className = 'close';
+
+        syncControls = function () {               // after settings changed elsewhere: show the new values
+            font.value = prefs.font;
+            for (var k in RANGES) { inputs[k].value = prefs[k]; outputs[k].textContent = fmt(k, prefs[k]); }
+        };
 
         function changed() {
             applyPrefs();
