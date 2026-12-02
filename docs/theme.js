@@ -10,12 +10,13 @@
         sans: { label: 'Sans', css: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
         mono: { label: 'Mono', css: "'Source Code Pro', Menlo, Consolas, monospace" }
     };
+    var DEFAULT_FONT = 'palatino';
     // name: [default, min, max, step, unit]
     var RANGES = {
-        size: [16, 13, 24, 1, 'px'],
+        size: [22, 14, 32, 1, 'px'],
         spacing: [0, -0.02, 0.12, 0.01, 'em'],
         lines: [1.8, 1.2, 2.6, 0.1, ''],
-        width: [800, 560, 1200, 20, 'px']
+        width: [60, 30, 100, 5, '%']             // of the window; older saved pixel widths fall outside and reset
     };
     var root = document.documentElement;
 
@@ -45,7 +46,7 @@
     function readPrefs() {
         var p = {};
         try { p = JSON.parse(load('reader') || '{}') || {}; } catch (e) { p = {}; }
-        var out = { font: FONTS[p.font] ? p.font : 'palatino' };
+        var out = { font: FONTS[p.font] ? p.font : DEFAULT_FONT };
         for (var k in RANGES) {
             var r = RANGES[k], v = Number(p[k]);
             out[k] = isFinite(v) && v >= r[1] && v <= r[2] ? v : r[0];
@@ -58,7 +59,7 @@
         root.style.setProperty('--font-size', prefs.size + 'px');
         root.style.setProperty('--letter-spacing', prefs.spacing + 'em');
         root.style.setProperty('--line-height', String(prefs.lines));
-        root.style.setProperty('--line-width', prefs.width + 'px');
+        root.style.setProperty('--line-width', String(prefs.width));
         // let other scripts (the contents list) react to a new layout
         try { document.dispatchEvent(new Event('readerchange')); } catch (e) { }
     }
@@ -120,7 +121,7 @@
             return b;
         }
         button('reset', 'Back to the defaults', function () {
-            prefs = { font: 'palatino' };
+            prefs = { font: DEFAULT_FONT };
             for (var k in RANGES) { prefs[k] = RANGES[k][0]; inputs[k].value = prefs[k]; outputs[k].textContent = fmt(k, prefs[k]); }
             font.value = prefs.font;
             save('reader', null);

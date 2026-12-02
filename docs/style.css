@@ -2,9 +2,9 @@
    and the reading settings below as inline CSS variables. */
 :root {
     --font: 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
-    --font-size: 16px;
+    --font-size: 22px;
     --letter-spacing: 0em;
-    --line-width: 800px;
+    --line-width: 60;                /* percent of the window */
     --line-height: 1.8;
     --bg: #fff;
     --fg: #111;
@@ -67,7 +67,8 @@ a, a:visited {
 }
 
 #wrapper {
-    max-width: var(--line-width);
+    /* a share of the window, but never narrower than 480px (or the whole screen) */
+    max-width: max(calc(var(--line-width) * 1vw), min(100%, 480px));
     margin: 2em auto;
 }
 
