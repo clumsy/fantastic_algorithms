@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Next Permutation</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Next Permutation</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the next-permutation algorithm: rearranging a
+sequence, in place, into the next one in lexicographic order. Called
+repeatedly from the sorted order, it visits every arrangement exactly
+once, and when values repeat it skips duplicates automatically, so
+"mississippi" yields its $34{,}650$ distinct arrangements, not $11!$.
+It is C++'s <code>std::next_permutation</code> and goes back to
+Narayana Pandita in the fourteenth century. I'm fond of it because it
+needs no memory beyond the sequence itself and only a few swaps on
+average.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>A decreasing tail is already the last arrangement of its values, so the next permutation must change the element just before it. Replace that element with the next larger value from the tail, then put the tail in its smallest order by reversing it. The change is as small and as far right as possible, which is exactly the next one.</p>
+
+<h3 id="three-steps">Three Steps</h3>
+<p>The next permutation changes as little as possible at the end. A
+suffix that is non-increasing, like $5, 4, 2$ in $1, 3, 5, 4, 2$, is
+already the last arrangement of its values, so the change must happen
+just before it, at the <em>pivot</em> $3$:</p>
+<img src="img/steps.svg" alt="1 3 5 4 2 becomes 1 4 2 3 5 in three steps" style="display: block; width: 85%; margin: 2em auto;"/>
+<ul>
+<li>Find the pivot: the last position $i$ with $a_i < a_{i+1}$. If
+there is none, the sequence is the last permutation.</li>
+<li>Swap it with the smallest value in the suffix that is larger than
+it, which is the rightmost one larger than it, since the suffix is
+decreasing.</li>
+<li>Reverse the suffix. It is still non-increasing after the swap, and
+reversing makes it the smallest arrangement of its values.</li>
+</ul>
+<p>The result is $1, 4, 2, 3, 5$. Using strict comparisons for the
+pivot ($a_i < a_{i+1}$) and for the swap partner is what skips repeated
+arrangements of equal values. The suffix is short most of the time: the
+work averages to a constant per call, though a single call can take
+$O(n)$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>next_permutation(a) {
+  let i = the largest index with a[i] < a[i + 1]
+  if there is none { reverse(a); return false }     // wrapped back to the first
+  let j = the largest index with a[j] > a[i]
+  swap a[i], a[j]
+  reverse a[i + 1 ..]
+  return true
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can step through the arrangements of any word or list, or
+list them all.</p>
+
+<script>
+
+// BEGIN core
+// Next permutation in lexicographic order, in place: find the longest
+// non-increasing suffix, swap the element before it with the smallest larger
+// element in the suffix, and reverse the suffix. Amortised O(1) steps per call;
+// repeated values are handled, so multisets are enumerated without repeats.
+function nextPermutation(a, cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0)) {
+    let i = a.length - 2;
+    while (i >= 0 && cmp(a[i], a[i + 1]) >= 0) i--;    // a[i+1..] is the longest non-increasing suffix
+    if (i < 0) { a.reverse(); return false; }          // it was the last permutation; wrap to the first
+    let j = a.length - 1;
+    while (cmp(a[j], a[i]) <= 0) j--;                   // the rightmost element larger than a[i]
+    [a[i], a[j]] = [a[j], a[i]];
+    for (let l = i + 1, r = a.length - 1; l < r; l++, r--) [a[l], a[r]] = [a[r], a[l]];
+    return true;
+}
+
+function* permutations(items) {                    // every distinct arrangement, in order
+    const a = items.slice().sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+    do yield a.slice(); while (nextPermutation(a));
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let npA = null;
+function npStart() { npA = document.getElementById('npin').value.split(document.getElementById('npin').value.includes(' ') ? /\s+/ : '').filter(s => s !== ''); npA.sort(); npShow('first (sorted)'); }
+function npStep() { if (!npA) npStart(); const more = nextPermutation(npA); npShow(more ? 'next' : 'that was the last; wrapped to the first'); }
+function npShow(msg) { document.getElementById('npout').innerHTML = '<p>' + msg + ': <b style="font-family: monospace;">' + escapeHtml(npA.join(' ')) + '</b></p>'; }
+function npAll() {
+    const items = document.getElementById('npin').value.split(document.getElementById('npin').value.includes(' ') ? /\s+/ : '').filter(s => s !== '');
+    let count = 0; const first = [];
+    for (const p of permutations(items)) { if (count < 60) first.push(p.join(items.some(s => s.length > 1) ? ' ' : '')); count++; if (count > 5e6) break; }
+    let fact = 1; for (let i = 2; i <= items.length; i++) fact *= i;
+    document.getElementById('npout').innerHTML = '<p>' + count.toLocaleString() + ' distinct arrangements (' + items.length + '! = ' + fact.toLocaleString() + ' counting repeats):</p><p style="font-family: monospace; word-break: break-all;">' + first.map(escapeHtml).join(' ') + (count > 60 ? ' …' : '') + '</p>';
+}
+
+</script>
+<div id="demo">
+  <label>items <input type="text" id="npin" value="aabc" size="20" onchange="npStart()" /></label>
+  <button onClick="npStart()">First</button>
+  <button onClick="npStep()">Next</button>
+  <button onClick="npAll()">List all</button>
+  <div id="npout"></div>
+</div>
+<script>
+npStart();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/356689.356692">Permutation Generation Methods</a> - Sedgewick (1977), a survey of this and other orders.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Permutation#Generation_in_lexicographic_order">Generation in lexicographic order</a> - Wikipedia, on the algorithm and Narayana Pandita.</li>
+<li><a href="../permutation-rank/index.html">Ranking Permutations</a> - jumping straight to the k-th permutation in the same order.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../permutation-rank/index.html">← Ranking Permutations</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
