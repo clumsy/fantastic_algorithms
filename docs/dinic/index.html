@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dinic's Maximum Flow</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Dinic's Maximum Flow</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Dinic's maximum-flow algorithm: how much can
+flow from a source $s$ to a sink $t$ through a network of pipes with
+capacities. Ford and Fulkerson's method augments one path at a time
+and can be slow; Edmonds and Karp always take a shortest path, giving
+$O(VE^2)$. Dinic groups all shortest paths of the same length into one
+<em>phase</em> and saturates them together, for $O(V^2E)$ in general
+and $O(E\sqrt{V})$ on unit-capacity bipartite graphs, where it becomes
+<a href="../hopcroft-karp/index.html">Hopcroft-Karp</a>. It is the max
+flow used in most contest libraries. I'm fond of it because a BFS and
+a DFS with one pointer per vertex are all it takes.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Instead of pushing flow along one path at a time, push along all the shortest paths together. A breadth-first search sorts the vertices into layers by distance, and a depth-first search fills every route that steps one layer forward until each has a full pipe. Then the shortest remaining route is longer, so only a few such rounds are ever needed.</p>
+
+<h3 id="the-level-graph">The Level Graph</h3>
+<p>Run a breadth-first search from $s$ over edges with spare capacity
+and label every vertex with its distance, its <em>level</em>. Keep only
+edges that go from one level to the next; every shortest augmenting
+path uses only those. Here is the first phase on a small network, with
+each edge labelled flow/capacity:</p>
+<img src="img/phase1.svg" alt="a network with levels 0 to 3; the first blocking flow sends 14 units" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>The dashed edges, $1 \to 2$ and $4 \to 3$, stay within a level and
+are not used in this phase. Pushing along level edges until every
+$s$-$t$ path in the level graph has a saturated edge, a <em>blocking
+flow</em>, sends $14$ units (blue): $4$ along $s, 1, 3, t$, $6$ along
+$s, 1, 4, t$, and $4$ along $s, 2, 4, t$.</p>
+
+<h3 id="phases">Phases</h3>
+<p>After a blocking flow, every shortest path has a saturated edge, so
+the next BFS finds $t$ strictly farther away, and there are at most
+$V - 1$ phases. In the example the second phase uses the path $s, 2, 4,
+3, t$, of length $4$, and sends $5$ more units; then $t$ is no longer
+reachable and the maximum flow is $19$. The vertices still reachable
+from $s$ form the $s$ side of a minimum cut.</p>
+<p>Inside a phase, a depth-first search pushes flow along level edges.
+Each vertex keeps a pointer to the next edge worth trying; an edge that
+led nowhere is never looked at again in this phase. That pointer is
+what makes a phase cost $O(VE)$ instead of exponential.</p>
+<p>On unit capacities the phases are few. Matching $10^5$ left vertices
+to $10^5$ right ones with $3$ random edges each took $11$ phases and
+$0.6$ seconds in Node, finding a matching of size $93{,}807$; a random
+network of $2{,}000$ vertices and $20{,}000$ edges with capacities up to
+$100$ needed $3$ phases and $6$ milliseconds.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>max_flow(s, t) {
+  flow <- 0
+  while bfs labels t with a level {           // levels of the residual graph
+    ptr(v) <- first edge of v, for every v
+    while (f = push(s, infinity)) > 0: flow <- flow + f
+  }
+  return flow
+}
+
+push(v, f) {
+  if v = t then return f
+  for e = (v, w) from ptr(v) onwards, advancing ptr(v) {
+    if cap(e) > 0 and level(w) = level(v) + 1 {
+      let d = push(w, min(f, cap(e)))
+      if d > 0 { cap(e) -= d; cap(reverse e) += d; return d }
+    }
+  }
+  return 0
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit the directed edges ("u v capacity") and compute a
+maximum flow from s to t. Edges are labelled flow/capacity; the minimum
+cut's edges are red.</p>
+
+<script>
+
+// BEGIN core
+// Dinic's maximum flow: repeatedly build the level graph of shortest residual
+// paths by BFS, then saturate it with a blocking flow found by DFS, skipping
+// dead edges with a per-vertex pointer. O(V^2 E) in general, O(E sqrt V) on
+// unit-capacity bipartite graphs.
+class Dinic {
+    constructor(n) { this.n = n; this.head = new Array(n).fill(-1); this.to = []; this.cap = []; this.next = []; }
+    addEdge(u, v, c) {                             // edge i and its reverse i ^ 1
+        this.to.push(v, u); this.cap.push(c, 0);
+        this.next.push(this.head[u], this.head[v]);
+        this.head[u] = this.to.length - 2; this.head[v] = this.to.length - 1;
+        return this.to.length - 2;
+    }
+    maxFlow(s, t, stats = null) {
+        const n = this.n, level = new Int32Array(n), it = new Int32Array(n);
+        let flow = 0;
+        const bfs = () => {
+            level.fill(-1); level[s] = 0;
+            const q = [s];
+            for (let i = 0; i < q.length; i++) for (let e = this.head[q[i]]; e >= 0; e = this.next[e])
+                if (this.cap[e] > 0 && level[this.to[e]] < 0) { level[this.to[e]] = level[q[i]] + 1; q.push(this.to[e]); }
+            return level[t] >= 0;
+        };
+        const dfs = (v, f) => {                    // push up to f along level-increasing edges
+            if (v === t) return f;
+            for (; it[v] >= 0; it[v] = this.next[it[v]]) {
+                const e = it[v], w = this.to[e];
+                if (this.cap[e] > 0 && level[w] === level[v] + 1) {
+                    const d = dfs(w, Math.min(f, this.cap[e]));
+                    if (d > 0) { this.cap[e] -= d; this.cap[e ^ 1] += d; return d; }
+                }
+            }
+            return 0;
+        };
+        while (bfs()) {
+            if (stats) stats.phases++;
+            for (let v = 0; v < n; v++) it[v] = this.head[v];
+            let f;
+            while ((f = dfs(s, Infinity)) > 0) { flow += f; if (stats) stats.paths++; }
+        }
+        // minimum cut: the vertices still reachable from s
+        const side = new Uint8Array(n); side[s] = 1; const q = [s];
+        for (let i = 0; i < q.length; i++) for (let e = this.head[q[i]]; e >= 0; e = this.next[e])
+            if (this.cap[e] > 0 && !side[this.to[e]]) { side[this.to[e]] = 1; q.push(this.to[e]); }
+        return { flow, side };
+    }
+    flowOn(e) { return this.cap[e ^ 1]; }          // flow currently on edge e (as returned by addEdge)
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+function dnRun() {
+    const { names, E } = gdParse(document.getElementById('dnedges').value, true), out = document.getElementById('dnout');
+    const s = names.indexOf('s'), t = names.indexOf('t');
+    if (s < 0 || t < 0) { out.innerHTML = '<p>name the source s and the sink t</p>'; return; }
+    const g = new Dinic(names.length), ids = E.map(([u, v, c]) => g.addEdge(u, v, Math.max(0, c))), st = { phases: 0, paths: 0 };
+    const { flow, side } = g.maxFlow(s, t, st);
+    const cut = E.map(([u, v]) => side[u] && !side[v]);
+    out.innerHTML = gdDraw(names, E, { directed: true, edgeColor: i => cut[i] ? 'red' : g.flowOn(ids[i]) > 0 ? 'blue' : 'gray', edgeLabel: i => g.flowOn(ids[i]) + '/' + E[i][2], nodeFill: v => side[v] ? '#e8eeff' : 'white' }) +
+        '<p>Maximum flow <b>' + flow + '</b> in ' + st.phases + ' phases and ' + st.paths + ' augmenting paths. Minimum cut: {' + names.filter((_, v) => side[v]).map(escapeHtml).join(', ') + '} (shaded) against the rest, capacity ' +
+        E.reduce((a, [u, v, c], i) => a + (cut[i] ? c : 0), 0) + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <textarea id="dnedges" rows="3" cols="60">s 1 10, s 2 10, 1 2 2, 1 3 4, 1 4 8, 2 4 9, 3 t 10, 4 3 6, 4 t 10</textarea><br/>
+  <button onClick="dnRun()">Max flow</button>
+  <div id="dnout"></div>
+</div>
+<script>
+dnRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/11685654_10">Dinitz' Algorithm: The Original Version and Even's Version</a> - Dinitz (2006), on the 1970 algorithm and how it is usually implemented.</li>
+<li><a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a> - Dinic's phases on a bipartite graph.</li>
+<li><a href="../gomory-hu/index.html">Gomory-Hu Trees</a> - all-pairs minimum cuts from $n - 1$ maximum flows.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../min-mean-cycle/index.html">← Karp's Minimum Mean Cycle</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

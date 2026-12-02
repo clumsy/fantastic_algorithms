@@ -1,0 +1,23 @@
+'use strict';
+module.exports = (C, { R }) => {
+    const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    for (let t = 0; t < 300; t++) {
+        const n = 2 + R(7), E = Array.from({ length: R(3 * n) }, () => [R(n), R(n), R(10)]).filter(([u, v]) => u !== v);
+        const g = new C.Dinic(n), ids = E.map(([u, v, c]) => g.addEdge(u, v, c));
+        const { flow, side } = g.maxFlow(0, n - 1);
+        let cut = Infinity;                       // brute-force minimum cut
+        for (let m = 0; m < 1 << n; m++) { if (!(m & 1) || (m >> (n - 1)) & 1) continue; let c = 0; for (const [u, v, w] of E) if ((m >> u & 1) && !(m >> v & 1)) c += w; cut = Math.min(cut, c); }
+        ok(flow === cut, 'max flow ' + flow + ' = min cut ' + cut);
+        const bal = new Array(n).fill(0);
+        E.forEach(([u, v, c], i) => { const f = g.flowOn(ids[i]); ok(f >= 0 && f <= c, 'capacity'); bal[u] -= f; bal[v] += f; });
+        for (let v = 1; v < n - 1; v++) ok(bal[v] === 0, 'conservation');
+        ok(bal[n - 1] === flow, 'value');
+        let c2 = 0; for (const [u, v, w] of E) if (side[u] && !side[v]) c2 += w;
+        ok(c2 === flow && side[0] && !side[n - 1], 'returned cut is minimum');
+    }
+    // unit-capacity bipartite matching: few phases
+    const L = 2000, g = new C.Dinic(2 * L + 2), s = 2 * L, t = 2 * L + 1, st = { phases: 0, paths: 0 };
+    for (let i = 0; i < L; i++) { g.addEdge(s, i, 1); g.addEdge(L + i, t, 1); for (let k = 0; k < 3; k++) g.addEdge(i, L + R(L), 1); }
+    const f = g.maxFlow(s, t, st).flow;
+    return 'bipartite 2000 + 2000, 3 edges each: matching ' + f + ' in ' + st.phases + ' phases';
+};
