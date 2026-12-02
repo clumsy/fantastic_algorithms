@@ -1,5 +1,5 @@
 // Reader settings: colour theme (light, dark, nord) plus font, size, letter
-// spacing and line width. Runs in <head> so saved settings apply before the
+// spacing, line spacing and line width. Runs in <head> so saved settings apply before the
 // first paint; the controls are added once the page has loaded.
 (function () {
     var THEMES = ['light', 'dark', 'nord'];
@@ -14,6 +14,7 @@
     var RANGES = {
         size: [16, 13, 24, 1, 'px'],
         spacing: [0, -0.02, 0.12, 0.01, 'em'],
+        lines: [1.8, 1.2, 2.6, 0.1, ''],
         width: [800, 560, 1200, 20, 'px']
     };
     var root = document.documentElement;
@@ -56,12 +57,15 @@
         root.style.setProperty('--font', FONTS[prefs.font].css);
         root.style.setProperty('--font-size', prefs.size + 'px');
         root.style.setProperty('--letter-spacing', prefs.spacing + 'em');
+        root.style.setProperty('--line-height', String(prefs.lines));
         root.style.setProperty('--line-width', prefs.width + 'px');
     }
     applyPrefs();
 
     function fmt(k, v) {
-        return k === 'spacing' ? (v > 0 ? '+' : '') + v.toFixed(2) + 'em' : v + RANGES[k][4];
+        if (k === 'spacing') return (v > 0 ? '+' : '') + v.toFixed(2) + 'em';
+        if (k === 'lines') return v.toFixed(1) + '×';
+        return v + RANGES[k][4];
     }
 
     // ---- the settings bar: hidden until opened with the "Aa" toggle in the top
@@ -89,13 +93,15 @@
         bar.appendChild(fontLabel);
 
         var inputs = {}, outputs = {};
-        ['size', 'spacing', 'width'].forEach(function (k) {
+        // the stored key 'spacing' is letter spacing; its label says so now that line spacing exists
+        var LABELS = { size: 'size', spacing: 'letters', lines: 'lines', width: 'width' };
+        ['size', 'spacing', 'lines', 'width'].forEach(function (k) {
             var r = RANGES[k];
             var label = document.createElement('label');
-            label.appendChild(document.createTextNode(k + ' '));
+            label.appendChild(document.createTextNode(LABELS[k] + ' '));
             var input = document.createElement('input');
             input.type = 'range'; input.min = r[1]; input.max = r[2]; input.step = r[3]; input.value = prefs[k];
-            input.setAttribute('aria-label', k);
+            input.setAttribute('aria-label', k === 'spacing' ? 'letter spacing' : k === 'lines' ? 'line spacing' : k);
             var out = document.createElement('output');
             out.textContent = fmt(k, prefs[k]);
             input.addEventListener('input', function () { prefs[k] = Number(input.value); out.textContent = fmt(k, prefs[k]); changed(); });
