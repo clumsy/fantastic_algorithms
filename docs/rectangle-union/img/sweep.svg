@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="448pt" height="366pt" viewBox="0 0 448 366" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect x="54" y="156" width="170" height="102" fill="#dde6ff" stroke="black" stroke-width="1"/>
+<rect x="122" y="54" width="204" height="170" fill="#ffe2d9" stroke="black" stroke-width="1"/>
+<rect x="258" y="190" width="136" height="85.0" fill="#dff2dd" stroke="black" stroke-width="1"/>
+<path d="M190,9.799999999999976 L190,302.20000000000005" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M190,258 L190,54" fill="none" stroke="red" stroke-width="4"/>
+<text x="198" y="13.799999999999976" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">covered length here: 6</text>
+<text x="20" y="350" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">the area is the covered length integrated as the line sweeps from left to right</text>
+</svg>
