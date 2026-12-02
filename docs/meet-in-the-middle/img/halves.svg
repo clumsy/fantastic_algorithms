@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="644pt" height="230pt" viewBox="0 0 644 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="20" y="24" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">numbers [8, 3, 11, 6, 2, 9], target 25</text>
+<text x="140" y="82" text-anchor="end" font-family="Times,serif" font-size="12" fill="#999999">left half [8, 3, 11]</text>
+<rect x="150" y="60" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="176.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">0</text>
+<rect x="208" y="60" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="234.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">3</text>
+<rect x="266" y="60" width="52" height="34" fill="none" stroke="red" stroke-width="2"/>
+<text x="292.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">8</text>
+<rect x="324" y="60" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="350.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">11</text>
+<rect x="382" y="60" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="408.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">11</text>
+<rect x="440" y="60" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="466.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">14</text>
+<rect x="498" y="60" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="524.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">19</text>
+<rect x="556" y="60" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="582.0" y="82" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">22</text>
+<text x="140" y="162" text-anchor="end" font-family="Times,serif" font-size="12" fill="#999999">right half [6, 2, 9]</text>
+<rect x="150" y="140" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="176.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">0</text>
+<rect x="208" y="140" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="234.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">2</text>
+<rect x="266" y="140" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="292.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">6</text>
+<rect x="324" y="140" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="350.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">8</text>
+<rect x="382" y="140" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="408.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">9</text>
+<rect x="440" y="140" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="466.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">11</text>
+<rect x="498" y="140" width="52" height="34" fill="none" stroke="black" stroke-width="1"/>
+<text x="524.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">15</text>
+<rect x="556" y="140" width="52" height="34" fill="none" stroke="red" stroke-width="2"/>
+<text x="582.0" y="162" text-anchor="middle" font-family="Times,serif" font-size="14" fill="red">17</text>
+<path d="M292.0,96 L582.0,138" fill="none" stroke="red" stroke-width="1" marker-end="url(#arrow-red)"/>
+<text x="20" y="210" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">8 = 8 from the left and 17 = 6+2+9 from the right: 8 + 17 = 25; 2 × 8 sums instead of 64 subsets</text>
+</svg>

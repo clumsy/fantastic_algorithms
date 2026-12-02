@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Meet in the Middle</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Meet in the Middle</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes meet in the middle, a way to search an
+exponential space in roughly its square root, shown on subset sum: is
+there a subset of $n$ numbers that adds up to a target? Trying all $2^n$
+subsets is hopeless for $n = 40$; splitting the numbers in two halves
+and matching subset sums of one half against the other takes about
+$2^{n/2}$ steps, a million instead of a trillion. Horowitz and Sahni
+introduced it in 1974. The same trick breaks double encryption, which is
+why triple DES has three keys, and solves puzzle searches from both ends.
+I'm fond of it because the exponent is halved by sorting.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Every subset is a subset of the first half joined with a subset of the second half. So list the sums of each half separately, which is only the square root of the work, sort one list, and for every sum from the first half look up the partner that would complete the target. Two small searches replace one enormous one.</p>
+
+<h3 id="two-halves">Two Halves</h3>
+<p>A subset of all the numbers is a subset of the left half together
+with a subset of the right half, and its sum is the sum of the two
+parts. List the $2^{n/2}$ subset sums of each half and sort one list.
+For each left sum $s$, a matching right sum must equal the target minus
+$s$, which binary search finds in $O(n)$ steps:</p>
+<img src="img/halves.svg" alt="subset sums of the halves of 8, 3, 11, 6, 2, 9; the sums 8 and 17 add up to the target 25" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Here $8$ from the left half and $17 = 6 + 2 + 9$ from the right make
+the target $25$. Listing $2 \times 8$ sums replaced checking $64$
+subsets. With $40$ numbers up to $10^9$, the demo's code listed
+$2{,}097{,}152$ sums instead of $2^{40} \approx 1.1 \times 10^{12}$
+subsets, and answered in about half a second in Node.</p>
+
+<h3 id="variants">Variants</h3>
+<p>Sorting both lists turns other questions into a two-pointer sweep:
+the subset sum closest to the target without going over, for example,
+which is the 0/1 knapsack with equal weights and values. The space,
+$2^{n/2}$ sums, is the limit in practice; Schroeppel and Shamir showed
+how to bring it down to $2^{n/4}$ while keeping the time. When the
+numbers are small integers, the <a
+href="../dynamic-programming/index.html">dynamic programming</a> table
+over sums is faster still.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>subset_sum(xs, target) {
+  split xs into halves A and B
+  SA <- all subset sums of A; SB <- all subset sums of B, sorted
+  for s in SA {
+    if binary search finds target - s in SB then return yes
+  }
+  return no
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter numbers and a target, or draw $40$ random large
+numbers with a target that has a solution.</p>
+
+<script>
+
+// BEGIN core
+// Meet in the middle for subset sum: is there a subset of n numbers adding up
+// to a target? Split the numbers in two halves, list the 2^(n/2) subset sums of
+// each, sort one list, and look up target - s for every sum s of the other.
+// O(2^(n/2) n) instead of O(2^n): 40 numbers take a million steps, not a trillion.
+function subsetSums(xs) {                         // all 2^k sums, each with its subset as a bit mask
+    let sums = [[0, 0]];
+    xs.forEach((x, i) => { sums = sums.concat(sums.map(([s, m]) => [s + x, m | (1 << i)])); });
+    return sums;
+}
+
+function subsetSumMITM(xs, target, stats = null) {
+    const h = xs.length >> 1, left = subsetSums(xs.slice(0, h)), right = subsetSums(xs.slice(h));
+    right.sort((a, b) => a[0] - b[0]);
+    if (stats) stats.listed = left.length + right.length;
+    for (const [s, m] of left) {
+        const want = target - s;
+        let lo = 0, hi = right.length;                // binary search for want in the right sums
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (right[mid][0] < want) lo = mid + 1; else hi = mid; }
+        if (lo < right.length && right[lo][0] === want) {
+            const pick = [];
+            for (let i = 0; i < h; i++) if (m >> i & 1) pick.push(i);
+            for (let i = 0; i < xs.length - h; i++) if (right[lo][1] >> i & 1) pick.push(h + i);
+            return pick;                              // indices of a subset with the target sum
+        }
+    }
+    return null;
+}
+
+// the same idea, closest sum not above the target, with a two-pointer sweep over both sorted lists
+function closestSubsetSum(xs, target) {
+    const h = xs.length >> 1, L = subsetSums(xs.slice(0, h)).map(x => x[0]).sort((a, b) => a - b), Rr = subsetSums(xs.slice(h)).map(x => x[0]).sort((a, b) => a - b);
+    let best = -Infinity, j = Rr.length - 1;
+    for (const a of L) {                          // as a grows, the best partner b only moves down
+        while (j >= 0 && a + Rr[j] > target) j--;
+        if (j < 0) break;
+        best = Math.max(best, a + Rr[j]);
+    }
+    return best;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function mmRunSS() {
+    const xs = document.getElementById('mmx').value.split(/[\s,]+/).filter(Boolean).map(Number), target = Number(document.getElementById('mmt').value), out = document.getElementById('mmout2');
+    if (xs.length > 46 || xs.some(x => !Number.isInteger(x)) || !Number.isInteger(target)) { out.innerHTML = '<p>enter up to 46 integers and an integer target</p>'; return; }
+    const st = { listed: 0 }, t = performance.now(), r = subsetSumMITM(xs, target, st), ms = performance.now() - t;
+    out.innerHTML = '<p>' + (r ? '<b>Yes</b>: ' + r.map(i => xs[i]).join(' + ') + ' = ' + target : '<b>No subset</b> sums to ' + target) + '. ' + st.listed.toLocaleString() + ' half sums listed instead of ' + (2 ** xs.length).toLocaleString() + ' subsets; ' + ms.toFixed(0) + ' ms.' +
+        (xs.every(x => x >= 0) && xs.length <= 40 ? ' Closest sum not above the target: ' + closestSubsetSum(xs, target) + '.' : '') + '</p>';
+}
+function mmRandom() {
+    const xs = Array.from({ length: 40 }, () => 1 + Math.floor(Math.random() * 1e9));
+    document.getElementById('mmx').value = xs.join(' ');
+    document.getElementById('mmt').value = xs.filter(() => Math.random() < 0.5).reduce((s, x) => s + x, 0);
+    mmRunSS();
+}
+
+</script>
+<div id="demo">
+  <textarea id="mmx" rows="2" cols="60">8 3 11 6 2 9</textarea><br/>
+  <label>target <input type="text" id="mmt" value="25" size="14" /></label>
+  <button onClick="mmRunSS()">Search</button>
+  <button onClick="mmRandom()">40 random numbers</button>
+  <div id="mmout2"></div>
+</div>
+<script>
+mmRunSS();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/321812.321823">Computing Partitions with Applications to the Knapsack Problem</a> - Horowitz and Sahni (1974), the split.</li>
+<li><a rel="external" href="https://doi.org/10.1137/0210033">A T = O(2<sup>n/2</sup>), S = O(2<sup>n/4</sup>) Algorithm for Certain NP-Complete Problems</a> - Schroeppel and Shamir (1981), the same time in less space.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Subset_sum_problem">Subset sum problem</a> - Wikipedia.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../next-permutation/index.html">← Next Permutation</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
