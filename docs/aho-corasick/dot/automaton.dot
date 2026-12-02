@@ -1,0 +1,29 @@
+digraph ac {
+  rankdir=LR; nodesep=0.25; ranksep=0.5;
+  node [fontname="Times", shape=circle, width=0.5, fixedsize=true, fontsize=12];
+  edge [fontname="Times", fontsize=12, arrowsize=0.6];
+  n0 [label="ε"];
+  n1 [label="h"];
+  n2 [label="he", shape=doublecircle, color=blue, fontcolor=blue];
+  n3 [label="s"];
+  n4 [label="sh"];
+  n5 [label="she", shape=doublecircle, color=blue, fontcolor=blue];
+  n6 [label="hi"];
+  n7 [label="his", shape=doublecircle, color=blue, fontcolor=blue];
+  n8 [label="her"];
+  n9 [label="hers", shape=doublecircle, color=blue, fontcolor=blue];
+  n0 -> n1 [label="h"];
+  n0 -> n3 [label="s"];
+  n1 -> n2 [label="e"];
+  n1 -> n6 [label="i"];
+  n2 -> n8 [label="r"];
+  n3 -> n4 [label="h"];
+  n4 -> n5 [label="e"];
+  n6 -> n7 [label="s"];
+  n8 -> n9 [label="s"];
+  n4 -> n1 [style=dashed, color=gray, constraint=false];
+  n5 -> n2 [style=dashed, color=gray, constraint=false];
+  n5 -> n2 [style=dotted, color=red, penwidth=1.5, constraint=false];
+  n7 -> n3 [style=dashed, color=gray, constraint=false];
+  n9 -> n3 [style=dashed, color=gray, constraint=false];
+}
