@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="640pt" height="220pt" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="30" y="30" text-anchor="start" font-family="Times,serif" font-size="15" fill="black">x = 1234 = 12 · 100 + 34</text>
+<text x="470" y="30" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">a = 12, b = 34</text>
+<text x="30" y="57" text-anchor="start" font-family="Times,serif" font-size="15" fill="black">y = 5678 = 56 · 100 + 78</text>
+<text x="470" y="57" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">c = 56, d = 78</text>
+<text x="30" y="84" text-anchor="start" font-family="Times,serif" font-size="15" fill="blue">ac = 12 · 56 = 672</text>
+<text x="470" y="84" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">product 1</text>
+<text x="30" y="111" text-anchor="start" font-family="Times,serif" font-size="15" fill="blue">bd = 34 · 78 = 2652</text>
+<text x="470" y="111" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">product 2</text>
+<text x="30" y="138" text-anchor="start" font-family="Times,serif" font-size="15" fill="blue">(a + b)(c + d) = 46 · 134 = 6164</text>
+<text x="470" y="138" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">product 3</text>
+<text x="30" y="165" text-anchor="start" font-family="Times,serif" font-size="15" fill="#999999">ad + bc = 6164 − 672 − 2652 = 2840</text>
+<text x="470" y="165" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">no new product</text>
+<text x="30" y="192" text-anchor="start" font-family="Times,serif" font-size="15" fill="red">xy = 672 · 10000 + 2840 · 100 + 2652 = 7006652</text>
+</svg>
