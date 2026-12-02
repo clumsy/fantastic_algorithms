@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Linear Sieve</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Linear Sieve</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the linear sieve of Gries and Misra, which finds
+all primes up to $n$ and, for every number, its smallest prime factor,
+in $O(n)$ time. The sieve of Eratosthenes crosses out each composite
+once per prime factor, $O(n \log \log n)$ in total. The linear sieve
+crosses each composite out exactly once. The table of smallest factors
+is the real prize: with it, any number up to $n$ factors in $O(\log n)$
+steps, which is what number-theory contest problems need. I'm fond of it
+because one comparison decides who is responsible for each
+composite.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Every composite number has a smallest prime factor, and can be written in exactly one way as that prime times something else. Let that one product be responsible for crossing it out, and no number is crossed out twice. The table of smallest factors it leaves behind then factors any number in a few lookups.</p>
+
+<h3 id="one-owner-per-composite">One Owner per Composite</h3>
+<p>Every composite $m$ can be written in exactly one way as $m = p
+\cdot i$ with $p$ its smallest prime factor, and then $p \leq$ the
+smallest prime factor of $i$. So loop over $i$ from $2$ to $n$; for
+each prime $p$ found so far, cross out $p \cdot i$ and record $p$ as its
+smallest factor, but stop as soon as $p$ exceeds $i$'s own smallest
+factor. Each composite is reached once, by its owner:</p>
+<img src="img/sieve.svg" alt="numbers 2 to 71: primes outlined, composites shaded by their smallest prime factor" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>For example $i = 15$, whose smallest factor is $3$, crosses out
+$2 \cdot 15 = 30$ and $3 \cdot 15 = 45$, but not $5 \cdot 15 = 75$,
+which belongs to $3 \cdot 25$.</p>
+<p>Up to $10^6$, Eratosthenes writes to its table $2{,}122{,}048$ times;
+the linear sieve writes $921{,}501$ times, once per composite. In
+practice the classic sieve's simple inner loop is just as fast for
+finding primes: both took about $45$ milliseconds up to $10^7$ in
+Node. The linear sieve wins when you also want the factor table, or
+values of multiplicative functions such as Euler's $\varphi$, which it
+can fill in the same loop.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>linear_sieve(n) {
+  spf[2..n] <- 0; primes <- []
+  for i in 2 .. n {
+    if spf[i] = 0 { spf[i] <- i; append i to primes }
+    for p in primes while p <= spf[i] and p * i <= n:
+      spf[p * i] <- p
+  }
+}
+
+factor(m) = while m > 1: output spf[m]; m <- m / spf[m]
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can sieve up to $n$ and factor any number up to it.</p>
+
+<script>
+
+// BEGIN core
+// Linear sieve (Gries and Misra): all primes up to n, and the smallest prime
+// factor of every number, in O(n). Each composite m is crossed out exactly once,
+// as m = p * i with p its smallest prime factor.
+function linearSieve(n) {
+    const spf = new Int32Array(n + 1), primes = [];
+    for (let i = 2; i <= n; i++) {
+        if (spf[i] === 0) { spf[i] = i; primes.push(i); }
+        for (const p of primes) {
+            if (p > spf[i] || p * i > n) break;    // p must not exceed i's smallest prime factor
+            spf[p * i] = p;
+        }
+    }
+    return { primes, spf };
+}
+
+function factorize(m, spf) {                       // prime factors from the smallest-factor table, O(log m)
+    const out = [];
+    while (m > 1) { out.push(spf[m]); m /= spf[m]; }
+    return out;
+}
+
+function eratosthenes(n, stats = null) {           // the classic sieve, for comparison: some numbers crossed out many times
+    const comp = new Uint8Array(n + 1), primes = [];
+    for (let i = 2; i <= n; i++) {
+        if (comp[i]) continue;
+        primes.push(i);
+        for (let j = i * i; j <= n; j += i) { comp[j] = 1; if (stats) stats.writes++; }
+    }
+    return primes;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let lsT = null;
+function lsSieve() {
+    const n = Math.max(2, Math.min(5e7, parseInt(document.getElementById('lsn').value, 10) || 1e6));
+    let t = performance.now(); lsT = linearSieve(n); lsT.n = n; const tl = performance.now() - t;
+    const st = { writes: 0 }; t = performance.now(); eratosthenes(n, st); const te = performance.now() - t;
+    document.getElementById('lsinfo').innerHTML = '<p>' + lsT.primes.length.toLocaleString() + ' primes up to ' + n.toLocaleString() + ', the largest ' + lsT.primes[lsT.primes.length - 1].toLocaleString() + '. Linear sieve ' + tl.toFixed(0) + ' ms, ' + (n - 1 - lsT.primes.length).toLocaleString() + ' writes; Eratosthenes ' + te.toFixed(0) + ' ms, ' + st.writes.toLocaleString() + ' writes.</p>';
+    lsFactor();
+}
+function lsFactor() {
+    const m = parseInt(document.getElementById('lsm').value, 10), out = document.getElementById('lsout');
+    if (!lsT || !(m >= 2 && m <= lsT.n)) { out.innerHTML = '<p>enter a number from 2 to ' + (lsT ? lsT.n.toLocaleString() : 'n') + '</p>'; return; }
+    const f = factorize(m, lsT.spf), g = []; f.forEach(p => { const l = g[g.length - 1]; if (l && l[0] === p) l[1]++; else g.push([p, 1]); });
+    out.innerHTML = '<p>' + m.toLocaleString() + ' = ' + g.map(([p, e]) => p + (e > 1 ? '<sup>' + e + '</sup>' : '')).join(' × ') + (f.length === 1 ? ' (prime)' : '') + ', in ' + f.length + (f.length === 1 ? ' lookup' : ' lookups') + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>n <input type="number" id="lsn" value="1000000" min="2" max="50000000" style="width: 9em;" /></label>
+  <button onClick="lsSieve()">Sieve</button>
+  <div id="lsinfo"></div>
+  <label>factor <input type="number" id="lsm" value="720720" style="width: 9em;" oninput="lsFactor()" /></label>
+  <div id="lsout"></div>
+</div>
+<script>
+lsSieve();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/359657.359660">A Linear Sieve Algorithm for Finding Prime Numbers</a> - Gries and Misra (1978).</li>
+<li><a rel="external" href="https://cp-algorithms.com/algebra/prime-sieve-linear.html">Linear sieve</a> - cp-algorithms.</li>
+<li><a href="../pollard-rho/index.html">Pollard's Rho</a> - factoring numbers far too large for a table.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../fft/index.html">← The Fast Fourier Transform</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
