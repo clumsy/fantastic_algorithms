@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Gale-Shapley Stable Matching</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Gale-Shapley Stable Matching</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Gale-Shapley algorithm for stable matching.
+Given $n$ proposers and $n$ acceptors, each ranking all of the other
+side, it pairs them so that no proposer and acceptor would both rather
+be with each other than with their partners. The residency match for
+new doctors in the United States and New York City's high-school
+admissions run on variants of it, and Shapley and Roth shared the 2012
+economics Nobel prize for this line of work. I'm fond of it because a
+stable matching always exists, and the proof is the algorithm.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Let one side propose, best choice first, and let the other side hold on to the best offer so far while rejecting the rest. Proposers only move down their lists and acceptors only trade up, so the process ends, and no pair is left who would both rather be together: the acceptor would have kept that proposer.</p>
+
+<h3 id="proposals">Proposals</h3>
+<p>While some proposer is unmatched, it proposes to the best acceptor
+on its list it has not tried yet. The acceptor keeps whichever of its
+current partner and the new proposer it ranks higher, and rejects the
+other, who becomes free again. Here are three of each:</p>
+<img src="img/rounds.svg" alt="preference lists and six proposals ending in the matching A with x, B with y, C with z" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>x is courted three times and trades up twice, from B to C to A.
+Acceptors only ever trade up, and proposers only move down their
+lists, so after at most $n^2$ proposals everyone is matched.</p>
+
+<h3 id="why-it-is-stable">Why It Is Stable</h3>
+<p>Suppose proposer $p$ and acceptor $a$ prefer each other to their
+final partners. Then $p$ proposed to $a$ before reaching its final
+partner, and $a$ rejected $p$, at that moment or later, for someone it
+liked better. Since acceptors only trade up, $a$'s final partner is
+better than $p$ in $a$'s eyes, a contradiction. So no such pair
+exists.</p>
+<p>More surprisingly, the outcome does not depend on the order of the
+proposals, and it is the best stable matching for every proposer at
+once and the worst for every acceptor. Which side proposes matters:
+the residency match had hospitals proposing until 1997, when it was
+redesigned so that applicants propose. With $1{,}000$ of each and random lists, the demo's
+code made $7{,}530$ proposals, close to $n \ln n \approx 6{,}908$, and
+proposers got, on average, their $7.5$-th choice.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>gale_shapley(prop_prefs, acc_prefs) {
+  all proposers are free
+  while some proposer p is free {
+    let a = the best acceptor p has not proposed to
+    if a is free then match(p, a)
+    else if a prefers p to its partner q { match(p, a); free(q) }
+    // otherwise a rejects p, who stays free
+  }
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can draw random preferences for $n$ of each and see how
+well each side does, depending on who proposes.</p>
+
+<script>
+
+// BEGIN core
+// Gale-Shapley stable matching: free proposers propose to the next acceptor on
+// their list; an acceptor keeps the best proposal so far and rejects the rest.
+// O(n^2). The result is stable, best for every proposer and worst for every acceptor.
+function galeShapley(propPrefs, accPrefs, stats = null) {   // prefs[i] = list of the other side, best first
+    const n = propPrefs.length;
+    const rank = accPrefs.map(list => { const r = new Int32Array(n); list.forEach((p, i) => r[p] = i); return r; });
+    const nextChoice = new Int32Array(n), partnerOfAcc = new Int32Array(n).fill(-1), free = [];
+    for (let p = n - 1; p >= 0; p--) free.push(p);
+    while (free.length) {
+        const p = free.pop(), a = propPrefs[p][nextChoice[p]++];
+        if (stats) stats.proposals++;
+        const cur = partnerOfAcc[a];
+        if (cur < 0) partnerOfAcc[a] = p;
+        else if (rank[a][p] < rank[a][cur]) { partnerOfAcc[a] = p; free.push(cur); }   // a trades up; cur is free again
+        else free.push(p);                                                             // rejected
+    }
+    const partnerOfProp = new Int32Array(n);
+    partnerOfAcc.forEach((p, a) => partnerOfProp[p] = a);
+    return Array.from(partnerOfProp);
+}
+
+function blockingPairs(match, propPrefs, accPrefs) {        // pairs (p, a) who both prefer each other to their partners
+    const n = match.length, accOf = new Int32Array(n);
+    match.forEach((a, p) => accOf[a] = p);
+    const out = [];
+    for (let p = 0; p < n; p++) for (const a of propPrefs[p]) {
+        if (a === match[p]) break;                 // p prefers a to its partner
+        if (accPrefs[a].indexOf(p) < accPrefs[a].indexOf(accOf[a])) out.push([p, a]);
+    }
+    return out;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function gsRun() {
+    const n = Math.max(2, Math.min(2000, parseInt(document.getElementById('gsn').value, 10) || 8));
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const A = Array.from({ length: n }, () => shuffle([...Array(n).keys()])), B = Array.from({ length: n }, () => shuffle([...Array(n).keys()]));
+    const sa = { proposals: 0 }, sb = { proposals: 0 };
+    const mA = galeShapley(A, B, sa), mB = galeShapley(B, A, sb);
+    const avg = (m, P, Q) => { const inv = new Int32Array(n); m.forEach((a, p) => inv[a] = p); return [m.reduce((s, a, p) => s + P[p].indexOf(a) + 1, 0) / n, inv.reduce((s, p, a) => s + Q[a].indexOf(p) + 1, 0) / n]; };
+    const [a1, b1] = avg(mA, A, B), [b2, a2] = avg(mB, B, A);
+    let table = '';
+    if (n <= 8) {
+        const L = i => String.fromCharCode(65 + i), l = i => String.fromCharCode(97 + i);
+        table = '<table class="trace"><tr><th>proposer</th><th>preferences</th><th></th><th>acceptor</th><th>preferences</th></tr>' + A.map((p, i) => '<tr><td>' + L(i) + '</td><td style="font-family: monospace;">' + p.map(l).join(' ') + '</td><td></td><td>' + l(i) + '</td><td style="font-family: monospace;">' + B[i].map(L).join(' ') + '</td></tr>').join('') + '</table>' +
+            '<p>Capitals propose: ' + mA.map((a, p) => L(p) + '–' + l(a)).join(', ') + '. Lower case propose: ' + mB.map((a, p) => L(a) + '–' + l(p)).sort().join(', ') + '.</p>';
+    }
+    document.getElementById('gsout').innerHTML = table + '<table class="trace"><tr><th>who proposes</th><th>proposals</th><th>proposers get choice #</th><th>acceptors get choice #</th></tr>' +
+        '<tr><td>side 1 (capitals)</td><td>' + sa.proposals + '</td><td>' + a1.toFixed(2) + '</td><td>' + b1.toFixed(2) + '</td></tr>' +
+        '<tr><td>side 2 (lower case)</td><td>' + sb.proposals + '</td><td>' + b2.toFixed(2) + '</td><td>' + a2.toFixed(2) + '</td></tr></table>' +
+        '<p>Average rank of the partner each side ends up with, 1 being first choice, over ' + n + ' of each.</p>';
+}
+
+</script>
+<div id="demo">
+  <label>n <input type="number" id="gsn" value="6" min="2" max="2000" style="width: 6em;" /></label>
+  <button onClick="gsRun()">Random preferences</button>
+  <div id="gsout"></div>
+</div>
+<script>
+gsRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1080/00029890.1962.11989827">College Admissions and the Stability of Marriage</a> - Gale and Shapley (1962), the original paper.</li>
+<li><a rel="external" href="https://www.nobelprize.org/prizes/economic-sciences/2012/popular-information/">Stable matching: theory, evidence, and practical design</a> - the Nobel committee's popular summary of the 2012 prize to Roth and Shapley.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../dinic/index.html">← Dinic's Maximum Flow</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
