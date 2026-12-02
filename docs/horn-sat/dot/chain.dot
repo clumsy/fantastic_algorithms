@@ -1,0 +1,33 @@
+digraph g {
+  rankdir=LR; nodesep=0.25; ranksep=0.45;
+  node [fontname="Times", fontsize=12];
+  edge [arrowsize=0.6];
+  "closed" [shape=box, style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue, label=<closed<br/><font point-size="9" color="gray">step 6</font>>];
+  "cold" [shape=box, style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue, label=<cold<br/><font point-size="9" color="gray">step 4</font>>];
+  "ice" [shape=box, style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue, label=<ice<br/><font point-size="9" color="gray">step 5</font>>];
+  "rain" [shape=box, style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue, label=<rain<br/><font point-size="9" color="gray">step 1</font>>];
+  "slippery" [shape=box, style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue, label=<slippery<br/><font point-size="9" color="gray">step 3</font>>];
+  "wet" [shape=box, style="rounded,filled", fillcolor="#eef2ff", color=blue, fontcolor=blue, label=<wet<br/><font point-size="9" color="gray">step 2</font>>];
+  bot [label="false", shape=box, style="rounded,filled", fillcolor="#ffe5e5", color=red, fontcolor=red];
+  r0 [shape=point, width=0.08, color=blue];
+  r0 -> "rain" [color=blue];
+  r1 [shape=point, width=0.08, color=blue];
+  "rain" -> r1 [arrowhead=none, color=blue];
+  r1 -> "wet" [color=blue];
+  r2 [shape=point, width=0.08, color=blue];
+  "wet" -> r2 [arrowhead=none, color=blue];
+  "cold" -> r2 [arrowhead=none, color=blue];
+  r2 -> "ice" [color=blue];
+  r3 [shape=point, width=0.08, color=blue];
+  "wet" -> r3 [arrowhead=none, color=blue];
+  r3 -> "slippery" [color=blue];
+  r4 [shape=point, width=0.08, color=blue];
+  "ice" -> r4 [arrowhead=none, color=blue];
+  r4 -> "closed" [color=blue];
+  r5 [shape=point, width=0.08, color=blue];
+  r5 -> "cold" [color=blue];
+  r6 [shape=point, width=0.08, color=blue];
+  "closed" -> r6 [arrowhead=none, color=blue];
+  "slippery" -> r6 [arrowhead=none, color=blue];
+  r6 -> bot [color=blue];
+}
