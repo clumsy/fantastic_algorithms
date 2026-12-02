@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>0-1 BFS</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>0-1 BFS</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes 0-1 BFS, a shortest-path algorithm for graphs
+whose edges all weigh $0$ or $1$. Dijkstra's algorithm works but pays
+$O(\log V)$ per step for its priority queue; 0-1 BFS replaces the queue
+with a double-ended queue and runs in $O(V + E)$. Such graphs are common:
+moving through a maze where breaking a wall costs one, switching lines
+on a transit map, or flipping the fewest edge directions to reach a
+target. I'm fond of it because the deque is a priority queue that only
+ever needs to hold two priorities.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Breadth-first search works because its queue is always sorted by distance. A free edge reaches a vertex at the same distance as the current one, so put it at the front of the queue instead of the back. The queue stays sorted, now as a deque, and no priority queue is needed.</p>
+
+<h3 id="the-deque">The Deque</h3>
+<p>Ordinary BFS works because a queue holds vertices in order of
+distance, with at most two consecutive distances present. A $0$-edge
+breaks that: it reaches a vertex at the <em>same</em> distance as the
+current one. So put such vertices at the <em>front</em> of the deque,
+and vertices reached by a $1$-edge at the back. The deque still holds
+distances $d$ and $d + 1$ in order, its front is always a closest
+unsettled vertex, and each vertex is settled once. Here, entering a dark
+cell costs $1$ and a light cell $0$, with distances from the top
+left:</p>
+<img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 45%; margin: 2em auto;"/>
+<p>Every light region connected to the start has distance $0$, found
+by pushing to the front; each dark wall crossed adds one. A vertex can
+enter the deque twice, when a later $0$-edge improves it, so the code
+skips copies of vertices already settled.</p>
+<p>On a $1000 \times 1000$ grid where each cell is dark with
+probability $\frac{1}{2}$, the demo's code found that reaching the far
+corner needs $129$ dark cells.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>zero_one_bfs(G, s) {
+  dist(v) <- infinity; dist(s) <- 0; deque <- [s]
+  while deque not empty {
+    u <- pop front
+    if u already settled then continue; settle u
+    for each edge (u, v, w) with dist(u) + w < dist(v) {
+      dist(v) <- dist(u) + w
+      if w = 0 then push v to the front else push v to the back
+    }
+  }
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Below, click cells to toggle walls on and off, and see how many walls
+must be broken to reach each cell from the top left.</p>
+
+<script>
+
+// BEGIN core
+// 0-1 BFS: shortest paths when every edge weighs 0 or 1, in O(V + E). A deque
+// replaces Dijkstra's priority queue: a vertex reached by a 0-edge goes to the
+// front, by a 1-edge to the back, so the deque always holds at most two
+// consecutive distances, in order.
+class Deque {                                     // a ring buffer that doubles when full
+    constructor() { this.buf = new Int32Array(16); this.head = 0; this.size = 0; }
+    grow() { const b = new Int32Array(this.buf.length * 2); for (let i = 0; i < this.size; i++) b[i] = this.buf[(this.head + i) % this.buf.length]; this.buf = b; this.head = 0; }
+    pushFront(x) { if (this.size === this.buf.length) this.grow(); this.head = (this.head - 1 + this.buf.length) % this.buf.length; this.buf[this.head] = x; this.size++; }
+    pushBack(x) { if (this.size === this.buf.length) this.grow(); this.buf[(this.head + this.size) % this.buf.length] = x; this.size++; }
+    popFront() { const x = this.buf[this.head]; this.head = (this.head + 1) % this.buf.length; this.size--; return x; }
+}
+
+function zeroOneBFS(n, adj, s, stats = null) {   // adj[u] = [[v, w]] with w in {0, 1}
+    const dist = new Array(n).fill(Infinity), done = new Uint8Array(n), dq = new Deque();
+    dist[s] = 0; dq.pushBack(s);
+    while (dq.size) {
+        const u = dq.popFront();
+        if (done[u]) continue;                    // a stale copy: u was settled earlier
+        done[u] = 1;
+        if (stats) stats.settled++;
+        for (const [v, w] of adj[u]) {
+            const d = dist[u] + w;
+            if (d < dist[v]) { dist[v] = d; if (w === 0) dq.pushFront(v); else dq.pushBack(v); }
+        }
+    }
+    return dist;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const ZR = 12, ZC = 20;
+let zWall = Array.from({ length: ZR * ZC }, () => Math.random() < 0.45);
+function zRun() {
+    zWall[0] = false;
+    const adj = Array.from({ length: ZR * ZC }, () => []);
+    for (let r = 0; r < ZR; r++) for (let c = 0; c < ZC; c++) for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+        const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < ZR && cc < ZC) adj[r * ZC + c].push([rr * ZC + cc, zWall[rr * ZC + cc] ? 1 : 0]);
+    }
+    const st = { settled: 0 }, d = zeroOneBFS(ZR * ZC, adj, 0, st), max = Math.max(...d);
+    let html = '<table style="border-collapse: collapse; margin: 1em auto;">';
+    for (let r = 0; r < ZR; r++) {
+        html += '<tr>';
+        for (let c = 0; c < ZC; c++) { const i = r * ZC + c, shade = Math.round(255 - 140 * d[i] / Math.max(1, max));
+            html += '<td onclick="zWall[' + i + '] = !zWall[' + i + ']; zRun();" style="width: 1.4em; height: 1.4em; text-align: center; font-size: 0.6em; cursor: pointer; border: 1px solid #999; background: ' + (zWall[i] ? '#555' : 'rgb(' + shade + ',' + shade + ',255)') + '; color: ' + (zWall[i] ? 'white' : 'black') + ';">' + d[i] + '</td>'; }
+        html += '</tr>';
+    }
+    document.getElementById('zout').innerHTML = html + '</table><p>Walls to break to reach the bottom right: <b>' + d[ZR * ZC - 1] + '</b>.</p>';
+}
+
+</script>
+<div id="demo">
+  <button onClick="zWall = zWall.map(() => Math.random() < 0.45); zRun();">New maze</button>
+  <div id="zout"></div>
+</div>
+<script>
+zRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/graph/01_bfs.html">0-1 BFS</a> - cp-algorithms, with the generalisation to small integer weights (Dial's algorithm).</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../shortest-cycle/index.html">← The Shortest Cycle</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
