@@ -323,4 +323,7 @@ POSTS = [
     ('extended-euclid', 'Extended Euclid and the Chinese Remainder Theorem',
      'The gcd with its Bézout coefficients, modular inverses from them, and solving several congruences at once.',
      ['numeric']),
+    ('miller-rabin', 'The Miller-Rabin Primality Test',
+     'Deciding whether a huge number is prime from square roots of one, wrong with probability below 4^-k after k random bases.',
+     ['numeric', 'randomized']),
 ]
