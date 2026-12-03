@@ -329,4 +329,7 @@ POSTS = [
     ('burrows-wheeler', 'The Burrows-Wheeler Transform',
      "Sorting a text's rotations to group equal characters into runs, and undoing it from the last column alone.",
      ['strings']),
+    ('stoer-wagner', 'Stoer-Wagner Minimum Cut',
+     'The lightest cut of a weighted graph without flows or randomness: phases in maximum adjacency order, each merging two vertices.',
+     ['graphs']),
 ]

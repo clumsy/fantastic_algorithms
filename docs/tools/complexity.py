@@ -324,6 +324,9 @@ TEXT = {
 "burrows-wheeler": (
  "$O(n \\log^2 n)$ for the transform as written, by prefix doubling with a comparison sort; $O(n)$ with a linear-time suffix array. The inverse is $O(n)$ with one pass to count characters and one to follow the LF map.",
  "$O(n)$ for the order of the rotations and, when inverting, the LF map."),
+"stoer-wagner": (
+ "$O(V^3)$ as written: $V - 1$ phases, each $O(V^2)$ with an array of connection weights; $O(VE + V^2 \\log V)$ with a Fibonacci heap.",
+ "$O(V^2)$ for the weight matrix that is merged in place, and $O(V)$ per phase."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -436,4 +439,5 @@ SHORT = {
 "extended-euclid": ("$O(\\log \\min(a, b))$ steps", "$O(1)$ numbers"),
 "miller-rabin": ("$O(k \\log^3 n)$ for $k$ bases", "$O(1)$ numbers"),
 "burrows-wheeler": ("$O(n \\log^2 n)$ as written, $O(n)$ inverse", "$O(n)$"),
+"stoer-wagner": ("$O(V^3)$; $O(VE + V^2 \\log V)$ with a heap", "$O(V^2)$"),
 }
