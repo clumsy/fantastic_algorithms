@@ -299,4 +299,7 @@ POSTS = [
     ('countdown', 'The Countdown Numbers Game',
      'Reaching a target from six numbers with + − × ÷, by listing every value each subset of the numbers can make.',
      ['combinatorics', 'dynamic programming']),
+    ('sliding-window', 'Sliding Windows with k Distinct Values',
+     'Every largest stretch with exactly k distinct values, and the counts behind two LeetCode classics, with two pointers that never move back.',
+     ['strings', 'sorting and searching']),
 ]

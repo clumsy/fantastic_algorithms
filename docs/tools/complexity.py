@@ -294,6 +294,9 @@ TEXT = {
 "countdown": (
  "$O(3^n)$ splits of the subsets of $n$ numbers, each combining every value of one part with every value of the other; for six numbers the demo's code combined $36{,}624$ pairs of values. The number of values grows quickly with $n$, so it suits small $n$.",
  "One map of values, each with an expression, per subset: $31{,}290$ entries over the $63$ subsets of the post's game."),
+"sliding-window": (
+ "$O(n)$: each of the two pointers moves forward at most $n$ times, and each move updates one count in a hash map in $O(1)$ expected time. Counting the windows with exactly $k$ values takes two such scans.",
+ "$O(\\min(n, \\sigma))$ for the counts of the values inside the window, with $\\sigma$ the number of different values."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -396,4 +399,5 @@ SHORT = {
 "optimal-bst": ("$O(n^2)$; $O(n^3)$ without Knuth's bounds", "$O(n^2)$"),
 "interval-tree": ("$O(\\log n + k)$ per query", "$O(n)$"),
 "countdown": ("$O(3^n)$ splits, times the values per subset", "the values of all $2^n$ subsets"),
+"sliding-window": ("$O(n)$", "$O(\\min(n, \\sigma))$"),
 }
