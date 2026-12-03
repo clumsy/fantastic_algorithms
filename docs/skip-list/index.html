@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Skip Lists</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Skip Lists</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the skip list, a sorted collection with
+expected $O(\log n)$ search, insertion and deletion. Balanced trees
+offer the same bounds but need rotations and colour or height
+bookkeeping to stay balanced. A skip list is a linked list that stays
+balanced "on average" by flipping coins. I'm fond of it because the
+insertion code is barely longer than a linked list's, and it is used
+in practice: Redis sorted sets and the LevelDB and RocksDB memtables
+are skip lists.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>A sorted list is slow to search because you must walk it one element at a time. Promote about half the elements to a second lane that skips the others, half of those to a third lane, and so on, by flipping a coin for each new element. A search runs along the top lane until it would overshoot, drops a lane, and repeats, so it crosses only a few elements per lane.</p>
+
+<h3 id="linked-lists">Linked Lists</h3>
+<p>A sorted linked list keeps its keys in order, so inserting is cheap
+once you know where. Finding where is the problem: you have to walk
+from the head, one node at a time, which is $O(n)$.</p>
+<img src="img/linked.svg" alt="a sorted singly linked list" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>The grey <em>head</em> is a sentinel that holds no key, and
+$\varnothing$ marks the end.</p>
+
+<h3 id="express-lanes">Express Lanes</h3>
+<p>Now give every second node a second pointer that skips to the next
+such node, every fourth node a third pointer, and so on. Each node
+becomes a <em>tower</em>, and level $\ell$ is a linked list of the
+towers at least $\ell$ tall:</p>
+<img src="img/perfect.svg" alt="a perfectly balanced skip list" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Each level holds half the towers of the level below, so there are
+$\log_2 n$ levels. A search can travel along the top level, then drop
+a level whenever the next step would overshoot. This is binary search
+on a linked list.</p>
+<p>The catch is maintenance. Inserting one key into this exact
+pattern would change the heights of every tower after it.</p>
+
+<h3 id="flipping-coins">Flipping Coins</h3>
+<p>Pugh's observation is that the pattern doesn't need to be exact.
+When a key is inserted, give it height $1$, then keep flipping a coin
+and add a level for each heads. A tower reaches height $h$ with
+probability $2^{-(h-1)}$, so on average half the towers reach level
+$2$, a quarter reach level $3$, and so on, which is the same ratio
+as before. Heights never change after insertion.</p>
+<img src="img/random.svg" alt="a skip list with random tower heights" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>The list above has the same keys with heights from coin flips. It
+is lopsided in places (tower $9$ is the only one on level $4$), but
+nothing depends on the levels being even.</p>
+
+<h3 id="search">Search</h3>
+<p>Start at the top level of the head. On each level, move right while
+the next key is smaller than the target. When the next key is too big
+(or $\varnothing$), drop down one level. After the bottom level, the
+next node is either the target or proof it is absent.</p>
+<p>Consider searching for $21$, with the path in red:</p>
+<img src="img/search.svg" alt="search path for 21" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>On level $4$ the head points to $9$, which is less than $21$, so we
+move there. $9$'s level $4$ pointer is $\varnothing$, so we drop. On
+level $3$ we reach $19$, whose next is $\varnothing$; drop. On level
+$2$, $19$'s next is $25$, too big; drop. On level $1$, $19$'s next is
+$21$. Six of the ten keys were never looked at.</p>
+
+<h3 id="insertion">Insertion</h3>
+<p>Insertion is a search that remembers, on each level, the last node
+it stood on before dropping. These are the nodes whose pointers will
+change, usually called the <em>update</em> array. For $20$, the search
+above stops at $9$ on level $4$ and at $19$ on levels $3$, $2$ and
+$1$.</p>
+<p>Then flip coins for the new tower's height and splice it into each
+of its levels, exactly as you would insert into an ordinary linked
+list. Suppose $20$ gets height $2$:</p>
+<img src="img/insert.svg" alt="inserting 20 with height 2" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Only the blue pointers changed: $19$'s bottom two pointers now lead
+to $20$, and $20$ inherits their old targets, $21$ and $25$. Levels
+$3$ and $4$ are untouched because the new tower doesn't reach them.
+If the new tower is taller than the list, the head fills the missing
+update entries.</p>
+<p>Deletion is the mirror image: find the update nodes, and on each
+level where the next node is the victim, point past it.</p>
+
+<h3 id="why-log-n">Why $O(\log n)$?</h3>
+<p>The neat argument runs the search path backwards, from the target
+up to the top of the head. At each node on the reversed path, the
+path goes up if this tower continues to a higher level (probability
+$\frac{1}{2}$), otherwise it goes left. So on each level the path
+makes about $2$ steps before climbing. There are about $\log_2 n$
+levels, so a search takes about $2 \log_2 n$ steps in expectation.</p>
+<p>For $n = 100{,}000$ random keys, the demo's implementation visits
+on average $33$ nodes per search, against $2 \log_2 n \approx
+33.2$.</p>
+<p>The expected number of pointers is $2n$: each tower has height $2$
+on average. Choosing $p = \frac{1}{4}$ instead of $\frac{1}{2}$ for
+the coin reduces that to $\frac{4}{3}n$ at the cost of a somewhat
+longer search, which is what Redis does.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>search(key) {
+  let x = head
+  for level from top down to 1 {
+    while x.next[level] != nil and x.next[level].key < key
+      x <- x.next[level]
+  }
+  x <- x.next[1]
+  return x if x != nil and x.key == key else nil
+}
+
+insert(key) {
+  let update be an array of nodes
+  let x = head
+  for level from top down to 1 {
+    while x.next[level] != nil and x.next[level].key < key
+      x <- x.next[level]
+    update[level] <- x            # last node before key on this level
+  }
+
+  let h = 1
+  while h < MAX and coin() is heads
+    h <- h + 1
+  if h > top then {
+    for level from top + 1 to h
+      update[level] <- head
+    top <- h
+  }
+
+  let node = new tower of height h holding key
+  for level from 1 to h {
+    node.next[level] <- update[level].next[level]
+    update[level].next[level] <- node
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(\log n)$ expected per operation" data-memory="$O(n)$ expected, about $2$ pointers per node">
+<li><strong>Time:</strong> $O(\log n)$ expected for search, insertion and deletion: about $\log_2 n$ levels, and about two steps per level on average.</li>
+<li><strong>Memory:</strong> $O(n)$ expected: with promotion probability $1/2$ a node has two pointers on average.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can insert, delete and search. New towers get random
+heights, and a search draws its path in red. The list starts with the
+keys and heights used in the figures.</p>
+<script>
+
+// BEGIN core
+class SkipNode {
+    constructor(key, height) {
+        this.key = key;
+        this.next = new Array(height).fill(null);  // next[0] is the bottom level
+    }
+}
+
+class SkipList {
+    constructor(maxHeight = 16, p = 0.5, rand = Math.random) {
+        this.maxHeight = maxHeight;
+        this.p = p;
+        this.rand = rand;
+        this.head = new SkipNode(-Infinity, maxHeight);
+        this.height = 1;
+    }
+
+    randomHeight() {
+        let h = 1;
+        while (h < this.maxHeight && this.rand() < this.p) h++;
+        return h;
+    }
+
+    // returns the node with key, or null; trail collects [node, level] visits
+    search(key, trail = []) {
+        let x = this.head;
+        for (let l = this.height - 1; l >= 0; l--) {
+            trail.push([x, l]);
+            while (x.next[l] !== null && x.next[l].key < key) {
+                x = x.next[l];
+                trail.push([x, l]);
+            }
+        }
+        x = x.next[0];
+        return x !== null && x.key === key ? x : null;
+    }
+
+    // last node before key on every level
+    predecessors(key) {
+        let update = new Array(this.maxHeight).fill(this.head);
+        let x = this.head;
+        for (let l = this.height - 1; l >= 0; l--) {
+            while (x.next[l] !== null && x.next[l].key < key) x = x.next[l];
+            update[l] = x;
+        }
+        return update;
+    }
+
+    insert(key, height = this.randomHeight()) {
+        let update = this.predecessors(key);
+        let x = update[0].next[0];
+        if (x !== null && x.key === key) return false;
+        if (height > this.height) this.height = height;  // update[] already holds head above
+        let node = new SkipNode(key, height);
+        for (let l = 0; l < height; l++) {
+            node.next[l] = update[l].next[l];
+            update[l].next[l] = node;
+        }
+        return true;
+    }
+
+    delete(key) {
+        let update = this.predecessors(key);
+        let x = update[0].next[0];
+        if (x === null || x.key !== key) return false;
+        for (let l = 0; l < x.next.length; l++) update[l].next[l] = x.next[l];
+        while (this.height > 1 && this.head.next[this.height - 1] === null) this.height--;
+        return true;
+    }
+
+    *nodes() {
+        for (let x = this.head.next[0]; x !== null; x = x.next[0]) yield x;
+    }
+}
+// END core
+
+let list = new SkipList(8);
+[3, 6, 7, 9, 12, 17, 19, 21, 25, 26].forEach((k, i) => list.insert(k, [2, 1, 1, 4, 1, 2, 3, 1, 2, 1][i]));
+
+function readKey() {
+    let v = parseInt(document.getElementById('key').value, 10);
+    return Number.isFinite(v) ? v : null;
+}
+
+function doInsert() {
+    let k = readKey();
+    if (k === null) return;
+    render(list.insert(k) ? 'inserted ' + k + ' with height ' + list.search(k).next.length : k + ' is already present', null, k);
+}
+
+function doDelete() {
+    let k = readKey();
+    if (k === null) return;
+    render(list.delete(k) ? 'deleted ' + k : k + ' is not present');
+}
+
+function doSearch() {
+    let k = readKey();
+    if (k === null) return;
+    let trail = [];
+    let found = list.search(k, trail);
+    let moves = trail.length - 1;
+    render((found ? 'found ' : 'did not find ') + k + ' after ' + moves + ' moves', trail);
+}
+
+function doRandom() {
+    let added = 0;
+    while (added < 10) if (list.insert(Math.floor(Math.random() * 100))) added++;
+    render('inserted 10 random keys');
+}
+
+function render(message, trail, fresh) {
+    let cols = [list.head, ...list.nodes()];
+    let H = list.height;
+    let CW = 26, CH = 18, GAP = 18, X0 = 10, TOP = 10;
+    let W = X0 * 2 + (cols.length + 1) * (CW + GAP);
+    let base = TOP + H * CH;
+    let x = c => X0 + c * (CW + GAP);
+    let y = l => base - (l + 1) * CH;
+    let index = new Map(cols.map((n, c) => [n, c]));
+
+    // red moves along a level, and drops within a tower
+    let redMove = new Set(), redDrop = new Set();
+    if (trail) {
+        for (let t = 1; t < trail.length; t++) {
+            let [a, la] = trail[t - 1], [b, lb] = trail[t];
+            if (a === b) redDrop.add(index.get(a) + ':' + la);
+            else redMove.add(index.get(a) + ':' + la);
+        }
+    }
+
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (base + 26) + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="13">';
+    svg += '<defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker>' +
+        '<marker id="ahr" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker></defs>';
+    let nilX = x(cols.length);
+    cols.forEach((n, c) => {
+        let h = c === 0 ? H : n.next.length;
+        let col = n.key === fresh ? 'blue' : 'black';
+        for (let l = 0; l < h; l++) {
+            svg += '<rect x="' + x(c) + '" y="' + y(l) + '" width="' + CW + '" height="' + CH + '" fill="' + (c === 0 ? '#eee' : 'white') + '" stroke="' + col + '"/>';
+            let target = n.next[l];
+            let tx = target === null ? nilX : x(index.get(target));
+            let red = redMove.has(c + ':' + l);
+            svg += '<line x1="' + (x(c) + CW - 5) + '" y1="' + (y(l) + CH / 2) + '" x2="' + (tx - 1) + '" y2="' + (y(l) + CH / 2) + '" stroke="' + (red ? 'red' : 'black') + '" stroke-width="' + (red ? 2 : 1) + '" marker-end="url(#' + (red ? 'ahr' : 'ah') + ')"/>';
+            if (redDrop.has(c + ':' + l)) {
+                svg += '<line x1="' + (x(c) + 6) + '" y1="' + (y(l) + 4) + '" x2="' + (x(c) + 6) + '" y2="' + (y(l) + CH + CH / 2) + '" stroke="red" stroke-width="2" marker-end="url(#ahr)"/>';
+            }
+        }
+        svg += '<text x="' + (x(c) + CW / 2) + '" y="' + (base + 16) + '" text-anchor="middle" fill="' + col + '"' + (c === 0 ? ' font-style="italic"' : '') + '>' + (c === 0 ? 'head' : n.key) + '</text>';
+    });
+    for (let l = 0; l < H; l++) svg += '<rect x="' + nilX + '" y="' + y(l) + '" width="' + CW + '" height="' + CH + '" fill="#eee" stroke="black"/>';
+    svg += '<text x="' + (nilX + CW / 2) + '" y="' + (base + 16) + '" text-anchor="middle">∅</text></svg>';
+
+    document.getElementById('list').innerHTML = svg + (message ? '<p>' + message + '.</p>' : '');
+}
+
+</script>
+<div id="demo">
+  <label>key <input type="number" id="key" value="21" style="width: 5em;" /></label>
+  <button onClick="doSearch()">Search</button>
+  <button onClick="doInsert()">Insert</button>
+  <button onClick="doDelete()">Delete</button>
+  <button onClick="doRandom()">Insert 10 random</button>
+  <div id="list" style="overflow-x: auto;"></div>
+</div>
+<script>
+doSearch();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://15721.courses.cs.cmu.edu/spring2018/papers/08-oltpindexes1/pugh-skiplists-cacm1990.pdf">Skip Lists: A Probabilistic Alternative to Balanced Trees</a> - Pugh (1990), the original paper.</li>
+<li><a rel="external" href="https://github.com/redis/redis/blob/unstable/src/t_zset.c">t_zset.c</a> - the Redis sorted set implementation, with $p = \frac{1}{4}$ and backward pointers.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../hyperloglog/index.html">← HyperLogLog</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

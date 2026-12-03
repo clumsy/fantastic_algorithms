@@ -308,4 +308,7 @@ POSTS = [
     ('hyperloglog', 'HyperLogLog',
      'Counting billions of distinct items in a few kilobytes, from the longest run of leading zeros in their hashes.',
      ['streaming', 'hashing']),
+    ('skip-list', 'Skip Lists',
+     'A sorted linked list with randomly chosen express lanes: O(log n) search and insertion without any rebalancing.',
+     ['data structures', 'randomized']),
 ]

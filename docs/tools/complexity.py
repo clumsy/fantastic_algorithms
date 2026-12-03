@@ -303,6 +303,9 @@ TEXT = {
 "hyperloglog": (
  "$O(1)$ per item: one hash, a leading-zero count and a register update. An estimate reads all $m$ registers, $O(m)$, and so does merging two sketches.",
  "$m$ registers of $6$ bits, independent of the number of items: $12$ KB for $m = 16384$ and a standard error of $1.04 / \\sqrt{m} \\approx 0.8\\%$."),
+"skip-list": (
+ "$O(\\log n)$ expected for search, insertion and deletion: about $\\log_2 n$ levels, and about two steps per level on average.",
+ "$O(n)$ expected: with promotion probability $1/2$ a node has two pointers on average."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -408,4 +411,5 @@ SHORT = {
 "sliding-window": ("$O(n)$", "$O(\\min(n, \\sigma))$"),
 "bloom-filter": ("$O(k)$ per insertion or query", "$1.44 \\log_2(1/\\varepsilon)$ bits per element"),
 "hyperloglog": ("$O(1)$ per item, $O(m)$ per estimate", "$6m$ bits, error $1.04 / \\sqrt{m}$"),
+"skip-list": ("$O(\\log n)$ expected per operation", "$O(n)$ expected, about $2$ pointers per node"),
 }
