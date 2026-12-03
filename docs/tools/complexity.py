@@ -339,6 +339,9 @@ TEXT = {
 "gaussian-quadrature": (
  "$O(n)$ evaluations of $f$ per integral; $O(n^2)$ once per $n$ to find the points and weights by Newton's method with the three-term recurrence.",
  "$O(n)$ for the points and weights."),
+"simplex": (
+ "$O(mn)$ per pivot on the dense tableau. The number of pivots is exponential in the worst case (the Klee-Minty cube takes $2^d - 1$ under the largest coefficient rule) but usually a small multiple of $m$ in practice, and polynomial in expectation for slightly perturbed inputs.",
+ "$O(mn)$ for the tableau of $m$ rows and $n + m + 1$ columns."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -456,4 +459,5 @@ SHORT = {
 "segment-intersection": ("$O(n \\log n)$", "$O(n)$"),
 "delaunay": ("$O(n^2)$ as written, $O(n \\log n)$ expected randomised", "$O(n)$"),
 "gaussian-quadrature": ("$O(n)$ evaluations; $O(n^2)$ for the nodes", "$O(n)$"),
+"simplex": ("$O(mn)$ per pivot; exponential pivots in the worst case", "$O(mn)$"),
 }

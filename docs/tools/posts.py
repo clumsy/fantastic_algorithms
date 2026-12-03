@@ -344,4 +344,7 @@ POSTS = [
     ('gaussian-quadrature', 'Gaussian Quadrature',
      'Integrate with n samples placed at the roots of a Legendre polynomial, exact for every polynomial of degree up to 2n - 1.',
      ['numeric']),
+    ('simplex', 'The Simplex Method',
+     "Linear programming by walking uphill along the edges of the feasible polytope, one tableau pivot per edge, with Bland's rule against cycling.",
+     ['numeric']),
 ]

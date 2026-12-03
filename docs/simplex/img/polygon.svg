@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="480pt" height="320pt" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M50,270 L305.0,270" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<path d="M50,270 L50,18.399999999999977" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<text x="305.0" y="286" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999" font-style="italic">x</text>
+<text x="38" y="22.399999999999977" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999" font-style="italic">y</text>
+<text x="84" y="286" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<text x="118" y="286" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">2</text>
+<text x="152" y="286" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<text x="186" y="286" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">4</text>
+<text x="220" y="286" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<text x="254" y="286" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<text x="32" y="240" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<text x="32" y="206" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">2</text>
+<text x="32" y="172" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<text x="32" y="138" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">4</text>
+<text x="32" y="104" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<text x="32" y="70" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<path d="M50,270 L186,270 L186,168 L118,66 L50,66 Z" fill="none" stroke="black" stroke-width="1.2"/>
+<path d="M186,280.2 L186,25.19999999999999" fill="none" stroke="#cccccc" stroke-width="1"/>
+<path d="M39.8,66 L301.6,66" fill="none" stroke="#cccccc" stroke-width="1"/>
+<path d="M260.8,280.2 L90.8,25.19999999999999" fill="none" stroke="#cccccc" stroke-width="1"/>
+<path d="M288,168 L50,25.19999999999999" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="250.60000000000002" y="134.0" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999" font-style="italic">3x + 5y = 36</text>
+<path d="M50,264 L186,264" fill="none" stroke="blue" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<path d="M192,270 L192,168" fill="none" stroke="blue" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<path d="M192,168 L124,66" fill="none" stroke="blue" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+<path d="M44,270 L44,66" fill="none" stroke="red" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<path d="M50,72 L118,72" fill="none" stroke="red" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<circle cx="50" cy="270" r="4" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="186" cy="270" r="4" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="186" cy="168" r="4" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="118" cy="66" r="4" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="50" cy="66" r="4" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="118" cy="66" r="5" fill="black" stroke="black" stroke-width="1"/>
+<text x="128" y="54" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">(2, 6): 36</text>
+<text x="194.5" y="164.6" text-anchor="start" font-family="Times,serif" font-size="11" fill="black">(4, 3): 27</text>
+<text x="194.5" y="261.5" text-anchor="start" font-family="Times,serif" font-size="11" fill="black">(4, 0): 12</text>
+<text x="58" y="82" text-anchor="start" font-family="Times,serif" font-size="11" fill="black">(0, 6): 30</text>
+<text x="14" y="300" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">Bland&#x27;s rule (blue) takes 3 pivots to the optimum; the largest coefficient rule (red) takes 2</text>
+</svg>
