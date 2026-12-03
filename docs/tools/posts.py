@@ -293,4 +293,7 @@ POSTS = [
     ('optimal-bst', 'Optimal Binary Search Trees',
      "The search tree with the fewest comparisons for known search counts, and Knuth's monotone roots that make it O(n²).",
      ['dynamic programming', 'data structures']),
+    ('interval-tree', 'Interval Trees',
+     'All the intervals containing a point in O(log n + k), with the intervals that straddle each centre kept at its node.',
+     ['data structures', 'geometry']),
 ]

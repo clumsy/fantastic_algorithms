@@ -288,6 +288,9 @@ TEXT = {
 "optimal-bst": (
  "$O(n^2)$ with Knuth's bounds on the root, against $O(n^3)$ for trying every root of every range: the windows along one diagonal of the table add up to $O(n)$.",
  "$O(n^2)$ for the table of costs and the table of best roots, from which the tree is read back."),
+"interval-tree": (
+ "$O(\\log n + k)$ per query for $k$ answers: one node per level, and each scan stops one interval after its last answer. Building takes $O(n \\log^2 n)$ as written, sorting at every node, and $O(n \\log n)$ with the endpoints sorted once in advance.",
+ "$O(n)$: each interval is stored at exactly one node, in two sorted lists."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -388,4 +391,5 @@ SHORT = {
 "morris-traversal": ("$O(n)$", "$O(1)$ extra"),
 "a-star": ("$O(E \\log V)$ worst case, usually far fewer expansions", "$O(V)$"),
 "optimal-bst": ("$O(n^2)$; $O(n^3)$ without Knuth's bounds", "$O(n^2)$"),
+"interval-tree": ("$O(\\log n + k)$ per query", "$O(n)$"),
 }
