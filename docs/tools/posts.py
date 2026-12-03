@@ -281,4 +281,7 @@ POSTS = [
     ('counting-inversions', 'Counting Inversions',
      'How far a sequence is from sorted, and how much two rankings disagree, counted during a merge sort.',
      ['sorting and searching', 'combinatorics']),
+    ('pareto-front', 'Pareto Fronts',
+     'The points no other point beats in every coordinate, by one sort and a sweep, and why there are so few of them.',
+     ['geometry', 'sorting and searching']),
 ]

@@ -276,6 +276,9 @@ TEXT = {
 "counting-inversions": (
  "$O(n \\log n)$: merge sort with one addition per element taken from the right half. Checking every pair would take $O(n^2)$. Kendall's tau distance between two rankings adds a lookup table, $O(n)$.",
  "$O(n)$ for the copy being sorted and the merge buffer; the recursion is $O(\\log n)$ deep."),
+"pareto-front": (
+ "$O(n \\log n)$ in two and three dimensions: one sort, then a sweep with a constant-time check in 2D and a binary search on the staircase in 3D. Comparing every pair is $O(n^2)$.",
+ "$O(n)$ for the sorted order; the 3D staircase holds only the front of the points seen so far, which is small for random points."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -372,4 +375,5 @@ SHORT = {
 "huffman-coding": ("$O(n \\log n)$; $O(n)$ for sorted weights", "$O(n)$"),
 "segment-tree": ("$O(\\log n)$ per update or query, $O(n)$ build", "$O(n)$"),
 "counting-inversions": ("$O(n \\log n)$", "$O(n)$"),
+"pareto-front": ("$O(n \\log n)$ in 2D and 3D", "$O(n)$"),
 }
