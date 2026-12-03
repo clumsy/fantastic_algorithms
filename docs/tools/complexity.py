@@ -1,0 +1,359 @@
+"""Complexity sections, one per post: (time, memory), HTML with $...$ maths, for the code on the page."""
+TEXT = {
+"dynamic-programming": (
+ "the number of states times the work per transition. Edit distance and LCS on strings of lengths $n$ and $m$ fill $nm$ cells at $O(1)$ each, $O(nm)$; counting coin change ways for an amount $A$ with $c$ coins is $O(cA)$.",
+ "one entry per state: $O(nm)$ for the full tables, which the demo keeps so it can trace a solution back. When only the value is needed, two rows suffice, $O(\\min(n, m))$; coin change needs $O(A)$."),
+"reservoir-sampling": (
+ "$O(n)$ for Algorithm R, one random number per item. Skipping ahead draws only $O(k(1 + \\log(n/k)))$ random numbers, because replacements become rare as the stream grows.",
+ "$O(k)$ for the reservoir, however long the stream."),
+"alias-method": (
+ "building the table is $O(n)$, since each step of Vose's method finishes one column. A sample is $O(1)$: one random column and one biased coin.",
+ "$O(n)$: a probability and an alias for each of the $n$ columns."),
+"majority-vote": (
+ "$O(n)$ for the majority vote. Misra-Gries is also $O(n)$ with a hash map: each decrement round removes $k$ units of count that were each added by one earlier item, so its cost of $O(k)$ is paid for in advance. A second pass to confirm the candidates is another $O(n)$.",
+ "$O(1)$, one candidate and one counter, for the majority vote; $O(k)$ counters for Misra-Gries."),
+"morris-counter": (
+ "$O(1)$ per increment: one random number and a comparison.",
+ "$O(\\log \\log n)$ bits to count to $n$, since only the exponent is stored."),
+"sparse-set": (
+ "$O(1)$ for insert, delete, membership and clear; iteration takes time proportional to the number of members, not to $U$.",
+ "two arrays of $U$ entries, $O(U)$, which need no initialisation."),
+"rendezvous-hashing": (
+ "a lookup computes one hash per server, $O(n)$ for $n$ servers. The $r$ replicas are found by sorting the scores, $O(n \\log n)$, or $O(n \\log r)$ with a small heap.",
+ "nothing beyond the list of servers: there is no ring or table to keep up to date."),
+"bitap": (
+ "building the masks is $O(m)$ for a pattern of length $m$; the search is $O(n)$ word operations on a text of length $n$, for patterns that fit in a machine word. Allowing $k$ errors keeps $k + 1$ words and costs $O(kn)$.",
+ "one mask per distinct pattern character, $O(m)$, and $O(k)$ state words."),
+"sattolo": (
+ "$O(n)$: one random number and one swap per position, for both shuffles.",
+ "$O(1)$ beyond the array, which is shuffled in place."),
+"floyd-sampling": (
+ "$O(k)$ expected for $k$ samples, with a hash set answering each membership test in $O(1)$. The ordered variant inserts into a plain list, which makes the demo's version $O(k^2)$.",
+ "$O(k)$ for the chosen numbers, whatever the size of $n$."),
+"welford": (
+ "$O(1)$ per value, and $O(1)$ to merge two summaries.",
+ "$O(1)$: a count, a mean and a sum of squared deviations."),
+"timing-wheels": (
+ "$O(1)$ to start or cancel a timer and to advance the clock one tick, plus cascading: a timer moves down a wheel at most once per level, so $O(L)$ over its life with $L$ wheels.",
+ "$O(L s + n)$ for $L$ wheels of $s$ slots holding $n$ timers."),
+"count-min": (
+ "$O(d)$ per update or query, one hash and one counter per row, with $d = \\lceil \\ln(1/\\delta) \\rceil$ rows.",
+ "$w \\times d$ counters with $w = \\lceil e / \\varepsilon \\rceil$: $O(\\varepsilon^{-1} \\log(1/\\delta))$, independent of the number of distinct items."),
+"z-algorithm": (
+ "$O(n)$ for the Z array, since every comparison either fails or moves the right end of the Z-box forward. Searching for a pattern of length $m$ in a text of length $n$ is $O(n + m)$.",
+ "$O(n + m)$ for the Z array of the pattern, a separator and the text."),
+"cuckoo-hashing": (
+ "a lookup or delete reads at most two slots, $O(1)$ in the worst case. An insert is $O(1)$ expected; the demo stops after $32$ evictions and rebuilds with new hash functions, which costs $O(n)$ but is rare while the tables are under half full.",
+ "two tables of $m$ slots, which must stay under half full in total: $O(n)$."),
+"karger-min-cut": (
+ "one contraction run is $O(m \\, \\alpha(n))$ with union-find over the edges in random order. The $O(n^2 \\log n)$ runs needed for a high chance of success make $O(n^2 m \\log n)$.",
+ "$O(n + m)$: the edge list and the union-find arrays, reused for every run."),
+"cycle-detection": (
+ "$O(\\mu + \\lambda)$ evaluations of $f$ for both methods, where $\\mu$ is the tail length and $\\lambda$ the cycle length. Brent's method usually needs fewer of them.",
+ "$O(1)$: two or three values of the sequence, never the sequence itself."),
+"treap": (
+ "insert, delete, search, split and merge take $O(\\log n)$ expected time, because random priorities make the expected depth logarithmic whatever the keys.",
+ "$O(n)$: one node per key, holding the key, its priority and two children."),
+"xor-filter": (
+ "a query is $O(1)$: three reads and two XORs. Building is $O(n)$ expected; when peeling fails the build retries with a new seed, which happens a constant number of times on average.",
+ "about $1.23 n$ fingerprints, $1.23k$ bits per key for $k$-bit fingerprints, plus $O(n)$ temporary space while building."),
+"hungarian": (
+ "$O(n^2 m)$ for $n$ rows and $m \\ge n$ columns: each of the $n$ rows needs at most $O(n)$ potential updates of $O(m)$ each. That is $O(n^3)$ for a square matrix.",
+ "$O(n + m)$ for the potentials and the matching, besides the cost matrix itself."),
+"suffix-array": (
+ "building by prefix doubling is $O(n \\log^2 n)$ with the comparison sort used here, $O(n \\log n)$ with radix sort. Kasai's LCP pass is $O(n)$, and a search for a pattern $p$ is $O(|p| \\log n)$.",
+ "$O(n)$ integers for the suffix array, the ranks, a scratch array and the LCP array."),
+"perfect-hashing": (
+ "building is $O(n)$ expected, since each level holds $39\\%$ of the keys of the one before. A lookup checks $O(1)$ levels on average, each in $O(1)$.",
+ "about $3.3$ bits per key with $\\gamma = 2$ for the bit arrays. To keep the code short, the demo also stores a $32$-bit prefix count for every bit. A real implementation samples the rank every few hundred bits instead, which adds only a few percent."),
+"van-emde-boas": (
+ "$O(\\log \\log U)$ for insert, delete, membership, successor and predecessor, since each operation recurses into a single half-size universe.",
+ "$O(U)$ when allocated in full; $O(n \\log \\log U)$ for $n$ keys when clusters are created lazily in a hash map, as in the demo."),
+"fenwick-tree": (
+ "$O(\\log n)$ for a point update, a prefix sum and a search for a prefix; $O(n)$ to build from an array.",
+ "$n + 1$ numbers, $O(n)$, the same as the array itself."),
+"wavelet-tree": (
+ "$O(\\log \\sigma)$ per query, one step per level; $O(n \\log \\sigma)$ to build.",
+ "the demo stores a prefix count per position at each level, $O(n \\log \\sigma)$ words. With succinct bit vectors it takes $n \\log_2 \\sigma + o(n \\log \\sigma)$ bits, about the size of the sequence."),
+"myers-bit-parallel": (
+ "$O(n)$ word operations for a text of length $n$ and a pattern that fits in a word, against $O(nm)$ for the plain table; $O(\\lceil m / w \\rceil n)$ for longer patterns and word size $w$.",
+ "one bit mask per distinct pattern character, $O(m)$, and a few state words."),
+"lyndon-factorization": (
+ "$O(n)$: Duval's algorithm makes fewer than $4n$ character comparisons. The smallest rotation, found by factorizing $s + s$, is also $O(n)$.",
+ "$O(1)$ beyond the string and the output, three indices."),
+"dancing-links": (
+ "exponential in the worst case, since exact cover is NP-complete. Removing or restoring a node is $O(1)$, and covering a column takes time proportional to the nodes in its rows.",
+ "$O(N)$ for the $N$ ones of the matrix plus one header per column: a Sudoku has $729$ rows of $4$ ones, $2{,}916$ nodes."),
+"minhash": (
+ "a signature of $k$ values for a set of $s$ shingles takes $O(ks)$ hashes. Comparing two signatures is $O(k)$, and LSH finds candidate pairs with one bucket lookup per band instead of comparing all pairs.",
+ "$k$ numbers per set, independent of the size of the set."),
+"weighted-reservoir": (
+ "A-Res is $O(\\log k)$ per item for the heap, $O(n \\log k)$ in total. Exponential jumps cut the random numbers and heap updates to about $O(k \\log(n/k))$.",
+ "$O(k)$: the heap of the $k$ largest keys."),
+"patience-sorting": (
+ "$O(n \\log p)$ for the longest increasing subsequence, with a binary search over the $p$ piles for each card. Merging the piles with a heap finishes the sort in another $O(n \\log p)$.",
+ "$O(n)$ for the piles and the back-pointers."),
+"ternary-search": (
+ "$O(\\log(L/\\varepsilon))$ evaluations to shrink an interval of length $L$ below $\\varepsilon$. Ternary search spends two evaluations per step, about $3.4 \\log_2(L/\\varepsilon)$, and golden-section search one, about $1.44 \\log_2(L/\\varepsilon)$. On an array of $n$ values, $O(\\log n)$.",
+ "$O(1)$."),
+"manacher": (
+ "$O(n)$: the right edge of the rightmost palindrome only moves forward, so the total work of the expansions is linear.",
+ "$O(n)$ for the two radius arrays."),
+"quotient-filter": (
+ "a lookup, insert or delete scans one cluster, $O(1)$ expected while the load factor stays bounded below $1$; clusters grow quickly as the table fills.",
+ "$2^q$ slots of $r + 3$ bits each, for $q$ quotient bits and $r$ remainder bits. The demo keeps the remainders and the three flags in separate typed arrays for readability, which uses more bytes per slot."),
+"t-digest": (
+ "adding a point is amortised $O(\\log \\delta)$: points are buffered, then sorted and merged into the centroids in one pass. A quantile query scans the centroids, $O(\\delta)$.",
+ "$O(\\delta)$ centroids and a buffer of $5\\delta$ points, for compression parameter $\\delta$, however long the stream."),
+"space-saving": (
+ "$O(1)$ for an item already counted. A new item replaces the smallest counter, which the demo finds by a linear scan, $O(k)$; a heap makes it $O(\\log k)$, and the stream-summary list of the original paper $O(1)$.",
+ "$O(k)$: $k$ counters and their errors."),
+"kahan-summation": (
+ "$O(n)$, four floating-point operations per number instead of one.",
+ "$O(1)$: the sum and one compensation term."),
+"bresenham": (
+ "$O(\\max(|\\Delta x|, |\\Delta y|))$, one pixel per step with integer additions and a comparison; the midpoint circle of radius $r$ is $O(r)$.",
+ "$O(1)$ besides the pixels produced."),
+"fast-inverse-sqrt": (
+ "$O(1)$: a shift, a subtraction and one Newton step of three multiplications.",
+ "$O(1)$; the magic constant is the only table."),
+"pi-spigot": (
+ "$O(n^2)$ for $n$ digits: each digit passes once over an array of about $10n/3$ entries.",
+ "$O(n)$ small integers, fixed before the first digit is produced."),
+"rope": (
+ "$O(\\text{depth})$ for indexing, split and concatenation, which is $O(\\log n)$ while the tree is balanced; joining two ropes alone is $O(1)$. A rebuild is $O(n)$.",
+ "$O(n)$ characters plus $O(n / B)$ nodes for leaves of $B$ characters. The demo uses $B = 8$ so the structure is visible; real ropes use leaves of hundreds of characters, so the tree adds little."),
+"skew-heap": (
+ "meld, insert and delete-min are $O(\\log n)$ amortised; a single meld can take $O(n)$.",
+ "$O(n)$ nodes with a key and two children, and no balance information."),
+"splay-tree": (
+ "$O(\\log n)$ amortised per access, so $m$ operations on $n$ keys take $O((m + n) \\log n)$; a single access can take $O(n)$.",
+ "$O(n)$ nodes with a key, two children and a parent, and no balance information."),
+"link-cut-tree": (
+ "$O(\\log n)$ amortised for link, cut, evert, connectivity and path sums.",
+ "$O(n)$: per vertex, a parent, two children, a reversal flag, a value and a path sum."),
+"bloomier-filter": (
+ "a lookup is $O(1)$: three reads and two XORs. Building is $O(n)$ expected by peeling, with a retry on a new seed when it fails.",
+ "about $1.23 n$ cells of value bits plus check bits: $39.4$ bits per key for the demo's $32$-bit cells."),
+"tarjan-scc": (
+ "$O(V + E)$: one depth-first search, with each vertex pushed and popped once.",
+ "$O(V)$ for the indices, low-links and the two stacks, besides the graph."),
+"hopcroft-karp": (
+ "$O(E\\sqrt{V})$: each phase is one BFS and one DFS, $O(E)$, and there are $O(\\sqrt{V})$ phases.",
+ "$O(V)$ for the matching and the layer distances, besides the graph."),
+"blossom": (
+ "$O(V^3)$: up to $V$ searches for an augmenting path, each $O(V^2)$ with blossom bases kept in arrays.",
+ "$O(V)$ for the matching, parents, bases and marks, besides the graph."),
+"gomory-hu": (
+ "$n - 1$ maximum-flow computations; with Dinic's $O(V^2 E)$ each, $O(V^3 E)$ in the worst case and much less in practice.",
+ "$O(V + E)$ for the residual graph of one flow at a time, and $O(V)$ for the tree."),
+"kmp": (
+ "$O(m)$ for the prefix function of a pattern of length $m$, and $O(n)$ for the search, with at most $2n$ comparisons. The automaton is built in $O(m \\sigma)$ for an alphabet of size $\\sigma$.",
+ "$O(m)$ for the prefix function; $O(m \\sigma)$ for the automaton."),
+"booth-rotation": (
+ "$O(n)$: a KMP-style failure function over $s + s$, whose start only moves forward.",
+ "$O(n)$ for the failure function over the doubled string."),
+"eertree": (
+ "$O(n)$ to build, with hash maps for edges: the suffix-link walks are paid for by a depth that grows by at most one per character.",
+ "at most $n + 2$ nodes and $n$ edges, $O(n)$."),
+"freivalds": (
+ "$O(k n^2)$ for $k$ rounds of three matrix-vector products, against $O(n^3)$ to recompute the product; a wrong product passes with probability at most $2^{-k}$.",
+ "$O(n)$ for the random vector and the products, besides the matrices."),
+"pollard-rho": (
+ "about $\\sqrt{p}$ steps to find a factor $p$, so $O(n^{1/4})$ multiplications modulo $n$ for the smallest prime factor, heuristically. Each step is a BigInt multiplication and a gcd on numbers the size of $n$.",
+ "$O(1)$ numbers, since Floyd's cycle detection keeps only the tortoise and the hare."),
+"power-of-two-choices": (
+ "$O(d)$ per ball for $d$ choices, $O(dn)$ for $n$ balls.",
+ "$O(n)$ for the bin loads."),
+"count-sketch": (
+ "$O(d)$ per update, one hash and sign per row; a query also takes the median of $d$ values.",
+ "$w \\times d$ counters, with $w = O(1/\\varepsilon^2)$ for error $\\varepsilon$ times the stream's $L_2$ norm and $d = O(\\log(1/\\delta))$, independent of the number of distinct items."),
+"priority-sampling": (
+ "$O(n \\log k)$ for a stream with a heap of $k + 1$ items; the offline version sorts, $O(n \\log n)$. Estimating a subset's weight is $O(k)$.",
+ "$O(k)$ for the stream version."),
+"floyd-rivest": (
+ "$O(n)$ expected, with about $n + \\min(k, n - k)$ comparisons; the worst case is $O(n^2)$, as for quickselect, but vanishingly unlikely.",
+ "in place; the recursion runs on ever smaller samples, of size about $n^{2/3}$, so it is only $O(\\log \\log n)$ calls deep."),
+"ziggurat": (
+ "$O(1)$ expected per sample: about $97\\%$ of draws need only two random integers, a table lookup, a multiplication and a comparison. The rest evaluate the curve or sample the tail.",
+ "$O(\\text{layers})$ for the tables, $128$ layers here, computed once."),
+"welzl": (
+ "$O(n)$ expected after the shuffle, whatever the input; a bad order would make the three nested loops $O(n^3)$.",
+ "$O(n)$ for the shuffled copy of the points; the loops themselves use $O(1)$."),
+"aho-corasick": (
+ "$O(L)$ to build the trie and its links for patterns of total length $L$; the search is $O(n + z)$ for a text of length $n$ with $z$ matches, however many patterns there are.",
+ "$O(L)$: at most $L + 1$ trie nodes, each with its edges, a failure link and an output link."),
+"rabin-karp": (
+ "$O(n + m)$ expected for a pattern of length $m$ in a text of length $n$; $O(nm)$ in the worst case, when every window's hash collides and needs a check. The longest repeated substring by binary search on the length is $O(n \\log n)$ expected.",
+ "$O(1)$ for one search; $O(n)$ for the hash set of the repeated-substring search."),
+"predictive-text": (
+ "inserting a word of length $\\ell$ is $O(\\ell)$, offering it as the best word at each node on its path. A suggestion for a prefix of length $p$ is $O(p)$.",
+ "$O(C)$ trie nodes for a vocabulary of $C$ characters in total, each with its edges and a pointer to its best word."),
+"biconnected-components": (
+ "$O(V + E)$: one depth-first search.",
+ "$O(V + E)$ for discovery times, low-links and the stack of edges that becomes the components."),
+"eulerian-tour": (
+ "$O(V + E)$: each edge is used once, and each vertex keeps a pointer to its next unused edge.",
+ "$O(V + E)$ for the used flags, the stack and the tour."),
+"min-mean-cycle": (
+ "$O(VE)$: $V$ rounds of relaxing every edge, then $O(V^2)$ for the minimum over vertices.",
+ "$O(V^2)$ for the table of lightest walks of exactly $k$ edges, kept with parents to recover the cycle."),
+"dinic": (
+ "$O(V^2 E)$ in general: at most $V$ phases, each a BFS and a blocking flow in $O(VE)$. On unit-capacity bipartite graphs it is $O(E\\sqrt{V})$.",
+ "$O(V + E)$ for the residual graph, the levels and the edge pointers."),
+"gale-shapley": (
+ "$O(n^2)$: each proposer proposes to each acceptor at most once, and a rank table makes each comparison $O(1)$.",
+ "$O(n^2)$ for the preference lists and the rank table."),
+"dilworth": (
+ "$O(n^2)$ comparisons to build the comparability graph, then Kuhn's matching, $O(nE) = O(n^3)$ in the worst case; Hopcroft-Karp would make the matching $O(n^{2.5})$.",
+ "$O(n^2)$ for the comparability edges."),
+"two-sat": (
+ "$O(n + m)$ for $n$ variables and $m$ clauses: the implication graph has $2n$ vertices and $2m$ edges, and Tarjan's algorithm is linear.",
+ "$O(n + m)$ for the implication graph and the components."),
+"horn-sat": (
+ "linear in the size of the formula: each rule's counter is decremented at most once per body literal.",
+ "$O(n + N)$ for the counters and the list of rules each variable appears in, with $N$ literals in total."),
+"partition-refinement": (
+ "$O(|S|)$ per refinement, independent of the sizes of the classes. Minimising a DFA with $n$ states over $k$ letters is $O(nk \\log n)$, because each state is in the smaller half of a split at most $\\log_2 n$ times.",
+ "$O(n)$ for the partition; the DFA minimisation adds $O(nk)$ for the predecessor lists."),
+"held-karp": (
+ "$O(2^n n^2)$: $2^n n$ states, each with $n$ choices for the previous city.",
+ "$O(2^n n)$: a distance and a back-pointer for every set and end city, about $190$ MB at $n = 20$."),
+"shortest-cycle": (
+ "$O(VE)$: one BFS of $O(V + E)$ from every vertex.",
+ "$O(V + E)$: the graph and one BFS's distances and parents at a time."),
+"zero-one-bfs": (
+ "$O(V + E)$: each vertex is settled once and each edge relaxed once.",
+ "$O(V + E)$: the distances, and the deque, which can hold stale copies of vertices up to one per edge."),
+"closest-pair": (
+ "$O(n \\log n)$: one sort by $x$, then $T(n) = 2T(n/2) + O(n)$, with the $y$ order produced by merging.",
+ "$O(n)$ for the sorted copy, the merge buffer and the strip; the recursion is $O(\\log n)$ deep."),
+"convex-hull": (
+ "$O(n \\log n)$ for the sort; building the two chains is $O(n)$, since each point is pushed and popped at most once per chain. The diameter by rotating calipers is $O(h)$ for $h$ hull vertices.",
+ "$O(n)$ for the sorted points and the stack."),
+"polygon-area": (
+ "$O(n)$ for the area and for the point-in-polygon test of an $n$-vertex polygon. Pick's boundary count adds a gcd per edge, $O(\\log C)$ for coordinates up to $C$.",
+ "$O(1)$ beyond the vertices."),
+"rectangle-union": (
+ "$O(n \\log n)$ for $n$ rectangles: sorting the $2n$ edges, then a segment tree update of $O(\\log n)$ per edge.",
+ "$O(n)$ for the events, the distinct $y$ coordinates and the segment tree."),
+"largest-rectangle": (
+ "$O(n)$ for a histogram of $n$ bars, since each bar is pushed and popped once. A binary grid is $O(\\text{rows} \\times \\text{cols})$, one histogram per row.",
+ "$O(n)$ for the stack; $O(\\text{cols})$ for the grid, reusing one row of heights."),
+"karatsuba": (
+ "$T(n) = 3T(n/2) + O(n)$, which is $O(n^{\\log_2 3}) = O(n^{1.585})$ digit operations. Below $32$ digits the code switches to the school method, which is faster at that size.",
+ "$O(n)$ in use at any moment, since each level of the recursion holds pieces half the size of the one above. The demo's arrays allocate $O(n^{1.585})$ in total over the run."),
+"fft": (
+ "$O(n \\log n)$ to multiply two polynomials whose product has fewer than $n$ coefficients, with $n$ a power of two: three transforms and one pointwise product.",
+ "$O(n)$: four arrays of $n$ floating-point numbers."),
+"linear-sieve": (
+ "$O(n)$: each composite is crossed out exactly once, by its smallest prime factor. Factorizing a number with the smallest-factor table is then $O(\\log n)$.",
+ "$O(n)$ for the smallest-factor table, plus the $\\pi(n) \\approx n / \\ln n$ primes."),
+"gauss-jordan": (
+ "$O(n^3)$ for $n$ equations in $n$ unknowns: $n$ pivots, each eliminating its column from $n$ rows of $n + 1$ entries. Inverting through $[A \\mid I]$ is also $O(n^3)$.",
+ "$O(n^2)$ for the augmented matrix."),
+"permutation-rank": (
+ "$O(n \\log n)$ Fenwick tree operations for the counts. The rank is a number up to $n!$, about $n \\log_2 n$ bits, so for large $n$ the BigInt multiply-adds cost more than the counting.",
+ "$O(n)$ words for the Fenwick tree, plus the table of factorials, $O(n^2 \\log n)$ bits in all."),
+"next-permutation": (
+ "$O(n)$ in the worst case per call, $O(1)$ amortised when stepping through all permutations of distinct items.",
+ "$O(1)$: the sequence is rearranged in place."),
+"meet-in-the-middle": (
+ "$O(2^{n/2} n)$: listing $2^{n/2}$ subset sums per half, sorting one list, and a binary search for each sum of the other.",
+ "$O(2^{n/2})$ for the two lists of sums, about a million numbers each for $n = 40$."),
+"three-partition": (
+ "$O(n S^2)$ with $S$ the target sum of each group: for each number, every reachable pair of the first two group sums is extended three ways.",
+ "$O(S^2)$ to decide; the demo keeps one choice table per number to recover the groups, $O(n S^2)$ bytes."),
+}
+
+# one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
+SHORT = {
+"dynamic-programming": ("states times transitions; $O(nm)$ for edit distance", "one entry per state; $O(nm)$ for edit distance"),
+"reservoir-sampling": ("$O(n)$; fewer random numbers with skips", "$O(k)$"),
+"alias-method": ("$O(n)$ build, $O(1)$ per sample", "$O(n)$"),
+"majority-vote": ("$O(n)$", "$O(1)$; $O(k)$ for Misra-Gries"),
+"morris-counter": ("$O(1)$ per increment", "$O(\\log \\log n)$ bits"),
+"sparse-set": ("$O(1)$ per operation, including clear", "$O(U)$, uninitialised"),
+"rendezvous-hashing": ("$O(n)$ per lookup for $n$ servers", "$O(1)$ beyond the server list"),
+"bitap": ("$O(n)$ word operations; $O(kn)$ with $k$ errors", "$O(m)$ masks"),
+"sattolo": ("$O(n)$", "$O(1)$, in place"),
+"floyd-sampling": ("$O(k)$ expected", "$O(k)$"),
+"welford": ("$O(1)$ per value and per merge", "$O(1)$"),
+"timing-wheels": ("$O(1)$ start, cancel and tick; $O(L)$ cascades per timer", "$O(Ls + n)$"),
+"count-min": ("$O(\\log(1/\\delta))$ per update or query", "$O(\\varepsilon^{-1} \\log(1/\\delta))$"),
+"z-algorithm": ("$O(n)$; $O(n + m)$ to search", "$O(n + m)$"),
+"cuckoo-hashing": ("$O(1)$ worst-case lookup, $O(1)$ expected insert", "$O(n)$"),
+"karger-min-cut": ("$O(m \\, \\alpha(n))$ per run, $O(n^2 m \\log n)$ in all", "$O(n + m)$"),
+"cycle-detection": ("$O(\\mu + \\lambda)$ evaluations", "$O(1)$"),
+"treap": ("$O(\\log n)$ expected per operation", "$O(n)$"),
+"xor-filter": ("$O(1)$ query, $O(n)$ expected build", "$1.23k$ bits per key"),
+"hungarian": ("$O(n^3)$", "$O(n)$ beyond the costs"),
+"suffix-array": ("$O(n \\log^2 n)$ build, $O(n)$ LCP, $O(|p| \\log n)$ search", "$O(n)$"),
+"perfect-hashing": ("$O(n)$ expected build, $O(1)$ lookup", "about $3.3$ bits per key"),
+"van-emde-boas": ("$O(\\log \\log U)$ per operation", "$O(U)$; $O(n \\log \\log U)$ lazily"),
+"fenwick-tree": ("$O(\\log n)$ update and prefix sum, $O(n)$ build", "$O(n)$"),
+"wavelet-tree": ("$O(\\log \\sigma)$ per query, $O(n \\log \\sigma)$ build", "about $n \\log_2 \\sigma$ bits, succinctly"),
+"myers-bit-parallel": ("$O(\\lceil m / w \\rceil n)$", "$O(m)$"),
+"lyndon-factorization": ("$O(n)$", "$O(1)$ extra"),
+"dancing-links": ("exponential worst case; $O(1)$ per link change", "$O(N)$ for $N$ ones"),
+"minhash": ("$O(ks)$ per signature, $O(k)$ per comparison", "$k$ numbers per set"),
+"weighted-reservoir": ("$O(n \\log k)$", "$O(k)$"),
+"patience-sorting": ("$O(n \\log n)$", "$O(n)$"),
+"ternary-search": ("$O(\\log(L/\\varepsilon))$ evaluations", "$O(1)$"),
+"manacher": ("$O(n)$", "$O(n)$"),
+"quotient-filter": ("$O(1)$ expected per operation", "$2^q (r + 3)$ bits"),
+"t-digest": ("$O(\\log \\delta)$ amortised per point", "$O(\\delta)$"),
+"space-saving": ("$O(\\log k)$ per item with a heap", "$O(k)$"),
+"kahan-summation": ("$O(n)$", "$O(1)$"),
+"bresenham": ("$O(\\max(|\\Delta x|, |\\Delta y|))$", "$O(1)$"),
+"fast-inverse-sqrt": ("$O(1)$", "$O(1)$"),
+"pi-spigot": ("$O(n^2)$ for $n$ digits", "$O(n)$"),
+"rope": ("$O(\\log n)$ index, split and concat when balanced", "$O(n)$"),
+"skew-heap": ("$O(\\log n)$ amortised per operation", "$O(n)$"),
+"splay-tree": ("$O(\\log n)$ amortised per access", "$O(n)$"),
+"link-cut-tree": ("$O(\\log n)$ amortised per operation", "$O(n)$"),
+"bloomier-filter": ("$O(1)$ lookup, $O(n)$ expected build", "about $1.23 n$ cells"),
+"tarjan-scc": ("$O(V + E)$", "$O(V)$"),
+"hopcroft-karp": ("$O(E\\sqrt{V})$", "$O(V)$"),
+"blossom": ("$O(V^3)$", "$O(V)$"),
+"gomory-hu": ("$n - 1$ max flows", "$O(V + E)$"),
+"kmp": ("$O(n + m)$", "$O(m)$"),
+"booth-rotation": ("$O(n)$", "$O(n)$"),
+"eertree": ("$O(n)$", "$O(n)$"),
+"freivalds": ("$O(k n^2)$ for error $2^{-k}$", "$O(n)$"),
+"pollard-rho": ("about $\\sqrt{p}$ steps, $O(n^{1/4})$", "$O(1)$"),
+"power-of-two-choices": ("$O(d)$ per ball", "$O(n)$"),
+"count-sketch": ("$O(\\log(1/\\delta))$ per update", "$O(\\varepsilon^{-2} \\log(1/\\delta))$"),
+"priority-sampling": ("$O(n \\log k)$", "$O(k)$"),
+"floyd-rivest": ("$O(n)$ expected, $n + \\min(k, n - k)$ comparisons", "in place"),
+"ziggurat": ("$O(1)$ expected per sample", "$O(\\text{layers})$"),
+"welzl": ("$O(n)$ expected", "$O(n)$"),
+"aho-corasick": ("$O(L)$ build, $O(n + z)$ search", "$O(L)$"),
+"rabin-karp": ("$O(n + m)$ expected, $O(nm)$ worst case", "$O(1)$"),
+"predictive-text": ("$O(\\ell)$ insert, $O(p)$ per suggestion", "$O(C)$"),
+"biconnected-components": ("$O(V + E)$", "$O(V + E)$"),
+"eulerian-tour": ("$O(V + E)$", "$O(V + E)$"),
+"min-mean-cycle": ("$O(VE)$", "$O(V^2)$"),
+"dinic": ("$O(V^2 E)$; $O(E\\sqrt{V})$ for bipartite matching", "$O(V + E)$"),
+"gale-shapley": ("$O(n^2)$", "$O(n^2)$"),
+"dilworth": ("$O(n^3)$ with Kuhn's matching", "$O(n^2)$"),
+"two-sat": ("$O(n + m)$", "$O(n + m)$"),
+"horn-sat": ("linear in the formula", "$O(n + N)$"),
+"partition-refinement": ("$O(|S|)$ per refinement; $O(nk \\log n)$ DFA minimisation", "$O(n)$"),
+"held-karp": ("$O(2^n n^2)$", "$O(2^n n)$"),
+"shortest-cycle": ("$O(VE)$", "$O(V + E)$"),
+"zero-one-bfs": ("$O(V + E)$", "$O(V + E)$"),
+"closest-pair": ("$O(n \\log n)$", "$O(n)$"),
+"convex-hull": ("$O(n \\log n)$", "$O(n)$"),
+"polygon-area": ("$O(n)$", "$O(1)$"),
+"rectangle-union": ("$O(n \\log n)$", "$O(n)$"),
+"largest-rectangle": ("$O(n)$; linear in the size of a grid", "$O(n)$"),
+"karatsuba": ("$O(n^{1.585})$", "$O(n)$ live"),
+"fft": ("$O(n \\log n)$", "$O(n)$"),
+"linear-sieve": ("$O(n)$", "$O(n)$"),
+"gauss-jordan": ("$O(n^3)$", "$O(n^2)$"),
+"permutation-rank": ("$O(n \\log n)$ counting, plus big-number arithmetic", "$O(n)$ words"),
+"next-permutation": ("$O(n)$ worst case, $O(1)$ amortised", "$O(1)$"),
+"meet-in-the-middle": ("$O(2^{n/2} n)$", "$O(2^{n/2})$"),
+"three-partition": ("$O(n S^2)$", "$O(S^2)$; $O(n S^2)$ to recover the groups"),
+}

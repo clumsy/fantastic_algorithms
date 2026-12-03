@@ -1,0 +1,135 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mkpage import page, ESC
+body = r'''
+<h3 id="introduction">Introduction</h3>
+<p>This post describes three small polygon formulas: the
+<em>shoelace formula</em> for the area of any simple polygon from its
+vertices, <em>Pick's theorem</em> relating the area of a polygon on a
+grid to the grid points it contains, and the <em>crossing-number
+test</em> for whether a point lies inside. Each is a single loop over
+the edges. Surveyors used the shoelace formula on plots of land long
+before computers, and the point test is how a map decides which region a
+click falls in. I'm fond of them because they turn geometry into
+bookkeeping.</p>
+
+<h3 id="the-shoelace-formula">The Shoelace Formula</h3>
+<p>For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
+$$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i), $$
+with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Each term is twice the signed
+area of the triangle from the origin to one edge. Triangles over the
+polygon count positively, the parts outside cancel, and the sign of $A$
+tells the orientation: positive for counter-clockwise vertices. The
+cross products written out in a column look like the lacing of a shoe,
+hence the name.</p>
+
+<h3 id="picks-theorem">Pick's Theorem</h3>
+<p>If every vertex has integer coordinates, the area is determined by
+counting grid points: with $I$ points strictly inside and $B$ on the
+boundary,
+$$ A = I + \frac{B}{2} - 1. $$
+An edge from $(x_1, y_1)$ to $(x_2, y_2)$ passes through $\gcd(|x_2 -
+x_1|, |y_2 - y_1|)$ grid points, not counting one end, so $B$ is a sum
+of gcds, and $I$ follows from the area without visiting a single
+interior point:</p>
+<div id="pgfig"><img src="img/lattice.svg" alt="a lattice hexagon with 34 interior points and 8 boundary points, area 37" style="display: block; width: 50%; margin: 2em auto;"/></div>
+<p>Step through the shoelace sum: each edge adds the signed area of
+the triangle it makes with the origin, shaded blue when added and red
+when subtracted. Drag the corners, click to add one, double-click to
+remove one.</p>
+
+<h3 id="inside-or-outside">Inside or Outside</h3>
+<p>To test a point, cast a ray from it to the right and count how many
+edges cross it: odd means inside, even means outside. Counting an edge
+only when one end is strictly above the ray and the other is not makes
+the count right when the ray passes exactly through a vertex. Points on
+the boundary are reported separately, by checking whether they lie on an
+edge. The test works for any simple polygon, convex or not, in $O(n)$
+time. The demo's test checks Pick's count against the crossing test at
+every grid point of $300$ random polygons.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>area(P) = 1/2 * sum over edges (a, b) of (a.x * b.y - b.x * a.y)
+
+inside(P, p) {
+  c <- false
+  for each edge (a, b) {
+    if p lies on segment ab then return "on the boundary"
+    if (a.y > p.y) != (b.y > p.y) and p.x < x where the edge meets the line y = p.y:
+      c <- not c
+  }
+  return c
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Click grid points to add vertices in order. The polygon closes
+itself; interior points are blue and boundary points red.</p>
+'''
+demo_js = ESC + r'''
+
+const PG_CODE = ['A <- 0', 'for each edge (a, b): A <- A + (a.x * b.y - b.x * a.y) / 2', 'Pick: I = |A| - B/2 + 1, with B a sum of gcds'];
+const pgFigV = [[1, 2], [8, 3], [9, 7], [5, 6], [3, 9], [0, 6]];
+let pgPlayer = null;
+function pgFigDraw(f) {
+    const V = pgFigV, N = 10, S = 34, X = x => 30 + x * S, Y = y => 360 - y * S, W = 390, H = 380;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" aria-label="a lattice polygon and the shoelace sum">';
+    for (let x = 0; x <= N; x++) for (let y = 0; y <= N; y++) {
+        const r = f.line === 2 && V.length >= 3 ? pointInPolygon(V, [x, y]) : -1;
+        svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (r === -1 ? 1.5 : 3.5) + '" fill="' + (r === 1 ? 'blue' : r === 0 ? 'red' : '#cccccc') + '"/>';
+    }
+    if (f.edge >= 0) {
+        const a = V[f.edge], b = V[(f.edge + 1) % V.length];
+        svg += '<polygon points="' + X(0) + ',' + Y(0) + ' ' + X(a[0]) + ',' + Y(a[1]) + ' ' + X(b[0]) + ',' + Y(b[1]) + '" fill="' + (f.term >= 0 ? '#dde6ff' : '#ffe2d9') + '" stroke="' + (f.term >= 0 ? 'blue' : 'red') + '" stroke-width="1"/>';
+    }
+    if (V.length >= 3) svg += '<polygon points="' + V.map(([x, y]) => X(x) + ',' + Y(y)).join(' ') + '" fill="none" stroke="black" stroke-width="1.5"/>';
+    if (f.edge >= 0) { const a = V[f.edge], b = V[(f.edge + 1) % V.length]; svg += '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" stroke="darkorange" stroke-width="4"/>'; }
+    V.forEach(([x, y], i) => svg += '<circle data-i="' + i + '" cx="' + X(x) + '" cy="' + Y(y) + '" r="7" fill="white" stroke="black" stroke-width="1.5" style="cursor: grab;"/>');
+    return svg + '</svg>';
+}
+function pgFigInit() {
+    pgPlayer = new Player(document.getElementById('pgfig'), { code: PG_CODE, frames: [], draw: pgFigDraw });
+    const clamp = v => Math.max(0, Math.min(10, v));
+    const refresh = () => { const fr = shoelaceSteps(pgFigV), at = pgPlayer.i; pgPlayer.load(fr); pgPlayer.go(at > 0 ? fr.length - 1 : 0); };
+    editable(pgPlayer.view, { points: pgFigV, add: true, remove: true, snap: 1, toData: ([x, y]) => [clamp((x - 30) / 34), clamp((360 - y) / 34)], onChange: refresh });
+    pgPlayer.load(shoelaceSteps(pgFigV));
+}
+
+let pgV = [[2, 2], [12, 3], [13, 9], [7, 7], [4, 11], [1, 7]];
+function pgDraw() {
+    const N = 16, S = 24, W = (N + 1) * S;
+    let svg = '<svg id="pgsvg" viewBox="0 0 ' + W + ' ' + W + '" width="' + W + '" style="max-width: 100%; border: 1px solid #ccc; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg">';
+    const X = x => S / 2 + x * S, Y = y => W - S / 2 - y * S;
+    if (pgV.length >= 3) svg += '<polygon points="' + pgV.map(([x, y]) => X(x) + ',' + Y(y)).join(' ') + '" fill="#eef2ff" stroke="black" stroke-width="1.5"/>';
+    else if (pgV.length === 2) svg += '<line x1="' + X(pgV[0][0]) + '" y1="' + Y(pgV[0][1]) + '" x2="' + X(pgV[1][0]) + '" y2="' + Y(pgV[1][1]) + '" stroke="black"/>';
+    let I = 0, B = 0;
+    for (let x = 0; x <= N; x++) for (let y = 0; y <= N; y++) {
+        const r = pgV.length >= 3 ? pointInPolygon(pgV, [x, y]) : -1;
+        if (r === 1) I++; if (r === 0) B++;
+        svg += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + (r === -1 ? 1.5 : 3) + '" fill="' + (r === 1 ? 'blue' : r === 0 ? 'red' : '#bbb') + '"/>';
+    }
+    let info = 'Click to add vertices.';
+    if (pgV.length >= 3) {
+        const a = signedArea(pgV), L = latticeCounts(pgV);
+        info = 'Signed area ' + a + ' (' + (a > 0 ? 'counter-clockwise' : a < 0 ? 'clockwise' : 'degenerate') + '). Counted: I = ' + I + ', B = ' + B + '. Pick predicts I = ' + L.interior + ' from the area and B = ' + L.boundary + ' from gcds' + (I === L.interior && B === L.boundary ? '.' : ', which differ: the polygon crosses itself, and the formulas need a simple polygon.');
+    }
+    document.getElementById('pgout').innerHTML = svg + '</svg><p>' + info + '</p>';
+    document.getElementById('pgsvg').addEventListener('click', ev => {
+        const r = ev.currentTarget.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, sy = (ev.clientY - r.top) / r.height * W;
+        pgV.push([Math.round((sx - S / 2) / S), Math.round((W - S / 2 - sy) / S)]); pgDraw();
+    });
+}
+'''
+demo_html = r'''
+<script src="../player.js"></script>
+<script src="../livefig.js"></script>
+<div id="demo">
+  <button onClick="pgV = []; pgDraw()">Clear</button>
+  <button onClick="pgV.pop(); pgDraw()">Undo</button>
+  <div id="pgout"></div>
+</div>'''
+further = [
+ '<li><a rel="external" href="https://en.wikipedia.org/wiki/Shoelace_formula">Shoelace formula</a> - Wikipedia.</li>',
+ '<li><a rel="external" href="https://en.wikipedia.org/wiki/Pick%27s_theorem">Pick\'s theorem</a> - Wikipedia, with proofs.</li>',
+ '<li><a rel="external" href="https://en.wikipedia.org/wiki/Point_in_polygon">Point in polygon</a> - Wikipedia, comparing the crossing number with the winding number.</li>',
+]
+page('polygon-area/index.html', 'Polygon Area and Point in Polygon', body, 'cores/polygon-area.js', demo_js, demo_html, 'pgDraw(); pgFigInit();', further)

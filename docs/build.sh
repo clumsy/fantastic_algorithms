@@ -1,6 +1,7 @@
 #!/bin/sh
 # Regenerate every figure: Graphviz sources in <post>/dot/*.dot and
 # Python generators in <post>/gen.py both write into <post>/img/.
+# Then regenerate the posts that have a script in tools/pages/.
 set -e
 cd "$(dirname "$0")"
 
@@ -22,5 +23,6 @@ for f in */dot/*.dot; do
   echo "dot  $f"
 done
 
-# the complexity cheat sheet, from the Complexity section of every post
-python3 tools/cheatsheet.py
+# the posts from their sources in tools/ (after the figures: some pages size
+# their figures from the SVGs), then the shared sections, pager and cheat sheet
+PYTHONDONTWRITEBYTECODE=1 python3 tools/pages.py

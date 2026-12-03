@@ -1,0 +1,33 @@
+"""Regenerate the posts from their sources, then refresh what every post shares.
+
+1. each script in pages/ writes its post's index.html (prose, figures, demo),
+   with the demo's tested code copied from cores/<post>.js;
+2. sections.py inserts the Intuition and Complexity sections;
+3. nav.py adds the pager, scripts and icons;
+4. cheatsheet.py writes complexity.html.
+
+Posts without a script in pages/ are edited in place: their index.html is the source.
+Usage: python3 docs/tools/pages.py [post ...]   (default: every scripted post)
+"""
+import os
+import subprocess
+import sys
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+PAGES = os.path.join(TOOLS, "pages")
+HELPERS = {"mkpage.py", "graphdemo.py"}
+
+scripts = sorted(f for f in os.listdir(PAGES) if f.endswith(".py") and f not in HELPERS)
+wanted = sys.argv[1:]
+if wanted:
+    missing = [w for w in wanted if f"{w}.py" not in scripts]
+    if missing:
+        sys.exit(f"no page script for: {', '.join(missing)}")
+    scripts = [f"{w}.py" for w in wanted]
+
+env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+for s in scripts:
+    subprocess.run([sys.executable, os.path.join(PAGES, s)], check=True, env=env)
+print(f"pages: {len(scripts)} posts regenerated")
+for tool in ["sections.py", "nav.py", "cheatsheet.py"]:
+    subprocess.run([sys.executable, os.path.join(TOOLS, tool)], check=True, env=env)
