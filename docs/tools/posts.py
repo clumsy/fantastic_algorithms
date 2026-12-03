@@ -278,4 +278,7 @@ POSTS = [
     ('segment-tree', 'Segment Trees with Lazy Propagation',
      'Adding to a range and asking for its sum or minimum in O(log n), by leaving notes on whole blocks.',
      ['data structures']),
+    ('counting-inversions', 'Counting Inversions',
+     'How far a sequence is from sorted, and how much two rankings disagree, counted during a merge sort.',
+     ['sorting and searching', 'combinatorics']),
 ]

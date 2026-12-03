@@ -273,6 +273,9 @@ TEXT = {
 "segment-tree": (
  "$O(\\log n)$ per range update or range query, since at most two nodes per level straddle an end of the range; $O(n)$ to build.",
  "$O(n)$: the demo uses arrays of $4n$ entries for the sums, minima and pending notes."),
+"counting-inversions": (
+ "$O(n \\log n)$: merge sort with one addition per element taken from the right half. Checking every pair would take $O(n^2)$. Kendall's tau distance between two rankings adds a lookup table, $O(n)$.",
+ "$O(n)$ for the copy being sorted and the merge buffer; the recursion is $O(\\log n)$ deep."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -368,4 +371,5 @@ SHORT = {
 "lowest-common-ancestor": ("$O(\\log n)$ or $O(1)$ per query, $O(n \\log n)$ build", "$O(n \\log n)$"),
 "huffman-coding": ("$O(n \\log n)$; $O(n)$ for sorted weights", "$O(n)$"),
 "segment-tree": ("$O(\\log n)$ per update or query, $O(n)$ build", "$O(n)$"),
+"counting-inversions": ("$O(n \\log n)$", "$O(n)$"),
 }
