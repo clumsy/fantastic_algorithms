@@ -275,4 +275,7 @@ POSTS = [
     ('huffman-coding', 'Huffman Coding',
      'The optimal prefix code by repeatedly merging the two rarest symbols, within one bit per symbol of the entropy.',
      ['strings']),
+    ('segment-tree', 'Segment Trees with Lazy Propagation',
+     'Adding to a range and asking for its sum or minimum in O(log n), by leaving notes on whole blocks.',
+     ['data structures']),
 ]

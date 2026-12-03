@@ -270,6 +270,9 @@ TEXT = {
 "huffman-coding": (
  "$O(n \\log n)$ for $n$ distinct symbols: $n - 1$ merges, each two pops and a push on a heap. With the weights already sorted, two queues replace the heap and it is $O(n)$. Encoding is one table lookup per symbol.",
  "$O(n)$: the tree has $2n - 1$ nodes, and the code table one entry per symbol."),
+"segment-tree": (
+ "$O(\\log n)$ per range update or range query, since at most two nodes per level straddle an end of the range; $O(n)$ to build.",
+ "$O(n)$: the demo uses arrays of $4n$ entries for the sums, minima and pending notes."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -364,4 +367,5 @@ SHORT = {
 "three-partition": ("$O(n S^2)$", "$O(S^2)$; $O(n S^2)$ to recover the groups"),
 "lowest-common-ancestor": ("$O(\\log n)$ or $O(1)$ per query, $O(n \\log n)$ build", "$O(n \\log n)$"),
 "huffman-coding": ("$O(n \\log n)$; $O(n)$ for sorted weights", "$O(n)$"),
+"segment-tree": ("$O(\\log n)$ per update or query, $O(n)$ build", "$O(n)$"),
 }
