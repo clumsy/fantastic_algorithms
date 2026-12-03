@@ -317,4 +317,7 @@ POSTS = [
     ('suffix-automaton', 'Suffix Automata',
      'The smallest automaton accepting every substring of a string, built online in linear time, for counting, searching and comparing texts.',
      ['strings', 'data structures']),
+    ('approximation-algorithms', 'Set Cover and Vertex Cover Approximations',
+     'Greedy set cover within ln d of the optimum and a factor-2 vertex cover from a matching, with the proofs that bound them.',
+     ['graphs', 'combinatorics']),
 ]

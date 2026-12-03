@@ -312,6 +312,9 @@ TEXT = {
 "suffix-automaton": (
  "$O(n)$ to build for a fixed alphabet, with hash maps for the transitions; then $O(|p|)$ to find a pattern and its number of occurrences, and $O(|t|)$ for the longest substring shared with a text $t$.",
  "At most $2n - 1$ states and $3n - 4$ transitions; on a million random DNA letters, $1.62n$ states."),
+"approximation-algorithms": (
+ "Greedy set cover as written takes $O(k \\cdot N)$ for $k$ chosen sets and $N$ elements over all sets, and $O(N)$ with buckets by current gain; the matching vertex cover is $O(V + E)$, one pass over the edges.",
+ "$O(n)$ for the covered flags and the chosen sets or vertices, besides the input."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -420,4 +423,5 @@ SHORT = {
 "skip-list": ("$O(\\log n)$ expected per operation", "$O(n)$ expected, about $2$ pointers per node"),
 "union-find": ("$O(\\alpha(n))$ amortised", "$O(n)$"),
 "suffix-automaton": ("$O(n)$ build, $O(|p|)$ per query", "$\\le 2n - 1$ states, $\\le 3n - 4$ transitions"),
+"approximation-algorithms": ("$O(N)$ with buckets; $O(V + E)$ for vertex cover", "$O(n)$"),
 }
