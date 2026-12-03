@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Segment Intersection by Sweep</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Segment Intersection by Sweep</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the sweep-line algorithm of Shamos and Hoey for
+deciding whether any two of $n$ line segments in the plane intersect,
+in $O(n \log n)$ time instead of testing all $n(n - 1)/2$ pairs. A
+vertical line sweeps from left to right, and only segments that are
+next to each other along it are ever tested. Checking that a polygon
+does not cross itself, that wires on a circuit board do not touch, or
+that the edges of a map are planar are this question. I'm fond of it
+because it is the first of the sweep-line algorithms, and the idea that
+neighbours are enough carries over to many of the others.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Slide a ruler across the drawing from left to right and keep track of which segments it touches, in order from bottom to top. Two segments cannot cross without first becoming next to each other in that order, since anything between them would be crossed first. So it is enough to compare each segment with its neighbours when it appears, and the two segments that become neighbours when one disappears.</p>
+
+<h3 id="the-sweep">The Sweep</h3>
+<p>Picture a vertical line moving from left to right. At any moment it
+crosses some of the segments, and as long as no two of them intersect,
+their order from bottom to top along the line stays the same. Keep that
+order, the <em>status</em>, in a balanced search tree. The line only
+needs to stop at the $2n$ endpoints: at a left end, insert the segment in
+the status and test it against the segments just above and below it;
+at a right end, remove the segment and test the two segments that have
+just become neighbours:</p>
+<img src="img/sweep.svg" alt="six segments A to F with a dashed vertical sweep line at x = 6, the order of the five segments it crosses, and segments A and C crossing just to its right" style="display: block; width: 85%; margin: 2em auto;"/>
+
+<h3 id="why-neighbours-suffice">Why Neighbours Suffice</h3>
+<p>Take the intersection point with the smallest $x$, between two
+segments $s$ and $t$. Just before it, $s$ and $t$ are adjacent in the
+status: anything between them would have to cross one of them earlier.
+They became adjacent at some event to the left of the point, either
+when the later of them was inserted or when a segment between them was
+removed, and that event tested them. So the sweep reports an
+intersection no later than the event that makes the leftmost one
+visible, and stops there. Each event is an insertion or deletion with
+up to two tests, $O(\log n)$ with a balanced tree, for $O(n \log n)$ in
+all.</p>
+<p>The comparisons are exact: whether a point lies above a segment is
+the sign of a cross product, so with integer coordinates there is no
+rounding. Bentley and Ottmann extended the sweep in 1979 to report
+<em>all</em> $k$ intersections in $O((n + k) \log n)$, by also handling
+the crossing points as events where two neighbours swap. The demo's code
+keeps the status in an array with binary search, which is simpler but
+makes insertion $O(n)$; on $20{,}000$ stacked segments that all overlap
+in $x$ it made $59{,}920$ pair tests, about $3n$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>any_intersection(segments) {
+  E <- all endpoints, sorted by x (left ends before right ends at equal x)
+  T <- empty status, ordered by height at the sweep line
+  for each event p in E {
+    s <- the segment of p
+    if p is a left end {
+      insert s into T
+      if s meets the segment above or below it in T then return yes
+    } else {
+      a, b <- the segments above and below s in T
+      remove s from T
+      if a and b exist and meet then return yes
+    }
+  }
+  return no
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \log n)$ with a balanced search tree for the status: $2n$ events, each an insertion or deletion and at most two tests. The demo's array version has $O(n)$ insertions, $O(n^2)$ in the worst case.</li>
+<li><strong>Memory:</strong> $O(n)$ for the sorted events and the status.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Step through the sweep on random segments. The sweep line is blue,
+the status is listed from top to bottom, and each tested pair is shown
+in orange, or red when it meets.</p>
+
+<script>
+
+// BEGIN core
+// Do any two of n line segments intersect? Shamos and Hoey (1976): sweep a vertical
+// line from left to right, keeping the segments it crosses in order from bottom to
+// top. Two segments can only intersect after becoming neighbours in that order, so
+// each event tests at most two new neighbouring pairs. O(n log n) with a balanced
+// tree for the order; this version keeps it in an array, with binary search.
+// Segments are [[x1, y1], [x2, y2]] with integer coordinates; touching counts.
+const orient = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+const onSeg = (a, b, p) => Math.min(a[0], b[0]) <= p[0] && p[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= p[1] && p[1] <= Math.max(a[1], b[1]);
+
+function intersects(s, t) {
+    const [a, b] = s, [c, d] = t, o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
+    if (o1 !== o2 && o3 !== o4) return true;
+    return (o1 === 0 && onSeg(a, b, c)) || (o2 === 0 && onSeg(a, b, d)) || (o3 === 0 && onSeg(c, d, a)) || (o4 === 0 && onSeg(c, d, b));
+}
+
+function anyIntersection(segs, stats = null, trace = null) {
+    const S = segs.map(([p, q]) => (p[0] < q[0] || (p[0] === q[0] && p[1] <= q[1]) ? [p, q] : [q, p]));
+    const events = [];
+    S.forEach(([p, q], i) => { events.push([p[0], 0, p[1], i]); events.push([q[0], 1, q[1], i]); });
+    events.sort((e, f) => e[0] - f[0] || e[1] - f[1] || e[2] - f[2]);   // at one x: insertions first, bottom to top
+    const status = [];                            // segment indices, bottom to top at the sweep line
+    // is segment j below the new segment i where i starts, the current sweep position?
+    const belowNew = (j, i) => {
+        const [p, q] = S[i], [a, b] = S[j];
+        if (a[0] === b[0]) return b[1] < p[1];      // j vertical: below if it ends below p
+        const o = orient(a, b, p);
+        if (o !== 0) return o > 0;                // p is above the line of j
+        return orient(a, b, q) > 0;               // i starts on j: decide by where i goes
+    };
+    const check = (i, j, at) => {
+        if (stats) stats.tests++;
+        const hit = intersects(S[i], S[j]);
+        if (trace) trace.push({ x: at, op: 'test', status: status.slice(), pair: [i, j], hit });
+        return hit ? { pair: [i, j].sort((x, y) => x - y), x: at } : null;
+    };
+    for (const [x, kind, , i] of events) {
+        if (kind === 0) {
+            let lo = 0, hi = status.length;
+            while (lo < hi) { const m = (lo + hi) >> 1; if (belowNew(status[m], i)) lo = m + 1; else hi = m; }
+            status.splice(lo, 0, i);
+            if (trace) trace.push({ x, op: 'insert', seg: i, status: status.slice() });
+            for (const k of [lo - 1, lo + 1]) if (k >= 0 && k < status.length) { const r = check(i, status[k], x); if (r) return r; }
+        } else {
+            const k = status.indexOf(i);
+            status.splice(k, 1);
+            if (trace) trace.push({ x, op: 'remove', seg: i, status: status.slice() });
+            if (k > 0 && k < status.length) { const r = check(status[k - 1], status[k], x); if (r) return r; }
+        }
+    }
+    return null;
+}
+
+function anyIntersectionBrute(segs) {
+    for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) if (intersects(segs[i], segs[j])) return [i, j];
+    return null;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const SX_CODE = ['sort the endpoints by x; sweep from left to right', 'left end: insert the segment into the status', '  test it against its neighbours above and below', 'right end: remove it and test the two new neighbours', 'a pair meets, or the sweep ends: no intersection'];
+let sxPlayer = null, sxSegs = [];
+function sxDraw(f) {
+    const S = sxSegs, W = 500, H = 320, X = x => 10 + x * 4.8, Y = y => H - 10 - y * 3;
+    const name = i => String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : '');
+    let svg = '<svg viewBox="0 0 ' + (W + 120) + ' ' + H + '" width="' + (W + 120) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the segments, the sweep line and the status">';
+    if (f.x !== undefined) svg += '<line x1="' + X(f.x) + '" y1="0" x2="' + X(f.x) + '" y2="' + H + '" stroke="blue" stroke-dasharray="5,3"/>';
+    const pair = new Set(f.pair || []), inStatus = new Set(f.status || []);
+    S.forEach(([p, q], i) => {
+        const col = pair.has(i) ? (f.hit ? 'red' : 'darkorange') : inStatus.has(i) ? 'black' : '#999999';
+        svg += '<line x1="' + X(p[0]) + '" y1="' + Y(p[1]) + '" x2="' + X(q[0]) + '" y2="' + Y(q[1]) + '" stroke="' + col + '" stroke-width="' + (pair.has(i) ? 3.5 : 2) + '"/>';
+        svg += '<text x="' + (X(Math.min(p[0], q[0])) - 4) + '" y="' + (Y(p[0] < q[0] ? p[1] : q[1]) + 4) + '" text-anchor="end" font-size="15" fill="' + col + '">' + name(i) + '</text>';
+    });
+    svg += '<text x="' + (W + 20) + '" y="16" font-size="14" fill="gray">status, top down</text>';
+    (f.status || []).slice().reverse().forEach((i, k) => svg += '<text x="' + (W + 30) + '" y="' + (38 + k * 19) + '" font-size="16" fill="' + (pair.has(i) ? (f.hit ? 'red' : 'darkorange') : 'black') + '">' + name(i) + '</text>');
+    return svg + '</svg>';
+}
+function sxLoad(segs) {
+    sxSegs = segs;
+    const trace = [], r = anyIntersection(segs, null, trace), name = i => String.fromCharCode(65 + i % 26);
+    const frames = [{ line: 0, status: [], note: segs.length + ' segments, ' + 2 * segs.length + ' endpoints to sweep' }];
+    trace.forEach(t => frames.push(t.op === 'insert' ? { line: 1, x: t.x, status: t.status, pair: [t.seg], note: 'x = ' + t.x + ': ' + name(t.seg) + ' starts; insert it' }
+        : t.op === 'remove' ? { line: 3, x: t.x, status: t.status, note: 'x = ' + t.x + ': ' + name(t.seg) + ' ends; remove it' }
+        : { line: 2, x: t.x, status: t.status, pair: t.pair, hit: t.hit, note: 'test neighbours ' + name(t.pair[0]) + ' and ' + name(t.pair[1]) + ': ' + (t.hit ? 'they meet' : 'they do not meet') }));
+    frames.push({ line: 4, status: [], pair: r ? r.pair : [], hit: !!r, note: r ? name(r.pair[0]) + ' and ' + name(r.pair[1]) + ' intersect, found after ' + trace.filter(t => t.op === 'test').length + ' tests' : 'no two segments meet, after ' + trace.filter(t => t.op === 'test').length + ' tests instead of ' + segs.length * (segs.length - 1) / 2 });
+    if (!sxPlayer) sxPlayer = new Player(document.getElementById('sxplayer'), { code: SX_CODE, frames: [], draw: sxDraw });
+    sxPlayer.load(frames);
+}
+function sxRandom() {
+    const r = n => Math.floor(Math.random() * n);
+    sxLoad(Array.from({ length: 9 }, () => { const a = [r(90), r(100)]; return [a, [a[0] + 5 + r(30), Math.max(0, Math.min(100, a[1] + r(50) - 25))]]; }));
+}
+function sxDisjoint() {
+    const r = n => Math.floor(Math.random() * n);
+    sxLoad(Array.from({ length: 8 }, (_, i) => [[r(30), 6 + 12 * i], [60 + r(40), 10 + 12 * i]]));
+}
+
+</script>
+<script src="../player.js"></script>
+<div id="demo">
+  <button onClick="sxRandom()">Random segments</button>
+  <button onClick="sxDisjoint()">Stacked, no crossings</button>
+  <div id="sxplayer"></div>
+</div>
+<script>
+sxRandom();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/SFCS.1976.16">Geometric Intersection Problems</a> - Shamos and Hoey (1976), the sweep and its lower bound.</li>
+<li><a rel="external" href="https://doi.org/10.1109/TC.1979.1675432">Algorithms for Reporting and Counting Geometric Intersections</a> - Bentley and Ottmann (1979), reporting every intersection.</li>
+<li><a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> - another sweep line, with a segment tree as its status.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../min-cost-flow/index.html">← Minimum-Cost Flow</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

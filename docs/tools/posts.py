@@ -335,4 +335,7 @@ POSTS = [
     ('min-cost-flow', 'Minimum-Cost Flow',
      'Sending flow through a network as cheaply as possible, one cheapest residual path at a time, with potentials for Dijkstra.',
      ['graphs']),
+    ('segment-intersection', 'Segment Intersection by Sweep',
+     'Whether any two of n segments cross, in O(n log n), by sweeping a line and testing only neighbours along it.',
+     ['geometry']),
 ]

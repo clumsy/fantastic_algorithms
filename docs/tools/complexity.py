@@ -330,6 +330,9 @@ TEXT = {
 "min-cost-flow": (
  "One Dijkstra run per augmenting path: $O(V^2)$ with an array, $O(E \\log V)$ with a heap, and at most $F$ paths for a flow of $F$ integer units.",
  "$O(V + E)$ for the residual network with its reverse edges, the potentials and the distances."),
+"segment-intersection": (
+ "$O(n \\log n)$ with a balanced search tree for the status: $2n$ events, each an insertion or deletion and at most two tests. The demo's array version has $O(n)$ insertions, $O(n^2)$ in the worst case.",
+ "$O(n)$ for the sorted events and the status."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -444,4 +447,5 @@ SHORT = {
 "burrows-wheeler": ("$O(n \\log^2 n)$ as written, $O(n)$ inverse", "$O(n)$"),
 "stoer-wagner": ("$O(V^3)$; $O(VE + V^2 \\log V)$ with a heap", "$O(V^2)$"),
 "min-cost-flow": ("$O(F \\cdot E \\log V)$ with a heap", "$O(V + E)$"),
+"segment-intersection": ("$O(n \\log n)$", "$O(n)$"),
 }

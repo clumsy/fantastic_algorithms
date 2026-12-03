@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="704pt" height="494pt" viewBox="0 0 704 494" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M268,27.599999999999973 L268,430.40000000000003" fill="none" stroke="blue" stroke-width="1.5" stroke-dasharray="5,2"/>
+<text x="268" y="23.599999999999973" text-anchor="middle" font-family="Times,serif" font-size="11" fill="blue">sweep line</text>
+<path d="M78,362 L382,286" fill="none" stroke="red" stroke-width="2.5"/>
+<text x="70" y="366" text-anchor="end" font-family="Times,serif" font-size="13" fill="red">A</text>
+<path d="M116,172 L344,96" fill="none" stroke="black" stroke-width="1.5"/>
+<text x="108" y="176" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">B</text>
+<path d="M154,248 L458,400" fill="none" stroke="red" stroke-width="2.5"/>
+<text x="146" y="252" text-anchor="end" font-family="Times,serif" font-size="13" fill="red">C</text>
+<path d="M230,191.0 L496,172" fill="none" stroke="black" stroke-width="1.5"/>
+<text x="222" y="195.0" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">D</text>
+<path d="M306,267.0 L420,210" fill="none" stroke="black" stroke-width="1.5"/>
+<text x="298" y="271.0" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">E</text>
+<path d="M192,58 L268,96" fill="none" stroke="black" stroke-width="1.5"/>
+<text x="184" y="62" text-anchor="end" font-family="Times,serif" font-size="13" fill="black">F</text>
+<circle cx="280.66666666666663" cy="311.3333333333333" r="5" fill="red" stroke="red" stroke-width="1"/>
+<text x="544" y="40" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">order at x = 6, top to bottom:</text>
+<text x="554" y="64" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">F</text>
+<text x="554" y="82" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">B</text>
+<text x="554" y="100" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">D</text>
+<text x="554" y="118" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">C</text>
+<text x="554" y="136" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">A</text>
+<text x="14" y="466" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">A and C become neighbours when C enters at x = 3, so their test catches the crossing (red) before the sweep reaches it;</text>
+<text x="14" y="482" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">segments that are never neighbours in the order are never compared</text>
+</svg>
