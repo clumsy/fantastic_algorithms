@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="480pt" height="304pt" viewBox="0 0 480 304" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M60,250 L450,250" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M60,20 L60,250" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M57,20.0 L60,20.0" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="54" y="24.0" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<path d="M57,77.5 L60,77.5" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="54" y="81.5" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">1e-4</text>
+<path d="M57,135.0 L60,135.0" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="54" y="139.0" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">1e-8</text>
+<path d="M57,192.5 L60,192.5" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="54" y="196.5" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">1e-12</text>
+<path d="M57,250.0 L60,250.0" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="54" y="254.0" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">1e-16</text>
+<text x="60.0" y="264" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<text x="125.0" y="264" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<text x="206.25" y="264" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">10</text>
+<text x="287.5" y="264" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">15</text>
+<text x="368.75" y="264" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">20</text>
+<text x="450.0" y="264" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">25</text>
+<text x="255.0" y="280" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">evaluations of eˣ on [0, 1]</text>
+<text x="16" y="135.0" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">error</text>
+<path d="M60.0,36.6 L76.2,69.1 L92.5,107.5 L108.8,149.8 L125.0,195.2 L141.2,250.0 L157.5,245.0 L173.8,245.0 L190.0,245.0 L206.2,245.0 L222.5,245.0 L238.8,238.2" fill="none" stroke="blue" stroke-width="1.5"/>
+<circle cx="60.0" cy="36.64103107492453" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="76.25" cy="69.07670196772526" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="92.5" cy="107.45789082509732" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="108.75" cy="149.80816896900427" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="125.0" cy="195.15182058393108" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="141.25" cy="250.0" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="157.5" cy="245.01992175882594" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="173.75" cy="245.01992175882594" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="190.0" cy="245.01992175882594" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="206.25" cy="245.01992175882594" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="222.5" cy="245.01992175882594" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="238.75" cy="238.1613037222308" r="2.5" fill="blue" stroke="blue" stroke-width="1"/>
+<path d="M60,288 L80,288" fill="none" stroke="blue" stroke-width="1.5"/>
+<text x="86" y="292" text-anchor="start" font-family="Times,serif" font-size="12" fill="blue">Gauss</text>
+<path d="M92.5,66.5 L125.0,83.7 L157.5,93.8 L190.0,101.0 L222.5,106.5 L255.0,111.1 L287.5,114.9 L320.0,118.3 L352.5,121.2 L385.0,123.9 L417.5,126.2 L450.0,128.4" fill="none" stroke="red" stroke-width="1.5"/>
+<circle cx="92.5" cy="66.53300941738797" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="125.0" cy="83.70482907776339" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="157.5" cy="93.8043759507132" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="190.0" cy="100.97933900003648" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="222.5" cy="106.54748904345084" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="255.0" cy="111.098141516348" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="287.5" cy="114.94621337914882" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="320.0" cy="118.27986196019242" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="352.5" cy="121.22052288368756" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="385.0" cy="123.8511428595906" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="417.5" cy="126.23089985582098" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="450.0" cy="128.4034968828451" r="2.5" fill="red" stroke="red" stroke-width="1"/>
+<path d="M170,288 L190,288" fill="none" stroke="red" stroke-width="1.5"/>
+<text x="196" y="292" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">Simpson</text>
+<path d="M76.2,32.2 L92.5,40.8 L108.8,45.9 L125.0,49.4 L141.2,52.2 L157.5,54.5 L173.8,56.4 L190.0,58.1 L206.2,59.6 L222.5,60.9 L238.8,62.1 L255.0,63.2 L271.2,64.2 L287.5,65.1 L303.8,65.9 L320.0,66.8 L336.2,67.5 L352.5,68.2 L368.8,68.9 L385.0,69.5 L401.2,70.1 L417.5,70.7 L433.8,71.3 L450.0,71.8" fill="none" stroke="black" stroke-width="1.5"/>
+<circle cx="76.25" cy="32.236217560915634" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="92.5" cy="40.814273083762025" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="108.75" cy="45.862525765526726" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="125.0" cy="49.44947002643002" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="141.25" cy="52.23329549001193" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="157.5" cy="54.50848592775764" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="173.75" cy="56.4324398947569" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="190.0" cy="58.099210960964406" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="206.25" cy="59.56950491654353" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="222.5" cy="60.884788787295484" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="238.75" cy="62.07464795446628" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="255.0" cy="63.16093176481962" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="271.25" cy="64.16023545235663" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="287.5" cy="65.08546030085127" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="303.75" cy="65.9468345603392" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="320.0" cy="66.7526043721028" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="336.25" cy="67.5095149550766" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="352.5" cy="68.22315409859033" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="368.75" cy="68.89820269250734" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="385.0" cy="69.5386209406668" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="401.25" cy="70.14778910682827" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="417.5" cy="70.72861549662272" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="433.75" cy="71.28362042219426" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="450.0" cy="71.81500228732968" r="2.5" fill="black" stroke="black" stroke-width="1"/>
+<path d="M280,288 L300,288" fill="none" stroke="black" stroke-width="1.5"/>
+<text x="306" y="292" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">trapezoid</text>
+</svg>

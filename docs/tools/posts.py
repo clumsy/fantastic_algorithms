@@ -341,4 +341,7 @@ POSTS = [
     ('delaunay', 'Delaunay Triangulation',
      'The triangulation whose circumcircles are all empty, built by cutting a hole around each new point and filling it, with its dual Voronoi diagram.',
      ['geometry']),
+    ('gaussian-quadrature', 'Gaussian Quadrature',
+     'Integrate with n samples placed at the roots of a Legendre polynomial, exact for every polynomial of degree up to 2n - 1.',
+     ['numeric']),
 ]

@@ -336,6 +336,9 @@ TEXT = {
 "delaunay": (
  "$O(n^2)$ as written, since each insertion tests every triangle; $O(n \\log n)$ expected with a random insertion order and point location by walking through the triangulation.",
  "$O(n)$: $2n - 2 - h$ triangles for $n$ points, $h$ of them on the hull."),
+"gaussian-quadrature": (
+ "$O(n)$ evaluations of $f$ per integral; $O(n^2)$ once per $n$ to find the points and weights by Newton's method with the three-term recurrence.",
+ "$O(n)$ for the points and weights."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -452,4 +455,5 @@ SHORT = {
 "min-cost-flow": ("$O(F \\cdot E \\log V)$ with a heap", "$O(V + E)$"),
 "segment-intersection": ("$O(n \\log n)$", "$O(n)$"),
 "delaunay": ("$O(n^2)$ as written, $O(n \\log n)$ expected randomised", "$O(n)$"),
+"gaussian-quadrature": ("$O(n)$ evaluations; $O(n^2)$ for the nodes", "$O(n)$"),
 }
