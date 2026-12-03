@@ -333,6 +333,9 @@ TEXT = {
 "segment-intersection": (
  "$O(n \\log n)$ with a balanced search tree for the status: $2n$ events, each an insertion or deletion and at most two tests. The demo's array version has $O(n)$ insertions, $O(n^2)$ in the worst case.",
  "$O(n)$ for the sorted events and the status."),
+"delaunay": (
+ "$O(n^2)$ as written, since each insertion tests every triangle; $O(n \\log n)$ expected with a random insertion order and point location by walking through the triangulation.",
+ "$O(n)$: $2n - 2 - h$ triangles for $n$ points, $h$ of them on the hull."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -448,4 +451,5 @@ SHORT = {
 "stoer-wagner": ("$O(V^3)$; $O(VE + V^2 \\log V)$ with a heap", "$O(V^2)$"),
 "min-cost-flow": ("$O(F \\cdot E \\log V)$ with a heap", "$O(V + E)$"),
 "segment-intersection": ("$O(n \\log n)$", "$O(n)$"),
+"delaunay": ("$O(n^2)$ as written, $O(n \\log n)$ expected randomised", "$O(n)$"),
 }

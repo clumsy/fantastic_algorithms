@@ -338,4 +338,7 @@ POSTS = [
     ('segment-intersection', 'Segment Intersection by Sweep',
      'Whether any two of n segments cross, in O(n log n), by sweeping a line and testing only neighbours along it.',
      ['geometry']),
+    ('delaunay', 'Delaunay Triangulation',
+     'The triangulation whose circumcircles are all empty, built by cutting a hole around each new point and filling it, with its dual Voronoi diagram.',
+     ['geometry']),
 ]

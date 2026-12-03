@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Delaunay Triangulation</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Delaunay Triangulation</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Delaunay triangulation of a set of points:
+the triangulation in which no point lies inside the circumcircle of any
+triangle. Among all triangulations it maximises the smallest angle, so
+it avoids thin slivers, which is why meshes for finite-element
+simulations, terrain models and interpolation start from it. Its dual is
+the Voronoi diagram, which splits the plane into the regions closest to
+each point. The Bowyer-Watson algorithm, published independently by
+both in 1981, inserts the points one at a time and repairs the
+triangulation around each. I'm fond of it because the repair step is a
+hole cut out and filled in, with no case analysis at all.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>A good triangulation avoids long thin triangles, and a triangle is fat exactly when its circumscribed circle does not reach out to swallow other points. So insist that no circle contains another point. When a new point arrives, the triangles whose circles now contain it are the only ones that break the rule; cut them out, and the hole they leave can be filled by joining the new point to its rim.</p>
+
+<h3 id="empty-circles">Empty Circles</h3>
+<p>Through any three points not on a line there is exactly one circle.
+A triangle of the point set is <em>Delaunay</em> if its circle contains
+no other point. For points in general position, no four on a circle,
+these triangles fit together into a triangulation of the convex hull,
+and it is unique. It has $2n - 2 - h$ triangles for $n$ points of which
+$h$ lie on the hull:</p>
+<img src="img/triangulation.svg" alt="fourteen points with their Delaunay triangulation; the empty circumcircle of one triangle is drawn in blue, and the inner edges of the Voronoi diagram are dashed" style="display: block; width: 65%; margin: 2em auto;"/>
+<p>Joining the circumcentres of every two triangles that share an edge
+gives the Voronoi diagram: a circumcentre is equally far from its three
+points and closer to them than to any other, since the circle is
+empty.</p>
+
+<h3 id="bowyer-watson">Bowyer-Watson</h3>
+<p>Start with one huge triangle around all the points and insert the
+points one at a time. A new point $p$ lies inside the circumcircle of
+some triangles. Those triangles are no longer Delaunay, and together
+they form a star-shaped hole around $p$. Remove them, and join $p$ to
+every edge of the hole's boundary. The new triangles are Delaunay, and
+the rest were not affected. At the end, drop the triangles that use a
+corner of the starting triangle.</p>
+<p>Choosing the starting triangle is the subtle part. Far-away corners
+seem to work, but a corner at a finite distance can lie inside a
+circumcircle of real points and remove a hull triangle; with a corner
+$20$ times the size of the input, the demo's tests found missing
+triangles. The demo's code puts the three corners at infinity instead,
+in three directions, and decides "inside the circle" for a triangle with
+infinite corners exactly: its circle is then a half-plane. Each
+insertion as written checks every triangle, so the algorithm is $O(n^2)$;
+locating the point by walking through the triangulation, with the
+points in random order, brings it to $O(n \log n)$ expected.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>bowyer_watson(P) {
+  T <- { a triangle containing all of P }
+  for p in P {
+    bad <- triangles of T whose circumcircle contains p
+    boundary <- edges that belong to exactly one triangle of bad
+    T <- T - bad + { (e, p) for each edge e of boundary }
+  }
+  return the triangles of T that use no corner of the first triangle
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n^2)$ as written, $O(n \log n)$ expected randomised" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n^2)$ as written, since each insertion tests every triangle; $O(n \log n)$ expected with a random insertion order and point location by walking through the triangulation.</li>
+<li><strong>Memory:</strong> $O(n)$: $2n - 2 - h$ triangles for $n$ points, $h$ of them on the hull.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Drag the points, click to add one, or double-click to remove one.
+The triangulation is recomputed as you go; tick the boxes to show the
+circumcircles or the edges of the Voronoi diagram between neighbouring
+triangles.</p>
+
+<script>
+
+// BEGIN core
+// Delaunay triangulation by Bowyer-Watson: insert points one at a time; the
+// triangles whose circumcircle contains the new point form a cavity, which is
+// re-triangulated by joining its boundary to the point. Starts from a "super
+// triangle" around everything and drops the triangles that touch it at the end.
+function circumcircle(a, b, c) {
+    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+    const a2 = a[0] * a[0] + a[1] * a[1], b2 = b[0] * b[0] + b[1] * b[1], c2 = c[0] * c[0] + c[1] * c[1];
+    const x = (a2 * (b[1] - c[1]) + b2 * (c[1] - a[1]) + c2 * (a[1] - b[1])) / d;
+    const y = (a2 * (c[0] - b[0]) + b2 * (a[0] - c[0]) + c2 * (b[0] - a[0])) / d;
+    return { x, y, r2: (a[0] - x) ** 2 + (a[1] - y) ** 2 };
+}
+
+// The three corners of the starting triangle are points at infinity, in the directions
+// DIRS. A circle through one or two of them is a half-plane, so the inside-the-circle
+// test stays exact for any input, with no "big enough" super triangle to choose.
+const DIRS = [[0, 1], [-0.8660254, -0.5], [0.8660254, -0.5]];
+const orient2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+
+function delaunay(points, trace = null) {        // returns triangles as index triples
+    const n = points.length;
+    if (n < 3) return [];
+    const real = v => v < n;
+    const inside = (t, p) => {                    // is p strictly inside t's circumcircle?
+        const inf = t.v.filter(v => !real(v)), fin = t.v.filter(real);
+        if (inf.length === 0) return (p[0] - t.cc.x) ** 2 + (p[1] - t.cc.y) ** 2 < t.cc.r2;
+        if (inf.length === 3) return true;
+        if (inf.length === 1) {                   // the half-plane beyond the real edge, towards the infinite corner
+            const [a, b] = fin.map(v => points[v]), w = DIRS[inf[0] - n], far = [a[0] + w[0], a[1] + w[1]];
+            return orient2(a, b, p) * orient2(a, b, far) > 0;
+        }
+        const a = points[fin[0]], w1 = DIRS[inf[0] - n], w2 = DIRS[inf[1] - n];     // two infinite corners
+        const b = [a[0] + w2[0] - w1[0], a[1] + w2[1] - w1[1]], far = [a[0] + w1[0], a[1] + w1[1]];
+        return orient2(a, b, p) * orient2(a, b, far) > 0;
+    };
+    const make = (a, b, c) => ({ v: [a, b, c], cc: real(a) && real(b) && real(c) ? circumcircle(points[a], points[b], points[c]) : null });
+    let tris = [make(n, n + 1, n + 2)];
+    for (let i = 0; i < n; i++) {
+        const p = points[i], bad = [], keep = [];
+        for (const t of tris) (inside(t, p) ? bad : keep).push(t);
+        const edges = new Map();                  // cavity boundary: edges of exactly one bad triangle
+        for (const t of bad) for (let k = 0; k < 3; k++) {
+            const a = t.v[k], b = t.v[(k + 1) % 3], key = a < b ? a + ',' + b : b + ',' + a;
+            edges.set(key, edges.has(key) ? null : [a, b]);
+        }
+        tris = keep;
+        const fresh = [...edges.values()].filter(Boolean).map(e => make(e[0], e[1], i));
+        tris.push(...fresh);
+        if (trace) trace.push({ point: i, removed: bad.map(t => t.v), added: fresh.map(t => t.v) });
+    }
+    return tris.filter(t => t.v.every(real)).map(t => t.v);
+}
+
+// the Voronoi diagram is dual: each Delaunay edge becomes the segment between the
+// circumcentres of its two triangles
+function voronoiEdges(points, tris) {
+    const byEdge = new Map(), out = [];
+    tris.forEach(t => {
+        const c = circumcircle(points[t[0]], points[t[1]], points[t[2]]);
+        for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], key = a < b ? a + ',' + b : b + ',' + a; (byEdge.get(key) || byEdge.set(key, []).get(key)).push([c.x, c.y]); }
+    });
+    for (const cs of byEdge.values()) if (cs.length === 2) out.push(cs);
+    return out;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let dlP = [];
+function dlRandom(n) {
+    dlP.length = 0;
+    for (let i = 0; i < n; i++) dlP.push([20 + Math.round(Math.random() * 460), 20 + Math.round(Math.random() * 300)]);
+    dlDraw();
+}
+function dlDraw() {
+    const T = dlP.length >= 3 ? delaunay(dlP) : [], circles = document.getElementById('dlcc').checked, vor = document.getElementById('dlvor').checked;
+    let svg = '<svg viewBox="0 0 500 340" width="500" style="max-width: 100%; cursor: crosshair; border: 1px solid #ccc;" xmlns="http://www.w3.org/2000/svg" aria-label="points and their Delaunay triangulation"><defs><clipPath id="dlclip"><rect width="500" height="340"/></clipPath></defs><g clip-path="url(#dlclip)">';
+    if (vor) voronoiEdges(dlP, T).forEach(([a, b]) => svg += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="blue" stroke-dasharray="4,3"/>');
+    T.forEach(([a, b, c]) => {
+        svg += '<polygon points="' + [a, b, c].map(i => dlP[i].join(',')).join(' ') + '" fill="none" stroke="black" stroke-width="1.2"/>';
+        if (circles) { const cc = circumcircle(dlP[a], dlP[b], dlP[c]); svg += '<circle cx="' + cc.x + '" cy="' + cc.y + '" r="' + Math.sqrt(cc.r2) + '" fill="none" stroke="#999999" stroke-width="0.8"/>'; }
+    });
+    dlP.forEach(([x, y], i) => svg += '<circle data-i="' + i + '" cx="' + x + '" cy="' + y + '" r="6" fill="white" stroke="black" stroke-width="1.5" style="cursor: grab;"/>');
+    document.getElementById('dlfig').innerHTML = svg + '</g></svg>';
+    document.getElementById('dlnote').textContent = dlP.length + ' points, ' + T.length + ' triangles.';
+}
+function dlInit() {
+    dlRandom(18);
+    editable(document.getElementById('dlfig'), { points: dlP, add: true, remove: true, onChange: dlDraw });
+}
+function dlGrowth() {
+    growthChart(document.getElementById('dlgrowth'), { sizes: [250, 1000, 4000],
+        make: n => Array.from({ length: n }, () => [Math.random(), Math.random()]),
+        methods: [{ name: 'Bowyer-Watson', run: P => delaunay(P).length, order: n => n * n },
+                  { name: 'test every triangle', run: P => { let c = 0; const n = P.length; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) { const cc = circumcircle(P[i], P[j], P[k]); let empty = true; for (let m = 0; m < n && empty; m++) if (m !== i && m !== j && m !== k && (P[m][0] - cc.x) ** 2 + (P[m][1] - cc.y) ** 2 < cc.r2) empty = false; if (empty) c++; } return c; }, order: n => n ** 4 }],
+        same: (a, b) => a === b });
+}
+
+</script>
+<script src="../livefig.js"></script>
+<script src="../growth.js"></script>
+<div id="demo">
+  <button onClick="dlRandom(18)">Random points</button>
+  <label><input type="checkbox" id="dlcc" onchange="dlDraw()" /> circumcircles</label>
+  <label><input type="checkbox" id="dlvor" onchange="dlDraw()" /> Voronoi edges</label>
+  <div id="dlfig"></div>
+  <p id="dlnote"></p>
+  <p>The growth chart triangulates $n$ random points with Bowyer-Watson, and by testing every triple of points for an empty circle, which is $O(n^4)$.</p>
+  <div id="dlgrowth"></div>
+</div>
+<script>
+dlInit(); dlGrowth();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1093/comjnl/24.2.162">Computing Dirichlet Tessellations</a> - Bowyer (1981).</li>
+<li><a rel="external" href="https://doi.org/10.1093/comjnl/24.2.167">Computing the n-dimensional Delaunay Tessellation with Application to Voronoi Polytopes</a> - Watson (1981).</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-540-77974-2">Computational Geometry: Algorithms and Applications</a> - de Berg, Cheong, van Kreveld and Overmars (2008), chapter 9, the randomised incremental algorithm.</li>
+<li><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> - the outline of the triangulation.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../segment-intersection/index.html">← Segment Intersection by Sweep</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
