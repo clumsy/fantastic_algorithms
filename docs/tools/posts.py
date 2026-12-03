@@ -311,4 +311,7 @@ POSTS = [
     ('skip-list', 'Skip Lists',
      'A sorted linked list with randomly chosen express lanes: O(log n) search and insertion without any rebalancing.',
      ['data structures', 'randomized']),
+    ('union-find', 'Union-Find',
+     'Merging sets and asking whether two elements share one, in almost constant time, with union by rank and path compression.',
+     ['data structures', 'graphs']),
 ]

@@ -1,0 +1,12 @@
+digraph rank {
+  rankdir=BT;
+  node [shape=circle, fontname="Times"];
+  edge [fontname="Times"];
+  a0 [label="0", penwidth=2, xlabel=<<font color="gray">rank 2</font>>];
+  a1 [label="1"]; a2 [label="2"]; a3 [label="3"];
+  b4 [label="4", color=blue, fontcolor=blue, xlabel=<<font color="gray">rank 1</font>>];
+  b5 [label="5"];
+  a1 -> a0; a2 -> a0; a3 -> a2;
+  b5 -> b4;
+  b4 -> a0 [color=blue, penwidth=2];
+}

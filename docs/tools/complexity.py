@@ -306,6 +306,9 @@ TEXT = {
 "skip-list": (
  "$O(\\log n)$ expected for search, insertion and deletion: about $\\log_2 n$ levels, and about two steps per level on average.",
  "$O(n)$ expected: with promotion probability $1/2$ a node has two pointers on average."),
+"union-find": (
+ "$O(\\alpha(n))$ amortised per operation with union by rank and path compression, where the inverse Ackermann function $\\alpha$ is at most $4$ for any practical $n$. With either heuristic alone it is $O(\\log n)$; with neither, a find can take $O(n)$.",
+ "$O(n)$: a parent and a rank per element."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -412,4 +415,5 @@ SHORT = {
 "bloom-filter": ("$O(k)$ per insertion or query", "$1.44 \\log_2(1/\\varepsilon)$ bits per element"),
 "hyperloglog": ("$O(1)$ per item, $O(m)$ per estimate", "$6m$ bits, error $1.04 / \\sqrt{m}$"),
 "skip-list": ("$O(\\log n)$ expected per operation", "$O(n)$ expected, about $2$ pointers per node"),
+"union-find": ("$O(\\alpha(n))$ amortised", "$O(n)$"),
 }

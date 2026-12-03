@@ -1,0 +1,12 @@
+digraph before {
+  rankdir=BT;
+  node [shape=circle, fontname="Times"];
+  edge [fontname="Times"];
+  0 [penwidth=2];
+  1 -> 0; 3 -> 1; 5 -> 2;
+  2 -> 0 [color=red, penwidth=2];
+  4 -> 2 [color=red, penwidth=2];
+  6 -> 4 [color=red, penwidth=2];
+  7 -> 6 [color=red, penwidth=2];
+  7 [color=red, fontcolor=red];
+}
