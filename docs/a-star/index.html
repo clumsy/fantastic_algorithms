@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>A* Search</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>A* Search</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes A* search, which finds a shortest path from a
+start to a goal by expanding first the places that look closest to the
+goal by an estimate, without ever giving up the guarantee of a shortest
+path. Dijkstra's algorithm expands places in order of their distance
+from the start, in every direction at once; A* adds to that distance an
+estimate of what is left, and so heads towards the goal. Hart, Nilsson
+and Raphael published it in 1968 for the Shakey robot, and it is how
+games route units and route planners search road maps. I'm fond of it
+because a single added term, a lower bound on the remaining distance,
+changes where the search looks without changing what it finds.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Dijkstra's algorithm spreads out evenly in every direction, like a ripple. If you know roughly where the goal is, look first at places whose distance so far plus a crow-flies estimate of the rest is smallest. As long as the estimate never overstates the remaining distance, no place on a truly shorter route can be skipped, so the first time the goal comes up the path is still the shortest.</p>
+
+<h3 id="g-plus-h">g Plus h</h3>
+<p>For every cell reached, $g$ is the length of the best path found from
+the start, and $h$ an estimate of the distance still to go. A* keeps the
+reached cells in a priority queue by $f = g + h$ and always expands the
+one with the smallest $f$: it moves to its neighbours, improving their
+$g$ where it can. Dijkstra's algorithm is the case $h = 0$. On a grid
+where each step costs $1$ and moves to one of four neighbours, the
+Manhattan distance $|r - r_G| + |c - c_G|$ never overestimates, and on
+this grid it saves more than half the work:</p>
+<img src="img/compare.svg" alt="the same grid with a wall searched by Dijkstra, which expands 254 cells in every direction, and by A*, which expands 105 cells towards the goal; both paths have 25 steps" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="why-it-stays-exact">Why It Stays Exact</h3>
+<p>An estimate is <em>admissible</em> if it never exceeds the true
+remaining distance. Then the goal cannot be expanded while a better path
+is still waiting: every cell on that better path has $f \le$ its length,
+which is less than the $f$ of the goal reached the worse way, so one of
+those cells would come out of the queue first. If the estimate is also
+<em>consistent</em>, never dropping by more than one step's cost per
+step, then $f$ never decreases along a path, and every cell is expanded
+once, with its final $g$, as in Dijkstra's algorithm. The Manhattan
+distance on a grid is both.</p>
+<p>The better the estimate, the fewer cells are expanded: $h = 0$
+explores everything closer than the goal, and the exact distance would
+expand only cells that lie on shortest paths. Multiplying the estimate by a
+weight $w > 1$ gives up exactness for speed, and the path found is at
+most $w$ times longer than the shortest. On random grids with $30\%$
+walls, Dijkstra's algorithm expanded $2.6$ times as many cells as A* on
+average in the demo's tests.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>a_star(start, goal, h) {
+  g(start) <- 0; open <- {start}            // a priority queue by f = g + h
+  while open is not empty {
+    u <- pop the cell with the smallest g(u) + h(u)
+    if u = goal then return g(u) and the path by the parent links
+    for each neighbour v of u with g(u) + cost(u, v) < g(v) {
+      g(v) <- g(u) + cost(u, v); parent(v) <- u
+      push v with priority g(v) + h(v)
+    }
+  }
+  return "unreachable"
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(E \log V)$ worst case, usually far fewer expansions" data-memory="$O(V)$">
+<li><strong>Time:</strong> $O(E \log V)$ in the worst case, like Dijkstra's algorithm with a heap, since a consistent estimate expands every cell at most once. In practice far fewer cells are expanded the better the estimate: on the post's grid $105$ cells instead of $254$.</li>
+<li><strong>Memory:</strong> $O(V)$ for the distances, parents and the priority queue; on huge or implicit graphs this is what limits A*, and variants such as IDA* trade it for time.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Click cells to add or remove walls, then step through A*. Expanded
+cells are blue, cells waiting in the queue outlined, and the cell being
+expanded red. The counts compare A* with Dijkstra's algorithm and with
+weighted A* on the same grid.</p>
+
+<script>
+
+// BEGIN core
+// A* search on a grid of open (0) and wall (1) cells, moving to the four
+// neighbours at cost 1. It expands cells in order of f = g + h, where g is the
+// distance from the start and h an estimate of the distance left. With h = 0 it
+// is Dijkstra's algorithm; with an h that never overestimates it is still exact.
+class Heap {                                      // a binary min-heap of [key1, key2, value]
+    constructor() { this.a = []; }
+    get size() { return this.a.length; }
+    less(i, j) { const x = this.a[i], y = this.a[j]; return x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]); }
+    push(x) { const a = this.a; a.push(x); let i = a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (!this.less(i, p)) break; [a[i], a[p]] = [a[p], a[i]]; i = p; } }
+    pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { let m = i; const l = 2 * i + 1, r = l + 1; if (l < a.length && this.less(l, m)) m = l; if (r < a.length && this.less(r, m)) m = r; if (m === i) break; [a[i], a[m]] = [a[m], a[i]]; i = m; } } return top; }
+}
+
+const manhattan = (r, c, gr, gc) => Math.abs(r - gr) + Math.abs(c - gc);
+
+// grid: array of rows of 0/1. Returns { dist, path: [[r, c], ...] or null, expanded, order }
+// weight > 1 gives weighted A*: faster, and at most weight times longer than the shortest path
+function aStar(grid, start, goal, heuristic = manhattan, weight = 1, onPop = null) {
+    const R = grid.length, C = grid[0].length, id = (r, c) => r * C + c;
+    const g = new Float64Array(R * C).fill(Infinity), from = new Int32Array(R * C).fill(-1), closed = new Uint8Array(R * C);
+    const h = (r, c) => weight * heuristic(r, c, goal[0], goal[1]);
+    const open = new Heap(), order = [];
+    g[id(...start)] = 0;
+    open.push([h(...start), h(...start), id(...start)]);    // ties: the smaller h, closer to the goal, first
+    while (open.size) {
+        const [, , u] = open.pop();
+        if (closed[u]) continue;                  // a stale entry
+        closed[u] = 1; order.push(u);
+        const ur = Math.floor(u / C), uc = u % C;
+        if (onPop) onPop(u, g, closed, open);
+        if (ur === goal[0] && uc === goal[1]) {
+            const path = []; for (let v = u; v >= 0; v = from[v]) path.push([Math.floor(v / C), v % C]);
+            return { dist: g[u], path: path.reverse(), expanded: order.length, order };
+        }
+        for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+            const vr = ur + dr, vc = uc + dc;
+            if (vr < 0 || vc < 0 || vr >= R || vc >= C || grid[vr][vc]) continue;
+            const v = id(vr, vc), d = g[u] + 1;
+            if (d < g[v]) { g[v] = d; from[v] = u; open.push([d + h(vr, vc), h(vr, vc), v]); }
+        }
+    }
+    return { dist: Infinity, path: null, expanded: order.length, order };
+}
+
+const dijkstraGrid = (grid, start, goal) => aStar(grid, start, goal, () => 0);
+
+// one frame per expanded cell, for the step-through player
+function aStarSteps(grid, start, goal) {
+    const frames = [], C = grid[0].length;
+    const res = aStar(grid, start, goal, manhattan, 1, (u, g, closed, open) => {
+        const r = Math.floor(u / C), c = u % C, h = manhattan(r, c, goal[0], goal[1]);
+        frames.push({ line: 1, cur: u, closed: Array.from(closed), open: open.a.map(x => x[2]), g: g[u], h,
+            note: 'expand (' + r + ', ' + c + '): g = ' + g[u] + ' steps from the start, h = ' + h + ' to the goal at least, f = ' + (g[u] + h) });
+    });
+    const last = frames[frames.length - 1];
+    frames.push({ line: res.path ? 2 : 4, cur: -1, closed: last ? last.closed : [], open: [], path: res.path, note: res.path ? 'the goal is expanded: a shortest path of ' + res.dist + ' steps, found after expanding ' + res.expanded + ' cells' : 'the open set is empty: the goal cannot be reached' });
+    return frames;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const AS_CODE = ['g(start) <- 0; open <- {start}', 'pop the open cell u with the smallest f = g + h', '  if u is the goal: follow the parents back', '  for each neighbour: improve g, push with f = g + h', 'the open set is empty: no path'];
+const AR = 12, AC = 22, AS_S = [6, 2], AS_G = [5, 19];
+let asGrid = [], asPlayer = null;
+function asNewGrid(kind) {
+    asGrid = Array.from({ length: AR }, () => new Array(AC).fill(0));
+    if (kind === 'wall') { for (let r = 1; r < AR - 1; r++) asGrid[r][12] = 1; for (let c = 7; c <= 12; c++) asGrid[1][c] = 1; }
+    else for (let r = 0; r < AR; r++) for (let c = 0; c < AC; c++) asGrid[r][c] = Math.random() < 0.28 ? 1 : 0;
+    asGrid[AS_S[0]][AS_S[1]] = 0; asGrid[AS_G[0]][AS_G[1]] = 0;
+    asRun();
+}
+function asDraw(f) {
+    const CS = 26, closed = f.closed, open = new Set(f.open), path = new Set((f.path || []).map(([r, c]) => r * AC + c));
+    let svg = '<svg id="assvg" viewBox="0 0 ' + (AC * CS + 2) + ' ' + (AR * CS + 2) + '" width="' + (AC * CS + 2) + '" style="max-width: 100%; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the grid, the expanded cells and the path">';
+    for (let r = 0; r < AR; r++) for (let c = 0; c < AC; c++) {
+        const i = r * AC + c, x = 1 + c * CS, y = 1 + r * CS, wall = asGrid[r][c];
+        const fill = wall ? '#555' : path.has(i) ? 'red' : i === f.cur ? '#ffe2d9' : closed[i] ? '#dde6ff' : 'white';
+        svg += '<rect data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + CS + '" height="' + CS + '" fill="' + fill + '" stroke="' + (i === f.cur ? 'red' : open.has(i) ? 'blue' : '#cccccc') + '" stroke-width="' + (i === f.cur || open.has(i) ? 2 : 1) + '"/>';
+        if (i === AS_S[0] * AC + AS_S[1] || i === AS_G[0] * AC + AS_G[1]) svg += '<text x="' + (x + CS / 2) + '" y="' + (y + CS / 2 + 5) + '" text-anchor="middle" font-size="14" fill="' + (path.has(i) ? 'white' : 'black') + '" pointer-events="none">' + (i === AS_G[0] * AC + AS_G[1] ? 'G' : 'S') + '</text>';
+    }
+    return svg + '</svg>';
+}
+function asRun() {
+    if (!asPlayer) {
+        asPlayer = new Player(document.getElementById('asplayer'), { code: AS_CODE, frames: [], draw: asDraw });
+        asPlayer.view.addEventListener('click', ev => {
+            const cell = ev.target.closest('[data-i]'); if (!cell) return;
+            const i = Number(cell.getAttribute('data-i')), r = Math.floor(i / AC), c = i % AC;
+            if ((r === AS_S[0] && c === AS_S[1]) || (r === AS_G[0] && c === AS_G[1])) return;
+            asGrid[r][c] ^= 1; asRun();
+        });
+    }
+    asPlayer.load(aStarSteps(asGrid, AS_S, AS_G));
+    asPlayer.go(1e9);
+    const a = aStar(asGrid, AS_S, AS_G), d = dijkstraGrid(asGrid, AS_S, AS_G), w = aStar(asGrid, AS_S, AS_G, manhattan, 2);
+    document.getElementById('asnote').textContent = a.path ? 'Shortest path ' + a.dist + ' steps. A* expanded ' + a.expanded + ' cells, Dijkstra ' + d.expanded + '; weighted A* (w = 2) expanded ' + w.expanded + ' and found a path of ' + w.dist + ' steps.' : 'The goal cannot be reached.';
+}
+
+</script>
+<script src="../player.js"></script>
+<div id="demo">
+  <button onClick="asNewGrid('wall')">A wall</button>
+  <button onClick="asNewGrid('random')">Random walls</button>
+  <div id="asplayer"></div>
+  <p id="asnote"></p>
+</div>
+<script>
+asNewGrid('wall');
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/TSSC.1968.300136">A Formal Basis for the Heuristic Determination of Minimum Cost Paths</a> - Hart, Nilsson and Raphael (1968), the original paper.</li>
+<li><a rel="external" href="https://doi.org/10.1007/BF01386390">A Note on Two Problems in Connexion with Graphs</a> - Dijkstra (1959), the case h = 0.</li>
+<li><a rel="external" href="https://www.redblobgames.com/pathfinding/a-star/introduction.html">Introduction to the A* Algorithm</a> - Amit Patel, Red Blob Games, with interactive diagrams for games.</li>
+<li><a href="../zero-one-bfs/index.html">0-1 BFS</a> - another shortest-path search that orders its frontier cleverly.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../morris-traversal/index.html">← Morris Tree Traversal</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

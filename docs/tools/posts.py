@@ -287,4 +287,7 @@ POSTS = [
     ('morris-traversal', 'Morris Tree Traversal',
      'Walking a binary tree in order with no stack, by borrowing empty links as signposts back up and removing them after.',
      ['data structures']),
+    ('a-star', 'A* Search',
+     "Shortest paths that head for the goal: Dijkstra's algorithm ordered by distance so far plus a lower bound on the distance left.",
+     ['graphs']),
 ]

@@ -282,6 +282,9 @@ TEXT = {
 "morris-traversal": (
  "$O(n)$: every node is visited once, and the searches for in-order predecessors walk each edge at most twice in total.",
  "$O(1)$ extra: one pointer and the predecessor being searched for, instead of a stack of up to $n$ nodes on a degenerate tree. The tree is modified while it is walked, and restored."),
+"a-star": (
+ "$O(E \\log V)$ in the worst case, like Dijkstra's algorithm with a heap, since a consistent estimate expands every cell at most once. In practice far fewer cells are expanded the better the estimate: on the post's grid $105$ cells instead of $254$.",
+ "$O(V)$ for the distances, parents and the priority queue; on huge or implicit graphs this is what limits A*, and variants such as IDA* trade it for time."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -380,4 +383,5 @@ SHORT = {
 "counting-inversions": ("$O(n \\log n)$", "$O(n)$"),
 "pareto-front": ("$O(n \\log n)$ in 2D and 3D", "$O(n)$"),
 "morris-traversal": ("$O(n)$", "$O(1)$ extra"),
+"a-star": ("$O(E \\log V)$ worst case, usually far fewer expansions", "$O(V)$"),
 }
