@@ -291,6 +291,9 @@ TEXT = {
 "interval-tree": (
  "$O(\\log n + k)$ per query for $k$ answers: one node per level, and each scan stops one interval after its last answer. Building takes $O(n \\log^2 n)$ as written, sorting at every node, and $O(n \\log n)$ with the endpoints sorted once in advance.",
  "$O(n)$: each interval is stored at exactly one node, in two sorted lists."),
+"countdown": (
+ "$O(3^n)$ splits of the subsets of $n$ numbers, each combining every value of one part with every value of the other; for six numbers the demo's code combined $36{,}624$ pairs of values. The number of values grows quickly with $n$, so it suits small $n$.",
+ "One map of values, each with an expression, per subset: $31{,}290$ entries over the $63$ subsets of the post's game."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -392,4 +395,5 @@ SHORT = {
 "a-star": ("$O(E \\log V)$ worst case, usually far fewer expansions", "$O(V)$"),
 "optimal-bst": ("$O(n^2)$; $O(n^3)$ without Knuth's bounds", "$O(n^2)$"),
 "interval-tree": ("$O(\\log n + k)$ per query", "$O(n)$"),
+"countdown": ("$O(3^n)$ splits, times the values per subset", "the values of all $2^n$ subsets"),
 }

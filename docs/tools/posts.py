@@ -296,4 +296,7 @@ POSTS = [
     ('interval-tree', 'Interval Trees',
      'All the intervals containing a point in O(log n + k), with the intervals that straddle each centre kept at its node.',
      ['data structures', 'geometry']),
+    ('countdown', 'The Countdown Numbers Game',
+     'Reaching a target from six numbers with + − × ÷, by listing every value each subset of the numbers can make.',
+     ['combinatorics', 'dynamic programming']),
 ]
