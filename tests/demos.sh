@@ -9,6 +9,7 @@ CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 [ -x "$CHROME" ] || CHROME=$(command -v google-chrome || command -v chromium || true)
 [ -n "$CHROME" ] || { echo "Chrome not found; set CHROME" >&2; exit 1; }
 fails=0
+trap 'rm -f docs/*/__demo.html' EXIT INT TERM     # never leave a temporary page behind
 while IFS='|' read -r post js; do
   [ -n "$post" ] || continue
   if [ $# -gt 0 ]; then case " $* " in *" $post "*) ;; *) continue ;; esac; fi

@@ -2,3 +2,5 @@
 *.iml
 __pycache__/
 .DS_Store
+# temporary pages written by tests/demos.sh and preview tools
+docs/*/__*.html
