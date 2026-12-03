@@ -267,6 +267,9 @@ TEXT = {
 "lowest-common-ancestor": (
  "$O(n \\log n)$ to build the lifting table and $O(\\log n)$ per query. The Euler tour with a sparse table also takes $O(n \\log n)$ to build, and then $O(1)$ per query: two lookups.",
  "$O(n \\log n)$ for either table: $\\log_2 n$ ancestors per vertex, or $\\log_2 n$ rows of block minima over the $2n - 1$ tour entries."),
+"huffman-coding": (
+ "$O(n \\log n)$ for $n$ distinct symbols: $n - 1$ merges, each two pops and a push on a heap. With the weights already sorted, two queues replace the heap and it is $O(n)$. Encoding is one table lookup per symbol.",
+ "$O(n)$: the tree has $2n - 1$ nodes, and the code table one entry per symbol."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -360,4 +363,5 @@ SHORT = {
 "meet-in-the-middle": ("$O(2^{n/2} n)$", "$O(2^{n/2})$"),
 "three-partition": ("$O(n S^2)$", "$O(S^2)$; $O(n S^2)$ to recover the groups"),
 "lowest-common-ancestor": ("$O(\\log n)$ or $O(1)$ per query, $O(n \\log n)$ build", "$O(n \\log n)$"),
+"huffman-coding": ("$O(n \\log n)$; $O(n)$ for sorted weights", "$O(n)$"),
 }

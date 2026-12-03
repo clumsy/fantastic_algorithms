@@ -272,4 +272,7 @@ POSTS = [
     ('lowest-common-ancestor', 'Lowest Common Ancestor',
      'The deepest shared ancestor of two tree vertices by jumps of powers of two, or as a range minimum over an Euler tour.',
      ['graphs', 'data structures']),
+    ('huffman-coding', 'Huffman Coding',
+     'The optimal prefix code by repeatedly merging the two rarest symbols, within one bit per symbol of the entropy.',
+     ['strings']),
 ]
