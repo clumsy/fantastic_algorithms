@@ -321,6 +321,9 @@ TEXT = {
 "miller-rabin": (
  "$O(k \\log n)$ multiplications modulo $n$ for $k$ bases, one modular exponentiation each; that is $O(k \\log^3 n)$ bit operations with schoolbook multiplication.",
  "$O(1)$ numbers of the size of $n$."),
+"burrows-wheeler": (
+ "$O(n \\log^2 n)$ for the transform as written, by prefix doubling with a comparison sort; $O(n)$ with a linear-time suffix array. The inverse is $O(n)$ with one pass to count characters and one to follow the LF map.",
+ "$O(n)$ for the order of the rotations and, when inverting, the LF map."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -432,4 +435,5 @@ SHORT = {
 "approximation-algorithms": ("$O(N)$ with buckets; $O(V + E)$ for vertex cover", "$O(n)$"),
 "extended-euclid": ("$O(\\log \\min(a, b))$ steps", "$O(1)$ numbers"),
 "miller-rabin": ("$O(k \\log^3 n)$ for $k$ bases", "$O(1)$ numbers"),
+"burrows-wheeler": ("$O(n \\log^2 n)$ as written, $O(n)$ inverse", "$O(n)$"),
 }

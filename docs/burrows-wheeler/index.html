@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Burrows-Wheeler Transform</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Burrows-Wheeler Transform</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Burrows-Wheeler transform, which rearranges
+the characters of a text so that equal characters cluster into long
+runs, and can be undone from the rearranged text alone. It compresses
+nothing by itself; it makes the text easy for simple coders to
+compress. bzip2 is the transform followed by run-length and move-to-front
+steps and Huffman coding, and the same transform, kept in compressed form, is the
+FM-index with which DNA aligners search whole genomes. Burrows and
+Wheeler published it in 1994. I'm fond of it because a permutation of
+the text that looks scrambled remembers enough to put itself back
+together.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Sort every rotation of a text and look at the character just before each one. Rotations that start with the same words sort next to each other, and the characters before the same words tend to be the same, so they come out in runs. The sorted first column is just the last column sorted, and each occurrence of a letter keeps its order between the two columns, so the last column alone is enough to walk the text backwards and rebuild it.</p>
+
+<h3 id="sorted-rotations">Sorted Rotations</h3>
+<p>Add a sentinel $\$$, smaller than every other character, and write
+down all rotations of the text. Sort them, and keep the last column $L$.
+That column is the transform. In a long English text, the rotations
+starting with "he " are sorted together, and the characters just
+before them, in column $L$, are mostly "t", so $L$ has long runs:</p>
+<img src="img/rotations.svg" alt="the seven sorted rotations of banana$, with the first column F and the last column L = annb$aa, and arrows linking the three a's of L to the three a's of F in the same order" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Sorting the rotations is sorting the suffixes of the text with the
+sentinel, so a suffix array gives the transform in $O(n \log n)$ or
+even $O(n)$ time without building the $n$ rotations. The demo's code
+uses prefix doubling on cyclic shifts.</p>
+
+<h3 id="undoing-it">Undoing It</h3>
+<p>The first column $F$ holds the same characters as $L$, sorted, so it
+can be rebuilt from $L$. In every row, $L$'s character comes just before
+$F$'s in the text. And the occurrences of each character appear in the
+same order in $L$ as in $F$: the $k$-th "a" of $L$ and the $k$-th "a" of
+$F$ are the same "a" of the text, because rotations that begin with "a"
+are sorted by what follows the "a", which is exactly the order of the
+rows that end with it. This last-to-first map, LF, sends a row to the
+row of the rotation one step to the left. Starting from the row that
+begins with $\$$ and following LF reads the text backwards, one
+character per step, in $O(n)$ time.</p>
+
+<h3 id="why-it-helps-compression">Why It Helps Compression</h3>
+<p>After the transform, move-to-front recoding replaces each character
+by its position in a list of recently used characters, and moves it to
+the front: a run of equal characters becomes a run of zeros. On forty
+copies of Dickens' opening line, the text has $4{,}160$ runs of equal
+characters, its transform only $56$, and $99\%$ of the move-to-front
+codes are zeros. A Huffman or arithmetic coder then spends a fraction of
+a bit on each zero. bzip2 works on blocks of up to $900$ KB, and the
+transform's advantage grows with the block, because more repeated
+contexts land next to each other.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>bwt(s) {
+  t <- s + "$"
+  sort the rotations of t                 // = the suffixes of t
+  return the last character of each rotation, in sorted order
+}
+
+inverse_bwt(L) {
+  F <- sort(L)
+  LF[i] <- the position in F of the same occurrence of L[i]
+  row <- the row starting with "$"; out <- ""
+  repeat n - 1 times { out <- L[row] + out; row <- LF[row] }
+  return out
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log^2 n)$ as written, $O(n)$ inverse" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \log^2 n)$ for the transform as written, by prefix doubling with a comparison sort; $O(n)$ with a linear-time suffix array. The inverse is $O(n)$ with one pass to count characters and one to follow the LF map.</li>
+<li><strong>Memory:</strong> $O(n)$ for the order of the rotations and, when inverting, the LF map.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Type a text to see its transform, the sorted rotations for short
+texts, and how many runs and move-to-front zeros it produces.</p>
+
+<script>
+
+// BEGIN core
+// The Burrows-Wheeler transform: sort all rotations of s + "$" and keep the last
+// column. Equal contexts end up together, so the output has long runs of the same
+// character, and the transform is invertible from that column alone.
+const SENTINEL = '\u0000';                        // smaller than every other character
+
+function bwt(s) {                                 // sorted cyclic shifts by prefix doubling
+    const t = s + SENTINEL, n = t.length;
+    const idx = Array.from({ length: n }, (_, i) => i);
+    let rank = Array.from(t, c => c.charCodeAt(0)), tmp = new Array(n);
+    for (let k = 1; ; k *= 2) {
+        const key = i => rank[i] * (n + 70000) + rank[(i + k) % n];
+        idx.sort((a, b) => key(a) - key(b));
+        tmp[idx[0]] = 0;
+        for (let i = 1; i < n; i++) tmp[idx[i]] = tmp[idx[i - 1]] + (key(idx[i]) !== key(idx[i - 1]) ? 1 : 0);
+        rank = tmp.slice();
+        if (rank[idx[n - 1]] === n - 1 || k >= n) break;
+    }
+    return idx.map(i => t[(i + n - 1) % n]).join('');
+}
+
+// invert with the LF mapping: the i-th occurrence of c in the last column is the
+// i-th occurrence of c in the first column, which is the last column sorted
+function inverseBwt(L) {
+    const n = L.length, counts = new Map();
+    for (const c of L) counts.set(c, (counts.get(c) || 0) + 1);
+    const starts = new Map(); let sum = 0;
+    for (const c of [...counts.keys()].sort()) { starts.set(c, sum); sum += counts.get(c); }
+    const seen = new Map(), LF = new Array(n);
+    for (let i = 0; i < n; i++) { const c = L[i], k = seen.get(c) || 0; LF[i] = starts.get(c) + k; seen.set(c, k + 1); }
+    let row = 0; const out = [];                  // row 0 is the rotation starting with the sentinel
+    for (let k = 0; k < n - 1; k++) { out.push(L[row]); row = LF[row]; }
+    return out.reverse().join('');
+}
+
+// move-to-front: runs of one character become runs of zeros
+function moveToFront(s) {
+    const table = [...new Set([...s])].sort(), out = [];
+    for (const c of s) { const i = table.indexOf(c); out.push(i); table.splice(i, 1); table.unshift(c); }
+    return out;
+}
+
+function runs(s) { let r = 0; for (let i = 0; i < s.length; i++) if (i === 0 || s[i] !== s[i - 1]) r++; return r; }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function bwRun() {
+    const s = document.getElementById('bwin').value.replace(/\u0000/g, ''), out = document.getElementById('bwout');
+    const L = bwt(s), back = inverseBwt(L), m = moveToFront(L), z = m.filter(x => x === 0).length;
+    const show = x => escapeHtml(x.replace(/\u0000/g, '$').replace(/ /g, '␣'));
+    let html = '<p style="font-family: monospace; word-break: break-all;">' + show(L) + '</p><p>' + (s.length + 1) + ' characters with the sentinel: ' + runs(s + '\u0000') + ' runs before, <b>' + runs(L) + '</b> after; ' + (m.length ? (100 * z / m.length).toFixed(0) : 0) + '% move-to-front zeros. The inverse ' + (back === s ? 'gives the text back.' : '<b>differs!</b>') + '</p>';
+    if (s.length && s.length <= 16) {
+        const t = s + '\u0000', rot = Array.from(t, (_, i) => t.slice(i) + t.slice(0, i)).sort();
+        html += '<table class="bits">' + rot.map(r => '<tr>' + [...r].map((c, i) => '<td' + (i === 0 ? ' style="color: blue;"' : i === r.length - 1 ? ' style="color: red;"' : '') + '>' + show(c) + '</td>').join('') + '</tr>').join('') + '</table>';
+    }
+    out.innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <label>text <input type="text" id="bwin" value="banana" size="50" oninput="bwRun()" /></label>
+  <button onClick="document.getElementById('bwin').value = 'it was the best of times it was the worst of times it was the age of wisdom it was the age of foolishness'; bwRun()">Dickens</button>
+  <div id="bwout"></div>
+</div>
+<script>
+bwRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="http://bitsavers.informatik.uni-stuttgart.de/pdf/dec/tech_reports/SRC-RR-124.pdf">A Block-Sorting Lossless Data Compression Algorithm</a> - Burrows and Wheeler (1994), DEC SRC research report 124.</li>
+<li><a rel="external" href="https://doi.org/10.1109/SFCS.2000.892127">Opportunistic Data Structures with Applications</a> - Ferragina and Manzini (2000), the FM-index built on the transform.</li>
+<li><a rel="external" href="https://sourceware.org/bzip2/">bzip2</a> - the compressor built on the transform.</li>
+<li><a href="../suffix-array/index.html">Suffix Arrays and LCP</a> - the sorted suffixes behind the transform.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../miller-rabin/index.html">← The Miller-Rabin Primality Test</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -326,4 +326,7 @@ POSTS = [
     ('miller-rabin', 'The Miller-Rabin Primality Test',
      'Deciding whether a huge number is prime from square roots of one, wrong with probability below 4^-k after k random bases.',
      ['numeric', 'randomized']),
+    ('burrows-wheeler', 'The Burrows-Wheeler Transform',
+     "Sorting a text's rotations to group equal characters into runs, and undoing it from the last column alone.",
+     ['strings']),
 ]
