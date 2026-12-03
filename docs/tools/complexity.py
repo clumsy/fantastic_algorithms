@@ -279,6 +279,9 @@ TEXT = {
 "pareto-front": (
  "$O(n \\log n)$ in two and three dimensions: one sort, then a sweep with a constant-time check in 2D and a binary search on the staircase in 3D. Comparing every pair is $O(n^2)$.",
  "$O(n)$ for the sorted order; the 3D staircase holds only the front of the points seen so far, which is small for random points."),
+"morris-traversal": (
+ "$O(n)$: every node is visited once, and the searches for in-order predecessors walk each edge at most twice in total.",
+ "$O(1)$ extra: one pointer and the predecessor being searched for, instead of a stack of up to $n$ nodes on a degenerate tree. The tree is modified while it is walked, and restored."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -376,4 +379,5 @@ SHORT = {
 "segment-tree": ("$O(\\log n)$ per update or query, $O(n)$ build", "$O(n)$"),
 "counting-inversions": ("$O(n \\log n)$", "$O(n)$"),
 "pareto-front": ("$O(n \\log n)$ in 2D and 3D", "$O(n)$"),
+"morris-traversal": ("$O(n)$", "$O(1)$ extra"),
 }

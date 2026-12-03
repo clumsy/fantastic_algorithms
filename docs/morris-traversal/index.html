@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Morris Tree Traversal</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Morris Tree Traversal</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Morris traversal, which visits the nodes of a
+binary tree in order using $O(1)$ extra memory: no recursion and no
+stack. The usual traversal remembers the path back to the root, which
+takes memory proportional to the height, and on a tree that has
+degenerated into a path that is $n$ nodes, enough to overflow a call
+stack. Joseph Morris published the method in 1979. It borrows the right
+links that the leaves and other nodes leave empty, uses them as signposts
+back up, and removes every one of them before it finishes. I'm fond of it
+because the tree itself becomes the stack, and is handed back unchanged.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>After finishing the left side of a node, a walk has to find its way back to that node. The last node of the left side has an empty right link, so point it at the node before going down, like leaving a rope on the way into a cave. Reaching the end of the rope brings you back, and you take the rope with you, so the tree ends exactly as it began.</p>
+
+<h3 id="the-way-back-up">The Way Back Up</h3>
+<p>In order means: the left subtree, then the node, then the right
+subtree. After the left subtree of a node $v$ is done, the walk must
+return to $v$, and the last node visited in that subtree is $v$'s
+<em>in-order predecessor</em>, the rightmost node of the left subtree.
+Its right link is always empty, since a right child would come after it.
+So before going left from $v$, Morris points that empty link at $v$. The
+borrowed link is called a <em>thread</em>:</p>
+<img src="img/threads.svg" alt="a search tree of nine keys; on the way down to 1, nodes 5 and 1 got dashed red links back up to 6 and 3" style="display: block; width: 65%; margin: 2em auto;"/>
+<p>The walk then needs only one pointer, <code>cur</code>. If
+<code>cur</code> has no left child, visit it and follow its right link,
+which is either a real child or a thread back up. Otherwise find the
+rightmost node of its left subtree. If that node's right link is empty,
+this is the first arrival at <code>cur</code>: make the thread and go
+left. If it already points at <code>cur</code>, the left subtree is
+done: remove the thread, visit <code>cur</code> and go right.</p>
+
+<h3 id="why-its-linear">Why It's Linear</h3>
+<p>The search for the predecessor looks expensive, since it walks down
+a chain of right links from every node with a left child. But each such
+chain belongs to one node and is walked exactly twice, once to make the
+thread and once to find it again, and different nodes' chains don't
+share edges. So all the searches together walk each edge at most twice,
+and the whole traversal is $O(n)$. On random trees, the demo's code's
+predecessor searches never took more than $2n$ steps in total.</p>
+<p>Moving the visit to the moment the thread is made gives a preorder
+traversal, also with $O(1)$ memory. The cost of the method is that the
+tree is modified while it is walked, so another thread reading the same
+tree at the same time would see a graph with cycles.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>morris_inorder(root) {
+  cur <- root
+  while cur is not empty {
+    if cur.left is empty then { visit cur; cur <- cur.right; continue }
+    pred <- cur.left
+    while pred.right is not empty and pred.right != cur: pred <- pred.right
+    if pred.right is empty then { pred.right <- cur; cur <- cur.left }     // thread
+    else { pred.right <- empty; visit cur; cur <- cur.right }              // remove it
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$" data-memory="$O(1)$ extra">
+<li><strong>Time:</strong> $O(n)$: every node is visited once, and the searches for in-order predecessors walk each edge at most twice in total.</li>
+<li><strong>Memory:</strong> $O(1)$ extra: one pointer and the predecessor being searched for, instead of a stack of up to $n$ nodes on a degenerate tree. The tree is modified while it is walked, and restored.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Step through the traversal of a random search tree. The current node
+is blue, the node being visited red, the threads are dashed red, and the
+output grows underneath.</p>
+
+<script>
+
+// BEGIN core
+// Morris traversal: visit a binary tree in order with O(1) extra memory. Before
+// going left from a node, make its in-order predecessor's empty right link point
+// back to it (a "thread"); following the thread later returns to the node, and
+// the thread is removed then, so the tree ends exactly as it started.
+function bstFromKeys(keys) {                     // an unbalanced search tree, in insertion order
+    let root = null;
+    for (const key of keys) {
+        const node = { key, left: null, right: null };
+        if (!root) { root = node; continue; }
+        for (let t = root; ;) {
+            if (key < t.key) { if (!t.left) { t.left = node; break; } t = t.left; }
+            else { if (!t.right) { t.right = node; break; } t = t.right; }
+        }
+    }
+    return root;
+}
+
+function morrisInorder(root, visit, stats = null) {
+    let cur = root;
+    while (cur) {
+        if (!cur.left) { visit(cur); cur = cur.right; continue; }
+        let pred = cur.left;                     // rightmost node of the left subtree, or the thread's start
+        while (pred.right && pred.right !== cur) { pred = pred.right; if (stats) stats.steps++; }
+        if (!pred.right) { pred.right = cur; cur = cur.left; }          // first visit: thread, then go left
+        else { pred.right = null; visit(cur); cur = cur.right; }        // back by the thread: remove it
+    }
+}
+
+function morrisPreorder(root, visit) {          // the same walk, visiting a node when its thread is made
+    let cur = root;
+    while (cur) {
+        if (!cur.left) { visit(cur); cur = cur.right; continue; }
+        let pred = cur.left;
+        while (pred.right && pred.right !== cur) pred = pred.right;
+        if (!pred.right) { visit(cur); pred.right = cur; cur = cur.left; }
+        else { pred.right = null; cur = cur.right; }
+    }
+}
+
+// the in-order walk one decision at a time, for the step-through player
+function morrisSteps(root) {
+    const frames = [], out = [], threads = [];
+    let cur = root;
+    const snap = (line, extra, note) => frames.push({ line, cur: cur && cur.key, out: out.slice(), threads: threads.map(([a, b]) => [a.key, b.key]), ...extra, note });
+    snap(0, {}, 'start at the root, with no stack');
+    while (cur) {
+        if (!cur.left) {
+            out.push(cur.key);
+            const next = cur.right, viaThread = threads.some(([a, b]) => a === cur && b === next);
+            snap(1, { visit: cur.key }, cur.key + ' has no left child: visit it, then go right' + (viaThread ? ', along a thread, back to ' + next.key : next ? ' to ' + next.key : ', and the walk is over'));
+            cur = next;
+            continue;
+        }
+        let pred = cur.left;
+        while (pred.right && pred.right !== cur) pred = pred.right;
+        if (!pred.right) {
+            pred.right = cur; threads.push([pred, cur]);
+            snap(3, { pred: pred.key }, 'the predecessor of ' + cur.key + ' is ' + pred.key + ': point its empty right link back to ' + cur.key + ' and go left');
+            cur = cur.left;
+        } else {
+            pred.right = null;
+            threads.splice(threads.findIndex(([a, b]) => a === pred && b === cur), 1);
+            out.push(cur.key);
+            snap(4, { pred: pred.key, visit: cur.key }, 'back at ' + cur.key + ' by the thread from ' + pred.key + ': remove the thread, visit ' + cur.key + ', go right');
+            cur = cur.right;
+        }
+    }
+    frames.push({ line: 5, cur: null, out: out.slice(), threads: [], note: 'done: every node visited in order, and every thread removed' });
+    return frames;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const MO_CODE = ['cur <- root', 'while cur: no left child? visit cur, go right', '  else pred <- rightmost of cur.left', '    pred.right empty: thread it to cur, go left', '    thread found: remove it, visit cur, go right', 'done, and the tree is unchanged'];
+let moPlayer = null, moRoot = null;
+function moDraw(f) {
+    const pos = new Map(); let col = 0, maxD = 0;
+    const place = (t, d) => { if (!t) return; place(t.left, d + 1); pos.set(t.key, [col++, d]); maxD = Math.max(maxD, d); place(t.right, d + 1); };
+    place(moRoot, 0);
+    const DX = Math.min(44, 640 / Math.max(1, col)), DY = 54, X0 = 22, Y0 = 20, X = k => X0 + pos.get(k)[0] * DX, Y = k => Y0 + pos.get(k)[1] * DY;
+    const W = X0 * 2 + (col - 1) * DX, H = Y0 + maxD * DY + 56;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the tree, its threads and the output">';
+    svg += '<defs><marker id="moarrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker></defs>';
+    const edges = t => { if (!t) return; for (const k of [t.left, t.right]) if (k) svg += '<line x1="' + X(t.key) + '" y1="' + Y(t.key) + '" x2="' + X(k.key) + '" y2="' + Y(k.key) + '" stroke="#999999"/>'; edges(t.left); edges(t.right); };
+    edges(moRoot);
+    f.threads.forEach(([a, b]) => { const x1 = X(a) + 12, y1 = Y(a) - 4, x2 = X(b) + 9, y2 = Y(b) + 11; svg += '<path d="M' + x1 + ',' + y1 + ' C' + (x1 + 30) + ',' + (y1 - 16) + ' ' + (x2 + 24) + ',' + (y2 + 24) + ' ' + x2 + ',' + y2 + '" fill="none" stroke="red" stroke-dasharray="4,3" stroke-width="1.5" marker-end="url(#moarrow)"/>'; });
+    pos.forEach((_, k) => {
+        const col = k === f.visit ? 'red' : k === f.cur ? 'blue' : k === f.pred ? 'darkorange' : 'black';
+        svg += '<circle cx="' + X(k) + '" cy="' + Y(k) + '" r="13" fill="white" stroke="' + col + '" stroke-width="' + (col === 'black' ? 1 : 2.5) + '"/><text x="' + X(k) + '" y="' + (Y(k) + 5) + '" text-anchor="middle" font-size="13">' + k + '</text>';
+    });
+    svg += '<text x="4" y="' + (H - 12) + '" font-size="13" fill="gray">visited: </text><text x="64" y="' + (H - 12) + '" font-size="14">' + f.out.join(' ') + '</text>';
+    return svg + '</svg>';
+}
+function moRandom(n) {
+    const keys = [];
+    while (keys.length < n) { const k = 1 + Math.floor(Math.random() * 99); if (!keys.includes(k)) keys.push(k); }
+    moRoot = bstFromKeys(keys);
+    if (!moPlayer) moPlayer = new Player(document.getElementById('moplayer'), { code: MO_CODE, frames: [], draw: moDraw });
+    moPlayer.load(morrisSteps(moRoot));
+    const st = { steps: 0 }; let h = 0; const height = (t, d) => { if (t) { h = Math.max(h, d); height(t.left, d + 1); height(t.right, d + 1); } }; height(moRoot, 1);
+    morrisInorder(moRoot, () => {}, st);
+    document.getElementById('monote').textContent = n + ' nodes, height ' + h + ': a stack-based traversal would hold up to ' + h + ' nodes; Morris keeps one pointer and made ' + st.steps + ' predecessor steps in all (at most 2n = ' + 2 * n + ').';
+}
+
+</script>
+<script src="../player.js"></script>
+<div id="demo">
+  <button onClick="moRandom(9)">Small tree</button>
+  <button onClick="moRandom(15)">Bigger tree</button>
+  <div id="moplayer"></div>
+  <p id="monote"></p>
+</div>
+<script>
+moRandom(9);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0020-0190(79)90068-1">Traversing Binary Trees Simply and Cheaply</a> - Morris (1979), the original note.</li>
+<li><a rel="external" href="https://en.wikipedia.org/wiki/Threaded_binary_tree">Threaded binary tree</a> - Wikipedia, trees that keep such links permanently.</li>
+<li><a href="../splay-tree/index.html">Splay Trees</a> - another tree algorithm that rewires links as it goes.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../pareto-front/index.html">← Pareto Fronts</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

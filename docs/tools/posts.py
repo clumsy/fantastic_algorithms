@@ -284,4 +284,7 @@ POSTS = [
     ('pareto-front', 'Pareto Fronts',
      'The points no other point beats in every coordinate, by one sort and a sweep, and why there are so few of them.',
      ['geometry', 'sorting and searching']),
+    ('morris-traversal', 'Morris Tree Traversal',
+     'Walking a binary tree in order with no stack, by borrowing empty links as signposts back up and removing them after.',
+     ['data structures']),
 ]
