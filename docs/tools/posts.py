@@ -314,4 +314,7 @@ POSTS = [
     ('union-find', 'Union-Find',
      'Merging sets and asking whether two elements share one, in almost constant time, with union by rank and path compression.',
      ['data structures', 'graphs']),
+    ('suffix-automaton', 'Suffix Automata',
+     'The smallest automaton accepting every substring of a string, built online in linear time, for counting, searching and comparing texts.',
+     ['strings', 'data structures']),
 ]

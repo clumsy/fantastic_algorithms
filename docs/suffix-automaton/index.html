@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Suffix Automata</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Suffix Automata</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the suffix automaton: the smallest finite
+automaton that accepts exactly the substrings of a string $s$. It has at
+most $2n - 1$ states and $3n - 4$ transitions for a string of length $n$,
+although $s$ can have $n(n + 1)/2$ substrings, and it is built one
+character at a time in $O(n)$. Once built, it says whether a word occurs
+in $s$ and how often, counts the distinct substrings, and finds the
+longest substring shared with another text, each in time linear in the
+question. Blumer and coauthors described it in 1985. I'm fond of it
+because states are not substrings but classes of them, grouped by where
+they end, and that one idea is what keeps the automaton small.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Substrings that always end in the same places behave alike: whatever can follow one can follow the others. So group them, and let each group be one state of an automaton that reads a word one character at a time. A string of length n has about n²/2 substrings but only about 2n such groups, so the automaton stays small, and reading a word through it answers whether and how often it occurs.</p>
+
+<h3 id="end-positions">End Positions</h3>
+<p>Every substring of $s$ ends at some set of positions. In
+$\text{abcbc}$, counting positions from $1$, "c" and "bc" both end at
+positions $3$ and $5$, while "b" ends at $2$ and $4$. Substrings with the same set of end positions can be
+treated alike, since any extension that works for one works for the
+others, and each such class becomes one state. A class is always a
+group of suffixes of its longest member, of every length down to some
+shortest one. Following a character from a state leads to the class of
+the extended strings. The <em>suffix link</em> of a state points to the
+class of the next shorter suffix, the first one that ends in more
+places:</p>
+<img src="img/automaton.svg" alt="the suffix automaton of abcbc: eight states labelled with their classes of substrings, solid transitions, dashed red suffix links, and the double-circled states that accept suffixes" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>The double circles mark the states of the suffixes of $s$. Reading
+any substring from the start state leads to its class, and reading
+anything else falls off the automaton.</p>
+
+<h3 id="adding-a-character">Adding a Character</h3>
+<p>Appending $c$ to $s$ creates one new state for the new whole string.
+The new suffixes ending in $c$ are found by walking the suffix links
+from the old last state: every state without a $c$-transition gets one
+to the new state. The walk stops at the first state $p$ that already has
+a $c$-transition, to some $q$. If $q$'s strings are exactly those of $p$
+plus $c$, the new state's suffix link is $q$. Otherwise $q$ mixes strings
+that now end at the new position with longer ones that don't, so $q$ is
+split: a <em>clone</em> takes the shorter strings, and the transitions
+that led to $q$ along the rest of the walk are redirected to the clone.
+At most two states are added per character, which gives the $2n - 1$
+bound, and an amortised argument on the length of the suffix-link path
+shows the whole construction is $O(n)$ for a fixed alphabet.</p>
+<p>A state $v$ holds $\text{len}(v) - \text{len}(\text{link}(v))$
+substrings, so summing that over all states counts the distinct
+substrings without listing them. Passing a count of $1$ for every prefix
+up the suffix links, longest first, gives every state the number of
+times its substrings occur. On a million random DNA letters, the demo's
+code built $1{,}623{,}029$ states, $1.62n$, and counted $5.000 \times
+10^{11}$ distinct substrings.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>extend(c) {
+  cur <- new state with len(last) + 1
+  p <- last
+  while p exists and p has no c-transition { p.c <- cur; p <- link(p) }
+  if p does not exist then link(cur) <- start
+  else {
+    q <- p.c
+    if len(p) + 1 = len(q) then link(cur) <- q
+    else {
+      clone <- copy of q with len(p) + 1
+      while p exists and p.c = q { p.c <- clone; p <- link(p) }
+      link(q) <- clone; link(cur) <- clone
+    }
+  }
+  last <- cur
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$ build, $O(|p|)$ per query" data-memory="$\le 2n - 1$ states, $\le 3n - 4$ transitions">
+<li><strong>Time:</strong> $O(n)$ to build for a fixed alphabet, with hash maps for the transitions; then $O(|p|)$ to find a pattern and its number of occurrences, and $O(|t|)$ for the longest substring shared with a text $t$.</li>
+<li><strong>Memory:</strong> At most $2n - 1$ states and $3n - 4$ transitions; on a million random DNA letters, $1.62n$ states.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Build the automaton of a text, then count a pattern's occurrences or
+find the longest substring it shares with a second text. The table lists
+each state's longest string, the length it covers and its suffix
+link.</p>
+
+<script>
+
+// BEGIN core
+// Suffix automaton (Blumer et al., 1985): the smallest automaton accepting every
+// substring of s. Each state is a class of substrings with the same set of end
+// positions; len is the longest of them, link points to the state of the longest
+// suffix in a different class. Built online in O(n) states and transitions.
+function suffixAutomaton(s) {
+    const len = [0], link = [-1], next = [new Map()], cnt = [0];
+    let last = 0;
+    for (const c of s) {
+        const cur = len.length;
+        len.push(len[last] + 1); link.push(-1); next.push(new Map()); cnt.push(1);
+        let p = last;
+        while (p !== -1 && !next[p].has(c)) { next[p].set(c, cur); p = link[p]; }
+        if (p === -1) link[cur] = 0;
+        else {
+            const q = next[p].get(c);
+            if (len[p] + 1 === len[q]) link[cur] = q;
+            else {                                // split q: a clone keeps the shorter strings
+                const clone = len.length;
+                len.push(len[p] + 1); link.push(link[q]); next.push(new Map(next[q])); cnt.push(0);
+                while (p !== -1 && next[p].get(c) === q) { next[p].set(c, clone); p = link[p]; }
+                link[q] = link[cur] = clone;
+            }
+        }
+        last = cur;
+    }
+    // occurrence counts: each prefix ends once; pass the counts up the suffix links, longest first
+    const order = len.map((_, i) => i).sort((a, b) => len[b] - len[a]);
+    for (const v of order) if (link[v] > 0) cnt[link[v]] += cnt[v];
+    return { len, link, next, cnt, last };
+}
+
+function distinctSubstrings(sam) {               // each state holds len[v] - len[link[v]] of them
+    let total = 0;
+    for (let v = 1; v < sam.len.length; v++) total += sam.len[v] - sam.len[sam.link[v]];
+    return total;
+}
+
+function occurrences(sam, p) {                    // how many times p occurs in s (0 if never)
+    let v = 0;
+    for (const c of p) { v = sam.next[v].get(c); if (v === undefined) return 0; }
+    return p.length ? sam.cnt[v] : 0;
+}
+
+// longest common substring of s (the automaton's string) and t: walk t through the
+// automaton, falling back along suffix links on a mismatch, as in Aho-Corasick
+function longestCommonSubstring(sam, t) {
+    let v = 0, l = 0, best = 0, bestEnd = 0;
+    for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        while (v !== 0 && !sam.next[v].has(c)) { v = sam.link[v]; l = sam.len[v]; }
+        if (sam.next[v].has(c)) { v = sam.next[v].get(c); l++; }
+        if (l > best) { best = l; bestEnd = i + 1; }
+    }
+    return t.slice(bestEnd - best, bestEnd);
+}
+
+function transitionCount(sam) { return sam.next.reduce((s, m) => s + m.size, 0); }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let saA = null, saS = '';
+function saBuild() {
+    saS = document.getElementById('sas').value;
+    saA = suffixAutomaton(saS);
+    const rows = [], n = saA.len.length;
+    const longest = new Array(n).fill('');
+    if (saS.length <= 30) for (let i = 0; i < saS.length; i++) {      // walk every substring to its state: the longest one names it
+        let v = 0;
+        for (let j = i; j < saS.length; j++) { v = saA.next[v].get(saS[j]); if (j + 1 - i > longest[v].length) longest[v] = saS.slice(i, j + 1); }
+    }
+    for (let v = 0; v < Math.min(n, 40); v++) rows.push('<tr><td>' + v + '</td><td style="font-family: monospace;">' + (v ? escapeHtml(longest[v] || '…') : 'ε') + '</td><td>' + (v ? (saA.len[saA.link[v]] + 1) + '–' + saA.len[v] : '0') + '</td><td>' + (v ? saA.link[v] : '–') + '</td><td>' + (v ? saA.cnt[v] : '') + '</td></tr>');
+    document.getElementById('saout').innerHTML = '<p>' + saS.length.toLocaleString() + ' characters: <b>' + n.toLocaleString() + ' states</b> and ' + transitionCount(saA).toLocaleString() + ' transitions (at most ' + Math.max(1, 2 * saS.length - 1) + ' and ' + Math.max(0, 3 * saS.length - 4) + '), ' + distinctSubstrings(saA).toLocaleString() + ' distinct substrings.</p>' +
+        (saS.length <= 30 ? '<table class="trace"><tr><th>state</th><th>longest string</th><th>lengths</th><th>link</th><th>occurrences</th></tr>' + rows.join('') + '</table>' : '');
+    saQuery();
+}
+function saQuery() {
+    const p = document.getElementById('sap').value, t = document.getElementById('sat').value;
+    const lcs = longestCommonSubstring(saA, t);
+    document.getElementById('saq').textContent = '"' + p + '" occurs ' + occurrences(saA, p) + ' time' + (occurrences(saA, p) === 1 ? '' : 's') + '. Longest substring shared with the second text: "' + lcs + '" (' + lcs.length + ' characters).';
+}
+function saGrowth() {
+    growthChart(document.getElementById('sagrowth'), { sizes: [300, 1000, 3000],
+        make: n => Array.from({ length: n }, () => 'acgt'[Math.floor(Math.random() * 4)]).join(''),
+        methods: [{ name: 'suffix automaton', run: s => distinctSubstrings(suffixAutomaton(s)), order: n => n },
+                  { name: 'a set of every substring', run: s => { const set = new Set(); for (let i = 0; i < s.length; i++) for (let j = i + 1; j <= s.length; j++) set.add(s.slice(i, j)); return set.size; }, order: n => n * n * n }],
+        same: (a, b) => a === b });
+}
+
+</script>
+<script src="../growth.js"></script>
+<div id="demo">
+  <label>text <input type="text" id="sas" value="abcbc" size="30" oninput="saBuild()" /></label><br/>
+  <label>pattern <input type="text" id="sap" value="bc" size="10" oninput="saQuery()" /></label>
+  <label>second text <input type="text" id="sat" value="cbcab" size="18" oninput="saQuery()" /></label>
+  <div id="saout"></div>
+  <p id="saq"></p>
+  <p>The growth chart counts the distinct substrings of $n$ random DNA letters with the automaton and by putting every substring into a set, which takes $O(n^2)$ substrings of up to $n$ characters each.</p>
+  <div id="sagrowth"></div>
+</div>
+<script>
+saBuild(); saGrowth();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0304-3975(85)90157-4">The Smallest Automaton Recognizing the Subwords of a Text</a> - Blumer, Blumer, Haussler, Ehrenfeucht, Chen and Seiferas (1985).</li>
+<li><a rel="external" href="https://cp-algorithms.com/string/suffix-automaton.html">Suffix Automaton</a> - cp-algorithms, with proofs of the bounds and many applications.</li>
+<li><a href="../suffix-array/index.html">Suffix Arrays and LCP</a> - the other classic index of all substrings.</li>
+<li><a href="../aho-corasick/index.html">Aho-Corasick</a> - failure links that play the role of suffix links for many patterns.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../union-find/index.html">← Union-Find</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

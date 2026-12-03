@@ -1,0 +1,29 @@
+digraph sam {
+  rankdir=LR; nodesep=0.35; ranksep=0.55;
+  node [shape=circle, fontname="Times", fontsize=11, width=0.5, fixedsize=false];
+  edge [fontname="Times", fontsize=12];
+  s0 [label=<ε>];
+  s1 [label=<a>];
+  s2 [label=<ab>];
+  s3 [label=<abc>];
+  s4 [label=<cb<br/>bcb<br/>abcb>];
+  s5 [label=<b>];
+  s6 [label=<cbc<br/>bcbc<br/>abcbc>, shape=doublecircle];
+  s7 [label=<c<br/>bc>, shape=doublecircle];
+  s0 -> s1 [label="a"];
+  s0 -> s5 [label="b"];
+  s0 -> s7 [label="c"];
+  s1 -> s2 [label="b"];
+  s2 -> s3 [label="c"];
+  s3 -> s4 [label="b"];
+  s4 -> s6 [label="c"];
+  s5 -> s7 [label="c"];
+  s7 -> s4 [label="b"];
+  s1 -> s0 [style=dashed, color=red, arrowsize=0.6, constraint=false];
+  s2 -> s5 [style=dashed, color=red, arrowsize=0.6, constraint=false];
+  s3 -> s7 [style=dashed, color=red, arrowsize=0.6, constraint=false];
+  s4 -> s5 [style=dashed, color=red, arrowsize=0.6, constraint=false];
+  s5 -> s0 [style=dashed, color=red, arrowsize=0.6, constraint=false];
+  s6 -> s7 [style=dashed, color=red, arrowsize=0.6, constraint=false];
+  s7 -> s0 [style=dashed, color=red, arrowsize=0.6, constraint=false];
+}

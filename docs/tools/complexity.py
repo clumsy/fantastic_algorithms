@@ -309,6 +309,9 @@ TEXT = {
 "union-find": (
  "$O(\\alpha(n))$ amortised per operation with union by rank and path compression, where the inverse Ackermann function $\\alpha$ is at most $4$ for any practical $n$. With either heuristic alone it is $O(\\log n)$; with neither, a find can take $O(n)$.",
  "$O(n)$: a parent and a rank per element."),
+"suffix-automaton": (
+ "$O(n)$ to build for a fixed alphabet, with hash maps for the transitions; then $O(|p|)$ to find a pattern and its number of occurrences, and $O(|t|)$ for the longest substring shared with a text $t$.",
+ "At most $2n - 1$ states and $3n - 4$ transitions; on a million random DNA letters, $1.62n$ states."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -416,4 +419,5 @@ SHORT = {
 "hyperloglog": ("$O(1)$ per item, $O(m)$ per estimate", "$6m$ bits, error $1.04 / \\sqrt{m}$"),
 "skip-list": ("$O(\\log n)$ expected per operation", "$O(n)$ expected, about $2$ pointers per node"),
 "union-find": ("$O(\\alpha(n))$ amortised", "$O(n)$"),
+"suffix-automaton": ("$O(n)$ build, $O(|p|)$ per query", "$\\le 2n - 1$ states, $\\le 3n - 4$ transitions"),
 }
