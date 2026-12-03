@@ -17,192 +17,315 @@
         <h1>Fantastic Algorithms</h1>
         <p>Short, illustrated posts on algorithms and data structures, each with a demo you can run in the page.</p>
         <p><a href="#" id="random-post">Random post →</a> · <a href="complexity.html">Complexity cheat sheet →</a></p>
+        <div id="filter">
+          <input type="search" id="search" placeholder="Search the posts" aria-label="Search the posts" autocomplete="off" />
+          <p class="tag-filter"><a href="#" data-tag="" class="current">all</a> <a href="#tag=combinatorics" data-tag="combinatorics" title="6 posts">combinatorics</a> <a href="#tag=data-structures" data-tag="data-structures" title="19 posts">data structures</a> <a href="#tag=dynamic-programming" data-tag="dynamic-programming" title="5 posts">dynamic programming</a> <a href="#tag=geometry" data-tag="geometry" title="6 posts">geometry</a> <a href="#tag=graphs" data-tag="graphs" title="17 posts">graphs</a> <a href="#tag=hashing" data-tag="hashing" title="10 posts">hashing</a> <a href="#tag=logic" data-tag="logic" title="2 posts">logic</a> <a href="#tag=numeric" data-tag="numeric" title="13 posts">numeric</a> <a href="#tag=randomized" data-tag="randomized" title="7 posts">randomized</a> <a href="#tag=sampling" data-tag="sampling" title="7 posts">sampling</a> <a href="#tag=sorting-and-searching" data-tag="sorting-and-searching" title="3 posts">sorting and searching</a> <a href="#tag=streaming" data-tag="streaming" title="10 posts">streaming</a> <a href="#tag=strings" data-tag="strings" title="13 posts">strings</a></p>
+          <p id="shown" aria-live="polite"></p>
+        </div>
         <ul id="posts">
           <li><a href="dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>
-            <p class="desc">The state, transition and rationale behind the common LeetCode DP problems.</p></li>
+            <p class="desc">The state, transition and rationale behind the common LeetCode DP problems.</p>
+            <p class="tags"><a href="#tag=dynamic-programming" data-tag="dynamic-programming">dynamic programming</a></p></li>
           <li><a href="reservoir-sampling/index.html">Reservoir Sampling</a>
-            <p class="desc">Picking k items uniformly from a stream of unknown length, in one pass.</p></li>
+            <p class="desc">Picking k items uniformly from a stream of unknown length, in one pass.</p>
+            <p class="tags"><a href="#tag=sampling" data-tag="sampling">sampling</a> <a href="#tag=streaming" data-tag="streaming">streaming</a></p></li>
           <li><a href="alias-method/index.html">The Alias Method</a>
-            <p class="desc">Sampling any discrete distribution in O(1) with a fair die and a biased coin.</p></li>
+            <p class="desc">Sampling any discrete distribution in O(1) with a fair die and a biased coin.</p>
+            <p class="tags"><a href="#tag=sampling" data-tag="sampling">sampling</a></p></li>
           <li><a href="majority-vote/index.html">Majority Vote and Misra-Gries</a>
-            <p class="desc">Finding the frequent items of a stream in one pass by cancelling distinct items.</p></li>
+            <p class="desc">Finding the frequent items of a stream in one pass by cancelling distinct items.</p>
+            <p class="tags"><a href="#tag=streaming" data-tag="streaming">streaming</a></p></li>
           <li><a href="morris-counter/index.html">Morris Counters</a>
-            <p class="desc">Counting to n in about log log n bits, with an unbiased estimate.</p></li>
+            <p class="desc">Counting to n in about log log n bits, with an unbiased estimate.</p>
+            <p class="tags"><a href="#tag=streaming" data-tag="streaming">streaming</a></p></li>
           <li><a href="sparse-set/index.html">Sparse Sets</a>
-            <p class="desc">Integer sets with O(1) clear, built on arrays that are never initialised.</p></li>
+            <p class="desc">Integer sets with O(1) clear, built on arrays that are never initialised.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="rendezvous-hashing/index.html">Rendezvous Hashing</a>
-            <p class="desc">Assigning keys to servers by election, so only the necessary keys move.</p></li>
+            <p class="desc">Assigning keys to servers by election, so only the necessary keys move.</p>
+            <p class="tags"><a href="#tag=hashing" data-tag="hashing">hashing</a></p></li>
           <li><a href="bitap/index.html">Bitap</a>
-            <p class="desc">String search, exact or with errors, using one machine word for every partial match.</p></li>
+            <p class="desc">String search, exact or with errors, using one machine word for every partial match.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="sattolo/index.html">Fisher-Yates and Sattolo</a>
-            <p class="desc">The correct shuffle, the biased one, and the one-character change that makes a single random cycle.</p></li>
+            <p class="desc">The correct shuffle, the biased one, and the one-character change that makes a single random cycle.</p>
+            <p class="tags"><a href="#tag=sampling" data-tag="sampling">sampling</a></p></li>
           <li><a href="floyd-sampling/index.html">Floyd's Sampling Algorithm</a>
-            <p class="desc">k distinct random integers from 1..n in k draws, however large n is.</p></li>
+            <p class="desc">k distinct random integers from 1..n in k draws, however large n is.</p>
+            <p class="tags"><a href="#tag=sampling" data-tag="sampling">sampling</a></p></li>
           <li><a href="welford/index.html">Welford's Algorithm</a>
-            <p class="desc">One-pass mean and variance without catastrophic cancellation, and how to merge them.</p></li>
+            <p class="desc">One-pass mean and variance without catastrophic cancellation, and how to merge them.</p>
+            <p class="tags"><a href="#tag=streaming" data-tag="streaming">streaming</a> <a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="timing-wheels/index.html">Hierarchical Timing Wheels</a>
-            <p class="desc">O(1) timers that cascade down wheels like the digits of an odometer.</p></li>
+            <p class="desc">O(1) timers that cascade down wheels like the digits of an odometer.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="count-min/index.html">Count-Min Sketch</a>
-            <p class="desc">Frequencies of every item in a stream from a small grid of counters and a minimum.</p></li>
+            <p class="desc">Frequencies of every item in a stream from a small grid of counters and a minimum.</p>
+            <p class="tags"><a href="#tag=streaming" data-tag="streaming">streaming</a> <a href="#tag=hashing" data-tag="hashing">hashing</a></p></li>
           <li><a href="z-algorithm/index.html">The Z-Algorithm</a>
-            <p class="desc">Linear-time prefix matching for every position, and pattern search with one separator.</p></li>
+            <p class="desc">Linear-time prefix matching for every position, and pattern search with one separator.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="cuckoo-hashing/index.html">Cuckoo Hashing</a>
-            <p class="desc">A hash table where every lookup reads at most two slots, paid for by evictions on insert.</p></li>
+            <p class="desc">A hash table where every lookup reads at most two slots, paid for by evictions on insert.</p>
+            <p class="tags"><a href="#tag=hashing" data-tag="hashing">hashing</a> <a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="karger-min-cut/index.html">Karger's Min Cut</a>
-            <p class="desc">Contract random edges until two vertices are left, and repeat until the answer is almost certain.</p></li>
+            <p class="desc">Contract random edges until two vertices are left, and repeat until the answer is almost certain.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a> <a href="#tag=randomized" data-tag="randomized">randomized</a></p></li>
           <li><a href="cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>
-            <p class="desc">Finding where a sequence starts repeating with two variables, and how it factors integers.</p></li>
+            <p class="desc">Finding where a sequence starts repeating with two variables, and how it factors integers.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="treap/index.html">Treaps</a>
-            <p class="desc">A search tree on keys and a heap on random priorities, built from split and merge.</p></li>
+            <p class="desc">A search tree on keys and a heap on random priorities, built from split and merge.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a> <a href="#tag=randomized" data-tag="randomized">randomized</a></p></li>
           <li><a href="xor-filter/index.html">Xor Filters</a>
-            <p class="desc">Static set membership in 1.23 bits per fingerprint bit, with three reads per query.</p></li>
+            <p class="desc">Static set membership in 1.23 bits per fingerprint bit, with three reads per query.</p>
+            <p class="tags"><a href="#tag=hashing" data-tag="hashing">hashing</a> <a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="hungarian/index.html">The Hungarian Algorithm</a>
-            <p class="desc">Optimal assignment in O(n³), with potentials that prove the answer optimal.</p></li>
+            <p class="desc">Optimal assignment in O(n³), with potentials that prove the answer optimal.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="suffix-array/index.html">Suffix Arrays and LCP</a>
-            <p class="desc">Sorted suffixes and Kasai's linear-time longest common prefixes.</p></li>
+            <p class="desc">Sorted suffixes and Kasai's linear-time longest common prefixes.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="perfect-hashing/index.html">Minimal Perfect Hashing</a>
-            <p class="desc">Mapping n keys to 0..n−1 without collisions in about 3 bits per key.</p></li>
+            <p class="desc">Mapping n keys to 0..n−1 without collisions in about 3 bits per key.</p>
+            <p class="tags"><a href="#tag=hashing" data-tag="hashing">hashing</a></p></li>
           <li><a href="van-emde-boas/index.html">van Emde Boas Trees</a>
-            <p class="desc">Successor queries in O(log log U) by splitting keys into halves.</p></li>
+            <p class="desc">Successor queries in O(log log U) by splitting keys into halves.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="fenwick-tree/index.html">Fenwick Trees</a>
-            <p class="desc">Prefix sums, point updates and prefix search in O(log n), using the lowest set bit.</p></li>
+            <p class="desc">Prefix sums, point updates and prefix search in O(log n), using the lowest set bit.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="wavelet-tree/index.html">Wavelet Trees</a>
-            <p class="desc">Range k-th smallest and counting queries on one bit vector per level.</p></li>
+            <p class="desc">Range k-th smallest and counting queries on one bit vector per level.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="myers-bit-parallel/index.html">Myers' Bit-Parallel Edit Distance</a>
-            <p class="desc">A whole column of the edit distance table per text character, using integer addition.</p></li>
+            <p class="desc">A whole column of the edit distance table per text character, using integer addition.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a> <a href="#tag=dynamic-programming" data-tag="dynamic-programming">dynamic programming</a></p></li>
           <li><a href="lyndon-factorization/index.html">Lyndon Factorization</a>
-            <p class="desc">Duval's linear-time factorization into Lyndon words, and the smallest rotation.</p></li>
+            <p class="desc">Duval's linear-time factorization into Lyndon words, and the smallest rotation.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="dancing-links/index.html">Dancing Links</a>
-            <p class="desc">Exact cover search where undoing a removal is free.</p></li>
+            <p class="desc">Exact cover search where undoing a removal is free.</p>
+            <p class="tags"><a href="#tag=combinatorics" data-tag="combinatorics">combinatorics</a></p></li>
           <li><a href="minhash/index.html">MinHash and LSH</a>
-            <p class="desc">Estimating set similarity from short signatures, and finding near-duplicates without comparing every pair.</p></li>
+            <p class="desc">Estimating set similarity from short signatures, and finding near-duplicates without comparing every pair.</p>
+            <p class="tags"><a href="#tag=hashing" data-tag="hashing">hashing</a></p></li>
           <li><a href="weighted-reservoir/index.html">Weighted Reservoir Sampling</a>
-            <p class="desc">Sampling k weighted items without replacement in one pass, by keeping the k largest keys.</p></li>
+            <p class="desc">Sampling k weighted items without replacement in one pass, by keeping the k largest keys.</p>
+            <p class="tags"><a href="#tag=sampling" data-tag="sampling">sampling</a> <a href="#tag=streaming" data-tag="streaming">streaming</a></p></li>
           <li><a href="patience-sorting/index.html">Patience Sorting</a>
-            <p class="desc">Dealing cards onto piles gives the longest increasing subsequence.</p></li>
+            <p class="desc">Dealing cards onto piles gives the longest increasing subsequence.</p>
+            <p class="tags"><a href="#tag=sorting-and-searching" data-tag="sorting-and-searching">sorting and searching</a></p></li>
           <li><a href="ternary-search/index.html">Ternary and Golden-Section Search</a>
-            <p class="desc">Finding the peak of a unimodal function, and why the golden ratio saves half the work.</p></li>
+            <p class="desc">Finding the peak of a unimodal function, and why the golden ratio saves half the work.</p>
+            <p class="tags"><a href="#tag=sorting-and-searching" data-tag="sorting-and-searching">sorting and searching</a> <a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="manacher/index.html">Manacher's Algorithm</a>
-            <p class="desc">The longest palindrome at every centre in linear time, by reflection.</p></li>
+            <p class="desc">The longest palindrome at every centre in linear time, by reflection.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="quotient-filter/index.html">Quotient Filters</a>
-            <p class="desc">A Bloom filter alternative that stores fingerprint remainders in a compact hash table, and can delete, merge and resize.</p></li>
+            <p class="desc">A Bloom filter alternative that stores fingerprint remainders in a compact hash table, and can delete, merge and resize.</p>
+            <p class="tags"><a href="#tag=hashing" data-tag="hashing">hashing</a> <a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="t-digest/index.html">The t-Digest</a>
-            <p class="desc">Accurate percentiles from a stream, with clusters that are small at the tails and large in the middle.</p></li>
+            <p class="desc">Accurate percentiles from a stream, with clusters that are small at the tails and large in the middle.</p>
+            <p class="tags"><a href="#tag=streaming" data-tag="streaming">streaming</a></p></li>
           <li><a href="space-saving/index.html">Space-Saving</a>
-            <p class="desc">The top-k most frequent items of a stream in k counters, with a guaranteed error bound.</p></li>
+            <p class="desc">The top-k most frequent items of a stream in k counters, with a guaranteed error bound.</p>
+            <p class="tags"><a href="#tag=streaming" data-tag="streaming">streaming</a></p></li>
           <li><a href="kahan-summation/index.html">Kahan Summation</a>
-            <p class="desc">Adding a million floats without losing the low bits, using one extra variable.</p></li>
+            <p class="desc">Adding a million floats without losing the low bits, using one extra variable.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="bresenham/index.html">Bresenham's Line Algorithm</a>
-            <p class="desc">Drawing a line on a pixel grid with integer additions and one comparison per step.</p></li>
+            <p class="desc">Drawing a line on a pixel grid with integer additions and one comparison per step.</p>
+            <p class="tags"><a href="#tag=geometry" data-tag="geometry">geometry</a></p></li>
           <li><a href="fast-inverse-sqrt/index.html">The Fast Inverse Square Root</a>
-            <p class="desc">Why reinterpreting a float as an integer and subtracting it from 0x5f3759df gives 1/√x.</p></li>
+            <p class="desc">Why reinterpreting a float as an integer and subtracting it from 0x5f3759df gives 1/√x.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="pi-spigot/index.html">A Spigot for π</a>
-            <p class="desc">The digits of π one at a time, with nothing but integer arithmetic.</p></li>
+            <p class="desc">The digits of π one at a time, with nothing but integer arithmetic.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="rope/index.html">Ropes</a>
-            <p class="desc">A string as a balanced tree of fragments: O(log n) insert, delete and index in long text.</p></li>
+            <p class="desc">A string as a balanced tree of fragments: O(log n) insert, delete and index in long text.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a> <a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="skew-heap/index.html">Skew Heaps</a>
-            <p class="desc">A mergeable heap with no balance information, kept fast by always swapping children.</p></li>
+            <p class="desc">A mergeable heap with no balance information, kept fast by always swapping children.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="splay-tree/index.html">Splay Trees</a>
-            <p class="desc">A search tree that moves every accessed key to the root, and is fast for any access pattern.</p></li>
+            <p class="desc">A search tree that moves every accessed key to the root, and is fast for any access pattern.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="link-cut-tree/index.html">Link-Cut Trees</a>
-            <p class="desc">Link, cut and path queries on a changing forest, by splay trees over preferred paths.</p></li>
+            <p class="desc">Link, cut and path queries on a changing forest, by splay trees over preferred paths.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a> <a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="bloomier-filter/index.html">Bloomier Filters</a>
-            <p class="desc">A value for each key of a fixed set in 1.23 cells per key, without storing the keys.</p></li>
+            <p class="desc">A value for each key of a fixed set in 1.23 cells per key, without storing the keys.</p>
+            <p class="tags"><a href="#tag=hashing" data-tag="hashing">hashing</a> <a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="tarjan-scc/index.html">Tarjan's Strongly Connected Components</a>
-            <p class="desc">All strongly connected components in one depth-first search, using low-links.</p></li>
+            <p class="desc">All strongly connected components in one depth-first search, using low-links.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
-            <p class="desc">Maximum bipartite matching in O(E√V) by augmenting along many shortest paths at once.</p></li>
+            <p class="desc">Maximum bipartite matching in O(E√V) by augmenting along many shortest paths at once.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="blossom/index.html">Edmonds' Blossom Algorithm</a>
-            <p class="desc">Maximum matching in a general graph, by shrinking odd cycles to single vertices.</p></li>
+            <p class="desc">Maximum matching in a general graph, by shrinking odd cycles to single vertices.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="gomory-hu/index.html">Gomory-Hu Trees</a>
-            <p class="desc">The minimum cut between every pair of vertices in one tree, from n − 1 max-flow computations.</p></li>
+            <p class="desc">The minimum cut between every pair of vertices in one tree, from n − 1 max-flow computations.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="kmp/index.html">Knuth-Morris-Pratt</a>
-            <p class="desc">Pattern matching that never re-reads the text, driven by the prefix function.</p></li>
+            <p class="desc">Pattern matching that never re-reads the text, driven by the prefix function.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="booth-rotation/index.html">Booth's Least Rotation</a>
-            <p class="desc">The canonical rotation of a cyclic string in linear time, with a KMP failure function.</p></li>
+            <p class="desc">The canonical rotation of a cyclic string in linear time, with a KMP failure function.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="eertree/index.html">Eertrees</a>
-            <p class="desc">Every distinct palindrome of a string as a node of a tree, built online in linear time.</p></li>
+            <p class="desc">Every distinct palindrome of a string as a node of a tree, built online in linear time.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a> <a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="freivalds/index.html">Freivalds' Algorithm</a>
-            <p class="desc">Checking a matrix product in n² time with random vectors, instead of recomputing it.</p></li>
+            <p class="desc">Checking a matrix product in n² time with random vectors, instead of recomputing it.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a> <a href="#tag=randomized" data-tag="randomized">randomized</a></p></li>
           <li><a href="pollard-rho/index.html">Pollard's Rho</a>
-            <p class="desc">Factoring with a pseudo-random walk, the birthday paradox and the tortoise and hare.</p></li>
+            <p class="desc">Factoring with a pseudo-random walk, the birthday paradox and the tortoise and hare.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a> <a href="#tag=randomized" data-tag="randomized">randomized</a></p></li>
           <li><a href="power-of-two-choices/index.html">The Power of Two Choices</a>
-            <p class="desc">Placing each item in the emptier of two random bins cuts the worst load exponentially.</p></li>
+            <p class="desc">Placing each item in the emptier of two random bins cuts the worst load exponentially.</p>
+            <p class="tags"><a href="#tag=randomized" data-tag="randomized">randomized</a></p></li>
           <li><a href="count-sketch/index.html">AMS and Count Sketch</a>
-            <p class="desc">Counters with random signs: unbiased frequency and second-moment estimates from a stream.</p></li>
+            <p class="desc">Counters with random signs: unbiased frequency and second-moment estimates from a stream.</p>
+            <p class="tags"><a href="#tag=streaming" data-tag="streaming">streaming</a> <a href="#tag=hashing" data-tag="hashing">hashing</a></p></li>
           <li><a href="priority-sampling/index.html">Priority Sampling</a>
-            <p class="desc">A k-item sample of weighted items that estimates the total of any subset without bias.</p></li>
+            <p class="desc">A k-item sample of weighted items that estimates the total of any subset without bias.</p>
+            <p class="tags"><a href="#tag=sampling" data-tag="sampling">sampling</a> <a href="#tag=streaming" data-tag="streaming">streaming</a></p></li>
           <li><a href="floyd-rivest/index.html">Floyd-Rivest Selection</a>
-            <p class="desc">The k-th smallest element in about n + min(k, n − k) comparisons, guided by a small sample.</p></li>
+            <p class="desc">The k-th smallest element in about n + min(k, n − k) comparisons, guided by a small sample.</p>
+            <p class="tags"><a href="#tag=sorting-and-searching" data-tag="sorting-and-searching">sorting and searching</a> <a href="#tag=randomized" data-tag="randomized">randomized</a></p></li>
           <li><a href="ziggurat/index.html">The Ziggurat Algorithm</a>
-            <p class="desc">Normal random numbers by rejection sampling that almost never rejects.</p></li>
+            <p class="desc">Normal random numbers by rejection sampling that almost never rejects.</p>
+            <p class="tags"><a href="#tag=sampling" data-tag="sampling">sampling</a> <a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="welzl/index.html">Welzl's Smallest Enclosing Circle</a>
-            <p class="desc">The smallest circle around n points in expected linear time, by adding them in random order.</p></li>
+            <p class="desc">The smallest circle around n points in expected linear time, by adding them in random order.</p>
+            <p class="tags"><a href="#tag=geometry" data-tag="geometry">geometry</a> <a href="#tag=randomized" data-tag="randomized">randomized</a></p></li>
           <li><a href="aho-corasick/index.html">Aho-Corasick</a>
-            <p class="desc">Every occurrence of many patterns in one pass: a trie with KMP-style failure links.</p></li>
+            <p class="desc">Every occurrence of many patterns in one pass: a trie with KMP-style failure links.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a></p></li>
           <li><a href="rabin-karp/index.html">Rabin-Karp</a>
-            <p class="desc">Pattern search by rolling hash, and why the base must be random.</p></li>
+            <p class="desc">Pattern search by rolling hash, and why the base must be random.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a> <a href="#tag=hashing" data-tag="hashing">hashing</a></p></li>
           <li><a href="predictive-text/index.html">Predictive Text</a>
-            <p class="desc">A trie where every node knows its most likely completion, and T9 from the same trie.</p></li>
+            <p class="desc">A trie where every node knows its most likely completion, and T9 from the same trie.</p>
+            <p class="tags"><a href="#tag=strings" data-tag="strings">strings</a> <a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="biconnected-components/index.html">Bridges and Biconnected Components</a>
-            <p class="desc">Every single point of failure of a graph in one depth-first search.</p></li>
+            <p class="desc">Every single point of failure of a graph in one depth-first search.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="eulerian-tour/index.html">Eulerian Tours</a>
-            <p class="desc">Every edge exactly once: Hierholzer's walk-and-splice in linear time, and de Bruijn sequences.</p></li>
+            <p class="desc">Every edge exactly once: Hierholzer's walk-and-splice in linear time, and de Bruijn sequences.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="min-mean-cycle/index.html">Karp's Minimum Mean Cycle</a>
-            <p class="desc">The cycle with the smallest average edge weight, from a table of shortest walks.</p></li>
+            <p class="desc">The cycle with the smallest average edge weight, from a table of shortest walks.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a> <a href="#tag=dynamic-programming" data-tag="dynamic-programming">dynamic programming</a></p></li>
           <li><a href="dinic/index.html">Dinic's Maximum Flow</a>
-            <p class="desc">Maximum flow in phases: a BFS layers the network, a DFS saturates every shortest path at once.</p></li>
+            <p class="desc">Maximum flow in phases: a BFS layers the network, a DFS saturates every shortest path at once.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="gale-shapley/index.html">Gale-Shapley Stable Matching</a>
-            <p class="desc">Pairing two sides so that no two people would rather be together, by proposals and rejections.</p></li>
+            <p class="desc">Pairing two sides so that no two people would rather be together, by proposals and rejections.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="dilworth/index.html">Dilworth's Theorem</a>
-            <p class="desc">The fewest chains covering a partial order, by bipartite matching, and the antichain that proves it.</p></li>
+            <p class="desc">The fewest chains covering a partial order, by bipartite matching, and the antichain that proves it.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a> <a href="#tag=combinatorics" data-tag="combinatorics">combinatorics</a></p></li>
           <li><a href="two-sat/index.html">2-SAT</a>
-            <p class="desc">Satisfiability with two literals per clause, in linear time, through strongly connected components.</p></li>
+            <p class="desc">Satisfiability with two literals per clause, in linear time, through strongly connected components.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a> <a href="#tag=logic" data-tag="logic">logic</a></p></li>
           <li><a href="horn-sat/index.html">Horn-SAT</a>
-            <p class="desc">Forward chaining in linear time, and why its answer is the least model.</p></li>
+            <p class="desc">Forward chaining in linear time, and why its answer is the least model.</p>
+            <p class="tags"><a href="#tag=logic" data-tag="logic">logic</a></p></li>
           <li><a href="partition-refinement/index.html">Partition Refinement</a>
-            <p class="desc">Splitting every class of a partition by a pivot set in time proportional to the set, and minimising automata.</p></li>
+            <p class="desc">Splitting every class of a partition by a pivot set in time proportional to the set, and minimising automata.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="held-karp/index.html">Held-Karp</a>
-            <p class="desc">The travelling salesman in 2ⁿ·n² steps instead of n!, by forgetting the order of visited cities.</p></li>
+            <p class="desc">The travelling salesman in 2ⁿ·n² steps instead of n!, by forgetting the order of visited cities.</p>
+            <p class="tags"><a href="#tag=dynamic-programming" data-tag="dynamic-programming">dynamic programming</a> <a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="shortest-cycle/index.html">The Shortest Cycle</a>
-            <p class="desc">The girth of a graph from a breadth-first search at every vertex.</p></li>
+            <p class="desc">The girth of a graph from a breadth-first search at every vertex.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="zero-one-bfs/index.html">0-1 BFS</a>
-            <p class="desc">Shortest paths with edges of weight 0 or 1 in linear time, using a deque instead of a heap.</p></li>
+            <p class="desc">Shortest paths with edges of weight 0 or 1 in linear time, using a deque instead of a heap.</p>
+            <p class="tags"><a href="#tag=graphs" data-tag="graphs">graphs</a></p></li>
           <li><a href="closest-pair/index.html">Closest Pair of Points</a>
-            <p class="desc">Divide and conquer in O(n log n), and why each point needs at most seven comparisons across the divide.</p></li>
+            <p class="desc">Divide and conquer in O(n log n), and why each point needs at most seven comparisons across the divide.</p>
+            <p class="tags"><a href="#tag=geometry" data-tag="geometry">geometry</a></p></li>
           <li><a href="convex-hull/index.html">Convex Hull by Monotone Chain</a>
-            <p class="desc">The hull of n points with a sort and a stack, and the farthest pair by rotating calipers.</p></li>
+            <p class="desc">The hull of n points with a sort and a stack, and the farthest pair by rotating calipers.</p>
+            <p class="tags"><a href="#tag=geometry" data-tag="geometry">geometry</a></p></li>
           <li><a href="polygon-area/index.html">Polygon Area and Point in Polygon</a>
-            <p class="desc">The shoelace formula, Pick's theorem, and the ray-crossing test, each one loop over the edges.</p></li>
+            <p class="desc">The shoelace formula, Pick's theorem, and the ray-crossing test, each one loop over the edges.</p>
+            <p class="tags"><a href="#tag=geometry" data-tag="geometry">geometry</a></p></li>
           <li><a href="rectangle-union/index.html">Area of a Union of Rectangles</a>
-            <p class="desc">A sweep line and a segment tree measure overlapping rectangles in O(n log n).</p></li>
+            <p class="desc">A sweep line and a segment tree measure overlapping rectangles in O(n log n).</p>
+            <p class="tags"><a href="#tag=geometry" data-tag="geometry">geometry</a> <a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="largest-rectangle/index.html">Largest Rectangle in a Histogram</a>
-            <p class="desc">One pass with a stack of rising bars, and the largest all-ones rectangle in a grid.</p></li>
+            <p class="desc">One pass with a stack of rising bars, and the largest all-ones rectangle in a grid.</p>
+            <p class="tags"><a href="#tag=data-structures" data-tag="data-structures">data structures</a></p></li>
           <li><a href="karatsuba/index.html">Karatsuba Multiplication</a>
-            <p class="desc">Multiplying n-digit numbers with three half-size products instead of four, n^1.585 instead of n².</p></li>
+            <p class="desc">Multiplying n-digit numbers with three half-size products instead of four, n^1.585 instead of n².</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="fft/index.html">The Fast Fourier Transform</a>
-            <p class="desc">Multiplying polynomials and big numbers in O(n log n) by evaluating at roots of unity.</p></li>
+            <p class="desc">Multiplying polynomials and big numbers in O(n log n) by evaluating at roots of unity.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="linear-sieve/index.html">The Linear Sieve</a>
-            <p class="desc">All primes up to n and every number's smallest prime factor, crossing each composite out exactly once.</p></li>
+            <p class="desc">All primes up to n and every number's smallest prime factor, crossing each composite out exactly once.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="gauss-jordan/index.html">Gauss-Jordan Elimination</a>
-            <p class="desc">Solving linear systems by clearing one column at a time, with pivoting, rank, and inverses.</p></li>
+            <p class="desc">Solving linear systems by clearing one column at a time, with pivoting, rank, and inverses.</p>
+            <p class="tags"><a href="#tag=numeric" data-tag="numeric">numeric</a></p></li>
           <li><a href="permutation-rank/index.html">Ranking Permutations</a>
-            <p class="desc">Numbering permutations in lexicographic order and back with the factorial number system.</p></li>
+            <p class="desc">Numbering permutations in lexicographic order and back with the factorial number system.</p>
+            <p class="tags"><a href="#tag=combinatorics" data-tag="combinatorics">combinatorics</a></p></li>
           <li><a href="next-permutation/index.html">Next Permutation</a>
-            <p class="desc">Stepping through all arrangements in lexicographic order, in place, skipping duplicates.</p></li>
+            <p class="desc">Stepping through all arrangements in lexicographic order, in place, skipping duplicates.</p>
+            <p class="tags"><a href="#tag=combinatorics" data-tag="combinatorics">combinatorics</a></p></li>
           <li><a href="meet-in-the-middle/index.html">Meet in the Middle</a>
-            <p class="desc">Subset sum over 40 numbers in a million steps instead of a trillion, by splitting the search in two.</p></li>
+            <p class="desc">Subset sum over 40 numbers in a million steps instead of a trillion, by splitting the search in two.</p>
+            <p class="tags"><a href="#tag=combinatorics" data-tag="combinatorics">combinatorics</a></p></li>
           <li><a href="three-partition/index.html">Three-Way Partition</a>
-            <p class="desc">Splitting numbers into three groups of equal sum with a table of reachable sum pairs.</p></li>
+            <p class="desc">Splitting numbers into three groups of equal sum with a table of reachable sum pairs.</p>
+            <p class="tags"><a href="#tag=dynamic-programming" data-tag="dynamic-programming">dynamic programming</a> <a href="#tag=combinatorics" data-tag="combinatorics">combinatorics</a></p></li>
         </ul>
       </div>
     </div>
     <script>
       document.getElementById('random-post').addEventListener('click', function (ev) {
         ev.preventDefault();
-        var links = document.querySelectorAll('#posts li > a');
+        var links = [].filter.call(document.querySelectorAll('#posts li'), function (li) { return !li.hidden; })
+          .map(function (li) { return li.querySelector('a'); });
         if (links.length) window.location.href = links[Math.floor(Math.random() * links.length)].href;
       });
+      // filter by tag (#tag=... in the URL) and by the words in the search box
+      (function () {
+        var search = document.getElementById('search'), shown = document.getElementById('shown');
+        var posts = [].slice.call(document.querySelectorAll('#posts li'));
+        var text = posts.map(function (li) { return li.textContent.toLowerCase(); });
+        function currentTag() { var m = /^#tag=([\w-]+)$/.exec(window.location.hash); return m ? m[1] : ''; }
+        function update() {
+          var tag = currentTag(), words = search.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+          posts.forEach(function (li, i) {
+            var ok = (!tag || li.querySelector('.tags [data-tag="' + tag + '"]')) &&
+                     words.every(function (w) { return text[i].indexOf(w) !== -1; });
+            li.hidden = !ok;
+            if (ok) n++;
+          });
+          [].forEach.call(document.querySelectorAll('.tag-filter a, .tags a'), function (a) {
+            a.classList.toggle('current', a.getAttribute('data-tag') === tag);
+          });
+          shown.textContent = n === posts.length ? posts.length + ' posts' : n + ' of ' + posts.length + ' posts';
+        }
+        document.querySelector('.tag-filter [data-tag=""]').addEventListener('click', function (ev) {
+          ev.preventDefault();
+          history.pushState(null, '', window.location.pathname + window.location.search);
+          update();
+        });
+        search.addEventListener('input', update);
+        window.addEventListener('hashchange', update);
+        window.addEventListener('popstate', update);
+        update();
+      })();
     </script>
   </body>
 </html>

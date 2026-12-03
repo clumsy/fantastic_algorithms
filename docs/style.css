@@ -277,6 +277,60 @@ table.cheatsheet th:first-child {
     width: 30%;
 }
 
+/* index: search box, tag filter and each post's tags (tools/index.py) */
+#filter {
+    margin: 1.2em 0 0.4em 1.8em;
+}
+
+#filter input[type="search"] {
+    font: inherit;
+    font-size: 0.9em;
+    width: 60%;
+    min-width: 12em;
+    padding: 0.2em 0.5em;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+}
+
+.tag-filter, #posts li p.tags {
+    font-size: 0.8em;
+    line-height: 1.7;
+    margin: 0.5em 0 0;
+}
+
+#posts li p.tags {
+    margin: 0.1em 0 0;
+}
+
+.tag-filter a, #posts li p.tags a {
+    display: inline-block;
+    padding: 0 0.5em;
+    margin: 0 0.15em 0.2em 0;
+    border: 1px solid var(--rule);
+    border-radius: 1em;
+    text-decoration: none;
+    color: var(--muted);
+}
+
+.tag-filter a:hover, #posts li p.tags a:hover {
+    color: var(--link);
+    border-color: var(--link);
+}
+
+.tag-filter a.current, #posts li p.tags a.current {
+    color: var(--fg);
+    border-color: var(--fg);
+    font-weight: bold;
+}
+
+#shown {
+    font-size: 0.8em;
+    color: var(--muted);
+    margin: 0.4em 0 0;
+}
+
 nav.pager {
     width: 90%;
     margin: 0 auto;
@@ -301,6 +355,13 @@ nav.home {
 .theme-switch a.current {
     color: var(--fg);
     font-weight: bold;
+}
+
+.theme-switch a.github svg {
+    width: 1.05em;
+    height: 1.05em;
+    vertical-align: -0.15em;
+    fill: currentColor;
 }
 
 /* spacing is for prose; code, formulas and drawings keep their own */

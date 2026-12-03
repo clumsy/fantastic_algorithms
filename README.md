@@ -35,9 +35,11 @@ or only the posts, or some of them, without the figures:
 python3 docs/tools/pages.py [post ...]
 ```
 
-To add a post, list it in `docs/index.html`, add its texts to
-`intuition.py` and `complexity.py`, and run `pages.py`, which also refreshes
-the previous/next links on every post.
+The index (`docs/index.html`), with its tags and search, is written from
+`docs/tools/posts.py`. To add a post, add it there with its title,
+description and tags, add its texts to `intuition.py` and
+`complexity.py`, and run `pages.py`, which also refreshes the
+previous/next links on every post.
 
 To test the demo code of every post, its demo in headless Chrome, and the
 site's links and structure:

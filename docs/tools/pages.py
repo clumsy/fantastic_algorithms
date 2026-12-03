@@ -1,5 +1,6 @@
-"""Regenerate the posts from their sources, then refresh what every post shares.
+"""Regenerate the site from its sources in docs/tools.
 
+0. index.py writes index.html from posts.py;
 1. each script in pages/ writes its post's index.html (prose, figures, demo),
    with the demo's tested code copied from cores/<post>.js;
 2. sections.py inserts the Intuition and Complexity sections;
@@ -26,6 +27,7 @@ if wanted:
     scripts = [f"{w}.py" for w in wanted]
 
 env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+subprocess.run([sys.executable, os.path.join(TOOLS, "index.py")], check=True, env=env)
 for s in scripts:
     subprocess.run([sys.executable, os.path.join(PAGES, s)], check=True, env=env)
 print(f"pages: {len(scripts)} posts regenerated")
