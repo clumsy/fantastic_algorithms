@@ -320,4 +320,7 @@ POSTS = [
     ('approximation-algorithms', 'Set Cover and Vertex Cover Approximations',
      'Greedy set cover within ln d of the optimum and a factor-2 vertex cover from a matching, with the proofs that bound them.',
      ['graphs', 'combinatorics']),
+    ('extended-euclid', 'Extended Euclid and the Chinese Remainder Theorem',
+     'The gcd with its Bézout coefficients, modular inverses from them, and solving several congruences at once.',
+     ['numeric']),
 ]

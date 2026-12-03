@@ -315,6 +315,9 @@ TEXT = {
 "approximation-algorithms": (
  "Greedy set cover as written takes $O(k \\cdot N)$ for $k$ chosen sets and $N$ elements over all sets, and $O(N)$ with buckets by current gain; the matching vertex cover is $O(V + E)$, one pass over the edges.",
  "$O(n)$ for the covered flags and the chosen sets or vertices, besides the input."),
+"extended-euclid": (
+ "$O(\\log \\min(a, b))$ division steps, at most about $\\log_\\varphi \\min(a, b)$ by Lam\u00e9's theorem, each on numbers of the inputs' size. The Chinese remainder theorem for $k$ congruences takes $k$ such runs.",
+ "$O(1)$ numbers: the last two remainders and coefficients, each no larger than the inputs."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -424,4 +427,5 @@ SHORT = {
 "union-find": ("$O(\\alpha(n))$ amortised", "$O(n)$"),
 "suffix-automaton": ("$O(n)$ build, $O(|p|)$ per query", "$\\le 2n - 1$ states, $\\le 3n - 4$ transitions"),
 "approximation-algorithms": ("$O(N)$ with buckets; $O(V + E)$ for vertex cover", "$O(n)$"),
+"extended-euclid": ("$O(\\log \\min(a, b))$ steps", "$O(1)$ numbers"),
 }
