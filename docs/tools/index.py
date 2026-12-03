@@ -18,8 +18,8 @@ if len(slugs) != len(set(slugs)):
 for slug, title, desc, tags in POSTS:
     if not tags or any(t != t.strip().lower() or "|" in t for t in tags):
         sys.exit(f"{slug}: tags must be plain lower-case words, at least one")
-    if not os.path.exists(os.path.join(DOCS, slug, "index.html")):
-        sys.exit(f"{slug}: no docs/{slug}/index.html")
+    if not (os.path.exists(os.path.join(DOCS, slug, "index.html")) or os.path.exists(os.path.join(TOOLS, "pages", slug + ".py"))):
+        sys.exit(f"{slug}: no docs/{slug}/index.html and no tools/pages/{slug}.py to write it")
 
 counts = Counter(t for p in POSTS for t in p[3])
 tag_id = lambda t: t.replace(" ", "-")

@@ -269,4 +269,7 @@ POSTS = [
     ('three-partition', 'Three-Way Partition',
      'Splitting numbers into three groups of equal sum with a table of reachable sum pairs.',
      ['dynamic programming', 'combinatorics']),
+    ('lowest-common-ancestor', 'Lowest Common Ancestor',
+     'The deepest shared ancestor of two tree vertices by jumps of powers of two, or as a range minimum over an Euler tour.',
+     ['graphs', 'data structures']),
 ]

@@ -264,6 +264,9 @@ TEXT = {
 "three-partition": (
  "$O(n S^2)$ with $S$ the target sum of each group: for each number, every reachable pair of the first two group sums is extended three ways.",
  "$O(S^2)$ to decide; the demo keeps one choice table per number to recover the groups, $O(n S^2)$ bytes."),
+"lowest-common-ancestor": (
+ "$O(n \\log n)$ to build the lifting table and $O(\\log n)$ per query. The Euler tour with a sparse table also takes $O(n \\log n)$ to build, and then $O(1)$ per query: two lookups.",
+ "$O(n \\log n)$ for either table: $\\log_2 n$ ancestors per vertex, or $\\log_2 n$ rows of block minima over the $2n - 1$ tour entries."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -356,4 +359,5 @@ SHORT = {
 "next-permutation": ("$O(n)$ worst case, $O(1)$ amortised", "$O(1)$"),
 "meet-in-the-middle": ("$O(2^{n/2} n)$", "$O(2^{n/2})$"),
 "three-partition": ("$O(n S^2)$", "$O(S^2)$; $O(n S^2)$ to recover the groups"),
+"lowest-common-ancestor": ("$O(\\log n)$ or $O(1)$ per query, $O(n \\log n)$ build", "$O(n \\log n)$"),
 }
