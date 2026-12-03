@@ -305,4 +305,7 @@ POSTS = [
     ('bloom-filter', 'Bloom Filters',
      'Set membership in a few bits per element, with no false negatives and a false-positive rate you can calculate.',
      ['hashing', 'data structures']),
+    ('hyperloglog', 'HyperLogLog',
+     'Counting billions of distinct items in a few kilobytes, from the longest run of leading zeros in their hashes.',
+     ['streaming', 'hashing']),
 ]

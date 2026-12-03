@@ -75,3 +75,4 @@ interval-tree|const g=()=>document.getElementById('itout').querySelector('p').in
 countdown|const g=()=>document.getElementById('cdout').innerText;R.push(g());cdDeal();R.push(g());document.getElementById('cdn').value='1 1 1';document.getElementById('cdt').value='999';cdRun();R.push(g())
 sliding-window|R.push(document.getElementById('swout').textContent);swPlayer.go(1e9);R.push(document.querySelector('.player-note').textContent);document.getElementById('swk').value='1';swRun();swPlayer.go(1e9);R.push(document.querySelector('.player-note').textContent)
 bloom-filter|const g=()=>document.getElementById('filter').innerText.replace(/\s+/g,' ').slice(-220);R.push(g());document.getElementById('query').value='yak';query();R.push(g());document.getElementById('query').value='owl';query();R.push(g())
+hyperloglog|const g=()=>document.getElementById('sketch').innerText.replace(/\s+/g,' ').slice(-200);R.push(g());addItems(1000000);R.push(g());readd();R.push(g())

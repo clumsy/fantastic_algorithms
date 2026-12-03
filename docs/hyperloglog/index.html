@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>HyperLogLog</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>HyperLogLog</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes HyperLogLog, which estimates the number of
+distinct elements in a stream (its <em>cardinality</em>) using a
+fixed, tiny amount of memory. With $12$&thinsp;KB it counts billions of
+distinct items to within about $1\%$. Counting exactly needs memory
+proportional to the number of distinct items, because you must
+remember every one to recognise repeats. I'm fond of HyperLogLog
+because it replaces that memory with a single observation about random
+bits.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>If you flip coins and once saw ten heads in a row, you have probably flipped about a thousand times. Hash each item and look at how many zeros its hash starts with: the longest run seen says roughly how many different items there were, and repeats change nothing. One run is a noisy guess, so split the items into many groups by their hash, keep the longest run of each, and average the guesses.</p>
+
+<h3 id="leading-zeros">Leading Zeros</h3>
+<p>Hash each element to a string of bits that look uniformly random.
+Duplicates hash identically, so they can't change anything we compute
+from the hashes; only distinct elements matter.</p>
+<p>Now look at where the first $1$ bit appears. Call its position
+$\rho$. A hash starts with $1$ with probability $1/2$, with $01$ with
+probability $1/4$, with $001$ with probability $1/8$, and so on:</p>
+<img src="img/zeros.svg" alt="hashes of five words with the leading zeros highlighted" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Seeing $\rho = r$ is a $1$-in-$2^r$ event. So if the largest $\rho$
+among all hashes is $R$, a reasonable guess is that we've seen about
+$2^R$ distinct elements. This is the idea behind the Flajolet-Martin
+estimator, and the only state it needs is $R$, a number that fits in
+$5$ or $6$ bits.</p>
+<p>The trouble is variance. One lucky hash with many leading zeros
+doubles the estimate for every extra zero. For the $16$ fruit names
+used in the figures here, the largest $\rho$ over the full hashes is
+$5$, giving an estimate of $32$.</p>
+
+<h3 id="registers">Registers</h3>
+<p>The fix is to run many estimators and average them. Hashing each
+element $m$ times would be slow, so instead a single hash is split.
+The first $p$ bits choose one of $m = 2^p$ <em>registers</em>, and
+$\rho$ is measured on the remaining bits. Each register keeps the
+maximum $\rho$ it has seen.</p>
+<p>Below, with $p = 3$ and therefore $8$ registers, the blue bits of
+peach select register $7$ and the red bits give $\rho = 6$:</p>
+<img src="img/split.svg" alt="hash split into register index and rank" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Each register now sees roughly $1/m$ of the distinct elements and
+behaves as an independent small Flajolet-Martin estimator. After all
+$16$ fruit have been added, the registers hold:</p>
+<img src="img/registers.svg" alt="eight registers after adding sixteen fruit" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>That is the whole sketch. Adding an element costs one hash, a shift
+and a count of leading zeros.</p>
+
+<h3 id="the-estimate">The Estimate</h3>
+<p>Register $j$ suggests that its share of the stream has about
+$2^{M_j}$ distinct elements. HyperLogLog combines these with the
+<em>harmonic</em> mean and scales by $m$:</p>
+<p>$$
+E = \alpha_m \, m^2 \left( \sum_{j=1}^{m} 2^{-M_j} \right)^{-1}
+$$</p>
+<p>Here $\alpha_m \approx 0.7213 / (1 + 1.079/m)$ corrects a
+systematic bias. The harmonic mean matters because it is dominated by
+the small values, so a single register that got lucky cannot inflate
+the result. For the registers above, $E \approx 19.0$ against a true
+count of $16$. Using the arithmetic mean of $2^{M_j}$ instead gives $69.9$,
+almost entirely because register $7$ holds a $6$.</p>
+<p>The standard error is $1.04 / \sqrt{m}$. Quadrupling memory halves
+the error:</p>
+<ul>
+<li>$m = 1024$ registers ($768$ bytes at $6$ bits each): about $3.3\%$.</li>
+<li>$m = 16384$ registers ($12$&thinsp;KB): about $0.8\%$.</li>
+</ul>
+<p>Memory doesn't grow with the count. With $32$-bit hashes, $6$-bit
+registers are enough for cardinalities in the billions.</p>
+
+<h3 id="small-counts">Small Counts</h3>
+<p>When the count is small compared with $m$, many registers are still
+$0$ and the formula above overestimates. In that range HyperLogLog
+switches to <em>linear counting</em>: if $V$ registers are empty, the
+estimate is $m \ln(m / V)$. This is the expected number of balls that
+leaves $V$ of $m$ bins empty. The original paper uses it whenever $E
+\leq \frac{5}{2} m$ and $V > 0$.</p>
+<p>Google's HyperLogLog++ improves the transition between the two
+estimators with an empirical bias table, and switches to 64-bit hashes
+to avoid a correction needed near $2^{32}$.</p>
+
+<h3 id="merging">Merging</h3>
+<p>Because each register is a maximum, two sketches with the same $p$
+and hash function merge by taking the maximum register by register.
+The result is identical to the sketch you would have built from the
+union of both streams:</p>
+<img src="img/merge.svg" alt="register-wise maximum of two sketches" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Above, $A$ holds the first eight fruit and $B$ the other eight; the
+larger value in each column is in red. The merged registers equal
+those built from all sixteen.</p>
+<p>This is the property that makes HyperLogLog useful in practice. You
+can keep one small sketch per hour, per server or per shard, and
+answer "how many distinct users this week?" by merging $168$ sketches,
+without storing a single user ID. Redis exposes this directly as
+<code>PFADD</code>, <code>PFCOUNT</code> and <code>PFMERGE</code>.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>let m = 2^p
+let M be an array of m zeros
+
+add(x) {
+  let h = hash(x)                       # 32 bits
+  let j = first p bits of h
+  let w = remaining 32 - p bits of h
+  let r = position of the first 1 in w  # 1-based; 33 - p if w is 0
+  M[j] <- max(M[j], r)
+}
+
+count() {
+  let E = alpha(m) * m^2 / sum(2^-M[j] for each j)
+  let V = number of j where M[j] == 0
+  if E <= 5/2 * m and V > 0 then
+    return m * ln(m / V)                # linear counting
+  return E
+}
+
+merge(A, B) {
+  return [max(A[j], B[j]) for each j]
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(1)$ per item, $O(m)$ per estimate" data-memory="$6m$ bits, error $1.04 / \sqrt{m}$">
+<li><strong>Time:</strong> $O(1)$ per item: one hash, a leading-zero count and a register update. An estimate reads all $m$ registers, $O(m)$, and so does merging two sketches.</li>
+<li><strong>Memory:</strong> $m$ registers of $6$ bits, independent of the number of items: $12$ KB for $m = 16384$ and a standard error of $1.04 / \sqrt{m} \approx 0.8\%$.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can add distinct items to a sketch and compare its
+estimate with the true count. Re-adding items that are already in
+the sketch leaves every register unchanged.</p>
+<script>
+
+// BEGIN core
+// 32-bit FNV-1a followed by the murmur3 finaliser for good avalanche
+function hash32(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return h >>> 0;
+}
+
+class HyperLogLog {
+    constructor(p) {
+        this.p = p;                  // index bits
+        this.m = 1 << p;             // number of registers
+        this.M = new Uint8Array(this.m);
+    }
+
+    add(str) {
+        let x = hash32(str);
+        let j = x >>> (32 - this.p);          // first p bits pick the register
+        let w = (x << this.p) >>> 0;          // remaining 32 - p bits, left-aligned
+        let rho = w === 0 ? 32 - this.p + 1 : Math.clz32(w) + 1;
+        if (rho > this.M[j]) this.M[j] = rho;
+    }
+
+    alpha() {
+        if (this.m === 16) return 0.673;
+        if (this.m === 32) return 0.697;
+        if (this.m === 64) return 0.709;
+        return 0.7213 / (1 + 1.079 / this.m);
+    }
+
+    estimate() {
+        let sum = 0, zeros = 0;
+        for (let j = 0; j < this.m; j++) {
+            sum += Math.pow(2, -this.M[j]);
+            if (this.M[j] === 0) zeros++;
+        }
+        let E = this.alpha() * this.m * this.m / sum;
+        // small range correction: fall back to linear counting
+        if (E <= 2.5 * this.m && zeros > 0) E = this.m * Math.log(this.m / zeros);
+        return E;
+    }
+
+    merge(other) {
+        for (let j = 0; j < this.m; j++) this.M[j] = Math.max(this.M[j], other.M[j]);
+    }
+}
+// END core
+
+let sketch = null, distinct = 0, history = [];
+
+function reset() {
+    let p = parseInt(document.getElementById('p').value, 10);
+    sketch = new HyperLogLog(p);
+    distinct = 0;
+    history = [];
+    document.getElementById('plabel').textContent = 'p = ' + p + ', m = ' + sketch.m;
+    render();
+}
+
+function addItems(count) {
+    for (let i = 0; i < count; i++) sketch.add('item-' + (distinct + i));
+    distinct += count;
+    history.push([distinct, sketch.estimate()]);
+    render();
+}
+
+function readd() {
+    let before = sketch.M.slice();
+    for (let i = 0; i < distinct; i++) sketch.add('item-' + i);
+    let changed = sketch.M.some((v, j) => v !== before[j]);
+    render(changed ? 'registers changed (this should not happen)' : 're-added ' + distinct.toLocaleString() + ' items: no register changed');
+}
+
+function render(note) {
+    let m = sketch.m, M = sketch.M;
+    let W = 640, H = 150, pad = 24;
+    let top = Math.max(8, ...M);
+    let bw = (W - 2 * pad) / m;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" font-size="12">';
+    for (let j = 0; j < m; j++) {
+        let h = (M[j] / top) * (H - 2 * pad);
+        svg += '<rect x="' + (pad + j * bw) + '" y="' + (H - pad - h) + '" width="' + Math.max(bw * 0.8, 0.5) + '" height="' + h + '" fill="' + (bw < 3 ? 'black' : 'none') + '" stroke="black" stroke-width="' + (bw < 3 ? 0 : 1) + '"/>';
+    }
+    svg += '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + (H - pad) + '" y2="' + (H - pad) + '" stroke="black"/>';
+    svg += '<text x="' + pad + '" y="' + (H - 6) + '">register 0</text><text x="' + (W - pad) + '" y="' + (H - 6) + '" text-anchor="end">register ' + (m - 1) + '</text>';
+    svg += '<text x="' + pad + '" y="14">max ρ = ' + Math.max(...M) + '</text>';
+    svg += '</svg>';
+
+    let est = sketch.estimate();
+    let err = distinct === 0 ? 0 : 100 * (est / distinct - 1);
+    let html = svg;
+    html += '<p>True count: ' + distinct.toLocaleString() + '. Estimate: ' + Math.round(est).toLocaleString() +
+        (distinct > 0 ? ' (' + (err >= 0 ? '+' : '') + err.toFixed(1) + '%)' : '') +
+        '. Expected error about ±' + (104 / Math.sqrt(m)).toFixed(1) + '%, using ' +
+        Math.ceil(m * 6 / 8).toLocaleString() + ' bytes of registers.</p>';
+    if (note) html += '<p>' + note + '.</p>';
+    document.getElementById('sketch').innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <label>index bits <input type="range" id="p" min="4" max="14" value="10" oninput="reset()" /></label>
+  <span id="plabel"></span>
+  <br />
+  <button onClick="addItems(100)">Add 100</button>
+  <button onClick="addItems(10000)">Add 10,000</button>
+  <button onClick="addItems(1000000)">Add 1,000,000</button>
+  <button onClick="readd()">Re-add all</button>
+  <button onClick="reset()">Reset</button>
+  <div id="sketch"></div>
+</div>
+<script>
+reset();
+addItems(10000);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf">HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm</a> - Flajolet, Fusy, Gandouet and Meunier (2007), the original paper.</li>
+<li><a rel="external" href="https://algo.inria.fr/flajolet/Publications/FlMa85.pdf">Probabilistic Counting Algorithms for Data Base Applications</a> - Flajolet and Martin (1985), the leading-zeros idea.</li>
+<li><a rel="external" href="https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/">HyperLogLog in Practice</a> - Heule, Nunkesser and Hall (2013), HyperLogLog++.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../bloom-filter/index.html">← Bloom Filters</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

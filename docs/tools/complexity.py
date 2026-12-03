@@ -300,6 +300,9 @@ TEXT = {
 "bloom-filter": (
  "$O(k)$ per insertion or query: $k$ hash positions, each one bit to set or test. A query for an absent element can stop at the first $0$.",
  "$m$ bits, about $1.44 \\log_2(1/\\varepsilon)$ per element for false-positive rate $\\varepsilon$ with the best $k$: $9.6$ bits per element for $1\\%$, however large the elements are."),
+"hyperloglog": (
+ "$O(1)$ per item: one hash, a leading-zero count and a register update. An estimate reads all $m$ registers, $O(m)$, and so does merging two sketches.",
+ "$m$ registers of $6$ bits, independent of the number of items: $12$ KB for $m = 16384$ and a standard error of $1.04 / \\sqrt{m} \\approx 0.8\\%$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -404,4 +407,5 @@ SHORT = {
 "countdown": ("$O(3^n)$ splits, times the values per subset", "the values of all $2^n$ subsets"),
 "sliding-window": ("$O(n)$", "$O(\\min(n, \\sigma))$"),
 "bloom-filter": ("$O(k)$ per insertion or query", "$1.44 \\log_2(1/\\varepsilon)$ bits per element"),
+"hyperloglog": ("$O(1)$ per item, $O(m)$ per estimate", "$6m$ bits, error $1.04 / \\sqrt{m}$"),
 }
