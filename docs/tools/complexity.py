@@ -297,6 +297,9 @@ TEXT = {
 "sliding-window": (
  "$O(n)$: each of the two pointers moves forward at most $n$ times, and each move updates one count in a hash map in $O(1)$ expected time. Counting the windows with exactly $k$ values takes two such scans.",
  "$O(\\min(n, \\sigma))$ for the counts of the values inside the window, with $\\sigma$ the number of different values."),
+"bloom-filter": (
+ "$O(k)$ per insertion or query: $k$ hash positions, each one bit to set or test. A query for an absent element can stop at the first $0$.",
+ "$m$ bits, about $1.44 \\log_2(1/\\varepsilon)$ per element for false-positive rate $\\varepsilon$ with the best $k$: $9.6$ bits per element for $1\\%$, however large the elements are."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -400,4 +403,5 @@ SHORT = {
 "interval-tree": ("$O(\\log n + k)$ per query", "$O(n)$"),
 "countdown": ("$O(3^n)$ splits, times the values per subset", "the values of all $2^n$ subsets"),
 "sliding-window": ("$O(n)$", "$O(\\min(n, \\sigma))$"),
+"bloom-filter": ("$O(k)$ per insertion or query", "$1.44 \\log_2(1/\\varepsilon)$ bits per element"),
 }

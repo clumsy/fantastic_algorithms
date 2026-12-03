@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bloom Filters</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Bloom Filters</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Bloom filter, a data structure that answers
+"is $x$ in the set?" using a few bits per element, regardless of how
+large the elements are. The price is that it sometimes answers "yes"
+for things that were never added. It never answers "no" for
+something that was. I'm fond of it because the whole structure is an
+array of bits and a handful of hash functions, and the error rate can
+be calculated exactly.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Give every element a few marks in a row of light switches, chosen by hashing it, and turn those switches on. Something you added always finds all its switches on. Something you never added usually hits at least one switch that is still off, and only when the row gets crowded will all of its switches happen to be on by chance.</p>
+
+<h3 id="the-bit-array">The Bit Array</h3>
+<p>A Bloom filter is an array of $m$ bits, all initially $0$, together
+with $k$ hash functions $h_1, \ldots, h_k$. Each hash function maps an
+element to one of the $m$ positions.</p>
+<p>See an empty filter below with $m = 16$:</p>
+<img src="img/empty.svg" alt="empty bit array of 16 bits" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>The filter stores no elements. It only stores which positions some
+element has hashed to.</p>
+
+<h3 id="insertion">Insertion</h3>
+<p>To add an element, compute its $k$ positions and set each of those
+bits to $1$. Bits that are already $1$ stay $1$.</p>
+<p>Consider adding $\lbrace \text{dog}, \text{hen}, \text{rat}
+\rbrace$ with $k = 3$. The hashes (the same ones the demo below uses)
+send dog to $\lbrace 0, 7, 9 \rbrace$, hen to $\lbrace 4, 6, 13
+\rbrace$ and rat to $\lbrace 2, 5, 15 \rbrace$:</p>
+<img src="img/insert.svg" alt="three words setting bits in the array" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Three elements have set $9$ of the $16$ bits. Nothing records which
+element set which bit, and this is exactly why the filter is small.</p>
+
+<h3 id="queries">Queries</h3>
+<p>To ask whether an element is present, compute its $k$ positions
+and check them. If any bit is $0$, the element was certainly never
+added, because adding it would have set that bit. If all $k$ bits are
+$1$, the element is <em>probably</em> present.</p>
+<img src="img/query.svg" alt="one query rejected, one false positive" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Above, owl hashes to $\lbrace 0, 5, 10 \rbrace$. Bit $10$ is
+$0$, so owl is definitely absent; the check can stop at the first
+zero. Yak hashes to $\lbrace 4, 9, 15 \rbrace$, and those bits were
+set by hen, dog and rat respectively. The filter says yes, though yak
+was never added: a false positive.</p>
+<p>So the answers have one-sided error. "No" is always correct; "yes"
+means "yes, or you were unlucky".</p>
+
+<h3 id="how-unlucky">How Unlucky?</h3>
+<p>Assume the hash functions spread positions uniformly. After
+inserting $n$ elements, a particular bit has been missed by all $kn$
+hash evaluations with probability</p>
+<p>$$
+\left(1 - \frac{1}{m}\right)^{kn} \approx e^{-kn/m}
+$$</p>
+<p>A false positive requires all $k$ positions of a new element to be
+set, so the false positive rate is approximately</p>
+<p>$$
+p \approx \left(1 - e^{-kn/m}\right)^k
+$$</p>
+<p>The choice of $k$ is a trade-off. More hash functions mean a query
+checks more bits, which helps. But each insertion also sets more bits,
+which fills the array faster. For $m/n = 10$ bits per element:</p>
+<img src="img/fp.svg" alt="false positive rate against number of hash functions" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>The minimum is at $k = \frac{m}{n} \ln 2$, which is where half the
+bits are set. At that point $p \approx 0.6185^{m/n}$, so each extra
+bit per element multiplies the error rate by about $0.62$. In
+practice: $10$ bits per element gives about $1\%$ false positives,
+and each further $4.8$ bits divides that by $10$.</p>
+<p>Inverting this gives the sizing rule: for $n$ elements and a target
+rate $p$, use $m = -n \ln p / (\ln 2)^2$ bits and $k = -\log_2 p$
+hash functions.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<p>Computing $k$ independent hashes is wasteful. Kirsch and
+Mitzenmacher showed that two hashes are enough: $g_i(x) = h_1(x) + i
+\cdot h_2(x) \bmod m$ gives the same asymptotic false positive
+rate.</p>
+<pre><code>let bits be an array of m zeros
+
+positions(x) {
+  let a = h1(x)
+  let b = h2(x)
+  return [(a + i * b) mod m for i in 0 .. k-1]
+}
+
+add(x) {
+  for each p in positions(x)
+    bits[p] <- 1
+}
+
+contains(x) {
+  for each p in positions(x)
+    if bits[p] == 0 then
+      return false      # definitely absent
+  return true           # probably present
+}
+</code></pre>
+
+<h3 id="deletion">Deletion</h3>
+<p>Clearing an element's bits would also clear bits shared with other
+elements, which would make the filter answer "no" for those, breaking
+the one guarantee it has. Plain Bloom filters therefore do not support
+deletion.</p>
+<p>A <em>counting</em> Bloom filter replaces each bit with a small
+counter (4 bits is the usual choice). Insertion increments, deletion
+decrements, and a query checks for non-zero counters. It costs four
+times the space and can still go wrong if you delete something that
+was never added.</p>
+<p>Two filters with the same $m$ and hashes can be combined cheaply:
+the bitwise OR is the filter of the union. This is why they turn up in
+distributed systems, where nodes exchange compact summaries of what
+they hold.</p>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(k)$ per insertion or query" data-memory="$1.44 \log_2(1/\varepsilon)$ bits per element">
+<li><strong>Time:</strong> $O(k)$ per insertion or query: $k$ hash positions, each one bit to set or test. A query for an absent element can stop at the first $0$.</li>
+<li><strong>Memory:</strong> $m$ bits, about $1.44 \log_2(1/\varepsilon)$ per element for false-positive rate $\varepsilon$ with the best $k$: $9.6$ bits per element for $1\%$, however large the elements are.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can add words to a filter and query it. Queried positions
+are outlined; a blue outline marks the first zero bit found.</p>
+<script>
+
+// BEGIN core
+// FNV-1a over the string's UTF-16 code units, then a murmur3 finaliser
+// so that the low bits are well mixed (we reduce modulo small m).
+function hash(str, seed) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return h >>> 0;
+}
+
+// k bit positions via double hashing: g_i(x) = h1(x) + i * h2(x) mod m
+function positions(str, m, k) {
+    let h1 = hash(str, 2166136261), h2 = hash(str, 0x9747b28c) | 1;
+    let ps = [];
+    for (let i = 0; i < k; i++) ps.push(((h1 + Math.imul(i, h2)) >>> 0) % m);
+    return ps;
+}
+
+class Bloom {
+    constructor(m, k) {
+        this.m = m;
+        this.k = k;
+        this.bits = new Uint8Array(m);
+    }
+    add(str) {
+        positions(str, this.m, this.k).forEach(p => this.bits[p] = 1);
+    }
+    has(str) {
+        return positions(str, this.m, this.k).every(p => this.bits[p] === 1);
+    }
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let filter = null, added = [], lastQuery = null;
+
+function rebuild() {
+    let m = Math.max(1, Math.min(256, parseInt(document.getElementById('m').value, 10) || 16));
+    let k = Math.max(1, Math.min(16, parseInt(document.getElementById('k').value, 10) || 3));
+    filter = new Bloom(m, k);
+    added = document.getElementById('words').value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    added.forEach(w => filter.add(w));
+    lastQuery = null;
+    render();
+}
+
+function query() {
+    let q = document.getElementById('query').value.trim();
+    if (q.length === 0) return;
+    lastQuery = q;
+    render();
+}
+
+function render() {
+    let qs = lastQuery === null ? [] : positions(lastQuery, filter.m, filter.k);
+    let firstZero = qs.find(p => filter.bits[p] === 0);
+    let html = '<table class="bits"><tr>';
+    for (let i = 0; i < filter.m; i++) {
+        let cls = qs.includes(i) ? (i === firstZero ? 'zero' : 'probe') : '';
+        html += '<td class="' + cls + '">' + filter.bits[i] + '<br/><small>' + i + '</small></td>';
+        if ((i + 1) % 32 === 0 && i + 1 < filter.m) html += '</tr><tr>';
+    }
+    html += '</tr></table>';
+
+    let set = filter.bits.reduce((a, b) => a + b, 0);
+    let n = added.length;
+    let est = Math.pow(1 - Math.exp(-filter.k * n / filter.m), filter.k);
+    html += '<p>' + n + ' word(s) added, ' + set + ' of ' + filter.m + ' bits set. ' +
+        'Estimated false positive rate: ' + (100 * est).toFixed(1) + '%.</p>';
+
+    if (lastQuery !== null) {
+        let present = added.includes(lastQuery);
+        let says = filter.has(lastQuery);
+        let verdict = !says ? 'definitely absent' : present ? 'probably present (it was added)' : 'probably present, but it was never added: a false positive';
+        html += '<p><em>' + escapeHtml(lastQuery) + '</em> hashes to {' + qs.join(', ') + '}: ' + verdict + '.</p>';
+    }
+    document.getElementById('filter').innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <label>words <input type="text" id="words" value="dog,hen,rat" size="30" /></label>
+  <label>m <input type="number" id="m" value="16" min="1" max="256" style="width: 4em;" /></label>
+  <label>k <input type="number" id="k" value="3" min="1" max="16" style="width: 4em;" /></label>
+  <button onClick="rebuild()">Build</button>
+  <br />
+  <label>query <input type="text" id="query" value="yak" size="12" /></label>
+  <button onClick="query()">Query</button>
+  <div id="filter"></div>
+</div>
+<script>
+rebuild();
+query();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://dl.acm.org/doi/10.1145/362686.362692">Space/Time Trade-offs in Hash Coding with Allowable Errors</a> - Bloom (1970), the original paper.</li>
+<li><a rel="external" href="https://www.eecs.harvard.edu/~michaelm/postscripts/rsa2008.pdf">Less Hashing, Same Performance: Building a Better Bloom Filter</a> - Kirsch and Mitzenmacher, the two-hash construction.</li>
+<li><a rel="external" href="https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf">Network Applications of Bloom Filters: A Survey</a> - Broder and Mitzenmacher, variants and uses.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../sliding-window/index.html">← Sliding Windows with k Distinct Values</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

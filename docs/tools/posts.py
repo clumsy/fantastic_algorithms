@@ -302,4 +302,7 @@ POSTS = [
     ('sliding-window', 'Sliding Windows with k Distinct Values',
      'Every largest stretch with exactly k distinct values, and the counts behind two LeetCode classics, with two pointers that never move back.',
      ['strings', 'sorting and searching']),
+    ('bloom-filter', 'Bloom Filters',
+     'Set membership in a few bits per element, with no false negatives and a false-positive rate you can calculate.',
+     ['hashing', 'data structures']),
 ]
