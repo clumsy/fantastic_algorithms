@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Minimum-Cost Flow</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Minimum-Cost Flow</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes minimum-cost flow: send a given amount of flow
+from a source to a sink through a network whose edges have capacities
+and a cost per unit, as cheaply as possible. The <em>successive shortest
+paths</em> algorithm repeatedly sends flow along the cheapest path that
+still has room, with costs of reverse edges negated so that earlier
+choices can be undone. Shipping goods from factories to shops, assigning
+workers to jobs, and scheduling with time windows are minimum-cost flow
+problems, and so are the assignment problem and shortest paths as
+special cases. I'm fond of it because one rule, always take the
+cheapest remaining path, is enough, once you allow taking flow back.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Ship one batch at a time along the cheapest route that still has room. Sometimes a cheaper plan needs an earlier batch rerouted, so let a route run backwards along a used pipe, which refunds that pipe's cost. With refunds allowed, always taking the cheapest route gives the cheapest plan for every amount shipped so far.</p>
+
+<h3 id="cheapest-paths-first">Cheapest Paths First</h3>
+<p>Keep the <em>residual network</em>: an edge with spare capacity can
+carry more at its cost, and an edge that carries flow can give it back,
+which saves its cost, so it appears reversed with the cost negated. Find
+the cheapest path from source to sink in the residual network, push as
+much as the path allows, and repeat until the required amount is sent or
+no path is left. Here $4$ units go from $s$ to $t$:</p>
+<img src="img/network.svg" alt="a five-vertex network s, a, b, c, t; edges labelled with flow, capacity and cost; sending 4 units costs 25" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>A flow is of minimum cost for its amount exactly when its residual
+network has no cycle of negative cost, a certificate that is easy to
+check. The empty flow has none, and pushing along a shortest path never
+creates one, so the flow after each step is the cheapest way to send
+that much. With
+integer capacities each push is a whole number, so the algorithm makes
+at most $F$ pushes for a flow of $F$ units.</p>
+
+<h3 id="potentials">Potentials</h3>
+<p>Reverse edges have negative costs, which rules out Dijkstra's
+algorithm. Johnson's trick fixes that: keep a potential $\pi(v)$ for
+every vertex, the distance from the source found in the previous round,
+and use the reduced cost $c(u, v) + \pi(u) - \pi(v)$, which is never
+negative on an edge with room. Every path from $s$ to $t$ changes by the
+same constant, $\pi(s) - \pi(t)$, so the cheapest path is the same, and
+each round is one Dijkstra run, $O(V^2)$ with an array or $O(E \log V)$
+with a heap. On a $60 \times 60$ assignment problem the demo's code needed
+exactly $60$ shortest paths, one per worker.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>min_cost_flow(G, s, t, F) {
+  pi(v) <- 0 for all v; flow <- 0; cost <- 0
+  while flow < F {
+    d <- Dijkstra from s in the residual network, with costs c(u, v) + pi(u) - pi(v)
+    if t is unreachable then stop
+    pi(v) <- pi(v) + d(v)                 // now the reduced costs stay non-negative
+    P <- the shortest path; push <- min(F - flow, smallest residual capacity on P)
+    send push along P: cost <- cost + push * (pi(t) - pi(s)); flow <- flow + push
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(F \cdot E \log V)$ with a heap" data-memory="$O(V + E)$">
+<li><strong>Time:</strong> One Dijkstra run per augmenting path: $O(V^2)$ with an array, $O(E \log V)$ with a heap, and at most $F$ paths for a flow of $F$ integer units.</li>
+<li><strong>Memory:</strong> $O(V + E)$ for the residual network with its reverse edges, the potentials and the distances.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Step through the cheapest paths on the network above, sending as many
+units as you choose. Below, solve a random assignment problem as a
+flow.</p>
+
+<script>
+
+// BEGIN core
+// Minimum-cost flow by successive shortest paths: repeatedly send flow along the
+// cheapest path in the residual network. Potentials (Johnson's reweighting) keep
+// every reduced edge cost non-negative, so each path is found by Dijkstra.
+// Edge costs must be non-negative to start with.
+class MinCostFlow {
+    constructor(n) { this.n = n; this.to = []; this.cap = []; this.cost = []; this.adj = Array.from({ length: n }, () => []); }
+    addEdge(u, v, cap, cost) {                    // returns the edge id; id ^ 1 is its reverse
+        for (const [a, b, c, w] of [[u, v, cap, cost], [v, u, 0, -cost]]) { this.adj[a].push(this.to.length); this.to.push(b); this.cap.push(c); this.cost.push(w); }
+        return this.to.length - 2;
+    }
+    // send up to maxFlow from s to t at minimum cost; returns { flow, cost, paths }
+    run(s, t, maxFlow = Infinity, onPath = null) {
+        const n = this.n, pot = new Array(n).fill(0);
+        let flow = 0, cost = 0, paths = 0;
+        while (flow < maxFlow) {
+            const dist = new Array(n).fill(Infinity), via = new Array(n).fill(-1), done = new Uint8Array(n);
+            dist[s] = 0;
+            for (;;) {                            // Dijkstra with an array: O(V^2) per path
+                let u = -1;
+                for (let v = 0; v < n; v++) if (!done[v] && dist[v] < Infinity && (u < 0 || dist[v] < dist[u])) u = v;
+                if (u < 0) break;
+                done[u] = 1;
+                for (const e of this.adj[u]) {
+                    if (this.cap[e] <= 0) continue;
+                    const v = this.to[e], d = dist[u] + this.cost[e] + pot[u] - pot[v];
+                    if (d < dist[v] - 1e-12) { dist[v] = d; via[v] = e; }
+                }
+            }
+            if (dist[t] === Infinity) break;
+            for (let v = 0; v < n; v++) if (dist[v] < Infinity) pot[v] += dist[v];
+            let push = maxFlow - flow;
+            for (let v = t; v !== s; v = this.to[via[v] ^ 1]) push = Math.min(push, this.cap[via[v]]);
+            const path = [];
+            for (let v = t; v !== s; v = this.to[via[v] ^ 1]) { const e = via[v]; this.cap[e] -= push; this.cap[e ^ 1] += push; cost += push * this.cost[e]; path.push(e); }
+            flow += push; paths++;
+            if (onPath) onPath({ edges: path.reverse(), push, unitCost: pot[t] - pot[s], flow, cost });
+        }
+        return { flow, cost, paths };
+    }
+    flowOn(e) { return this.cap[e ^ 1]; }         // the flow on a forward edge is its reverse's residual
+}
+
+// the assignment problem as a flow: n workers, n jobs, cost[i][j]
+function assignmentByFlow(costs) {
+    const n = costs.length, F = new MinCostFlow(2 * n + 2), s = 2 * n, t = 2 * n + 1, ids = [];
+    for (let i = 0; i < n; i++) { F.addEdge(s, i, 1, 0); F.addEdge(n + i, t, 1, 0); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) ids.push([i, j, F.addEdge(i, n + j, 1, costs[i][j])]);
+    const r = F.run(s, t);
+    return { cost: r.cost, match: ids.filter(([, , e]) => F.flowOn(e) > 0).map(([i, j]) => [i, j]) };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const MC_CODE = ['pi <- 0; flow <- 0', 'd <- shortest paths from s with reduced costs; pi <- pi + d', 'push along the cheapest path as much as it allows', 'no path left, or the amount is sent'];
+const MC_N = ['s', 'a', 'b', 'c', 't'], MC_P = [[50, 120], [200, 40], [200, 200], [360, 120], [500, 120]];
+const MC_E = [[0, 1, 3, 1], [0, 2, 2, 4], [1, 2, 2, 1], [1, 3, 2, 5], [2, 3, 3, 1], [2, 4, 1, 6], [3, 4, 4, 2]];
+let mcPlayer = null;
+function mcDraw(f) {
+    const on = new Set(f.path || []);
+    let svg = '<svg viewBox="0 0 560 240" width="560" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the network and its flow">';
+    svg += '<defs><marker id="mcarrow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker></defs>';
+    MC_E.forEach(([u, v, c, w], k) => {
+        const [x1, y1] = MC_P[u], [x2, y2] = MC_P[v], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, fl = f.flows[k], hot = on.has(k);
+        let nx = -uy, ny = ux; if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
+        svg += '<line x1="' + (x1 + 18 * ux) + '" y1="' + (y1 + 18 * uy) + '" x2="' + (x2 - 19 * ux) + '" y2="' + (y2 - 19 * uy) + '" stroke="' + (hot ? 'darkorange' : fl ? 'red' : 'gray') + '" stroke-width="' + (1 + fl) + '" marker-end="url(#mcarrow)"/>';
+        svg += '<text x="' + ((x1 + x2) / 2 + 16 * nx) + '" y="' + ((y1 + y2) / 2 + 16 * ny + 4) + '" text-anchor="middle" font-size="11" fill="' + (fl ? 'red' : 'gray') + '">' + fl + '/' + c + ', $' + w + '</text>';
+    });
+    MC_P.forEach(([x, y], v) => svg += '<circle cx="' + x + '" cy="' + y + '" r="17" fill="white" stroke="black"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-style="italic">' + MC_N[v] + '</text>');
+    return svg + '</svg>';
+}
+function mcRun() {
+    const want = Math.max(1, parseInt(document.getElementById('mcf').value, 10) || 1), F = new MinCostFlow(5), ids = MC_E.map(([u, v, c, w]) => F.addEdge(u, v, c, w));
+    const flows = () => ids.map(e => F.flowOn(e)), edgeOf = new Map(ids.map((e, k) => [e, k]));
+    const frames = [{ line: 0, flows: flows(), note: 'no flow yet; send up to ' + want + ' units' }];
+    const r = F.run(0, 4, want, p => {
+        const path = p.edges.map(e => edgeOf.has(e) ? edgeOf.get(e) : edgeOf.get(e ^ 1)), names = [0].concat(p.edges.map(e => F.to[e])).map(v => MC_N[v]).join('');
+        frames.push({ line: 1, flows: frames[frames.length - 1].flows, path, note: 'the cheapest path with room is ' + names + ', at $' + p.unitCost + ' per unit' + (p.edges.some(e => !edgeOf.has(e)) ? ', taking back flow on a reversed edge' : '') });
+        frames.push({ line: 2, flows: flows(), path, note: 'push ' + p.push + ' unit' + (p.push > 1 ? 's' : '') + ': ' + p.flow + ' sent so far for $' + p.cost });
+    });
+    frames.push({ line: 3, flows: flows(), note: r.flow < want ? 'no path is left: at most ' + r.flow + ' units fit, for $' + r.cost : r.flow + ' units sent for $' + r.cost + ', the least possible' });
+    if (!mcPlayer) mcPlayer = new Player(document.getElementById('mcplayer'), { code: MC_CODE, frames: [], draw: mcDraw });
+    mcPlayer.load(frames);
+    mcPlayer.go(1e9);
+}
+function mcAssign() {
+    const n = 6, c = Array.from({ length: n }, () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 20))), r = assignmentByFlow(c), m = new Map(r.match.map(([i, j]) => [i, j]));
+    document.getElementById('mcaout').innerHTML = '<table class="trace"><tr><th></th>' + c.map((_, j) => '<th>job ' + (j + 1) + '</th>').join('') + '</tr>' + c.map((row, i) => '<tr><td>worker ' + (i + 1) + '</td>' + row.map((x, j) => '<td' + (m.get(i) === j ? ' style="color: red; font-weight: bold;"' : '') + '>' + x + '</td>').join('') + '</tr>').join('') + '</table><p>Minimum total cost <b>' + r.cost + '</b> (red), from ' + n + ' shortest paths in a network of ' + (2 * n + 2) + ' vertices.</p>';
+}
+
+</script>
+<script src="../player.js"></script>
+<div id="demo">
+  <label>units to send <input type="number" id="mcf" value="4" min="1" max="10" style="width: 4em;" oninput="mcRun()" /></label>
+  <div id="mcplayer"></div>
+  <button onClick="mcAssign()">Random assignment</button>
+  <div id="mcaout"></div>
+</div>
+<script>
+mcRun(); mcAssign();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/321694.321699">Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems</a> - Edmonds and Karp (1972), shortest augmenting paths with potentials.</li>
+<li><a rel="external" href="https://cp-algorithms.com/graph/min_cost_flow.html">Minimum-cost flow</a> - cp-algorithms, successive shortest paths in code.</li>
+<li><a href="../hungarian/index.html">The Hungarian Algorithm</a> - the assignment problem by potentials directly.</li>
+<li><a href="../dinic/index.html">Dinic's Maximum Flow</a> - the maximum flow, without costs.</li>
+</ul>
+
+    </div>
+</article>
+      <!-- pager -->
+      <nav class="pager"><a href="../stoer-wagner/index.html">← Stoer-Wagner Minimum Cut</a><span></span></nav>
+      <!-- /pager -->
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -327,6 +327,9 @@ TEXT = {
 "stoer-wagner": (
  "$O(V^3)$ as written: $V - 1$ phases, each $O(V^2)$ with an array of connection weights; $O(VE + V^2 \\log V)$ with a Fibonacci heap.",
  "$O(V^2)$ for the weight matrix that is merged in place, and $O(V)$ per phase."),
+"min-cost-flow": (
+ "One Dijkstra run per augmenting path: $O(V^2)$ with an array, $O(E \\log V)$ with a heap, and at most $F$ paths for a flow of $F$ integer units.",
+ "$O(V + E)$ for the residual network with its reverse edges, the potentials and the distances."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -440,4 +443,5 @@ SHORT = {
 "miller-rabin": ("$O(k \\log^3 n)$ for $k$ bases", "$O(1)$ numbers"),
 "burrows-wheeler": ("$O(n \\log^2 n)$ as written, $O(n)$ inverse", "$O(n)$"),
 "stoer-wagner": ("$O(V^3)$; $O(VE + V^2 \\log V)$ with a heap", "$O(V^2)$"),
+"min-cost-flow": ("$O(F \\cdot E \\log V)$ with a heap", "$O(V + E)$"),
 }

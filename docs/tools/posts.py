@@ -332,4 +332,7 @@ POSTS = [
     ('stoer-wagner', 'Stoer-Wagner Minimum Cut',
      'The lightest cut of a weighted graph without flows or randomness: phases in maximum adjacency order, each merging two vertices.',
      ['graphs']),
+    ('min-cost-flow', 'Minimum-Cost Flow',
+     'Sending flow through a network as cheaply as possible, one cheapest residual path at a time, with potentials for Dijkstra.',
+     ['graphs']),
 ]
