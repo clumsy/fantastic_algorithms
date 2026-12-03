@@ -285,6 +285,9 @@ TEXT = {
 "a-star": (
  "$O(E \\log V)$ in the worst case, like Dijkstra's algorithm with a heap, since a consistent estimate expands every cell at most once. In practice far fewer cells are expanded the better the estimate: on the post's grid $105$ cells instead of $254$.",
  "$O(V)$ for the distances, parents and the priority queue; on huge or implicit graphs this is what limits A*, and variants such as IDA* trade it for time."),
+"optimal-bst": (
+ "$O(n^2)$ with Knuth's bounds on the root, against $O(n^3)$ for trying every root of every range: the windows along one diagonal of the table add up to $O(n)$.",
+ "$O(n^2)$ for the table of costs and the table of best roots, from which the tree is read back."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -384,4 +387,5 @@ SHORT = {
 "pareto-front": ("$O(n \\log n)$ in 2D and 3D", "$O(n)$"),
 "morris-traversal": ("$O(n)$", "$O(1)$ extra"),
 "a-star": ("$O(E \\log V)$ worst case, usually far fewer expansions", "$O(V)$"),
+"optimal-bst": ("$O(n^2)$; $O(n^3)$ without Knuth's bounds", "$O(n^2)$"),
 }

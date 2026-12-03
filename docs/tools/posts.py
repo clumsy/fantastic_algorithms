@@ -290,4 +290,7 @@ POSTS = [
     ('a-star', 'A* Search',
      "Shortest paths that head for the goal: Dijkstra's algorithm ordered by distance so far plus a lower bound on the distance left.",
      ['graphs']),
+    ('optimal-bst', 'Optimal Binary Search Trees',
+     "The search tree with the fewest comparisons for known search counts, and Knuth's monotone roots that make it O(n²).",
+     ['dynamic programming', 'data structures']),
 ]
