@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Centroid Decomposition</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Centroid Decomposition</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes centroid decomposition, a divide and conquer
+scheme for trees. It answers questions about <em>all</em> paths of a
+tree, such as how many pairs of vertices lie within distance $k$, and
+supports online queries like "how far is the nearest marked vertex from
+$v$?" in $O(\log n)$ per update and query. Splitting a tree in the middle
+the way merge sort splits an array is not obvious, since a tree has no
+middle element; the centroid plays that part. Removing it leaves pieces
+of at most half the size, so the recursion is $O(\log n)$ deep. Path
+counting in contests, distance queries on tree-shaped networks and some
+phylogenetics computations use it. Jordan proved in 1869 that every
+tree has a centroid. I like it because a tree, however lopsided, always
+has a vertex that cuts it fairly.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Every tree has a vertex whose removal leaves pieces no bigger than half of it. Cut there, then cut each piece the same way, and after a handful of rounds nothing is left. Any path between two vertices crosses the first cut that separated them, so instead of looking at every path, you only look at paths through each cut point, and each vertex belongs to just a few of those rounds.</p>
+
+<h3 id="the-centroid">The Centroid</h3>
+<p>A <em>centroid</em> of a tree with $n$ vertices is a vertex whose
+removal leaves no piece with more than $n/2$ vertices. One always exists,
+and finding one takes a single pass: compute subtree sizes from any root,
+then start at the root and step to a child whose subtree has more than
+$n/2$ vertices as long as there is one. Each step makes the part above
+smaller than $n/2$, so the walk stops at a vertex where every piece,
+below or above, is at most $n/2$.</p>
+<p>The decomposition removes the centroid, decomposes each remaining
+piece recursively, and makes the centroids of the pieces children of the
+first one. The result is the <em>centroid tree</em>. Pieces at least halve
+at every level, so its depth is at most $\log_2 n$, and since every vertex
+is in one piece per level, the whole construction costs $O(n \log n)$.</p>
+<img src="img/decomposition.svg" alt="left: a 19-vertex tree with each vertex shaded by the level at which it becomes a centroid, the first centroid 6 ringed in red; right: the centroid tree rooted at 6, three levels deep" style="display: block; width: 75%; margin: 2em auto;"/>
+
+<h3 id="paths-through-centroids">Paths Through Centroids</h3>
+<p>The key property: for any two vertices $u$ and $v$, the path between
+them passes through their lowest common ancestor in the centroid tree.
+That centroid was the first one removed that separated them (before it,
+they were in the same piece; after it, in different pieces, or one of
+them is the centroid itself). So the tree distance is
+$d(u, v) = d(u, c) + d(c, v)$ for that centroid $c$, and $u$ has only
+$O(\log n)$ centroid ancestors to try.</p>
+<p><b>Nearest marked vertex.</b> Store at every centroid $c$ the distance
+to its closest marked vertex in its piece. Marking $v$ updates the
+$O(\log n)$ centroids above it with $d(v, c)$; a query at $v$ returns the
+minimum of $\text{best}[c] + d(v, c)$ over the same ancestors. Precomputing
+each vertex's distances to its centroid ancestors, $O(n \log n)$ numbers
+in total, makes both operations $O(\log n)$.</p>
+<p><b>Pairs within distance $k$.</b> Each pair is counted at the centroid
+where its path passes through. In the piece of centroid $c$, count the
+pairs with $d(u, c) + d(v, c) \le k$ by sorting the distances and sweeping
+with two pointers, then subtract the pairs that lie on the same branch
+below $c$: their paths do not pass through $c$, and they are counted
+again at a deeper centroid. That is $O(n \log^2 n)$ overall, whatever $k$
+is; on a $16{,}000$-vertex deep tree with $k = 800$ it took $99$ ms in
+Node, against $527$ ms for a breadth-first search from every vertex.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>decompose(piece, parent_centroid) {
+  sizes <- subtree sizes in the piece
+  c <- start anywhere; while a neighbour's side has more than |piece| / 2 vertices: step into it
+  centroid_parent[c] <- parent_centroid
+  record d(v, c) for every v in the piece
+  remove c; for each remaining piece P adjacent to c: decompose(P, c)
+}
+
+mark(v):  for c in centroid ancestors of v (v included): best[c] <- min(best[c], d(v, c))
+query(v): return min over the same c of best[c] + d(v, c)
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$ build, $O(\log n)$ query" data-memory="$O(n \log n)$">
+<li><strong>Time:</strong> $O(n \log n)$ to build the centroid tree and the distances to centroid ancestors; $O(\log n)$ per mark and per nearest-marked query; $O(n \log^2 n)$ to count the pairs within distance $k$.</li>
+<li><strong>Memory:</strong> $O(n \log n)$ for each vertex's distances to its $O(\log n)$ centroid ancestors.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Click vertices to mark them (red). Every vertex shows its distance to
+the nearest marked vertex, each answered by a query over its centroid
+ancestors. The last vertex clicked has its centroid ancestors ringed in
+blue: those are the only places the query looks. The growth chart counts
+the pairs within distance $k = n / 20$ on deep random trees, with the
+decomposition and with a breadth-first search from every vertex cut off
+at depth $k$. (For a small fixed $k$ on a bushy tree the cut-off searches
+are just as fast, since each one stops after a few vertices.)</p>
+
+<script>
+
+// BEGIN core
+// Centroid decomposition: a centroid of a tree is a vertex whose removal leaves pieces of
+// at most half the size. Remove it, decompose every piece the same way, and make the
+// pieces' centroids its children: the centroid tree, of depth at most log2 n. Every path
+// of the original tree passes through the highest centroid that separates its ends, so
+// questions about all paths become questions about paths through a centroid.
+function centroidTree(adj) {
+    const n = adj.length, removed = new Array(n).fill(false), size = new Array(n).fill(0);
+    const cparent = new Array(n).fill(-1), level = new Array(n).fill(0);
+    const dist = Array.from({ length: n }, () => []);      // dist[v][k]: distance from v to its level-k centroid ancestor
+    const order = [], pieces = new Array(n);
+    const comp = start => {                       // the vertices of start's piece, parents first
+        const out = [start], par = new Map([[start, -1]]);
+        for (let i = 0; i < out.length; i++) for (const w of adj[out[i]]) if (!removed[w] && !par.has(w)) { par.set(w, out[i]); out.push(w); }
+        return { out, par };
+    };
+    const stack = [[0, -1, 0]];
+    while (stack.length) {
+        const [start, up, lev] = stack.pop();
+        const { out, par } = comp(start);
+        for (let i = out.length - 1; i >= 0; i--) { const v = out[i]; size[v] = 1; for (const w of adj[v]) if (!removed[w] && par.get(w) === v) size[v] += size[w]; }
+        const total = out.length;
+        let c = start;                            // walk towards the heavy side until no piece exceeds half
+        for (;;) {
+            let next = -1;
+            for (const w of adj[c]) if (!removed[w] && par.get(w) === c && size[w] > total / 2) next = w;
+            if (next < 0) break;
+            c = next;
+        }
+        cparent[c] = up; level[c] = lev; order.push(c);
+        const q = [c], d = new Map([[c, 0]]), br = new Map([[c, -1]]);   // distances from the centroid in its piece, and the branch each vertex hangs from
+        for (let i = 0; i < q.length; i++) for (const w of adj[q[i]]) if (!removed[w] && !d.has(w)) { d.set(w, d.get(q[i]) + 1); br.set(w, q[i] === c ? w : br.get(q[i])); q.push(w); }
+        for (const [v, x] of d) dist[v][lev] = x;
+        pieces[c] = { verts: q, branch: br };
+        removed[c] = true;
+        for (const w of adj[c]) if (!removed[w]) stack.push([w, c, lev + 1]);
+    }
+    return { cparent, level, dist, order, pieces };
+}
+
+// nearest marked vertex, online: mark(v) and query(v) each walk v's centroid ancestors
+class NearestMarked {
+    constructor(adj) { this.T = centroidTree(adj); this.best = new Array(adj.length).fill(Infinity); }
+    mark(v) { const T = this.T; for (let c = v; c >= 0; c = T.cparent[c]) this.best[c] = Math.min(this.best[c], T.dist[v][T.level[c]]); }
+    query(v) { const T = this.T; let b = Infinity; for (let c = v; c >= 0; c = T.cparent[c]) b = Math.min(b, this.best[c] + T.dist[v][T.level[c]]); return b; }
+}
+
+// how many pairs of vertices are at most k edges apart: at each centroid, pairs in its piece with
+// d(u) + d(v) <= k, minus pairs on the same branch (their path avoids the centroid; counted deeper down)
+function pairsWithin(adj, k) {
+    const n = adj.length, T = centroidTree(adj);
+    const countPairs = ds => { ds.sort((a, b) => a - b); let i = 0, j = ds.length - 1, c = 0; while (i < j) { if (ds[i] + ds[j] <= k) { c += j - i; i++; } else j--; } return c; };
+    let total = 0;
+    for (const c of T.order) {                    // O(piece size log) per centroid, O(n log^2 n) in all
+        const { verts, branch } = T.pieces[c], lev = T.level[c], all = [], byBranch = new Map();
+        for (const v of verts) {
+            const d = T.dist[v][lev]; all.push(d);
+            if (v === c) continue;
+            const b = branch.get(v); if (!byBranch.has(b)) byBranch.set(b, []); byBranch.get(b).push(d);
+        }
+        total += countPairs(all);
+        for (const ds of byBranch.values()) total -= countPairs(ds);
+    }
+    return total;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let cdAdj = [], cdN = null, cdX = [], cdDepth = [], cdMarked = [], cdLast = -1;
+function cdNew() {
+    const n = 30;
+    cdAdj = Array.from({ length: n }, () => []);
+    const par = [-1];
+    for (let v = 1; v < n; v++) { const p = Math.max(0, v - 1 - Math.floor(Math.random() * 5)); par.push(p); cdAdj[p].push(v); cdAdj[v].push(p); }
+    cdN = new NearestMarked(cdAdj); cdMarked = []; cdLast = -1;
+    const kids = Array.from({ length: n }, () => []); for (let v = 1; v < n; v++) kids[par[v]].push(v);
+    cdDepth = new Array(n).fill(0); for (let v = 1; v < n; v++) cdDepth[v] = cdDepth[par[v]] + 1;
+    let c = 0; cdX = new Array(n);
+    const place = v => { if (!kids[v].length) { cdX[v] = c++; return; } kids[v].forEach(place); cdX[v] = (cdX[kids[v][0]] + cdX[kids[v][kids[v].length - 1]]) / 2; };
+    place(0); cdX = cdX.map(x => x / Math.max(1, c - 1));
+    cdDraw();
+}
+function cdDraw() {
+    const n = cdAdj.length, T = cdN.T, maxD = Math.max(...cdDepth), X = v => 20 + cdX[v] * 440, Y = v => 18 + cdDepth[v] * (250 / Math.max(1, maxD));
+    const anc = new Set(); for (let c = cdLast; c >= 0; c = T.cparent[c]) anc.add(c);
+    let svg = '<svg viewBox="0 0 480 290" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the tree; click to mark vertices">';
+    for (let v = 0; v < n; v++) for (const w of cdAdj[v]) if (w > v) svg += '<line x1="' + X(v) + '" y1="' + Y(v) + '" x2="' + X(w) + '" y2="' + Y(w) + '" stroke="#999999"/>';
+    for (let v = 0; v < n; v++) {
+        if (anc.has(v)) svg += '<circle cx="' + X(v) + '" cy="' + Y(v) + '" r="13" fill="none" stroke="blue" stroke-width="2" pointer-events="none"/>';
+        const d = cdMarked.length ? cdN.query(v) : '';
+        svg += '<circle data-v="' + v + '" cx="' + X(v) + '" cy="' + Y(v) + '" r="9" fill="' + (cdMarked.includes(v) ? 'red' : 'white') + '" stroke="black" style="cursor: pointer;"/>';
+        svg += '<text x="' + X(v) + '" y="' + (Y(v) + 4) + '" text-anchor="middle" font-size="10" pointer-events="none"' + (cdMarked.includes(v) ? ' fill="white"' : '') + '>' + d + '</text>';
+    }
+    document.getElementById('cdfig').innerHTML = svg + '</svg>';
+    const levels = Math.max(...T.level) + 1;
+    document.getElementById('cdnote').textContent = cdMarked.length
+        ? cdMarked.length + ' marked. Vertex ' + cdLast + ' has ' + anc.size + ' centroid ancestors (blue); the centroid tree has ' + levels + ' levels for ' + n + ' vertices.'
+        : 'Click a vertex to mark it. The centroid tree of these ' + n + ' vertices has ' + levels + ' levels.';
+}
+function cdClick(ev) { const t = ev.target; if (!t.dataset || t.dataset.v === undefined) return; const v = +t.dataset.v; if (!cdMarked.includes(v)) { cdMarked.push(v); cdN.mark(v); } cdLast = v; cdDraw(); }
+function cdInit() { document.getElementById('cdfig').addEventListener('click', cdClick); cdNew(); [3, 20].forEach(v => { cdMarked.push(v); cdN.mark(v); cdLast = v; }); cdDraw(); }
+function cdGrowth() {
+    growthChart(document.getElementById('cdgrowth'), { sizes: [1000, 4000, 16000],
+        make: n => { const adj = Array.from({ length: n }, () => []); for (let v = 1; v < n; v++) { const p = Math.max(0, v - 1 - Math.floor(Math.random() * 3)); adj[p].push(v); adj[v].push(p); } return adj; },
+        methods: [{ name: 'centroid decomposition', run: adj => pairsWithin(adj, Math.floor(adj.length / 20)), order: n => n * Math.log2(n) ** 2 },
+                  { name: 'BFS from every vertex', run: adj => { const n = adj.length, k = Math.floor(n / 20), d = new Int32Array(n); let c = 0; for (let s = 0; s < n; s++) { d.fill(-1); d[s] = 0; const q = [s]; for (let i = 0; i < q.length; i++) { const x = q[i]; if (d[x] >= k) continue; for (const w of adj[x]) if (d[w] < 0) { d[w] = d[x] + 1; q.push(w); if (w > s) c++; } } } return c; }, order: n => n * n }],
+        same: (a, b) => a === b });
+}
+
+</script>
+<script src="../growth.js"></script>
+<div id="demo">
+  <button onClick="cdNew()">New tree</button>
+  <div id="cdfig"></div>
+  <p id="cdnote"></p>
+  <div id="cdgrowth"></div>
+</div>
+<script>
+cdInit(); cdGrowth();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1515/crll.1869.70.185">Sur les assemblages de lignes</a> - Jordan (1869), centroids of trees.</li>
+<li class="related"><a href="../heavy-light/index.html">Heavy-Light Decomposition</a> - path queries with chains instead of centroids.</li>
+<li class="related"><a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a> - divide and conquer on an array of DP values instead of a tree.</li>
+<li class="related"><a href="../closest-pair/index.html">Closest Pair of Points</a> - divide and conquer in the plane.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -392,4 +392,7 @@ POSTS = [
     ('heavy-light', 'Heavy-Light Decomposition',
      'Path queries on trees with a segment tree: cut the tree into heavy chains so every path crosses O(log n) of them, and lay the chains out in one array.',
      ['data structures', 'graphs']),
+    ('centroid-decomposition', 'Centroid Decomposition',
+     'Divide and conquer on trees: remove a vertex that leaves pieces of at most half the size, recurse, and every path passes through one of O(log n) centroids.',
+     ['data structures', 'graphs']),
 ]

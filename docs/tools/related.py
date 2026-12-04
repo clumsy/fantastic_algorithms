@@ -140,4 +140,7 @@ PAIRS = [
     ('heavy-light', 'segment-tree', 'the range structure each chain is queried with', 'path queries on trees, by laying chains out in an array'),
     ('heavy-light', 'lowest-common-ancestor', 'the common ancestor, which the decomposition finds on the way', 'lowest common ancestors as a by-product of path queries'),
     ('heavy-light', 'link-cut-tree', 'the dynamic version, where heavy and light edges change as the tree does', 'the static decomposition behind its preferred paths'),
+    ('centroid-decomposition', 'heavy-light', 'path queries with chains instead of centroids', 'questions about all paths, by divide and conquer'),
+    ('centroid-decomposition', 'divide-and-conquer-dp', 'divide and conquer on an array of DP values instead of a tree', None),
+    ('centroid-decomposition', 'closest-pair', 'divide and conquer in the plane', None),
 ]

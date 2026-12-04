@@ -387,6 +387,9 @@ TEXT = {
 "heavy-light": (
  "$O(n)$ to build; $O(\\log^2 n)$ per path query or update: $O(\\log n)$ chains, each one segment tree operation.",
  "$O(n)$ for the parent, depth, heavy child, head and position arrays and the segment tree."),
+"centroid-decomposition": (
+ "$O(n \\log n)$ to build the centroid tree and the distances to centroid ancestors; $O(\\log n)$ per mark and per nearest-marked query; $O(n \\log^2 n)$ to count the pairs within distance $k$.",
+ "$O(n \\log n)$ for each vertex's distances to its $O(\\log n)$ centroid ancestors."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -520,4 +523,5 @@ SHORT = {
 "modular-inverse": ("$3(n - 1)$ mults + 1 inversion", "$O(n)$"),
 "sprague-grundy": ("$O(k)$ for Nim", "$O(1)$ for Nim"),
 "heavy-light": ("$O(\\log^2 n)$ per path query", "$O(n)$"),
+"centroid-decomposition": ("$O(n \\log n)$ build, $O(\\log n)$ query", "$O(n \\log n)$"),
 }
