@@ -122,4 +122,6 @@ PAIRS = [
     # sampling posts
     ("poisson-disk", "closest-pair", "the closest pair, which here is never below r", "points that keep a minimum distance by construction"),
     ("metropolis-hastings", "alias-method", "exact draws when the distribution is small and known in full", "a random walk when the distribution is known only up to a constant"),
+    ("wilson", "metropolis-hastings", "another random walk run until it samples the right distribution", "a random walk that samples a spanning tree exactly, then stops"),
+    ("wilson", "karger-min-cut", "random spanning structure, used to find a minimum cut", "a random spanning tree, every tree equally likely"),
 ]

@@ -366,6 +366,9 @@ TEXT = {
 "metropolis-hastings": (
  "$O(n)$ evaluations of the density for $n$ states; how many states are needed depends on how fast the chain mixes, measured by the effective sample size.",
  "$O(1)$ besides the states kept: the current state and its density."),
+"wilson": (
+ "Expected $O(\\text{mean hitting time})$ walk steps: the expected time for a random walk from a random vertex to reach the root, $O(V \\log V)$ on a square grid (a 60 by 40 grid took 27,559 steps); each step is $O(1)$.",
+ "$O(V)$: one stored exit and one in-tree flag per vertex."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -492,4 +495,5 @@ SHORT = {
 "binary-exponentiation": ("$O(\\log n)$ multiplications", "$O(1)$"),
 "poisson-disk": ("$O(kn)$", "$O(n)$"),
 "metropolis-hastings": ("$O(n)$ density evaluations", "$O(1)$"),
+"wilson": ("expected mean hitting time", "$O(V)$"),
 }

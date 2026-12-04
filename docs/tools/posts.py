@@ -371,4 +371,7 @@ POSTS = [
     ('metropolis-hastings', 'Metropolis-Hastings',
      'Sample from a density known only up to a constant with a random walk that accepts moves by a ratio; detailed balance, step sizes and the trouble with separated modes.',
      ['sampling', 'randomized', 'numeric']),
+    ('wilson', "Wilson's Algorithm",
+     'A uniformly random spanning tree, every tree equally likely, from random walks with their loops erased; unbiased mazes.',
+     ['sampling', 'graphs', 'randomized']),
 ]
