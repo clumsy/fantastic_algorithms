@@ -359,4 +359,7 @@ POSTS = [
     ('monotonic-queue', 'The Monotonic Queue',
      'Sliding window maxima in O(1) amortised per step: a deque of values that decrease from front to back, and the DPs over the last k states that it speeds up.',
      ['data structures', 'dynamic programming']),
+    ('histogram-method', 'The Histogram Method',
+     'Largest all-ones rectangle, largest square and the number of all-ones rectangles in a 0/1 grid, in linear time: a histogram per row and a monotonic stack.',
+     ['dynamic programming', 'data structures']),
 ]

@@ -354,6 +354,9 @@ TEXT = {
 "monotonic-queue": (
  "$O(n)$ for $n$ values: each index is pushed once and popped at most once, so $O(1)$ amortised per step, though one step can pop up to $k$ values.",
  "$O(k)$ for the queue, which never holds more than the window."),
+"histogram-method": (
+ "$O(RC)$ for an $R \\times C$ grid: an $O(C)$ histogram update and an $O(C)$ stack pass per row.",
+ "$O(C)$ for the histogram, the stack and the counts of one row."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -476,4 +479,5 @@ SHORT = {
 "hirschberg": ("$O(mn)$", "$O(m + n)$"),
 "divide-and-conquer-dp": ("$O(kn \\log n)$", "$O(kn)$"),
 "monotonic-queue": ("$O(n)$; $O(1)$ amortised per step", "$O(k)$"),
+"histogram-method": ("$O(RC)$", "$O(C)$"),
 }
