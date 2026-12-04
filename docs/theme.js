@@ -16,7 +16,7 @@
     var RANGES = {
         size: [22, 14, 32, 1, 'px'],
         spacing: [0, -0.02, 0.12, 0.01, 'em'],
-        lines: [1.8, 1.2, 2.6, 0.1, ''],
+        lines: [1.6, 1.2, 2.6, 0.1, ''],           // 1.6 with 0 letter spacing: Iowan as Thinking Machines sets it
         width: [60, 30, 100, 5, '%']             // of the window; older saved pixel widths fall outside and reset
     };
     var root = document.documentElement;
