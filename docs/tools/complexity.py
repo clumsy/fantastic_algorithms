@@ -384,6 +384,9 @@ TEXT = {
 "sprague-grundy": (
  "$O(k)$ to decide a Nim position with $k$ heaps and find a winning move; Grundy values cost one mex over the moves of every reachable position, $O(n \\cdot |S|)$ for a subtraction game up to $n$.",
  "$O(1)$ for Nim; one stored value per position for Grundy values."),
+"heavy-light": (
+ "$O(n)$ to build; $O(\\log^2 n)$ per path query or update: $O(\\log n)$ chains, each one segment tree operation.",
+ "$O(n)$ for the parent, depth, heavy child, head and position arrays and the segment tree."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -516,4 +519,5 @@ SHORT = {
 "li-chao-tree": ("$O(\\log U)$ per operation", "$O(n)$"),
 "modular-inverse": ("$3(n - 1)$ mults + 1 inversion", "$O(n)$"),
 "sprague-grundy": ("$O(k)$ for Nim", "$O(1)$ for Nim"),
+"heavy-light": ("$O(\\log^2 n)$ per path query", "$O(n)$"),
 }

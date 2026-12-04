@@ -137,4 +137,7 @@ PAIRS = [
     ("modular-inverse", "chinese-remainder", "the inverses Garner's algorithm needs", "Montgomery's trick for computing many inverses at once"),
     ("modular-inverse", "pollard-rho", "factoring, where Montgomery introduced the trick", None),
     ('sprague-grundy', 'dynamic-programming', 'Grundy values, a DP over the positions of a game', 'games solved by a DP over their positions: Grundy values'),
+    ('heavy-light', 'segment-tree', 'the range structure each chain is queried with', 'path queries on trees, by laying chains out in an array'),
+    ('heavy-light', 'lowest-common-ancestor', 'the common ancestor, which the decomposition finds on the way', 'lowest common ancestors as a by-product of path queries'),
+    ('heavy-light', 'link-cut-tree', 'the dynamic version, where heavy and light edges change as the tree does', 'the static decomposition behind its preferred paths'),
 ]

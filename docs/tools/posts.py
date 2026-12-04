@@ -389,4 +389,7 @@ POSTS = [
     ('sprague-grundy', 'Nim and the Sprague-Grundy Theorem',
      'Nim is lost exactly when the xor of the heaps is 0, and every impartial game is a Nim heap in disguise: Grundy values by mex, sums by xor.',
      ['combinatorics']),
+    ('heavy-light', 'Heavy-Light Decomposition',
+     'Path queries on trees with a segment tree: cut the tree into heavy chains so every path crosses O(log n) of them, and lay the chains out in one array.',
+     ['data structures', 'graphs']),
 ]
