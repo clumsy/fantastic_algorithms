@@ -404,4 +404,7 @@ POSTS = [
     ('mo-algorithm', "Mo's Algorithm and Square Root Decomposition",
      "Range queries in O(sqrt n): blocks of sqrt n with one summary each, and Mo's ordering of offline queries so one sliding window answers them all.",
      ['data structures', 'sorting and searching']),
+    ('push-relabel', 'Push-Relabel Maximum Flow',
+     'Maximum flow by flooding: vertices hold excess and push it one level downhill, relabelling when stuck, until the excess has reached the sink or drained back.',
+     ['graphs']),
 ]

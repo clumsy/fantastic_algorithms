@@ -399,6 +399,9 @@ TEXT = {
 "mo-algorithm": (
  "$O(\\sqrt n)$ per query and $O(1)$ per update with blocks; $O((n + q)\\sqrt n)$ window moves for $q$ offline queries with Mo's order, plus $O(q \\log q)$ to sort them.",
  "$O(\\sqrt n)$ block summaries beside the array; $O(n + q)$ for Mo's counts and answers."),
+"push-relabel": (
+ "$O(V^3)$ with FIFO order: $O(V^2)$ relabels, $O(VE)$ saturating pushes and $O(V^3)$ others; the gap heuristic does not change the bound but helps a lot in practice.",
+ "$O(V + E)$ for the residual graph, heights, excess and the queue."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -536,4 +539,5 @@ SHORT = {
 "stern-brocot": ("$O(\\log q)$", "$O(\\log q)$"),
 "burnside": ("$O(|G| \\cdot n)$", "$O(|G| \\cdot n)$"),
 "mo-algorithm": ("$O((n + q)\\sqrt n)$", "$O(n + q)$"),
+"push-relabel": ("$O(V^3)$", "$O(V + E)$"),
 }

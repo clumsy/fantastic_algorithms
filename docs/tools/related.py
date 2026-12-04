@@ -151,4 +151,7 @@ PAIRS = [
     ('mo-algorithm', 'sliding-window', None, 'a window over offline queries, sorted so it barely moves'),
     ('mo-algorithm', 'segment-tree', 'O(log n) per query when the answers do combine', 'O(sqrt n) blocks, simpler, and offline queries that do not combine'),
     ('mo-algorithm', 'fenwick-tree', 'prefix sums in O(log n)', None),
+    ('push-relabel', 'dinic', 'augmenting paths in layers, the other fast maximum flow method', 'the local, push-based way to the same flow'),
+    ('push-relabel', 'min-cost-flow', 'flows that also minimise cost', None),
+    ('push-relabel', 'stoer-wagner', 'a minimum cut without any flow', 'the minimum cut from a maximum flow'),
 ]
