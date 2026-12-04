@@ -407,4 +407,7 @@ POSTS = [
     ('push-relabel', 'Push-Relabel Maximum Flow',
      'Maximum flow by flooding: vertices hold excess and push it one level downhill, relabelling when stuck, until the excess has reached the sink or drained back.',
      ['graphs']),
+    ('broken-profile', 'Broken Profile DP and Domino Tilings',
+     'Count domino tilings of a grid cell by cell, keeping only a bitmask of which upcoming cells are already covered: O(w h 2^w), 12,988,816 for a chessboard.',
+     ['dynamic programming', 'combinatorics']),
 ]

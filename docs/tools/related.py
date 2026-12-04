@@ -154,4 +154,7 @@ PAIRS = [
     ('push-relabel', 'dinic', 'augmenting paths in layers, the other fast maximum flow method', 'the local, push-based way to the same flow'),
     ('push-relabel', 'min-cost-flow', 'flows that also minimise cost', None),
     ('push-relabel', 'stoer-wagner', 'a minimum cut without any flow', 'the minimum cut from a maximum flow'),
+    ('broken-profile', 'dynamic-programming', 'the subsets pattern, here as a mask of covered cells', 'masks over a row of a grid: broken profile DP'),
+    ('broken-profile', 'histogram-method', 'another grid solved one cell or row at a time', 'a grid DP whose state is a mask of the next row'),
+    ('broken-profile', 'dancing-links', 'exact cover by search, which also tiles boards', 'counting tilings without listing them'),
 ]

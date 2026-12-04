@@ -402,6 +402,9 @@ TEXT = {
 "push-relabel": (
  "$O(V^3)$ with FIFO order: $O(V^2)$ relabels, $O(VE)$ saturating pushes and $O(V^3)$ others; the gap heuristic does not change the bound but helps a lot in practice.",
  "$O(V + E)$ for the residual graph, heights, excess and the queue."),
+"broken-profile": (
+ "$O(w h \\, 2^w)$ for a $w \\times h$ board: $2^w$ profiles per cell and at most two transitions each; put the shorter side first.",
+ "$O(2^w)$ counts for the current cell, or $O(w h \\, 2^w)$ to sample tilings from the counts."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -540,4 +543,5 @@ SHORT = {
 "burnside": ("$O(|G| \\cdot n)$", "$O(|G| \\cdot n)$"),
 "mo-algorithm": ("$O((n + q)\\sqrt n)$", "$O(n + q)$"),
 "push-relabel": ("$O(V^3)$", "$O(V + E)$"),
+"broken-profile": ("$O(w h \\, 2^w)$", "$O(2^w)$"),
 }
