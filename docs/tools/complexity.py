@@ -432,6 +432,9 @@ TEXT = {
 "knuth-optimization": (
  "$O(n^2)$: along each of the $n$ diagonals of the table the windows' sizes add up to $O(n)$; the plain DP tries $n^3/6$ splits.",
  "$O(n^2)$ for the DP table and the table of best splits."),
+"lattice-points": (
+ "$O(\\log m)$ rounds for a floor sum, each a few big-number operations; $O(k \\log C)$ for Pick's theorem on a polygon with $k$ corners and coordinates up to $C$.",
+ "$O(1)$ numbers for the floor sum; $O(1)$ besides the polygon for Pick."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -580,4 +583,5 @@ SHORT = {
 "minkowski-sum": ("$O(n + m)$", "$O(n + m)$"),
 "point-in-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
 "knuth-optimization": ("$O(n^2)$", "$O(n^2)$"),
+"lattice-points": ("$O(\\log m)$", "$O(1)$"),
 }

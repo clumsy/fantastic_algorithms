@@ -437,4 +437,7 @@ POSTS = [
     ('knuth-optimization', "Knuth's Optimisation",
      'Interval DPs in O(n^2) instead of O(n^3): when the cost satisfies the quadrangle inequality, the best split of [i, j] lies between those of [i, j-1] and [i+1, j].',
      ['dynamic programming']),
+    ('lattice-points', 'Counting Lattice Points: Floor Sums, Pick and Ehrhart',
+     "Lattice points under a line in O(log m) by a Euclid-like recursion; Pick's theorem and the Ehrhart polynomial for lattice polygons with huge coordinates.",
+     ['numeric', 'geometry']),
 ]

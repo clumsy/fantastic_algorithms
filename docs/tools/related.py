@@ -180,4 +180,7 @@ PAIRS = [
     ('knuth-optimization', 'optimal-bst', 'the problem Knuth found it for', "the speed-up on its own, with Yao's conditions"),
     ('knuth-optimization', 'divide-and-conquer-dp', 'the layered relative: splits that move one way as the end grows', 'the interval relative: splits bounded by both neighbours'),
     ('knuth-optimization', 'dynamic-programming', None, 'the interval pattern in O(n^2)'),
+    ('lattice-points', 'polygon-area', "the shoelace formula and Pick's theorem on small polygons", 'lattice points in huge polygons and under lines'),
+    ('lattice-points', 'extended-euclid', 'the same recursion, keeping coefficients', "Euclid's recursion counting lattice points"),
+    ('lattice-points', 'stern-brocot', 'continued fractions of the slope, the same sequence of quotients', None),
 ]
