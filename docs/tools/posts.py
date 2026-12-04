@@ -410,4 +410,7 @@ POSTS = [
     ('broken-profile', 'Broken Profile DP and Domino Tilings',
      'Count domino tilings of a grid cell by cell, keeping only a bitmask of which upcoming cells are already covered: O(w h 2^w), 12,988,816 for a chessboard.',
      ['dynamic programming', 'combinatorics']),
+    ('half-plane-intersection', 'Half-Plane Intersection',
+     'The convex region inside n half-planes in O(n log n): sort the lines by angle and keep a deque, dropping lines whose corner falls outside; kernels of polygons.',
+     ['geometry']),
 ]

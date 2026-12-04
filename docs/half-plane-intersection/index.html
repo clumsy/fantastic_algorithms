@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Half-Plane Intersection</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Half-Plane Intersection</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes half-plane intersection: given $n$ constraints of
+the form "the point lies on the left of this directed line", find the
+region that satisfies all of them. It is always convex, possibly empty or
+unbounded, and the sort-and-deque algorithm finds it in $O(n \log n)$.
+Linear programming in two variables is the special case where you then
+pick the best corner; the <em>kernel</em> of a polygon, the set of points
+from which a guard sees every wall, is the intersection of the
+half-planes of its edges; robot motion planning, the feasible positions
+of a moving object and Voronoi cells (each the intersection of $n - 1$
+half-planes) are others. Shamos and Hoey described the problem in 1976,
+with a divide and conquer solution; the sort-and-deque version here is
+the one usually written in practice. I like it because a region nobody describes directly falls out of
+checking corners at the two ends of a list.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Each rule cuts the plane in two and keeps one side. Walk around the rules in order of the direction they face, the same order in which they would appear around the edge of the answer. Keep a list of the rules that still form part of the edge; when a new rule cuts off the corner where the last two meet, the last one no longer matters, so drop it, and check the other end of the list the same way.</p>
+
+<h3 id="sorting-by-angle">Sorting by Angle</h3>
+<p>Represent each half-plane by a directed line, with the allowed side on
+its left, and sort the lines by the angle of their direction. Around the
+boundary of the final convex region the edges appear in exactly this
+angular order, so the region can be built by scanning the sorted lines
+and keeping a deque of the ones that bound the region so far. Of two
+lines with the same direction, only the tighter one matters.</p>
+<p>When a new line $H$ arrives, look at the corner where the last two
+lines in the deque meet. If that corner lies outside $H$, the last line
+no longer contributes an edge, and it is popped; repeat. Since the lines
+wrap around the full circle of angles, $H$ can also cut off the corner at
+the front of the deque, so the same check is applied there. Then $H$ is
+pushed. After the scan, the lines at the back may still cut off the front
+and the other way round, which one final pass at each end fixes. The
+corners between consecutive lines of the deque are the vertices of the
+region. Each line is pushed and popped at most once, so the scan is
+$O(n)$ after the $O(n \log n)$ sort.</p>
+<img src="img/regions.svg" alt="left: seven lines with ticks on their excluded sides and the convex seven-sided region inside all of them; right: a six-pointed star polygon with its kernel, the twelve-sided convex region at its centre from which every wall is visible" style="display: block; width: 75%; margin: 2em auto;"/>
+
+<h3 id="unbounded-and-empty">Unbounded and Empty Regions</h3>
+<p>If the region is unbounded, the deque does not close up; the simplest
+fix, used here, is to add the four sides of a large bounding box. If the
+region is empty, the deque shrinks to fewer than three lines, or two
+opposite lines face away from each other, and the result is reported
+empty. Numerically, the checks are cross products of coordinates, so
+they are exact with integer inputs up to about $10^7$ in floating point,
+and the tests compare the region's area with a brute-force computation
+from every pairwise intersection point on $2000$ random inputs, about a
+third of them empty.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>half_plane_intersection(lines) {        // each line: allowed side on its left
+  add the four sides of a big box; sort lines by direction angle
+  dq <- empty deque
+  for H in lines {
+    if H is parallel to back(dq) and the same way: keep the tighter of the two; continue if H is looser
+    while |dq| >= 2 and corner(back two of dq) is outside H: pop_back
+    while |dq| >= 2 and corner(front two of dq) is outside H: pop_front
+    push_back H
+  }
+  while |dq| >= 3 and corner(back two) is outside front(dq): pop_back
+  while |dq| >= 3 and corner(front two) is outside back(dq): pop_front
+  return the corners of consecutive lines in dq, or empty if |dq| < 3
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \log n)$ to sort the lines by angle, then $O(n)$ for the deque sweep: every line is pushed and popped at most once.</li>
+<li><strong>Memory:</strong> $O(n)$ for the sorted lines and the deque.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Drag the corners of the polygon, click to add a corner, double-click a
+corner to remove it. Its kernel, the intersection of the
+half-planes of its edges, is shaded in blue: from any point there, the
+whole polygon is visible. Keep the corners in counter-clockwise order on
+screen, and the kernel disappears as soon as no single point can see
+every wall.</p>
+
+<script>
+
+// BEGIN core
+// Half-plane intersection: the region satisfying every constraint "point p is to the left of
+// the directed line through a with direction d". Sort the lines by angle, keep a deque of the
+// lines that bound the region so far, and drop lines from either end whose corner falls
+// outside a new half-plane. O(n log n) for the sort, O(n) for the sweep. A bounding box keeps
+// the region bounded; the result is a convex polygon, or empty.
+const EPS = 1e-9;
+function cross(ax, ay, bx, by) { return ax * by - ay * bx; }
+function side(L, x, y) { return cross(L.dx, L.dy, x - L.x, y - L.y); }            // > 0: left of L, inside
+function meet(A, B) {                             // the intersection point of two lines
+    const t = cross(B.x - A.x, B.y - A.y, B.dx, B.dy) / cross(A.dx, A.dy, B.dx, B.dy);
+    return [A.x + t * A.dx, A.y + t * A.dy];
+}
+function halfPlane(x1, y1, x2, y2) { return { x: x1, y: y1, dx: x2 - x1, dy: y2 - y1, ang: Math.atan2(y2 - y1, x2 - x1) }; }
+
+function intersectHalfPlanes(lines, box = 1e6, onStep = null) {
+    const B = [halfPlane(-box, -box, box, -box), halfPlane(box, -box, box, box), halfPlane(box, box, -box, box), halfPlane(-box, box, -box, -box)];
+    const L = [...lines, ...B].sort((a, b) => a.ang - b.ang);
+    const dq = [];
+    let head = 0;
+    const inside = (P, x, y) => side(P, x, y) > -EPS;
+    for (const H of L) {
+        if (dq.length - head && Math.abs(H.ang - dq[dq.length - 1].ang) < EPS) {   // parallel, same direction: keep the tighter one
+            if (side(dq[dq.length - 1], H.x, H.y) > 0) { dq.pop(); } else continue;
+        }
+        while (dq.length - head >= 2 && !inside(H, ...meet(dq[dq.length - 1], dq[dq.length - 2]))) dq.pop();
+        while (dq.length - head >= 2 && !inside(H, ...meet(dq[head], dq[head + 1]))) head++;
+        dq.push(H);
+        if (onStep) onStep(dq.slice(head));
+        // anti-parallel lines that face away from each other leave nothing
+        if (dq.length - head >= 2) { const A = dq[dq.length - 2]; if (Math.abs(cross(A.dx, A.dy, H.dx, H.dy)) < EPS && A.dx * H.dx + A.dy * H.dy < 0 && side(A, H.x, H.y) < EPS) return []; }
+    }
+    while (dq.length - head >= 3 && !inside(dq[head], ...meet(dq[dq.length - 1], dq[dq.length - 2]))) dq.pop();
+    while (dq.length - head >= 3 && !inside(dq[dq.length - 1], ...meet(dq[head], dq[head + 1]))) head++;
+    const Q = dq.slice(head);
+    if (Q.length < 3) return [];
+    const poly = Q.map((A, i) => meet(A, Q[(i + 1) % Q.length]));
+    let area = 0; poly.forEach(([x, y], i) => { const [u, v] = poly[(i + 1) % poly.length]; area += x * v - y * u; });
+    return area / 2 > EPS ? poly : [];
+}
+
+function polygonArea(P) { let a = 0; P.forEach(([x, y], i) => { const [u, v] = P[(i + 1) % P.length]; a += x * v - y * u; }); return Math.abs(a) / 2; }
+
+// the kernel of a simple polygon given counter-clockwise: the points that see all of it
+function kernel(P) { return intersectHalfPlanes(P.map(([x, y], i) => halfPlane(x, y, ...P[(i + 1) % P.length]))); }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let hpP = [];
+function hpDraw() {
+    const toMath = ([x, y]) => [x, -y];           // screen y points down: flip so the order is counter-clockwise in maths coordinates
+    const K = kernel(hpP.map(toMath)).map(toMath);
+    let svg = '<svg viewBox="0 0 480 320" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a polygon and its kernel; drag the corners">';
+    svg += '<polygon points="' + hpP.map(p => p.join(',')).join(' ') + '" fill="none" stroke="black" stroke-width="1.5"/>';
+    if (K.length) svg += '<polygon points="' + K.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '" fill="#dde6ff" stroke="blue" stroke-width="2"/>';
+    hpP.forEach(([x, y], i) => svg += '<circle data-i="' + i + '" cx="' + x + '" cy="' + y + '" r="6" fill="white" stroke="black" stroke-width="1.5" style="cursor: grab;"/>');
+    document.getElementById('hpfig').innerHTML = svg + '</svg>';
+    const area = polygonArea(hpP), kArea = K.length ? polygonArea(K) : 0;
+    document.getElementById('hpnote').textContent = hpP.length + ' corners. ' + (K.length ? 'The kernel has ' + K.length + ' corners and ' + (100 * kArea / area).toFixed(0) + '% of the area: a guard anywhere in it sees every wall.' : 'The kernel is empty: no single point sees every wall.');
+}
+function hpStar(k, r1, r2) { hpP.length = 0; for (let i = 0; i < 2 * k; i++) { const r = i % 2 ? r2 : r1, a = -Math.PI / 2 - Math.PI * i / k; hpP.push([240 + r * Math.cos(a), 160 + r * Math.sin(a)]); } hpDraw(); }
+function hpInit() {
+    hpStar(5, 140, 70);
+    editable(document.getElementById('hpfig'), { points: hpP, add: true, remove: true, onChange: hpDraw });
+}
+
+</script>
+<script src="../livefig.js"></script>
+<div id="demo">
+  <button onClick="hpStar(5, 140, 70)">Fat star</button>
+  <button onClick="hpStar(5, 140, 35)">Thin star</button>
+  <button onClick="hpStar(8, 140, 100)">Eight points</button>
+  <div id="hpfig"></div>
+  <p id="hpnote"></p>
+</div>
+<script>
+hpInit();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/SFCS.1976.16">Geometric Intersection Problems</a> - Shamos and Hoey (1976).</li>
+<li><a href="../simplex/index.html">The Simplex Method</a> - linear programs in any dimension, of which this is the two-variable feasible region.</li>
+<li class="related"><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> - the dual problem: the hull of points instead of the intersection of half-planes.</li>
+<li class="related"><a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> - areas and orientation of polygons.</li>
+<li class="related"><a href="../delaunay/index.html">Delaunay Triangulation</a> - Voronoi cells, each an intersection of half-planes.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

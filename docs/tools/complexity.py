@@ -405,6 +405,9 @@ TEXT = {
 "broken-profile": (
  "$O(w h \\, 2^w)$ for a $w \\times h$ board: $2^w$ profiles per cell and at most two transitions each; put the shorter side first.",
  "$O(2^w)$ counts for the current cell, or $O(w h \\, 2^w)$ to sample tilings from the counts."),
+"half-plane-intersection": (
+ "$O(n \\log n)$ to sort the lines by angle, then $O(n)$ for the deque sweep: every line is pushed and popped at most once.",
+ "$O(n)$ for the sorted lines and the deque."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -544,4 +547,5 @@ SHORT = {
 "mo-algorithm": ("$O((n + q)\\sqrt n)$", "$O(n + q)$"),
 "push-relabel": ("$O(V^3)$", "$O(V + E)$"),
 "broken-profile": ("$O(w h \\, 2^w)$", "$O(2^w)$"),
+"half-plane-intersection": ("$O(n \\log n)$", "$O(n)$"),
 }

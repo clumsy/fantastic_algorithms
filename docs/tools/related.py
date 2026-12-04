@@ -157,4 +157,7 @@ PAIRS = [
     ('broken-profile', 'dynamic-programming', 'the subsets pattern, here as a mask of covered cells', 'masks over a row of a grid: broken profile DP'),
     ('broken-profile', 'histogram-method', 'another grid solved one cell or row at a time', 'a grid DP whose state is a mask of the next row'),
     ('broken-profile', 'dancing-links', 'exact cover by search, which also tiles boards', 'counting tilings without listing them'),
+    ('half-plane-intersection', 'convex-hull', 'the dual problem: the hull of points instead of the intersection of half-planes', 'intersecting half-planes, the dual of a hull'),
+    ('half-plane-intersection', 'polygon-area', 'areas and orientation of polygons', 'the kernel of a polygon, from the half-planes of its edges'),
+    ('half-plane-intersection', 'delaunay', 'Voronoi cells, each an intersection of half-planes', None),
 ]
