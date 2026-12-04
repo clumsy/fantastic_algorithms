@@ -369,6 +369,9 @@ TEXT = {
 "wilson": (
  "Expected $O(\\text{mean hitting time})$ walk steps: the expected time for a random walk from a random vertex to reach the root, $O(V \\log V)$ on a square grid (a 60 by 40 grid took 27,559 steps); each step is $O(1)$.",
  "$O(V)$: one stored exit and one in-tree flag per vertex."),
+"low-discrepancy": (
+ "$O(\\log_b i)$ per coordinate of the $i$-th Halton point, $O(1)$ per R2 point; an estimate over $n$ points costs $n$ evaluations of the function.",
+ "$O(1)$: each point comes from its index alone."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -496,4 +499,5 @@ SHORT = {
 "poisson-disk": ("$O(kn)$", "$O(n)$"),
 "metropolis-hastings": ("$O(n)$ density evaluations", "$O(1)$"),
 "wilson": ("expected mean hitting time", "$O(V)$"),
+"low-discrepancy": ("$O(\\log i)$ per point", "$O(1)$"),
 }

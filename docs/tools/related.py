@@ -124,4 +124,6 @@ PAIRS = [
     ("metropolis-hastings", "alias-method", "exact draws when the distribution is small and known in full", "a random walk when the distribution is known only up to a constant"),
     ("wilson", "metropolis-hastings", "another random walk run until it samples the right distribution", "a random walk that samples a spanning tree exactly, then stops"),
     ("wilson", "karger-min-cut", "random spanning structure, used to find a minimum cut", "a random spanning tree, every tree equally likely"),
+    ("low-discrepancy", "poisson-disk", "random points that keep their distance, the other even pattern", "deterministic points that fill a square evenly"),
+    ("low-discrepancy", "gaussian-quadrature", "a few well-chosen points for integrals in one dimension", "well-spread points for integrals in several dimensions"),
 ]

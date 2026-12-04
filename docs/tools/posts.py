@@ -374,4 +374,7 @@ POSTS = [
     ('wilson', "Wilson's Algorithm",
      'A uniformly random spanning tree, every tree equally likely, from random walks with their loops erased; unbiased mazes.',
      ['sampling', 'graphs', 'randomized']),
+    ('low-discrepancy', 'Low-Discrepancy Sequences',
+     'Van der Corput, Halton and R2 points that fill a square more evenly than random ones, and quasi-Monte Carlo integration with error near 1/n instead of 1/sqrt(n).',
+     ['sampling', 'numeric']),
 ]
