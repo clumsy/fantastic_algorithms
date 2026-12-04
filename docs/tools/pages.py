@@ -4,7 +4,7 @@
 1. each script in pages/ writes its post's index.html (prose, figures, demo),
    with the demo's tested code copied from cores/<post>.js;
 2. sections.py inserts the Intuition and Complexity sections;
-3. nav.py adds the pager, scripts and icons;
+3. nav.py adds the scripts and icons;
 4. cheatsheet.py writes complexity.html.
 
 Posts without a script in pages/ are edited in place: their index.html is the source.

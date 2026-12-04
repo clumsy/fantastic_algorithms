@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site consistency checks: every relative link and image resolves, the index
-lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a complexity section with time and memory, a pager and
-a "// BEGIN core" block, the complexity cheat sheet lists every post, and no post links to the repository's code branches."""
+lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a complexity section with time and memory and
+a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet lists every post, and no post links to the repository's code branches."""
 import os
 import re
 import sys
@@ -38,9 +38,11 @@ for r, _, files in os.walk(DOCS):
 
 for slug in listed:
     s = open(os.path.join(DOCS, slug, "index.html")).read()
-    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<h3 id="intuition">', "intuition section"), ('<h3 id="complexity">', "complexity section"), ('<li><strong>Time:</strong>', "time complexity"), ('<li><strong>Memory:</strong>', "memory complexity"), ('class="pager"', "pager"), ("// BEGIN core", "core block")]:
+    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<h3 id="intuition">', "intuition section"), ('<h3 id="complexity">', "complexity section"), ('<li><strong>Time:</strong>', "time complexity"), ('<li><strong>Memory:</strong>', "memory complexity"), ("// BEGIN core", "core block")]:
         if needle not in s:
             problems.append(f"{slug}: missing {what}")
+    if 'class="pager"' in s or "<!-- pager -->" in s:
+        problems.append(f"{slug}: still has a prev/next pager")
 
 sheet = os.path.join(DOCS, "complexity.html")
 if not os.path.exists(sheet):
