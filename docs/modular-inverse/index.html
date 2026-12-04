@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Modular Inverses and Montgomery’s Trick</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Modular Inverses and Montgomery’s Trick</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to compute modular inverses: for $a$ and $m$
+with $\gcd(a, m) = 1$, the number $a^{-1}$ with $a \cdot a^{-1} \equiv 1
+\pmod m$, which makes division possible modulo $m$. One inverse costs a
+run of the extended Euclidean algorithm, or a modular exponentiation
+when $m$ is prime, both $O(\log m)$ steps and both much slower than a
+multiplication. Montgomery's trick inverts $n$ numbers for the price of
+<em>one</em> inversion and $3(n - 1)$ multiplications. Elliptic curve
+cryptography relies on it, since adding points needs a division
+modulo $p$, and so do batch signature checks and the many fractions of
+combinatorics modulo a prime. For all inverses of $1, \dots, n$ modulo a
+prime there is an even simpler linear recurrence, and inverse
+factorials give binomial coefficients in $O(1)$ each. Peter Montgomery
+described the trick in 1987, in his paper on speeding up factorisation
+with elliptic curves. I like it because it pays for one division and
+gets the rest by multiplying.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Inverting a number modulo m is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
+
+<h3 id="one-inverse">One Inverse</h3>
+<p>The <a href="../extended-euclid/index.html">extended Euclidean
+algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
+$1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
+inverse, and if the gcd is larger no inverse exists. That works for any
+modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
+theorem $a^{p-1} \equiv 1$ gives $a^{-1} = a^{p-2}$, computed by
+<a href="../binary-exponentiation/index.html">binary
+exponentiation</a> in about $2 \log_2 p$ multiplications. Euler's
+theorem extends that to $a^{\varphi(m) - 1}$ for any $m$, if $\varphi(m)$
+is known. Either way, an inversion costs tens to hundreds of times a
+multiplication.</p>
+
+<h3 id="montgomerys-trick">Montgomery's Trick</h3>
+<p>To invert $a_1, \dots, a_n$, first compute the prefix products
+$c_i = a_1 a_2 \cdots a_i$, which takes $n - 1$ multiplications. Invert
+only the last one, $c_n^{-1}$. Then walk back: since
+$c_i = c_{i-1} a_i$,
+$$a_i^{-1} = c_{i-1} \cdot c_i^{-1}, \qquad c_{i-1}^{-1} = c_i^{-1} \cdot a_i,$$
+two multiplications per step, $2(n - 1)$ in all. At the end, $c_1^{-1}$
+is $a_1^{-1}$ itself. If any $a_i$ has no inverse, neither has $c_n$, and
+the single inversion reports it; then the culprit has to be found
+separately.</p>
+<img src="img/batch.svg" alt="four numbers 3, 5, 4, 7 modulo 11: prefix products 3, 4, 5, 2 computed left to right, one inversion of 2 giving 6, then a walk back right to left producing the inverses 8, 3, 9, 4" style="display: block; width: 70%; margin: 2em auto;"/>
+
+<h3 id="all-inverses-up-to-n">All Inverses up to n</h3>
+<p>When the numbers are $1, 2, \dots, n$ and the modulus is a prime
+$p > n$, write $p = q i + r$ with $q = \lfloor p / i \rfloor$ and
+$r = p \bmod i < i$. Modulo $p$ that says $q i + r \equiv 0$.
+Multiplying both sides by $i^{-1} r^{-1}$ gives $q r^{-1} + i^{-1} \equiv 0$,
+that is
+$$i^{-1} \equiv -\left\lfloor \frac{p}{i} \right\rfloor \cdot (p \bmod i)^{-1} \pmod p,$$
+and $p \bmod i$ is smaller than $i$, so its inverse is already in the
+table. One multiplication per entry: all $n$ inverses in $O(n)$.</p>
+<p>Binomial coefficients modulo a prime need $1 / k!$ instead. Compute
+$n!$, invert it once, and walk down with
+$1/(k - 1)! = k \cdot 1/k!$: another single inversion. Then
+$\binom{n}{k} = n! \cdot (1/k!) \cdot (1/(n-k)!)$ costs two
+multiplications. $\binom{1000}{500} \bmod (10^9 + 7) = 159835829$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>batch_inverse(a[1..n], m) {
+  c[1] <- a[1]
+  for i in 2 .. n: c[i] <- c[i - 1] * a[i] mod m      // prefix products
+  t <- inverse(c[n], m)                                // the only inversion
+  for i in n down to 2 {
+    out[i] <- t * c[i - 1] mod m                       // a[i]^-1
+    t <- t * a[i] mod m                                // c[i - 1]^-1
+  }
+  out[1] <- t
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$3(n - 1)$ mults + 1 inversion" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(\log m)$ for one inverse by extended Euclid or Fermat; $3(n - 1)$ multiplications and one inversion for $n$ inverses by Montgomery's trick; $O(n)$ for the table of inverses of $1..n$ modulo a prime, and for inverse factorials.</li>
+<li><strong>Memory:</strong> $O(n)$ for the prefix products (or the table) beside the $n$ results.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Enter numbers and a modulus to see the prefix products, the single
+inversion and the walk back, with the multiplications counted. The
+growth chart inverts $n$ random numbers modulo the 255-bit prime
+$2^{255} - 19$, one by one with extended Euclid and with Montgomery's
+trick. Both grow linearly; the gap between the lines is the cost of an
+inversion against three multiplications, about $25$ times in Node for
+numbers this size.</p>
+
+<script>
+
+// BEGIN core
+// Modular inverses: a^-1 mod m, the b with a b = 1 (mod m), which exists exactly when
+// gcd(a, m) = 1. One at a time by extended Euclid (any m) or Fermat (m prime, a^(m-2));
+// many at once by Montgomery's trick (one inversion and 3(n - 1) multiplications for n
+// numbers), or all of 1..n modulo a prime by a linear recurrence. BigInt throughout, so
+// counting multiplications and inversions is honest for any size of modulus.
+function inverseEuclid(a, m) {                    // null when gcd(a, m) > 1
+    let [r0, r1, s0, s1] = [((a % m) + m) % m, m, 1n, 0n];
+    while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+    return r0 === 1n ? ((s0 % m) + m) % m : null;
+}
+
+function powMod(a, e, m) {
+    let r = 1n % m, b = ((a % m) + m) % m;
+    for (; e > 0n; e >>= 1n) { if (e & 1n) r = r * b % m; b = b * b % m; }
+    return r;
+}
+function inverseFermat(a, p) { return powMod(a, p - 2n, p); }   // p prime, a not divisible by p
+
+// Montgomery's trick: prefix products c_i = a_1 ... a_i, invert c_n once, then walk back:
+// a_i^-1 = c_(i-1) * c_i^-1 and c_(i-1)^-1 = c_i^-1 * a_i
+function batchInverse(a, m, count = null) {
+    const n = a.length, c = new Array(n), out = new Array(n);
+    let muls = 0;
+    for (let i = 0; i < n; i++) { c[i] = i ? c[i - 1] * a[i] % m : a[i] % m; if (i) muls++; }
+    let inv = inverseEuclid(c[n - 1], m);
+    if (inv === null) return null;                // some a_i shares a factor with m
+    for (let i = n - 1; i > 0; i--) { out[i] = inv * c[i - 1] % m; inv = inv * a[i] % m; muls += 2; }
+    out[0] = inv;
+    if (count) { count.muls = muls; count.inversions = 1; }
+    return out;
+}
+
+// every inverse 1..n modulo a prime p > n: p = q i + r with q = floor(p / i), r = p mod i,
+// so 0 = q i + r (mod p) and i^-1 = -q * r^-1, with r < i already done
+function inverseTable(n, p) {
+    const inv = new Array(n + 1).fill(0n); inv[1] = 1n;
+    for (let i = 2n; i <= BigInt(n); i++) inv[i] = (p - (p / i) * inv[p % i] % p) % p;
+    return inv;
+}
+
+// inverse factorials, for binomial coefficients mod p: one inversion of n!, then back down
+function factorialTables(n, p) {
+    const f = [1n], fi = new Array(n + 1);
+    for (let i = 1; i <= n; i++) f.push(f[i - 1] * BigInt(i) % p);
+    fi[n] = inverseFermat(f[n], p);
+    for (let i = n; i > 0; i--) fi[i - 1] = fi[i] * BigInt(i) % p;
+    return { f, fi, choose: (a, b) => b < 0 || b > a ? 0n : f[a] * fi[b] % p * fi[a - b] % p };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function miRun() {
+    const out = document.getElementById('miout');
+    try {
+        const m = BigInt(document.getElementById('mim').value.trim());
+        const a = document.getElementById('mia').value.split(/[\s,]+/).filter(Boolean).map(s => BigInt(s));
+        if (m < 2n || !a.length) throw new Error('a modulus of at least 2 and some numbers');
+        const cnt = {}, inv = batchInverse(a, m, cnt);
+        if (!inv) {
+            const bad = a.filter(x => inverseEuclid(x, m) === null);
+            throw new Error('no inverse for ' + bad.join(', ') + ': ' + (bad.length > 1 ? 'they share' : 'it shares') + ' a factor with ' + m + ', so the product has no inverse either');
+        }
+        const c = []; a.forEach((x, i) => c.push(i ? c[i - 1] * x % m : x % m));
+        let rows = '<table class="mitab"><tr><th>i</th><th>a</th><th>prefix product c</th><th>a<sup>-1</sup></th><th>check a &middot; a<sup>-1</sup></th></tr>';
+        a.forEach((x, i) => rows += '<tr><td>' + (i + 1) + '</td><td>' + x + '</td><td>' + c[i] + '</td><td>' + inv[i] + '</td><td>' + (x * inv[i] % m) + '</td></tr>');
+        out.innerHTML = rows + '</table><p>' + a.length + ' inverses with 1 inversion (of ' + c[c.length - 1] + ', giving ' + inverseEuclid(c[c.length - 1], m) + ') and ' + cnt.muls + ' multiplications; one by one would take ' + a.length + ' inversions.</p>';
+    } catch (e) { out.innerHTML = '<p style="color: red;">' + escapeHtml(String(e.message || e)) + '</p>'; }
+}
+const MI_P = (1n << 255n) - 19n;                 // the prime of Curve25519
+function miGrowth() {
+    growthChart(document.getElementById('migrowth'), { sizes: [1000, 4000, 16000],
+        make: n => Array.from({ length: n }, () => { let x = 0n; for (let k = 0; k < 8; k++) x = (x << 32n) | BigInt(Math.floor(Math.random() * 2 ** 32)); return x % MI_P || 1n; }),
+        methods: [{ name: "Montgomery's trick", run: a => batchInverse(a, MI_P).reduce((s, v) => (s + v) % MI_P, 0n), order: n => n },
+                  { name: 'one by one (Euclid)', run: a => a.map(x => inverseEuclid(x, MI_P)).reduce((s, v) => (s + v) % MI_P, 0n), order: n => n }],
+        same: (x, y) => x === y });
+}
+
+</script>
+<script src="../growth.js"></script>
+<style>.mitab { border-collapse: collapse; font-size: 0.8em; margin: 0.5em 0; } .mitab td, .mitab th { padding: 0.1em 0.6em; text-align: right; }</style>
+<div id="demo">
+  <p><label>numbers <input id="mia" value="3, 5, 4, 7" size="30" onchange="miRun()" /></label>
+  <label>modulus <input id="mim" value="11" size="12" onchange="miRun()" /></label>
+  <button onClick="miRun()">Invert all</button>
+  <button onClick="document.getElementById('mia').value = '2 3 4 5 6 7 8 9 10 11 12'; document.getElementById('mim').value = '1000000007'; miRun()">mod 10^9 + 7</button></p>
+  <div id="miout"></div>
+  <div id="migrowth"></div>
+</div>
+<script>
+miRun(); miGrowth();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1090/S0025-5718-1987-0866113-7">Speeding the Pollard and Elliptic Curve Methods of Factorization</a> - Montgomery (1987), where the trick appears.</li>
+<li><a href="../linear-sieve/index.html">The Linear Sieve</a> - another table over 1..n filled in one pass.</li>
+<li class="related"><a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a> - the inverses Garner's algorithm needs.</li>
+<li class="related"><a href="../pollard-rho/index.html">Pollard's Rho</a> - factoring, where Montgomery introduced the trick.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

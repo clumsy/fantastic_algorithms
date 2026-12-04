@@ -378,6 +378,9 @@ TEXT = {
 "li-chao-tree": (
  "$O(\\log U)$ per line insertion and per query for $U$ possible values of $x$; $O(\\log^2 U)$ per segment, which is split over $O(\\log U)$ nodes.",
  "$O(n)$ nodes for $n$ lines (nodes are made only when a line reaches them); $O(n \\log U)$ for segments."),
+"modular-inverse": (
+ "$O(\\log m)$ for one inverse by extended Euclid or Fermat; $3(n - 1)$ multiplications and one inversion for $n$ inverses by Montgomery's trick; $O(n)$ for the table of inverses of $1..n$ modulo a prime, and for inverse factorials.",
+ "$O(n)$ for the prefix products (or the table) beside the $n$ results."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -508,4 +511,5 @@ SHORT = {
 "low-discrepancy": ("$O(\\log i)$ per point", "$O(1)$"),
 "chinese-remainder": ("$O(k^2)$ small operations", "$O(k)$"),
 "li-chao-tree": ("$O(\\log U)$ per operation", "$O(n)$"),
+"modular-inverse": ("$3(n - 1)$ mults + 1 inversion", "$O(n)$"),
 }

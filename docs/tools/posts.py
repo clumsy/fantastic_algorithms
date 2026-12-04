@@ -383,4 +383,7 @@ POSTS = [
     ('li-chao-tree', 'Li Chao Trees',
      'The lowest of a set of lines at any x, with lines and queries in any order, in O(log U): a segment tree where each node keeps the line that wins at its midpoint.',
      ['data structures', 'geometry', 'dynamic programming']),
+    ('modular-inverse', 'Modular Inverses and Montgomery’s Trick',
+     "Division modulo m: one inverse by extended Euclid or Fermat, n inverses for the price of one by Montgomery's trick, and all of 1..n or inverse factorials in linear time.",
+     ['numeric']),
 ]

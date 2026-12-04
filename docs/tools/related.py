@@ -132,4 +132,8 @@ PAIRS = [
     ("chinese-remainder", "fft", "the transform that multi-modular multiplication runs in each residue", None),
     ("li-chao-tree", "convex-hull-trick", "the envelope kept explicitly, when slopes arrive sorted", "lines in any order, without keeping the envelope"),
     ("li-chao-tree", "divide-and-conquer-dp", "another speed-up for DPs that choose among earlier states", None),
+    ("modular-inverse", "extended-euclid", "the algorithm behind a single inverse, and Bezout coefficients in general", "many inverses for the price of one, and inverse tables"),
+    ("modular-inverse", "binary-exponentiation", "Fermat inverses as a^(p-2)", None),
+    ("modular-inverse", "chinese-remainder", "the inverses Garner's algorithm needs", "Montgomery's trick for computing many inverses at once"),
+    ("modular-inverse", "pollard-rho", "factoring, where Montgomery introduced the trick", None),
 ]
