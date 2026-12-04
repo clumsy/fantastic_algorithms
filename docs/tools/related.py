@@ -174,4 +174,7 @@ PAIRS = [
     ('minkowski-sum', 'convex-hull', 'the hull of all pairwise sums, which the merge builds directly', 'adding convex polygons by merging their edges'),
     ('minkowski-sum', 'half-plane-intersection', 'the other way to combine convex regions: intersecting them', 'adding convex regions instead of intersecting them'),
     ('minkowski-sum', 'closest-pair', 'the closest pair of points, a distance question about point sets', None),
+    ('point-in-convex-polygon', 'polygon-area', 'the general crossing test for any polygon, and areas', 'the O(log n) test when the polygon is convex'),
+    ('point-in-convex-polygon', 'minkowski-sum', 'collision tests that end in a point-in-convex-polygon query', 'the O(log n) test for whether the origin is in the sum'),
+    ('point-in-convex-polygon', 'convex-hull', 'the hull, which this tests points against', None),
 ]

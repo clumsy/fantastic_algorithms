@@ -426,6 +426,9 @@ TEXT = {
 "minkowski-sum": (
  "$O(n + m)$ to merge the edges of two convex polygons, after finding their lowest corners; $O(n + m)$ more to test a point against the result.",
  "$O(n + m)$ for the sum's corners."),
+"point-in-convex-polygon": (
+ "$O(\\log n)$ per query for a convex polygon with $n$ corners in counter-clockwise order, with no preprocessing.",
+ "$O(1)$ besides the polygon."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -572,4 +575,5 @@ SHORT = {
 "johnson-scheduling": ("$O(n \\log n)$", "$O(n)$"),
 "fifteen-puzzle": ("$O(n \\log n)$", "$O(n)$"),
 "minkowski-sum": ("$O(n + m)$", "$O(n + m)$"),
+"point-in-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
 }

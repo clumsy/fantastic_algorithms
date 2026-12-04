@@ -431,4 +431,7 @@ POSTS = [
     ('minkowski-sum', 'Minkowski Sums of Convex Polygons',
      'Add two convex polygons by merging their edges in order of direction, in O(n + m); two shapes collide exactly when the origin lies in P + (-Q).',
      ['geometry']),
+    ('point-in-convex-polygon', 'Point in a Convex Polygon in O(log n)',
+     'Inside, on the boundary or outside a convex polygon in O(log n): binary search over the fan of triangles from one corner, then one cross product.',
+     ['geometry', 'sorting and searching']),
 ]
