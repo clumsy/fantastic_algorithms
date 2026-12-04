@@ -401,4 +401,7 @@ POSTS = [
     ('burnside', 'Burnside’s Lemma and Pólya Counting',
      'Count necklaces, bracelets and painted cubes up to symmetry by averaging, over the symmetries, how many colourings each one leaves unchanged.',
      ['combinatorics']),
+    ('mo-algorithm', "Mo's Algorithm and Square Root Decomposition",
+     "Range queries in O(sqrt n): blocks of sqrt n with one summary each, and Mo's ordering of offline queries so one sliding window answers them all.",
+     ['data structures', 'sorting and searching']),
 ]

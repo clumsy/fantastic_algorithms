@@ -396,6 +396,9 @@ TEXT = {
 "burnside": (
  "$O(|G| \\cdot n)$ to find the cycles of every symmetry, plus $|G|$ big-number powers; $O(n \\log n)$-digit arithmetic for the closed necklace formula over the divisors of $n$.",
  "$O(n)$ per symmetry, $O(|G| \\cdot n)$ to keep the group."),
+"mo-algorithm": (
+ "$O(\\sqrt n)$ per query and $O(1)$ per update with blocks; $O((n + q)\\sqrt n)$ window moves for $q$ offline queries with Mo's order, plus $O(q \\log q)$ to sort them.",
+ "$O(\\sqrt n)$ block summaries beside the array; $O(n + q)$ for Mo's counts and answers."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -532,4 +535,5 @@ SHORT = {
 "centroid-decomposition": ("$O(n \\log n)$ build, $O(\\log n)$ query", "$O(n \\log n)$"),
 "stern-brocot": ("$O(\\log q)$", "$O(\\log q)$"),
 "burnside": ("$O(|G| \\cdot n)$", "$O(|G| \\cdot n)$"),
+"mo-algorithm": ("$O((n + q)\\sqrt n)$", "$O(n + q)$"),
 }

@@ -148,4 +148,7 @@ PAIRS = [
     ('burnside', 'permutation-rank', 'permutations as numbers instead of as symmetries', None),
     ('burnside', 'sattolo', 'random permutations with a single cycle', 'counting with the cycles of permutations'),
     ('burnside', 'lyndon-factorization', 'Lyndon words: one aperiodic rotation from each class of necklaces', "the number of necklaces, by Burnside's lemma"),
+    ('mo-algorithm', 'sliding-window', None, 'a window over offline queries, sorted so it barely moves'),
+    ('mo-algorithm', 'segment-tree', 'O(log n) per query when the answers do combine', 'O(sqrt n) blocks, simpler, and offline queries that do not combine'),
+    ('mo-algorithm', 'fenwick-tree', 'prefix sums in O(log n)', None),
 ]
