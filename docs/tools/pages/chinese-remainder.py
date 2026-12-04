@@ -1,0 +1,134 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mkpage import page, ESC
+body = r'''
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Chinese remainder theorem and the two ways to
+use it as an algorithm: Gauss's formula, and Garner's algorithm, which
+rebuilds a large number from its remainders using only small-number
+arithmetic. The theorem says that for pairwise coprime moduli
+$m_1, \dots, m_k$ with product $M$, a number in $[0, M)$ is determined by
+its remainders modulo each $m_i$, and every combination of remainders
+belongs to exactly one such number. That turns one computation modulo a
+huge $M$ into $k$ independent computations modulo small numbers, which
+fit in machine words and can run in parallel. Computer algebra systems
+compute determinants and polynomial gcds this way, multi-modular
+number-theoretic transforms multiply huge integers, RSA implementations
+decrypt about four times faster by working modulo $p$ and $q$
+separately, and residue number systems do carry-free arithmetic in
+hardware. The theorem is in Sunzi's <em>Mathematical Classic</em> from
+the third to fifth century; Garner published his algorithm in 1959. I
+like it because a number can be taken apart into pieces that do not
+interact at all, and put back together exactly.</p>
+<p>The post on <a href="../extended-euclid/index.html">extended Euclid</a>
+solves a system of congruences with any moduli, coprime or not. This one
+is about the representation itself: computing in residues, and getting
+the number back.</p>
+
+<h3 id="counting-in-two-clocks">Counting in Two Clocks</h3>
+<p>Count $0, 1, 2, \dots$ and write each number in a grid by its
+remainder modulo $3$ (the row) and modulo $5$ (the column). Each step
+moves one row down and one column right, wrapping around both edges.
+The walk comes back to the start only after a number of steps divisible
+by both $3$ and $5$, that is $15$: so the first $15$ numbers land in $15$
+different cells, and fill the grid. With moduli $4$ and $6$, which share
+the factor $2$, the walk returns after $\text{lcm}(4, 6) = 12$ steps and
+only half of the $24$ cells are ever reached. Coprimality is exactly
+what makes the map from numbers to remainder pairs a bijection.</p>
+<img src="img/grid.svg" alt="left: the numbers 0 to 14 in a 3 by 5 grid by their remainders mod 3 and mod 5, each cell holding one number, 8 highlighted at row 2, column 3; right: 0 to 23 in a 4 by 6 grid by remainders mod 4 and mod 6, with only 12 cells used, two numbers each" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>Since the map respects addition and multiplication, so that the
+remainders of $a + b$ and $ab$ are the sums and products of the
+remainders, any computation made of additions, subtractions and
+multiplications can be done on remainders. Only the final answer must be
+reconstructed, and it must be known to lie in $[0, M)$, or in a symmetric
+range for signed results.</p>
+
+<h3 id="gausss-formula">Gauss's Formula</h3>
+<p>Let $M_i = M / m_i$, the product of all the other moduli. Then
+$e_i = M_i \cdot (M_i^{-1} \bmod m_i)$ is $1$ modulo $m_i$ and $0$
+modulo every other $m_j$, and
+$$x = \sum_i r_i e_i \bmod M$$
+has every remainder right. It is short, but each term is a number as
+large as $M$, so it needs big-number arithmetic throughout, and the
+weights $e_i$ change whenever a modulus is added.</p>
+
+<h3 id="garners-algorithm">Garner's Algorithm</h3>
+<p>Garner writes $x$ in a mixed radix instead:
+$$x = v_1 + v_2 m_1 + v_3 m_1 m_2 + \dots + v_k m_1 \cdots m_{k-1}, \qquad 0 \le v_i < m_i.$$
+Reducing modulo $m_1$ leaves $v_1 = r_1$. Reducing modulo $m_2$ leaves
+$r_2 \equiv v_1 + v_2 m_1$, so $v_2 = (r_2 - v_1)\, m_1^{-1} \bmod m_2$.
+In general $v_i$ comes from $r_i$ by subtracting each earlier digit and
+multiplying by the inverse of its radix, all modulo $m_i$:
+$$t \leftarrow r_i; \quad t \leftarrow (t - v_j)\, m_j^{-1} \bmod m_i \text{ for } j = 1, \dots, i - 1; \quad v_i \leftarrow t.$$
+Every operation is on numbers below $m_i$, so with moduli below $2^{26}$
+they fit in machine arithmetic. That is $O(k^2)$ small operations, and
+the $O(k^2)$ inverses $m_j^{-1} \bmod m_i$ depend only on the moduli and
+can be computed once. The digits also compare numbers without building
+them, most significant digit first, and the last step, the sum, is the
+only one that needs big numbers. With twelve primes just below $2^{26}$
+the product $M$ has $94$ digits, enough for exact products of numbers
+up to $46$ digits each.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>garner(r[1..k], m[1..k]) {            // m pairwise coprime
+  for i in 1 .. k {
+    t <- r[i] mod m[i]
+    for j in 1 .. i - 1: t <- (t - v[j]) * inverse(m[j], m[i]) mod m[i]
+    v[i] <- t
+  }
+  return v[1] + v[2] m[1] + v[3] m[1] m[2] + ...
+}
+</code></pre>
+
+<h3 id="demo">Demo</h3>
+<p>Enter residues and coprime moduli to see Garner's digits and the
+number they make, or multiply two numbers through their residues modulo
+twelve primes just below $2^{26}$: each prime's product is computed
+alone, and Garner puts the answer back together.</p>
+'''
+demo_js = ESC + r'''
+
+function crSolve() {
+    const out = document.getElementById('crout');
+    try {
+        const pairs = document.getElementById('crin').value.split(',').map(s => s.trim()).filter(Boolean).map(s => s.split(/\s*mod\s*/).map(Number));
+        if (!pairs.length || pairs.some(p => p.length !== 2 || !Number.isInteger(p[0]) || !Number.isInteger(p[1]) || p[1] < 2 || p[1] > 2 ** 26)) throw new Error('write residue mod modulus pairs, separated by commas, with moduli from 2 to 2^26');
+        const rs = pairs.map(p => p[0]), ms = pairs.map(p => p[1]), gcd = (x, y) => y ? gcd(y, x % y) : x;
+        for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) if (gcd(ms[i], ms[j]) > 1) throw new Error(ms[i] + ' and ' + ms[j] + ' share the factor ' + gcd(ms[i], ms[j]) + ': Garner needs pairwise coprime moduli (the extended Euclid post solves the general case)');
+        const g = garner(rs, ms), gauss = crtGauss(rs, ms);
+        let rows = '<table class="crtab"><tr><th>i</th><th>r</th><th>m</th><th>digit v</th><th>radix</th></tr>';
+        let w = 1n;
+        ms.forEach((m, i) => { rows += '<tr><td>' + (i + 1) + '</td><td>' + (((rs[i] % m) + m) % m) + '</td><td>' + m + '</td><td>' + g.digits[i] + '</td><td>' + w + '</td></tr>'; w *= BigInt(m); });
+        out.innerHTML = rows + '</table><p>x = ' + g.digits.map((d, i) => d + (i ? ' &middot; ' + ms.slice(0, i).join(' &middot; ') : '')).join(' + ') + ' = <b>' + g.x + '</b>, the only solution below ' + gauss.M + ' (Gauss agrees: ' + (gauss.x === g.x) + ')</p>';
+    } catch (e) { out.innerHTML = '<p style="color: red;">' + escapeHtml(String(e.message || e)) + '</p>'; }
+}
+const CR_PRIMES = primesBelow(1 << 26, 12);
+function crMultiply() {
+    const out = document.getElementById('crmout');
+    try {
+        const a = BigInt(document.getElementById('cra').value.trim()), b = BigInt(document.getElementById('crb').value.trim());
+        const M = CR_PRIMES.reduce((p, m) => p * BigInt(m), 1n);
+        if (a < 0n || b < 0n) throw new Error('non-negative numbers only');
+        if (a * b >= M) throw new Error('the product has to stay below the product of the primes, a ' + M.toString().length + '-digit number');
+        const r = rnsMultiply(a, b, CR_PRIMES);
+        let rows = '<table class="crtab"><tr><th>prime</th><th>a mod p</th><th>b mod p</th><th>product mod p</th></tr>';
+        CR_PRIMES.forEach((p, i) => rows += '<tr><td>' + p + '</td><td>' + r.ra[i] + '</td><td>' + r.rb[i] + '</td><td>' + r.rc[i] + '</td></tr>');
+        out.innerHTML = rows + '</table><p class="crbig">a &times; b = ' + r.x + '<br>BigInt agrees: ' + (r.x === a * b) + '</p>';
+    } catch (e) { out.innerHTML = '<p style="color: red;">' + escapeHtml(String(e.message || e)) + '</p>'; }
+}
+'''
+demo_html = r'''
+<style>.crtab { border-collapse: collapse; font-size: 0.8em; margin: 0.5em 0; } .crtab td, .crtab th { padding: 0.1em 0.6em; text-align: right; } .crbig { overflow-wrap: anywhere; }</style>
+<div id="demo">
+  <p><label>congruences <input id="crin" value="2 mod 3, 3 mod 5, 2 mod 7" size="34" onchange="crSolve()" /></label>
+  <button onClick="crSolve()">Solve</button></p>
+  <div id="crout"></div>
+  <p><label>a <input id="cra" value="31415926535897932384626433832795" size="36" /></label><br>
+  <label>b <input id="crb" value="27182818284590452353602874713526" size="36" /></label>
+  <button onClick="crMultiply()">Multiply in residues</button></p>
+  <div id="crmout"></div>
+</div>'''
+further = [
+ '<li><a rel="external" href="https://doi.org/10.1109/TEC.1959.5219515">The Residue Number System</a> - Garner (1959).</li>',
+ '<li>The Art of Computer Programming, Volume 2, section 4.3.2 - Knuth, modular arithmetic and the mixed-radix conversion.</li>',
+]
+page('chinese-remainder/index.html', 'The Chinese Remainder Theorem', body, 'cores/chinese-remainder.js', demo_js, demo_html, 'crSolve(); crMultiply();', further)

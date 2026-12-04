@@ -377,4 +377,7 @@ POSTS = [
     ('low-discrepancy', 'Low-Discrepancy Sequences',
      'Van der Corput, Halton and R2 points that fill a square more evenly than random ones, and quasi-Monte Carlo integration with error near 1/n instead of 1/sqrt(n).',
      ['sampling', 'numeric']),
+    ('chinese-remainder', 'The Chinese Remainder Theorem',
+     "A number is its remainders modulo coprime moduli: compute in small residues, then rebuild the result with Gauss's formula or Garner's mixed-radix algorithm.",
+     ['numeric']),
 ]

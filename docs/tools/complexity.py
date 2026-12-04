@@ -372,6 +372,9 @@ TEXT = {
 "low-discrepancy": (
  "$O(\\log_b i)$ per coordinate of the $i$-th Halton point, $O(1)$ per R2 point; an estimate over $n$ points costs $n$ evaluations of the function.",
  "$O(1)$: each point comes from its index alone."),
+"chinese-remainder": (
+ "$O(k^2)$ small-number operations for Garner's algorithm with $k$ moduli, plus the final big-number sum; Gauss's formula needs $k$ multiplications of numbers as large as $M$.",
+ "$O(k)$ digits, plus the $O(k^2)$ inverses $m_j^{-1} \\bmod m_i$ if they are precomputed."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -500,4 +503,5 @@ SHORT = {
 "metropolis-hastings": ("$O(n)$ density evaluations", "$O(1)$"),
 "wilson": ("expected mean hitting time", "$O(V)$"),
 "low-discrepancy": ("$O(\\log i)$ per point", "$O(1)$"),
+"chinese-remainder": ("$O(k^2)$ small operations", "$O(k)$"),
 }

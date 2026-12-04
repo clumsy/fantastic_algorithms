@@ -126,4 +126,8 @@ PAIRS = [
     ("wilson", "karger-min-cut", "random spanning structure, used to find a minimum cut", "a random spanning tree, every tree equally likely"),
     ("low-discrepancy", "poisson-disk", "random points that keep their distance, the other even pattern", "deterministic points that fill a square evenly"),
     ("low-discrepancy", "gaussian-quadrature", "a few well-chosen points for integrals in one dimension", "well-spread points for integrals in several dimensions"),
+    # number theory posts
+    ("chinese-remainder", "extended-euclid", "solving congruences whose moduli are not coprime", "computing in residues and rebuilding the number with Garner's algorithm"),
+    ("chinese-remainder", "karatsuba", "multiplying big numbers directly instead", "multiplying big numbers through their residues"),
+    ("chinese-remainder", "fft", "the transform that multi-modular multiplication runs in each residue", None),
 ]
