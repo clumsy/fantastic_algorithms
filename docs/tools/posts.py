@@ -353,4 +353,7 @@ POSTS = [
     ('hirschberg', "Hirschberg's Algorithm",
      'An optimal alignment of two strings in linear memory: find where the best path crosses the middle row from two two-row passes, then recurse.',
      ['dynamic programming', 'strings']),
+    ('divide-and-conquer-dp', 'Divide and Conquer DP Optimisation',
+     'Cut a sequence into k groups in O(kn log n) instead of O(kn^2) when the best split moves right: solve the middle first and narrow both halves.',
+     ['dynamic programming']),
 ]

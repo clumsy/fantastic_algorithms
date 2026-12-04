@@ -348,6 +348,9 @@ TEXT = {
 "hirschberg": (
  "$O(mn)$: about $2mn$ cell updates, since each level of the recursion covers half the cells of the level above.",
  "$O(n + \\log m)$ besides the output: two rows for the current pass and the recursion stack, instead of the $(m + 1)(n + 1)$ table."),
+"divide-and-conquer-dp": (
+ "$O(kn \\log n)$: each of the $k$ layers scans $O(n)$ candidates per recursion level over $\\log n$ levels, with an $O(1)$ cost function.",
+ "$O(n)$ for two layers of the DP, or $O(kn)$ to recover the groups, plus $O(\\log n)$ for the recursion."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -468,4 +471,5 @@ SHORT = {
 "simplex": ("$O(mn)$ per pivot; exponential pivots in the worst case", "$O(mn)$"),
 "convex-hull-trick": ("$O(n \\log n)$; $O(n)$ with sorted queries", "$O(n)$"),
 "hirschberg": ("$O(mn)$", "$O(m + n)$"),
+"divide-and-conquer-dp": ("$O(kn \\log n)$", "$O(kn)$"),
 }
