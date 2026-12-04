@@ -4,14 +4,14 @@
 (function () {
     var THEMES = ['light', 'dark', 'nord'];
     var FONTS = {
+        iowan: { label: 'Iowan Old Style', css: "'Iowan Old Style', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif" },   // ships with macOS and iOS; Palatino elsewhere
         palatino: { label: 'Palatino', css: "'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif" },
-        iowan: { label: 'Iowan Old Style', css: "'Iowan Old Style', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif" },   // ships with macOS and iOS
         georgia: { label: 'Georgia', css: "Georgia, 'DejaVu Serif', serif" },
         charter: { label: 'Charter', css: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif" },
         sans: { label: 'Sans', css: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
         mono: { label: 'Mono', css: "'Source Code Pro', Menlo, Consolas, monospace" }
     };
-    var DEFAULT_FONT = 'palatino';
+    var DEFAULT_FONT = 'iowan';
     // name: [default, min, max, step, unit]
     var RANGES = {
         size: [22, 14, 32, 1, 'px'],

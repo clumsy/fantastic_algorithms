@@ -1,7 +1,7 @@
 /* Themes: light (default), dark and nord. theme.js sets data-theme on <html>,
    and the reading settings below as inline CSS variables. */
 :root {
-    --font: 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif;
+    --font: 'Iowan Old Style', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif;
     --font-size: 22px;
     --letter-spacing: 0em;
     --line-width: 60;                /* percent of the window */
