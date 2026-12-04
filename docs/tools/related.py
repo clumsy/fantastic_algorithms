@@ -143,4 +143,6 @@ PAIRS = [
     ('centroid-decomposition', 'heavy-light', 'path queries with chains instead of centroids', 'questions about all paths, by divide and conquer'),
     ('centroid-decomposition', 'divide-and-conquer-dp', 'divide and conquer on an array of DP values instead of a tree', None),
     ('centroid-decomposition', 'closest-pair', 'divide and conquer in the plane', None),
+    ('stern-brocot', 'extended-euclid', 'the same divisions, keeping the Bezout coefficients', "the quotients of Euclid's algorithm as a continued fraction"),
+    ('stern-brocot', 'pi-spigot', 'the digits of pi themselves', 'the best fractions for pi'),
 ]

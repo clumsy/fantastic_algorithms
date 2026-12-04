@@ -395,4 +395,7 @@ POSTS = [
     ('centroid-decomposition', 'Centroid Decomposition',
      'Divide and conquer on trees: remove a vertex that leaves pieces of at most half the size, recurse, and every path passes through one of O(log n) centroids.',
      ['data structures', 'graphs']),
+    ('stern-brocot', 'Stern-Brocot Trees and Continued Fractions',
+     'Every positive fraction once, built from mediants; the path to a number is its continued fraction, and its turns are the best rational approximations, like 355/113 for pi.',
+     ['numeric']),
 ]

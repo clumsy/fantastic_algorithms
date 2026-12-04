@@ -390,6 +390,9 @@ TEXT = {
 "centroid-decomposition": (
  "$O(n \\log n)$ to build the centroid tree and the distances to centroid ancestors; $O(\\log n)$ per mark and per nearest-marked query; $O(n \\log^2 n)$ to count the pairs within distance $k$.",
  "$O(n \\log n)$ for each vertex's distances to its $O(\\log n)$ centroid ancestors."),
+"stern-brocot": (
+ "$O(\\log q)$ arithmetic steps for the continued fraction and convergents of $p/q$, as in Euclid's algorithm; $O(1)$ per term of a Farey sequence.",
+ "$O(\\log q)$ for the partial quotients; $O(1)$ besides the output for Farey sequences."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -524,4 +527,5 @@ SHORT = {
 "sprague-grundy": ("$O(k)$ for Nim", "$O(1)$ for Nim"),
 "heavy-light": ("$O(\\log^2 n)$ per path query", "$O(n)$"),
 "centroid-decomposition": ("$O(n \\log n)$ build, $O(\\log n)$ query", "$O(n \\log n)$"),
+"stern-brocot": ("$O(\\log q)$", "$O(\\log q)$"),
 }
