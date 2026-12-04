@@ -345,6 +345,9 @@ TEXT = {
 "convex-hull-trick": (
  "$O(n \\log n)$ for the DP: each line is pushed and popped once, and each query is a binary search; $O(n)$ when queries arrive in order. A Li Chao tree takes $O(\\log U)$ per insertion and query for $U$ possible query values.",
  "$O(n)$ for the stack of lines; at most $n$ nodes for a Li Chao tree, since each insertion adds at most one."),
+"hirschberg": (
+ "$O(mn)$: about $2mn$ cell updates, since each level of the recursion covers half the cells of the level above.",
+ "$O(n + \\log m)$ besides the output: two rows for the current pass and the recursion stack, instead of the $(m + 1)(n + 1)$ table."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -464,4 +467,5 @@ SHORT = {
 "gaussian-quadrature": ("$O(n)$ evaluations; $O(n^2)$ for the nodes", "$O(n)$"),
 "simplex": ("$O(mn)$ per pivot; exponential pivots in the worst case", "$O(mn)$"),
 "convex-hull-trick": ("$O(n \\log n)$; $O(n)$ with sorted queries", "$O(n)$"),
+"hirschberg": ("$O(mn)$", "$O(m + n)$"),
 }

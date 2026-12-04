@@ -350,4 +350,7 @@ POSTS = [
     ('convex-hull-trick', 'The Convex Hull Trick',
      'Speed up a DP whose transition takes the minimum of linear functions: keep only the lower envelope of the lines, as a stack or a Li Chao tree.',
      ['dynamic programming', 'geometry']),
+    ('hirschberg', "Hirschberg's Algorithm",
+     'An optimal alignment of two strings in linear memory: find where the best path crosses the middle row from two two-row passes, then recurse.',
+     ['dynamic programming', 'strings']),
 ]
