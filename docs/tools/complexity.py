@@ -360,6 +360,9 @@ TEXT = {
 "binary-exponentiation": (
  "$\\lfloor \\log_2 n \\rfloor$ squarings and $\\nu(n) - 1$ multiplications for $\\nu(n)$ one bits: $O(\\log n)$ products, each $O(k^3)$ for $k \\times k$ matrices.",
  "$O(1)$ values besides the inputs: the base and the result."),
+"poisson-disk": (
+ "$O(kn)$ for $n$ points with $k$ tries per point: each point is added once and retired after at most $k$ failed tries, and each try checks a $5 \\times 5$ block of grid cells.",
+ "$O(n)$ for the points, the active list and a grid of $O(A / r^2) = O(n)$ cells."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -484,4 +487,5 @@ SHORT = {
 "monotonic-queue": ("$O(n)$; $O(1)$ amortised per step", "$O(k)$"),
 "histogram-method": ("$O(RC)$", "$O(C)$"),
 "binary-exponentiation": ("$O(\\log n)$ multiplications", "$O(1)$"),
+"poisson-disk": ("$O(kn)$", "$O(n)$"),
 }

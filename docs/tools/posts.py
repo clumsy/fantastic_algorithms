@@ -365,4 +365,7 @@ POSTS = [
     ('binary-exponentiation', 'Binary Exponentiation',
      'x to the n in O(log n) multiplications by squaring along the bits of n, for numbers mod m, matrices and any associative product; Fibonacci and walk counting by matrix powers.',
      ['numeric', 'dynamic programming']),
+    ('poisson-disk', 'Poisson Disk Sampling',
+     "Random points no two closer than r, packed until almost no room is left, in O(n) by Bridson's algorithm: grow from active points and check a small grid.",
+     ['sampling', 'geometry', 'randomized']),
 ]

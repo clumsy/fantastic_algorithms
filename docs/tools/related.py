@@ -119,4 +119,6 @@ PAIRS = [
     ("interval-tree", "segment-tree", "another tree over intervals, for range updates", "another tree over intervals, for stabbing queries"),
     ("countdown", "held-karp", "another DP over subsets", "another DP over subsets"),
     ("fft", "gaussian-quadrature", "roots of a polynomial as the best places to sample", None),
+    # sampling posts
+    ("poisson-disk", "closest-pair", "the closest pair, which here is never below r", "points that keep a minimum distance by construction"),
 ]
