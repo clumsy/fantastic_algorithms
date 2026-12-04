@@ -32,7 +32,9 @@ to bottom and keep, for every column, the number of consecutive ones
 ending at the current row. Those counts form a histogram whose largest
 rectangle is the largest all-ones rectangle with its bottom edge on that
 row. One histogram pass per row gives $O(\text{rows} \times
-\text{cols})$ in total.</p>
+\text{cols})$ in total. The <a href="../histogram-method/index.html">histogram
+method</a> post works this through, and uses the same stack to count all
+the all-ones rectangles and find the largest square.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>largest_rectangle(h) {

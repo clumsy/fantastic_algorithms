@@ -49,17 +49,12 @@ the whole DP takes $O(n)$.</p>
 
 <h3 id="lines-in-any-order">Lines in Any Order: Li Chao Trees</h3>
 <p>If the slopes arrive in no particular order, a new line may belong in
-the middle of the envelope. A Li Chao tree avoids keeping the envelope
-at all. It is a segment tree over the possible query values $x$, and
-every node stores one line: the best one at the middle of its range
-among the lines that reached it. Inserting a line at a node compares it
-with the stored line at the midpoint and keeps the winner. Two lines
-cross at most once, so the loser can only be better on one side, and it
-moves down to that child alone. A query walks from the root to the leaf
-for $x$ and takes the lowest of the lines it meets. Both operations cost
-$O(\log U)$ for $U$ possible values of $x$. It handles the frog with
-heights in any order, where you may jump to any later stone, higher or
-lower.</p>
+the middle of the envelope, and the stack no longer works. A
+<a href="../li-chao-tree/index.html">Li Chao tree</a> handles that case
+without keeping the envelope at all: a segment tree over the query values
+in which every node keeps the line that wins at its midpoint, with
+insertions and queries in $O(\log U)$. The demo's core includes one, and
+the tests use it to solve the frog with heights in any order.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>add(m, c) {                     // slopes decreasing

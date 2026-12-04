@@ -33,12 +33,12 @@ division steps.</p>
 
 <h3 id="inverses">Inverses</h3>
 <p>If $\gcd(a, m) = 1$, the coefficients give $ax + my = 1$, so $ax
-\equiv 1 \pmod m$ and $x \bmod m$ is the inverse of $a$. If the gcd is
+\equiv 1 \pmod m$ and $x \bmod m$ is the inverse of $a$; if the gcd is
 larger, $a$ has no inverse modulo $m$. This is how RSA's private exponent
-is computed, as the inverse of the public exponent modulo $\varphi(n)$ or $\lambda(n)$,
-and how fractions are taken modulo a prime in competitive programming.
-For a prime $m$, Fermat's little theorem gives $a^{m - 2}$ as well,
-but the extended algorithm works for any modulus.</p>
+is computed. The <a href="../modular-inverse/index.html">modular
+inverses</a> post covers the alternatives: Fermat's $a^{m-2}$ for a prime
+$m$, Montgomery's trick for many inverses at once, and tables of inverses
+and inverse factorials.</p>
 
 <h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
 <p>The congruences $x \equiv r_1 \pmod{m_1}$ and $x \equiv r_2
@@ -50,7 +50,10 @@ inverse of $m_1 / g$ modulo $m_2 / g$, which the extended algorithm
 provides. Folding the congruences in one at a time solves any number of
 them, with coprime moduli or not. The puzzle in Sunzi's
 <em>Mathematical Classic</em> asks for a number with remainders $2, 3,
-2$ modulo $3, 5, 7$; the answer is $23$, modulo $105$.</p>
+2$ modulo $3, 5, 7$; the answer is $23$, modulo $105$. When the moduli
+are pairwise coprime, a number can also be computed entirely in
+residues and rebuilt at the end; the <a href="../chinese-remainder/index.html">Chinese
+remainder theorem</a> post does that with Garner's algorithm.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>extended_gcd(a, b) {
