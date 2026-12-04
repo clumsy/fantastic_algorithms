@@ -429,6 +429,9 @@ TEXT = {
 "point-in-convex-polygon": (
  "$O(\\log n)$ per query for a convex polygon with $n$ corners in counter-clockwise order, with no preprocessing.",
  "$O(1)$ besides the polygon."),
+"knuth-optimization": (
+ "$O(n^2)$: along each of the $n$ diagonals of the table the windows' sizes add up to $O(n)$; the plain DP tries $n^3/6$ splits.",
+ "$O(n^2)$ for the DP table and the table of best splits."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -576,4 +579,5 @@ SHORT = {
 "fifteen-puzzle": ("$O(n \\log n)$", "$O(n)$"),
 "minkowski-sum": ("$O(n + m)$", "$O(n + m)$"),
 "point-in-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
+"knuth-optimization": ("$O(n^2)$", "$O(n^2)$"),
 }

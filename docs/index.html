@@ -19,7 +19,7 @@
         <p><a href="#" id="random-post">Random post →</a> · <a href="complexity.html">Complexity cheat sheet →</a></p>
         <div id="filter">
           <input type="search" id="search" placeholder="Search the posts" aria-label="Search the posts" autocomplete="off" />
-          <p class="tag-filter"><a href="#" data-tag="" class="current">all</a> <a href="#tag=combinatorics" data-tag="combinatorics" title="17 posts">combinatorics</a> <a href="#tag=data-structures" data-tag="data-structures" title="34 posts">data structures</a> <a href="#tag=dynamic-programming" data-tag="dynamic-programming" title="15 posts">dynamic programming</a> <a href="#tag=geometry" data-tag="geometry" title="16 posts">geometry</a> <a href="#tag=graphs" data-tag="graphs" title="28 posts">graphs</a> <a href="#tag=hashing" data-tag="hashing" title="12 posts">hashing</a> <a href="#tag=logic" data-tag="logic" title="2 posts">logic</a> <a href="#tag=numeric" data-tag="numeric" title="24 posts">numeric</a> <a href="#tag=randomized" data-tag="randomized" title="12 posts">randomized</a> <a href="#tag=sampling" data-tag="sampling" title="11 posts">sampling</a> <a href="#tag=sorting-and-searching" data-tag="sorting-and-searching" title="10 posts">sorting and searching</a> <a href="#tag=streaming" data-tag="streaming" title="11 posts">streaming</a> <a href="#tag=strings" data-tag="strings" title="18 posts">strings</a></p>
+          <p class="tag-filter"><a href="#" data-tag="" class="current">all</a> <a href="#tag=combinatorics" data-tag="combinatorics" title="17 posts">combinatorics</a> <a href="#tag=data-structures" data-tag="data-structures" title="34 posts">data structures</a> <a href="#tag=dynamic-programming" data-tag="dynamic-programming" title="16 posts">dynamic programming</a> <a href="#tag=geometry" data-tag="geometry" title="16 posts">geometry</a> <a href="#tag=graphs" data-tag="graphs" title="28 posts">graphs</a> <a href="#tag=hashing" data-tag="hashing" title="12 posts">hashing</a> <a href="#tag=logic" data-tag="logic" title="2 posts">logic</a> <a href="#tag=numeric" data-tag="numeric" title="24 posts">numeric</a> <a href="#tag=randomized" data-tag="randomized" title="12 posts">randomized</a> <a href="#tag=sampling" data-tag="sampling" title="11 posts">sampling</a> <a href="#tag=sorting-and-searching" data-tag="sorting-and-searching" title="10 posts">sorting and searching</a> <a href="#tag=streaming" data-tag="streaming" title="11 posts">streaming</a> <a href="#tag=strings" data-tag="strings" title="18 posts">strings</a></p>
           <p id="shown" aria-live="polite"></p>
         </div>
         <ul id="posts">
@@ -452,6 +452,9 @@
           <li><a href="point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a>
             <p class="desc">Inside, on the boundary or outside a convex polygon in O(log n): binary search over the fan of triangles from one corner, then one cross product.</p>
             <p class="tags"><a href="#tag=geometry" data-tag="geometry">geometry</a> <a href="#tag=sorting-and-searching" data-tag="sorting-and-searching">sorting and searching</a></p></li>
+          <li><a href="knuth-optimization/index.html">Knuth's Optimisation</a>
+            <p class="desc">Interval DPs in O(n^2) instead of O(n^3): when the cost satisfies the quadrangle inequality, the best split of [i, j] lies between those of [i, j-1] and [i+1, j].</p>
+            <p class="tags"><a href="#tag=dynamic-programming" data-tag="dynamic-programming">dynamic programming</a></p></li>
         </ul>
       </div>
     </div>

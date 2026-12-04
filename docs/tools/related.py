@@ -177,4 +177,7 @@ PAIRS = [
     ('point-in-convex-polygon', 'polygon-area', 'the general crossing test for any polygon, and areas', 'the O(log n) test when the polygon is convex'),
     ('point-in-convex-polygon', 'minkowski-sum', 'collision tests that end in a point-in-convex-polygon query', 'the O(log n) test for whether the origin is in the sum'),
     ('point-in-convex-polygon', 'convex-hull', 'the hull, which this tests points against', None),
+    ('knuth-optimization', 'optimal-bst', 'the problem Knuth found it for', "the speed-up on its own, with Yao's conditions"),
+    ('knuth-optimization', 'divide-and-conquer-dp', 'the layered relative: splits that move one way as the end grows', 'the interval relative: splits bounded by both neighbours'),
+    ('knuth-optimization', 'dynamic-programming', None, 'the interval pattern in O(n^2)'),
 ]

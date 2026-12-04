@@ -434,4 +434,7 @@ POSTS = [
     ('point-in-convex-polygon', 'Point in a Convex Polygon in O(log n)',
      'Inside, on the boundary or outside a convex polygon in O(log n): binary search over the fan of triangles from one corner, then one cross product.',
      ['geometry', 'sorting and searching']),
+    ('knuth-optimization', "Knuth's Optimisation",
+     'Interval DPs in O(n^2) instead of O(n^3): when the cost satisfies the quadrangle inequality, the best split of [i, j] lies between those of [i, j-1] and [i+1, j].',
+     ['dynamic programming']),
 ]
