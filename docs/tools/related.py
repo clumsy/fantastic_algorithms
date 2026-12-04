@@ -136,4 +136,5 @@ PAIRS = [
     ("modular-inverse", "binary-exponentiation", "Fermat inverses as a^(p-2)", None),
     ("modular-inverse", "chinese-remainder", "the inverses Garner's algorithm needs", "Montgomery's trick for computing many inverses at once"),
     ("modular-inverse", "pollard-rho", "factoring, where Montgomery introduced the trick", None),
+    ('sprague-grundy', 'dynamic-programming', 'Grundy values, a DP over the positions of a game', 'games solved by a DP over their positions: Grundy values'),
 ]

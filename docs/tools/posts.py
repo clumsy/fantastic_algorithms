@@ -386,4 +386,7 @@ POSTS = [
     ('modular-inverse', 'Modular Inverses and Montgomery’s Trick',
      "Division modulo m: one inverse by extended Euclid or Fermat, n inverses for the price of one by Montgomery's trick, and all of 1..n or inverse factorials in linear time.",
      ['numeric']),
+    ('sprague-grundy', 'Nim and the Sprague-Grundy Theorem',
+     'Nim is lost exactly when the xor of the heaps is 0, and every impartial game is a Nim heap in disguise: Grundy values by mex, sums by xor.',
+     ['combinatorics']),
 ]

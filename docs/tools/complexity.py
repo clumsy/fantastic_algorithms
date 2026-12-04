@@ -381,6 +381,9 @@ TEXT = {
 "modular-inverse": (
  "$O(\\log m)$ for one inverse by extended Euclid or Fermat; $3(n - 1)$ multiplications and one inversion for $n$ inverses by Montgomery's trick; $O(n)$ for the table of inverses of $1..n$ modulo a prime, and for inverse factorials.",
  "$O(n)$ for the prefix products (or the table) beside the $n$ results."),
+"sprague-grundy": (
+ "$O(k)$ to decide a Nim position with $k$ heaps and find a winning move; Grundy values cost one mex over the moves of every reachable position, $O(n \\cdot |S|)$ for a subtraction game up to $n$.",
+ "$O(1)$ for Nim; one stored value per position for Grundy values."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -512,4 +515,5 @@ SHORT = {
 "chinese-remainder": ("$O(k^2)$ small operations", "$O(k)$"),
 "li-chao-tree": ("$O(\\log U)$ per operation", "$O(n)$"),
 "modular-inverse": ("$3(n - 1)$ mults + 1 inversion", "$O(n)$"),
+"sprague-grundy": ("$O(k)$ for Nim", "$O(1)$ for Nim"),
 }
