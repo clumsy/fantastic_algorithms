@@ -398,4 +398,7 @@ POSTS = [
     ('stern-brocot', 'Stern-Brocot Trees and Continued Fractions',
      'Every positive fraction once, built from mediants; the path to a number is its continued fraction, and its turns are the best rational approximations, like 355/113 for pi.',
      ['numeric']),
+    ('burnside', 'Burnside’s Lemma and Pólya Counting',
+     'Count necklaces, bracelets and painted cubes up to symmetry by averaging, over the symmetries, how many colourings each one leaves unchanged.',
+     ['combinatorics']),
 ]

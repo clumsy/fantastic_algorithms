@@ -145,4 +145,7 @@ PAIRS = [
     ('centroid-decomposition', 'closest-pair', 'divide and conquer in the plane', None),
     ('stern-brocot', 'extended-euclid', 'the same divisions, keeping the Bezout coefficients', "the quotients of Euclid's algorithm as a continued fraction"),
     ('stern-brocot', 'pi-spigot', 'the digits of pi themselves', 'the best fractions for pi'),
+    ('burnside', 'permutation-rank', 'permutations as numbers instead of as symmetries', None),
+    ('burnside', 'sattolo', 'random permutations with a single cycle', 'counting with the cycles of permutations'),
+    ('burnside', 'lyndon-factorization', 'Lyndon words: one aperiodic rotation from each class of necklaces', "the number of necklaces, by Burnside's lemma"),
 ]

@@ -393,6 +393,9 @@ TEXT = {
 "stern-brocot": (
  "$O(\\log q)$ arithmetic steps for the continued fraction and convergents of $p/q$, as in Euclid's algorithm; $O(1)$ per term of a Farey sequence.",
  "$O(\\log q)$ for the partial quotients; $O(1)$ besides the output for Farey sequences."),
+"burnside": (
+ "$O(|G| \\cdot n)$ to find the cycles of every symmetry, plus $|G|$ big-number powers; $O(n \\log n)$-digit arithmetic for the closed necklace formula over the divisors of $n$.",
+ "$O(n)$ per symmetry, $O(|G| \\cdot n)$ to keep the group."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -528,4 +531,5 @@ SHORT = {
 "heavy-light": ("$O(\\log^2 n)$ per path query", "$O(n)$"),
 "centroid-decomposition": ("$O(n \\log n)$ build, $O(\\log n)$ query", "$O(n \\log n)$"),
 "stern-brocot": ("$O(\\log q)$", "$O(\\log q)$"),
+"burnside": ("$O(|G| \\cdot n)$", "$O(|G| \\cdot n)$"),
 }
