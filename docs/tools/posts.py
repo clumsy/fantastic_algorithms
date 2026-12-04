@@ -422,4 +422,7 @@ POSTS = [
     ('prufer-code', 'Prüfer Codes',
      'A labelled tree as n - 2 numbers and back: peel the smallest leaf and write its neighbour. Every sequence is one tree, so there are n^(n-2) of them.',
      ['graphs', 'combinatorics']),
+    ('johnson-scheduling', "Johnson's Rule for Two-Machine Scheduling",
+     'Order jobs through two machines in sequence to finish soonest: short-on-the-first-machine jobs first, short-on-the-second last. Optimal by an exchange argument.',
+     ['sorting and searching', 'combinatorics']),
 ]

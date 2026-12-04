@@ -417,6 +417,9 @@ TEXT = {
 "prufer-code": (
  "$O(n \\log n)$ to encode or decode with a heap of the current leaves; $O(n)$ with a pointer sweep over the labels.",
  "$O(n)$ for degrees, adjacency and the heap."),
+"johnson-scheduling": (
+ "$O(n \\log n)$ to sort the two groups of jobs; $O(n)$ to compute the finishing time of an order.",
+ "$O(n)$ for the order."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -560,4 +563,5 @@ SHORT = {
 "gray-code": ("$O(1)$ per code", "$O(1)$"),
 "josephus": ("$O(n)$; $O(1)$ for k = 2", "$O(1)$"),
 "prufer-code": ("$O(n \\log n)$", "$O(n)$"),
+"johnson-scheduling": ("$O(n \\log n)$", "$O(n)$"),
 }

@@ -166,4 +166,6 @@ PAIRS = [
     ('josephus', 'gray-code', 'another puzzle whose answer is a pattern in binary digits', 'a circle puzzle whose answer moves the top binary digit'),
     ('prufer-code', 'wilson', 'uniform random spanning trees of any graph', 'uniform random labelled trees from random codes'),
     ('prufer-code', 'burnside', 'counting objects up to symmetry', 'counting labelled trees with a bijection'),
+    ('johnson-scheduling', 'approximation-algorithms', 'harder problems, where only approximate schedules or covers are fast', None),
+    ('johnson-scheduling', 'counting-inversions', 'the adjacent swaps an exchange argument makes, counted', None),
 ]
