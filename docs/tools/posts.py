@@ -428,4 +428,7 @@ POSTS = [
     ('fifteen-puzzle', 'Which 15 Puzzles Can Be Solved',
      "Half of all sliding-puzzle positions are impossible: count inversions, add the blank's row on even widths, and parity decides. Loyd's 14-15 swap cannot be undone.",
      ['combinatorics', 'sorting and searching']),
+    ('minkowski-sum', 'Minkowski Sums of Convex Polygons',
+     'Add two convex polygons by merging their edges in order of direction, in O(n + m); two shapes collide exactly when the origin lies in P + (-Q).',
+     ['geometry']),
 ]

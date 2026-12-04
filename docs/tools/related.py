@@ -171,4 +171,7 @@ PAIRS = [
     ('fifteen-puzzle', 'counting-inversions', 'the inversion count in O(n log n)', 'inversions deciding whether a sliding puzzle can be solved'),
     ('fifteen-puzzle', 'sattolo', 'random permutations and their cycles', None),
     ('fifteen-puzzle', 'a-star', 'searching for an actual solution of a solvable position', None),
+    ('minkowski-sum', 'convex-hull', 'the hull of all pairwise sums, which the merge builds directly', 'adding convex polygons by merging their edges'),
+    ('minkowski-sum', 'half-plane-intersection', 'the other way to combine convex regions: intersecting them', 'adding convex regions instead of intersecting them'),
+    ('minkowski-sum', 'closest-pair', 'the closest pair of points, a distance question about point sets', None),
 ]
