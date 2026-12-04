@@ -347,4 +347,7 @@ POSTS = [
     ('simplex', 'The Simplex Method',
      "Linear programming by walking uphill along the edges of the feasible polytope, one tableau pivot per edge, with Bland's rule against cycling.",
      ['numeric']),
+    ('convex-hull-trick', 'The Convex Hull Trick',
+     'Speed up a DP whose transition takes the minimum of linear functions: keep only the lower envelope of the lines, as a stack or a Li Chao tree.',
+     ['dynamic programming', 'geometry']),
 ]

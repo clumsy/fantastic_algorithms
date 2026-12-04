@@ -342,6 +342,9 @@ TEXT = {
 "simplex": (
  "$O(mn)$ per pivot on the dense tableau. The number of pivots is exponential in the worst case (the Klee-Minty cube takes $2^d - 1$ under the largest coefficient rule) but usually a small multiple of $m$ in practice, and polynomial in expectation for slightly perturbed inputs.",
  "$O(mn)$ for the tableau of $m$ rows and $n + m + 1$ columns."),
+"convex-hull-trick": (
+ "$O(n \\log n)$ for the DP: each line is pushed and popped once, and each query is a binary search; $O(n)$ when queries arrive in order. A Li Chao tree takes $O(\\log U)$ per insertion and query for $U$ possible query values.",
+ "$O(n)$ for the stack of lines; at most $n$ nodes for a Li Chao tree, since each insertion adds at most one."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -460,4 +463,5 @@ SHORT = {
 "delaunay": ("$O(n^2)$ as written, $O(n \\log n)$ expected randomised", "$O(n)$"),
 "gaussian-quadrature": ("$O(n)$ evaluations; $O(n^2)$ for the nodes", "$O(n)$"),
 "simplex": ("$O(mn)$ per pivot; exponential pivots in the worst case", "$O(mn)$"),
+"convex-hull-trick": ("$O(n \\log n)$; $O(n)$ with sorted queries", "$O(n)$"),
 }
