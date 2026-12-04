@@ -419,4 +419,7 @@ POSTS = [
     ('josephus', 'The Josephus Problem',
      'Who survives when every k-th person in a circle is removed: J(n) = (J(n - 1) + k) mod n, a closed form for k = 2, and an O(k log n) pass-at-a-time version.',
      ['combinatorics', 'numeric']),
+    ('prufer-code', 'Prüfer Codes',
+     'A labelled tree as n - 2 numbers and back: peel the smallest leaf and write its neighbour. Every sequence is one tree, so there are n^(n-2) of them.',
+     ['graphs', 'combinatorics']),
 ]

@@ -414,6 +414,9 @@ TEXT = {
 "josephus": (
  "$O(n)$ by the recurrence; $O(1)$ for $k = 2$; $O(k \\log n)$ removing a whole lap at a time; $O(n \\log n)$ for the full elimination order with a Fenwick tree.",
  "$O(1)$ for the recurrence and the closed form; $O(k \\log n)$ stack for the lap version; $O(n)$ for the elimination order."),
+"prufer-code": (
+ "$O(n \\log n)$ to encode or decode with a heap of the current leaves; $O(n)$ with a pointer sweep over the labels.",
+ "$O(n)$ for degrees, adjacency and the heap."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -556,4 +559,5 @@ SHORT = {
 "half-plane-intersection": ("$O(n \\log n)$", "$O(n)$"),
 "gray-code": ("$O(1)$ per code", "$O(1)$"),
 "josephus": ("$O(n)$; $O(1)$ for k = 2", "$O(1)$"),
+"prufer-code": ("$O(n \\log n)$", "$O(n)$"),
 }

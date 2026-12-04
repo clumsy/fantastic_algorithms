@@ -164,4 +164,6 @@ PAIRS = [
     ('gray-code', 'next-permutation', 'the next permutation instead of the next subset', 'all subsets in an order with one change per step'),
     ('josephus', 'fenwick-tree', 'the k-th remaining person in O(log n)', 'simulating the Josephus circle'),
     ('josephus', 'gray-code', 'another puzzle whose answer is a pattern in binary digits', 'a circle puzzle whose answer moves the top binary digit'),
+    ('prufer-code', 'wilson', 'uniform random spanning trees of any graph', 'uniform random labelled trees from random codes'),
+    ('prufer-code', 'burnside', 'counting objects up to symmetry', 'counting labelled trees with a bijection'),
 ]
