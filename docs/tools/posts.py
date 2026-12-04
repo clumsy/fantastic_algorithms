@@ -356,4 +356,7 @@ POSTS = [
     ('divide-and-conquer-dp', 'Divide and Conquer DP Optimisation',
      'Cut a sequence into k groups in O(kn log n) instead of O(kn^2) when the best split moves right: solve the middle first and narrow both halves.',
      ['dynamic programming']),
+    ('monotonic-queue', 'The Monotonic Queue',
+     'Sliding window maxima in O(1) amortised per step: a deque of values that decrease from front to back, and the DPs over the last k states that it speeds up.',
+     ['data structures', 'dynamic programming']),
 ]

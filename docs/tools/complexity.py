@@ -351,6 +351,9 @@ TEXT = {
 "divide-and-conquer-dp": (
  "$O(kn \\log n)$: each of the $k$ layers scans $O(n)$ candidates per recursion level over $\\log n$ levels, with an $O(1)$ cost function.",
  "$O(n)$ for two layers of the DP, or $O(kn)$ to recover the groups, plus $O(\\log n)$ for the recursion."),
+"monotonic-queue": (
+ "$O(n)$ for $n$ values: each index is pushed once and popped at most once, so $O(1)$ amortised per step, though one step can pop up to $k$ values.",
+ "$O(k)$ for the queue, which never holds more than the window."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -472,4 +475,5 @@ SHORT = {
 "convex-hull-trick": ("$O(n \\log n)$; $O(n)$ with sorted queries", "$O(n)$"),
 "hirschberg": ("$O(mn)$", "$O(m + n)$"),
 "divide-and-conquer-dp": ("$O(kn \\log n)$", "$O(kn)$"),
+"monotonic-queue": ("$O(n)$; $O(1)$ amortised per step", "$O(k)$"),
 }
