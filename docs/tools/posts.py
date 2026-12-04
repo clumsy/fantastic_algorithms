@@ -425,4 +425,7 @@ POSTS = [
     ('johnson-scheduling', "Johnson's Rule for Two-Machine Scheduling",
      'Order jobs through two machines in sequence to finish soonest: short-on-the-first-machine jobs first, short-on-the-second last. Optimal by an exchange argument.',
      ['sorting and searching', 'combinatorics']),
+    ('fifteen-puzzle', 'Which 15 Puzzles Can Be Solved',
+     "Half of all sliding-puzzle positions are impossible: count inversions, add the blank's row on even widths, and parity decides. Loyd's 14-15 swap cannot be undone.",
+     ['combinatorics', 'sorting and searching']),
 ]

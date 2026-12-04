@@ -420,6 +420,9 @@ TEXT = {
 "johnson-scheduling": (
  "$O(n \\log n)$ to sort the two groups of jobs; $O(n)$ to compute the finishing time of an order.",
  "$O(n)$ for the order."),
+"fifteen-puzzle": (
+ "$O(n^2)$ to count the inversions of $n$ tiles directly, $O(n \\log n)$ with a merge sort count.",
+ "$O(n)$ for the tiles."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -564,4 +567,5 @@ SHORT = {
 "josephus": ("$O(n)$; $O(1)$ for k = 2", "$O(1)$"),
 "prufer-code": ("$O(n \\log n)$", "$O(n)$"),
 "johnson-scheduling": ("$O(n \\log n)$", "$O(n)$"),
+"fifteen-puzzle": ("$O(n \\log n)$", "$O(n)$"),
 }

@@ -168,4 +168,7 @@ PAIRS = [
     ('prufer-code', 'burnside', 'counting objects up to symmetry', 'counting labelled trees with a bijection'),
     ('johnson-scheduling', 'approximation-algorithms', 'harder problems, where only approximate schedules or covers are fast', None),
     ('johnson-scheduling', 'counting-inversions', 'the adjacent swaps an exchange argument makes, counted', None),
+    ('fifteen-puzzle', 'counting-inversions', 'the inversion count in O(n log n)', 'inversions deciding whether a sliding puzzle can be solved'),
+    ('fifteen-puzzle', 'sattolo', 'random permutations and their cycles', None),
+    ('fifteen-puzzle', 'a-star', 'searching for an actual solution of a solvable position', None),
 ]
