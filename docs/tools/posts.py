@@ -416,4 +416,7 @@ POSTS = [
     ('gray-code', 'Gray Codes',
      'All n-bit numbers in an order where neighbours differ in one bit: i xor (i >> 1), decoding by prefix xor, and the bit-flip rule that also solves the Tower of Hanoi.',
      ['combinatorics']),
+    ('josephus', 'The Josephus Problem',
+     'Who survives when every k-th person in a circle is removed: J(n) = (J(n - 1) + k) mod n, a closed form for k = 2, and an O(k log n) pass-at-a-time version.',
+     ['combinatorics', 'numeric']),
 ]

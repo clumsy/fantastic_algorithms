@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Josephus Problem</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Josephus Problem</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Josephus problem: $n$ people stand in a circle,
+and going round, every $k$-th one is removed until one remains. Where
+should you stand to survive? Simulating it takes $O(nk)$ steps with a
+list, or $O(n \log n)$ with a Fenwick tree to find the next person. A
+recurrence gives the survivor in $O(n)$, a closed form for $k = 2$ in
+$O(1)$, and a pass-at-a-time version in $O(k \log n)$, which handles a
+billion people. It is a classic of recursion and of the binary number
+system, and a step in some proofs and puzzles; the story is from
+Flavius Josephus, who by his own account survived a suicide pact in
+67 AD, though not, as far as he says, by counting. I like it because,
+numbering people from $1$, the answer for $k = 2$ is $n$ with its top
+binary digit moved to the end.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>After the first person leaves the circle, what remains is the same puzzle with one person fewer, just starting from a different spot. So if you know who survives with n - 1 people, shift that answer by k places and you know who survives with n. When every second person goes, one lap removes half the circle and leaves the same puzzle at half the size, which is why the answer follows the binary digits of n.</p>
+
+<h3 id="the-recurrence">The Recurrence</h3>
+<p>Number the people $0$ to $n - 1$ and count from person $0$. The first
+one removed is $k - 1$ (mod $n$). Then counting continues from person $k$,
+and the remaining $n - 1$ people form the same problem, renumbered so that
+person $k$ is the new $0$. So if $J(n)$ is the survivor's number,
+$$J(1) = 0, \qquad J(n) = (J(n - 1) + k) \bmod n,$$
+one addition per person: $O(n)$, with $O(1)$ memory.</p>
+<img src="img/circle.svg" alt="ten people in a circle with k = 3, each labelled with the round in which they are removed, person 3 surviving; next to it the survivors for k = 2 and n from 1 to 16: 0 at every power of two, otherwise climbing by 2" style="display: block; width: 75%; margin: 2em auto;"/>
+
+<h3 id="every-second-person">Every Second Person</h3>
+<p>For $k = 2$ the first pass round the circle removes every odd-numbered
+person. If $n = 2m$ is even, the survivors $0, 2, \dots, 2m - 2$ are the
+same problem with $m$ people, doubled: $J(2m) = 2J(m)$. If $n = 2m + 1$,
+the pass also removes person $0$ at the wrap, and $J(2m + 1) = 2J(m) + 2$.
+Unrolling these, $J(n) = 2\,(n - 2^{\lfloor \log_2 n \rfloor})$: at every
+power of two the survivor is $0$, and each extra person moves it two
+places on. In binary, with people numbered from $1$, that is the top bit
+of $n$ moved to the bottom.</p>
+<p>The same pass-at-a-time view works for any small $k$: one trip round
+the circle removes $\lfloor n/k \rfloor$ people, leaving a problem with
+$n - \lfloor n/k \rfloor$ people whose answer maps back with a little
+arithmetic. Each trip shrinks $n$ by a factor $(k - 1)/k$, so the
+recursion has depth $O(k \log n)$. The tests check the recurrence, the
+closed form and this version against simulation; $J(10^9, 2) = 926{,}258{,}176$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>josephus(n, k) {                       // people 0 .. n-1
+  j <- 0
+  for m in 2 .. n: j <- (j + k) mod m
+  return j
+}
+josephus_two(n) = 2 (n - 2^floor(log2 n))
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$; $O(1)$ for k = 2" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(n)$ by the recurrence; $O(1)$ for $k = 2$; $O(k \log n)$ removing a whole lap at a time; $O(n \log n)$ for the full elimination order with a Fenwick tree.</li>
+<li><strong>Memory:</strong> $O(1)$ for the recurrence and the closed form; $O(k \log n)$ stack for the lap version; $O(n)$ for the elimination order.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Step through the eliminations, then try a different circle. The
+survivor computed by the recurrence is shown first; the player confirms
+it by simulation.</p>
+
+<script>
+
+// BEGIN core
+// The Josephus problem: n people in a circle, numbered 0..n-1; counting from 0, every k-th
+// person is removed until one is left. Who survives? After the first removal the circle is
+// the same problem with n - 1 people, renumbered from the next person, so
+// J(n) = (J(n - 1) + k) mod n with J(1) = 0: O(n). For k = 2, J(n) = 2 (n - 2^floor(log2 n)),
+// i.e. move the top bit of n to the bottom (then subtract 1, as people count from 0).
+function josephus(n, k) { let j = 0; for (let m = 2; m <= n; m++) j = (j + k) % m; return j; }
+
+function josephusTwo(n) { const top = 2 ** Math.floor(Math.log2(n)); return 2 * (n - top); }
+
+// O(k log n) for small k and huge n: one pass around the circle removes floor(n / k) people
+// at once, leaving a problem of n - floor(n / k)
+function josephusFast(n, k) {
+    if (n === 1) return 0;
+    if (k === 1) return n - 1;
+    if (k > n) return (josephusFast(n - 1, k) + k) % n;
+    const c = Math.floor(n / k);
+    let r = josephusFast(n - c, k) - n % k;
+    if (r < 0) r += n; else r += Math.floor(r / (k - 1));
+    return r;
+}
+
+// the order of elimination, by simulation with a Fenwick tree of who is still there: O(n log n)
+function eliminationOrder(n, k) {
+    const bit = new Array(n + 1).fill(0), add = (i, v) => { for (i++; i <= n; i += i & -i) bit[i] += v; };
+    for (let i = 0; i < n; i++) add(i, 1);
+    const kth = r => { let pos = 0; for (let step = 1 << Math.floor(Math.log2(n)); step; step >>= 1) if (pos + step <= n && bit[pos + step] <= r) { pos += step; r -= bit[pos]; } return pos; };   // the person at rank r (0-based) among those left
+    const out = []; let idx = 0;
+    for (let left = n; left > 0; left--) { idx = (idx + k - 1) % left; const p = kth(idx); out.push(p); add(p, -1); }
+    return out;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const JO_CODE = ['count k people round the circle', 'remove the k-th; continue from the next', 'one left: the survivor, as J(n) predicted'];
+let joPlayer = null, joN = 10;
+function joDraw(f) {
+    const n = joN, cx = 240, cy = 150, R = Math.min(125, 40 + n * 4), r = Math.max(6, Math.min(15, 330 / n));
+    let svg = '<svg viewBox="0 0 480 300" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the circle">';
+    for (let p = 0; p < n; p++) {
+        const a = Math.PI / 2 - 2 * Math.PI * p / n, x = cx + R * Math.cos(a), y = cy - R * Math.sin(a), gone = f.gone.has(p), hot = p === f.cur;
+        svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + (hot ? '#f4b6b6' : gone ? 'none' : p === f.survivor ? '#dde6ff' : 'white') + '" stroke="' + (hot ? 'red' : gone ? '#999999' : 'black') + '"' + (gone && !hot ? ' stroke-dasharray="2,2"' : '') + '/>';
+        if (n <= 24 || p % 5 === 0 || p === f.survivor) svg += '<text x="' + x.toFixed(1) + '" y="' + (y + r / 3).toFixed(1) + '" text-anchor="middle" font-size="' + Math.max(8, Math.min(12, r)) + '"' + (gone && !hot ? ' fill="gray"' : '') + '>' + p + '</text>';
+    }
+    svg += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="13" fill="gray">' + (n - f.gone.size) + ' left</text>';
+    return svg + '</svg>';
+}
+function joRun() {
+    joN = +document.getElementById('jon').value; const k = +document.getElementById('jok').value;
+    const order = eliminationOrder(joN, k), J = josephus(joN, k), gone = new Set();
+    const frames = [{ line: 0, gone: new Set(), cur: -1, survivor: -1, note: joN + ' people, every ' + k + (k === 2 ? 'nd' : k === 3 ? 'rd' : 'th') + ' removed; the recurrence says person ' + J + ' survives' + (k === 2 ? ' (and so does 2(n - 2^' + Math.floor(Math.log2(joN)) + ') = ' + josephusTwo(joN) + ')' : '') }];
+    order.slice(0, -1).forEach((p, i) => { frames.push({ line: 1, gone: new Set(gone), cur: p, survivor: -1, note: 'round ' + (i + 1) + ': person ' + p + ' is removed' }); gone.add(p); });
+    frames.push({ line: 2, gone: new Set(gone), cur: -1, survivor: order[joN - 1], note: 'person ' + order[joN - 1] + ' survives, as J(' + joN + ', ' + k + ') = ' + J + ' said' });
+    if (!joPlayer) joPlayer = new Player(document.getElementById('joplayer'), { code: JO_CODE, frames: [], draw: joDraw });
+    joPlayer.load(frames);
+    joPlayer.go(0);
+}
+
+</script>
+<script src="../player.js"></script>
+<div id="demo">
+  <label>people <select id="jon" onchange="joRun()"><option>7</option><option selected>10</option><option>16</option><option>41</option><option>100</option></select></label>
+  <label>every <select id="jok" onchange="joRun()"><option>2</option><option selected>3</option><option>5</option><option>7</option></select></label>
+  <div id="joplayer"></div>
+</div>
+<script>
+joRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li>Concrete Mathematics, section 1.3 - Graham, Knuth and Patashnik, the Josephus problem and the binary trick.</li>
+<li><a href="../fenwick-tree/index.html">Fenwick Trees</a> - finding the k-th person still in the circle in O(log n).</li>
+<li class="related"><a href="../gray-code/index.html">Gray Codes</a> - another puzzle whose answer is a pattern in binary digits.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -411,6 +411,9 @@ TEXT = {
 "gray-code": (
  "$O(1)$ per code with $i \\oplus (i \\gg 1)$, and $O(n)$ to decode an $n$-bit code (or $O(\\log n)$ with shifts by powers of two); $O(1)$ per subset when enumerating all $2^n$ subsets.",
  "$O(1)$ besides the output."),
+"josephus": (
+ "$O(n)$ by the recurrence; $O(1)$ for $k = 2$; $O(k \\log n)$ removing a whole lap at a time; $O(n \\log n)$ for the full elimination order with a Fenwick tree.",
+ "$O(1)$ for the recurrence and the closed form; $O(k \\log n)$ stack for the lap version; $O(n)$ for the elimination order."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -552,4 +555,5 @@ SHORT = {
 "broken-profile": ("$O(w h \\, 2^w)$", "$O(2^w)$"),
 "half-plane-intersection": ("$O(n \\log n)$", "$O(n)$"),
 "gray-code": ("$O(1)$ per code", "$O(1)$"),
+"josephus": ("$O(n)$; $O(1)$ for k = 2", "$O(1)$"),
 }
