@@ -5,6 +5,7 @@
     var THEMES = ['light', 'dark', 'nord'];
     var FONTS = {
         palatino: { label: 'Palatino', css: "'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif" },
+        iowan: { label: 'Iowan Old Style', css: "'Iowan Old Style', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif" },   // ships with macOS and iOS
         georgia: { label: 'Georgia', css: "Georgia, 'DejaVu Serif', serif" },
         charter: { label: 'Charter', css: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif" },
         sans: { label: 'Sans', css: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
