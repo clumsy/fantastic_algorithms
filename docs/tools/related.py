@@ -121,4 +121,5 @@ PAIRS = [
     ("fft", "gaussian-quadrature", "roots of a polynomial as the best places to sample", None),
     # sampling posts
     ("poisson-disk", "closest-pair", "the closest pair, which here is never below r", "points that keep a minimum distance by construction"),
+    ("metropolis-hastings", "alias-method", "exact draws when the distribution is small and known in full", "a random walk when the distribution is known only up to a constant"),
 ]

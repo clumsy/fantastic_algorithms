@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Metropolis-Hastings</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Metropolis-Hastings</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Metropolis-Hastings algorithm, which draws
+samples from a probability distribution that you can only evaluate up to
+a constant factor. That is the usual situation in Bayesian statistics: the
+posterior is proportional to the prior times the likelihood, but the
+normalising constant is an integral over every possible parameter,
+which nobody can compute. Metropolis-Hastings needs only ratios
+$p(y) / p(x)$, in which the constant cancels. It builds a random walk
+whose long-run distribution is the target, so averages along the walk
+estimate expectations under it. Metropolis and his colleagues published
+it in 1953 to simulate the atoms of a liquid on Los Alamos' MANIAC
+computer; Hastings generalised it in 1970. It and its descendants run
+inside Stan, PyMC and most of computational statistics and physics. I
+like it because a one-line rule for when to accept a move is enough to
+make any distribution the destination of a random walk.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Wander around at random, but treat each proposed move like a hiker who always goes uphill and goes downhill only sometimes, more rarely the steeper the drop. Over a long walk the hiker spends time in each place in proportion to its height. Only the ratio of two heights is ever needed, so the overall scale of the landscape, the hard part to compute, never matters.</p>
+
+<h3 id="propose-and-accept">Propose and Accept</h3>
+<p>From the current state $x$, propose a new state $y$ from a proposal
+distribution $q(y \mid x)$, for example $x$ plus a normal step. Accept it
+with probability
+$$\alpha(x, y) = \min\left(1, \frac{p(y)\, q(x \mid y)}{p(x)\, q(y \mid x)}\right),$$
+and otherwise stay at $x$ (and count $x$ again). For a symmetric
+proposal the $q$ terms cancel: moves uphill are always accepted, moves
+downhill with probability $p(y) / p(x)$.</p>
+<p>Why the target comes out: in the long run the walk should be at $x$
+with probability $p(x)$, and then the probability flow from $x$ to $y$ is
+$p(x)\, q(y \mid x)\, \alpha(x, y)$. With the rule above it equals
+$\min\big(p(x) q(y \mid x),\; p(y) q(x \mid y)\big)$, which is symmetric
+in $x$ and $y$: as much flows from $x$ to $y$ as back. This <em>detailed
+balance</em> means $p$ is a stationary distribution of the walk. If the
+walk can reach every state and does not cycle with a fixed period, it
+converges to $p$ from any start. The tests here check detailed balance
+exactly on random finite state spaces.</p>
+
+<h3 id="step-size-and-mixing">Step Size and Mixing</h3>
+<p>Successive states are correlated, so $n$ steps are worth fewer than
+$n$ independent draws. The <em>effective sample size</em>
+$n / (1 + 2 \sum_k \rho_k)$, with $\rho_k$ the autocorrelation at lag
+$k$, says how many. Tiny steps are nearly always accepted but crawl;
+huge steps are nearly always rejected and stand still. For a normal
+target a random walk mixes best when it accepts about a quarter to a half
+of its proposals: on $N(3, 2^2)$ with step $4$, half of the moves are
+accepted and $198{,}000$ states are worth about $41{,}000$ independent
+draws.</p>
+<p>The hard case is a target with separated modes. With two unit-width
+peaks $8$ apart, a chain with step $0.3$ never crosses the valley in
+$50{,}000$ steps, and its samples describe only one mode, with no sign
+that anything is wrong. Step $5$ crosses often. Real samplers fight
+this with several chains from different starts, tempering, or
+gradient-based proposals (Hamiltonian Monte Carlo), but the problem
+never fully goes away.</p>
+<img src="img/traces.svg" alt="a two-peaked target density drawn sideways, and two traces started at -4: with step 0.3 the chain stays near -4, accepting 92 percent of moves; with step 5 it jumps between -4 and 4, accepting 31 percent" style="display: block; width: 70%; margin: 2em auto;"/>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>metropolis_hastings(p, q, x0, n) {
+  x <- x0
+  for t in 1 .. n {
+    y <- a draw from q(. | x)
+    if uniform(0, 1) < p(y) q(x | y) / (p(x) q(y | x)): x <- y
+    output x                       // also when the proposal was rejected
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$ density evaluations" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(n)$ evaluations of the density for $n$ states; how many states are needed depends on how fast the chain mixes, measured by the effective sample size.</li>
+<li><strong>Memory:</strong> $O(1)$ besides the states kept: the current state and its density.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Pick a target and a step size and run the chain. The histogram of the
+states (after the first $1000$, discarded as burn-in) is drawn against the
+target density, below it the trace of the last $2000$ states, and the
+note gives the acceptance rate and effective sample size.</p>
+
+<script>
+
+// BEGIN core
+// Metropolis-Hastings: samples from a density p known only up to a constant. From x,
+// propose y ~ q(y | x) and move there with probability min(1, p(y) q(x | y) / (p(x) q(y | x)));
+// otherwise stay at x. The chain's stationary distribution is p, because the acceptance
+// rule makes the flow from x to y equal to the flow back (detailed balance).
+function gaussian(rand = Math.random) {           // Box-Muller
+    let u = 0; while (u === 0) u = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+}
+
+// random-walk Metropolis on the real line: q symmetric, so the q terms cancel
+function metropolis(logp, x0, steps, step, rand = Math.random) {
+    const chain = new Float64Array(steps);
+    let x = x0, lx = logp(x), accepted = 0;
+    for (let t = 0; t < steps; t++) {
+        const y = x + step * gaussian(rand), ly = logp(y);
+        if (Math.log(rand()) < ly - lx) { x = y; lx = ly; accepted++; }
+        chain[t] = x;
+    }
+    return { chain, acceptance: accepted / steps };
+}
+
+// the general rule on a finite state space, as a transition matrix: P[x][y] for a proposal
+// matrix Q and unnormalised weights w; used to check that w is stationary
+function mhMatrix(w, Q) {
+    const n = w.length, P = Array.from({ length: n }, () => new Array(n).fill(0));
+    for (let x = 0; x < n; x++) {
+        let stay = 1;
+        for (let y = 0; y < n; y++) if (y !== x && Q[x][y] > 0) {
+            const a = Math.min(1, (w[y] * Q[y][x]) / (w[x] * Q[x][y]));
+            P[x][y] = Q[x][y] * a; stay -= P[x][y];
+        }
+        P[x][x] = stay;
+    }
+    return P;
+}
+
+// effective sample size from the autocorrelations, summed until they first turn negative
+function effectiveSize(chain) {
+    const n = chain.length; let mean = 0; for (const v of chain) mean += v; mean /= n;
+    let v0 = 0; for (const v of chain) v0 += (v - mean) ** 2; v0 /= n;
+    if (!v0) return 1;
+    let tau = 1;
+    for (let lag = 1; lag < n / 2; lag++) {
+        let c = 0; for (let t = 0; t + lag < n; t++) c += (chain[t] - mean) * (chain[t + lag] - mean);
+        const rho = c / ((n - lag) * v0);
+        if (rho < 0) break;
+        tau += 2 * rho;
+    }
+    return n / tau;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const MH_TARGETS = [
+    { name: 'two modes, 8 apart', logp: x => Math.log(Math.exp(-((x + 4) ** 2) / 2) + Math.exp(-((x - 4) ** 2) / 2)), lo: -9, hi: 9, x0: -4 },
+    { name: 'normal N(3, 4)', logp: x => -((x - 3) ** 2) / 8, lo: -5, hi: 11, x0: -4 },
+    { name: 'gamma(3, 1)', logp: x => x > 0 ? 2 * Math.log(x) - x : -Infinity, lo: 0, hi: 14, x0: 1 },
+    { name: 'Cauchy', logp: x => -Math.log(1 + x * x), lo: -12, hi: 12, x0: 0 },
+];
+function mhRun() {
+    const T = MH_TARGETS[+document.getElementById('mht').value], step = +document.getElementById('mhs').value, n = +document.getElementById('mhn').value;
+    document.getElementById('mhsv').textContent = step;
+    const { chain, acceptance } = metropolis(T.logp, T.x0, n + 1000, step);
+    const kept = chain.slice(1000), W = 480, L = 20, R = 460, H = 150;
+    const bins = 60, cnt = new Array(bins).fill(0), X = v => L + (v - T.lo) / (T.hi - T.lo) * (R - L);
+    kept.forEach(v => { const b = Math.floor((v - T.lo) / (T.hi - T.lo) * bins); if (b >= 0 && b < bins) cnt[b]++; });
+    // the target, normalised numerically over the plotted range for comparison
+    const xs = Array.from({ length: 241 }, (_, k) => T.lo + (T.hi - T.lo) * k / 240), ps = xs.map(x => Math.exp(T.logp(x)));
+    const Z = ps.reduce((a, b) => a + b, 0) * (T.hi - T.lo) / 240, bw = (T.hi - T.lo) / bins;
+    const dens = cnt.map(c => c / (kept.length * bw)), top = Math.max(...dens, ...ps.map(p => p / Z)) * 1.1, Y = d => H - d / top * (H - 10);
+    let svg = '<svg viewBox="0 0 ' + W + ' 306" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="histogram of the chain against the target, and its trace">';
+    dens.forEach((d, b) => svg += '<rect x="' + (L + b * (R - L) / bins).toFixed(1) + '" y="' + Y(d).toFixed(1) + '" width="' + ((R - L) / bins - 0.5).toFixed(1) + '" height="' + (H - Y(d)).toFixed(1) + '" fill="#dde6ff" stroke="blue" stroke-width="0.5"/>');
+    svg += '<path d="M' + xs.map((x, k) => X(x).toFixed(1) + ',' + Y(ps[k] / Z).toFixed(1)).join(' L') + '" fill="none" stroke="black" stroke-width="1.5"/>';
+    svg += '<line x1="' + L + '" y1="' + H + '" x2="' + R + '" y2="' + H + '" stroke="#999999"/>';
+    [T.lo, (T.lo + T.hi) / 2, T.hi].forEach(v => svg += '<text x="' + X(v) + '" y="' + (H + 14) + '" text-anchor="middle" font-size="10" fill="gray">' + v + '</text>');
+    const last = kept.slice(-2000), t0 = 192, t1 = 300, TY = v => t1 - (Math.min(Math.max(v, T.lo), T.hi) - T.lo) / (T.hi - T.lo) * (t1 - t0);
+    svg += '<path d="M' + Array.from(last, (v, k) => (L + k * (R - L) / last.length).toFixed(1) + ',' + TY(v).toFixed(1)).join(' L') + '" fill="none" stroke="red" stroke-width="0.6"/>';
+    svg += '<text x="' + L + '" y="' + (t0 - 6) + '" font-size="10" fill="gray">the last 2000 states, time running right</text>';
+    document.getElementById('mhfig').innerHTML = svg + '</svg>';
+    let m = 0; for (const v of kept) m += v; m /= kept.length;
+    document.getElementById('mhnote').textContent = T.name + ', step ' + step + ': accepted ' + (100 * acceptance).toFixed(0) + '% of proposals; mean of the states ' + m.toFixed(2) + '; ' + kept.length + ' states are worth about ' + Math.round(effectiveSize(kept)) + ' independent draws.';
+}
+
+</script>
+<div id="demo">
+  <label>target <select id="mht" onchange="mhRun()"><option value="0" selected>two modes, 8 apart</option><option value="1">normal N(3, 4)</option><option value="2">gamma(3, 1)</option><option value="3">Cauchy</option></select></label>
+  <label>step <input type="range" id="mhs" min="0.1" max="10" step="0.1" value="1" style="width: 30%;" oninput="mhRun()" /> <span id="mhsv">1</span></label>
+  <label>states <select id="mhn" onchange="mhRun()"><option>5000</option><option selected>20000</option><option>100000</option></select></label>
+  <button onClick="mhRun()">Run again</button>
+  <div id="mhfig"></div>
+  <p id="mhnote"></p>
+</div>
+<script>
+mhRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1063/1.1699114">Equation of State Calculations by Fast Computing Machines</a> - Metropolis, Rosenbluth, Rosenbluth, Teller and Teller (1953).</li>
+<li><a rel="external" href="https://doi.org/10.1093/biomet/57.1.97">Monte Carlo Sampling Methods Using Markov Chains and Their Applications</a> - Hastings (1970), proposals that are not symmetric.</li>
+<li><a rel="external" href="https://doi.org/10.1214/aoap/1034625254">Weak Convergence and Optimal Scaling of Random Walk Metropolis Algorithms</a> - Roberts, Gelman and Gilks (1997), the 0.234 acceptance rate.</li>
+<li><a href="../ziggurat/index.html">The Ziggurat Algorithm</a> - exact, independent draws when the density is simple enough.</li>
+<li class="related"><a href="../alias-method/index.html">The Alias Method</a> - exact draws when the distribution is small and known in full.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

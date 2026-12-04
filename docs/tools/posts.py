@@ -368,4 +368,7 @@ POSTS = [
     ('poisson-disk', 'Poisson Disk Sampling',
      "Random points no two closer than r, packed until almost no room is left, in O(n) by Bridson's algorithm: grow from active points and check a small grid.",
      ['sampling', 'geometry', 'randomized']),
+    ('metropolis-hastings', 'Metropolis-Hastings',
+     'Sample from a density known only up to a constant with a random walk that accepts moves by a ratio; detailed balance, step sizes and the trouble with separated modes.',
+     ['sampling', 'randomized', 'numeric']),
 ]

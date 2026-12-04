@@ -363,6 +363,9 @@ TEXT = {
 "poisson-disk": (
  "$O(kn)$ for $n$ points with $k$ tries per point: each point is added once and retired after at most $k$ failed tries, and each try checks a $5 \\times 5$ block of grid cells.",
  "$O(n)$ for the points, the active list and a grid of $O(A / r^2) = O(n)$ cells."),
+"metropolis-hastings": (
+ "$O(n)$ evaluations of the density for $n$ states; how many states are needed depends on how fast the chain mixes, measured by the effective sample size.",
+ "$O(1)$ besides the states kept: the current state and its density."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -488,4 +491,5 @@ SHORT = {
 "histogram-method": ("$O(RC)$", "$O(C)$"),
 "binary-exponentiation": ("$O(\\log n)$ multiplications", "$O(1)$"),
 "poisson-disk": ("$O(kn)$", "$O(n)$"),
+"metropolis-hastings": ("$O(n)$ density evaluations", "$O(1)$"),
 }
