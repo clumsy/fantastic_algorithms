@@ -160,4 +160,6 @@ PAIRS = [
     ('half-plane-intersection', 'convex-hull', 'the dual problem: the hull of points instead of the intersection of half-planes', 'intersecting half-planes, the dual of a hull'),
     ('half-plane-intersection', 'polygon-area', 'areas and orientation of polygons', 'the kernel of a polygon, from the half-planes of its edges'),
     ('half-plane-intersection', 'delaunay', 'Voronoi cells, each an intersection of half-planes', None),
+    ('gray-code', 'meet-in-the-middle', 'subsets enumerated one change at a time, on each half', 'visiting all subsets with one change per step'),
+    ('gray-code', 'next-permutation', 'the next permutation instead of the next subset', 'all subsets in an order with one change per step'),
 ]

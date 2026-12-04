@@ -413,4 +413,7 @@ POSTS = [
     ('half-plane-intersection', 'Half-Plane Intersection',
      'The convex region inside n half-planes in O(n log n): sort the lines by angle and keep a deque, dropping lines whose corner falls outside; kernels of polygons.',
      ['geometry']),
+    ('gray-code', 'Gray Codes',
+     'All n-bit numbers in an order where neighbours differ in one bit: i xor (i >> 1), decoding by prefix xor, and the bit-flip rule that also solves the Tower of Hanoi.',
+     ['combinatorics']),
 ]

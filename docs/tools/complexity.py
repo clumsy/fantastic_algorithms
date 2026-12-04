@@ -408,6 +408,9 @@ TEXT = {
 "half-plane-intersection": (
  "$O(n \\log n)$ to sort the lines by angle, then $O(n)$ for the deque sweep: every line is pushed and popped at most once.",
  "$O(n)$ for the sorted lines and the deque."),
+"gray-code": (
+ "$O(1)$ per code with $i \\oplus (i \\gg 1)$, and $O(n)$ to decode an $n$-bit code (or $O(\\log n)$ with shifts by powers of two); $O(1)$ per subset when enumerating all $2^n$ subsets.",
+ "$O(1)$ besides the output."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -548,4 +551,5 @@ SHORT = {
 "push-relabel": ("$O(V^3)$", "$O(V + E)$"),
 "broken-profile": ("$O(w h \\, 2^w)$", "$O(2^w)$"),
 "half-plane-intersection": ("$O(n \\log n)$", "$O(n)$"),
+"gray-code": ("$O(1)$ per code", "$O(1)$"),
 }
