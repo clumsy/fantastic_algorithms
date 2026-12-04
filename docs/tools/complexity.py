@@ -357,6 +357,9 @@ TEXT = {
 "histogram-method": (
  "$O(RC)$ for an $R \\times C$ grid: an $O(C)$ histogram update and an $O(C)$ stack pass per row.",
  "$O(C)$ for the histogram, the stack and the counts of one row."),
+"binary-exponentiation": (
+ "$\\lfloor \\log_2 n \\rfloor$ squarings and $\\nu(n) - 1$ multiplications for $\\nu(n)$ one bits: $O(\\log n)$ products, each $O(k^3)$ for $k \\times k$ matrices.",
+ "$O(1)$ values besides the inputs: the base and the result."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -480,4 +483,5 @@ SHORT = {
 "divide-and-conquer-dp": ("$O(kn \\log n)$", "$O(kn)$"),
 "monotonic-queue": ("$O(n)$; $O(1)$ amortised per step", "$O(k)$"),
 "histogram-method": ("$O(RC)$", "$O(C)$"),
+"binary-exponentiation": ("$O(\\log n)$ multiplications", "$O(1)$"),
 }

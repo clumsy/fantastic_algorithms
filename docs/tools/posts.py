@@ -362,4 +362,7 @@ POSTS = [
     ('histogram-method', 'The Histogram Method',
      'Largest all-ones rectangle, largest square and the number of all-ones rectangles in a 0/1 grid, in linear time: a histogram per row and a monotonic stack.',
      ['dynamic programming', 'data structures']),
+    ('binary-exponentiation', 'Binary Exponentiation',
+     'x to the n in O(log n) multiplications by squaring along the bits of n, for numbers mod m, matrices and any associative product; Fibonacci and walk counting by matrix powers.',
+     ['numeric', 'dynamic programming']),
 ]
