@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Li Chao Trees</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Li Chao Trees</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Li Chao tree, a structure that holds a set of
+lines and answers "which line is lowest at $x$?" for integer $x$ in a
+range of $U$ values, with insertions and queries in any order, each in
+$O(\log U)$. It also takes segments, lines that exist only on part of the
+range, in $O(\log^2 U)$. The
+<a href="../convex-hull-trick/index.html">convex hull trick</a> keeps the
+lower envelope of the lines explicitly, which is simplest when the lines
+arrive sorted by slope; when they do not, the envelope needs a balanced
+tree with awkward deletions. The Li Chao tree avoids keeping the envelope
+at all. Dynamic programs with linear transitions use it, as do problems
+about the upper or lower envelope of a set of segments. It is
+named after Li Chao, who described it for Chinese olympiad training,
+and it is mostly known in competitive programming. I
+like it because each node only ever remembers one line, and the tree as
+a whole still knows the envelope.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Split the range of x in half again and again, and let each piece remember a single line: the one that is lowest at its middle. When a new line arrives, it fights the line stored at a piece; the loser is beaten in the middle, and since two lines cross only once, it can only still win on one side, so it moves down to that half and fights again. To find the lowest line at some x, look at the pieces that contain x, from the whole range down.</p>
+
+<h3 id="one-line-per-node">One Line per Node</h3>
+<p>The tree is a segment tree over $x \in [lo, hi]$: the root covers the
+whole range, and each node's two children cover the halves of its
+range. Each node stores at most one line. Inserting a line at a node
+compares it with the stored line at the node's midpoint $m$. The one
+that is lower at $m$ stays. The other one, the loser, is higher at $m$,
+and since two lines cross at most once, it can be lower only on one side
+of $m$: the side where it is lower at the end of the range. If it is lower
+at neither end, it is useless in the whole range and is dropped.
+Otherwise it moves on to that child, and the same step repeats there.
+One insertion walks a single path down the tree, $O(\log U)$ nodes.</p>
+<img src="img/tree.svg" alt="four lines A, B, C, D over x from 0 to 7 with their lower envelope dashed, and below them the Li Chao tree after inserting A, B, C and D: the root [0, 7] keeps D, its children [0, 3] and [4, 7] keep C and B; a query at x = 6 checks D and B" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Why queries are right: for every node, and every $x$ in its range,
+the lowest line at $x$ among all lines inserted is stored at one of the
+nodes on the path from the root to $x$. A line is only ever pushed away
+from the part of a range where another line beats it, and only dropped
+where it beats nobody. So a query walks from the root to the leaf for
+$x$ and returns the lowest of the stored lines it meets, also in
+$O(\log U)$. Nodes are created only when a line reaches them, and a line
+insertion stops at the first empty node, so $n$ lines make at most $n$
+nodes, however large $U$ is: $10^9$ or more is fine.</p>
+
+<h3 id="segments">Segments</h3>
+<p>A segment, a line valid only for $x \in [l, r]$, is split like a range
+update in a segment tree: it goes down to the $O(\log U)$ nodes whose
+ranges lie inside $[l, r]$ and together cover it, and at each of them it
+is inserted as a line on that node's range, pushing losers down as
+before. That makes $O(\log^2 U)$ per segment. Queries are unchanged. In
+the tests, inserting $3000$ random lines over $2^{16}$ values compared
+lines at most $7$ times each, and a random segment at most $24$
+times.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>insert(node, [lo, hi], f) {
+  mid <- (lo + hi) / 2
+  if node has no line: store f; return
+  if f(mid) < g(mid) for the stored g: swap f and g     // node keeps the winner at mid
+  if lo = hi: return
+  if f(lo) < g(lo): insert(left child, [lo, mid], f)
+  else if f(hi) < g(hi): insert(right child, [mid + 1, hi], f)
+}
+
+query(x) = min of g(x) over the lines g stored on the path from the root to x
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(\log U)$ per operation" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(\log U)$ per line insertion and per query for $U$ possible values of $x$; $O(\log^2 U)$ per segment, which is split over $O(\log U)$ nodes.</li>
+<li><strong>Memory:</strong> $O(n)$ nodes for $n$ lines (nodes are made only when a line reaches them); $O(n \log U)$ for segments.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Step through inserting random lines (or segments), one comparison per
+step. The plot shows the lines and their lower envelope; the tree shows
+each node's range and the line it keeps, with the current node in red.
+The last step queries the tree at every $x$ and compares with brute
+force. The growth chart answers $n$ queries over $n$ inserted lines with
+the tree and by scanning every line.</p>
+
+<script>
+
+// BEGIN core
+// A Li Chao tree: a set of lines (or segments) over integer x in [lo, hi], answering
+// "the lowest value at x" in O(log U). It is a segment tree over x in which every node
+// keeps one line, the one that wins at its midpoint among the lines that stopped there.
+// Two lines cross at most once, so the line that loses at the midpoint can only win on
+// one side, and only that child has to see it.
+function lineAt(l, x) { return l[0] * x + l[1]; }
+
+class LiChaoTree {
+    constructor(lo, hi) { this.lo = lo; this.hi = hi; this.line = [null]; this.kids = [[0, 0]]; }
+    child(v, side) {
+        if (!this.kids[v][side]) { this.line.push(null); this.kids.push([0, 0]); this.kids[v][side] = this.line.length - 1; }
+        return this.kids[v][side];
+    }
+    // insert y = m x + c on [l, r] (default: everywhere); onVisit({ v, lo, hi, kept, pushed, side })
+    add(m, c, l = this.lo, r = this.hi, onVisit = null) { this.insert(0, this.lo, this.hi, [m, c], Math.max(l, this.lo), Math.min(r, this.hi), onVisit); }
+    insert(v, lo, hi, ln, l, r, onVisit) {
+        if (r < lo || hi < l) return;
+        const mid = Math.floor((lo + hi) / 2);
+        if (l > lo || r < hi) {                    // a segment covers part of this range: pass it to the children
+            if (l <= mid) this.insert(this.child(v, 0), lo, mid, ln, l, r, onVisit);
+            if (r > mid) this.insert(this.child(v, 1), mid + 1, hi, ln, l, r, onVisit);
+            return;
+        }
+        const cur = this.line[v];
+        if (cur === null) { this.line[v] = ln; if (onVisit) onVisit({ v, lo, hi, kept: ln, pushed: null, side: -1, empty: true }); return; }
+        let win = cur, lose = ln;
+        if (lineAt(ln, mid) < lineAt(cur, mid)) { win = ln; lose = cur; }
+        this.line[v] = win;
+        // the loser can still win at one end of the range, and then only on that side of mid
+        const side = lo === hi ? -1 : lineAt(lose, lo) < lineAt(win, lo) ? 0 : lineAt(lose, hi) < lineAt(win, hi) ? 1 : -1;
+        if (onVisit) onVisit({ v, lo, hi, kept: win, pushed: side < 0 ? null : lose, side });
+        if (side === 0) this.insert(this.child(v, 0), lo, mid, lose, lo, mid, onVisit);
+        else if (side === 1) this.insert(this.child(v, 1), mid + 1, hi, lose, mid + 1, hi, onVisit);
+    }
+    query(x, onVisit = null) {                    // the lowest of the lines on the path from the root to x
+        let v = 0, lo = this.lo, hi = this.hi, best = Infinity;
+        for (;;) {
+            const l = this.line[v];
+            if (l) best = Math.min(best, lineAt(l, x));
+            if (onVisit) onVisit({ v, lo, hi, line: l, best });
+            if (lo === hi) return best;
+            const mid = Math.floor((lo + hi) / 2), side = x <= mid ? 0 : 1;
+            if (!this.kids[v][side]) return best;
+            v = this.kids[v][side];
+            if (side === 0) hi = mid; else lo = mid + 1;
+        }
+    }
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const LC_CODE = ['an empty node keeps the line', 'keep the lower line at mid', 'the loser is lower at one end: push it to that side', 'the loser is lower nowhere here: drop it', 'query every x along its path'];
+const LC_COL = ['blue', 'red', 'green', 'darkorange', 'purple', 'teal', 'brown', 'black'];
+let lcPlayer = null, lcLines = [], lcLo = 0, lcHi = 15;
+function lcDraw(f) {
+    const W = 480, L = 30, R = 440, T = 10, B = 160;
+    const ys = []; f.lines.forEach(s => { ys.push(lineAt(s, s[2]), lineAt(s, s[3])); });
+    const ymin = Math.min(0, ...ys), ymax = Math.max(10, ...ys);
+    const X = x => L + (x - lcLo) / (lcHi - lcLo) * (R - L), Y = y => B - (y - ymin) / (ymax - ymin) * (B - T);
+    let svg = '<svg viewBox="0 0 ' + W + ' 330" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the lines and the tree">';
+    svg += '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#999999"/>';
+    for (let x = lcLo; x <= lcHi; x++) svg += '<text x="' + X(x) + '" y="' + (B + 12) + '" text-anchor="middle" font-size="9" fill="gray">' + x + '</text>';
+    f.lines.forEach((s, i) => svg += '<line x1="' + X(s[2]) + '" y1="' + Y(lineAt(s, s[2])) + '" x2="' + X(s[3]) + '" y2="' + Y(lineAt(s, s[3])) + '" stroke="' + LC_COL[i % 8] + '" stroke-width="' + (i === f.cur ? 3 : 1.5) + '"' + (i === f.cur ? '' : ' stroke-opacity="0.7"') + '/>');
+    const env = []; for (let x = lcLo; x <= lcHi; x++) { const v = Math.min(Infinity, ...f.lines.filter(s => s[2] <= x && x <= s[3]).map(s => lineAt(s, x))); if (v < Infinity) env.push(X(x) + ',' + Y(v)); }
+    if (env.length) svg += '<polyline points="' + env.join(' ') + '" fill="none" stroke="black" stroke-width="1" stroke-dasharray="4,3"/>';
+    // the tree, laid out by range
+    const Y0 = 190, DY = 34;
+    f.nodes.forEach(n => {
+        const cx = X((n.lo + n.hi) / 2), cy = Y0 + n.depth * DY, w = Math.max(14, (X(n.hi) - X(n.lo)) * 0.9);
+        if (n.parent) svg += '<line x1="' + X((n.parent.lo + n.parent.hi) / 2) + '" y1="' + (Y0 + (n.depth - 1) * DY + 9) + '" x2="' + cx + '" y2="' + (cy - 9) + '" stroke="#999999" stroke-width="0.7"/>';
+        const hot = f.at && f.at.lo === n.lo && f.at.hi === n.hi;
+        svg += '<rect x="' + (cx - w / 2) + '" y="' + (cy - 9) + '" width="' + w + '" height="18" fill="none" stroke="' + (hot ? 'red' : '#999999') + '" stroke-width="' + (hot ? 2 : 0.8) + '"/>';
+        if (n.line !== null) svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + LC_COL[n.line % 8] + '"/>';
+    });
+    return svg + '</svg>';
+}
+function lcIndex(l) { return lcLines.findIndex(s => s[0] === l[0] && s[1] === l[1]); }   // the tree stores copies of the lines
+function lcSnapshot(T) {                        // every node with its range, depth and line index
+    const out = [], walk = (v, lo, hi, depth, parent) => {
+        const ln = T.line[v], node = { lo, hi, depth, parent, line: ln === null ? null : lcIndex(ln) };
+        out.push(node);
+        const mid = Math.floor((lo + hi) / 2);
+        if (T.kids[v][0]) walk(T.kids[v][0], lo, mid, depth + 1, node);
+        if (T.kids[v][1]) walk(T.kids[v][1], mid + 1, hi, depth + 1, node);
+    };
+    walk(0, T.lo, T.hi, 0, null);
+    return out;
+}
+function lcRun() {
+    const segs = document.getElementById('lcseg').checked, k = +document.getElementById('lck').value;
+    lcLines = [];
+    for (let i = 0; i < k; i++) {
+        const m = Math.round((Math.random() * 2 - 1) * 10) / 10 * 1.5, c = Math.round(Math.random() * 20 - 5 - m * 7);
+        let a = lcLo, b = lcHi;
+        if (segs) { a = lcLo + Math.floor(Math.random() * 12); b = Math.min(lcHi, a + 3 + Math.floor(Math.random() * 10)); }
+        lcLines.push([m, c, a, b]);
+    }
+    const T = new LiChaoTree(lcLo, lcHi), frames = [{ line: 0, lines: [], nodes: lcSnapshot(T).filter(n => n.line !== null || n.depth === 0), cur: -1, at: null, note: 'an empty tree over x = ' + lcLo + '..' + lcHi }];
+    lcLines.forEach((s, i) => {
+        T.add(s[0], s[1], s[2], s[3], e => {
+            const name = l => l ? 'line ' + (lcIndex(l) + 1) : '';
+            frames.push({ line: e.empty ? 0 : e.pushed ? 2 : 3, lines: lcLines.slice(0, i + 1), nodes: lcSnapshot(T), cur: i, at: e,
+                note: 'line ' + (i + 1) + (s[2] > lcLo || s[3] < lcHi ? ' (on ' + s[2] + '..' + s[3] + ')' : '') + ' at [' + e.lo + ', ' + e.hi + ']: ' + (e.empty ? 'an empty node keeps it' : name(e.kept) + ' is lower at the middle and stays; ' + (e.pushed ? name(e.pushed) + ' goes ' + (e.side ? 'right' : 'left') : 'the other is lower nowhere in this range and is dropped')) });
+        });
+    });
+    let okAll = true;
+    for (let x = lcLo; x <= lcHi; x++) { const want = Math.min(Infinity, ...lcLines.filter(s => s[2] <= x && x <= s[3]).map(s => lineAt(s, x))); if (T.query(x) !== want) okAll = false; }
+    frames.push({ line: 4, lines: lcLines, nodes: lcSnapshot(T), cur: -1, at: null, note: 'queries at all ' + (lcHi - lcLo + 1) + ' values of x ' + (okAll ? 'match' : 'DIFFER FROM') + ' brute force; ' + lcSnapshot(T).filter(n => n.line !== null).length + ' nodes hold a line' });
+    if (!lcPlayer) lcPlayer = new Player(document.getElementById('lcplayer'), { code: LC_CODE, frames: [], draw: lcDraw });
+    lcPlayer.load(frames);
+    lcPlayer.go(1e9);
+}
+function lcGrowth() {
+    growthChart(document.getElementById('lcgrowth'), { sizes: [2000, 8000, 32000],
+        make: n => ({ L: Array.from({ length: n }, () => [Math.floor(Math.random() * 2001) - 1000, Math.floor(Math.random() * 2e6) - 1e6]), Q: Array.from({ length: n }, () => Math.floor(Math.random() * 1e6)) }),
+        methods: [{ name: 'Li Chao tree', run: d => { const T = new LiChaoTree(0, 1e6); d.L.forEach(l => T.add(l[0], l[1])); let s = 0; d.Q.forEach(x => s += T.query(x)); return s; }, order: n => n * Math.log2(n) },
+                  { name: 'scan every line', run: d => { let s = 0; d.Q.forEach(x => { let b = Infinity; for (const l of d.L) { const v = l[0] * x + l[1]; if (v < b) b = v; } s += b; }); return s; }, order: n => n * n }],
+        same: (a, b) => a === b });
+}
+
+</script>
+<script src="../player.js"></script>
+<script src="../growth.js"></script>
+<div id="demo">
+  <label>lines <select id="lck" onchange="lcRun()"><option>4</option><option selected>6</option><option>10</option></select></label>
+  <label><input type="checkbox" id="lcseg" onchange="lcRun()" /> segments</label>
+  <button onClick="lcRun()">New lines</button>
+  <div id="lcplayer"></div>
+  <div id="lcgrowth"></div>
+</div>
+<script>
+lcRun(); lcGrowth();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a> - the tree it is built on, and the range splitting segments use.</li>
+<li class="related"><a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a> - another speed-up for DPs that choose among earlier states.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

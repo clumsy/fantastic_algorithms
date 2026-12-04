@@ -130,4 +130,6 @@ PAIRS = [
     ("chinese-remainder", "extended-euclid", "solving congruences whose moduli are not coprime", "computing in residues and rebuilding the number with Garner's algorithm"),
     ("chinese-remainder", "karatsuba", "multiplying big numbers directly instead", "multiplying big numbers through their residues"),
     ("chinese-remainder", "fft", "the transform that multi-modular multiplication runs in each residue", None),
+    ("li-chao-tree", "convex-hull-trick", "the envelope kept explicitly, when slopes arrive sorted", "lines in any order, without keeping the envelope"),
+    ("li-chao-tree", "divide-and-conquer-dp", "another speed-up for DPs that choose among earlier states", None),
 ]

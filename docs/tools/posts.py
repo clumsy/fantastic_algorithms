@@ -380,4 +380,7 @@ POSTS = [
     ('chinese-remainder', 'The Chinese Remainder Theorem',
      "A number is its remainders modulo coprime moduli: compute in small residues, then rebuild the result with Gauss's formula or Garner's mixed-radix algorithm.",
      ['numeric']),
+    ('li-chao-tree', 'Li Chao Trees',
+     'The lowest of a set of lines at any x, with lines and queries in any order, in O(log U): a segment tree where each node keeps the line that wins at its midpoint.',
+     ['data structures', 'geometry', 'dynamic programming']),
 ]

@@ -375,6 +375,9 @@ TEXT = {
 "chinese-remainder": (
  "$O(k^2)$ small-number operations for Garner's algorithm with $k$ moduli, plus the final big-number sum; Gauss's formula needs $k$ multiplications of numbers as large as $M$.",
  "$O(k)$ digits, plus the $O(k^2)$ inverses $m_j^{-1} \\bmod m_i$ if they are precomputed."),
+"li-chao-tree": (
+ "$O(\\log U)$ per line insertion and per query for $U$ possible values of $x$; $O(\\log^2 U)$ per segment, which is split over $O(\\log U)$ nodes.",
+ "$O(n)$ nodes for $n$ lines (nodes are made only when a line reaches them); $O(n \\log U)$ for segments."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -504,4 +507,5 @@ SHORT = {
 "wilson": ("expected mean hitting time", "$O(V)$"),
 "low-discrepancy": ("$O(\\log i)$ per point", "$O(1)$"),
 "chinese-remainder": ("$O(k^2)$ small operations", "$O(k)$"),
+"li-chao-tree": ("$O(\\log U)$ per operation", "$O(n)$"),
 }
