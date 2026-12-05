@@ -458,4 +458,7 @@ POSTS = [
     ('online-matching', 'Online Bipartite Matching by Ranking',
      'Match arrivals immediately and for good: greedy gets half the maximum, and one random order of the known side, fixed in advance, gets 1 - 1/e, the best possible.',
      ['graphs', 'randomized', 'streaming']),
+    ('weighted-matching', 'Maximum Weight Matching (Weighted Blossom)',
+     "The heaviest matching in a general graph, by Edmonds' primal-dual blossom method: prices on vertices and odd sets, adjusted until the matching and its bound meet.",
+     ['graphs']),
 ]

@@ -453,6 +453,9 @@ TEXT = {
 "online-matching": (
  "$O(n)$ for the random order, then $O(\\deg u)$ per arrival $u$: $O(n + m)$ in all.",
  "$O(n)$ for the order and the matched slots."),
+"weighted-matching": (
+ "$O(V^3)$ with slack arrays: at most $V/2$ phases of $O(V^2)$ each; $O(VE + V^2 \\log V)$ with Gabow's data structures.",
+ "$O(V^2)$ for the weight matrix and the blossoms' best edges."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -608,4 +611,5 @@ SHORT = {
 "auction-algorithm": ("$O(n^3 \\log(nC))$ with scaling", "$O(n^2)$"),
 "tutte-matrix": ("$O(n^3)$", "$O(n^2)$"),
 "online-matching": ("$O(n + m)$", "$O(n)$"),
+"weighted-matching": ("$O(V^3)$", "$O(V^2)$"),
 }

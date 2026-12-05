@@ -200,4 +200,8 @@ PAIRS = [
     ('online-matching', 'hopcroft-karp', 'the offline maximum matching, with the whole graph in hand', 'matching when the graph arrives one vertex at a time'),
     ('online-matching', 'power-of-two-choices', 'another online assignment improved by a little randomness', None),
     ('online-matching', 'reservoir-sampling', 'another one-pass decision made on arrival', None),
+    ('weighted-matching', 'blossom', 'the unweighted algorithm whose search and shrinking it reuses', 'the weighted version, with prices on vertices and blossoms'),
+    ('weighted-matching', 'hungarian', 'the bipartite case, with prices on vertices only', 'the same prices in a general graph, plus prices on odd sets'),
+    ('weighted-matching', 'auction-algorithm', 'another price-based method, for bipartite graphs', None),
+    ('weighted-matching', 'simplex', 'the linear program and dual behind the prices', None),
 ]

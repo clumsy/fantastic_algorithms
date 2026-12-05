@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="480pt" height="200pt" viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M30,50 L92,50" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="61.0" y="40.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2</text>
+<path d="M92,50 L154,50" fill="none" stroke="red" stroke-width="3"/>
+<text x="123.0" y="40.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">3</text>
+<path d="M154,50 L216,50" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="185.0" y="40.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2</text>
+<circle cx="30" cy="50" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="30" y="55" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">a</text>
+<circle cx="92" cy="50" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="92" y="55" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">b</text>
+<circle cx="154" cy="50" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="154" y="55" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">c</text>
+<circle cx="216" cy="50" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="216" y="55" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">d</text>
+<text x="16" y="84" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">greedy: 3</text>
+<path d="M30,130 L92,130" fill="none" stroke="red" stroke-width="3"/>
+<text x="61.0" y="120.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">2</text>
+<path d="M92,130 L154,130" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="123.0" y="120.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">3</text>
+<path d="M154,130 L216,130" fill="none" stroke="red" stroke-width="3"/>
+<text x="185.0" y="120.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">2</text>
+<circle cx="30" cy="130" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="30" y="135" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">a</text>
+<circle cx="92" cy="130" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="92" y="135" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">b</text>
+<circle cx="154" cy="130" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="154" y="135" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">c</text>
+<circle cx="216" cy="130" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="216" y="135" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">d</text>
+<text x="16" y="164" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">optimum: 4</text>
+<path d="M370.0,33.0 L316.3064249653648,125.99999999999999" fill="none" stroke="blue" stroke-width="2"/>
+<text x="329.2968060221314" y="75.5" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">1/2</text>
+<path d="M316.3064249653648,125.99999999999999 L423.69357503463516,126.00000000000003" fill="none" stroke="blue" stroke-width="2"/>
+<text x="370.0" y="146.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">1/2</text>
+<path d="M423.69357503463516,126.00000000000003 L370.0,33.0" fill="none" stroke="blue" stroke-width="2"/>
+<text x="410.7031939778686" y="75.50000000000001" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">1/2</text>
+<circle cx="370.0" cy="33.0" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="370.0" y="38.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">u</text>
+<circle cx="316.3064249653648" cy="125.99999999999999" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="316.3064249653648" y="131.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">v</text>
+<circle cx="423.69357503463516" cy="126.00000000000003" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="423.69357503463516" y="131.00000000000003" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">w</text>
+<text x="370" y="186" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">1/2 + 1/2 + 1/2 = 3/2 &gt; 1</text>
+</svg>

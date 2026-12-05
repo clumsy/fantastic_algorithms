@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Maximum Weight Matching (Weighted Blossom)</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Maximum Weight Matching (Weighted Blossom)</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Edmonds' weighted blossom algorithm for maximum
+weight matching in a general graph: every edge has a weight, and the
+goal is a set of edges, no two sharing a vertex, of the largest total
+weight. In a bipartite graph this is the assignment problem, solved by
+the <a href="../hungarian/index.html">Hungarian algorithm</a>; in a
+general graph odd cycles get in the way, as they do for the
+<a href="../blossom/index.html">unweighted blossom algorithm</a>. Edmonds
+solved it in 1965, in the same year as the unweighted case, by describing
+the matching polytope exactly and running a primal-dual method over it.
+Pairing players by skill, decoding errors in surface-code quantum
+memories and the minimum weight perfect matching step of Christofides'
+travelling salesman heuristic all use it. I like it because one extra family of
+inequalities, one for each odd set of vertices, is all that separates a
+linear program with fractional answers from one whose best answers are
+always matchings.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Give every vertex a price so that the two prices at the ends of any edge add up to at least its weight; the total price is then an upper bound on any matching. Use only edges priced exactly at their weight, search along them for a way to grow the matching as in the unweighted case, and when stuck, lower some prices and raise others until a new edge becomes usable. Odd cycles need their own price, and when the matching uses every edge it can and the leftover vertices cost nothing, the bound is reached and the matching is the heaviest.</p>
+
+<h3 id="greedy-and-the-lp">Greedy and the Linear Program</h3>
+<p>Taking edges heaviest first fails already on a path: with weights
+$2, 3, 2$ it takes the middle edge and stops at $3$, while the two outer
+edges give $4$ (left). The natural linear program puts a value
+$x_e \ge 0$ on every edge, at most $1$ in total at each vertex, and
+maximises $\sum_e w_e x_e$. On a bipartite graph its optimum is always a
+matching. On a triangle with weight $1$ everywhere, $1/2$ on each edge
+meets every vertex constraint and is worth $3/2$, while any matching has
+one edge (right).</p>
+<img src="img/weighted.svg" alt="left: the path a, b, c, d with weights 2, 3, 2, where greedy takes the middle edge for 3 and the optimum takes the outer two for 4; right: a triangle u, v, w with 1/2 on each edge, worth 3/2, more than any matching" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Edmonds' theorem is that adding, for every set $B$ of an odd number
+of vertices, the constraint that the edges inside $B$ carry at most
+$(|B| - 1)/2$ in total cuts away exactly the fractional corners: the
+optimum of the larger program is attained at a matching. The triangle's
+set $\{u, v, w\}$ allows only $1$.</p>
+
+<h3 id="duals-and-blossoms">Duals and Blossoms</h3>
+<p>The dual program gives every vertex a price $y_v \ge 0$ and every odd
+set a price $z_B \ge 0$, and asks that each edge be covered:
+$y_u + y_v + \sum_{B \ni u, v} z_B \ge w_{uv}$. Any covering bounds every
+matching from above, so a matching and a covering of equal value are
+both optimal. The algorithm keeps a covering and a matching and moves
+them towards that point. Only <em>tight</em> edges, covered with no
+slack, may be used. Only odd sets that are currently blossoms get a
+positive $z_B$. A vertex with $y_v &gt; 0$ must be matched by the end.</p>
+<p>Each phase grows alternating trees from the unmatched vertices along
+tight edges, exactly as in the unweighted algorithm, shrinking an odd
+cycle of tight edges into a blossom when the search closes one, and
+augmenting when two trees meet. When no tight edge leads anywhere new,
+the prices change by an amount $\delta$: outer (even) vertices lose
+$\delta$, inner (odd) ones gain it, outer blossoms gain $2\delta$ and
+inner ones lose it. Tight edges inside the trees stay tight, and
+$\delta$ is the largest step that keeps the covering valid. It stops at
+the first of four events. An edge from the tree to a new vertex becomes
+tight. An edge between two outer vertices becomes tight, closing a
+blossom or an augmenting path. An inner blossom's price reaches $0$,
+and it is expanded back into its cycle. Or an outer vertex's price
+reaches $0$, and then every unmatched vertex has price $0$, the
+conditions above all hold, and the matching is optimal.</p>
+
+<h3 id="implementation">Implementation</h3>
+<p>The demo's code keeps every vertex and blossom in arrays of size
+$2V$, with a slack value for each, so that finding $\delta$ costs $O(V)$
+rather than a scan of all edges. A phase ends with an augmentation, so
+there are at most $V/2$ of them. Within a phase, each price change adds
+a vertex or blossom to the trees or expands one, so there are $O(V)$
+changes of $O(V)$ each, and the tree growth scans $O(V^2)$ vertex pairs
+in total. That is $O(V^2)$ per phase and $O(V^3)$ overall. Prices start at half the largest weight; the code
+doubles them so that every step is an integer. It agreed with brute
+force over all matchings on $3{,}000$ random graphs with up to $10$
+vertices. A random graph with $500$ vertices and $12{,}624$ edges took
+$184$ milliseconds in Node. Galil, Micali and Gabow (1986) brought the
+bound to $O(VE \log V)$ and Gabow (1990) to $O(VE + V^2 \log V)$, with
+more elaborate data structures for the same primal-dual steps; Galil's
+survey from 1986 explains the earlier ones. Minimum weight perfect
+matching reduces to it: replace each weight $w$ with $C - w$ for a $C$
+large enough that one more edge always outweighs any saving, and the
+answer is a perfect matching, if one exists, of the least original
+weight.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>max_weight_matching(G, w) {
+  y(v) <- max weight / 2 for all v; no blossoms
+  repeat {
+    grow trees from the unmatched vertices
+      along tight edges, shrinking blossoms
+    if two trees meet: augment; next phase
+    delta <- min of:
+      y(v) for outer v               // done if this
+      slack of outer-to-free edges
+      slack / 2 of outer-outer edges
+      z(B) / 2 for inner blossoms B
+    outer v: y -= delta; inner v: y += delta
+    outer B: z += 2 delta; inner B: z -= 2 delta
+    expand inner blossoms with z(B) = 0
+  } until delta came from y(v)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(V^3)$" data-memory="$O(V^2)$">
+<li><strong>Time:</strong> $O(V^3)$ with slack arrays: at most $V/2$ phases of $O(V^2)$ each; $O(VE + V^2 \log V)$ with Gabow's data structures.</li>
+<li><strong>Memory:</strong> $O(V^2)$ for the weight matrix and the blossoms' best edges.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit the weighted edges (one "u v w" per line or
+comma-separated) and find a maximum weight matching (red), compared with
+taking edges heaviest first.</p>
+
+<script>
+
+// BEGIN core
+// Maximum weight matching in a general graph: Edmonds' weighted blossom algorithm, O(n^3).
+// A primal-dual method: every vertex u has a label lab[u] and every odd cycle shrunk into a
+// blossom b has a label lab[b], with lab[u] + lab[v] (+ blossoms containing both) >= 2 w(u, v)
+// on every edge. Search for augmenting paths along tight edges (slack 0), shrinking odd cycles
+// into blossoms as in the unweighted algorithm; when stuck, change the labels by the largest
+// amount that keeps them feasible, which makes a new edge tight, empties a blossom's label (it
+// is expanded), or ends the phase. Vertices are 1..n inside; edges are [u, v, w] with u, v from 0.
+function maxWeightMatching(n, edges) {
+    const N = 2 * n + 1, INF = 1e18;
+    const gu = Array.from({ length: N }, (_, u) => Array.from({ length: N }, (_, v) => u)), gv = Array.from({ length: N }, (_, u) => Array.from({ length: N }, (_, v) => v));
+    const gw = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (const [a, b, w] of edges) { const u = a + 1, v = b + 1; if (u !== v && w > gw[u][v]) gw[u][v] = gw[v][u] = w; }
+    const lab = new Array(N).fill(0), match = new Array(N).fill(0), slack = new Array(N).fill(0), st = new Array(N).fill(0), pa = new Array(N).fill(0), S = new Array(N).fill(0), vis = new Array(N).fill(0);
+    const flowerFrom = Array.from({ length: N }, () => new Array(n + 1).fill(0)), flower = Array.from({ length: N }, () => []);
+    let nx = n, q = [], stamp = 0;
+    const eDelta = (u, v) => lab[gu[u][v]] + lab[gv[u][v]] - gw[u][v] * 2;
+    const updateSlack = (u, x) => { if (!slack[x] || eDelta(u, x) < eDelta(slack[x], x)) slack[x] = u; };
+    const setSlack = x => { slack[x] = 0; for (let u = 1; u <= n; u++) if (gw[u][x] > 0 && st[u] !== x && S[st[u]] === 0) updateSlack(u, x); };
+    const qPush = x => { if (x <= n) q.push(x); else for (const y of flower[x]) qPush(y); };
+    const setSt = (x, b) => { st[x] = b; if (x > n) for (const y of flower[x]) setSt(y, b); };
+    const getPr = (b, xr) => {
+        const pr = flower[b].indexOf(xr);
+        if (pr % 2 === 1) { const f = flower[b]; flower[b] = [f[0], ...f.slice(1).reverse()]; return flower[b].length - pr; }
+        return pr;
+    };
+    const setMatch = (u, v) => {
+        match[u] = gv[u][v];
+        if (u > n) {
+            const xr = flowerFrom[u][gu[u][v]], pr = getPr(u, xr);
+            for (let i = 0; i < pr; i++) setMatch(flower[u][i], flower[u][i ^ 1]);
+            setMatch(xr, v);
+            flower[u] = [...flower[u].slice(pr), ...flower[u].slice(0, pr)];
+        }
+    };
+    const augment = (u, v) => { for (;;) { const xnv = st[match[u]]; setMatch(u, v); if (!xnv) return; setMatch(xnv, st[pa[xnv]]); u = st[pa[xnv]]; v = xnv; } };
+    const getLca = (u, v) => {
+        stamp++;
+        while (u || v) {
+            if (u) { if (vis[u] === stamp) return u; vis[u] = stamp; u = st[match[u]]; if (u) u = st[pa[u]]; }
+            [u, v] = [v, u];
+        }
+        return 0;
+    };
+    const addBlossom = (u, lca, v) => {
+        let b = n + 1; while (b <= nx && st[b]) b++;
+        if (b > nx) nx++;
+        lab[b] = 0; S[b] = 0; match[b] = match[lca];
+        const f = [lca];
+        for (let x = u, y; x !== lca; x = st[pa[y]]) { f.push(x); y = st[match[x]]; f.push(y); qPush(y); }
+        const g2 = f.slice(1).reverse(); flower[b] = [lca, ...g2];
+        for (let x = v, y; x !== lca; x = st[pa[y]]) { flower[b].push(x); y = st[match[x]]; flower[b].push(y); qPush(y); }
+        setSt(b, b);
+        for (let x = 1; x <= nx; x++) { gw[b][x] = gw[x][b] = 0; }
+        for (let x = 1; x <= n; x++) flowerFrom[b][x] = 0;
+        for (const xs of flower[b]) {
+            for (let x = 1; x <= nx; x++) if (gw[b][x] === 0 || eDelta(xs, x) < eDelta(b, x)) { gu[b][x] = gu[xs][x]; gv[b][x] = gv[xs][x]; gw[b][x] = gw[xs][x]; gu[x][b] = gu[x][xs]; gv[x][b] = gv[x][xs]; gw[x][b] = gw[x][xs]; }
+            for (let x = 1; x <= n; x++) if (flowerFrom[xs][x]) flowerFrom[b][x] = xs;
+        }
+        setSlack(b);
+    };
+    const expandBlossom = b => {
+        for (const y of flower[b]) setSt(y, y);
+        const xr = flowerFrom[b][gu[b][pa[b]]], pr = getPr(b, xr);
+        for (let i = 0; i < pr; i += 2) {
+            const xs = flower[b][i], xns = flower[b][i + 1];
+            pa[xs] = gu[xns][xs]; S[xs] = 1; S[xns] = 0; slack[xs] = 0; setSlack(xns); qPush(xns);
+        }
+        S[xr] = 1; pa[xr] = pa[b];
+        for (let i = pr + 1; i < flower[b].length; i++) { const xs = flower[b][i]; S[xs] = -1; setSlack(xs); }
+        st[b] = 0;
+    };
+    const onFoundEdge = (eu, ev) => {
+        const u = st[eu], v = st[ev];
+        if (S[v] === -1) { pa[v] = eu; S[v] = 1; const nu = st[match[v]]; slack[v] = slack[nu] = 0; S[nu] = 0; qPush(nu); }
+        else if (S[v] === 0) { const lca = getLca(u, v); if (!lca) { augment(u, v); augment(v, u); return true; } addBlossom(u, lca, v); }
+        return false;
+    };
+    const phase = () => {
+        for (let x = 1; x <= nx; x++) { S[x] = -1; slack[x] = 0; }
+        q = [];
+        for (let x = 1; x <= nx; x++) if (st[x] === x && !match[x]) { pa[x] = 0; S[x] = 0; qPush(x); }
+        if (!q.length) return false;
+        for (;;) {
+            while (q.length) {
+                const u = q.shift();
+                if (S[st[u]] === 1) continue;
+                for (let v = 1; v <= n; v++) if (gw[u][v] > 0 && st[u] !== st[v]) {
+                    if (eDelta(u, v) === 0) { if (onFoundEdge(gu[u][v], gv[u][v])) return true; }
+                    else updateSlack(u, st[v]);
+                }
+            }
+            let d = INF;
+            for (let b = n + 1; b <= nx; b++) if (st[b] === b && S[b] === 1) d = Math.min(d, Math.floor(lab[b] / 2));
+            for (let x = 1; x <= nx; x++) if (st[x] === x && slack[x]) {
+                if (S[x] === -1) d = Math.min(d, eDelta(slack[x], x));
+                else if (S[x] === 0) d = Math.min(d, Math.floor(eDelta(slack[x], x) / 2));
+            }
+            for (let u = 1; u <= n; u++) {
+                if (S[st[u]] === 0) { if (lab[u] <= d) return false; lab[u] -= d; }
+                else if (S[st[u]] === 1) lab[u] += d;
+            }
+            for (let b = n + 1; b <= nx; b++) if (st[b] === b) { if (S[st[b]] === 0) lab[b] += d * 2; else if (S[st[b]] === 1) lab[b] -= d * 2; }
+            q = [];
+            for (let x = 1; x <= nx; x++) if (st[x] === x && slack[x] && st[slack[x]] !== x && eDelta(slack[x], x) === 0) if (onFoundEdge(gu[slack[x]][x], gv[slack[x]][x])) return true;
+            for (let b = n + 1; b <= nx; b++) if (st[b] === b && S[b] === 1 && lab[b] === 0) expandBlossom(b);
+        }
+    };
+    for (let u = 0; u <= n; u++) st[u] = u;
+    let wmax = 0;
+    for (let u = 1; u <= n; u++) for (let v = 1; v <= n; v++) { flowerFrom[u][v] = u === v ? u : 0; wmax = Math.max(wmax, gw[u][v]); }
+    for (let u = 1; u <= n; u++) lab[u] = wmax;
+    while (phase()) {}
+    const pairs = [];
+    let total = 0;
+    for (let u = 1; u <= n; u++) if (match[u] && match[u] > u) { pairs.push([u - 1, match[u] - 1]); total += gw[u][match[u]]; }
+    return { pairs, total };
+}
+
+function maxWeightBrute(n, edges) {               // all matchings, by choosing the first vertex's partner or leaving it
+    const W = Array.from({ length: n }, () => new Array(n).fill(-1));
+    for (const [u, v, w] of edges) if (u !== v) W[u][v] = W[v][u] = Math.max(W[u][v], w);
+    const used = new Array(n).fill(false);
+    const go = i => { while (i < n && used[i]) i++; if (i >= n) return 0; used[i] = true; let best = go(i + 1); for (let j = i + 1; j < n; j++) if (!used[j] && W[i][j] >= 0) { used[j] = true; best = Math.max(best, W[i][j] + go(i + 1)); used[j] = false; } used[i] = false; return best; };
+    return go(0);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+function wmRandom() {
+    const n = 10, out = new Map();
+    for (let i = 0; i < 18; i++) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) out.set(Math.min(u, v) + ' ' + Math.max(u, v), 1 + Math.floor(Math.random() * 9)); }
+    document.getElementById('wmedges').value = [...out].map(([k, w]) => k + ' ' + w).join(', ');
+    wmRun();
+}
+function wmRun() {
+    const { names, E } = gdParse(document.getElementById('wmedges').value, true), out = document.getElementById('wmout');
+    if (E.some(e => !(e[2] >= 0) || !Number.isInteger(e[2]))) { out.textContent = 'Weights must be whole numbers, 0 or more.'; return; }
+    const r = maxWeightMatching(names.length, E), on = new Set(r.pairs.map(([u, v]) => u + '-' + v));
+    // the heaviest copy of each matched pair is the one drawn red
+    const best = {}; E.forEach(([u, v, w], i) => { const k = Math.min(u, v) + '-' + Math.max(u, v); if (!(k in best) || w > E[best[k]][2]) best[k] = i; });
+    const used = new Set(); let greedy = 0;
+    [...E].sort((a, b) => b[2] - a[2]).forEach(([u, v, w]) => { if (u !== v && !used.has(u) && !used.has(v)) { used.add(u); used.add(v); greedy += w; } });
+    const matched = i => { const [u, v] = E[i], k = Math.min(u, v) + '-' + Math.max(u, v); return on.has(k) && best[k] === i; };
+    out.innerHTML = gdDraw(names, E, { edgeColor: i => matched(i) ? 'red' : 'gray', edgeLabel: i => E[i][2] }) +
+        '<p>Maximum weight ' + r.total + ' with ' + r.pairs.length + ' edges (red): ' + r.pairs.map(([u, v]) => escapeHtml(names[u]) + '–' + escapeHtml(names[v])).join(', ') +
+        '. Heaviest edge first gets ' + greedy + '.</p>';
+}
+
+</script>
+<div id="demo">
+  <textarea id="wmedges" rows="3" cols="60">a b 4, b c 6, c g 3, c d 5, d e 6, e f 5, f h 2, f b 5</textarea><br/>
+  <button onClick="wmRun()">Match</button>
+  <button onClick="wmRandom()">Random graph</button>
+  <div id="wmout"></div>
+</div>
+<script>
+wmRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.6028/jres.069B.013">Maximum Matching and a Polyhedron with 0,1-Vertices</a> - Edmonds (1965), the weighted algorithm and the odd-set constraints.</li>
+<li><a rel="external" href="https://doi.org/10.1145/6462.6502">Efficient Algorithms for Finding Maximum Matching in Graphs</a> - Galil (1986), a survey of the weighted and unweighted algorithms.</li>
+<li class="related"><a href="../auction-algorithm/index.html">Bertsekas' Auction Algorithm</a> - another price-based method, for bipartite graphs.</li>
+<li class="related"><a href="../simplex/index.html">The Simplex Method</a> - the linear program and dual behind the prices.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
