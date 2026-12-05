@@ -449,4 +449,7 @@ POSTS = [
     ('stable-roommates', 'Stable Roommates by Irving',
      'Pair up people who rank each other so no two would rather be together, or prove it impossible: proposals as in Gale-Shapley, then rotations of second choices.',
      ['graphs', 'combinatorics']),
+    ('auction-algorithm', "Bertsekas' Auction Algorithm",
+     'The assignment problem as an auction: people bid for their best object at current prices, raising them by the gap to their second choice, until everyone holds one.',
+     ['graphs', 'numeric']),
 ]

@@ -444,6 +444,9 @@ TEXT = {
 "stable-roommates": (
  "$O(n^2)$ with a careful implementation, linear in the size of the preference lists; the code here is $O(n^3)$ for clarity.",
  "$O(n^2)$ for the preference lists."),
+"auction-algorithm": (
+ "$O(n^2 C)$ per round in the worst case for benefits up to $C$ (each bid costs $O(n)$); with $\\varepsilon$-scaling, $O(n^3 \\log(nC))$ for dense problems.",
+ "$O(n^2)$ for the benefits, $O(n)$ for prices and owners."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -596,4 +599,5 @@ SHORT = {
 "ukkonen": ("$O(n)$ build, $O(m)$ search", "$O(n)$"),
 "main-lorentz": ("$O(n \\log n)$ + output", "$O(n)$"),
 "stable-roommates": ("$O(n^2)$", "$O(n^2)$"),
+"auction-algorithm": ("$O(n^3 \\log(nC))$ with scaling", "$O(n^2)$"),
 }

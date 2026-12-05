@@ -191,4 +191,7 @@ PAIRS = [
     ('main-lorentz', 'manacher', 'palindromes, the mirrored kind of repetition', 'squares, the repeated kind'),
     ('stable-roommates', 'gale-shapley', 'the two-sided version, where a stable matching always exists', 'the one-sided version, where it may not'),
     ('stable-roommates', 'blossom', 'maximum matching in general graphs, the unweighted counterpart', None),
+    ('auction-algorithm', 'hungarian', 'the same problem by potentials and augmenting paths', 'the same problem by bidding'),
+    ('auction-algorithm', 'min-cost-flow', 'assignment as a minimum-cost flow', None),
+    ('auction-algorithm', 'simplex', 'the linear program whose duals the prices are', None),
 ]
