@@ -450,6 +450,9 @@ TEXT = {
 "tutte-matrix": (
  "$O(n^3)$ for one Gaussian elimination modulo $p$ (matrix multiplication time with fast algorithms); finding the matching by self-reduction as here costs $O(m)$ eliminations.",
  "$O(n^2)$ for the matrix."),
+"online-matching": (
+ "$O(n)$ for the random order, then $O(\\deg u)$ per arrival $u$: $O(n + m)$ in all.",
+ "$O(n)$ for the order and the matched slots."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -604,4 +607,5 @@ SHORT = {
 "stable-roommates": ("$O(n^2)$", "$O(n^2)$"),
 "auction-algorithm": ("$O(n^3 \\log(nC))$ with scaling", "$O(n^2)$"),
 "tutte-matrix": ("$O(n^3)$", "$O(n^2)$"),
+"online-matching": ("$O(n + m)$", "$O(n)$"),
 }

@@ -455,4 +455,7 @@ POSTS = [
     ('tutte-matrix', 'Matching by Random Matrices',
      "A perfect matching exists exactly when the Tutte matrix's determinant is nonzero: fill it with random numbers mod a prime, and the rank gives the maximum matching size.",
      ['graphs', 'randomized', 'numeric']),
+    ('online-matching', 'Online Bipartite Matching by Ranking',
+     'Match arrivals immediately and for good: greedy gets half the maximum, and one random order of the known side, fixed in advance, gets 1 - 1/e, the best possible.',
+     ['graphs', 'randomized', 'streaming']),
 ]

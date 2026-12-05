@@ -197,4 +197,7 @@ PAIRS = [
     ('tutte-matrix', 'blossom', 'the combinatorial way to the same matchings, through odd cycles', 'the algebraic way, with no blossoms at all'),
     ('tutte-matrix', 'freivalds', 'another randomised check with one-sided error, also on matrices', None),
     ('tutte-matrix', 'gauss-jordan', 'the elimination that computes the rank', None),
+    ('online-matching', 'hopcroft-karp', 'the offline maximum matching, with the whole graph in hand', 'matching when the graph arrives one vertex at a time'),
+    ('online-matching', 'power-of-two-choices', 'another online assignment improved by a little randomness', None),
+    ('online-matching', 'reservoir-sampling', 'another one-pass decision made on arrival', None),
 ]
