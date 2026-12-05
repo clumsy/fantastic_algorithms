@@ -438,6 +438,9 @@ TEXT = {
 "ukkonen": (
  "$O(n)$ to build for a fixed alphabet ($O(n \\log \\sigma)$ with sorted children); $O(m)$ to test a pattern of length $m$, plus the number of occurrences to count them.",
  "$O(n)$: at most $2n$ nodes, each edge label stored as two positions in the text."),
+"main-lorentz": (
+ "$O(n \\log n)$ plus the size of the output: $O(n)$ per level for the Z-functions, $\\log_2 n$ levels; squares come in contiguous groups, $O(n \\log n)$ of them.",
+ "$O(n)$ for the Z-arrays of one level, plus the recursion."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -588,4 +591,5 @@ SHORT = {
 "knuth-optimization": ("$O(n^2)$", "$O(n^2)$"),
 "lattice-points": ("$O(\\log m)$", "$O(1)$"),
 "ukkonen": ("$O(n)$ build, $O(m)$ search", "$O(n)$"),
+"main-lorentz": ("$O(n \\log n)$ + output", "$O(n)$"),
 }

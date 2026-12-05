@@ -186,4 +186,7 @@ PAIRS = [
     ('ukkonen', 'suffix-array', 'the same information in a sorted array, using less memory', 'the tree the suffix array flattens'),
     ('ukkonen', 'suffix-automaton', 'the automaton for all substrings, built online the same way', 'the tree of all suffixes, built online'),
     ('ukkonen', 'aho-corasick', 'a trie of patterns instead of suffixes', None),
+    ('main-lorentz', 'z-algorithm', 'the match lengths it reads at every level', 'finding all squares with Z-functions'),
+    ('main-lorentz', 'lyndon-factorization', 'other structure in repetitive strings', None),
+    ('main-lorentz', 'manacher', 'palindromes, the mirrored kind of repetition', 'squares, the repeated kind'),
 ]

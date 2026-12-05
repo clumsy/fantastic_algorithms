@@ -443,4 +443,7 @@ POSTS = [
     ('ukkonen', "Suffix Trees by Ukkonen's Algorithm",
      'Every suffix of a text as a path in one compressed tree, built left to right in O(n): open leaves, an active point, and suffix links instead of rescanning.',
      ['strings', 'data structures']),
+    ('main-lorentz', 'Main-Lorentz: Finding All Squares',
+     'Every tandem repeat uu of a string in O(n log n) groups: split in half, recurse, and find the squares straddling the cut with four Z-functions.',
+     ['strings']),
 ]

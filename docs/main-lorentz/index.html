@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Main-Lorentz: Finding All Squares</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Main-Lorentz: Finding All Squares</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Main-Lorentz algorithm, which finds all the
+<em>squares</em> of a string, substrings of the form $uu$ like
+<code>abab</code> or <code>aa</code>, also called tandem repeats.
+Checking every start and length is $O(n^3)$ with direct comparison, or
+$O(n^2)$ with a little care. Main and Lorentz showed in 1984 that divide
+and conquer with the <a href="../z-algorithm/index.html">Z-algorithm</a>
+finds them all in $O(n \log n)$ time, reporting squares in groups so that
+the output, which can itself be quadratic for strings like
+<code>aaaa…</code>, does not dominate. Tandem repeats matter in DNA, where
+repeated segments are markers for genetic fingerprinting and for disease,
+in compression, and in combinatorics on words, where a square-free word
+over three letters exists in any length (Thue, 1906). I like it because
+splitting a string in half leaves only one kind of square to find
+cleverly: the kind that straddles the cut.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Cut the string in half. Any repeated block either sits wholly in one half, which is the same problem twice over, or straddles the cut. For a straddling one, pick where its second copy starts: the copy must agree with the first copy on both sides of the cut, and how far the agreement reaches on each side can be read off precomputed match lengths. If the two reaches together cover the block, a repeat is there.</p>
+
+<h3 id="squares-across-the-middle">Squares Across the Middle</h3>
+<p>Split $s$ into a left half $u$ and a right half $v$. Every square lies
+inside $u$, inside $v$, or crosses the boundary; the first two kinds are
+found by recursion, so the work is in the third. Take a crossing square
+whose first copy of the repeated half ends at or before the boundary, a
+"left" square (the right ones are symmetric). Fix the position where the
+second copy starts, at distance $l$ before the boundary: then the half
+has length exactly $l$, and the square exists for some offset when two
+things line up. A suffix of $u$ before that position must match the end
+of the second copy before the boundary, and a prefix of $v$ must match the
+start of the first copy after it. The longest such matches, $k_1$ and
+$k_2$, come straight from Z-functions of $u$ reversed and of $v$ joined
+with $u$: if $k_1 + k_2 \ge l$, every split $l_1$ of the half with
+$l - k_2 \le l_1 \le k_1$ gives a square.</p>
+<img src="img/split.svg" alt="the string abcababcabab split into halves u and v; four squares cross the boundary and are drawn as red pairs of equal bars, one square lies entirely inside v and is drawn in grey" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>Each level of the recursion computes four Z-functions over strings of
+total length $O(n)$, then one constant-time check per position, so the
+level is $O(n)$ apart from the output, and there are $\log_2 n$ levels.
+The squares found for one position form a contiguous range of offsets,
+so they can be reported as $O(n \log n)$ groups even when there are
+$\Theta(n^2)$ individual squares, as in <code>aaaa…</code>. The tests
+compare every square against brute force on $2000$ random strings, and
+check a $200$-letter square-free ternary word derived from the
+Thue-Morse sequence.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>squares(s) {
+  if |s| < 2: return
+  u, v <- the two halves of s; squares(u); squares(v)
+  z1 <- Z(reverse u); z2 <- Z(v # u); z3 <- Z(reverse u # reverse v); z4 <- Z(v)
+  for each centre position c {
+    l <- its distance from the boundary (the half-length)
+    k1, k2 <- the two matches around it, from the Z-arrays
+    if k1 + k2 >= l: report the squares for every split l1 in [l - k2, k1]
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$ + output" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \log n)$ plus the size of the output: $O(n)$ per level for the Z-functions, $\log_2 n$ levels; squares come in contiguous groups, $O(n \log n)$ of them.</li>
+<li><strong>Memory:</strong> $O(n)$ for the Z-arrays of one level, plus the recursion.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Type a string to list its squares, drawn as pairs of equal bars under
+it. Try a run of one letter, the Fibonacci word or Thue-Morse.</p>
+
+<script>
+
+// BEGIN core
+// Main-Lorentz: find squares (tandem repeats) uu in a string in O(n log n) by divide and
+// conquer. Split s into halves L and R; squares inside one half are found recursively, and a
+// square crossing the middle has its centre in L or in R. For a centre in L at distance k
+// from the end of L, a square of half-length len exists when the part of u in L and the part
+// in R line up: with Z-functions, that is two lookups per length. Each level does O(n) work.
+function zFunction(s) {
+    const n = s.length, z = new Array(n).fill(0);
+    for (let i = 1, l = 0, r = 0; i < n; i++) {
+        if (i < r) z[i] = Math.min(r - i, z[i - l]);
+        while (i + z[i] < n && s[z[i]] === s[i + z[i]]) z[i]++;
+        if (i + z[i] > r) { l = i; r = i + z[i]; }
+    }
+    return z;
+}
+
+const at = (z, i) => (i >= 0 && i < z.length ? z[i] : 0);
+
+// report(i, len): s[i .. i + 2 len) is a square
+function mainLorentz(s, report, shift = 0) {
+    const n = s.length; if (n < 2) return;
+    const nu = n >> 1, nv = n - nu, u = s.slice(0, nu), v = s.slice(nu);
+    const ru = u.split('').reverse().join(''), rv = v.split('').reverse().join('');
+    mainLorentz(u, report, shift); mainLorentz(v, report, shift + nu);
+    const SEP = '\u0001', z1 = zFunction(ru), z2 = zFunction(v + SEP + u), z3 = zFunction(ru + SEP + rv), z4 = zFunction(v);
+    for (let cntr = 0; cntr < n; cntr++) {
+        let l, k1, k2;
+        if (cntr < nu) { l = nu - cntr; k1 = at(z1, nu - cntr); k2 = at(z2, nv + 1 + cntr); }
+        else { l = cntr - nu + 1; k1 = at(z3, nu + nv - (cntr - nu)); k2 = at(z4, cntr - nu + 1); }
+        if (k1 + k2 >= l) {                        // squares with this centre and half-length l, at several offsets
+            const left = cntr < nu;
+            for (let l1 = Math.max(1, l - k2); l1 <= Math.min(l, k1); l1++) {
+                if (left && l1 === l) continue;
+                const l2 = l - l1, pos = left ? cntr - l1 : cntr - l1 - l2 - l1 + 1;
+                report(shift + pos, l);
+            }
+        }
+    }
+}
+
+function squares(s) {                             // every square occurrence (start, half-length), sorted
+    const out = new Set();
+    mainLorentz(s, (i, len) => out.add(i + ',' + len));
+    return [...out].map(x => x.split(',').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+function squaresNaive(s) {
+    const out = [];
+    for (let i = 0; i < s.length; i++) for (let len = 1; i + 2 * len <= s.length; len++) if (s.slice(i, i + len) === s.slice(i + len, i + 2 * len)) out.push([i, len]);
+    return out;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function mlRun() {
+    const s = document.getElementById('mls').value.slice(0, 40), out = document.getElementById('mlfig');
+    const sq = squares(s), n = s.length, C = Math.min(26, Math.floor(440 / Math.max(1, n)));
+    const shown = sq.slice(0, 40), H = 46 + shown.length * 12;
+    let svg = '<svg viewBox="0 0 480 ' + H + '" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the squares of the string">';
+    s.split('').forEach((ch, k) => svg += '<rect x="' + (20 + k * C) + '" y="6" width="' + C + '" height="24" fill="none" stroke="#999999"/><text x="' + (20 + k * C + C / 2) + '" y="23" text-anchor="middle" font-size="' + Math.min(14, C) + '">' + escapeHtml(ch) + '</text>');
+    const COL = ['blue', 'red', 'green', 'darkorange', 'purple', 'teal'];
+    shown.forEach(([i, l], k) => { const y = 38 + k * 12, c = COL[l % 6]; svg += '<rect x="' + (21 + i * C) + '" y="' + y + '" width="' + (l * C - 2) + '" height="8" fill="' + c + '" fill-opacity="0.35" stroke="' + c + '"/><rect x="' + (21 + (i + l) * C) + '" y="' + y + '" width="' + (l * C - 2) + '" height="8" fill="' + c + '" fill-opacity="0.35" stroke="' + c + '"/>'; });
+    out.innerHTML = svg + '</svg>';
+    const naive = squaresNaive(s).length;
+    document.getElementById('mlnote').textContent = sq.length + ' square' + (sq.length === 1 ? '' : 's') + (sq.length > 40 ? ' (the first 40 drawn)' : '') + '; brute force finds ' + naive + '.' + (sq.length ? ' The longest is "' + s.slice(sq.reduce((b, x) => x[1] > b[1] ? x : b)[0], sq.reduce((b, x) => x[1] > b[1] ? x : b)[0] + 2 * sq.reduce((b, x) => x[1] > b[1] ? x : b)[1]) + '".' : ' The string is square-free.');
+}
+function mlSet(kind) {
+    let w = '';
+    if (kind === 'run') w = 'aaaaaaaaaaaa';
+    if (kind === 'fib') { let a = 'b', b = 'a'; while (b.length < 34) [a, b] = [b, b + a]; w = b.slice(0, 34); }
+    if (kind === 'tm') { let t = '0'; while (t.length < 32) t += t.split('').map(c => c === '0' ? '1' : '0').join(''); w = t; }
+    if (kind === 'sf') { let t = '0'; while (t.length < 40) t += t.split('').map(c => c === '0' ? '1' : '0').join(''); for (let i = 0; i + 1 < t.length && w.length < 36; i++) w += t[i] === t[i + 1] ? 'a' : t[i] === '0' ? 'b' : 'c'; }
+    document.getElementById('mls').value = w; mlRun();
+}
+
+</script>
+<div id="demo">
+  <p><label>string <input id="mls" value="abcababcabab" maxlength="40" size="34" oninput="mlRun()" /></label></p>
+  <p><button onClick="mlSet('run')">a run of a</button> <button onClick="mlSet('fib')">Fibonacci word</button> <button onClick="mlSet('tm')">Thue-Morse</button> <button onClick="mlSet('sf')">square-free</button></p>
+  <div id="mlfig"></div>
+  <p id="mlnote"></p>
+</div>
+<script>
+mlRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0196-6774(84)90021-X">An O(n log n) Algorithm for Finding All Repetitions in a String</a> - Main and Lorentz (1984).</li>
+<li class="related"><a href="../lyndon-factorization/index.html">Lyndon Factorization</a> - other structure in repetitive strings.</li>
+<li class="related"><a href="../manacher/index.html">Manacher's Algorithm</a> - palindromes, the mirrored kind of repetition.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
