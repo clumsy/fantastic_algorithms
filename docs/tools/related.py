@@ -194,4 +194,7 @@ PAIRS = [
     ('auction-algorithm', 'hungarian', 'the same problem by potentials and augmenting paths', 'the same problem by bidding'),
     ('auction-algorithm', 'min-cost-flow', 'assignment as a minimum-cost flow', None),
     ('auction-algorithm', 'simplex', 'the linear program whose duals the prices are', None),
+    ('tutte-matrix', 'blossom', 'the combinatorial way to the same matchings, through odd cycles', 'the algebraic way, with no blossoms at all'),
+    ('tutte-matrix', 'freivalds', 'another randomised check with one-sided error, also on matrices', None),
+    ('tutte-matrix', 'gauss-jordan', 'the elimination that computes the rank', None),
 ]

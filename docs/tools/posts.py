@@ -452,4 +452,7 @@ POSTS = [
     ('auction-algorithm', "Bertsekas' Auction Algorithm",
      'The assignment problem as an auction: people bid for their best object at current prices, raising them by the gap to their second choice, until everyone holds one.',
      ['graphs', 'numeric']),
+    ('tutte-matrix', 'Matching by Random Matrices',
+     "A perfect matching exists exactly when the Tutte matrix's determinant is nonzero: fill it with random numbers mod a prime, and the rank gives the maximum matching size.",
+     ['graphs', 'randomized', 'numeric']),
 ]
