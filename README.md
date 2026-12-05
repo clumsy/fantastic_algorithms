@@ -1,26 +1,31 @@
-# fantastic_algorithms
+# Fantastic Algorithms
 
-Algorithms and data structures. Implementations live on the language
-branches: [`java`](../../tree/java), [`python`](../../tree/python) and
-[`rust`](../../tree/rust). The `master` branch holds the posts site.
+[![site](https://github.com/clumsy/fantastic_algorithms/actions/workflows/site.yml/badge.svg)](https://github.com/clumsy/fantastic_algorithms/actions/workflows/site.yml)
+[![website](https://img.shields.io/website?url=https%3A%2F%2Fclumsy.github.io%2Ffantastic_algorithms%2F)](https://clumsy.github.io/fantastic_algorithms/)
+[![license](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-## Posts
+### **[Read the posts at clumsy.github.io/fantastic_algorithms](https://clumsy.github.io/fantastic_algorithms/)**
 
-Short illustrated posts, each with a demo that runs in the page:
-https://clumsy.github.io/fantastic_algorithms/
+Short illustrated posts on algorithms and data structures, each with an
+intuition, a complexity summary and a demo that runs in the page. The
+[complexity cheat sheet](https://clumsy.github.io/fantastic_algorithms/complexity.html)
+collects the bounds of every post on one page.
+
+## How the site is built
 
 The site is plain HTML in [`docs/`](docs/), served by GitHub Pages from
-the `master` branch. Each post lives in `docs/<post>/index.html`, with its
+the default branch. Each post lives in `docs/<post>/index.html`, with its
 figures in `docs/<post>/img/`.
 
 Most posts are generated. A post with a script in
 `docs/tools/pages/<post>.py` is written by that script, with its tested
 demo code copied from `docs/tools/cores/<post>.js`; the other posts are
 edited in place. Every post's Intuition and Complexity sections come from
-`docs/tools/intuition.py` and `docs/tools/complexity.py`, and the
-complexity cheat sheet (`docs/complexity.html`) from the latter. Edit those
-sources, not the generated HTML: CI regenerates the posts and fails if they
-differ from the committed ones.
+`docs/tools/intuition.py` and `docs/tools/complexity.py`, its links to
+related posts from `docs/tools/related.py`, and the complexity cheat sheet
+(`docs/complexity.html`) from `complexity.py`. Edit those sources, not
+the generated HTML: CI regenerates the posts and fails if they differ
+from the committed ones.
 
 To regenerate everything, figures included, with Graphviz and Python 3
 installed:
@@ -38,8 +43,9 @@ python3 docs/tools/pages.py [post ...]
 The index (`docs/index.html`), with its tags and search, is written from
 `docs/tools/posts.py`. To add a post, add it there with its title,
 description and tags, add its texts to `intuition.py` and
-`complexity.py`, and run `pages.py`, which also refreshes the
-previous/next links on every post.
+`complexity.py` and its links to `related.py`, and run `pages.py`.
+
+## Tests
 
 To test the demo code of every post, its demo in headless Chrome, and the
 site's links and structure:
@@ -57,3 +63,7 @@ python3 -m http.server --bind 127.0.0.1 --directory docs 8000
 ```
 
 then open http://127.0.0.1:8000/.
+
+## License
+
+[Apache License 2.0](LICENSE).
