@@ -189,4 +189,6 @@ PAIRS = [
     ('main-lorentz', 'z-algorithm', 'the match lengths it reads at every level', 'finding all squares with Z-functions'),
     ('main-lorentz', 'lyndon-factorization', 'other structure in repetitive strings', None),
     ('main-lorentz', 'manacher', 'palindromes, the mirrored kind of repetition', 'squares, the repeated kind'),
+    ('stable-roommates', 'gale-shapley', 'the two-sided version, where a stable matching always exists', 'the one-sided version, where it may not'),
+    ('stable-roommates', 'blossom', 'maximum matching in general graphs, the unweighted counterpart', None),
 ]

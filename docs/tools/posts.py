@@ -446,4 +446,7 @@ POSTS = [
     ('main-lorentz', 'Main-Lorentz: Finding All Squares',
      'Every tandem repeat uu of a string in O(n log n) groups: split in half, recurse, and find the squares straddling the cut with four Z-functions.',
      ['strings']),
+    ('stable-roommates', 'Stable Roommates by Irving',
+     'Pair up people who rank each other so no two would rather be together, or prove it impossible: proposals as in Gale-Shapley, then rotations of second choices.',
+     ['graphs', 'combinatorics']),
 ]

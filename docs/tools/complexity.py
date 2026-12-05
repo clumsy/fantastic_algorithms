@@ -441,6 +441,9 @@ TEXT = {
 "main-lorentz": (
  "$O(n \\log n)$ plus the size of the output: $O(n)$ per level for the Z-functions, $\\log_2 n$ levels; squares come in contiguous groups, $O(n \\log n)$ of them.",
  "$O(n)$ for the Z-arrays of one level, plus the recursion."),
+"stable-roommates": (
+ "$O(n^2)$ with a careful implementation, linear in the size of the preference lists; the code here is $O(n^3)$ for clarity.",
+ "$O(n^2)$ for the preference lists."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -592,4 +595,5 @@ SHORT = {
 "lattice-points": ("$O(\\log m)$", "$O(1)$"),
 "ukkonen": ("$O(n)$ build, $O(m)$ search", "$O(n)$"),
 "main-lorentz": ("$O(n \\log n)$ + output", "$O(n)$"),
+"stable-roommates": ("$O(n^2)$", "$O(n^2)$"),
 }

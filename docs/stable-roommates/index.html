@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Stable Roommates by Irving</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Stable Roommates by Irving</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Irving's algorithm for the stable roommates
+problem. An even number of people each rank all the others, and they
+must be paired so that no two people would both rather be with each
+other than with their partners. In <a href="../gale-shapley/index.html">stable
+marriage</a>, with two sides, such a matching always exists. With one
+side it may not: if A prefers B, B prefers C and C prefers A, and all
+three rank D last, whoever is paired with D can always find someone who
+prefers them to their partner. Irving showed in 1985 how to find a stable
+matching or prove there is none in $O(n^2)$ time. Kidney exchange
+programmes, roommate and project-partner assignment, and peer-to-peer
+networks pairing nodes face this one-sided version. I like it because a
+second phase of "chasing second choices around a cycle" is all it takes
+to settle what proposals alone cannot.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Let everyone propose to their favourite, and let anyone holding a proposal cross off everyone they like less, since those pairings could never be stable. If that leaves each person one name, you are done. If some still have several, follow a chain of second choices around until it closes into a loop, and move everyone in the loop down to their second choice: a stable pairing, if there is one, survives that. A list running out of names proves there is none.</p>
+
+<h3 id="phase-1-proposals">Phase 1: Proposals</h3>
+<p>Everyone proposes to the first person on their list. A person who
+receives a proposal holds the best one so far and rejects the rest, and
+whenever someone holds a proposal from $p$, they strike from their list
+everyone they like less than $p$, and are struck from those people's lists
+too: no stable matching can pair them. Rejected people propose to the
+next person still on their list. If anyone's list runs empty, there is no
+stable matching. Otherwise phase 1 ends with every person holding a
+proposal, and the reduced lists have a neat property: $q$ is first on
+$p$'s list exactly when $p$ is last on $q$'s.</p>
+
+<h3 id="phase-2-rotations">Phase 2: Rotations</h3>
+<p>If every list now has one name, that is the stable matching. If some
+list has two or more, find a <em>rotation</em>: start from such a person
+$p_0$, let $q_0$ be the second name on $p_0$'s list and $p_1$ the last
+name on $q_0$'s list, then $q_1$ the second on $p_1$'s, and so on until
+the $p$'s repeat. Eliminating the rotation means each $q_i$ strikes
+everyone after $p_i$: in effect each $p_i$ gives up its first choice and
+moves to its second, which still leaves the lists consistent. Irving
+proved that if a stable matching exists, some stable matching survives
+every elimination, and if a list ever runs empty there is none. Each
+elimination removes at least one name, so there are $O(n^2)$ of them in
+total, and with care the whole algorithm is $O(n^2)$.</p>
+<img src="img/lists.svg" alt="six preference lists A to F; grey crossed names were struck in phase 1, red crossed names were removed by one rotation in phase 2, and the boxed name left in each row is the stable partner: A with D, B with F, C with E" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>The tests compare Irving's answer with a brute-force search over every
+perfect matching on $1500$ random instances of up to $10$ people: $108$ of
+them had no stable matching, and Irving reported exactly those.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>stable_roommates(lists) {
+  // phase 1
+  while someone p is free {
+    if p's list is empty: return none
+    q <- first on p's list; q drops whoever it held (who becomes free) and holds p
+    q strikes everyone after p (and is struck from their lists)
+  }
+  // phase 2
+  while some list has two or more names {
+    find a rotation p_0, q_0, p_1, q_1, ...: q_i = second(p_i), p_(i+1) = last(q_i)
+    for each i: q_i strikes everyone after p_i
+    if a list is empty: return none
+  }
+  return each person's one remaining name
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n^2)$" data-memory="$O(n^2)$">
+<li><strong>Time:</strong> $O(n^2)$ with a careful implementation, linear in the size of the preference lists; the code here is $O(n^3)$ for clarity.</li>
+<li><strong>Memory:</strong> $O(n^2)$ for the preference lists.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Step through Irving's algorithm on random preferences. Each row is a
+person's list, best first; struck names are grey, the first remaining
+name is bold. The last step shows the stable matching, or the reason
+there is none.</p>
+
+<script>
+
+// BEGIN core
+// Irving's algorithm for the stable roommates problem: pair up n people (n even), each with a
+// full preference list over the others, so that no two people prefer each other to their
+// partners - or report that no such matching exists, which unlike stable marriage can happen.
+// Phase 1: proposals as in Gale-Shapley; whoever accepts someone strikes everyone they like
+// less. Phase 2: while some list has two or more names, find a rotation and eliminate it.
+// O(n^2) with a careful implementation; this one is O(n^3) for clarity.
+function stableRoommates(pref, onStep = null) {
+    const n = pref.length, L = pref.map(p => p.slice());
+    const snap = (kind, note) => { if (onStep) onStep({ kind, note, lists: L.map(l => l.slice()) }); };
+    const drop = (a, b) => { L[a] = L[a].filter(x => x !== b); L[b] = L[b].filter(x => x !== a); };
+    const truncateAfter = (q, p) => { const k = L[q].indexOf(p); for (const y of L[q].slice(k + 1)) drop(q, y); };
+    // phase 1
+    const holder = new Array(n).fill(-1), queue = [...Array(n).keys()];
+    while (queue.length) {
+        const p = queue.shift();
+        if (!L[p].length) { snap('fail', p + ' has been rejected by everyone'); return null; }
+        const q = L[p][0], old = holder[q];
+        holder[q] = p;
+        if (old >= 0) queue.push(old);
+        truncateAfter(q, p);
+        snap('propose', p + ' proposes to ' + q + (old >= 0 ? ', who drops ' + old : '') + '; ' + q + ' strikes everyone after ' + p);
+    }
+    if (L.some(l => !l.length)) { snap('fail', 'a list became empty'); return null; }
+    // phase 2: rotations
+    for (;;) {
+        const p0 = L.findIndex(l => l.length > 1);
+        if (p0 < 0) break;
+        const ps = [p0], seen = new Map([[p0, 0]]);
+        let p = p0;
+        for (;;) { const q = L[p][1], nx = L[q][L[q].length - 1]; if (seen.has(nx)) { ps.splice(0, seen.get(nx)); break; } seen.set(nx, ps.length); ps.push(nx); p = nx; }
+        const qs = ps.map(x => L[x][1]);
+        ps.forEach((x, i) => truncateAfter(qs[i], x));
+        snap('rotation', 'rotation (' + ps.join(' ') + '): each moves from its first choice to its second, ' + qs.join(' '));
+        if (L.some(l => !l.length)) { snap('fail', 'a list became empty: no stable matching'); return null; }
+    }
+    const partner = L.map(l => l[0]);
+    snap('done', 'every list has one name left: the stable matching');
+    return partner;
+}
+
+function blockingPairs(pref, partner) {           // pairs who both prefer each other to their partners
+    const n = pref.length, rank = pref.map(l => { const r = new Array(n).fill(Infinity); l.forEach((x, k) => r[x] = k); return r; }), out = [];
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (partner[a] !== b && rank[a][b] < rank[a][partner[a]] && rank[b][a] < rank[b][partner[b]]) out.push([a, b]);
+    return out;
+}
+
+function randomPreferences(n) {
+    return Array.from({ length: n }, (_, p) => { const l = [...Array(n).keys()].filter(x => x !== p); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; });
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const SR_CODE = ['phase 1: propose; the receiver strikes worse names', 'phase 2: eliminate a rotation of second choices', 'one name left in every list: stable', 'a list is empty: no stable matching'];
+let srPlayer = null, srPref = [];
+const SR_N = 'ABCDEFGHIJ';
+function srDraw(f) {
+    const n = srPref.length, C = 36, H = 26;
+    let svg = '<svg viewBox="0 0 ' + (60 + (n - 1) * C) + ' ' + (n * H + 14) + '" width="' + (60 + (n - 1) * C) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the preference lists">';
+    srPref.forEach((l, p) => {
+        const y = 6 + p * H;
+        svg += '<text x="20" y="' + (y + 17) + '" font-size="14" font-weight="bold">' + SR_N[p] + '</text>';
+        l.forEach((q, k) => {
+            const x = 50 + k * C, alive = f.lists[p].includes(q), first = alive && f.lists[p][0] === q, done = f.kind === 'done';
+            if (first && (done || f.lists[p].length === 1)) svg += '<rect x="' + (x - 13) + '" y="' + (y + 2) + '" width="26" height="20" fill="#dde6ff" stroke="blue"/>';
+            svg += '<text x="' + x + '" y="' + (y + 17) + '" text-anchor="middle" font-size="13"' + (alive ? (first ? ' font-weight="bold"' : '') : ' fill="gray" text-decoration="line-through" opacity="0.45"') + '>' + SR_N[q] + '</text>';
+        });
+    });
+    return svg + '</svg>';
+}
+function srRun(pref) {
+    srPref = pref;
+    const frames = [{ kind: 'start', lists: pref.map(l => l.slice()), note: pref.length + ' people with full preference lists', line: 0 }], name = s => s.replace(/\b(\d+)\b/g, (_, d) => SR_N[+d]);
+    const res = stableRoommates(pref, st => frames.push({ ...st, note: name(st.note), line: { propose: 0, rotation: 1, done: 2, fail: 3 }[st.kind] }));
+    const last = frames[frames.length - 1];
+    if (res) last.note += ': ' + res.map((q, p) => p < q ? SR_N[p] + '-' + SR_N[q] : '').filter(Boolean).join(', ') + ' (blocking pairs: ' + blockingPairs(pref, res).length + ')';
+    if (!srPlayer) srPlayer = new Player(document.getElementById('srplayer'), { code: SR_CODE, frames: [], draw: srDraw });
+    srPlayer.load(frames);
+    srPlayer.go(1e9);
+}
+function srRandom() { srRun(randomPreferences(+document.getElementById('srn').value)); }
+function srNone() { srRun([[1, 2, 3], [2, 0, 3], [0, 1, 3], [0, 1, 2]]); }
+
+</script>
+<script src="../player.js"></script>
+<div id="demo">
+  <label>people <select id="srn" onchange="srRandom()"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+  <button onClick="srRandom()">Random preferences</button>
+  <button onClick="srNone()">An instance with no stable matching</button>
+  <div id="srplayer"></div>
+</div>
+<script>
+srRandom();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0196-6774(85)90033-1">An Efficient Algorithm for the "Stable Roommates" Problem</a> - Irving (1985).</li>
+<li><a rel="external" href="https://doi.org/10.1080/00029890.1962.11989827">College Admissions and the Stability of Marriage</a> - Gale and Shapley (1962), which posed the roommates problem.</li>
+<li class="related"><a href="../blossom/index.html">Edmonds' Blossom Algorithm</a> - maximum matching in general graphs, the unweighted counterpart.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
