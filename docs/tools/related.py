@@ -183,4 +183,7 @@ PAIRS = [
     ('lattice-points', 'polygon-area', "the shoelace formula and Pick's theorem on small polygons", 'lattice points in huge polygons and under lines'),
     ('lattice-points', 'extended-euclid', 'the same recursion, keeping coefficients', "Euclid's recursion counting lattice points"),
     ('lattice-points', 'stern-brocot', 'continued fractions of the slope, the same sequence of quotients', None),
+    ('ukkonen', 'suffix-array', 'the same information in a sorted array, using less memory', 'the tree the suffix array flattens'),
+    ('ukkonen', 'suffix-automaton', 'the automaton for all substrings, built online the same way', 'the tree of all suffixes, built online'),
+    ('ukkonen', 'aho-corasick', 'a trie of patterns instead of suffixes', None),
 ]

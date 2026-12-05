@@ -440,4 +440,7 @@ POSTS = [
     ('lattice-points', 'Counting Lattice Points: Floor Sums, Pick and Ehrhart',
      "Lattice points under a line in O(log m) by a Euclid-like recursion; Pick's theorem and the Ehrhart polynomial for lattice polygons with huge coordinates.",
      ['numeric', 'geometry']),
+    ('ukkonen', "Suffix Trees by Ukkonen's Algorithm",
+     'Every suffix of a text as a path in one compressed tree, built left to right in O(n): open leaves, an active point, and suffix links instead of rescanning.',
+     ['strings', 'data structures']),
 ]

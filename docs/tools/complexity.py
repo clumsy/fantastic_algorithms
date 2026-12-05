@@ -435,6 +435,9 @@ TEXT = {
 "lattice-points": (
  "$O(\\log m)$ rounds for a floor sum, each a few big-number operations; $O(k \\log C)$ for Pick's theorem on a polygon with $k$ corners and coordinates up to $C$.",
  "$O(1)$ numbers for the floor sum; $O(1)$ besides the polygon for Pick."),
+"ukkonen": (
+ "$O(n)$ to build for a fixed alphabet ($O(n \\log \\sigma)$ with sorted children); $O(m)$ to test a pattern of length $m$, plus the number of occurrences to count them.",
+ "$O(n)$: at most $2n$ nodes, each edge label stored as two positions in the text."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -584,4 +587,5 @@ SHORT = {
 "point-in-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
 "knuth-optimization": ("$O(n^2)$", "$O(n^2)$"),
 "lattice-points": ("$O(\\log m)$", "$O(1)$"),
+"ukkonen": ("$O(n)$ build, $O(m)$ search", "$O(n)$"),
 }
