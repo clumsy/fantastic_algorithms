@@ -260,4 +260,7 @@ PAIRS = [
     ('top-trading-cycles', 'gale-shapley', 'stable matching between two sides, when nobody owns anything yet', 'trading goods that agents already own'),
     ('top-trading-cycles', 'stable-roommates', 'another matching without two sides', None),
     ('top-trading-cycles', 'cycle-detection', 'following pointers until they repeat', None),
+    ('shapley-value', 'burnside', 'another average over all orderings, there of symmetries', None),
+    ('shapley-value', 'subset-convolution', 'other sums over all subsets', None),
+    ('shapley-value', 'top-trading-cycles', 'another cooperative game solution: the core of a housing market', 'another way to share among a group: the Shapley value'),
 ]

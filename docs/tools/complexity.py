@@ -510,6 +510,9 @@ TEXT = {
 "top-trading-cycles": (
  "$O(n^2)$ for $n$ agents with complete rankings: at most $n$ rounds, and a pointer into each ranking that only moves forward.",
  "$O(n)$ beyond the rankings."),
+"shapley-value": (
+ "$O(n 2^n)$ evaluations of $v$ exactly; $O(n^2 W)$ per player for weighted voting with total weight $W$; $O(nM)$ evaluations for $M$ sampled orders, with error falling like $1/\\sqrt{M}$.",
+ "$O(2^n)$ for the exact sum over coalitions; $O(nW)$ for the voting DP; $O(n)$ for sampling."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -684,4 +687,5 @@ SHORT = {
 "regret-matching": ("$O(|\\text{tree}|)$ per iteration", "$O(|I| \\cdot |A|)$"),
 "multiplicative-weights": ("$O(n)$ per round", "$O(n)$"),
 "top-trading-cycles": ("$O(n^2)$", "$O(n)$"),
+"shapley-value": ("$O(n^2 W)$ per player (voting)", "$O(nW)$"),
 }

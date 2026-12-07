@@ -515,4 +515,7 @@ POSTS = [
     ('top-trading-cycles', 'Top Trading Cycles',
      'Trading houses without money: everyone points at the owner of their favourite remaining house, cycles trade and leave. The result is the unique core allocation, and lying never helps.',
      ['graphs', 'combinatorics']),
+    ('shapley-value', 'The Shapley Value',
+     "A fair split of what a group achieves together: each member's marginal contribution averaged over all orders of arrival. Exactly by a knapsack-style DP for voting power, by sampling orders in general.",
+     ['combinatorics', 'dynamic programming', 'sampling']),
 ]
