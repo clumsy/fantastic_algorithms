@@ -497,4 +497,7 @@ POSTS = [
     ('coupling-from-the-past', 'Coupling from the Past',
      "Exact samples from a Markov chain's stationary distribution, with no burn-in to guess: run coupled chains from further and further in the past, reusing the same randomness, until all starts agree at time zero.",
      ['sampling', 'randomized']),
+    ('moser-tardos', 'Moser-Tardos and the Local Lemma',
+     "Finding what the Lovász Local Lemma only proves exists: start random, and while some bad event holds, re-randomise its variables; under the lemma's condition this takes at most m/d resamplings on average.",
+     ['randomized', 'logic']),
 ]

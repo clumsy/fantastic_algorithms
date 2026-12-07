@@ -242,4 +242,7 @@ PAIRS = [
     ('coupling-from-the-past', 'metropolis-hastings', 'MCMC that needs a burn-in guess', 'exact samples, with no burn-in to guess'),
     ('coupling-from-the-past', 'wilson', "Wilson's spanning tree sampler, from the same line of work on exact sampling", 'exact sampling for any monotone Markov chain'),
     ('coupling-from-the-past', 'knuth-yao', 'exact sampling for distributions that can be listed', None),
+    ('moser-tardos', 'two-sat', 'satisfiability that is easy for another reason, two literals per clause', None),
+    ('moser-tardos', 'horn-sat', 'satisfiability that is easy for another reason, Horn clauses', None),
+    ('moser-tardos', 'approximation-algorithms', 'other randomised constructions with guarantees', None),
 ]

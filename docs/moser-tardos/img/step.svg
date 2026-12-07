@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="520pt" height="230pt" viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M70,150 L40,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M70,150 L102,50" fill="none" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M70,150 L288,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M146,150 L40,50" fill="none" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M146,150 L412,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M146,150 L474,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M222,150 L164,50" fill="none" stroke="red" stroke-width="1.6" stroke-dasharray="5,2"/>
+<path d="M222,150 L226,50" fill="none" stroke="red" stroke-width="1.6"/>
+<path d="M222,150 L350,50" fill="none" stroke="red" stroke-width="1.6"/>
+<path d="M298,150 L102,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M298,150 L226,50" fill="none" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M298,150 L474,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M374,150 L288,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M374,150 L350,50" fill="none" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M374,150 L412,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<path d="M450,150 L412,50" fill="none" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M450,150 L474,50" fill="none" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M450,150 L102,50" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<circle cx="40" cy="40" r="13" fill="#444444" stroke="black" stroke-width="1"/>
+<text x="40" y="20" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">x1</text>
+<circle cx="102" cy="40" r="13" fill="white" stroke="black" stroke-width="1"/>
+<text x="102" y="20" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">x2</text>
+<circle cx="164" cy="40" r="13" fill="#444444" stroke="black" stroke-width="1"/>
+<circle cx="164" cy="40" r="19" fill="none" stroke="blue" stroke-width="2"/>
+<text x="164" y="14" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">x3</text>
+<circle cx="226" cy="40" r="13" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="226" cy="40" r="19" fill="none" stroke="blue" stroke-width="2"/>
+<text x="226" y="14" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">x4</text>
+<circle cx="288" cy="40" r="13" fill="#444444" stroke="black" stroke-width="1"/>
+<text x="288" y="20" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">x5</text>
+<circle cx="350" cy="40" r="13" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="350" cy="40" r="19" fill="none" stroke="blue" stroke-width="2"/>
+<text x="350" y="14" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">x6</text>
+<circle cx="412" cy="40" r="13" fill="#444444" stroke="black" stroke-width="1"/>
+<text x="412" y="20" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">x7</text>
+<circle cx="474" cy="40" r="13" fill="white" stroke="black" stroke-width="1"/>
+<text x="474" y="20" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">x8</text>
+<rect x="44" y="150" width="52" height="26" fill="white" stroke="black" stroke-width="1"/>
+<text x="70" y="168" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">C1</text>
+<rect x="120" y="150" width="52" height="26" fill="white" stroke="black" stroke-width="1"/>
+<text x="146" y="168" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">C2</text>
+<rect x="196" y="150" width="52" height="26" fill="white" stroke="red" stroke-width="2"/>
+<text x="222" y="168" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">C3</text>
+<rect x="272" y="150" width="52" height="26" fill="white" stroke="black" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="298" y="168" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">C4</text>
+<rect x="348" y="150" width="52" height="26" fill="white" stroke="black" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="374" y="168" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">C5</text>
+<rect x="424" y="150" width="52" height="26" fill="white" stroke="black" stroke-width="1"/>
+<text x="450" y="168" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">C6</text>
+<text x="260" y="205" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">filled: true; red: the false clause; blue rings: its variables, drawn again;</text>
+<text x="260" y="221" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">dashed: clauses that share them; dashed lines: negated literals</text>
+</svg>

@@ -492,6 +492,9 @@ TEXT = {
 "coupling-from-the-past": (
  "Within a small constant factor of the coalescence time of the coupled chains, by doubling $T$; for monotone chains two chains are run, at $O(1)$ per site update for the Ising model.",
  "$O(\\text{state})$ for the two chains; the random numbers come from a hash of the time index and are not stored."),
+"moser-tardos": (
+ "At most $m/d$ resamplings on average under $e\\,p\\,(d + 1) \\le 1$ for $m$ events each sharing variables with at most $d$ others; each resampling costs $O(k\\,d)$ to recheck the affected clauses.",
+ "$O(n + m k)$ for the assignment, the clauses and the lists of clauses per variable."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -660,4 +663,5 @@ SHORT = {
 "knuth-yao": ("$< H + 2$ bits per sample", "$O(m)$"),
 "particle-filter": ("$O(N)$ per step", "$O(N)$"),
 "coupling-from-the-past": ("about the coalescence time", "$O(\\text{state})$"),
+"moser-tardos": ("$O(m)$ resamplings expected", "$O(n + mk)$"),
 }
