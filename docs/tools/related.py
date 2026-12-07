@@ -276,4 +276,7 @@ PAIRS = [
     ('chaos-game', 'box-counting', 'measuring the dimension of the attractors it draws', 'the chaos game that samples the Sierpinski triangle measured here'),
     ('chaos-game', 'metropolis-hastings', 'another random walk that settles onto a distribution', None),
     ('chaos-game', 'alias-method', 'choosing a map with given probabilities in O(1)', None),
+    ('l-systems', 'hilbert-curve', 'one of the curves it draws, with O(k) conversions', 'the same curve from a two-rule L-system'),
+    ('l-systems', 'chaos-game', 'another way to describe a fractal with a few rules', 'another rule-based fractal, by rewriting strings'),
+    ('l-systems', 'huffman-coding', 'another use of a small grammar of symbols', None),
 ]

@@ -533,4 +533,7 @@ POSTS = [
     ('chaos-game', 'Iterated Function Systems and the Chaos Game',
      "A few shrinking affine maps define a fractal, the one set that is the union of its images; applying the maps to a single point in random order draws it. Barnsley's fern in 24 numbers.",
      ['geometry', 'randomized', 'sampling']),
+    ('l-systems', 'L-Systems',
+     'Plants and fractal curves from string rewriting: replace every symbol at once by its rule, generation after generation, then read the string as turtle commands, with brackets for branches.',
+     ['strings', 'geometry']),
 ]

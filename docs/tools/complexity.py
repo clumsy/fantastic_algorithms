@@ -528,6 +528,9 @@ TEXT = {
 "chaos-game": (
  "$O(n)$ for $n$ plotted points, $O(k)$ per point to choose among $k$ maps (or $O(\\log k)$ with binary search); the deterministic iteration needs $k^d$ points for depth $d$.",
  "$O(1)$ beyond the image for the chaos game."),
+"l-systems": (
+ "$O(L)$ for a final string of length $L$, which grows geometrically with the number of generations; drawing is $O(L)$ too.",
+ "$O(L)$ for the string, plus the turtle's stack, as deep as the brackets."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -708,4 +711,5 @@ SHORT = {
 "diamond-square": ("$O(N^2)$", "$O(N^2)$"),
 "box-counting": ("$O(n)$ per scale", "$O(n)$"),
 "chaos-game": ("$O(n)$", "$O(1)$"),
+"l-systems": ("$O(L)$", "$O(L)$"),
 }
