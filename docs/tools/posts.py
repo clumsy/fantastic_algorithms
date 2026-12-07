@@ -470,4 +470,7 @@ POSTS = [
     ('chinese-postman', 'The Chinese Postman Problem',
      'The shortest closed walk along every edge: pair up the odd-degree vertices by a minimum weight perfect matching of their distances, walk those paths twice, and take an Euler tour.',
      ['graphs']),
+    ('berlekamp-massey', 'Berlekamp-Massey',
+     'The shortest linear recurrence behind a sequence in O(N²), and with it the 10¹⁸-th term: compute a few dozen terms slowly, find the rule, jump ahead.',
+     ['numeric', 'combinatorics']),
 ]

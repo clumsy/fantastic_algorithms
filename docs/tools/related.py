@@ -213,4 +213,7 @@ PAIRS = [
     ('chinese-postman', 'eulerian-tour', 'the tour it ends with, once every degree is even', 'the shortest walk when some degrees are odd'),
     ('chinese-postman', 'weighted-matching', 'the matching that pairs the odd vertices', 'an application: pairing odd vertices for the postman'),
     ('chinese-postman', 'min-cost-flow', 'the directed version', None),
+    ('berlekamp-massey', 'binary-exponentiation', 'the square-and-multiply that jumps to the n-th term', 'an application: the n-th term of a recurrence it found'),
+    ('berlekamp-massey', 'gauss-jordan', 'the slower way to fit a recurrence of known length', None),
+    ('berlekamp-massey', 'modular-inverse', 'the division by each discrepancy modulo a prime', None),
 ]

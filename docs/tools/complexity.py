@@ -465,6 +465,9 @@ TEXT = {
 "chinese-postman": (
  "$O(V^3)$: Floyd-Warshall for the distances, the weighted blossom algorithm on the odd vertices, and $O(E)$ for the Euler tour.",
  "$O(V^2)$ for the distance and next-step tables."),
+"berlekamp-massey": (
+ "$O(N^2)$ for $N$ terms; then $O(L^2 \\log n)$ for the $n$-th term by powers of $x$ modulo the characteristic polynomial.",
+ "$O(N)$ for the two recurrences."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -624,4 +627,5 @@ SHORT = {
 "micali-vazirani": ("$O(E\\sqrt{V})$", "$O(V + E)$"),
 "b-matching": ("$O((\\sum b + E)^3)$", "$O((\\sum b + E)^2)$"),
 "chinese-postman": ("$O(V^3)$", "$O(V^2)$"),
+"berlekamp-massey": ("$O(N^2)$", "$O(N)$"),
 }

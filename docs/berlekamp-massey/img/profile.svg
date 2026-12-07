@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="480pt" height="250pt" viewBox="0 0 480 250" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M50.0,210 L455.0,210" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M50.0,210 L50.0,34" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="42.0" y="214" text-anchor="end" font-family="Times,serif" font-size="11" fill="#999999">0</text>
+<text x="42.0" y="170" text-anchor="end" font-family="Times,serif" font-size="11" fill="#999999">4</text>
+<text x="42.0" y="126" text-anchor="end" font-family="Times,serif" font-size="11" fill="#999999">8</text>
+<text x="42.0" y="82" text-anchor="end" font-family="Times,serif" font-size="11" fill="#999999">12</text>
+<text x="42.0" y="38" text-anchor="end" font-family="Times,serif" font-size="11" fill="#999999">16</text>
+<text x="50.0" y="226" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0</text>
+<text x="185.0" y="226" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">10</text>
+<text x="320.0" y="226" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">20</text>
+<text x="455.0" y="226" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">30</text>
+<text x="252.5" y="244" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">terms seen</text>
+<text x="16" y="122" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">L</text>
+<path d="M50.0,210 L50.0,210 L50.0,199 L63.5,199 L63.5,199 L77.0,199 L77.0,188 L90.5,188 L90.5,188 L104.0,188 L104.0,177 L117.5,177 L117.5,177 L131.0,177 L131.0,166 L144.5,166 L144.5,166 L158.0,166 L158.0,155 L171.5,155 L171.5,155 L185.0,155 L185.0,144 L198.5,144 L198.5,144 L212.0,144 L212.0,133 L225.5,133 L225.5,133 L239.0,133 L239.0,122 L252.5,122 L252.5,122 L266.0,122 L266.0,111 L279.5,111 L279.5,111 L293.0,111 L293.0,100 L306.5,100 L306.5,100 L320.0,100 L320.0,89 L333.5,89 L333.5,89 L347.0,89 L347.0,78 L360.5,78 L360.5,78 L374.0,78 L374.0,67 L387.5,67 L387.5,67 L401.0,67 L401.0,56 L414.5,56 L414.5,56 L428.0,56 L428.0,45 L441.5,45 L441.5,45 L455.0,45" fill="none" stroke="red" stroke-width="2"/>
+<text x="453.0" y="26" text-anchor="end" font-family="Times,serif" font-size="12" fill="red">random terms: L about i/2</text>
+<path d="M50.0,210 L50.0,210 L50.0,199 L63.5,199 L63.5,199 L77.0,199 L77.0,188 L90.5,188 L90.5,188 L104.0,188 L104.0,177 L117.5,177 L117.5,177 L131.0,177 L131.0,166 L144.5,166 L144.5,166 L158.0,166 L158.0,166 L171.5,166 L171.5,166 L185.0,166 L185.0,166 L198.5,166 L198.5,166 L212.0,166 L212.0,166 L225.5,166 L225.5,166 L239.0,166 L239.0,166 L252.5,166 L252.5,166 L266.0,166 L266.0,166 L279.5,166 L279.5,166 L293.0,166 L293.0,166 L306.5,166 L306.5,166 L320.0,166 L320.0,166 L333.5,166 L333.5,166 L347.0,166 L347.0,166 L360.5,166 L360.5,166 L374.0,166 L374.0,166 L387.5,166 L387.5,166 L401.0,166 L401.0,166 L414.5,166 L414.5,166 L428.0,166 L428.0,166 L441.5,166 L441.5,166 L455.0,166" fill="none" stroke="blue" stroke-width="2"/>
+<text x="453.0" y="156" text-anchor="end" font-family="Times,serif" font-size="12" fill="blue">order-4 recurrence: L stops at 4</text>
+</svg>
