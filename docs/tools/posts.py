@@ -506,4 +506,7 @@ POSTS = [
     ('retrograde-analysis', 'Retrograde Analysis',
      'Solving a game outright by working backwards from its end positions: one backward breadth-first search labels every position won, lost or drawn, with the distance to the end. How endgame tablebases are built.',
      ['graphs', 'dynamic programming']),
+    ('regret-matching', 'Regret Matching and CFR',
+     "Equilibria of zero-sum games by self-play: play each action in proportion to its regret, average the strategies; at every information set of a hidden-card game this is CFR, which solved Kuhn and then hold'em poker.",
+     ['numeric', 'randomized']),
 ]

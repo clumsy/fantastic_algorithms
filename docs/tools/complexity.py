@@ -501,6 +501,9 @@ TEXT = {
 "retrograde-analysis": (
  "$O(V + E)$ for $V$ positions and $E$ moves, after generating them; under a second for king and rook against king on the 8 × 8 board.",
  "$O(V + E)$ for the move lists and their reversal, plus one value and depth per position."),
+"regret-matching": (
+ "$O(|\\text{tree}|)$ per CFR iteration, with exploitability falling like $O(1/\\sqrt{T})$ after $T$ iterations; $O(mn)$ per round of regret matching on an $m \\times n$ matrix game.",
+ "$O(\\text{information sets} \\times \\text{actions})$ for the regrets and strategy sums."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -672,4 +675,5 @@ SHORT = {
 "moser-tardos": ("$O(m)$ resamplings expected", "$O(n + mk)$"),
 "monte-carlo-tree-search": ("$O(I \\times L)$", "$O(I)$"),
 "retrograde-analysis": ("$O(V + E)$", "$O(V + E)$"),
+"regret-matching": ("$O(|\\text{tree}|)$ per iteration", "$O(|I| \\cdot |A|)$"),
 }

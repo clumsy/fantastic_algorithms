@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Regret Matching and CFR</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Regret Matching and CFR</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes regret matching and counterfactual regret
+minimisation (CFR), the methods behind the programs that solved and then
+beat professionals at poker. Regret matching (Hart and Mas-Colell, 2000)
+is a rule for playing a repeated game: play each action in proportion to
+how much you regret not having always played it. When both players of a
+two-player zero-sum game follow it, their <em>average</em> strategies
+approach a Nash equilibrium. CFR (Zinkevich, Johanson, Bowling and
+Piccione, 2007) applies the same rule separately at every decision point
+of a game with hidden cards, and its variant CFR+ solved heads-up limit
+Texas hold'em in 2015. It is the standard way to approximate
+equilibria of two-player zero-sum games with hidden information that are
+too large for linear programming. I like it because a rule a person could follow
+from a notebook of past mistakes ends at optimal play.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Keep a tally, for each choice, of how much better you would have done by always making it. Next time, favour the choices with the biggest positive tallies, in proportion. Against any opponent your average regret fades away, and when two players in a zero-sum game both do this, neither can be exploited by much in the long run, so the mix of what they played on average is close to optimal play. In a card game, keep a separate tally for each situation you can tell apart, crediting it by how likely the cards and the opponent were to lead there.</p>
+
+<h3 id="regret-matching">Regret Matching</h3>
+<p>In round $t$ a player uses a mixed strategy $\sigma^t$ and gets
+expected payoff $u(\sigma^t)$ against what the opponent did. The
+<em>regret</em> of action $a$ is how much more it would have earned,
+summed over the rounds so far:
+$$R^T(a) = \sum_{t \le T} \big(u(a) - u(\sigma^t)\big).$$
+Regret matching plays each action with probability proportional to its
+positive regret, $\sigma^{T+1}(a) \propto \max(R^T(a), 0)$, and uniformly
+if no regret is positive. Its average regret per round shrinks like
+$1/\sqrt{T}$, whatever the opponent does. In a zero-sum game that has a
+consequence: if both players' average regrets are at most $\epsilon$,
+the pair of <em>average</em> strategies is a $2\epsilon$-equilibrium,
+because neither player could have gained more than $\epsilon$ per round
+by any fixed strategy, best responses to the other's average included.
+The strategies played in each round may cycle forever, as they do in
+rock-paper-scissors; only their averages converge.</p>
+
+<h3 id="counterfactual-regret">Counterfactual Regret</h3>
+<p>A poker player does not know the opponent's cards, so the decision is
+taken at an <em>information set</em>: the player's own cards and the
+betting so far, grouping all the deals consistent with them. The number
+of pure strategies grows exponentially with the number of information
+sets, so regret matching over whole strategies is hopeless. CFR keeps a
+separate regret for each action at each information set. In each
+iteration it walks the game tree, computes for each action the value of
+taking it here and following the current strategy afterwards, and adds
+the difference from the current strategy's value, weighted by the
+probability that chance and the opponent bring play to this information
+set. That weight is the <em>counterfactual</em> part: the player's own
+probability of getting here is left out, as if the player had steered
+here deliberately. Zinkevich et al. proved that the overall regret is at
+most the sum of these local regrets, so the average strategy again
+converges to an equilibrium.</p>
+<p>Kuhn poker is the classic test: three cards, jack, queen and king,
+one dealt to each player, an ante of $1$ and at most one bet of $1$.
+Its equilibria are known exactly. The first player loses $1/18$ per hand
+on average; it bluffs with the jack with some probability $\alpha \le 1/3$,
+bets the king with probability $3\alpha$ and never bets the queen.
+CFR found that family: after $20{,}000$ iterations its value was
+$-0.0556$, and no deviation gained either player more than $0.0016$.
+<em>CFR+</em> (Tammelin, 2014) resets negative regrets to zero and
+weights later iterations more in the average; it was the variant that
+solved hold'em. On a game this small it is only somewhat faster:</p>
+<img src="img/convergence.svg" alt="exploitability of the average Kuhn poker strategy on log-log axes, falling from about 0.1 after 10 iterations to about 0.001 after 10,000, a little lower for CFR+ than for CFR" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>The demo's code also solved rock-paper-scissors (the averages tend to
+$1/3$ each) and $30$ random zero-sum matrix games, where the gap between
+the two players' best replies to the averages fell below $0.01$ after
+$20{,}000$ rounds. Its CFR+ uses simultaneous updates for simplicity;
+alternating the players' updates, as Tammelin does, converges faster.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>cfr(h, reach_1, reach_2) {   // value for the mover
+  if h is terminal: return payoff
+  I <- information set of h; me <- player at h
+  s <- regret_matching(R[I])
+  for each action a:
+    u[a] <- value after a, with my reach * s[a]
+  v <- sum_a s[a] u[a]
+  for each action a {
+    R[I][a] += opponent's reach * (u[a] - v)
+    S[I][a] += my reach * s[a]   // for the average
+  }
+  return v
+}
+repeat: for each deal, cfr(root, 1, 1)
+answer: S normalised at every I
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(|\text{tree}|)$ per iteration" data-memory="$O(|I| \cdot |A|)$">
+<li><strong>Time:</strong> $O(|\text{tree}|)$ per CFR iteration, with exploitability falling like $O(1/\sqrt{T})$ after $T$ iterations; $O(mn)$ per round of regret matching on an $m \times n$ matrix game.</li>
+<li><strong>Memory:</strong> $O(\text{information sets} \times \text{actions})$ for the regrets and strategy sums.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can run CFR or CFR+ on Kuhn poker and read off the average
+strategy at each information set, as the probability of betting (or
+calling, when facing a bet), with the game value and exploitability.</p>
+
+<script>
+
+// BEGIN core
+// Regret matching (Hart and Mas-Colell, 2000) and counterfactual regret minimisation (CFR, Zinkevich, Johanson,
+// Bowling and Piccione, 2007). Regret matching plays each action in proportion to its positive regret, how much
+// better it would have done than what was played, summed over the past. In a two-player zero-sum game, if both
+// players do this, their average strategies converge to a Nash equilibrium. CFR applies it at every
+// information set of a game with hidden information, weighting each regret by the probability that the others
+// (chance and the opponent) reach that information set.
+function regretMatch(regret) {
+    const pos = regret.map(r => Math.max(r, 0)), s = pos.reduce((a, b) => a + b, 0);
+    return s > 0 ? pos.map(p => p / s) : regret.map(() => 1 / regret.length);
+}
+// a matrix game A (row player's payoffs; the column player gets -A), by regret matching in self-play
+function solveMatrixGame(A, iterations) {
+    const m = A.length, n = A[0].length, rR = new Array(m).fill(0), rC = new Array(n).fill(0), sR = new Array(m).fill(0), sC = new Array(n).fill(0);
+    for (let t = 0; t < iterations; t++) {
+        const x = regretMatch(rR), y = regretMatch(rC);
+        const rowVals = A.map(row => row.reduce((s, a, j) => s + a * y[j], 0)), v = rowVals.reduce((s, u, i) => s + u * x[i], 0);
+        const colVals = [...Array(n).keys()].map(j => -A.reduce((s, row, i) => s + row[j] * x[i], 0));
+        rowVals.forEach((u, i) => { rR[i] += u - v; sR[i] += x[i]; });
+        colVals.forEach((u, j) => { rC[j] += u + v; sC[j] += y[j]; });
+    }
+    const x = sR.map(s => s / iterations), y = sC.map(s => s / iterations);
+    return { x, y, gap: Math.max(...A.map(row => row.reduce((s, a, j) => s + a * y[j], 0))) - Math.min(...[...Array(n).keys()].map(j => A.reduce((s, row, i) => s + row[j] * x[i], 0))) };
+}
+// Kuhn poker: cards J < Q < K (0, 1, 2), one each, ante 1. Player 1 checks (p) or bets 1 (b); after a check
+// player 2 checks (showdown) or bets; facing a bet, a player calls (b) or folds (p). Information sets are a
+// player's card and the history, such as "1pb" for holding the queen after "check, bet".
+const KUHN_DEALS = [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]];
+function kuhnTerminal(h) { return h === 'pp' || h === 'bb' || h === 'bp' || h === 'pbb' || h === 'pbp'; }
+function kuhnPayoff(h, cards) {               // for player 1
+    const win = cards[0] > cards[1] ? 1 : -1;
+    if (h === 'pp') return win;
+    if (h === 'bp') return 1;                 // player 2 folded
+    if (h === 'pbp') return -1;               // player 1 folded
+    return 2 * win;                           // a called bet
+}
+function kuhnCFR(iterations, plus = false) {
+    const nodes = new Map();                  // info set -> { regret[2], sum[2] }
+    const get = k => { if (!nodes.has(k)) nodes.set(k, { regret: [0, 0], sum: [0, 0] }); return nodes.get(k); };
+    const cfr = (cards, h, p1, p2, t) => {    // returns the value for the player to move; p1, p2 reach probabilities
+        if (kuhnTerminal(h)) { const u = kuhnPayoff(h, cards); return h.length % 2 === 0 ? u : -u; }
+        const me = h.length % 2, node = get(cards[me] + h), s = regretMatch(node.regret), util = [0, 0];
+        let v = 0;
+        for (let a = 0; a < 2; a++) {
+            const nh = h + (a ? 'b' : 'p');
+            util[a] = me === 0 ? -cfr(cards, nh, p1 * s[a], p2, t) : -cfr(cards, nh, p1, p2 * s[a], t);
+            v += s[a] * util[a];
+        }
+        const other = me === 0 ? p2 : p1, mine = me === 0 ? p1 : p2;
+        for (let a = 0; a < 2; a++) {
+            node.regret[a] += other * (util[a] - v);
+            if (plus) node.regret[a] = Math.max(node.regret[a], 0);          // CFR+: forget negative regret
+            node.sum[a] += (plus ? t : 1) * mine * s[a];                       // CFR+ weights later iterations more
+        }
+        return v;
+    };
+    let total = 0;
+    for (let t = 1; t <= iterations; t++) for (const d of KUHN_DEALS) total += cfr(d, '', 1, 1, t) / 6;
+    const strategy = {};
+    for (const [k, nd] of nodes) { const s = nd.sum[0] + nd.sum[1]; strategy[k] = s > 0 ? nd.sum[1] / s : 0.5; }   // probability of b (bet or call)
+    return strategy;
+}
+// the value of a Kuhn strategy profile for player 1, and how much each player could gain by switching to a best
+// response (exploitability: 0 exactly at an equilibrium)
+function kuhnValue(strategy) {
+    const go = (cards, h) => {
+        if (kuhnTerminal(h)) return kuhnPayoff(h, cards);
+        const b = strategy[cards[h.length % 2] + h];
+        return (1 - b) * go(cards, h + 'p') + b * go(cards, h + 'b');
+    };
+    return KUHN_DEALS.reduce((s, d) => s + go(d, ''), 0) / 6;
+}
+function kuhnBestResponse(strategy, br) {     // the best value player br can get against the other's strategy
+    // enumerate br's pure strategies: one action at each of its 6 information sets
+    const sets = br === 0 ? ['0', '1', '2', '0pb', '1pb', '2pb'] : ['0p', '1p', '2p', '0b', '1b', '2b'];
+    let best = -Infinity;
+    for (let mask = 0; mask < 64; mask++) {
+        const s = { ...strategy };
+        sets.forEach((k, i) => { s[k] = mask >> i & 1; });
+        const v = br === 0 ? kuhnValue(s) : -kuhnValue(s);
+        if (v > best) best = v;
+    }
+    return best;
+}
+function kuhnExploitability(strategy) { return (kuhnBestResponse(strategy, 0) + kuhnBestResponse(strategy, 1)) / 2; }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function rmRun() {
+    const T = +document.getElementById('rmt').value, plus = document.getElementById('rmp').checked, t0 = performance.now(), s = kuhnCFR(T, plus), ms = performance.now() - t0;
+    const card = ['J', 'Q', 'K'], hist = { '': 'first to act', 'p': 'after a check', 'b': 'facing a bet', 'pb': 'facing a bet after checking' };
+    const row = (who, h) => '<tr><td style="padding-right: 1em;">' + who + ', ' + hist[h] + (h === 'b' || h === 'pb' ? ': call' : ': bet') + '</td>' + [0, 1, 2].map(c => '<td style="padding: 0 0.6em; text-align: right;">' + (s[c + h] * 100).toFixed(1) + '%</td>').join('') + '</tr>';
+    document.getElementById('rmout').innerHTML = '<table style="font-size: 0.9em; border-collapse: collapse;"><tr><th></th><th>J</th><th>Q</th><th>K</th></tr>' +
+        row('Player 1', '') + row('Player 2', 'p') + row('Player 2', 'b') + row('Player 1', 'pb') + '</table>' +
+        '<p>' + T.toLocaleString('en-US') + ' iterations of ' + (plus ? 'CFR+' : 'CFR') + ' in ' + ms.toFixed(0) + ' ms. Value for player 1: ' + kuhnValue(s).toFixed(4) + ' (equilibrium −1/18 ≈ −0.0556); exploitability ' + kuhnExploitability(s).toFixed(4) +
+        '. Player 1 bluffs the jack ' + (s['0'] * 100).toFixed(1) + '% and bets the king ' + (s['2'] * 100).toFixed(1) + '%, ' + (s['0'] > 0.001 ? (s['2'] / s['0']).toFixed(2) + ' times as often (exactly 3 at an equilibrium).' : 'and at an equilibrium the second is three times the first.') + '</p>';
+}
+
+</script>
+<div id="demo">
+  <label>iterations <select id="rmt"><option>10</option><option>100</option><option>1000</option><option selected>10000</option><option>50000</option></select></label>
+  <label><input type="checkbox" id="rmp"/> CFR+</label>
+  <button onClick="rmRun()">Solve Kuhn poker</button>
+  <div id="rmout"></div>
+</div>
+<script>
+rmRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1111/1468-0262.00153">A Simple Adaptive Procedure Leading to Correlated Equilibrium</a> - Hart and Mas-Colell (2000), regret matching.</li>
+<li>Regret Minimization in Games with Incomplete Information - Zinkevich, Johanson, Bowling and Piccione (2007), NeurIPS, CFR.</li>
+<li><a rel="external" href="https://doi.org/10.1126/science.1259433">Heads-up Limit Hold'em Poker Is Solved</a> - Bowling, Burch, Johanson and Tammelin (2015), with CFR+.</li>
+<li><a rel="external" href="https://arxiv.org/abs/1407.5042">Solving Large Imperfect Information Games Using CFR+</a> - Tammelin (2014).</li>
+<li>A Simplified Two-Person Poker - Kuhn (1950), in Contributions to the Theory of Games I.</li>
+<li class="related"><a href="../simplex/index.html">The Simplex Method</a> - the exact equilibrium of a small matrix game as a linear program.</li>
+<li class="related"><a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a> - game search with perfect information.</li>
+<li class="related"><a href="../sprague-grundy/index.html">Nim and the Sprague-Grundy Theorem</a> - exact values of impartial games.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

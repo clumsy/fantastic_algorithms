@@ -251,4 +251,7 @@ PAIRS = [
     ('retrograde-analysis', 'monte-carlo-tree-search', 'forward search when the game is too large to solve', 'solving the whole game backwards when it fits in memory'),
     ('retrograde-analysis', 'sprague-grundy', 'the values of impartial games, also computed backwards', None),
     ('retrograde-analysis', 'zero-one-bfs', 'another breadth-first search with a twist', None),
+    ('regret-matching', 'simplex', 'the exact equilibrium of a small matrix game as a linear program', 'equilibria of games too large for the LP'),
+    ('regret-matching', 'monte-carlo-tree-search', 'game search with perfect information', 'equilibria when cards are hidden'),
+    ('regret-matching', 'sprague-grundy', 'exact values of impartial games', None),
 ]
