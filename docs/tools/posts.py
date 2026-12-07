@@ -482,4 +482,7 @@ POSTS = [
     ('de-bruijn', 'De Bruijn Sequences',
      'A cyclic sequence holding every length-n word exactly once, as the Lyndon words in order (FKM) or an Euler tour of the de Bruijn graph; and the 32-bit one that finds the lowest set bit.',
      ['combinatorics', 'strings']),
+    ('lucas-theorem', "Lucas' Theorem and Binomials Modulo m",
+     "C(n, k) mod m for n like 10¹⁸: Lucas' theorem multiplies binomials of base-p digits, Kummer counts the carries, and prime powers and the Chinese remainder theorem handle any modulus.",
+     ['numeric', 'combinatorics']),
 ]

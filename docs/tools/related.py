@@ -227,4 +227,7 @@ PAIRS = [
     ('de-bruijn', 'lyndon-factorization', 'the Lyndon words it strings together', 'joining the Lyndon words in order gives a de Bruijn sequence'),
     ('de-bruijn', 'eulerian-tour', 'the tour of the de Bruijn graph that also builds it', 'an application: de Bruijn sequences as tours of the de Bruijn graph'),
     ('de-bruijn', 'gray-code', 'another ordering that visits every word once', None),
+    ('lucas-theorem', 'chinese-remainder', 'the step that combines the prime powers', 'an application: binomials modulo any m from prime powers'),
+    ('lucas-theorem', 'modular-inverse', 'the divisions by factorials coprime to p', None),
+    ('lucas-theorem', 'extended-euclid', 'the inverses modulo prime powers', None),
 ]

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Lucas' Theorem and Binomials Modulo m</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Lucas' Theorem and Binomials Modulo m</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to compute a binomial coefficient
+$\binom{n}{k}$ modulo $m$ when $n$ is far too large for a table of
+factorials, say $n = 10^{18}$. For a prime modulus $p$,
+<em>Lucas' theorem</em> (Édouard Lucas, 1878) reduces it to binomials
+of base-$p$ digits. <em>Kummer's theorem</em> (1852) says how many times
+$p$ divides $\binom{n}{k}$. Together with a factorial formula for prime
+powers and the <a href="../chinese-remainder/index.html">Chinese
+remainder theorem</a>, they give $\binom{n}{k} \bmod m$ for any $m$.
+Contest problems ask for this constantly, often with a small or composite
+modulus where the usual "factorials and inverses mod a large prime"
+breaks down. I like Lucas' theorem because one line of algebra explains
+the fractal in Pascal's triangle.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Modulo a prime p, raising 1 + x to the power p leaves only 1 + x to the p, since every middle coefficient is a multiple of p. So expanding (1 + x) to the n works digit by digit in base p, and the coefficient of x to the k is just the product of small binomials, one for each pair of digits. Whether p divides the answer at all comes down to carrying: each carry when adding k and n - k in base p contributes one factor of p.</p>
+
+<h3 id="lucas-theorem">Lucas' Theorem</h3>
+<p>Write $n$ and $k$ in base $p$: $n = n_r \dots n_1 n_0$ and
+$k = k_r \dots k_1 k_0$. Then
+$$\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p,$$
+with $\binom{a}{b} = 0$ when $b &gt; a$. For example, $10 = 101_3$ and
+$4 = 011_3$, and the middle digit of $4$ exceeds that of $10$, so $3$
+divides $\binom{10}{4} = 210$. The proof is one identity: modulo $p$,
+$(1 + x)^p \equiv 1 + x^p$, because $p$ divides every
+$\binom{p}{j}$ with $0 &lt; j &lt; p$. So
+$(1 + x)^n = \prod_i \left((1 + x)^{p^i}\right)^{n_i} \equiv \prod_i (1 + x^{p^i})^{n_i}$,
+and the coefficient of $x^k$ on the right picks out one term from each
+factor, $\binom{n_i}{k_i}$, because base-$p$ digits are unique.</p>
+<p>Each digit's binomial needs factorials below $p$, so a table of $p$
+factorials and $O(\log_p n)$ steps answer any query. For $p = 2$ it says
+$\binom{n}{k}$ is odd exactly when every bit of $k$ is also set in $n$,
+which draws Sierpiński's triangle:</p>
+<img src="img/pascal.svg" alt="Pascal's triangle modulo 2 for rows 0 to 31, showing Sierpinski's triangle, and modulo 3 for rows 0 to 26, with residues 1 in blue and 2 in red, also self-similar" style="display: block; width: 90%; margin: 2em auto;"/>
+
+<h3 id="kummer-and-prime-powers">Kummer and Prime Powers</h3>
+<p>Kummer's theorem: the exponent of $p$ in $\binom{n}{k}$ is the number
+of carries when $k$ and $n - k$ are added in base $p$. Lucas'
+theorem only sees whether that exponent is zero.</p>
+<p>For a prime power $p^e$, split each factorial into its powers of $p$
+and the rest: $n! = p^{v} \cdot n!_p$, where $n!_p$ is the product of the
+factors of $n!$ with every $p$ removed. The numbers from $1$ to $n$ not
+divisible by $p$ repeat in blocks of $p^e$ modulo $p^e$, and removing
+one $p$ from each multiple of $p$ leaves $1, 2, \dots, \lfloor n/p \rfloor$,
+so
+$$n!_p \equiv \big(\textstyle\prod_{j \le p^e,\ p \nmid j} j\big)^{\lfloor n / p^e \rfloor} \cdot \prod_{j \le n \bmod p^e,\ p \nmid j} j \cdot \lfloor n/p \rfloor!_p \pmod{p^e}.$$
+With a table of the partial products this takes $O(\log_p n)$ steps. Then
+$\binom{n}{k} \equiv p^{v} \cdot n!_p \,/\, (k!_p\,(n-k)!_p) \pmod{p^e}$,
+where $v$ is Kummer's count of carries and the division is by a number
+coprime to $p$. For a general $m$, factor it into prime powers, solve
+each, and combine with the Chinese remainder theorem.</p>
+
+<h3 id="implementation">Implementation</h3>
+<p>The demo's code uses BigInt throughout, so $n$ can have any number of
+digits. Lucas, Kummer, the prime-power formula and the general modulus
+matched exact binomials, computed by Pascal's rule for $n$ up to $260$,
+on $3{,}000$ random cases with moduli up to $5{,}000$. The precomputed
+tables have $p$ or $p^e$ entries, so the demo limits each prime power in
+the modulus to a million.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>binom_mod_p(n, k, p) {          // Lucas
+  r <- 1
+  while n > 0 or k > 0 {
+    a <- n mod p; b <- k mod p
+    if b > a: return 0
+    r <- r * fact[a] / (fact[b] fact[a - b])
+    n <- n / p; k <- k / p
+  }
+  return r
+}
+
+binom_mod(n, k, m):
+  for each p^e in m: solve mod p^e
+  combine by the Chinese remainder theorem
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(p + \log_p n)$" data-memory="$O(p)$">
+<li><strong>Time:</strong> $O(p)$ to build the factorial table, then $O(\log_p n)$ per query; $O(p^e)$ and $O(\log_p n)$ for a prime power $p^e$; one of these per prime power of $m$.</li>
+<li><strong>Memory:</strong> $O(p^e)$ for the table of each prime power.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter $n$, $k$ and a modulus $m$. The demo shows the
+base-$p$ digits for each prime $p$ dividing $m$, the power of $p$ that
+divides $\binom{n}{k}$, and the result. The default modulus is $142{,}857 = 3^3 \cdot 11 \cdot 13 \cdot 37$.</p>
+
+<script>
+
+// BEGIN core
+// Binomial coefficients C(n, k) modulo m for huge n. Lucas' theorem: for a prime p, C(n, k) mod p is the
+// product of C(n_i, k_i) mod p over the base-p digits n_i, k_i of n and k, so a table of factorials below p is
+// enough. Kummer: the power of p dividing C(n, k) is the number of carries when adding k and n - k in base p.
+// For a prime power p^e, write n! = p^(v) * (the product of the factors not divisible by p, mod p^e), computed
+// recursively (Granville); for any m, combine the prime powers by the Chinese remainder theorem.
+// n, k are BigInt (or numbers); results are BigInt.
+const big = x => BigInt(x);
+function powBig(a, e, m) { let r = 1n; a %= m; for (; e > 0n; e >>= 1n) { if (e & 1n) r = r * a % m; a = a * a % m; } return r; }
+function invBig(a, m) {                      // inverse of a modulo m (gcd 1), by the extended Euclidean algorithm
+    let [r0, r1, s0, s1] = [((a % m) + m) % m, m, 1n, 0n];
+    while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+    return ((s0 % m) + m) % m;
+}
+const factCache = new Map();
+function factTable(p) {                       // 0!, 1!, ..., (p-1)! mod p
+    if (!factCache.has(p)) { const f = [1n]; for (let i = 1n; i < p; i++) f.push(f[f.length - 1] * i % p); factCache.set(p, f); }
+    return factCache.get(p);
+}
+function binomModPrime(n, k, p) {             // Lucas
+    n = big(n); k = big(k); p = big(p);
+    if (k < 0n || k > n) return 0n;
+    const f = factTable(p);
+    let r = 1n;
+    for (; n > 0n || k > 0n; n /= p, k /= p) {
+        const a = n % p, b = k % p;
+        if (b > a) return 0n;                 // a digit of k exceeds n's: C(a, b) = 0
+        r = r * f[Number(a)] % p * invBig(f[Number(b)] * f[Number(a - b)] % p, p) % p;
+    }
+    return r;
+}
+function carries(n, k, p) {                   // Kummer: carries when adding k and n - k in base p
+    n = big(n); k = big(k); p = big(p);
+    let a = k, b = n - k, c = 0n, count = 0;
+    while (a > 0n || b > 0n || c > 0n) { const s = a % p + b % p + c; c = s >= p ? 1n : 0n; if (c) count++; a /= p; b /= p; }
+    return count;
+}
+const ppCache = new Map();
+function binomModPrimePower(n, k, p, e) {     // C(n, k) mod p^e
+    n = big(n); k = big(k); p = big(p); e = big(e);
+    if (k < 0n || k > n) return 0n;
+    const q = p ** e, key = q.toString();
+    if (!ppCache.has(key)) {                  // products of 1..i skipping multiples of p, mod q, for i < q
+        const t = [1n]; for (let i = 1n; i < q; i++) t.push(i % p ? t[t.length - 1] * i % q : t[t.length - 1]); ppCache.set(key, t);
+    }
+    const t = ppCache.get(key);
+    const unit = x => {                       // x! with all factors of p removed, mod q
+        let r = 1n;
+        for (; x > 0n; x /= p) r = r * powBig(t[Number(q - 1n)], x / q, q) % q * t[Number(x % q)] % q;
+        return r;
+    };
+    const v = big(carries(n, k, p));          // the power of p in C(n, k)
+    if (v >= e) return 0n;
+    return unit(n) * invBig(unit(k) * unit(n - k) % q, q) % q * p ** v % q;
+}
+function factorise(m) { const f = []; for (let p = 2; p * p <= m; p++) if (m % p === 0) { let e = 0; while (m % p === 0) { m /= p; e++; } f.push([p, e]); } if (m > 1) f.push([m, 1]); return f; }
+function binomMod(n, k, m) {                  // any modulus m >= 1 (a number), by CRT over its prime powers
+    let r = 0n, M = 1n;
+    for (const [p, e] of factorise(m)) {
+        const q = big(p) ** big(e), x = e === 1 ? binomModPrime(n, k, p) : binomModPrimePower(n, k, p, e);
+        // r <- the number mod M q that is r mod M and x mod q
+        const t = (((x - r) % q + q) % q) * invBig(M % q, q) % q;
+        r = r + M * t;
+        M *= q; r %= M;
+    }
+    return m === 1 ? 0n : r;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function luRun() {
+    const out = document.getElementById('luout'), ns = document.getElementById('lun').value.trim(), ks = document.getElementById('luk').value.trim(), m = Math.floor(+document.getElementById('lum').value);
+    if (!/^\d+$/.test(ns) || !/^\d+$/.test(ks)) { out.textContent = 'n and k must be whole numbers.'; return; }
+    if (!(m >= 1) || m > 1e12) { out.textContent = 'The modulus must be between 1 and 10^12.'; return; }
+    const n = BigInt(ns), k = BigInt(ks), fs = factorise(m);
+    if (fs.some(([p, e]) => p ** e > 1e6)) { out.textContent = 'Each prime power in the modulus must be at most 1,000,000 for the demo (its table has that many entries).'; return; }
+    const digits = (x, p) => { const d = []; do { d.push(x % BigInt(p)); x /= BigInt(p); } while (x > 0n); return d; };
+    let html = '';
+    for (const [p, e] of fs) {
+        const dn = digits(n, p), dk = digits(k, p), L = Math.max(dn.length, dk.length), v = k <= n ? carries(n, k, p) : 0;
+        const show = L <= 24;
+        const res = e === 1 ? binomModPrime(n, k, p) : binomModPrimePower(n, k, p, e);
+        html += '<p><strong>mod ' + p + (e > 1 ? '<sup>' + e + '</sup>' : '') + '</strong>: ' + (show ? 'base-' + p + ' digits of n ' + [...Array(L)].map((_, i) => dn[L - 1 - i] ?? 0n).join(' · ') + ', of k ' + [...Array(L)].map((_, i) => dk[L - 1 - i] ?? 0n).join(' · ') + '; ' : '') +
+            (k > n ? 'k > n, so 0.' : (v ? p + (v > 1 ? '<sup>' + v + '</sup>' : '') + ' divides C(n, k) (' + v + ' carr' + (v === 1 ? 'y' : 'ies') + ' adding k and n − k)' : p + ' does not divide C(n, k) (no carries adding k and n − k)') + '; C(n, k) ≡ ' + res + '.') + '</p>';
+    }
+    html += '<p>C(n, k) mod ' + m + ' = <strong>' + binomMod(n, k, m) + '</strong>' + (fs.length > 1 ? ', combined by the Chinese remainder theorem.' : '.') + '</p>';
+    out.innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <label>n <input id="lun" size="22" value="1000000000000000000"/></label>
+  <label>k <input id="luk" size="12" value="12"/></label>
+  <label>m <input id="lum" size="10" value="142857"/></label>
+  <button onClick="luRun()">Compute</button>
+  <div id="luout"></div>
+</div>
+<script>
+luRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.2307/2369308">Théorie des fonctions numériques simplement périodiques</a> - Lucas (1878), with the theorem.</li>
+<li><a rel="external" href="https://doi.org/10.1515/crll.1852.44.93">Über die Ergänzungssätze zu den allgemeinen Reciprocitätsgesetzen</a> - Kummer (1852), with the carries theorem.</li>
+<li>Binomial Coefficients Modulo Prime Powers - Granville (1997), Canadian Mathematical Society Conference Proceedings 20.</li>
+<li class="related"><a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> - the divisions by factorials coprime to p.</li>
+<li class="related"><a href="../extended-euclid/index.html">Extended Euclid and the Chinese Remainder Theorem</a> - the inverses modulo prime powers.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

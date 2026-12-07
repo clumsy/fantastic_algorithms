@@ -477,6 +477,9 @@ TEXT = {
 "de-bruijn": (
  "$O(k^n)$ for the sequence, by FKM with constant work per symbol on average or by an Euler tour.",
  "$O(n)$ beyond the output for FKM; $O(k^{n-1})$ for the Euler-tour construction."),
+"lucas-theorem": (
+ "$O(p)$ to build the factorial table, then $O(\\log_p n)$ per query; $O(p^e)$ and $O(\\log_p n)$ for a prime power $p^e$; one of these per prime power of $m$.",
+ "$O(p^e)$ for the table of each prime power."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -640,4 +643,5 @@ SHORT = {
 "subset-convolution": ("$O(n^2 2^n)$", "$O(n 2^n)$"),
 "matrix-tree": ("$O(n^3)$", "$O(n^2)$"),
 "de-bruijn": ("$O(k^n)$", "$O(n)$"),
+"lucas-theorem": ("$O(p + \\log_p n)$", "$O(p)$"),
 }
