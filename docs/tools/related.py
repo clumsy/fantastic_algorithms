@@ -254,4 +254,7 @@ PAIRS = [
     ('regret-matching', 'simplex', 'the exact equilibrium of a small matrix game as a linear program', 'equilibria of games too large for the LP'),
     ('regret-matching', 'monte-carlo-tree-search', 'game search with perfect information', 'equilibria when cards are hidden'),
     ('regret-matching', 'sprague-grundy', 'exact values of impartial games', None),
+    ('multiplicative-weights', 'regret-matching', 'another no-regret rule, with no learning rate to choose', 'a no-regret rule with a better dependence on the number of options'),
+    ('multiplicative-weights', 'simplex', 'the exact solution of a game as a linear program', 'approximate game values without solving the LP'),
+    ('multiplicative-weights', 'weighted-reservoir', 'another algorithm built on exponentials of weights', None),
 ]

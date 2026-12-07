@@ -504,6 +504,9 @@ TEXT = {
 "regret-matching": (
  "$O(|\\text{tree}|)$ per CFR iteration, with exploitability falling like $O(1/\\sqrt{T})$ after $T$ iterations; $O(mn)$ per round of regret matching on an $m \\times n$ matrix game.",
  "$O(\\text{information sets} \\times \\text{actions})$ for the regrets and strategy sums."),
+"multiplicative-weights": (
+ "$O(n)$ per round for $n$ options; for an $m \\times n$ zero-sum game, $O(mn)$ per round and $O(\\ln m / \\epsilon^2)$ rounds for accuracy $\\epsilon$ (payoffs in $[0, 1]$).",
+ "$O(n)$ weights; $O(m + n)$ for the averages in a game."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -676,4 +679,5 @@ SHORT = {
 "monte-carlo-tree-search": ("$O(I \\times L)$", "$O(I)$"),
 "retrograde-analysis": ("$O(V + E)$", "$O(V + E)$"),
 "regret-matching": ("$O(|\\text{tree}|)$ per iteration", "$O(|I| \\cdot |A|)$"),
+"multiplicative-weights": ("$O(n)$ per round", "$O(n)$"),
 }

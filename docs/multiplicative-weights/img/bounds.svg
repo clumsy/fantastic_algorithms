@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="560pt" height="245pt" viewBox="0 0 560 245" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M50.0,200.0 L430.0,200.0" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="204.0" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">-0.1</text>
+<path d="M50.0,177.5 L430.0,177.5" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="181.5" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">-0.05</text>
+<path d="M50.0,155.0 L430.0,155.0" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="159.0" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">0</text>
+<path d="M50.0,132.5 L430.0,132.5" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="136.5" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">0.05</text>
+<path d="M50.0,110.0 L430.0,110.0" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="114.0" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">0.1</text>
+<path d="M50.0,87.5 L430.0,87.5" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="91.5" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">0.15</text>
+<path d="M50.0,64.99999999999997 L430.0,64.99999999999997" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="68.99999999999997" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">0.2</text>
+<path d="M50.0,42.5 L430.0,42.5" fill="none" stroke="#eeeeee" stroke-width="1"/>
+<text x="44.0" y="46.5" text-anchor="end" font-family="Times,serif" font-size="10" fill="#999999">0.25</text>
+<text x="50.0" y="224" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">10</text>
+<text x="165.11558528675698" y="224" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">100</text>
+<text x="280.23117057351396" y="224" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1,000</text>
+<text x="395.3467558602709" y="224" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">10,000</text>
+<path d="M50.0,162.7 L84.7,170.8 L130.5,155.0 L165.1,152.2 L199.8,152.6 L245.6,151.4 L280.2,150.1 L314.9,149.7 L360.7,149.2 L430.0,148.9" fill="none" stroke="blue" stroke-width="2"/>
+<text x="434.0" y="162.89991445049566" text-anchor="start" font-family="Times,serif" font-size="11" fill="blue">guaranteed by x̄</text>
+<path d="M50.0,110.0 L84.7,132.5 L130.5,137.0 L165.1,146.0 L199.8,144.4 L245.6,144.8 L280.2,144.9 L314.9,145.9 L360.7,147.0 L430.0,147.9" fill="none" stroke="red" stroke-width="2"/>
+<text x="434.0" y="143.8540000000004" text-anchor="start" font-family="Times,serif" font-size="11" fill="red">best reply to ȳ</text>
+<text x="240.31052612663942" y="242" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">rounds T (each point a separate run of T rounds)</text>
+</svg>
