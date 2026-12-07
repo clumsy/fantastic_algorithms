@@ -500,4 +500,7 @@ POSTS = [
     ('moser-tardos', 'Moser-Tardos and the Local Lemma',
      "Finding what the Lovász Local Lemma only proves exists: start random, and while some bad event holds, re-randomise its variables; under the lemma's condition this takes at most m/d resamplings on average.",
      ['randomized', 'logic']),
+    ('monte-carlo-tree-search', 'Monte Carlo Tree Search',
+     'Choosing moves from random games: grow a search tree one node per iteration, pick children by the UCB bandit rule, play the rest at random, and count who wins.',
+     ['randomized', 'graphs']),
 ]

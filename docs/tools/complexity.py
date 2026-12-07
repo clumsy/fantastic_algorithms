@@ -495,6 +495,9 @@ TEXT = {
 "moser-tardos": (
  "At most $m/d$ resamplings on average under $e\\,p\\,(d + 1) \\le 1$ for $m$ events each sharing variables with at most $d$ others; each resampling costs $O(k\\,d)$ to recheck the affected clauses.",
  "$O(n + m k)$ for the assignment, the clauses and the lists of clauses per variable."),
+"monte-carlo-tree-search": (
+ "$O(\\text{iterations} \\times \\text{game length})$: each iteration walks down the tree and plays one random game to the end.",
+ "$O(\\text{iterations})$ tree nodes."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -664,4 +667,5 @@ SHORT = {
 "particle-filter": ("$O(N)$ per step", "$O(N)$"),
 "coupling-from-the-past": ("about the coalescence time", "$O(\\text{state})$"),
 "moser-tardos": ("$O(m)$ resamplings expected", "$O(n + mk)$"),
+"monte-carlo-tree-search": ("$O(I \\times L)$", "$O(I)$"),
 }

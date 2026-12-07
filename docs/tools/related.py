@@ -245,4 +245,7 @@ PAIRS = [
     ('moser-tardos', 'two-sat', 'satisfiability that is easy for another reason, two literals per clause', None),
     ('moser-tardos', 'horn-sat', 'satisfiability that is easy for another reason, Horn clauses', None),
     ('moser-tardos', 'approximation-algorithms', 'other randomised constructions with guarantees', None),
+    ('monte-carlo-tree-search', 'sprague-grundy', 'exact values for impartial games', 'search for games too large to solve exactly'),
+    ('monte-carlo-tree-search', 'a-star', 'another best-first search, guided by an estimate instead of random games', None),
+    ('monte-carlo-tree-search', 'power-of-two-choices', 'another case where a little randomness goes a long way', None),
 ]
