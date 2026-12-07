@@ -210,4 +210,7 @@ PAIRS = [
     ('b-matching', 'weighted-matching', 'the matching algorithm it reduces to', 'matching with capacities, reduced to this one by a gadget'),
     ('b-matching', 'min-cost-flow', 'the bipartite case, as a flow with capacities', None),
     ('b-matching', 'hungarian', 'the bipartite case with b = 1 and a perfect matching', None),
+    ('chinese-postman', 'eulerian-tour', 'the tour it ends with, once every degree is even', 'the shortest walk when some degrees are odd'),
+    ('chinese-postman', 'weighted-matching', 'the matching that pairs the odd vertices', 'an application: pairing odd vertices for the postman'),
+    ('chinese-postman', 'min-cost-flow', 'the directed version', None),
 ]

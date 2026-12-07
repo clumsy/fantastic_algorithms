@@ -462,6 +462,9 @@ TEXT = {
 "b-matching": (
  "$O((\\sum_v b(v) + E)^3)$ with the $O(n^3)$ weighted blossom algorithm on the gadget graph of $\\sum_v b(v) + 2E$ vertices; algorithms that do not depend on the size of $b$ exist.",
  "$O((\\sum_v b(v) + E)^2)$ for the weighted blossom code's matrices on the gadget graph."),
+"chinese-postman": (
+ "$O(V^3)$: Floyd-Warshall for the distances, the weighted blossom algorithm on the odd vertices, and $O(E)$ for the Euler tour.",
+ "$O(V^2)$ for the distance and next-step tables."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -620,4 +623,5 @@ SHORT = {
 "weighted-matching": ("$O(V^3)$", "$O(V^2)$"),
 "micali-vazirani": ("$O(E\\sqrt{V})$", "$O(V + E)$"),
 "b-matching": ("$O((\\sum b + E)^3)$", "$O((\\sum b + E)^2)$"),
+"chinese-postman": ("$O(V^3)$", "$O(V^2)$"),
 }

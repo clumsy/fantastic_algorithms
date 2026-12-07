@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="480pt" height="230pt" viewBox="0 0 480 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M60,40 L240,40" fill="none" stroke="black" stroke-width="1"/>
+<text x="150.0" y="30.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<path d="M60,180 L240,180" fill="none" stroke="black" stroke-width="1"/>
+<text x="150.0" y="202.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<path d="M60,40 L60,180" fill="none" stroke="black" stroke-width="1"/>
+<text x="46.0" y="115.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">3</text>
+<path d="M240,40 L240,180" fill="none" stroke="black" stroke-width="1"/>
+<text x="254.0" y="115.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">3</text>
+<path d="M60,40 L240,180" fill="none" stroke="black" stroke-width="1"/>
+<text x="119.0" y="71.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">4</text>
+<path d="M240,40 L60,180" fill="none" stroke="black" stroke-width="1"/>
+<text x="181.0" y="71.0" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">4</text>
+<path d="M60,40 Q150.0,-16 240,40" fill="none" stroke="red" stroke-width="2" stroke-dasharray="5,2"/>
+<path d="M60,180 Q150.0,236 240,180" fill="none" stroke="red" stroke-width="2" stroke-dasharray="5,2"/>
+<circle cx="60" cy="40" r="15" fill="white" stroke="blue" stroke-width="2"/>
+<text x="60" y="45" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue" font-style="italic">a</text>
+<circle cx="240" cy="40" r="15" fill="white" stroke="blue" stroke-width="2"/>
+<text x="240" y="45" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue" font-style="italic">b</text>
+<circle cx="60" cy="180" r="15" fill="white" stroke="blue" stroke-width="2"/>
+<text x="60" y="185" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue" font-style="italic">c</text>
+<circle cx="240" cy="180" r="15" fill="white" stroke="blue" stroke-width="2"/>
+<text x="240" y="185" text-anchor="middle" font-family="Times,serif" font-size="14" fill="blue" font-style="italic">d</text>
+<text x="300" y="50" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">pairings of the odd vertices</text>
+<text x="300" y="82" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">a-b, c-d:  1 + 1 = 2</text>
+<text x="300" y="108" text-anchor="start" font-family="Times,serif" font-size="13" fill="#999999">a-c, b-d:  3 + 3 = 6</text>
+<text x="300" y="134" text-anchor="start" font-family="Times,serif" font-size="13" fill="#999999">a-d, b-c:  4 + 4 = 8</text>
+<text x="300" y="176" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">walk: 16 + 2 = 18</text>
+<text x="300" y="200" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">blue: odd degree</text>
+</svg>

@@ -467,4 +467,7 @@ POSTS = [
     ('b-matching', 'b-Matching',
      "Edges chosen so that every vertex is on at most b(v) of them, with the largest total weight, by Tutte's gadget: copies of each vertex and two new vertices per edge turn it into ordinary weighted matching.",
      ['graphs']),
+    ('chinese-postman', 'The Chinese Postman Problem',
+     'The shortest closed walk along every edge: pair up the odd-degree vertices by a minimum weight perfect matching of their distances, walk those paths twice, and take an Euler tour.',
+     ['graphs']),
 ]
