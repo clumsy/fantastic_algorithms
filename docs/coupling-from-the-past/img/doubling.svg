@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="600pt" height="330pt" viewBox="0 0 600 330" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M70,80 L486,80" fill="none" stroke="#dddddd" stroke-width="1"/>
+<text x="20" y="51" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">T = 2</text>
+<path d="M434.0,20.0 L460.0,20.0 L486.0,29.0" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="434" cy="20" r="3" fill="red" stroke="red" stroke-width="1"/>
+<path d="M434.0,74.0 L460.0,65.0 L486.0,74.0" fill="none" stroke="blue" stroke-width="1.6" stroke-dasharray="5,2"/>
+<circle cx="434" cy="74" r="3" fill="blue" stroke="blue" stroke-width="1"/>
+<text x="496" y="33" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">not met: double T</text>
+<path d="M70,156 L486,156" fill="none" stroke="#dddddd" stroke-width="1"/>
+<text x="20" y="127" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">T = 4</text>
+<path d="M382.0,96.0 L408.0,96.0 L434.0,96.0 L460.0,96.0 L486.0,105.0" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="382" cy="96" r="3" fill="red" stroke="red" stroke-width="1"/>
+<path d="M382.0,150.0 L408.0,141.0 L434.0,132.0 L460.0,123.0 L486.0,132.0" fill="none" stroke="blue" stroke-width="1.6" stroke-dasharray="5,2"/>
+<circle cx="382" cy="150" r="3" fill="blue" stroke="blue" stroke-width="1"/>
+<text x="496" y="109" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">not met: double T</text>
+<path d="M70,232 L486,232" fill="none" stroke="#dddddd" stroke-width="1"/>
+<text x="20" y="203" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">T = 8</text>
+<path d="M278.0,172.0 L304.0,181.0 L330.0,172.0 L356.0,181.0 L382.0,172.0 L408.0,172.0 L434.0,172.0 L460.0,172.0 L486.0,181.0" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="278" cy="172" r="3" fill="red" stroke="red" stroke-width="1"/>
+<path d="M278.0,226.0 L304.0,226.0 L330.0,217.0 L356.0,226.0 L382.0,217.0 L408.0,208.0 L434.0,199.0 L460.0,190.0 L486.0,199.0" fill="none" stroke="blue" stroke-width="1.6" stroke-dasharray="5,2"/>
+<circle cx="278" cy="226" r="3" fill="blue" stroke="blue" stroke-width="1"/>
+<text x="496" y="185" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">not met: double T</text>
+<path d="M70,308 L486,308" fill="none" stroke="#dddddd" stroke-width="1"/>
+<text x="20" y="279" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">T = 16</text>
+<path d="M70.0,248.0 L96.0,248.0 L122.0,248.0 L148.0,248.0 L174.0,248.0 L200.0,248.0 L226.0,248.0 L252.0,257.0 L278.0,266.0 L304.0,275.0 L330.0,266.0 L356.0,275.0 L382.0,266.0 L408.0,257.0 L434.0,248.0 L460.0,248.0 L486.0,257.0" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="70" cy="248" r="3" fill="red" stroke="red" stroke-width="1"/>
+<path d="M70.0,302.0 L96.0,293.0 L122.0,284.0 L148.0,275.0 L174.0,266.0 L200.0,257.0 L226.0,248.0 L252.0,257.0 L278.0,266.0 L304.0,275.0 L330.0,266.0 L356.0,275.0 L382.0,266.0 L408.0,257.0 L434.0,248.0 L460.0,248.0 L486.0,257.0" fill="none" stroke="blue" stroke-width="1.6" stroke-dasharray="5,2"/>
+<circle cx="70" cy="302" r="3" fill="blue" stroke="blue" stroke-width="1"/>
+<text x="496" y="261" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">met: sample 5</text>
+<text x="70" y="322" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">-16</text>
+<text x="174" y="322" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">-12</text>
+<text x="278" y="322" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">-8</text>
+<text x="382" y="322" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">-4</text>
+<text x="486" y="322" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">0</text>
+</svg>

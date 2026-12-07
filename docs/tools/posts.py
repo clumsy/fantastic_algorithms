@@ -494,4 +494,7 @@ POSTS = [
     ('particle-filter', 'The Particle Filter',
      'Tracking a hidden state through any nonlinear, non-Gaussian model with a cloud of samples: move each through the model, weight it by the observation, resample, repeat.',
      ['sampling', 'randomized', 'numeric']),
+    ('coupling-from-the-past', 'Coupling from the Past',
+     "Exact samples from a Markov chain's stationary distribution, with no burn-in to guess: run coupled chains from further and further in the past, reusing the same randomness, until all starts agree at time zero.",
+     ['sampling', 'randomized']),
 ]

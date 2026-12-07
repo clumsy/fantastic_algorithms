@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Coupling from the Past</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Coupling from the Past</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes coupling from the past, Propp and Wilson's 1996
+method for drawing an <em>exact</em> sample from the stationary
+distribution of a Markov chain. Ordinary Markov chain Monte Carlo, such
+as <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>,
+runs a chain for a while and hopes it has forgotten where it started;
+how long is enough is a guess, and a wrong guess biases everything
+computed from the samples. Coupling from the past decides for itself
+when to stop, and its output has exactly the target distribution. It is
+used to sample the Ising and Potts models, random tilings and
+colourings, and to check MCMC code against exact answers. I like it
+because the right way to wait for a chain to forget its start is to have
+started it infinitely long ago.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Imagine the chain was started infinitely long ago: by now it has forgotten its start completely. To find where it is now, start a copy from every possible state some time ago, all driven by the same coin flips. If they have all merged by now, it did not matter where they started, so this is where the infinitely old chain is too. If they have not, go back twice as far, keeping the coin flips already used for the recent past, and try again. When the states can be ordered, it is enough to watch the highest and the lowest.</p>
+
+<h3 id="coalescence">Coalescence</h3>
+<p>Write the chain as a deterministic update driven by randomness,
+$x_{t+1} = f(x_t, u_t)$ with independent uniform $u_t$. Run a copy from
+<em>every</em> possible state, all with the same $u_t$. Once two copies
+are in the same state they stay together; once all of them are, the
+chains have <em>coalesced</em>, and the starting state no longer
+matters.</p>
+<p>The obvious idea, running forward from time $0$ until coalescence and
+taking that state, is biased. Take two states: from $0$ the chain always
+moves to $1$; from $1$ it moves to $0$ or stays, half and half. Its
+stationary distribution is $(1/3, 2/3)$. Coalescence can only happen in
+state $1$, because a copy in state $0$ always leaves, so the forward
+method outputs $1$ every time. The moment of coalescence is not a fixed
+time, and stopping there selects for particular states.</p>
+
+<h3 id="from-the-past">From the Past</h3>
+<p>Propp and Wilson run the chains from time $-T$ up to time $0$ instead,
+with random numbers $u_{-T}, \dots, u_{-1}$. If all copies have coalesced
+by time $0$, output the common state. Otherwise double $T$ and try again,
+<em>reusing</em> $u_{-T}, \dots, u_{-1}$ for the times already drawn and
+drawing new ones only for the earlier times. The state at time $0$ is then
+the state a chain started at time $-\infty$ would have at time $0$,
+since every start, however early, has reached it, and a chain started
+infinitely long ago is in its stationary distribution. Reusing the
+random numbers is essential; drawing them afresh is biased again.</p>
+<img src="img/doubling.svg" alt="four attempts at coupling from the past for a random walk on 0 to 6, starting the top chain at 6 and the bottom chain at 0 at times -2, -4, -8 and -16 with the same random numbers at each time; they have not met by time 0 for the first three, and for T = 16 they meet and stay together, giving the sample 5" style="display: block; width: 92%; margin: 2em auto;"/>
+<p>Running every state is hopeless for big state spaces, but many chains
+are <em>monotone</em>: the states have an order with a top and a bottom,
+and the update keeps the order, $x \le y \Rightarrow f(x, u) \le f(y, u)$.
+Then every chain is sandwiched between the one from the top and the one
+from the bottom, and only those two need to be run. In the figure, a
+random walk on $0, \dots, 6$, the walks from $6$ and $0$ have not met by
+time $0$ when started at $-2$, $-4$ or $-8$, and meet when started at
+$-16$. Doubling keeps the total work within a small factor of the time
+needed to coalesce.</p>
+
+<h3 id="the-ising-model">The Ising Model</h3>
+<p>In the Ising model, each site of a grid has a spin $\pm 1$, and a
+configuration $s$ has probability proportional to
+$\exp(\beta \sum_{i \sim j} s_i s_j)$, the sum over neighbouring pairs:
+at large $\beta$ (low temperature) neighbours tend to agree. The
+heat-bath update picks a random site and sets it to $+1$ with probability
+$1/(1 + e^{-2\beta m})$, where $m$ is the sum of its neighbours. More $+$
+neighbours never make $+$ less likely, so the update is monotone, with
+all $+1$ on top and all $-1$ at the bottom. On the square grid the
+critical point is $\beta_c = \ln(1 + \sqrt 2)/2 \approx 0.4407$. Below
+it the two chains meet quickly. Near it coalescence slows down, and far
+above it the all-$+$ and all-$-$ chains each stay in their own phase for
+an exponentially long time. Propp and Wilson handled that case with a
+different chain, on the random-cluster representation.</p>
+<p>The demo's code draws its $u_t$ from a hash of the time index, so
+reusing them costs no memory. Its samples matched the exact distribution
+of the two-state chain above, of random $5$-state chains, and of the
+magnetisation of the Ising model on a $3 \times 3$ torus, enumerated over
+all $512$ states. A $48 \times 48$ torus coalesced in $64$ sweeps at
+$\beta = 0.3$ and $1{,}024$ at $\beta = 0.4$, the latter in about
+$0.2$ seconds in Node.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>cftp_monotone(f, top, bottom) {
+  T <- 1
+  loop {
+    hi <- top; lo <- bottom
+    for t = -T .. -1 {
+      hi <- f(hi, u[t]); lo <- f(lo, u[t])
+    }                      // u[t] fixed once drawn
+    if hi = lo: return hi
+    T <- 2T
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="about the coalescence time" data-memory="$O(\text{state})$">
+<li><strong>Time:</strong> Within a small constant factor of the coalescence time of the coupled chains, by doubling $T$; for monotone chains two chains are run, at $O(1)$ per site update for the Ising model.</li>
+<li><strong>Memory:</strong> $O(\text{state})$ for the two chains; the random numbers come from a hash of the time index and are not stored.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can draw exact samples from the Ising model on a
+$48 \times 48$ torus. The demo reports how many sweeps (one sweep is
+$48^2$ site updates) the chains from all $+$ and all $-$ needed to meet.
+Try values of $\beta$ approaching $0.44$: coalescence takes longer and
+longer, and from about $0.43$ the demo often gives up after $4{,}096$
+sweeps.</p>
+
+<script>
+
+// BEGIN core
+// Coupling from the past (Propp and Wilson, 1996): an exact sample from a Markov chain's stationary
+// distribution, with no burn-in to guess. Write the chain as x <- f(x, u) with random numbers u_t for every
+// time t <= -1. Run every possible starting state from time -T to 0 with the same u's; if they have all met by
+// time 0, that common state is an exact sample. If not, double T and retry, reusing the same u_t for the times
+// already drawn. For a monotone chain it is enough to run the top and bottom states.
+// Counter-based random numbers, so u_t is a function of (seed, t) and never stored: splitmix32 of the index.
+function uniformAt(seed, t, k = 0) {
+    let z = (Math.imul(seed, 0x9E3779B9) ^ Math.imul(t, 0x85EBCA6B) ^ Math.imul(k + 1, 0xC2B2AE35)) >>> 0;
+    z = Math.imul(z ^ (z >>> 16), 0x85EBCA6B) >>> 0; z = Math.imul(z ^ (z >>> 13), 0xC2B2AE35) >>> 0; z = (z ^ (z >>> 16)) >>> 0;
+    return (z + 0.5) / 4294967296;
+}
+// CFTP over all states of a small chain: f(state, u) -> state, states 0..n-1
+function cftpAll(n, f, seed) {
+    for (let T = 1; ; T *= 2) {
+        let xs = [...Array(n).keys()];
+        for (let t = -T; t < 0; t++) { const u = uniformAt(seed, -t); xs = xs.map(x => f(x, u)); }
+        if (xs.every(x => x === xs[0])) return { state: xs[0], T };
+    }
+}
+// the tempting shortcut, coupling into the future: run forward from all states until they meet, output that.
+// It is biased (for the chain below it always outputs the same state).
+function forwardCoupling(n, f, seed) {
+    let xs = [...Array(n).keys()];
+    for (let t = 1; ; t++) { const u = uniformAt(seed, t); xs = xs.map(x => f(x, u)); if (xs.every(x => x === xs[0])) return xs[0]; }
+}
+// the Ising model on an L x L torus: spins +-1, P(s) proportional to exp(beta * sum over neighbours s_i s_j).
+// Heat-bath update of a random site is monotone (more + neighbours never makes + less likely), so the chains
+// from all + and all - sandwich every other one; when they meet, everything has met.
+function isingCFTP(L, beta, seed, maxSweeps = 1 << 14) {
+    const n = L * L, up = new Int8Array(n), dn = new Int8Array(n);
+    const pPlus = [-4, -2, 0, 2, 4].map(s => 1 / (1 + Math.exp(-2 * beta * s)));   // by neighbour sum
+    const step = (s, i, u) => {
+        const x = i % L, y = (i - x) / L;
+        const sum = s[y * L + (x + 1) % L] + s[y * L + (x + L - 1) % L] + s[((y + 1) % L) * L + x] + s[((y + L - 1) % L) * L + x];
+        s[i] = u < pPlus[(sum + 4) / 2] ? 1 : -1;
+    };
+    for (let T = 1; T <= maxSweeps; T *= 2) {
+        up.fill(1); dn.fill(-1);
+        for (let t = -T * n; t < 0; t++) {
+            const i = Math.floor(uniformAt(seed, -t, 0) * n), u = uniformAt(seed, -t, 1);
+            step(up, i, u); step(dn, i, u);
+        }
+        let same = true;
+        for (let i = 0; i < n; i++) if (up[i] !== dn[i]) { same = false; break; }
+        if (same) return { spins: up, sweeps: T };
+    }
+    return null;                               // did not coalesce within maxSweeps
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let cfSeed = 1;
+function cfRun(newSeed) {
+    if (newSeed) cfSeed = 1 + Math.floor(Math.random() * 1e9);
+    const beta = +document.getElementById('cfb').value, L = 48, out = document.getElementById('cfnote');
+    document.getElementById('cfbv').textContent = beta.toFixed(3);
+    const t0 = performance.now(), r = isingCFTP(L, beta, cfSeed, 4096), ms = performance.now() - t0;
+    const cv = document.getElementById('cfcv'), ctx = cv.getContext('2d'), img = ctx.createImageData(L, L);
+    const plus = [37, 99, 235], minus = [235, 235, 235];
+    for (let i = 0; i < L * L; i++) {
+        const c = !r ? [150, 150, 150] : r.spins[i] > 0 ? plus : minus;
+        img.data.set([c[0], c[1], c[2], 255], 4 * i);
+    }
+    ctx.putImageData(img, 0, 0);
+    if (!r) { out.textContent = 'No coalescence within 4,096 sweeps at beta ' + beta.toFixed(3) + ': ' + (beta > 0.4407 ? 'above the critical point 0.4407 the all-+ and all-− chains stay in their own phases.' : 'near the critical point 0.4407 the chains take very long to meet.') + ' Lower beta.'; return; }
+    const M = r.spins.reduce((a, b) => a + b, 0) / (L * L);
+    out.textContent = 'Exact sample at beta ' + beta.toFixed(3) + ': the chains met when started ' + r.sweeps.toLocaleString('en-US') + ' sweeps before time 0 (' + ms.toFixed(0) + ' ms). Magnetisation ' + M.toFixed(3) + '; blue +1, white −1.';
+}
+
+</script>
+<div id="demo">
+  <label>beta <input type="range" id="cfb" min="0.05" max="0.48" step="0.005" value="0.38" oninput="document.getElementById('cfbv').textContent = (+this.value).toFixed(3)" onchange="cfRun(false)"/> <span id="cfbv">0.380</span></label>
+  <button onClick="cfRun(true)">New sample</button>
+  <div><canvas id="cfcv" width="48" height="48" style="width: 288px; height: 288px; image-rendering: pixelated; border: 1px solid gray;"></canvas></div>
+  <p id="cfnote"></p>
+</div>
+<script>
+cfRun(false);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1002/(SICI)1098-2418(199608/09)9:1/2%3C223::AID-RSA14%3E3.0.CO;2-O">Exact Sampling with Coupled Markov Chains and Applications to Statistical Mechanics</a> - Propp and Wilson (1996).</li>
+<li>Finite Markov Chains and Algorithmic Applications - Häggström (2002), with chapters on the Propp-Wilson algorithm.</li>
+<li class="related"><a href="../wilson/index.html">Wilson's Algorithm</a> - Wilson's spanning tree sampler, from the same line of work on exact sampling.</li>
+<li class="related"><a href="../knuth-yao/index.html">Exact Sampling from Random Bits (Knuth-Yao)</a> - exact sampling for distributions that can be listed.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

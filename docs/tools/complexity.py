@@ -489,6 +489,9 @@ TEXT = {
 "particle-filter": (
  "$O(N)$ per time step for $N$ particles, plus the cost of simulating the motion and evaluating the likelihood; errors shrink like $1/\\sqrt{N}$.",
  "$O(N)$ for the particles and their weights."),
+"coupling-from-the-past": (
+ "Within a small constant factor of the coalescence time of the coupled chains, by doubling $T$; for monotone chains two chains are run, at $O(1)$ per site update for the Ising model.",
+ "$O(\\text{state})$ for the two chains; the random numbers come from a hash of the time index and are not stored."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -656,4 +659,5 @@ SHORT = {
 "partition-numbers": ("$O(N\\sqrt{N})$", "$O(N)$"),
 "knuth-yao": ("$< H + 2$ bits per sample", "$O(m)$"),
 "particle-filter": ("$O(N)$ per step", "$O(N)$"),
+"coupling-from-the-past": ("about the coalescence time", "$O(\\text{state})$"),
 }

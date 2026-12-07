@@ -239,4 +239,7 @@ PAIRS = [
     ('particle-filter', 'metropolis-hastings', 'Monte Carlo for a fixed distribution', 'Monte Carlo that follows a distribution through time'),
     ('particle-filter', 'reservoir-sampling', 'another way of keeping a representative sample', None),
     ('particle-filter', 'alias-method', 'another way of drawing from weights', None),
+    ('coupling-from-the-past', 'metropolis-hastings', 'MCMC that needs a burn-in guess', 'exact samples, with no burn-in to guess'),
+    ('coupling-from-the-past', 'wilson', "Wilson's spanning tree sampler, from the same line of work on exact sampling", 'exact sampling for any monotone Markov chain'),
+    ('coupling-from-the-past', 'knuth-yao', 'exact sampling for distributions that can be listed', None),
 ]
