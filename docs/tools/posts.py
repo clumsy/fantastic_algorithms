@@ -479,4 +479,7 @@ POSTS = [
     ('matrix-tree', 'The Matrix-Tree Theorem',
      'The number of spanning trees of a graph is a determinant of its Laplacian, in O(n³): with weights, modulo a prime, for arborescences of directed graphs, and the share of trees through each edge.',
      ['graphs', 'combinatorics', 'numeric']),
+    ('de-bruijn', 'De Bruijn Sequences',
+     'A cyclic sequence holding every length-n word exactly once, as the Lyndon words in order (FKM) or an Euler tour of the de Bruijn graph; and the 32-bit one that finds the lowest set bit.',
+     ['combinatorics', 'strings']),
 ]

@@ -224,4 +224,7 @@ PAIRS = [
     ('matrix-tree', 'prufer-code', "Cayley's n^(n-2) by a bijection", "Cayley's count from a determinant, for any graph"),
     ('matrix-tree', 'gauss-jordan', 'the elimination that computes the determinant', None),
     ('matrix-tree', 'tutte-matrix', 'another determinant that answers a graph question', None),
+    ('de-bruijn', 'lyndon-factorization', 'the Lyndon words it strings together', 'joining the Lyndon words in order gives a de Bruijn sequence'),
+    ('de-bruijn', 'eulerian-tour', 'the tour of the de Bruijn graph that also builds it', 'an application: de Bruijn sequences as tours of the de Bruijn graph'),
+    ('de-bruijn', 'gray-code', 'another ordering that visits every word once', None),
 ]
