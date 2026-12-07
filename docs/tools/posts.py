@@ -518,4 +518,7 @@ POSTS = [
     ('shapley-value', 'The Shapley Value',
      "A fair split of what a group achieves together: each member's marginal contribution averaged over all orders of arrival. Exactly by a knapsack-style DP for voting power, by sampling orders in general.",
      ['combinatorics', 'dynamic programming', 'sampling']),
+    ('hilbert-curve', 'The Hilbert Curve',
+     'A path through every cell of a 2ᵏ × 2ᵏ grid that only steps between neighbours, and O(k) conversions between cells and positions on it: a 1D key that keeps nearby 2D points together, better than Morton order.',
+     ['geometry', 'data structures']),
 ]
