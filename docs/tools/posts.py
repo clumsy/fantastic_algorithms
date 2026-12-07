@@ -536,4 +536,7 @@ POSTS = [
     ('l-systems', 'L-Systems',
      'Plants and fractal curves from string rewriting: replace every symbol at once by its rule, generation after generation, then read the string as turtle commands, with brackets for branches.',
      ['strings', 'geometry']),
+    ('mandelbrot', 'Rendering the Mandelbrot Set',
+     'Beyond the escape-time loop: smooth fractional counts, distance estimation for the filaments, a closed-form cardioid test, and Mariani-Silver subdivision that fills whole rectangles from their borders.',
+     ['geometry', 'numeric']),
 ]

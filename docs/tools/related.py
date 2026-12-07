@@ -279,4 +279,6 @@ PAIRS = [
     ('l-systems', 'hilbert-curve', 'one of the curves it draws, with O(k) conversions', 'the same curve from a two-rule L-system'),
     ('l-systems', 'chaos-game', 'another way to describe a fractal with a few rules', 'another rule-based fractal, by rewriting strings'),
     ('l-systems', 'huffman-coding', 'another use of a small grammar of symbols', None),
+    ('mandelbrot', 'box-counting', 'measuring the dimension of fractal sets', None),
+    ('mandelbrot', 'chaos-game', 'another way to draw fractals, by random maps', 'another way to draw a fractal, by escape times'),
 ]

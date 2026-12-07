@@ -531,6 +531,9 @@ TEXT = {
 "l-systems": (
  "$O(L)$ for a final string of length $L$, which grows geometrically with the number of generations; drawing is $O(L)$ too.",
  "$O(L)$ for the string, plus the turtle's stack, as deep as the brackets."),
+"mandelbrot": (
+ "$O(\\text{iterations})$ per computed pixel; the cardioid test and Mariani-Silver subdivision skip most interior pixels and large uniform areas.",
+ "$O(W H)$ for the image."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -712,4 +715,5 @@ SHORT = {
 "box-counting": ("$O(n)$ per scale", "$O(n)$"),
 "chaos-game": ("$O(n)$", "$O(1)$"),
 "l-systems": ("$O(L)$", "$O(L)$"),
+"mandelbrot": ("$O(I)$ per pixel", "$O(WH)$"),
 }
