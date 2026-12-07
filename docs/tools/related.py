@@ -230,4 +230,7 @@ PAIRS = [
     ('lucas-theorem', 'chinese-remainder', 'the step that combines the prime powers', 'an application: binomials modulo any m from prime powers'),
     ('lucas-theorem', 'modular-inverse', 'the divisions by factorials coprime to p', None),
     ('lucas-theorem', 'extended-euclid', 'the inverses modulo prime powers', None),
+    ('partition-numbers', 'dynamic-programming', 'the coin-change DP it speeds up', None),
+    ('partition-numbers', 'burnside', 'another way to count by symmetry', None),
+    ('partition-numbers', 'berlekamp-massey', 'another recurrence that jumps through a sequence', None),
 ]

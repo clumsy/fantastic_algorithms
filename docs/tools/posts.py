@@ -485,4 +485,7 @@ POSTS = [
     ('lucas-theorem', "Lucas' Theorem and Binomials Modulo m",
      "C(n, k) mod m for n like 10¹⁸: Lucas' theorem multiplies binomials of base-p digits, Kummer counts the carries, and prime powers and the Chinese remainder theorem handle any modulus.",
      ['numeric', 'combinatorics']),
+    ('partition-numbers', 'Partition Numbers by the Pentagonal Theorem',
+     "The number of ways to write n as a sum, order ignored, for all n up to N in O(N√N): Euler's pentagonal number theorem turns the coin-change DP into a recurrence of about 1.6√n terms.",
+     ['combinatorics', 'dynamic programming', 'numeric']),
 ]
