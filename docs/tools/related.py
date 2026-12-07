@@ -248,4 +248,7 @@ PAIRS = [
     ('monte-carlo-tree-search', 'sprague-grundy', 'exact values for impartial games', 'search for games too large to solve exactly'),
     ('monte-carlo-tree-search', 'a-star', 'another best-first search, guided by an estimate instead of random games', None),
     ('monte-carlo-tree-search', 'power-of-two-choices', 'another case where a little randomness goes a long way', None),
+    ('retrograde-analysis', 'monte-carlo-tree-search', 'forward search when the game is too large to solve', 'solving the whole game backwards when it fits in memory'),
+    ('retrograde-analysis', 'sprague-grundy', 'the values of impartial games, also computed backwards', None),
+    ('retrograde-analysis', 'zero-one-bfs', 'another breadth-first search with a twist', None),
 ]

@@ -498,6 +498,9 @@ TEXT = {
 "monte-carlo-tree-search": (
  "$O(\\text{iterations} \\times \\text{game length})$: each iteration walks down the tree and plays one random game to the end.",
  "$O(\\text{iterations})$ tree nodes."),
+"retrograde-analysis": (
+ "$O(V + E)$ for $V$ positions and $E$ moves, after generating them; under a second for king and rook against king on the 8 × 8 board.",
+ "$O(V + E)$ for the move lists and their reversal, plus one value and depth per position."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -668,4 +671,5 @@ SHORT = {
 "coupling-from-the-past": ("about the coalescence time", "$O(\\text{state})$"),
 "moser-tardos": ("$O(m)$ resamplings expected", "$O(n + mk)$"),
 "monte-carlo-tree-search": ("$O(I \\times L)$", "$O(I)$"),
+"retrograde-analysis": ("$O(V + E)$", "$O(V + E)$"),
 }

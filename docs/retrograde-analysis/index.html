@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Retrograde Analysis</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Retrograde Analysis</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes retrograde analysis: solving a game completely by
+working backwards from the positions where it ends. Forward search, like
+minimax or <a href="../monte-carlo-tree-search/index.html">Monte Carlo
+tree search</a>, starts at the current position and looks ahead as far as
+it can afford; retrograde analysis labels <em>every</em> position as won,
+lost or drawn, with the number of moves to the end, once and for all.
+Bellman proposed it for chess and checkers in 1965, Ströhlein computed the
+first chess endgames by computer in 1970, and Thompson's tables in the
+1980s overturned endgame theory that players had trusted for a century.
+Endgame tablebases built this way now cover every chess position with up
+to seven pieces; the same method solved checkers in 2007, and solves any
+game whose positions fit in memory: puzzles, board games, the endgames of
+others. I like it because perfect play falls out of a single
+breadth-first search, run backwards.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Start from the positions where the game is over and the player to move has lost. Any position with a move into one of those is won: make that move. A position all of whose moves lead into won positions is lost, however long it holds out. Keep stepping backwards like this, one move at a time, and every position that can be forced either way gets its verdict and the number of moves it takes; whatever is never reached is a draw, because nobody can force anything from there.</p>
+
+<h3 id="labelling-backwards">Labelling Backwards</h3>
+<p>Treat the game as a graph: a node for each position with the player to
+move, an edge for each legal move. A position where the player to move
+has lost, such as checkmate, is a LOSS at depth $0$. Then:</p>
+<ul>
+<li>A position with a move into a LOSS is a WIN: make that move. Its depth
+is one more than the shallowest such LOSS, the quickest win.</li>
+<li>A position whose every move leads into a WIN is a LOSS. Its depth is one
+more than the deepest of those WINs, the longest resistance.</li>
+<li>Positions never labelled are DRAWs: neither side can force a result, as
+when play can repeat forever or ends in stalemate.</li>
+</ul>
+<p>Breadth-first search over the reversed moves does this level by level.
+Each newly labelled position is examined once, from its predecessors: a
+LOSS makes each predecessor a WIN; a WIN decrements a counter of the
+predecessor's unresolved moves, and when the counter reaches zero the
+predecessor is a LOSS. Total time is linear in the number of positions
+and moves, and cycles in the game graph need no special care: positions on
+a cycle that nobody can escape profitably are simply never labelled.</p>
+
+<h3 id="chess-endgames">Chess Endgames</h3>
+<p>King and rook against king has $2 \times 64^3 = 524{,}288$ index
+values for the three squares and the side to move, of which
+$399{,}112$ are legal positions. The demo's code generates the moves of every position, inverts
+them, and runs the backward search: on the $8 \times 8$ board, for both
+king and queen and king and rook, it took under a second in Node. The
+longest forced mate is $10$ moves with a queen and $16$ with a rook, the
+known values, and every legal position with the stronger side to move is
+won. For each square of the defending king, the longest mate with a
+rook:</p>
+<img src="img/krk.svg" alt="an 8 by 8 board giving, for each square of the defending king, the longest forced mate by king and rook in moves: 16 in the middle, 14 along the edges and 12 in the corners" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>The depths also give perfect play: from a WIN, move to a LOSS one ply
+shallower; from a LOSS, move to the deepest WIN available. The code
+checked its random game graphs, with cycles, against a brute-force
+fixpoint of the three rules, and played the deepest rook position out to
+mate in exactly $31$ plies.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>retrograde(positions, moves) {
+  left[p] <- number of moves from p
+  queue <- positions where the mover has lost
+  label them LOSS, depth 0
+  while queue is not empty {
+    take q from queue
+    for each predecessor p of q, unlabelled {
+      if q is LOSS:
+        p <- WIN, depth q + 1; enqueue p
+      else {
+        left[p] <- left[p] - 1
+        if left[p] = 0:
+          p <- LOSS, depth q + 1; enqueue p
+      }
+    }
+  }
+  unlabelled positions are DRAWs
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(V + E)$" data-memory="$O(V + E)$">
+<li><strong>Time:</strong> $O(V + E)$ for $V$ positions and $E$ moves, after generating them; under a second for king and rook against king on the 8 × 8 board.</li>
+<li><strong>Memory:</strong> $O(V + E)$ for the move lists and their reversal, plus one value and depth per position.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can build the table for king and queen or king and rook
+against a lone king, on boards from $4 \times 4$ to $8 \times 8$, and
+watch perfect play from the deepest position, or from a random one. White
+mates as fast as possible; Black resists as long as possible.</p>
+
+<script>
+
+// BEGIN core
+// Retrograde analysis: solve a finite game by working backwards from its end positions. A position whose
+// player to move has lost is a LOSS at depth 0. Going back one move from a LOSS gives a WIN; a position is a
+// LOSS once every move from it leads to a WIN, which a counter of unresolved moves per position tells. Breadth
+// first, so depths come out as the shortest wins and the longest resistances. Positions never resolved are
+// DRAWs: neither side can force anything, as in games with repetition. This is how endgame tablebases are built.
+// n positions; succ: CSR arrays (start, to) of moves; lost(i): true when the player to move at i has lost
+// (checkmated); terminalDraw(i): the game ends drawn at i (stalemate, capture of the last piece).
+// Returns value (1 win, -1 loss, 0 draw, for the player to move) and depth in plies.
+function retrograde(n, start, to, lost, terminalDraw) {
+    const value = new Int8Array(n), depth = new Int16Array(n).fill(-1), left = new Int32Array(n);
+    const pStart = new Int32Array(n + 1);              // predecessors, by inverting the move lists
+    for (let e = 0; e < to.length; e++) pStart[to[e] + 1]++;
+    for (let i = 0; i < n; i++) pStart[i + 1] += pStart[i];
+    const pFrom = new Int32Array(to.length), fill = pStart.slice(0, n);
+    for (let i = 0; i < n; i++) for (let e = start[i]; e < start[i + 1]; e++) pFrom[fill[to[e]]++] = i;
+    let q = [];
+    for (let i = 0; i < n; i++) {
+        left[i] = start[i + 1] - start[i];
+        if (lost(i)) { value[i] = -1; depth[i] = 0; q.push(i); }
+        else if (terminalDraw(i)) depth[i] = -2;        // decided: drawn, never changes
+    }
+    for (let d = 0; q.length; d++) {
+        const next = [];
+        for (const i of q) for (let e = pStart[i]; e < pStart[i + 1]; e++) {
+            const p = pFrom[e];
+            if (depth[p] !== -1) continue;
+            if (value[i] === -1) { value[p] = 1; depth[p] = d + 1; next.push(p); }           // a move into a loss wins
+            else if (--left[p] === 0) { value[p] = -1; depth[p] = d + 1; next.push(p); }    // every move leads to a win
+        }
+        q = next;
+    }
+    for (let i = 0; i < n; i++) if (depth[i] < 0) { value[i] = 0; depth[i] = -1; }
+    return { value, depth };
+}
+// king and queen (or rook) against king on an N x N board. Position index: ((wk * S + wq) * S + bk) * 2 + side,
+// S = N * N, side 0 white to move, 1 black. Illegal positions (pieces on the same square, kings adjacent, the
+// side not to move in check) get no moves and are left out.
+function kingsEndgame(N, piece) {
+    const S = N * N, n = S * S * S * 2, R = i => (i / N) | 0, Cc = i => i % N;
+    const adj = (a, b) => Math.max(Math.abs(R(a) - R(b)), Math.abs(Cc(a) - Cc(b))) <= 1;
+    const dirs = piece === 'Q' ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const kingDirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    const slides = (from, blockers) => {           // squares the queen or rook reaches from 'from'
+        const out = [];
+        for (const [dr, dc] of dirs) for (let r = R(from) + dr, c = Cc(from) + dc; r >= 0 && r < N && c >= 0 && c < N; r += dr, c += dc) { const sq = r * N + c; out.push(sq); if (blockers.includes(sq)) break; }
+        return out;
+    };
+    const attackedByQ = (q, sq, blockers) => slides(q, blockers).includes(sq);
+    const decode = i => { const side = i & 1, j = i >> 1, bk = j % S, wq = ((j - bk) / S) % S, wk = Math.floor(j / (S * S)); return { wk, wq, bk, side }; };
+    const enc = (wk, wq, bk, side) => ((wk * S + wq) * S + bk) * 2 + side;
+    const CAPTURED = n;                              // one extra position: the queen was taken, a draw
+    const legal = new Uint8Array(n + 1), inCheck = new Uint8Array(n + 1);
+    for (let i = 0; i < n; i++) {
+        const { wk, wq, bk, side } = decode(i);
+        if (wk === wq || wk === bk || wq === bk || adj(wk, bk)) continue;
+        const check = attackedByQ(wq, bk, [wk]);
+        if (side === 0 && check) continue;           // black in check with white to move: impossible
+        legal[i] = 1; inCheck[i] = side === 1 && check ? 1 : 0;
+    }
+    const start = new Int32Array(n + 2), moves = [];
+    for (let i = 0; i < n; i++) {
+        start[i] = moves.length;
+        if (!legal[i]) continue;
+        const { wk, wq, bk, side } = decode(i);
+        if (side === 0) {
+            for (const [dr, dc] of kingDirs) { const r = R(wk) + dr, c = Cc(wk) + dc; if (r < 0 || r >= N || c < 0 || c >= N) continue; const sq = r * N + c; if (sq === wq || adj(sq, bk)) continue; const t = enc(sq, wq, bk, 1); if (legal[t]) moves.push(t); }
+            for (const sq of slides(wq, [wk, bk])) { if (sq === wk || sq === bk) continue; const t = enc(wk, sq, bk, 1); if (legal[t]) moves.push(t); }
+        } else {
+            for (const [dr, dc] of kingDirs) {
+                const r = R(bk) + dr, c = Cc(bk) + dc; if (r < 0 || r >= N || c < 0 || c >= N) continue; const sq = r * N + c;
+                if (adj(sq, wk)) continue;
+                if (sq === wq) { moves.push(CAPTURED); continue; }          // the queen is taken: adjacency to wk was checked
+                if (attackedByQ(wq, sq, [wk])) continue;                       // the black king does not block its own escape line
+                moves.push(enc(wk, wq, sq, 0));
+            }
+        }
+    }
+    start[n] = moves.length; start[n + 1] = moves.length;
+    const to = Int32Array.from(moves);
+    const res = retrograde(n + 1, start, to, i => i < n && legal[i] && inCheck[i] === 1 && start[i + 1] === start[i], i => i === CAPTURED || (i < n && legal[i] && start[i + 1] === start[i]));
+    return { N, piece, n, legal, decode, enc, start, to, value: res.value, depth: res.depth };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let raT = null, raLine = [], raK = 0;
+function raBuild() {
+    const N = +document.getElementById('ran').value, piece = document.getElementById('rap').value, t0 = performance.now();
+    raT = kingsEndgame(N, piece);
+    const ms = performance.now() - t0;
+    let deep = -1, legal = 0, won = 0;
+    for (let i = 0; i < raT.n; i += 2) if (raT.legal[i]) { legal++; if (raT.value[i] === 1) { won++; if (deep < 0 || raT.depth[i] > raT.depth[deep]) deep = i; } }
+    raT.info = N + ' × ' + N + ', K' + piece + ' v K: ' + legal.toLocaleString('en-US') + ' legal positions with White to move, ' + won.toLocaleString('en-US') + ' won; built in ' + ms.toFixed(0) + ' ms.';
+    raT.deep = deep;
+    raPlay(deep);
+}
+function raRandom() {
+    if (!raT) return;
+    let i; do { i = 2 * Math.floor(Math.random() * (raT.n / 2)); } while (!raT.legal[i]);
+    raPlay(i);
+}
+function raPlay(i) {                             // the optimal line from position i
+    raLine = [i];
+    while (raT.depth[i] > 0) {
+        const nx = [...raT.to.subarray(raT.start[i], raT.start[i + 1])].filter(j => j < raT.n);
+        i = raT.value[i] === 1 ? nx.find(j => raT.value[j] === -1 && raT.depth[j] === raT.depth[i] - 1) : nx.reduce((a, j) => raT.depth[j] > raT.depth[a] ? j : a, nx[0]);
+        if (i === undefined) break;
+        raLine.push(i);
+    }
+    raK = 0; raDraw();
+}
+function raStep(d) { raK = Math.max(0, Math.min(raLine.length - 1, raK + d)); raDraw(); }
+function raDraw() {
+    const T = raT, N = T.N, i = raLine[raK], p = T.decode(i), S = Math.floor(320 / N);
+    let svg = '<svg viewBox="0 0 ' + (N * S + 30) + ' ' + (N * S + 24) + '" width="' + (N * S + 30) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) svg += '<rect x="' + (20 + c * S) + '" y="' + ((N - 1 - r) * S) + '" width="' + S + '" height="' + S + '" fill="gray" fill-opacity="' + ((r + c) % 2 ? 0.08 : 0.3) + '"/>';
+    const piece = (sq, ch, col) => { const r = Math.floor(sq / N), c = sq % N; svg += '<text x="' + (20 + c * S + S / 2) + '" y="' + ((N - 1 - r) * S + S * 0.72) + '" text-anchor="middle" font-size="' + (S * 0.72) + '" fill="' + col + '">' + ch + '</text>'; };
+    piece(p.wk, '♔', 'blue'); piece(p.wq, T.piece === 'Q' ? '♕' : '♖', 'blue'); piece(p.bk, '♚', 'red');
+    for (let c = 0; c < N; c++) svg += '<text x="' + (20 + c * S + S / 2) + '" y="' + (N * S + 16) + '" text-anchor="middle" font-size="11" fill="gray">' + 'abcdefgh'[c] + '</text>';
+    for (let r = 0; r < N; r++) svg += '<text x="10" y="' + ((N - 1 - r) * S + S / 2 + 4) + '" text-anchor="middle" font-size="11" fill="gray">' + (r + 1) + '</text>';
+    document.getElementById('rafig').innerHTML = svg + '</svg>';
+    const v = T.value[i], d = T.depth[i], side = p.side === 0 ? 'White' : 'Black';
+    const status = v === 0 ? 'drawn (stalemate, the ' + (T.piece === 'Q' ? 'queen' : 'rook') + ' can be taken, or no forced win)' : d === 0 ? 'checkmate' : (v === 1 ? side + ' to move mates in ' + (d + 1) / 2 : side + ' to move is mated in ' + d / 2) + ' move' + ((v === 1 ? (d + 1) / 2 : d / 2) === 1 ? '' : 's');
+    document.getElementById('ranote').textContent = T.info + ' Ply ' + raK + ' of ' + (raLine.length - 1) + ': ' + status + '.';
+}
+
+</script>
+<div id="demo">
+  <label>board <select id="ran"><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label>
+  <label>piece <select id="rap"><option value="Q">queen</option><option value="R" selected>rook</option></select></label>
+  <button onClick="raBuild()">Build table</button>
+  <button onClick="raPlay(raT.deep)">Deepest</button>
+  <button onClick="raRandom()">Random position</button>
+  <button onClick="raStep(-1)">&larr;</button>
+  <button onClick="raStep(1)">&rarr;</button>
+  <div id="rafig"></div>
+  <p id="ranote"></p>
+</div>
+<script>
+raBuild();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1073/pnas.53.2.244">On the Application of Dynamic Programming to the Determination of Optimal Play in Chess and Checkers</a> - Bellman (1965).</li>
+<li>Retrograde Analysis of Certain Endgames - Thompson (1986), ICCA Journal 9.</li>
+<li><a rel="external" href="https://doi.org/10.1126/science.1144079">Checkers Is Solved</a> - Schaeffer et al. (2007), with retrograde endgame databases of up to ten pieces.</li>
+<li class="related"><a href="../sprague-grundy/index.html">Nim and the Sprague-Grundy Theorem</a> - the values of impartial games, also computed backwards.</li>
+<li class="related"><a href="../zero-one-bfs/index.html">0-1 BFS</a> - another breadth-first search with a twist.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

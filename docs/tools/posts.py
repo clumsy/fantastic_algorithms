@@ -503,4 +503,7 @@ POSTS = [
     ('monte-carlo-tree-search', 'Monte Carlo Tree Search',
      'Choosing moves from random games: grow a search tree one node per iteration, pick children by the UCB bandit rule, play the rest at random, and count who wins.',
      ['randomized', 'graphs']),
+    ('retrograde-analysis', 'Retrograde Analysis',
+     'Solving a game outright by working backwards from its end positions: one backward breadth-first search labels every position won, lost or drawn, with the distance to the end. How endgame tablebases are built.',
+     ['graphs', 'dynamic programming']),
 ]
