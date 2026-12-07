@@ -530,4 +530,7 @@ POSTS = [
     ('box-counting', 'Box-Counting Dimension',
      "Measuring a fractal's dimension from data: count the boxes of side eps a set touches at several scales, and fit the slope of log N against log(1/eps). Where it works, and where sampling and grids fool it.",
      ['geometry', 'numeric']),
+    ('chaos-game', 'Iterated Function Systems and the Chaos Game',
+     "A few shrinking affine maps define a fractal, the one set that is the union of its images; applying the maps to a single point in random order draws it. Barnsley's fern in 24 numbers.",
+     ['geometry', 'randomized', 'sampling']),
 ]

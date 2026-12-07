@@ -273,4 +273,7 @@ PAIRS = [
     ('box-counting', 'diamond-square', 'fractal terrain whose dimension the roughness sets', 'measuring the fractal dimension it produces'),
     ('box-counting', 'hyperloglog', 'another estimate from counting distinct items', None),
     ('box-counting', 'fractal-noise', 'another source of fractal surfaces', None),
+    ('chaos-game', 'box-counting', 'measuring the dimension of the attractors it draws', 'the chaos game that samples the Sierpinski triangle measured here'),
+    ('chaos-game', 'metropolis-hastings', 'another random walk that settles onto a distribution', None),
+    ('chaos-game', 'alias-method', 'choosing a map with given probabilities in O(1)', None),
 ]

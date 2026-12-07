@@ -525,6 +525,9 @@ TEXT = {
 "box-counting": (
  "$O(n)$ per box size for $n$ points, with a hash set of occupied boxes; $O(n \\log(1/\\varepsilon_{min}))$ over dyadic sizes.",
  "$O(\\min(n, \\varepsilon^{-2}))$ for the occupied boxes at one size."),
+"chaos-game": (
+ "$O(n)$ for $n$ plotted points, $O(k)$ per point to choose among $k$ maps (or $O(\\log k)$ with binary search); the deterministic iteration needs $k^d$ points for depth $d$.",
+ "$O(1)$ beyond the image for the chaos game."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -704,4 +707,5 @@ SHORT = {
 "fractal-noise": ("$O(k)$ per point", "$O(1)$"),
 "diamond-square": ("$O(N^2)$", "$O(N^2)$"),
 "box-counting": ("$O(n)$ per scale", "$O(n)$"),
+"chaos-game": ("$O(n)$", "$O(1)$"),
 }
