@@ -519,6 +519,9 @@ TEXT = {
 "fractal-noise": (
  "$O(1)$ per noise evaluation (four corners in 2D, $2^d$ in $d$ dimensions); $O(k)$ for $k$ octaves of fBm.",
  "$O(1)$: a 512-entry permutation table."),
+"diamond-square": (
+ "$O(N^2)$ for an $N \\times N$ map, $N = 2^n + 1$: each cell is set once from four neighbours.",
+ "$O(N^2)$ for the heightmap."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -696,4 +699,5 @@ SHORT = {
 "shapley-value": ("$O(n^2 W)$ per player (voting)", "$O(nW)$"),
 "hilbert-curve": ("$O(k)$ per point", "$O(1)$"),
 "fractal-noise": ("$O(k)$ per point", "$O(1)$"),
+"diamond-square": ("$O(N^2)$", "$O(N^2)$"),
 }

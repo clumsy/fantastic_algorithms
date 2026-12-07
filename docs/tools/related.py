@@ -269,4 +269,5 @@ PAIRS = [
     ('fractal-noise', 'low-discrepancy', 'another way to make points that look random but are evenly spread', None),
     ('fractal-noise', 'poisson-disk', 'another procedural pattern for graphics', None),
     ('fractal-noise', 'fft', 'the frequency view of the octaves', None),
+    ('diamond-square', 'fractal-noise', 'smooth fractal terrain from noise octaves, without the grid creases', 'the older way to make fractal terrain, by midpoint displacement'),
 ]

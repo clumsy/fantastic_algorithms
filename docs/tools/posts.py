@@ -524,4 +524,7 @@ POSTS = [
     ('fractal-noise', 'Perlin Noise and Fractal Brownian Motion',
      'Smooth, repeatable random detail for terrain and textures: gradients on a lattice blended by a quintic fade curve, summed over octaves at doubling frequency and halving amplitude.',
      ['geometry', 'randomized', 'numeric']),
+    ('diamond-square', 'Diamond-Square Terrain',
+     "Fractal terrain by repeatedly setting midpoints to the average of their neighbours plus noise that shrinks by 2^-H each round; H sets the roughness, and the surface's dimension is about 3 - H.",
+     ['geometry', 'randomized']),
 ]
