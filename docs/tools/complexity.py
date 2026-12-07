@@ -534,6 +534,9 @@ TEXT = {
 "mandelbrot": (
  "$O(\\text{iterations})$ per computed pixel; the cardioid test and Mariani-Silver subdivision skip most interior pixels and large uniform areas.",
  "$O(W H)$ for the image."),
+"diffusion-limited-aggregation": (
+ "Dominated by the walks: about $O(N^{1 + 2/D})$ steps without shortcuts for $N$ particles; launching close, killing strays and jumping across empty space make it a fraction of a second for thousands of particles.",
+ "$O(S^2)$ for an $S \\times S$ lattice."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -716,4 +719,5 @@ SHORT = {
 "chaos-game": ("$O(n)$", "$O(1)$"),
 "l-systems": ("$O(L)$", "$O(L)$"),
 "mandelbrot": ("$O(I)$ per pixel", "$O(WH)$"),
+"diffusion-limited-aggregation": ("random walks per particle", "$O(S^2)$"),
 }

@@ -281,4 +281,7 @@ PAIRS = [
     ('l-systems', 'huffman-coding', 'another use of a small grammar of symbols', None),
     ('mandelbrot', 'box-counting', 'measuring the dimension of fractal sets', None),
     ('mandelbrot', 'chaos-game', 'another way to draw fractals, by random maps', 'another way to draw a fractal, by escape times'),
+    ('diffusion-limited-aggregation', 'box-counting', 'measuring the dimension of the clusters it grows', None),
+    ('diffusion-limited-aggregation', 'wilson', 'another algorithm built from random walks that stop on a growing set', 'another growth process driven by random walks'),
+    ('diffusion-limited-aggregation', 'chaos-game', 'another random process that draws a fractal', None),
 ]

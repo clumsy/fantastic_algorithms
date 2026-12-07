@@ -539,4 +539,7 @@ POSTS = [
     ('mandelbrot', 'Rendering the Mandelbrot Set',
      'Beyond the escape-time loop: smooth fractional counts, distance estimation for the filaments, a closed-form cardioid test, and Mariani-Silver subdivision that fills whole rectangles from their borders.',
      ['geometry', 'numeric']),
+    ('diffusion-limited-aggregation', 'Diffusion-Limited Aggregation',
+     'Particles wander at random and stick where they first touch a growing cluster; tips catch them before the gaps can, so the cluster branches into a fractal of dimension about 1.71.',
+     ['randomized', 'geometry', 'sampling']),
 ]
