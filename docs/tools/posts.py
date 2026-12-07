@@ -491,4 +491,7 @@ POSTS = [
     ('knuth-yao', 'Exact Sampling from Random Bits (Knuth-Yao)',
      "Random choices from fair bits with no bias and almost no waste: von Neumann's fair coin from a biased one, the Fast Dice Roller for uniform integers, and the Knuth-Yao tree for any rational distribution.",
      ['sampling', 'randomized']),
+    ('particle-filter', 'The Particle Filter',
+     'Tracking a hidden state through any nonlinear, non-Gaussian model with a cloud of samples: move each through the model, weight it by the observation, resample, repeat.',
+     ['sampling', 'randomized', 'numeric']),
 ]

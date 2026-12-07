@@ -486,6 +486,9 @@ TEXT = {
 "knuth-yao": (
  "Fewer than $H + 2$ random bits per sample on average for Knuth-Yao ($H$ the entropy), with $O(m)$ work per bit for $m$ outcomes; fewer than $\\log_2 n + 2$ bits for the Fast Dice Roller; $1/(q(1-q))$ flips per fair bit for von Neumann.",
  "$O(m)$ for the long-division remainders; $O(1)$ for the dice roller and von Neumann."),
+"particle-filter": (
+ "$O(N)$ per time step for $N$ particles, plus the cost of simulating the motion and evaluating the likelihood; errors shrink like $1/\\sqrt{N}$.",
+ "$O(N)$ for the particles and their weights."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -652,4 +655,5 @@ SHORT = {
 "lucas-theorem": ("$O(p + \\log_p n)$", "$O(p)$"),
 "partition-numbers": ("$O(N\\sqrt{N})$", "$O(N)$"),
 "knuth-yao": ("$< H + 2$ bits per sample", "$O(m)$"),
+"particle-filter": ("$O(N)$ per step", "$O(N)$"),
 }

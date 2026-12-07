@@ -236,4 +236,7 @@ PAIRS = [
     ('knuth-yao', 'alias-method', 'O(1) sampling from floating-point random numbers, after O(m) setup', 'exact sampling that counts every random bit'),
     ('knuth-yao', 'ziggurat', 'fast sampling from continuous distributions', None),
     ('knuth-yao', 'huffman-coding', 'the same entropy bounds, for codes instead of samplers', None),
+    ('particle-filter', 'metropolis-hastings', 'Monte Carlo for a fixed distribution', 'Monte Carlo that follows a distribution through time'),
+    ('particle-filter', 'reservoir-sampling', 'another way of keeping a representative sample', None),
+    ('particle-filter', 'alias-method', 'another way of drawing from weights', None),
 ]
