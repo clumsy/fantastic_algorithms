@@ -527,4 +527,7 @@ POSTS = [
     ('diamond-square', 'Diamond-Square Terrain',
      "Fractal terrain by repeatedly setting midpoints to the average of their neighbours plus noise that shrinks by 2^-H each round; H sets the roughness, and the surface's dimension is about 3 - H.",
      ['geometry', 'randomized']),
+    ('box-counting', 'Box-Counting Dimension',
+     "Measuring a fractal's dimension from data: count the boxes of side eps a set touches at several scales, and fit the slope of log N against log(1/eps). Where it works, and where sampling and grids fool it.",
+     ['geometry', 'numeric']),
 ]

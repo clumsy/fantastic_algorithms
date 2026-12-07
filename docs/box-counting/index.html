@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Box-Counting Dimension</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Box-Counting Dimension</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes box counting, the usual way to measure the
+fractal dimension of a set from data: cover it with a grid of boxes of
+side $\varepsilon$, count the boxes it touches, and see how the count
+grows as the boxes shrink. A smooth curve needs about $1/\varepsilon$
+boxes and a filled region $1/\varepsilon^2$; a fractal needs
+$\varepsilon^{-D}$ for a dimension $D$ in between. Mandelbrot's 1967
+question, "How long is the coast of Britain?", turned on this: the
+measured length keeps growing as the ruler shrinks, at a rate set by the
+dimension. Box counting is applied to coastlines and river networks,
+cracks and fracture surfaces, tumour and blood-vessel outlines in
+medical images, and as a texture feature in image analysis. I like it
+because one loop over the points, repeated at a few scales, measures
+something as abstract as dimension.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Lay a grid over a shape and count the squares it touches; then halve the squares and count again. A line touches about twice as many, a filled patch four times as many. A fractal falls in between, and by a steady factor at every halving: the Koch curve, made of four copies of itself a third the size, touches four times as many boxes each time they shrink by three. That steady factor, read off as an exponent, is the shape's dimension.</p>
+
+<h3 id="counting-boxes">Counting Boxes</h3>
+<p>For each box size $\varepsilon$, map every point $(x, y)$ to its box
+$(\lfloor x/\varepsilon \rfloor, \lfloor y/\varepsilon \rfloor)$ and count
+the distinct boxes with a hash set: $O(n)$ per scale for $n$ points.
+Then fit a straight line to $\log N(\varepsilon)$ against
+$\log(1/\varepsilon)$; its slope is the estimate
+$$D \approx \frac{\log N(\varepsilon)}{\log(1/\varepsilon)}.$$
+The Koch curve is four copies of itself at one third the size, so
+shrinking the boxes by $3$ multiplies the count by $4$, and
+$D = \log 4/\log 3 \approx 1.262$:</p>
+<img src="img/koch.svg" alt="the Koch curve covered by the 18 boxes of side 1/8 and the 98 boxes of side 1/32 that it touches, and a log-log plot of box counts for box sizes 1/4 to 1/512 with a fitted slope of 1.257" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="choosing-the-scales">Choosing the Scales</h3>
+<p>The fit only means something over the range of scales where the set
+really is self-similar. Real data has two limits. Boxes much larger than
+the set all contain it, and boxes smaller than the spacing of the
+samples each hold one point, so the count stops growing at the number of
+points and the slope falls to zero. The demo's tests showed both: a
+thousand points of the Sierpiński triangle filled nearly a thousand
+boxes of side $2^{-12}$, whatever the true dimension. In between, the
+grid's alignment matters for sets built on a particular ratio. The Cantor
+dust, built in thirds, measured exactly $2 \log 2/\log 3 \approx 1.262$
+with boxes in powers of $1/3$, but $1.309$ with powers of $1/2$. Averaging
+over shifted grids, or using many scales and looking for a straight part
+of the plot, is the usual remedy.</p>
+<p>The demo's code measured a line at $0.97$, a filled square at $2.00$,
+the Koch curve at $1.257$, the Sierpiński triangle, sampled by the chaos
+game, at $1.61$ against $\log 3/\log 2 \approx 1.585$, and the trace of a
+long random walk at $1.78$, on its way to the plane-filling $2$ of
+Brownian motion.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>box_dimension(points, sizes) {
+  for each eps in sizes {
+    boxes <- empty set
+    for (x, y) in points:
+      add (floor(x/eps), floor(y/eps)) to boxes
+    record (log(1/eps), log |boxes|)
+  }
+  return least-squares slope of the records
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$ per scale" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n)$ per box size for $n$ points, with a hash set of occupied boxes; $O(n \log(1/\varepsilon_{min}))$ over dyadic sizes.</li>
+<li><strong>Memory:</strong> $O(\min(n, \varepsilon^{-2}))$ for the occupied boxes at one size.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can pick a set and the range of box sizes. The demo draws
+the set with the boxes of the middle size it touches, plots the counts,
+and fits the slope. Try including box sizes far smaller than the point
+spacing, and watch the estimate drop.</p>
+
+<script>
+
+// BEGIN core
+// Box-counting dimension: cover a set with a grid of boxes of side eps and count the boxes N(eps) that contain
+// part of it. For a set of dimension D, N(eps) grows like eps^-D, so D is the slope of log N(eps) against
+// log(1/eps). Points are [x, y] in the unit square; the counts use a hash set of occupied box indices.
+function boxCounts(points, sizes) {
+    return sizes.map(eps => {
+        const k = Math.round(1 / eps), seen = new Set();
+        for (const [x, y] of points) seen.add(Math.min(k - 1, Math.floor(x * k)) * k + Math.min(k - 1, Math.floor(y * k)));
+        return { eps, count: seen.size };
+    });
+}
+function fitDimension(counts) {               // least-squares slope of log N against log(1/eps)
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    const n = counts.length;
+    for (const { eps, count } of counts) { const x = Math.log(1 / eps), y = Math.log(count); sx += x; sy += y; sxx += x * x; sxy += x * y; }
+    return (n * sxy - sx * sy) / (n * sxx - sx * sx);
+}
+const dyadic = (from, to, base = 2) => { const s = []; for (let k = from; k <= to; k++) s.push(base ** -k); return s; };
+// test sets with known dimensions, sampled densely enough for the smallest boxes used
+function kochCurve(level) {                    // log 4 / log 3 = 1.2619
+    let pts = [[0, 0.3], [1, 0.3]];
+    for (let l = 0; l < level; l++) {
+        const out = [];
+        for (let i = 0; i + 1 < pts.length; i++) {
+            const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = (bx - ax) / 3, dy = (by - ay) / 3;
+            const p = [ax + dx, ay + dy], q = [ax + 2 * dx, ay + 2 * dy], c = Math.cos(Math.PI / 3), s = Math.sin(Math.PI / 3);
+            out.push([ax, ay], p, [p[0] + dx * c - dy * s, p[1] + dx * s + dy * c], q);
+        }
+        out.push(pts[pts.length - 1]); pts = out;
+    }
+    return pts;
+}
+function sierpinski(n) {                       // the chaos game: log 3 / log 2 = 1.585
+    const V = [[0, 0], [1, 0], [0.5, Math.sqrt(3) / 2]], pts = [];
+    let x = 0.3, y = 0.3;
+    for (let i = 0; i < n + 20; i++) { const v = V[Math.floor(Math.random() * 3)]; x = (x + v[0]) / 2; y = (y + v[1]) / 2; if (i >= 20) pts.push([x, y]); }
+    return pts;
+}
+function cantorDust(level) {                   // product of two middle-thirds Cantor sets: 2 log 2 / log 3 = 1.2619
+    let c = [0];
+    for (let l = 0; l < level; l++) { const w = 3 ** -(l + 1), nx = []; for (const a of c) nx.push(a, a + 2 * w); c = nx; }
+    const h = 3 ** -level / 2, pts = [];          // the centres of the smallest squares, away from box edges
+    for (const a of c) for (const b of c) pts.push([a + h, b + h]);
+    return pts;
+}
+function brownianPath(n) {                     // a planar random walk's trace: dimension 2 in the limit
+    const pts = [];
+    let x = 0.5, y = 0.5;
+    for (let i = 0; i < n; i++) { x += (Math.random() - 0.5) * 0.004; y += (Math.random() - 0.5) * 0.004; x = Math.abs(x) % 2; x = x > 1 ? 2 - x : x; y = Math.abs(y) % 2; y = y > 1 ? 2 - y : y; pts.push([x, y]); }
+    return pts;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let bcPts = null, bcKind = null;
+function bcRun() {
+    const kind = document.getElementById('bck').value, a = +document.getElementById('bca').value, b = +document.getElementById('bcb').value;
+    if (b <= a) { document.getElementById('bcnote').textContent = 'The smallest box must be smaller than the largest.'; return; }
+    if (kind !== bcKind) {
+        bcKind = kind;
+        bcPts = kind === 'koch' ? kochCurve(7) : kind === 'sierpinski' ? sierpinski(200000) : kind === 'cantor' ? cantorDust(6) : kind === 'walk' ? brownianPath(300000) : sierpinski(2000);
+    }
+    const base = kind === 'cantor' && document.getElementById('bc3').checked ? 3 : 2, sizes = dyadic(a, b, base), counts = boxCounts(bcPts, sizes), D = fitDimension(counts);
+    const exact = { koch: Math.log(4) / Math.log(3), sierpinski: Math.log(3) / Math.log(2), cantor: 2 * Math.log(2) / Math.log(3), walk: 2, few: Math.log(3) / Math.log(2) }[kind];
+    const mid = sizes[Math.floor(sizes.length / 2)], k = Math.round(1 / mid), seen = new Set(), S = 240;
+    let svg = '<svg viewBox="0 0 490 260" width="490" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    for (const [x, y] of bcPts) { const i = Math.min(k - 1, Math.floor(x * k)), j = Math.min(k - 1, Math.floor(y * k)), key = i * k + j; if (!seen.has(key)) { seen.add(key); if (k <= 256) svg += '<rect x="' + (5 + i * S / k).toFixed(2) + '" y="' + (5 + S - (j + 1) * S / k).toFixed(2) + '" width="' + (S / k).toFixed(2) + '" height="' + (S / k).toFixed(2) + '" fill="blue" fill-opacity="0.18"/>'; } }
+    const step = Math.max(1, Math.floor(bcPts.length / 20000));
+    for (let p = 0; p < bcPts.length; p += step) { const [x, y] = bcPts[p]; svg += '<rect x="' + (5 + x * S).toFixed(1) + '" y="' + (5 + S - y * S).toFixed(1) + '" width="0.8" height="0.8" fill="currentColor"/>'; }
+    const xs = counts.map(c => Math.log(1 / c.eps)), ys = counts.map(c => Math.log(c.count)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const PX = x => 280 + (x - x0) / Math.max(1e-9, x1 - x0) * 190, PY = y => 230 - (y - y0) / Math.max(1e-9, y1 - y0) * 200;
+    xs.forEach((x, i) => svg += '<circle cx="' + PX(x) + '" cy="' + PY(ys[i]) + '" r="3" fill="blue"/>');
+    const my = ys.reduce((s, y) => s + y, 0) / ys.length, mx = xs.reduce((s, x) => s + x, 0) / xs.length;
+    svg += '<line x1="' + PX(x0) + '" y1="' + PY(my + D * (x0 - mx)) + '" x2="' + PX(x1) + '" y2="' + PY(my + D * (x1 - mx)) + '" stroke="red" stroke-dasharray="4 3"/>';
+    svg += '<text x="375" y="252" text-anchor="middle" font-size="11" fill="gray">log N against log(1/eps)</text></svg>';
+    document.getElementById('bcfig').innerHTML = svg;
+    document.getElementById('bcnote').textContent = bcPts.length.toLocaleString('en-US') + ' points; boxes of side 1/' + base ** a + ' to 1/' + (base ** b).toLocaleString('en-US') + ' (shaded: side 1/' + base ** (a + Math.floor((b - a + 1) / 2)) + ', ' + seen.size.toLocaleString('en-US') + ' boxes). Fitted dimension ' + D.toFixed(3) + '; the true value is ' + exact.toFixed(3) + '.';
+}
+
+</script>
+<div id="demo">
+  <label>set <select id="bck" onchange="bcRun()"><option value="koch">Koch curve</option><option value="sierpinski">Sierpiński triangle (chaos game)</option><option value="cantor">Cantor dust</option><option value="walk">random walk</option><option value="few">Sierpiński, only 2,000 points</option></select></label><br/>
+  <label>largest box 1/2<sup>k</sup>, k = <select id="bca" onchange="bcRun()"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <label>smallest box, k = <select id="bcb" onchange="bcRun()"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>10</option><option>12</option></select></label>
+  <label><input type="checkbox" id="bc3" onchange="bcRun()"/> powers of 3 instead (for the Cantor dust)</label>
+  <div id="bcfig"></div>
+  <p id="bcnote"></p>
+</div>
+<script>
+bcRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1126/science.156.3775.636">How Long Is the Coast of Britain? Statistical Self-Similarity and Fractional Dimension</a> - Mandelbrot (1967).</li>
+<li>Fractal Geometry: Mathematical Foundations and Applications - Falconer (1990), with box-counting dimension and its relatives.</li>
+<li class="related"><a href="../diamond-square/index.html">Diamond-Square Terrain</a> - fractal terrain whose dimension the roughness sets.</li>
+<li class="related"><a href="../hyperloglog/index.html">HyperLogLog</a> - another estimate from counting distinct items.</li>
+<li class="related"><a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a> - another source of fractal surfaces.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

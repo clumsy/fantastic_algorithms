@@ -270,4 +270,7 @@ PAIRS = [
     ('fractal-noise', 'poisson-disk', 'another procedural pattern for graphics', None),
     ('fractal-noise', 'fft', 'the frequency view of the octaves', None),
     ('diamond-square', 'fractal-noise', 'smooth fractal terrain from noise octaves, without the grid creases', 'the older way to make fractal terrain, by midpoint displacement'),
+    ('box-counting', 'diamond-square', 'fractal terrain whose dimension the roughness sets', 'measuring the fractal dimension it produces'),
+    ('box-counting', 'hyperloglog', 'another estimate from counting distinct items', None),
+    ('box-counting', 'fractal-noise', 'another source of fractal surfaces', None),
 ]

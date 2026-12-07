@@ -522,6 +522,9 @@ TEXT = {
 "diamond-square": (
  "$O(N^2)$ for an $N \\times N$ map, $N = 2^n + 1$: each cell is set once from four neighbours.",
  "$O(N^2)$ for the heightmap."),
+"box-counting": (
+ "$O(n)$ per box size for $n$ points, with a hash set of occupied boxes; $O(n \\log(1/\\varepsilon_{min}))$ over dyadic sizes.",
+ "$O(\\min(n, \\varepsilon^{-2}))$ for the occupied boxes at one size."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -700,4 +703,5 @@ SHORT = {
 "hilbert-curve": ("$O(k)$ per point", "$O(1)$"),
 "fractal-noise": ("$O(k)$ per point", "$O(1)$"),
 "diamond-square": ("$O(N^2)$", "$O(N^2)$"),
+"box-counting": ("$O(n)$ per scale", "$O(n)$"),
 }
