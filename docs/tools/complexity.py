@@ -516,6 +516,9 @@ TEXT = {
 "hilbert-curve": (
  "$O(k)$ per conversion between $(x, y)$ and the position $d$ on a $2^k \\times 2^k$ grid.",
  "$O(1)$."),
+"fractal-noise": (
+ "$O(1)$ per noise evaluation (four corners in 2D, $2^d$ in $d$ dimensions); $O(k)$ for $k$ octaves of fBm.",
+ "$O(1)$: a 512-entry permutation table."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -692,4 +695,5 @@ SHORT = {
 "top-trading-cycles": ("$O(n^2)$", "$O(n)$"),
 "shapley-value": ("$O(n^2 W)$ per player (voting)", "$O(nW)$"),
 "hilbert-curve": ("$O(k)$ per point", "$O(1)$"),
+"fractal-noise": ("$O(k)$ per point", "$O(1)$"),
 }

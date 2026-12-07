@@ -521,4 +521,7 @@ POSTS = [
     ('hilbert-curve', 'The Hilbert Curve',
      'A path through every cell of a 2ᵏ × 2ᵏ grid that only steps between neighbours, and O(k) conversions between cells and positions on it: a 1D key that keeps nearby 2D points together, better than Morton order.',
      ['geometry', 'data structures']),
+    ('fractal-noise', 'Perlin Noise and Fractal Brownian Motion',
+     'Smooth, repeatable random detail for terrain and textures: gradients on a lattice blended by a quintic fade curve, summed over octaves at doubling frequency and halving amplitude.',
+     ['geometry', 'randomized', 'numeric']),
 ]

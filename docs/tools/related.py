@@ -266,4 +266,7 @@ PAIRS = [
     ('hilbert-curve', 'gray-code', 'another order in which neighbours differ by one step', None),
     ('hilbert-curve', 'interval-tree', 'another way to answer range queries', None),
     ('hilbert-curve', 'closest-pair', 'another use of locality in the plane', None),
+    ('fractal-noise', 'low-discrepancy', 'another way to make points that look random but are evenly spread', None),
+    ('fractal-noise', 'poisson-disk', 'another procedural pattern for graphics', None),
+    ('fractal-noise', 'fft', 'the frequency view of the octaves', None),
 ]

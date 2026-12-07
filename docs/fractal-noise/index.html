@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Perlin Noise and Fractal Brownian Motion</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Perlin Noise and Fractal Brownian Motion</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Perlin noise and fractional Brownian motion
+(fBm), the standard way to make random-looking detail that is smooth,
+repeatable and controllable: terrain heightmaps, clouds, marble and wood
+textures, flickering fire, the wobble of a procedural animation. Ken
+Perlin devised gradient noise after working on the film <em>Tron</em>,
+published it in 1985, and received an Academy Award for technical
+achievement for it; and his
+2002 revision fixed its artefacts. One octave of noise is a smooth bumpy
+function with features about one unit apart. Summing octaves at doubling
+frequencies and halving amplitudes gives detail at every scale, a
+statistical fractal. I like it because a table of $256$ shuffled numbers
+and a polynomial produce whole landscapes.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Pin a random slope to every point of a grid, like little tilted tiles, and blend the tiles smoothly between the points: the result is a gentle, random landscape of hills about one grid step apart, the same every time for the same seed. Add a copy at twice the frequency and half the height, then another, and another; big hills get smaller hills on them, which get bumps, which get grit, the way real terrain and clouds look rough at every scale.</p>
+
+<h3 id="gradient-noise">Gradient Noise</h3>
+<p>Place a lattice on the plane and give each lattice point a
+pseudo-random gradient, a direction chosen by hashing its coordinates
+through a fixed random permutation of $0, \dots, 255$. For a point
+$(x, y)$ inside a cell, each of the four corners predicts a value: the
+dot product of the corner's gradient with the offset from the corner to
+$(x, y)$. The noise blends the four predictions with the fade curve
+$f(t) = 6t^5 - 15t^4 + 10t^3$ in each direction. At a lattice point the
+offset is zero, so the noise is zero there, and the gradient sets the
+slope. The fade curve has zero first and second derivatives at $0$ and
+$1$, so the result is smooth across cell edges; Perlin's original curve,
+$3t^2 - 2t^3$, left a visible jump in the second derivative, which his
+2002 paper replaced. Because the hash repeats with period $256$, so does
+the noise.</p>
+<p>Blending random <em>values</em> at the lattice instead of gradients
+(value noise) is simpler, but its features line up with the axes and its
+peaks sit at lattice points. Gradient noise moves the extremes between
+lattice points, which hides the grid.</p>
+
+<h3 id="octaves">Octaves</h3>
+<p>fBm sums octaves of noise:
+$$\text{fbm}(x) = \sum_{o=0}^{k-1} g^o\, \text{noise}(\lambda^o x),$$
+with lacunarity $\lambda$, usually $2$, and gain $g$, usually $1/2$.
+Each octave adds features at twice the frequency and half the
+amplitude:</p>
+<img src="img/octaves.svg" alt="four octaves of one-dimensional gradient noise, each with twice the frequency and half the amplitude of the one above, and their sum, which has both large hills and small wiggles" style="display: block; width: 88%; margin: 2em auto;"/>
+<p>Over a range of scales the result looks the same when zoomed, after
+rescaling heights, which is what makes it read as natural. The gain sets
+the roughness: the sum behaves like fractional Brownian motion with
+Hurst exponent $H = -\log_2 g$, so $g = 1/2$ gives $H = 1$ and larger
+gains give rougher, more jagged surfaces. Variants change the sum: taking
+$1 - |\text{noise}|$ in each octave gives ridged mountains, and warping the
+input by another noise gives swirls.</p>
+<p>The demo's code checked that its noise is zero on the lattice,
+periodic with period $256$, bounded, and has matching slopes from both
+sides of each cell edge. Its fBm increments grew as the distance grew,
+and less steeply with a larger gain, the rougher setting.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>noise(x, y) {
+  X, Y <- floor(x), floor(y); u, v <- x - X, y - Y
+  for each corner (i, j) in {0,1}^2:
+    g <- gradient[hash(X + i, Y + j)]
+    n[i][j] <- g . (u - i, v - j)
+  a <- lerp(n[0][0], n[1][0], fade(u))
+  b <- lerp(n[0][1], n[1][1], fade(u))
+  return lerp(a, b, fade(v))
+}
+
+fbm(x, y) = sum over o of g^o noise(2^o x, 2^o y)
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(k)$ per point" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(1)$ per noise evaluation (four corners in 2D, $2^d$ in $d$ dimensions); $O(k)$ for $k$ octaves of fBm.</li>
+<li><strong>Memory:</strong> $O(1)$: a 512-entry permutation table.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can change the number of octaves, the gain and the
+frequency, and see the result as terrain (water, sand, grass, rock and
+snow by height) or as grey values.</p>
+
+<script>
+
+// BEGIN core
+// Perlin gradient noise (Perlin 1985, improved 2002) and fractional Brownian motion (fBm): a smooth random
+// function built on an integer lattice. Each lattice point gets a pseudo-random gradient, from a permuted table;
+// the value at a point blends the four corners' dot products of gradient and offset with the fade curve
+// 6t^5 - 15t^4 + 10t^3, whose first and second derivatives vanish at the corners. fBm adds octaves: each one
+// at twice the frequency (lacunarity) and half the amplitude (gain) of the last, so detail appears at every
+// scale, like terrain or clouds.
+function makePerm(seed) {                     // a shuffled 0..255, doubled so indices need no wrap-around
+    let s = seed >>> 0 || 1;
+    const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+    const p = [...Array(256).keys()];
+    for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    return Uint8Array.from([...p, ...p]);
+}
+const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+function grad2(h, x, y) {                     // one of 8 directions: (+-1, +-1), (+-1, 0), (0, +-1) scaled
+    switch (h & 7) {
+        case 0: return x + y; case 1: return -x + y; case 2: return x - y; case 3: return -x - y;
+        case 4: return x; case 5: return -x; case 6: return y; default: return -y;
+    }
+}
+function perlin2(perm, x, y) {               // in about [-1, 1], 0 at every lattice point
+    const X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y, xi = X & 255, yi = Y & 255;
+    const u = fade(xf), v = fade(yf);
+    const aa = perm[perm[xi] + yi], ab = perm[perm[xi] + yi + 1], ba = perm[perm[xi + 1] + yi], bb = perm[perm[xi + 1] + yi + 1];
+    const x1 = grad2(aa, xf, yf) + u * (grad2(ba, xf - 1, yf) - grad2(aa, xf, yf));
+    const x2 = grad2(ab, xf, yf - 1) + u * (grad2(bb, xf - 1, yf - 1) - grad2(ab, xf, yf - 1));
+    return x1 + v * (x2 - x1);
+}
+function fbm2(perm, x, y, octaves = 6, lacunarity = 2, gain = 0.5) {
+    let sum = 0, amp = 1, freq = 1, norm = 0;
+    for (let o = 0; o < octaves; o++) { sum += amp * perlin2(perm, x * freq, y * freq); norm += amp; amp *= gain; freq *= lacunarity; }
+    return sum / norm;                        // scaled so the result stays in about [-1, 1]
+}
+// "value noise", random values at the lattice blended the same way: cheaper, but blockier, with visible axis-
+// aligned structure, which is why gradient noise is preferred
+function valueNoise2(perm, x, y) {
+    const X = Math.floor(x), Y = Math.floor(y), u = fade(x - X), v = fade(y - Y), xi = X & 255, yi = Y & 255;
+    const val = (i, j) => perm[perm[i] + j] / 127.5 - 1;
+    const a = val(xi, yi), b = val(xi + 1, yi), c = val(xi, yi + 1), d = val(xi + 1, yi + 1);
+    return a + u * (b - a) + v * (c + u * (d - c) - a - u * (b - a));
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let fnPerm = makePerm(1);
+function fnRun(newSeed) {
+    if (newSeed) fnPerm = makePerm(1 + Math.floor(Math.random() * 1e9));
+    const oct = +document.getElementById('fno').value, gain = +document.getElementById('fng').value, freq = +document.getElementById('fnf').value, mode = document.getElementById('fnm').value;
+    document.getElementById('fnov').textContent = oct; document.getElementById('fngv').textContent = gain.toFixed(2);
+    const W = 256, cv = document.getElementById('fncv'), ctx = cv.getContext('2d'), img = ctx.createImageData(W, W), t0 = performance.now();
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+        const x = i / W * freq, y = j / W * freq;
+        const h = mode === 'value' ? valueNoise2(fnPerm, x, y) : fbm2(fnPerm, x, y, oct, 2, gain);
+        let c;
+        if (mode === 'terrain') {
+            const z = h * 1.6;
+            c = z < -0.05 ? [40, 90, 170 + 60 * z] : z < 0 ? [210, 200, 150] : z < 0.3 ? [70, 140 - 80 * z, 60] : z < 0.5 ? [120, 110, 100] : [240, 240, 245];
+        } else { const g = Math.max(0, Math.min(255, 128 + 160 * h)); c = [g, g, g]; }
+        img.data.set([c[0], c[1], c[2], 255], 4 * (j * W + i));
+    }
+    ctx.putImageData(img, 0, 0);
+    document.getElementById('fnnote').textContent = (mode === 'value' ? 'One octave of value noise, for comparison' : oct + ' octave' + (oct > 1 ? 's' : '') + ' of Perlin noise, gain ' + gain.toFixed(2)) + ', ' + freq + ' lattice cells across; ' + (W * W).toLocaleString('en-US') + ' pixels in ' + (performance.now() - t0).toFixed(0) + ' ms.';
+}
+
+</script>
+<div id="demo">
+  <label>octaves <input type="range" id="fno" min="1" max="8" value="6" oninput="fnRun(false)"/> <span id="fnov">6</span></label>
+  <label>gain <input type="range" id="fng" min="0.3" max="0.8" step="0.05" value="0.5" oninput="fnRun(false)"/> <span id="fngv">0.50</span></label><br/>
+  <label>frequency <select id="fnf" onchange="fnRun(false)"><option>2</option><option selected>4</option><option>8</option></select></label>
+  <label>show <select id="fnm" onchange="fnRun(false)"><option value="terrain" selected>terrain</option><option value="grey">grey</option><option value="value">value noise</option></select></label>
+  <button onClick="fnRun(true)">New seed</button>
+  <div><canvas id="fncv" width="256" height="256" style="width: 320px; height: 320px; border: 1px solid gray;"></canvas></div>
+  <p id="fnnote"></p>
+</div>
+<script>
+fnRun(false);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/325165.325247">An Image Synthesizer</a> - Perlin (1985).</li>
+<li><a rel="external" href="https://doi.org/10.1145/566654.566636">Improving Noise</a> - Perlin (2002), the quintic fade curve.</li>
+<li>Texturing and Modeling: A Procedural Approach - Ebert, Musgrave, Peachey, Perlin and Worley (2003), with Musgrave on fractal terrains.</li>
+<li class="related"><a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a> - another way to make points that look random but are evenly spread.</li>
+<li class="related"><a href="../poisson-disk/index.html">Poisson Disk Sampling</a> - another procedural pattern for graphics.</li>
+<li class="related"><a href="../fft/index.html">The Fast Fourier Transform</a> - the frequency view of the octaves.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
