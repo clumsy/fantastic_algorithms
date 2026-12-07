@@ -471,6 +471,9 @@ TEXT = {
 "subset-convolution": (
  "$O(n 2^n)$ for the zeta and Möbius transforms; $O(n^2 2^n)$ for one subset convolution; $O(n^3 2^n)$ for the partition counts, one convolution per number of parts.",
  "$O(n 2^n)$ for the transforms of the pieces split by size."),
+"matrix-tree": (
+ "$O(n^3)$ arithmetic operations for one determinant; the exact BigInt version also pays for the growing integers, and the edge shares cost one determinant per edge.",
+ "$O(n^2)$ for the Laplacian."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -632,4 +635,5 @@ SHORT = {
 "chinese-postman": ("$O(V^3)$", "$O(V^2)$"),
 "berlekamp-massey": ("$O(N^2)$", "$O(N)$"),
 "subset-convolution": ("$O(n^2 2^n)$", "$O(n 2^n)$"),
+"matrix-tree": ("$O(n^3)$", "$O(n^2)$"),
 }

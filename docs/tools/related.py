@@ -220,4 +220,8 @@ PAIRS = [
     ('subset-convolution', 'broken-profile', 'another dynamic program over bitmasks', None),
     ('subset-convolution', 'held-karp', 'a bitmask DP over subsets of cities', None),
     ('subset-convolution', 'burnside', 'another way of counting with inclusion of symmetries', None),
+    ('matrix-tree', 'wilson', 'drawing one spanning tree uniformly from the ones it counts', 'counting all the spanning trees it samples from'),
+    ('matrix-tree', 'prufer-code', "Cayley's n^(n-2) by a bijection", "Cayley's count from a determinant, for any graph"),
+    ('matrix-tree', 'gauss-jordan', 'the elimination that computes the determinant', None),
+    ('matrix-tree', 'tutte-matrix', 'another determinant that answers a graph question', None),
 ]

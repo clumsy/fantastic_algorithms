@@ -476,4 +476,7 @@ POSTS = [
     ('subset-convolution', 'Subset Transforms and Fast Subset Convolution',
      'Sums over all subsets of every set in O(n 2ⁿ), inclusion-exclusion as their inverse, and the subset convolution in O(n² 2ⁿ), the fast Fourier transform of bitmask DP.',
      ['combinatorics', 'dynamic programming']),
+    ('matrix-tree', 'The Matrix-Tree Theorem',
+     'The number of spanning trees of a graph is a determinant of its Laplacian, in O(n³): with weights, modulo a prime, for arborescences of directed graphs, and the share of trees through each edge.',
+     ['graphs', 'combinatorics', 'numeric']),
 ]

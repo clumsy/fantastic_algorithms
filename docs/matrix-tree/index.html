@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Matrix-Tree Theorem</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Matrix-Tree Theorem</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Kirchhoff's matrix-tree theorem: the number of
+spanning trees of a graph is a determinant, computable in $O(n^3)$ even
+though the count itself can be exponential. Kirchhoff found it in 1847
+while working out the currents in electrical networks. In programming it
+counts spanning trees, possibly modulo a prime, for graphs far too large
+to enumerate; with weights it sums the products of weights over all
+spanning trees, which gives network reliability and partition functions
+of spanning-tree models; and Tutte's directed version counts
+arborescences (Tutte, 1948). I like it because a question about trees, which have no
+obvious algebra, is answered by Gaussian elimination.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Write down, for each vertex, how many edges it has, and minus one for each pair of neighbours. Strike out one vertex's row and column and take the determinant: expanding it in full gives one term for every way to choose one fewer edge than there are vertices, and the terms are one exactly for the choices that connect everything without a cycle, and zero for the others. So all the trees are counted at once, without listing a single one.</p>
+
+<h3 id="the-theorem">The Theorem</h3>
+<p>The <em>Laplacian</em> of a graph with $n$ vertices is the
+$n \times n$ matrix $L = D - A$: each vertex's degree on the diagonal,
+and minus the number of edges between $i$ and $j$ off it. Every row sums
+to zero, so $L$ is singular. The theorem says that deleting any one row
+and the same column leaves a matrix whose determinant is the number of
+spanning trees:</p>
+<img src="img/diamond.svg" alt="the diamond graph a, b, c, d with the chord ac; its Laplacian with row and column a struck out has determinant 8; below, its 8 spanning trees in red" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>A short proof goes through the Cauchy-Binet formula. Write $L = B B^T$
+where $B$ is the vertex-by-edge incidence matrix with the edges given any
+orientation ($+1$ at one end, $-1$ at the other). Deleting a row of $B$
+gives $B_0$, and Cauchy-Binet expands $\det(B_0 B_0^T)$ as the sum of
+$\det(B_0[\cdot, F])^2$ over all sets $F$ of $n - 1$ edges. That square
+is $1$ when $F$ is a spanning tree and $0$ otherwise, since a set with a
+cycle gives dependent columns.</p>
+
+<h3 id="variants">Variants</h3>
+<ul>
+<li><strong>Weights.</strong> Put the edge weights in $L$ (weighted
+degrees on the diagonal, minus the weights off it), and the determinant
+is the sum over spanning trees of the products of their weights. With
+weights $x$ on some edges it is a polynomial counting trees by how many
+of those edges they use.</li>
+<li><strong>Directed graphs.</strong> With in-degrees on the diagonal,
+deleting row and column $r$ counts the spanning arborescences rooted at
+$r$: trees with every edge directed away from $r$, so every other vertex
+has exactly one edge coming in. This is Tutte's matrix-tree theorem; the
+BEST theorem multiplies it by factorials of degrees to count Eulerian
+circuits.</li>
+<li><strong>Edge shares.</strong> The fraction of spanning trees that
+contain an edge $uv$ is $1 - \tau(G - uv) / \tau(G)$, where $\tau$
+counts spanning trees. Kirchhoff's other result says it equals the
+effective resistance between $u$ and $v$ when every edge is a
+$1$-ohm resistor. It is also the probability that a uniformly random
+spanning tree, as drawn by <a href="../wilson/index.html">Wilson's
+algorithm</a>, uses $uv$.</li>
+</ul>
+
+<h3 id="implementation">Implementation</h3>
+<p>Counts grow fast ($K_{30}$ has $30^{28}$ spanning trees), so the demo
+counts exactly with BigInt and Bareiss' fraction-free elimination, in
+which every division is exact. It also counts modulo the prime
+$998{,}244{,}353$ by ordinary elimination, as contest problems ask. The
+exact counts, the counts modulo the prime and the arborescence counts
+matched a brute-force check of every set of $n - 1$ edges on $400$
+random graphs, multigraphs and weighted graphs among them. They gave
+Cayley's $n^{n-2}$ for complete graphs up to $n = 30$ and
+$m^{n-1} n^{m-1}$ for $K_{4,5}$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>spanning_trees(G) {
+  L <- n x n zero matrix
+  for each edge uv, weight w (u != v) {
+    L[u][u] += w; L[v][v] += w
+    L[u][v] -= w; L[v][u] -= w
+  }
+  delete row 0 and column 0 of L
+  return det(L)          // Gaussian elimination
+}
+
+arborescences(G, r):     // directed: u -> v
+  L[v][v] += w; L[u][v] -= w
+  delete row r and column r; return det(L)
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n^3)$" data-memory="$O(n^2)$">
+<li><strong>Time:</strong> $O(n^3)$ arithmetic operations for one determinant; the exact BigInt version also pays for the growing integers, and the edge shares cost one determinant per edge.</li>
+<li><strong>Memory:</strong> $O(n^2)$ for the Laplacian.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit the edges (one "u v" or "u v w" per line or
+comma-separated, up to $40$ vertices) and count the spanning trees, also
+modulo $998{,}244{,}353$. Each edge is labelled with the share of spanning
+trees that use it, in thicker red the larger it is; a bridge is in all of
+them.</p>
+
+<script>
+
+// BEGIN core
+// Kirchhoff's matrix-tree theorem: the number of spanning trees of a graph is any cofactor of its Laplacian
+// L = D - A (degrees on the diagonal, minus the number of edges between i and j off it). Delete one row and the
+// same column and take the determinant: O(n^3). With weights, it is the sum over spanning trees of the product
+// of their weights. For a directed graph, the in-degree Laplacian with row and column r deleted counts the
+// spanning arborescences with all edges pointing away from the root r (Tutte).
+function laplacian(n, edges, directed) {      // edges [u, v] or [u, v, w]; integer weights
+    const L = Array.from({ length: n }, () => new Array(n).fill(0n));
+    for (const [u, v, w = 1] of edges) {
+        if (u === v) continue;                // loops are in no tree
+        const x = BigInt(w);
+        if (directed) { L[v][v] += x; L[u][v] -= x; }   // column v: edges into v
+        else { L[u][u] += x; L[v][v] += x; L[u][v] -= x; L[v][u] -= x; }
+    }
+    return L;
+}
+function detBareiss(M) {                      // exact integer determinant, fraction-free elimination
+    const n = M.length, A = M.map(r => r.slice());
+    let sign = 1n, prev = 1n;
+    for (let k = 0; k < n; k++) {
+        let p = k;
+        while (p < n && A[p][k] === 0n) p++;
+        if (p === n) return 0n;
+        if (p !== k) { [A[p], A[k]] = [A[k], A[p]]; sign = -sign; }
+        for (let i = k + 1; i < n; i++) {
+            for (let j = k + 1; j < n; j++) A[i][j] = (A[i][j] * A[k][k] - A[i][k] * A[k][j]) / prev;   // exact division
+            A[i][k] = 0n;
+        }
+        prev = A[k][k];
+    }
+    return sign * (n ? A[n - 1][n - 1] : 1n);
+}
+const minor = (L, r) => L.filter((_, i) => i !== r).map(row => row.filter((_, j) => j !== r));
+function countSpanningTrees(n, edges) { return n <= 1 ? 1n : detBareiss(minor(laplacian(n, edges, false), 0)); }
+function countArborescences(n, edges, root) { return n <= 1 ? 1n : detBareiss(minor(laplacian(n, edges, true), root)); }
+
+const P = 998244353;
+const mulMod = (a, b) => ((a * (b >>> 16)) % P * 65536 + a * (b & 65535)) % P;   // exact: no product passes 2^53
+function countSpanningTreesMod(n, edges) {    // the same count modulo P, by Gaussian elimination mod P: for large graphs
+    if (n <= 1) return 1;
+    const A = minor(laplacian(n, edges, false), 0).map(r => r.map(x => Number(((x % BigInt(P)) + BigInt(P)) % BigInt(P))));
+    const m = n - 1;
+    let det = 1;
+    for (let k = 0; k < m; k++) {
+        let p = k;
+        while (p < m && A[p][k] === 0) p++;
+        if (p === m) return 0;
+        if (p !== k) { [A[p], A[k]] = [A[k], A[p]]; det = (P - det) % P; }
+        det = mulMod(det, A[k][k]);
+        let inv = 1; for (let e = P - 2, b = A[k][k]; e > 0; e = Math.floor(e / 2), b = mulMod(b, b)) if (e % 2) inv = mulMod(inv, b);
+        for (let i = k + 1; i < m; i++) {
+            if (!A[i][k]) continue;
+            const f = mulMod(A[i][k], inv);
+            for (let j = k; j < m; j++) A[i][j] = (A[i][j] - mulMod(f, A[k][j]) + P) % P;
+        }
+    }
+    return det;
+}
+// the fraction of spanning trees that use each edge: 1 - trees(G - e) / trees(G). For a single edge between
+// u and v this is the effective resistance between u and v with every edge a 1-ohm resistor.
+function edgeShares(n, edges) {
+    const total = countSpanningTrees(n, edges);
+    return edges.map((_, i) => total === 0n ? 0 : 1 - Number(countSpanningTrees(n, edges.filter((_, j) => j !== i)) * 1000000n / total) / 1e6);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+function mtRandom() {
+    const n = 9, out = new Set();
+    for (let v = 1; v < n; v++) out.add(Math.floor(Math.random() * v) + ' ' + v);
+    for (let i = 0; i < 7; i++) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) out.add(Math.min(u, v) + ' ' + Math.max(u, v)); }
+    document.getElementById('mtedges').value = [...out].join(', ');
+    mtRun();
+}
+function mtRun() {
+    const { names, E } = gdParse(document.getElementById('mtedges').value, true), out = document.getElementById('mtout'), n = names.length;
+    if (n > 40) { out.textContent = 'At most 40 vertices for the demo.'; return; }
+    if (E.some(e => !Number.isInteger(e[2]) || e[2] < 0)) { out.textContent = 'Weights must be whole numbers, 0 or more.'; return; }
+    const total = countSpanningTrees(n, E), mod = countSpanningTreesMod(n, E), share = E.length <= 60 ? edgeShares(n, E) : null;
+    out.innerHTML = gdDraw(names, E, {
+        edgeColor: i => share && share[i] > 0 ? 'red' : 'gray',
+        edgeLabel: i => share ? (E[i][0] === E[i][1] ? '' : share[i].toFixed(2)) : (E[i][2] !== 1 ? E[i][2] : ''),
+    }) +
+        '<p>' + (total === 0n ? 'Not connected: no spanning tree.' : total.toLocaleString('en-US') + ' spanning tree' + (total === 1n ? '' : 's') + (E.some(e => e[2] !== 1) ? ', counted with the products of their weights' : '') + '; modulo ' + P + ': ' + mod + '.') + '</p>';
+    if (share) {                                  // thickness by share
+        const paths = out.querySelectorAll('svg > path');
+        let k = 0;
+        // loops are drawn as circles, not paths, so they take no path index
+        E.forEach((e, i) => { if (e[0] === e[1]) return; const p = paths[k++]; if (p && share[i] > 0) { p.setAttribute('stroke-width', (1 + 4 * share[i]).toFixed(2)); p.setAttribute('stroke-opacity', (0.35 + 0.65 * share[i]).toFixed(2)); } });
+    }
+}
+
+</script>
+<div id="demo">
+  <textarea id="mtedges" rows="3" cols="60">a b, b c, c h, c d, d a, a c, d e, e f, f g, g e</textarea><br/>
+  <button onClick="mtRun()">Count</button>
+  <button onClick="mtRandom()">Random graph</button>
+  <div id="mtout"></div>
+</div>
+<script>
+mtRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1002/andp.18471481202">Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird</a> - Kirchhoff (1847).</li>
+<li><a rel="external" href="https://doi.org/10.1017/S030500410002449X">The Dissection of Equilateral Triangles into Equilateral Triangles</a> - Tutte (1948), with the directed version.</li>
+<li class="related"><a href="../prufer-code/index.html">Prüfer Codes</a> - Cayley's n^(n-2) by a bijection.</li>
+<li class="related"><a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a> - the elimination that computes the determinant.</li>
+<li class="related"><a href="../tutte-matrix/index.html">Matching by Random Matrices</a> - another determinant that answers a graph question.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

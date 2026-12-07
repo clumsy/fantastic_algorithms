@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="520pt" height="285pt" viewBox="0 0 520 285" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M30,40 L130,40" fill="none" stroke="black" stroke-width="1"/>
+<path d="M130,40 L130,140" fill="none" stroke="black" stroke-width="1"/>
+<path d="M130,140 L30,140" fill="none" stroke="black" stroke-width="1"/>
+<path d="M30,140 L30,40" fill="none" stroke="black" stroke-width="1"/>
+<path d="M30,40 L130,140" fill="none" stroke="black" stroke-width="1"/>
+<circle cx="30" cy="40" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="30" y="45" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">a</text>
+<circle cx="130" cy="40" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="130" y="45" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">b</text>
+<circle cx="130" cy="140" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="130" y="145" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">c</text>
+<circle cx="30" cy="140" r="14" fill="white" stroke="black" stroke-width="1"/>
+<text x="30" y="145" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black" font-style="italic">d</text>
+<text x="290" y="30" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">L = D - A</text>
+<text x="208" y="56" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">a</text>
+<text x="238" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">a</text>
+<text x="238" y="60" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#bbbbbb">3</text>
+<text x="272" y="60" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#bbbbbb">−1</text>
+<text x="306" y="60" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#bbbbbb">−1</text>
+<text x="340" y="60" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#bbbbbb">−1</text>
+<text x="208" y="80" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">b</text>
+<text x="272" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">b</text>
+<text x="238" y="84" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#bbbbbb">−1</text>
+<text x="272" y="84" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2</text>
+<text x="306" y="84" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">−1</text>
+<text x="340" y="84" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">0</text>
+<text x="208" y="104" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">c</text>
+<text x="306" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">c</text>
+<text x="238" y="108" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#bbbbbb">−1</text>
+<text x="272" y="108" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">−1</text>
+<text x="306" y="108" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">3</text>
+<text x="340" y="108" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">−1</text>
+<text x="208" y="128" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">d</text>
+<text x="340" y="44" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999" font-style="italic">d</text>
+<text x="238" y="132" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#bbbbbb">−1</text>
+<text x="272" y="132" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">0</text>
+<text x="306" y="132" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">−1</text>
+<text x="340" y="132" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2</text>
+<path d="M220,55 L360,55" fill="none" stroke="red" stroke-width="1"/>
+<path d="M238,48 L238,140" fill="none" stroke="red" stroke-width="1"/>
+<text x="380" y="94" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">det = 8</text>
+<path d="M30,200 L64,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M64,200 L64,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M64,234 L30,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M30,234 L30,200" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M30,200 L64,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<circle cx="30" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="64" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="64" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="30" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<path d="M92,200 L126,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M126,200 L126,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M126,234 L92,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M92,234 L92,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M92,200 L126,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<circle cx="92" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="126" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="126" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="92" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<path d="M154,200 L188,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M188,200 L188,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M188,234 L154,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M154,234 L154,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M154,200 L188,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<circle cx="154" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="188" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="188" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="154" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<path d="M216,200 L250,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M250,200 L250,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M250,234 L216,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M216,234 L216,200" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M216,200 L250,234" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="216" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="250" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="250" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="216" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<path d="M278,200 L312,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M312,200 L312,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M312,234 L278,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M278,234 L278,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M278,200 L312,234" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="278" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="312" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="312" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="278" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<path d="M340,200 L374,200" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M374,200 L374,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M374,234 L340,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M340,234 L340,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M340,200 L374,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<circle cx="340" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="374" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="374" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="340" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<path d="M402,200 L436,200" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M436,200 L436,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M436,234 L402,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M402,234 L402,200" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M402,200 L436,234" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="402" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="436" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="436" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="402" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<path d="M464,200 L498,200" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M498,200 L498,234" fill="none" stroke="red" stroke-width="2"/>
+<path d="M498,234 L464,234" fill="none" stroke="#dddddd" stroke-width="1"/>
+<path d="M464,234 L464,200" fill="none" stroke="red" stroke-width="2"/>
+<path d="M464,200 L498,234" fill="none" stroke="red" stroke-width="2"/>
+<circle cx="464" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="498" cy="200" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="498" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="464" cy="234" r="4" fill="white" stroke="black" stroke-width="1"/>
+<text x="260" y="270" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">its 8 spanning trees (red)</text>
+</svg>
