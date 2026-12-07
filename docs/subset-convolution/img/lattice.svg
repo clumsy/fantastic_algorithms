@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="620pt" height="290pt" viewBox="0 0 620 290" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a8a2a" stroke="#2a8a2a"/></marker></defs>
+<path d="M200,243 L110,187" fill="none" stroke="blue" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M200,243 L200,187" fill="none" stroke="red" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+<path d="M200,163 L110,97" fill="none" stroke="blue" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M110,163 L110,97" fill="none" stroke="red" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+<path d="M200,243 L290,187" fill="none" stroke="#2a8a2a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+<path d="M290,163 L200,97" fill="none" stroke="blue" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M110,163 L200,97" fill="none" stroke="#2a8a2a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+<path d="M290,163 L290,97" fill="none" stroke="red" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+<path d="M200,163 L290,97" fill="none" stroke="#2a8a2a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+<path d="M290,73 L200,32" fill="none" stroke="blue" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+<path d="M200,73 L200,32" fill="none" stroke="red" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+<path d="M110,73 L200,32" fill="none" stroke="#2a8a2a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+<rect x="174" y="244" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="200" y="260" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{ }</text>
+<rect x="84" y="164" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="110" y="180" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{a}</text>
+<rect x="174" y="164" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="200" y="180" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{b}</text>
+<rect x="264" y="164" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="290" y="180" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{c}</text>
+<rect x="84" y="74" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="110" y="90" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{a,b}</text>
+<rect x="174" y="74" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="200" y="90" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{a,c}</text>
+<rect x="264" y="74" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="290" y="90" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{b,c}</text>
+<rect x="174" y="9" width="52" height="22" fill="white" stroke="black" stroke-width="1"/>
+<text x="200" y="25" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">{a,b,c}</text>
+<text x="350" y="120" text-anchor="start" font-family="Times,serif" font-size="12" fill="blue">pass a: sets with a add the value of the set without a</text>
+<text x="350" y="142" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">pass b: sets with b add the value of the set without b</text>
+<text x="350" y="164" text-anchor="start" font-family="Times,serif" font-size="12" fill="#2a8a2a">pass c: sets with c add the value of the set without c</text>
+<text x="350" y="196" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">after all three passes:</text>
+<text x="350" y="214" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">F(S) = sum of f(T), T inside S</text>
+</svg>

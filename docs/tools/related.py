@@ -216,4 +216,8 @@ PAIRS = [
     ('berlekamp-massey', 'binary-exponentiation', 'the square-and-multiply that jumps to the n-th term', 'an application: the n-th term of a recurrence it found'),
     ('berlekamp-massey', 'gauss-jordan', 'the slower way to fit a recurrence of known length', None),
     ('berlekamp-massey', 'modular-inverse', 'the division by each discrepancy modulo a prime', None),
+    ('subset-convolution', 'fft', 'the same transform, multiply pointwise, transform back, for ordinary convolution', 'the same idea over subsets'),
+    ('subset-convolution', 'broken-profile', 'another dynamic program over bitmasks', None),
+    ('subset-convolution', 'held-karp', 'a bitmask DP over subsets of cities', None),
+    ('subset-convolution', 'burnside', 'another way of counting with inclusion of symmetries', None),
 ]

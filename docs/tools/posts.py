@@ -473,4 +473,7 @@ POSTS = [
     ('berlekamp-massey', 'Berlekamp-Massey',
      'The shortest linear recurrence behind a sequence in O(N²), and with it the 10¹⁸-th term: compute a few dozen terms slowly, find the rule, jump ahead.',
      ['numeric', 'combinatorics']),
+    ('subset-convolution', 'Subset Transforms and Fast Subset Convolution',
+     'Sums over all subsets of every set in O(n 2ⁿ), inclusion-exclusion as their inverse, and the subset convolution in O(n² 2ⁿ), the fast Fourier transform of bitmask DP.',
+     ['combinatorics', 'dynamic programming']),
 ]
