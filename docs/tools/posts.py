@@ -488,4 +488,7 @@ POSTS = [
     ('partition-numbers', 'Partition Numbers by the Pentagonal Theorem',
      "The number of ways to write n as a sum, order ignored, for all n up to N in O(N√N): Euler's pentagonal number theorem turns the coin-change DP into a recurrence of about 1.6√n terms.",
      ['combinatorics', 'dynamic programming', 'numeric']),
+    ('knuth-yao', 'Exact Sampling from Random Bits (Knuth-Yao)',
+     "Random choices from fair bits with no bias and almost no waste: von Neumann's fair coin from a biased one, the Fast Dice Roller for uniform integers, and the Knuth-Yao tree for any rational distribution.",
+     ['sampling', 'randomized']),
 ]

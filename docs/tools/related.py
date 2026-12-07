@@ -233,4 +233,7 @@ PAIRS = [
     ('partition-numbers', 'dynamic-programming', 'the coin-change DP it speeds up', None),
     ('partition-numbers', 'burnside', 'another way to count by symmetry', None),
     ('partition-numbers', 'berlekamp-massey', 'another recurrence that jumps through a sequence', None),
+    ('knuth-yao', 'alias-method', 'O(1) sampling from floating-point random numbers, after O(m) setup', 'exact sampling that counts every random bit'),
+    ('knuth-yao', 'ziggurat', 'fast sampling from continuous distributions', None),
+    ('knuth-yao', 'huffman-coding', 'the same entropy bounds, for codes instead of samplers', None),
 ]

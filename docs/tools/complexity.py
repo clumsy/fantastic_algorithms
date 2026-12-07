@@ -483,6 +483,9 @@ TEXT = {
 "partition-numbers": (
  "$O(N\\sqrt{N})$ additions for $p(0), \\dots, p(N)$; the exact values have $O(\\sqrt{N})$ digits, which BigInt pays for.",
  "$O(N)$ for the table."),
+"knuth-yao": (
+ "Fewer than $H + 2$ random bits per sample on average for Knuth-Yao ($H$ the entropy), with $O(m)$ work per bit for $m$ outcomes; fewer than $\\log_2 n + 2$ bits for the Fast Dice Roller; $1/(q(1-q))$ flips per fair bit for von Neumann.",
+ "$O(m)$ for the long-division remainders; $O(1)$ for the dice roller and von Neumann."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -648,4 +651,5 @@ SHORT = {
 "de-bruijn": ("$O(k^n)$", "$O(n)$"),
 "lucas-theorem": ("$O(p + \\log_p n)$", "$O(p)$"),
 "partition-numbers": ("$O(N\\sqrt{N})$", "$O(N)$"),
+"knuth-yao": ("$< H + 2$ bits per sample", "$O(m)$"),
 }
