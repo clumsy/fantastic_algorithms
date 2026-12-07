@@ -507,6 +507,9 @@ TEXT = {
 "multiplicative-weights": (
  "$O(n)$ per round for $n$ options; for an $m \\times n$ zero-sum game, $O(mn)$ per round and $O(\\ln m / \\epsilon^2)$ rounds for accuracy $\\epsilon$ (payoffs in $[0, 1]$).",
  "$O(n)$ weights; $O(m + n)$ for the averages in a game."),
+"top-trading-cycles": (
+ "$O(n^2)$ for $n$ agents with complete rankings: at most $n$ rounds, and a pointer into each ranking that only moves forward.",
+ "$O(n)$ beyond the rankings."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -680,4 +683,5 @@ SHORT = {
 "retrograde-analysis": ("$O(V + E)$", "$O(V + E)$"),
 "regret-matching": ("$O(|\\text{tree}|)$ per iteration", "$O(|I| \\cdot |A|)$"),
 "multiplicative-weights": ("$O(n)$ per round", "$O(n)$"),
+"top-trading-cycles": ("$O(n^2)$", "$O(n)$"),
 }

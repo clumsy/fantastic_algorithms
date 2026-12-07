@@ -512,4 +512,7 @@ POSTS = [
     ('multiplicative-weights', 'Multiplicative Weights',
      'Follow n options in proportion to weights, shrink each by e^(-eta loss) after every round: within sqrt(T ln n / 2) of the best option against any adversary, and against a best responder it solves zero-sum games.',
      ['numeric', 'randomized', 'streaming']),
+    ('top-trading-cycles', 'Top Trading Cycles',
+     'Trading houses without money: everyone points at the owner of their favourite remaining house, cycles trade and leave. The result is the unique core allocation, and lying never helps.',
+     ['graphs', 'combinatorics']),
 ]

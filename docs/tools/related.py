@@ -257,4 +257,7 @@ PAIRS = [
     ('multiplicative-weights', 'regret-matching', 'another no-regret rule, with no learning rate to choose', 'a no-regret rule with a better dependence on the number of options'),
     ('multiplicative-weights', 'simplex', 'the exact solution of a game as a linear program', 'approximate game values without solving the LP'),
     ('multiplicative-weights', 'weighted-reservoir', 'another algorithm built on exponentials of weights', None),
+    ('top-trading-cycles', 'gale-shapley', 'stable matching between two sides, when nobody owns anything yet', 'trading goods that agents already own'),
+    ('top-trading-cycles', 'stable-roommates', 'another matching without two sides', None),
+    ('top-trading-cycles', 'cycle-detection', 'following pointers until they repeat', None),
 ]
