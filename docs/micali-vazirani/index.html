@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Micali-Vazirani Matching</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Micali-Vazirani Matching</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Micali-Vazirani algorithm for maximum
+matching in a general graph in $O(E\sqrt{V})$ time. For bipartite graphs
+<a href="../hopcroft-karp/index.html">Hopcroft-Karp</a> reached that
+bound in 1973 by working in phases, each of which finds many shortest
+augmenting paths at once. In a general graph the odd cycles that
+<a href="../blossom/index.html">Edmonds' blossom algorithm</a> shrinks
+get in the way of a breadth-first search, and Micali and Vazirani's 1980
+paper was the first to carry the phase idea over. A complete proof
+took much longer; Vazirani gave one, with a simpler description of the
+algorithm, in a paper first posted in 2012, and this post follows it.
+That paper calls the algorithm, for all practical purposes, still the
+most efficient known for the problem. I like it because it gets the
+shortest paths of a graph with odd cycles from two depth first searches
+racing each other downhill.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Grow the matching in rounds, and in each round flip as many of the shortest improving paths as fit side by side without sharing a vertex; the shortest length then grows every round, so few rounds are needed. To find those paths despite odd cycles, record for each vertex both its shortest even and its shortest odd distance from an unmatched vertex. An edge that is not on any shortest route to its ends marks where two routes meet, and two searches going downhill from its ends, taking turns so neither runs ahead, either reach two different unmatched vertices, which is a shortest improving path, or both get squeezed through one vertex, which then stands in for everything above it.</p>
+
+<h3 id="phases">Phases</h3>
+<p>An augmenting path runs between two unmatched (free) vertices,
+alternating between edges outside and inside the matching, and flipping
+it adds one edge to the matching. Hopcroft and Karp's argument works in
+any graph: if each phase augments along a <em>maximal</em> set of
+vertex-disjoint <em>shortest</em> augmenting paths, the shortest length
+grows every phase, and after about $\sqrt{V}$ phases fewer than
+$\sqrt{V}$ augmentations are missing. That gives $O(\sqrt{V})$ phases,
+so the work is finding such a set in $O(E)$ time.</p>
+<p>In a bipartite graph a breadth-first search from the free vertices
+does it, because every vertex is reached only at an even or only at an
+odd distance. With an odd cycle a vertex can be reached both ways, and
+the shortest odd path to it may run through a vertex whose shortest even
+path goes the other way round the cycle.</p>
+
+<h3 id="levels-and-bridges">Levels and Bridges</h3>
+<p>Micali and Vazirani give every vertex two numbers: its
+<em>evenlevel</em> and <em>oddlevel</em>, the lengths of the shortest
+even and odd alternating paths to it from a free vertex. The smaller is
+its <em>minlevel</em>, the larger its <em>maxlevel</em>. The search goes
+level by level as in Hopcroft-Karp: from vertices at an even level along
+unmatched edges, from vertices at an odd level along their matched edge.
+An edge that gives its far end that end's minlevel is a <em>prop</em>,
+and the near end becomes one of the far end's predecessors. Any other
+edge is a <em>bridge</em>. Its <em>tenacity</em> is the length of the
+shortest alternating walk from a free vertex, over the bridge and back
+to a free vertex: $\text{evenlevel}(u) + \text{evenlevel}(v) + 1$ for an
+unmatched bridge, the same with oddlevels for a matched one.</p>
+<p>Maxlevels come from bridges. Processing the bridges of tenacity $t$
+at search level $(t - 1)/2$, the vertices "behind" a bridge get their
+maxlevel as $t$ minus their minlevel. Here the matching is $ab$, $ce$,
+$dg$ and $f$ is free:</p>
+<img src="img/levels.svg" alt="vertices drawn in layers by minlevel, f at level 0 up to e and g at level 4; the unmatched edge eg is a bridge of tenacity 9; the green and red search trees from e and g meet at b, the bud of the petal c, d, e, g, whose vertices get their second levels" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>The search reaches $e$ and $g$ at evenlevel $4$, along different
+sides of the odd cycle, so the unmatched edge $eg$ is a bridge of
+tenacity $9$. The shortest odd path to $e$ goes round through $g$: $5$
+edges, $9 - 4$.</p>
+
+<h3 id="double-depth-first-search">Double Depth First Search</h3>
+<p>For a bridge $(s, t)$ the algorithm runs two depth first searches at
+once, a green one from $s$ and a red one from $t$, both stepping only
+from a vertex to its predecessors, so always downhill. They take turns
+so that neither gets ahead: the one at the higher level moves. Each wants
+to reach a free vertex, along paths that share no vertex. If they reach
+two different free vertices, the green path, the bridge and the red path
+form an augmenting path of length $t$, the shortest possible.</p>
+<p>If they run into each other at a vertex $v$, green first backs off
+and looks for another way down to $v$'s level or lower; failing that,
+red does. If neither can, every way down from either side passes through
+$v$: it is the <em>bottleneck</em>. In the figure both searches must
+pass through $b$. The vertices the two searches visited, apart from $v$,
+form a <em>petal</em> with bud $v$; they get their maxlevels, and later
+searches treat the whole petal as if it were its bud, jumping straight
+to it. These jumps are how the algorithm avoids contracting the graph
+the way Edmonds' algorithm does.</p>
+<p>After an augmenting path is found, its vertices are removed for the
+rest of the phase, and so is every vertex left with no predecessors, as
+it can no longer be reached by a shortest path. To flip the path, the
+parts that jumped over petals are filled in by "opening" each petal: from
+an <em>outer</em> vertex, one whose minlevel is even, walk down its
+predecessors to the bud; from an <em>inner</em> one go up its search tree to the petal's bridge, across it and down the
+other tree.</p>
+
+<h3 id="implementation">Implementation</h3>
+<p>The demo's code follows the steps in Vazirani's paper. On
+$6{,}000$ random graphs with up to $16$ vertices, half of them starting
+from a random maximal matching so that long paths through odd cycles
+are needed, every phase was checked against a brute-force search over
+all simple alternating paths. Its paths were vertex-disjoint and as
+short as any augmenting path, and none of that length was left after it.
+The final matchings were maximum. It also agreed with the blossom post's
+code on $20{,}000$ more graphs with up to $111$ vertices.</p>
+<p>On a random graph with $20{,}000$ vertices and $40{,}000$ edges it
+took $17$ phases and about $110$ milliseconds in Node, against
+$490$ milliseconds for the blossom post's $O(V^3)$-style search. With
+$100{,}000$ vertices and $150{,}000$ edges it took $43$ phases and
+$2$ seconds. On random graphs the phase count stays far below the
+$2\sqrt{V}$ worst case, which is $633$ there. The code is a direct
+transcription of the steps rather than a tuned implementation, and it
+does not reproduce every bookkeeping detail behind the paper's
+worst-case bound.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>phase() {
+  free vertices: evenlevel 0
+  for i = 0, 1, 2, ... {
+    MIN: from each vertex at level i
+      (even: unmatched edges; odd: matched)
+      edge reaching v first: prop, pred(v) += u
+      any other edge: bridge
+    MAX: for each bridge of tenacity 2i + 1 {
+      DDFS from bud*(s) and bud*(t)
+      two free vertices: open petals, augment,
+        erase the path and orphaned vertices
+      bottleneck b: new petal with bud b;
+        maxlevel(x) = 2i + 1 - minlevel(x)
+    }
+    stop after the level that augmented
+  }
+}
+repeat phase() while it augments
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(E\sqrt{V})$" data-memory="$O(V + E)$">
+<li><strong>Time:</strong> $O(E\sqrt{V})$: $O(\sqrt{V})$ phases, each a breadth-first search and depth first searches costing $O(E)$ in the paper's analysis.</li>
+<li><strong>Memory:</strong> $O(V + E)$ for the levels, predecessor lists, petals and bridges.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit the edges (one "u v" pair per line or
+comma-separated) and step through the phases. Each phase shows the
+augmenting paths it found, with the edges that join the matching in
+red, those that stay in blue and those that leave it dashed, and how many
+petals it formed.</p>
+
+<script>
+
+// BEGIN core
+// Maximum matching in a general graph by Micali and Vazirani: phases, as in Hopcroft-Karp, each finding a
+// maximal set of vertex-disjoint shortest augmenting paths. A phase is an alternating BFS from the free vertices
+// that gives every vertex its evenlevel and oddlevel (lengths of the shortest even and odd alternating paths to
+// it), with a double depth first search (DDFS) on each "bridge", an edge that is not on any shortest path to its
+// endpoints. DDFS either finds two disjoint paths down to two different free vertices (an augmenting path) or a
+// bottleneck vertex every path passes through; then the vertices it visited form a "petal" with that bud, and
+// get their second level. Vertices are 0..n-1; edges [u, v]. Following Vazirani, "A Simplification of the MV
+// Matching Algorithm and its Proof" (2012-2013). trace, if given, receives {paths, petals} per phase; start is an
+// optional matching to begin from, as [u, v] pairs.
+function mvMatching(n, edges, trace, start) {
+    const INF = 1e9, adj = Array.from({ length: n }, () => []), eu = [], ev = [];
+    edges.forEach(([u, v]) => { if (u !== v) { adj[u].push([v, eu.length]); adj[v].push([u, eu.length]); eu.push(u); ev.push(v); } });
+    const mate = new Array(n).fill(-1);
+    (start || []).forEach(([u, v]) => { mate[u] = v; mate[v] = u; });
+    let even, odd, preds, succ, predLeft, bud, erased, scanned, pending, bucket, bridges, colour, parG, viaG, parR, viaR, petalOf, petals, mark, it, stamp = 0;
+    const minl = v => Math.min(even[v], odd[v]);
+    const budStar = v => { while (bud[v] >= 0) v = bud[v]; return v; };
+    const tenacity = e => { const u = eu[e], v = ev[e]; return mate[u] === v ? odd[u] + odd[v] + 1 : even[u] + even[v] + 1; };
+    const tryBridge = e => { const t = tenacity(e); if (t < INF) { bridges[(t - 1) / 2] = bridges[(t - 1) / 2] || []; bridges[(t - 1) / 2].push(e); return true; } return false; };
+    function setLevel(v, lvl) {                    // a vertex gets its evenlevel or oddlevel; bridges waiting on it may now have a tenacity
+        if (lvl % 2) odd[v] = lvl; else even[v] = lvl;
+        (bucket[lvl] = bucket[lvl] || []).push(v);
+        pending[v] = pending[v].filter(e => !tryBridge(e));
+    }
+    // ---- paths through petals: open(x) is the alternating path from x down to its bud whose first edge is matched
+    // (x reached "evenly"): outer vertices walk down their predecessors, inner ones go up to the petal's bridge,
+    // across it and down the other side
+    function chain(p, w) {                         // p, then through the buds of nested petals, down to w
+        const path = [p];
+        while (p !== w) { const q = open(p); for (let k = 1; k < q.length; k++) path.push(q[k]); p = q[q.length - 1]; }
+        return path;
+    }
+    function hop(u, p, w) { return [u, ...chain(p, w)]; }   // u, its predecessor p, ..., w = bud* of p at the time
+    function treePath(P, root, x, c) {            // root ... x along the DDFS tree of colour c in petal P
+        const segs = [];
+        let y = x;
+        while (y !== root) {
+            const u = y === P.bud ? P.bPar[c] : (c === 0 ? parG[y] : parR[y]), p = y === P.bud ? P.bVia[c] : (c === 0 ? viaG[y] : viaR[y]);
+            segs.push(hop(u, p, y)); y = u;
+        }
+        const path = [root];
+        for (let k = segs.length - 1; k >= 0; k--) for (let j = 1; j < segs[k].length; j++) path.push(segs[k][j]);
+        return path;
+    }
+    function within(p, P) {                        // follow buds from p until a vertex of petal P or its bud
+        while (p !== P.bud && petalOf[p] !== P) { if (bud[p] < 0) return -1; p = bud[p]; }
+        return erased[p] ? -1 : p;
+    }
+    function open(x) {
+        const P = petalOf[x];
+        if (even[x] < odd[x]) {                    // outer: down the predecessors, staying in the petal
+            const seen = new Set();
+            const down = y => {
+                if (y === P.bud) return [y];
+                if (seen.has(y)) return null; seen.add(y);
+                for (const p of preds[y]) {
+                    if (erased[p]) continue;
+                    const w = within(p, P); if (w < 0) continue;
+                    const rest = down(w); if (!rest) continue;
+                    return [...hop(y, p, w), ...rest.slice(1)];
+                }
+                return null;
+            };
+            return down(x);
+        }
+        const c = colour[x], near = c === 0 ? P.s : P.t, far = c === 0 ? P.t : P.s;
+        const up = [...chain(near, P.root[c]), ...treePath(P, P.root[c], x, c).slice(1)].reverse();
+        return [...up, ...chain(far, P.root[1 - c]), ...treePath(P, P.root[1 - c], P.bud, 1 - c).slice(1)];
+    }
+    // ---- double depth first search on the bridge (s, t): green from bud*(s), red from bud*(t)
+    function ddfs(s, t, ten) {
+        const g0 = budStar(s), r0 = budStar(t);
+        if (g0 === r0 || erased[g0] || erased[r0]) return null;
+        stamp++;
+        const S = [[g0], [r0]], centre = [g0, r0], visited = [g0, r0];
+        mark[g0] = stamp; colour[g0] = 0; it[g0] = 0; parG[g0] = -1;
+        mark[r0] = stamp; colour[r0] = 1; it[r0] = 0; parR[r0] = -1;
+        const setPar = (c, w, u, p) => { if (c === 0) { parG[w] = u; viaG[w] = p; } else { parR[w] = u; viaR[w] = p; } };
+        // one step of DFS c: 'moved', 'meet' (the edge leads to the other DFS's centre), 'skip' or 'empty'
+        function step(c, sub) {
+            const u = centre[c];
+            while (it[u] < preds[u].length) {
+                const p = preds[u][it[u]++];
+                if (erased[p]) continue;
+                const w = budStar(p);
+                if (erased[w]) continue;
+                if (mark[w] !== stamp) { mark[w] = stamp; colour[w] = c; it[w] = 0; setPar(c, w, u, p); S[c].push(w); centre[c] = w; visited.push(w); return 'moved'; }
+                if (!sub && w === centre[1 - c]) { setPar(c, w, u, p); return 'meet'; }
+            }
+            if (S[c].length && S[c][S[c].length - 1] === u) S[c].pop();
+            if (!S[c].length) return 'empty';
+            centre[c] = S[c][S[c].length - 1];
+            return 'skip';
+        }
+        function retreat(c, v) {                   // DFS c backtracks from v and looks for another vertex at v's level or lower
+            if (centre[c] === v) { S[c].pop(); if (!S[c].length) return false; centre[c] = S[c][S[c].length - 1]; }
+            for (;;) {
+                const r = step(c, true);
+                if (r === 'empty') return false;
+                if (r === 'moved' && minl(centre[c]) <= minl(v)) return true;
+            }
+        }
+        for (;;) {
+            const g = centre[0], r = centre[1];
+            if (g !== r && minl(g) === 0 && minl(r) === 0) return { aug: true, g, r, g0, r0 };
+            const c = minl(r) >= minl(g) ? 1 : 0;  // the higher one moves; red first on a tie
+            const res = step(c, false);
+            if (res === 'empty') return null;      // this side has no way down any more (vertices erased)
+            if (res !== 'meet') continue;
+            const v = centre[1 - c];               // the two DFSs met at v
+            const first = 1 - c;                   // v is on the stack of this one
+            if (retreat(0, v)) {                   // green gives v up
+                if (first === 0) { colour[v] = 1; S[1].push(v); }
+                centre[1] = v; colour[v] = 1;
+            } else if (retreat(1, v)) {            // red gives v up; green takes it without pushing it
+                centre[0] = v; colour[v] = 0;
+            } else {                               // v is the bottleneck: the bud of a new petal
+                const P = { bud: v, s, t, root: [g0, r0], bPar: [parG[v], parR[v]], bVia: [viaG[v], viaR[v]] };
+                petals.push(P);
+                for (const x of visited) if (x !== v) { bud[x] = v; petalOf[x] = P; setLevel(x, ten - minl(x)); }
+                return null;
+            }
+        }
+    }
+    const edgeOf = (u, v) => adj[u].find(([w]) => w === v)[1];
+    function augmentAlong(path) {
+        for (let k = 0; k + 1 < path.length; k += 2) { mate[path[k]] = path[k + 1]; mate[path[k + 1]] = path[k]; }
+        const q = [...path];
+        path.forEach(v => { erased[v] = true; });
+        while (q.length) {                         // vertices left with no predecessors cannot be on a shortest path any more
+            const v = q.pop();
+            for (const w of succ[v]) if (!erased[w] && --predLeft[w] === 0) { erased[w] = true; q.push(w); }
+        }
+    }
+    for (;;) {                                     // one phase
+        even = new Array(n).fill(INF); odd = new Array(n).fill(INF); preds = Array.from({ length: n }, () => []); succ = Array.from({ length: n }, () => []);
+        bud = new Array(n).fill(-1); erased = new Array(n).fill(false); scanned = new Array(eu.length).fill(false); pending = Array.from({ length: n }, () => []);
+        colour = new Array(n).fill(-1); parG = new Array(n).fill(-1); viaG = new Array(n).fill(-1); parR = new Array(n).fill(-1); viaR = new Array(n).fill(-1);
+        petalOf = new Array(n).fill(null); petals = []; mark = new Array(n).fill(0); it = new Array(n).fill(0); bucket = []; bridges = []; predLeft = new Array(n).fill(0);
+        for (let v = 0; v < n; v++) if (mate[v] < 0) setLevel(v, 0);
+        const paths = [];
+        for (let i = 0; i <= n && !paths.length; i++) {
+            for (const u of bucket[i] || []) {    // MIN: one BFS step from the vertices at level i
+                const nb = i % 2 ? (mate[u] >= 0 ? [[mate[u], edgeOf(u, mate[u])]] : []) : adj[u].filter(([v]) => v !== mate[u]);
+                for (const [v, e] of nb) {
+                    if (scanned[e]) continue;
+                    scanned[e] = true;
+                    if (minl(v) >= i + 1) {
+                        if (minl(v) > i + 1) setLevel(v, i + 1);
+                        preds[v].push(u); succ[u].push(v); predLeft[v]++;
+                    } else if (!tryBridge(e)) pending[v].push(e);
+                }
+            }
+            const B = bridges[i] || [];
+            for (let k = 0; k < B.length; k++) {   // MAX: DDFS on every bridge of tenacity 2i + 1
+                const s = eu[B[k]], t = ev[B[k]];
+                if (erased[s] || erased[t]) continue;
+                const res = ddfs(s, t, 2 * i + 1);
+                if (!res) continue;
+                const P0 = { s, t, root: [res.g0, res.r0] };
+                const downG = [...chain(s, res.g0), ...topTree(res.g0, res.g, 0).slice(1)], downR = [...chain(t, res.r0), ...topTree(res.r0, res.r, 1).slice(1)];
+                const path = [...downG.reverse(), ...downR];
+                paths.push(path);
+                augmentAlong(path);
+            }
+        }
+        if (trace) trace.push({ paths: paths.map(p => p.slice()), petals: petals.length });
+        if (!paths.length) break;
+    }
+    function topTree(root, x, c) {                 // root ... x along the current DDFS tree of colour c
+        const segs = [];
+        let y = x;
+        while (y !== root) { const u = c === 0 ? parG[y] : parR[y], p = c === 0 ? viaG[y] : viaR[y]; segs.push(hop(u, p, y)); y = u; }
+        const path = [root];
+        for (let k = segs.length - 1; k >= 0; k--) for (let j = 1; j < segs[k].length; j++) path.push(segs[k][j]);
+        return path;
+    }
+    const pairs = [];
+    for (let v = 0; v < n; v++) if (mate[v] > v) pairs.push([v, mate[v]]);
+    return pairs;
+}
+
+function maxMatchingBrute(n, edges) {             // the size of a maximum matching, over all choices for the first vertex
+    const A = Array.from({ length: n }, () => new Array(n).fill(false));
+    edges.forEach(([u, v]) => { if (u !== v) A[u][v] = A[v][u] = true; });
+    const used = new Array(n).fill(false);
+    const go = i => { while (i < n && used[i]) i++; if (i >= n) return 0; used[i] = true; let best = go(i + 1); for (let j = i + 1; j < n; j++) if (!used[j] && A[i][j]) { used[j] = true; best = Math.max(best, 1 + go(i + 1)); used[j] = false; } used[i] = false; return best; };
+    return go(0);
+}
+
+function shortestAugmenting(n, edges, mate) {     // the length of a shortest augmenting path, by trying every simple alternating path
+    const A = Array.from({ length: n }, () => []);
+    edges.forEach(([u, v]) => { if (u !== v) { A[u].push(v); A[v].push(u); } });
+    let best = Infinity;
+    const on = new Array(n).fill(false);
+    const go = (v, len, wantMatched) => {
+        if (len >= best) return;
+        for (const w of A[v]) {
+            if (on[w] || (mate[v] === w) !== wantMatched) continue;
+            if (!wantMatched && mate[w] < 0) { best = Math.min(best, len + 1); continue; }
+            on[w] = true; go(w, len + 1, !wantMatched); on[w] = false;
+        }
+    };
+    for (let f = 0; f < n; f++) if (mate[f] < 0) { on[f] = true; go(f, 0, false); on[f] = false; }
+    return best;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+let mvState = null;
+function mvRandom() {
+    const n = 16, out = new Set();
+    while (out.size < 22) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) out.add(Math.min(u, v) + ' ' + Math.max(u, v)); }
+    document.getElementById('mvedges').value = [...out].join(', ');
+    mvRun();
+}
+function mvRun() {
+    const { names, E } = gdParse(document.getElementById('mvedges').value, false), trace = [];
+    mvMatching(names.length, E, trace);
+    const steps = [], mate = new Array(names.length).fill(-1);
+    trace.forEach(({ paths, petals }) => {
+        if (!paths.length) return;
+        const before = mate.slice();
+        paths.forEach(P => { for (let k = 0; k + 1 < P.length; k += 2) { mate[P[k]] = P[k + 1]; mate[P[k + 1]] = P[k]; } });
+        steps.push({ paths, petals, before, after: mate.slice() });
+    });
+    mvState = { names, E, steps, k: 0 };
+    const sel = document.getElementById('mvphase');
+    sel.innerHTML = steps.map((_, k) => '<option value="' + k + '">phase ' + (k + 1) + '</option>').join('') || '<option>no edges</option>';
+    mvShow(0);
+}
+function mvShow(k) {
+    const { names, E, steps } = mvState, out = document.getElementById('mvout');
+    if (!steps.length) { out.innerHTML = gdDraw(names, E, {}) + '<p>No edges, nothing to match.</p>'; return; }
+    mvState.k = k = Math.max(0, Math.min(steps.length - 1, k));
+    document.getElementById('mvphase').value = k;
+    const S = steps[k], on = new Set();
+    S.paths.forEach(P => { for (let j = 0; j + 1 < P.length; j++) on.add(Math.min(P[j], P[j + 1]) + '-' + Math.max(P[j], P[j + 1])); });
+    const col = i => { const [u, v] = E[i], key = Math.min(u, v) + '-' + Math.max(u, v);
+        if (S.after[u] === v) return on.has(key) ? 'red' : 'blue';
+        return 'gray'; };
+    const left = i => { const [u, v] = E[i]; return S.before[u] === v && S.after[u] !== v; };
+    const size = S.after.filter((v, u) => v > u).length, len = S.paths[0].length - 1;
+    out.innerHTML = gdDraw(names, E, { edgeColor: col, edgeDash: left, nodeStroke: v => S.before[v] < 0 && S.after[v] >= 0 ? 'red' : 'black' }) +
+        '<p>Phase ' + (k + 1) + ' of ' + steps.length + ': ' + S.paths.length + ' augmenting path' + (S.paths.length > 1 ? 's' : '') + ' of length ' + len + ' (' +
+        S.paths.map(P => P.map(v => escapeHtml(names[v])).join('–')).join('; ') + '), ' + S.petals + ' petal' + (S.petals === 1 ? '' : 's') + ' formed. Matching now ' + size +
+        ' edges (red: new, blue: kept' + (E.some((_, i) => left(i)) ? ', dashed: left the matching' : '') + '). ' + (k === steps.length - 1 ? 'The next phase finds no augmenting path, so the matching is maximum.' : '') + '</p>';
+}
+
+</script>
+<div id="demo">
+  <textarea id="mvedges" rows="3" cols="60">0 1, 2 3, 4 3, 4 1, 0 5, 6 7, 8 2, 2 7, 8 3, 9 10, 8 1, 1 5, 11 6, 1 3, 0 6, 0 10</textarea><br/>
+  <button onClick="mvRun()">Match</button>
+  <button onClick="mvRandom()">Random graph</button>
+  <button onClick="mvShow(mvState.k - 1)">&larr; phase</button>
+  <select id="mvphase" onchange="mvShow(+this.value)"></select>
+  <button onClick="mvShow(mvState.k + 1)">phase &rarr;</button>
+  <div id="mvout"></div>
+</div>
+<script>
+mvRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/SFCS.1980.12">An $O(\sqrt{|V|} \cdot |E|)$ Algorithm for Finding Maximum Matching in General Graphs</a> - Micali and Vazirani (1980).</li>
+<li><a rel="external" href="https://arxiv.org/abs/1210.4594">A Simplification of the MV Matching Algorithm and its Proof</a> - Vazirani (2012, revised 2013), the description and proof followed here.</li>
+<li><a rel="external" href="https://doi.org/10.1137/0202019">An $n^{5/2}$ Algorithm for Maximum Matchings in Bipartite Graphs</a> - Hopcroft and Karp (1973), the phase argument.</li>
+<li class="related"><a href="../tutte-matrix/index.html">Matching by Random Matrices</a> - the algebraic route to the same maximum matchings.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

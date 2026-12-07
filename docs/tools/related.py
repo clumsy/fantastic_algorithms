@@ -204,4 +204,7 @@ PAIRS = [
     ('weighted-matching', 'hungarian', 'the bipartite case, with prices on vertices only', 'the same prices in a general graph, plus prices on odd sets'),
     ('weighted-matching', 'auction-algorithm', 'another price-based method, for bipartite graphs', None),
     ('weighted-matching', 'simplex', 'the linear program and dual behind the prices', None),
+    ('micali-vazirani', 'hopcroft-karp', 'the bipartite algorithm whose phases it carries over', 'the same phases in general graphs, through odd cycles'),
+    ('micali-vazirani', 'blossom', 'the simpler general matching algorithm, one augmenting path at a time', 'the faster algorithm, with phases and petals instead of contraction'),
+    ('micali-vazirani', 'tutte-matrix', 'the algebraic route to the same maximum matchings', None),
 ]

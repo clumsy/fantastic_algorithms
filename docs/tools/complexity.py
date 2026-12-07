@@ -456,6 +456,9 @@ TEXT = {
 "weighted-matching": (
  "$O(V^3)$ with slack arrays: at most $V/2$ phases of $O(V^2)$ each; $O(VE + V^2 \\log V)$ with Gabow's data structures.",
  "$O(V^2)$ for the weight matrix and the blossoms' best edges."),
+"micali-vazirani": (
+ "$O(E\\sqrt{V})$: $O(\\sqrt{V})$ phases, each a breadth-first search and depth first searches costing $O(E)$ in the paper's analysis.",
+ "$O(V + E)$ for the levels, predecessor lists, petals and bridges."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -612,4 +615,5 @@ SHORT = {
 "tutte-matrix": ("$O(n^3)$", "$O(n^2)$"),
 "online-matching": ("$O(n + m)$", "$O(n)$"),
 "weighted-matching": ("$O(V^3)$", "$O(V^2)$"),
+"micali-vazirani": ("$O(E\\sqrt{V})$", "$O(V + E)$"),
 }

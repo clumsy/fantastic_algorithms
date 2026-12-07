@@ -461,4 +461,7 @@ POSTS = [
     ('weighted-matching', 'Maximum Weight Matching (Weighted Blossom)',
      "The heaviest matching in a general graph, by Edmonds' primal-dual blossom method: prices on vertices and odd sets, adjusted until the matching and its bound meet.",
      ['graphs']),
+    ('micali-vazirani', 'Micali-Vazirani Matching',
+     'Maximum matching in a general graph in O(E√V): phases of shortest augmenting paths, found by a level-by-level search and two depth first searches racing down from each bridge.',
+     ['graphs']),
 ]
