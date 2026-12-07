@@ -459,6 +459,9 @@ TEXT = {
 "micali-vazirani": (
  "$O(E\\sqrt{V})$: $O(\\sqrt{V})$ phases, each a breadth-first search and depth first searches costing $O(E)$ in the paper's analysis.",
  "$O(V + E)$ for the levels, predecessor lists, petals and bridges."),
+"b-matching": (
+ "$O((\\sum_v b(v) + E)^3)$ with the $O(n^3)$ weighted blossom algorithm on the gadget graph of $\\sum_v b(v) + 2E$ vertices; algorithms that do not depend on the size of $b$ exist.",
+ "$O((\\sum_v b(v) + E)^2)$ for the weighted blossom code's matrices on the gadget graph."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -616,4 +619,5 @@ SHORT = {
 "online-matching": ("$O(n + m)$", "$O(n)$"),
 "weighted-matching": ("$O(V^3)$", "$O(V^2)$"),
 "micali-vazirani": ("$O(E\\sqrt{V})$", "$O(V + E)$"),
+"b-matching": ("$O((\\sum b + E)^3)$", "$O((\\sum b + E)^2)$"),
 }

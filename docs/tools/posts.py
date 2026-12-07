@@ -464,4 +464,7 @@ POSTS = [
     ('micali-vazirani', 'Micali-Vazirani Matching',
      'Maximum matching in a general graph in O(E√V): phases of shortest augmenting paths, found by a level-by-level search and two depth first searches racing down from each bridge.',
      ['graphs']),
+    ('b-matching', 'b-Matching',
+     "Edges chosen so that every vertex is on at most b(v) of them, with the largest total weight, by Tutte's gadget: copies of each vertex and two new vertices per edge turn it into ordinary weighted matching.",
+     ['graphs']),
 ]

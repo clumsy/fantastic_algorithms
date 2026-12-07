@@ -207,4 +207,7 @@ PAIRS = [
     ('micali-vazirani', 'hopcroft-karp', 'the bipartite algorithm whose phases it carries over', 'the same phases in general graphs, through odd cycles'),
     ('micali-vazirani', 'blossom', 'the simpler general matching algorithm, one augmenting path at a time', 'the faster algorithm, with phases and petals instead of contraction'),
     ('micali-vazirani', 'tutte-matrix', 'the algebraic route to the same maximum matchings', None),
+    ('b-matching', 'weighted-matching', 'the matching algorithm it reduces to', 'matching with capacities, reduced to this one by a gadget'),
+    ('b-matching', 'min-cost-flow', 'the bipartite case, as a flow with capacities', None),
+    ('b-matching', 'hungarian', 'the bipartite case with b = 1 and a perfect matching', None),
 ]

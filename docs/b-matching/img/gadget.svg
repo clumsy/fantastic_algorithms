@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="500pt" height="210pt" viewBox="0 0 500 210" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M50,50 L110,90" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="68.0" y="86.0" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3w</text>
+<path d="M50,130 L110,90" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="68.0" y="104.0" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3w</text>
+<path d="M220,90 L165,90" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="192.5" y="82" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3w</text>
+<path d="M110,90 L165,90" fill="none" stroke="red" stroke-width="3"/>
+<text x="137.5" y="82" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">4w</text>
+<circle cx="50" cy="50" r="15" fill="white" stroke="blue" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="50" y="55" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue" font-style="italic">u<tspan font-size="9" dy="3">1</tspan></text>
+<circle cx="50" cy="130" r="15" fill="white" stroke="blue" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="50" y="135" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue" font-style="italic">u<tspan font-size="9" dy="3">2</tspan></text>
+<circle cx="220" cy="90" r="15" fill="white" stroke="blue" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="220" y="95" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue" font-style="italic">v<tspan font-size="9" dy="3">1</tspan></text>
+<circle cx="110" cy="90" r="15" fill="white" stroke="black" stroke-width="1"/>
+<text x="110" y="95" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black" font-style="italic">x</text>
+<circle cx="165" cy="90" r="15" fill="white" stroke="black" stroke-width="1"/>
+<text x="165" y="95" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black" font-style="italic">y</text>
+<text x="135" y="180" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">uv not chosen: 4w</text>
+<path d="M300,50 L360,90" fill="none" stroke="red" stroke-width="3"/>
+<text x="318.0" y="86.0" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3w</text>
+<path d="M300,130 L360,90" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="318.0" y="104.0" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3w</text>
+<path d="M470,90 L415,90" fill="none" stroke="red" stroke-width="3"/>
+<text x="442.5" y="82" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">3w</text>
+<path d="M360,90 L415,90" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="387.5" y="82" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">4w</text>
+<circle cx="300" cy="50" r="15" fill="white" stroke="blue" stroke-width="1"/>
+<text x="300" y="55" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue" font-style="italic">u<tspan font-size="9" dy="3">1</tspan></text>
+<circle cx="300" cy="130" r="15" fill="white" stroke="blue" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="300" y="135" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue" font-style="italic">u<tspan font-size="9" dy="3">2</tspan></text>
+<circle cx="470" cy="90" r="15" fill="white" stroke="blue" stroke-width="1"/>
+<text x="470" y="95" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue" font-style="italic">v<tspan font-size="9" dy="3">1</tspan></text>
+<circle cx="360" cy="90" r="15" fill="white" stroke="black" stroke-width="1"/>
+<text x="360" y="95" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black" font-style="italic">x</text>
+<circle cx="415" cy="90" r="15" fill="white" stroke="black" stroke-width="1"/>
+<text x="415" y="95" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black" font-style="italic">y</text>
+<text x="385" y="180" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">uv chosen: 3w + 3w = 6w</text>
+<text x="250" y="204" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">blue: copies of u (b(u) = 2) and of v (b(v) = 1); dashed: free for the other edges&#x27; gadgets</text>
+</svg>
