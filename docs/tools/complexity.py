@@ -537,6 +537,9 @@ TEXT = {
 "diffusion-limited-aggregation": (
  "Dominated by the walks: about $O(N^{1 + 2/D})$ steps without shortcuts for $N$ particles; launching close, killing strays and jumping across empty space make it a fraction of a second for thousands of particles.",
  "$O(S^2)$ for an $S \\times S$ lattice."),
+"sha-256": (
+ "$O(n)$ for an $n$-byte message: 64 rounds of a few dozen word operations per 64-byte block.",
+ "$O(1)$ beyond the message: the eight-word state and a 64-word schedule."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -720,4 +723,5 @@ SHORT = {
 "l-systems": ("$O(L)$", "$O(L)$"),
 "mandelbrot": ("$O(I)$ per pixel", "$O(WH)$"),
 "diffusion-limited-aggregation": ("random walks per particle", "$O(S^2)$"),
+"sha-256": ("$O(n)$", "$O(1)$"),
 }

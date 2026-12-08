@@ -284,4 +284,7 @@ PAIRS = [
     ('diffusion-limited-aggregation', 'box-counting', 'measuring the dimension of the clusters it grows', None),
     ('diffusion-limited-aggregation', 'wilson', 'another algorithm built from random walks that stop on a growing set', 'another growth process driven by random walks'),
     ('diffusion-limited-aggregation', 'chaos-game', 'another random process that draws a fractal', None),
+    ('sha-256', 'rabin-karp', 'a fast hash for matching, with no security', 'a hash meant to resist an adversary'),
+    ('sha-256', 'minhash', 'hashing for similarity rather than for integrity', None),
+    ('sha-256', 'bloom-filter', 'another data structure built on hash functions', None),
 ]

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>SHA-256</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>SHA-256</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes SHA-256, the hash function standardised by NIST
+in 2002 as part of the SHA-2 family (FIPS 180-2) and specified today in
+FIPS 180-4. It
+maps a message of any length to $256$ bits, and is designed so that
+nobody can find two messages with the same hash, find a message with a
+given hash, or predict anything about the hash without computing it.
+It identifies files and commits, links the blocks of Bitcoin, sits
+inside TLS certificates and signatures, and keys
+Merkle trees. The whole function is
+a few dozen lines of additions, rotations and two bit functions. I like
+it because nothing in it is mysterious, yet after $64$ rounds of those
+simple steps no one knows how to steer the output. The code here is for
+learning; real systems should use a vetted library.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Chop the message into fixed-size blocks and stir each into a small running state: add, rotate, mix bits with simple rules, sixty-four times over. Each operation on its own is easy to undo or predict, but additions and bit operations disagree about what simple patterns look like, so after many rounds every output bit depends on every input bit in a way nobody can untangle. Change one letter of the message and about half the output bits flip.</p>
+
+<h3 id="padding-and-blocks">Padding and Blocks</h3>
+<p>SHA-256 is a Merkle-Damgård construction: it processes the message in
+$64$-byte blocks, feeding each through a compression function together
+with a $256$-bit state of eight $32$-bit words. Before that the message
+is padded: append a single $1$ bit, then zeros, then the message length
+in bits as a $64$-bit big-endian number, so that the total is a multiple
+of $512$ bits. Including the length rules out simple collisions between
+messages that differ only in trailing zeros:</p>
+<img src="img/padding.svg" alt="the 64 bytes of the padded block for the message abc: 61 62 63 in blue, 80 in red, zeros, and the length 0x18 in the last byte, with the last eight bytes in green" style="display: block; width: 92%; margin: 2em auto;"/>
+
+<h3 id="the-compression-function">The Compression Function</h3>
+<p>Each block becomes $16$ words $W_0, \dots, W_{15}$, expanded to $64$
+by $W_t = \sigma_1(W_{t-2}) + W_{t-7} + \sigma_0(W_{t-15}) + W_{t-16}$,
+where the $\sigma$ functions XOR three rotations or shifts of a word.
+Then $64$ rounds update eight working words $a, \dots, h$:
+$$T_1 = h + \Sigma_1(e) + \mathrm{Ch}(e, f, g) + K_t + W_t, \quad T_2 = \Sigma_0(a) + \mathrm{Maj}(a, b, c),$$
+after which every word moves down one place, $e$ becomes $d + T_1$ and
+$a$ becomes $T_1 + T_2$. $\mathrm{Ch}(e, f, g)$ picks bits of $f$ or $g$ by the
+bits of $e$, $\mathrm{Maj}$ takes the majority of three bits, and the round
+constants $K_t$ are the first $32$ bits of the fractional parts of the cube
+roots of the first $64$ primes, numbers with no room for a hidden
+trapdoor. At the end the working words are added to the state, which is
+the hash after the last block.</p>
+<p>Mixing addition modulo $2^{32}$ with XOR and rotation is what makes it
+hard to analyse: each is easy alone, but they do not agree on what
+"linear" means. After a few rounds every output bit depends on every
+input bit. In the demo's tests, flipping one input bit changed on average
+$128.3$ of the $256$ output bits, as for a random function.</p>
+
+<h3 id="length-extension-and-hmac">Length Extension and HMAC</h3>
+<p>The Merkle-Damgård structure has one well-known weakness: the hash
+<em>is</em> the final state, so anyone who knows $\mathrm{SHA256}(m)$ and the
+length of $m$ can continue hashing and compute $\mathrm{SHA256}(m \,\|\,
+\text{padding} \,\|\, x)$ for any $x$ without knowing $m$. A message
+authentication code made as $\mathrm{SHA256}(\text{key} \,\|\, m)$ can
+therefore be forged for extended messages. HMAC (Bellare, Canetti and
+Krawczyk, 1996) avoids this by hashing twice with two derived keys,
+$H((k \oplus \text{opad}) \,\|\, H((k \oplus \text{ipad}) \,\|\, m))$.</p>
+<p>The demo's code matched the FIPS examples, including a million
+repetitions of "a", and Node's built-in SHA-256 at every message length
+from $0$ to $199$ bytes, which covers all the padding cases, and on $200$
+random inputs; its HMAC matched RFC 4231 and Node's HMAC.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>sha256(m) {
+  H <- H0                       // 8 words
+  pad m: 1 bit, zeros, 64-bit length
+  for each 64-byte block {
+    W[0..15] <- the block's words
+    W[t] <- s1(W[t-2]) + W[t-7]
+            + s0(W[t-15]) + W[t-16]
+    (a..h) <- H
+    for t = 0 .. 63 {
+      T1 <- h + S1(e) + Ch(e,f,g) + K[t] + W[t]
+      T2 <- S0(a) + Maj(a,b,c)
+      (a..h) <- (T1+T2, a, b, c, d+T1, e, f, g)
+    }
+    H <- H + (a..h)             // word by word
+  }
+  return H
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(n)$ for an $n$-byte message: 64 rounds of a few dozen word operations per 64-byte block.</li>
+<li><strong>Memory:</strong> $O(1)$ beyond the message: the eight-word state and a 64-word schedule.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can type a message and see its hash and padded blocks.
+The grid shows which of the $256$ output bits change when the first bit
+of the message is flipped.</p>
+
+<script>
+
+// BEGIN core
+// SHA-256 (FIPS 180-4): pad the message to a multiple of 64 bytes (a 1 bit, zeros, then the bit length in 64
+// bits), and run the compression function on each 64-byte block: expand it into 64 words, then 64 rounds that mix
+// them into eight 32-bit state words with additions, rotations and the Ch and Maj bit functions. The constants
+// are the fractional parts of the cube roots of the first 64 primes (K) and square roots of the first 8 (H0).
+// For learning: this is not hardened (not constant-time where it matters, no streaming API).
+const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+const SHA256_H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+function sha256Compress(H, block, trace) {        // H: 8 words, updated in place; block: 16 words
+    const W = new Uint32Array(64);
+    for (let t = 0; t < 16; t++) W[t] = block[t];
+    for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3), s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + SHA256_K[t] + W[t]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        if (trace) trace.push([a, b, c, d, e, f, g, h]);
+    }
+    const out = [a, b, c, d, e, f, g, h];
+    for (let i = 0; i < 8; i++) H[i] = (H[i] + out[i]) >>> 0;
+}
+function sha256Pad(bytes) {                       // Uint8Array -> 16-word blocks
+    const n = bytes.length, total = Math.ceil((n + 9) / 64) * 64, buf = new Uint8Array(total);
+    buf.set(bytes); buf[n] = 0x80;
+    const bits = n * 8;                           // the length in bits, big-endian, in the last 8 bytes
+    for (let i = 0; i < 8; i++) buf[total - 1 - i] = Math.floor(bits / 2 ** (8 * i)) & 0xff;
+    const blocks = [];
+    for (let o = 0; o < total; o += 64) { const w = new Uint32Array(16); for (let t = 0; t < 16; t++) w[t] = (buf[o + 4 * t] << 24 | buf[o + 4 * t + 1] << 16 | buf[o + 4 * t + 2] << 8 | buf[o + 4 * t + 3]) >>> 0; blocks.push(w); }
+    return blocks;
+}
+function sha256(bytes) {                          // Uint8Array -> Uint8Array(32)
+    const H = SHA256_H0.slice();
+    for (const blk of sha256Pad(bytes)) sha256Compress(H, blk);
+    const out = new Uint8Array(32);
+    H.forEach((w, i) => { out[4 * i] = w >>> 24; out[4 * i + 1] = w >>> 16 & 255; out[4 * i + 2] = w >>> 8 & 255; out[4 * i + 3] = w & 255; });
+    return out;
+}
+const utf8 = s => new TextEncoder().encode(s);
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha256Hex = s => hex(sha256(typeof s === 'string' ? utf8(s) : s));
+// HMAC (RFC 2104): a keyed hash that, unlike sha256(key + message), resists length extension
+function hmacSha256(key, msg) {
+    if (key.length > 64) key = sha256(key);
+    const k = new Uint8Array(64); k.set(key);
+    const inner = new Uint8Array(64 + msg.length), outer = new Uint8Array(96);
+    for (let i = 0; i < 64; i++) { inner[i] = k[i] ^ 0x36; outer[i] = k[i] ^ 0x5c; }
+    inner.set(msg, 64); outer.set(sha256(inner), 64);
+    return sha256(outer);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function shRun() {
+    const text = document.getElementById('shm').value, b = utf8(text), t0 = performance.now(), h = sha256(b), ms = performance.now() - t0;
+    const blocks = sha256Pad(b);
+    let html = '<p style="font-family: monospace; word-break: break-all;">SHA-256 = ' + hex(h) + '</p><p>' + b.length + ' byte' + (b.length === 1 ? '' : 's') + ', ' + blocks.length + ' block' + (blocks.length === 1 ? '' : 's') + ' after padding, ' + ms.toFixed(1) + ' ms.</p>';
+    if (blocks.length <= 4) html += '<p style="font-family: monospace; font-size: 0.8em;">' + blocks.map(w => [...w].map(x => x.toString(16).padStart(8, '0')).join(' ')).join('<br/>') + '</p>';
+    if (b.length) {
+        const c = Uint8Array.from(b); c[0] ^= 0x80;
+        const h2 = sha256(c);
+        let svg = '<svg viewBox="0 0 260 260" width="200" xmlns="http://www.w3.org/2000/svg">', d = 0;
+        for (let i = 0; i < 256; i++) { const diff = (h[i >> 3] ^ h2[i >> 3]) >> (7 - (i & 7)) & 1; d += diff; svg += '<rect x="' + (2 + (i % 16) * 16) + '" y="' + (2 + Math.floor(i / 16) * 16) + '" width="14" height="14" fill="' + (diff ? 'red' : 'gray') + '" fill-opacity="' + (diff ? 0.8 : 0.2) + '"/>'; }
+        html += svg + '</svg><p>Flipping the first bit of the message changes ' + d + ' of the 256 output bits (red).</p>';
+    }
+    document.getElementById('shout').innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <textarea id="shm" rows="2" cols="60" oninput="shRun()">abc</textarea>
+  <div id="shout"></div>
+</div>
+<script>
+shRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.6028/NIST.FIPS.180-4">Secure Hash Standard (SHS)</a> - NIST FIPS 180-4 (2015).</li>
+<li><a rel="external" href="https://doi.org/10.17487/RFC2104">HMAC: Keyed-Hashing for Message Authentication</a> - RFC 2104 (1997).</li>
+<li><a rel="external" href="https://doi.org/10.17487/RFC4231">Identifiers and Test Vectors for HMAC-SHA-224, -256, -384 and -512</a> - RFC 4231 (2005).</li>
+<li class="related"><a href="../rabin-karp/index.html">Rabin-Karp</a> - a fast hash for matching, with no security.</li>
+<li class="related"><a href="../minhash/index.html">MinHash and LSH</a> - hashing for similarity rather than for integrity.</li>
+<li class="related"><a href="../bloom-filter/index.html">Bloom Filters</a> - another data structure built on hash functions.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

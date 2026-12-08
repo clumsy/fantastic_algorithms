@@ -542,4 +542,7 @@ POSTS = [
     ('diffusion-limited-aggregation', 'Diffusion-Limited Aggregation',
      'Particles wander at random and stick where they first touch a growing cluster; tips catch them before the gaps can, so the cluster branches into a fractal of dimension about 1.71.',
      ['randomized', 'geometry', 'sampling']),
+    ('sha-256', 'SHA-256',
+     'The 256-bit hash behind certificates, Git and Bitcoin: padding into 64-byte blocks, 64 rounds of additions, rotations and bit mixing per block, why sha256(key + message) is not a MAC, and HMAC.',
+     ['cryptography', 'hashing']),
 ]
