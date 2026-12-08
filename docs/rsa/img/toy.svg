@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="560pt" height="250pt" viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a8a2a" stroke="#2a8a2a"/></marker></defs>
+<text x="20" y="24" text-anchor="start" font-family="Times,serif" font-size="13" fill="black">key</text>
+<text x="110" y="24" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">p = 61, q = 53, n = p q = 3233</text>
+<text x="110" y="42" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">λ = lcm(p−1, q−1) = 780</text>
+<text x="110" y="60" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">e = 17, d = e⁻¹ mod λ = 413</text>
+<text x="110" y="78" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">public (n, e); private d</text>
+<text x="20" y="108" text-anchor="start" font-family="Times,serif" font-size="13" fill="blue">encrypt</text>
+<text x="110" y="108" text-anchor="start" font-family="Times,serif" font-size="12" fill="blue">m = 65</text>
+<text x="110" y="126" text-anchor="start" font-family="Times,serif" font-size="12" fill="blue">c = mᵉ mod n = 65^17 mod 3233</text>
+<text x="110" y="144" text-anchor="start" font-family="Times,serif" font-size="12" fill="blue">   = 2790</text>
+<text x="20" y="174" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">decrypt</text>
+<text x="110" y="174" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">m = cᵈ mod n = 2790^413 mod 3233 = 65</text>
+<text x="20" y="204" text-anchor="start" font-family="Times,serif" font-size="13" fill="#2a8a2a">with CRT</text>
+<text x="110" y="204" text-anchor="start" font-family="Times,serif" font-size="12" fill="#2a8a2a">m₁ = c^(d mod 60) mod 61 = 45^53 mod 61 = 4</text>
+<text x="110" y="222" text-anchor="start" font-family="Times,serif" font-size="12" fill="#2a8a2a">m₂ = c^(d mod 52) mod 53 = 34^49 mod 53 = 12</text>
+<text x="110" y="240" text-anchor="start" font-family="Times,serif" font-size="12" fill="#2a8a2a">m = m₂ + q ((m₁ − m₂) q⁻¹ mod p) = 12 + 53 × 1 = 65</text>
+</svg>

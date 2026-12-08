@@ -549,6 +549,9 @@ TEXT = {
 "diffie-hellman": (
  "$O(k^3)$ bit operations per modular exponentiation with $k$-bit numbers (schoolbook multiplication); baby-step giant-step takes $O(\\sqrt{q})$ steps and memory.",
  "$O(k)$ bits per key; $O(\\sqrt{q})$ for the baby-step table."),
+"rsa": (
+ "$O(k^3)$ bit operations for a $k$-bit exponentiation with schoolbook multiplication; decryption with the CRT does two half-size ones, about 4 times less work; key generation is dominated by the primality tests.",
+ "$O(k)$ bits per key."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -736,4 +739,5 @@ SHORT = {
 "merkle-tree": ("$O(\\log n)$ per proof", "$O(n)$"),
 "lamport-signatures": ("$O(h)$ hashes per signature", "8 KiB per signature"),
 "diffie-hellman": ("$O(k^3)$", "$O(k)$"),
+"rsa": ("$O(k^3)$", "$O(k)$"),
 }

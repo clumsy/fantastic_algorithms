@@ -296,4 +296,8 @@ PAIRS = [
     ('diffie-hellman', 'miller-rabin', 'finding the safe primes', None),
     ('diffie-hellman', 'modular-inverse', 'more arithmetic modulo a prime', None),
     ('diffie-hellman', 'meet-in-the-middle', 'baby-step giant-step is a meet-in-the-middle search', 'another meet-in-the-middle: discrete logarithms in square-root time'),
+    ('rsa', 'miller-rabin', 'finding the two primes', 'an application: RSA key generation'),
+    ('rsa', 'chinese-remainder', 'the recombination that speeds up decryption', 'an application: RSA decryption in half-size pieces'),
+    ('rsa', 'extended-euclid', 'computing the private exponent', None),
+    ('rsa', 'diffie-hellman', 'the other founding public-key idea, from discrete logarithms', 'the other founding public-key scheme, from factoring'),
 ]

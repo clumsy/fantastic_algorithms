@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>RSA</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>RSA</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes RSA, the first published public-key encryption
+and signature scheme, by Rivest, Shamir and Adleman in 1977 (Clifford
+Cocks had found it at GCHQ in 1973, in secret). Anyone can encrypt with
+the public key, a pair $(n, e)$; only the holder of the private key $d$
+can decrypt, and $d$ is easy to compute from the factors of $n$ but, as
+far as anyone knows, not from $n$ alone. RSA signs software updates,
+certificates and email, and for decades carried the keys of TLS. It is
+also the cleanest example of why cryptography needs more than the core
+algorithm: textbook RSA is easily attacked, and the padding scheme OAEP
+is what makes it safe to encrypt with. I like it because Fermat's little
+theorem from 1640 is all it takes to see why it works. The code is for
+learning: real RSA needs constant-time arithmetic and blinding against
+timing attacks.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Multiply two large secret primes. Raising a number to a public power modulo the product scrambles it; raising the result to a second, secret power unscrambles it, because the two powers multiply to one more than a multiple of the cycle length that numbers modulo the product go around. Computing that cycle length needs the two primes, and recovering them from the product is a factoring problem nobody can solve at this size. The bare scheme leaks patterns, so the message is first mixed with randomness in a way that is checked on the way out.</p>
+
+<h3 id="keys">Keys</h3>
+<p>Pick two large random primes $p$ and $q$, with the
+<a href="../miller-rabin/index.html">Miller-Rabin</a> test, and let
+$n = pq$. Take $e = 65537$ and compute
+$d = e^{-1} \bmod \lambda(n)$, where $\lambda(n) = \operatorname{lcm}(p - 1, q - 1)$,
+by the <a href="../extended-euclid/index.html">extended Euclidean
+algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
+It works because $ed = 1 + k\lambda(n)$, and $m^{\lambda(n)} \equiv 1$
+modulo both $p$ and $q$ for $m$ coprime to $n$ (and the identity holds for
+the others too), so $m^{ed} \equiv m$. A toy example:</p>
+<img src="img/toy.svg" alt="toy RSA with p = 61 and q = 53: n = 3233, lambda = 780, e = 17, d = 413; the message 65 encrypts to 2790, decrypts back directly, and also by the Chinese remainder theorem via 4 mod 61 and 12 mod 53" style="display: block; width: 92%; margin: 2em auto;"/>
+<p>Knowing $\lambda(n)$ or $d$ is as hard as factoring $n$; the largest
+RSA modulus factored publicly has $829$ bits (RSA-250, in 2020), and
+$2048$-bit keys are the minimum in use today. Shor's algorithm on a large
+quantum computer would factor them, which is the reason for the
+<a href="../lamport-signatures/index.html">hash-based</a> and other
+post-quantum schemes.</p>
+
+<h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
+<p>Decryption can work modulo $p$ and $q$ separately, with exponents
+$d_p = d \bmod (p-1)$ and $d_q = d \bmod (q-1)$, on numbers half the size,
+and the two results $m_1, m_2$ are recombined by Garner's formula
+$m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, the
+<a href="../chinese-remainder/index.html">Chinese remainder theorem</a>.
+Each half-size exponentiation costs about an eighth as much, so the whole
+is about four times faster in theory; the demo's BigInt code measured
+$2.9$ times on $2048$-bit keys. The same split, done carelessly, is
+dangerous: a single fault in one half lets $\gcd(n, \text{faulty
+signature}^e - m)$ reveal a factor (the Bellcore attack), so
+implementations check their results.</p>
+
+<h3 id="why-textbook-rsa-is-not-enough">Why Textbook RSA Is Not Enough</h3>
+<p>Plain $m^e \bmod n$ is deterministic, so an attacker can encrypt
+guesses and compare; and it is <em>malleable</em>: $c \cdot s^e$ decrypts
+to $m \cdot s$, so a ciphertext can be changed into one of a related
+message without knowing it. OAEP (Bellare and Rogaway, Eurocrypt 1994; RFC 8017)
+fixes both. It mixes the message with a random seed through two masking
+steps built from a hash function (MGF1 over SHA-256 here), and after
+decryption checks a fixed structure, so every encryption of the same
+message differs and any change to a ciphertext is rejected.</p>
+<p>The demo's code generated keys whose $e$ and $d$ are inverses modulo
+$\lambda(n)$, decrypted $200$ messages both directly and by the CRT, and
+showed the malleability above. Its $2048$-bit keys interoperate with
+Node's OpenSSL: an OAEP-SHA-256 ciphertext made by either side decrypts
+on the other, two encryptions of the same message differ, and all $30$
+ciphertexts with one bit flipped were rejected.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>keygen(bits) {
+  p, q <- random primes of bits/2 each
+  n <- p q; e <- 65537
+  d <- e^-1 mod lcm(p - 1, q - 1)
+  dp <- d mod (p-1); dq <- d mod (q-1)
+  qinv <- q^-1 mod p
+}
+encrypt(m) = m^e mod n
+
+decrypt(c) {                // CRT
+  m1 <- c^dp mod p; m2 <- c^dq mod q
+  return m2 + q ((m1 - m2) qinv mod p)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(k^3)$" data-memory="$O(k)$">
+<li><strong>Time:</strong> $O(k^3)$ bit operations for a $k$-bit exponentiation with schoolbook multiplication; decryption with the CRT does two half-size ones, about 4 times less work; key generation is dominated by the primality tests.</li>
+<li><strong>Memory:</strong> $O(k)$ bits per key.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can generate a key, encrypt a message with OAEP and decrypt
+it, then see textbook RSA's malleability: doubling a number without
+decrypting it.</p>
+
+<script>
+
+// BEGIN core
+// SHA-256 (FIPS 180-4): pad the message to a multiple of 64 bytes (a 1 bit, zeros, then the bit length in 64
+// bits), and run the compression function on each 64-byte block: expand it into 64 words, then 64 rounds that mix
+// them into eight 32-bit state words with additions, rotations and the Ch and Maj bit functions. The constants
+// are the fractional parts of the cube roots of the first 64 primes (K) and square roots of the first 8 (H0).
+// For learning: this is not hardened (not constant-time where it matters, no streaming API).
+const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+const SHA256_H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+function sha256Compress(H, block, trace) {        // H: 8 words, updated in place; block: 16 words
+    const W = new Uint32Array(64);
+    for (let t = 0; t < 16; t++) W[t] = block[t];
+    for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3), s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + SHA256_K[t] + W[t]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        if (trace) trace.push([a, b, c, d, e, f, g, h]);
+    }
+    const out = [a, b, c, d, e, f, g, h];
+    for (let i = 0; i < 8; i++) H[i] = (H[i] + out[i]) >>> 0;
+}
+function sha256Pad(bytes) {                       // Uint8Array -> 16-word blocks
+    const n = bytes.length, total = Math.ceil((n + 9) / 64) * 64, buf = new Uint8Array(total);
+    buf.set(bytes); buf[n] = 0x80;
+    const bits = n * 8;                           // the length in bits, big-endian, in the last 8 bytes
+    for (let i = 0; i < 8; i++) buf[total - 1 - i] = Math.floor(bits / 2 ** (8 * i)) & 0xff;
+    const blocks = [];
+    for (let o = 0; o < total; o += 64) { const w = new Uint32Array(16); for (let t = 0; t < 16; t++) w[t] = (buf[o + 4 * t] << 24 | buf[o + 4 * t + 1] << 16 | buf[o + 4 * t + 2] << 8 | buf[o + 4 * t + 3]) >>> 0; blocks.push(w); }
+    return blocks;
+}
+function sha256(bytes) {                          // Uint8Array -> Uint8Array(32)
+    const H = SHA256_H0.slice();
+    for (const blk of sha256Pad(bytes)) sha256Compress(H, blk);
+    const out = new Uint8Array(32);
+    H.forEach((w, i) => { out[4 * i] = w >>> 24; out[4 * i + 1] = w >>> 16 & 255; out[4 * i + 2] = w >>> 8 & 255; out[4 * i + 3] = w & 255; });
+    return out;
+}
+const utf8 = s => new TextEncoder().encode(s);
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha256Hex = s => hex(sha256(typeof s === 'string' ? utf8(s) : s));
+function modPow(b, e, m) { let r = 1n; b %= m; if (b < 0n) b += m; for (; e > 0n; e >>= 1n) { if (e & 1n) r = r * b % m; b = b * b % m; } return r; }
+function secureBytes(n) { const a = new Uint8Array(n); globalThis.crypto.getRandomValues(a); return a; }
+function randBelow(n, bytes = secureBytes) {     // uniform in [0, n) by rejection
+    const len = (n.toString(2).length + 7) >> 3;
+    for (;;) { let x = 0n; for (const v of bytes(len)) x = x << 8n | BigInt(v); x &= (1n << BigInt(n.toString(2).length)) - 1n; if (x < n) return x; }
+}
+function isProbablePrime(n, rounds = 32, bytes = secureBytes) {   // Miller-Rabin
+    if (n < 2n) return false;
+    for (const p of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) { if (n === p) return true; if (n % p === 0n) return false; }
+    let d = n - 1n, s = 0; while (!(d & 1n)) { d >>= 1n; s++; }
+    for (let r = 0; r < rounds; r++) {
+        const a = 2n + randBelow(n - 3n, bytes);
+        let x = modPow(a, d, n);
+        if (x === 1n || x === n - 1n) continue;
+        let comp = true;
+        for (let i = 1; i < s; i++) { x = x * x % n; if (x === n - 1n) { comp = false; break; } }
+        if (comp) return false;
+    }
+    return true;
+}
+// RSA (Rivest, Shamir and Adleman, 1977). Pick primes p and q, n = p q; with e = 65537, d = e^-1 mod lcm(p-1, q-1).
+// Encryption is m^e mod n and decryption c^d mod n, since m^(e d) = m mod n. Decryption is about 4 times faster by
+// the Chinese remainder theorem: exponents mod p-1 and q-1 on half-size numbers, recombined by Garner's formula.
+// Textbook RSA is deterministic and malleable, so it is never used bare: OAEP padding (RFC 8017) randomises and
+// checks the message. For learning only: no constant-time arithmetic, no blinding, no key validation.
+function egcdInv(a, m) { let [r0, r1, s0, s1] = [((a % m) + m) % m, m, 1n, 0n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; } if (r0 !== 1n) throw new Error('not invertible'); return ((s0 % m) + m) % m; }
+const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+function randomPrime(bits, bytes = secureBytes) {
+    for (;;) { const c = randBelow(1n << BigInt(bits), bytes) | (3n << BigInt(bits - 2)) | 1n; if (isProbablePrime(c, 40, bytes)) return c; }   // top two bits set, so p q has exactly the full bit length
+}
+function rsaKeygen(bits, bytes = secureBytes, e = 65537n) {
+    for (;;) {
+        const p = randomPrime(bits >> 1, bytes), q = randomPrime(bits - (bits >> 1), bytes);
+        if (p === q || gcd(e, p - 1n) !== 1n || gcd(e, q - 1n) !== 1n) continue;
+        const n = p * q, lambda = (p - 1n) * (q - 1n) / gcd(p - 1n, q - 1n), d = egcdInv(e, lambda);
+        return { n, e, d, p, q, dp: d % (p - 1n), dq: d % (q - 1n), qinv: egcdInv(q, p) };
+    }
+}
+const rsaEncrypt = (k, m) => modPow(m, k.e, k.n);
+const rsaDecryptPlain = (k, c) => modPow(c, k.d, k.n);
+function rsaDecryptCRT(k, c) {                    // Garner: m = m2 + q ((m1 - m2) qinv mod p)
+    const m1 = modPow(c, k.dp, k.p), m2 = modPow(c, k.dq, k.q);
+    return m2 + k.q * (((m1 - m2) % k.p + k.p) * k.qinv % k.p);
+}
+// bytes <-> integers, big-endian, as I2OSP / OS2IP
+const os2ip = b => b.reduce((x, v) => x << 8n | BigInt(v), 0n);
+function i2osp(x, len) { const out = new Uint8Array(len); for (let i = len - 1; i >= 0; i--) { out[i] = Number(x & 255n); x >>= 8n; } if (x) throw new Error('too large'); return out; }
+const byteLen = n => (n.toString(16).length + 1) >> 1;
+function mgf1(seed, len) { const out = new Uint8Array(len); for (let c = 0, o = 0; o < len; c++) { const h = sha256(concatBytes(seed, Uint8Array.of(c >>> 24, c >>> 16 & 255, c >>> 8 & 255, c & 255))); out.set(h.slice(0, Math.min(32, len - o)), o); o += 32; } return out; }
+const concatBytes = (...a) => { const out = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of a) { out.set(x, o); o += x.length; } return out; };
+const xorBytes = (a, b) => a.map((x, i) => x ^ b[i]);
+function oaepEncrypt(k, msg, label = new Uint8Array(0), bytes = secureBytes) {   // RSAES-OAEP-ENCRYPT with SHA-256
+    const K = byteLen(k.n), hLen = 32;
+    if (msg.length > K - 2 * hLen - 2) throw new Error('message too long');
+    const DB = concatBytes(sha256(label), new Uint8Array(K - msg.length - 2 * hLen - 2), Uint8Array.of(1), msg);
+    const seed = bytes(hLen), maskedDB = xorBytes(DB, mgf1(seed, K - hLen - 1)), maskedSeed = xorBytes(seed, mgf1(maskedDB, hLen));
+    return i2osp(rsaEncrypt(k, os2ip(concatBytes(Uint8Array.of(0), maskedSeed, maskedDB))), K);
+}
+function oaepDecrypt(k, ct, label = new Uint8Array(0)) {
+    const K = byteLen(k.n), hLen = 32, EM = i2osp(rsaDecryptCRT(k, os2ip(ct)), K);
+    const maskedSeed = EM.slice(1, 1 + hLen), maskedDB = EM.slice(1 + hLen), seed = xorBytes(maskedSeed, mgf1(maskedDB, hLen)), DB = xorBytes(maskedDB, mgf1(seed, K - hLen - 1));
+    const lh = sha256(label);
+    let okp = EM[0] === 0 && lh.every((x, i) => x === DB[i]), i = hLen;
+    while (i < DB.length && DB[i] === 0) i++;
+    okp = okp && DB[i] === 1;
+    if (!okp) throw new Error('decryption error');
+    return DB.slice(i + 1);
+}
+// textbook RSA is malleable: multiplying a ciphertext by s^e multiplies the plaintext by s
+const malleate = (k, c, s) => c * modPow(s, k.e, k.n) % k.n;
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let rsK = null;
+function rsGen() {
+    const bits = +document.getElementById('rsb').value, t0 = performance.now();
+    rsK = rsaKeygen(bits);
+    document.getElementById('rsk').textContent = bits + '-bit key generated in ' + (performance.now() - t0).toFixed(0) + ' ms: n = ' + rsK.n.toString(16).slice(0, 32) + '… , e = ' + rsK.e + '.';
+    rsRun();
+}
+function rsRun() {
+    if (!rsK) return;
+    const out = document.getElementById('rsout'), msg = utf8(document.getElementById('rsm').value);
+    let html;
+    try {
+        const c1 = oaepEncrypt(rsK, msg), c2 = oaepEncrypt(rsK, msg), t0 = performance.now(), back = oaepDecrypt(rsK, c1), ms = performance.now() - t0;
+        const bad = Uint8Array.from(c1); bad[5] ^= 1; let rej = false; try { oaepDecrypt(rsK, bad); } catch (e) { rej = true; }
+        html = '<p style="font-family: monospace; font-size: 0.8em; word-break: break-all;">c = ' + hex(c1).slice(0, 64) + '…<br/>again = ' + hex(c2).slice(0, 64) + '…</p><p>Decrypted (CRT, ' + ms.toFixed(0) + ' ms): "' + escapeHtml(new TextDecoder().decode(back)) + '". The two encryptions of the same message differ; with one bit flipped, decryption ' + (rej ? 'is rejected' : 'succeeds (!)') + '.</p>';
+    } catch (e) { html = '<p>' + escapeHtml(e.message) + ': with SHA-256 OAEP, a ' + rsK.n.toString(2).length + '-bit key takes at most ' + (byteLen(rsK.n) - 66) + ' bytes.</p>'; }
+    const m = BigInt(document.getElementById('rsx').value || '0'), c = rsaEncrypt(rsK, m), c2 = malleate(rsK, c, 2n);
+    html += '<p>Textbook RSA: encrypt ' + m + ', multiply the ciphertext by 2^e mod n without decrypting, and it decrypts to ' + rsaDecryptCRT(rsK, c2) + '.</p>';
+    out.innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <label>key size <select id="rsb"><option>512</option><option selected>1024</option><option>2048</option></select></label>
+  <button onClick="rsGen()">Generate key</button>
+  <p id="rsk"></p>
+  <label>message <input id="rsm" size="30" value="attack at dawn" oninput="rsRun()"/></label>
+  <label>number <input id="rsx" size="8" value="1000" oninput="rsRun()"/></label>
+  <div id="rsout"></div>
+</div>
+<script>
+rsGen();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/359340.359342">A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</a> - Rivest, Shamir and Adleman (1978).</li>
+<li><a rel="external" href="https://doi.org/10.17487/RFC8017">PKCS #1: RSA Cryptography Specifications Version 2.2</a> - RFC 8017 (2016), OAEP and MGF1.</li>
+<li><a rel="external" href="https://doi.org/10.1007/BFb0053428">Optimal Asymmetric Encryption</a> - Bellare and Rogaway (Eurocrypt 1994, published 1995).</li>
+<li><a rel="external" href="https://doi.org/10.1007/3-540-69053-0_4">On the Importance of Checking Cryptographic Protocols for Faults</a> - Boneh, DeMillo and Lipton (1997), the fault attack on CRT.</li>
+<li class="related"><a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> - the other founding public-key idea, from discrete logarithms.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

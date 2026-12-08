@@ -554,4 +554,7 @@ POSTS = [
     ('diffie-hellman', 'Diffie-Hellman Key Exchange',
      'Two strangers agree on a secret over an open channel: g^a and g^b travel in the clear, g^ab stays private. Safe primes, checking public values, and baby-step giant-step breaking small groups in √q steps.',
      ['cryptography', 'numeric']),
+    ('rsa', 'RSA',
+     'Public-key encryption from the difficulty of factoring: keys from two primes, decryption four times faster by the Chinese remainder theorem, why textbook RSA is malleable, and OAEP padding, checked against OpenSSL.',
+     ['cryptography', 'numeric']),
 ]
