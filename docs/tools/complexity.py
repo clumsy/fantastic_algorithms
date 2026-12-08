@@ -543,6 +543,9 @@ TEXT = {
 "merkle-tree": (
  "$O(n)$ hashes to build the tree of $n$ leaves; $O(\\log n)$ hashes per inclusion or consistency proof and per verification.",
  "$O(n)$ to keep the tree; proofs are $O(\\log n)$ hashes."),
+"lamport-signatures": (
+ "512 hashes to make a Lamport key, 256 to verify a signature; $O(2^h)$ keys and hashes to make a Merkle key for $2^h$ signatures, and $O(h)$ extra hashes per signature and verification.",
+ "16 KiB per Lamport public key and 8 KiB per signature; a 32-byte Merkle public key, plus $O(2^h)$ for the signer's tree (or a seed to regenerate it)."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -728,4 +731,5 @@ SHORT = {
 "diffusion-limited-aggregation": ("random walks per particle", "$O(S^2)$"),
 "sha-256": ("$O(n)$", "$O(1)$"),
 "merkle-tree": ("$O(\\log n)$ per proof", "$O(n)$"),
+"lamport-signatures": ("$O(h)$ hashes per signature", "8 KiB per signature"),
 }

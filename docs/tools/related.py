@@ -290,4 +290,6 @@ PAIRS = [
     ('merkle-tree', 'sha-256', 'the hash function at every node', 'an application: hash trees that commit to whole lists'),
     ('merkle-tree', 'segment-tree', 'another binary tree over a list, for range queries', None),
     ('merkle-tree', 'bloom-filter', 'membership in a set, probabilistically and without proofs', None),
+    ('lamport-signatures', 'merkle-tree', 'the tree that combines the one-time keys', 'an application: signatures from many one-time keys'),
+    ('lamport-signatures', 'sha-256', 'the hash function the whole scheme rests on', None),
 ]

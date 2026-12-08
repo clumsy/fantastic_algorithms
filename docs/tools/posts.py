@@ -548,4 +548,7 @@ POSTS = [
     ('merkle-tree', 'Merkle Trees',
      'One hash that commits to a whole list: inclusion proofs of log n hashes, consistency proofs that a log only appended, and the RFC 6962 details (leaf and node prefixes, power-of-two splits) that make them sound.',
      ['cryptography', 'hashing', 'data structures']),
+    ('lamport-signatures', 'Lamport and Merkle Signatures',
+     "Signatures from a hash function alone, and so safe from quantum computers: Lamport's one-time keys reveal one secret per hash bit, and a Merkle tree turns many of them into one 32-byte public key.",
+     ['cryptography', 'hashing']),
 ]
