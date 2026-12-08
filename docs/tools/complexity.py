@@ -540,6 +540,9 @@ TEXT = {
 "sha-256": (
  "$O(n)$ for an $n$-byte message: 64 rounds of a few dozen word operations per 64-byte block.",
  "$O(1)$ beyond the message: the eight-word state and a 64-word schedule."),
+"merkle-tree": (
+ "$O(n)$ hashes to build the tree of $n$ leaves; $O(\\log n)$ hashes per inclusion or consistency proof and per verification.",
+ "$O(n)$ to keep the tree; proofs are $O(\\log n)$ hashes."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -724,4 +727,5 @@ SHORT = {
 "mandelbrot": ("$O(I)$ per pixel", "$O(WH)$"),
 "diffusion-limited-aggregation": ("random walks per particle", "$O(S^2)$"),
 "sha-256": ("$O(n)$", "$O(1)$"),
+"merkle-tree": ("$O(\\log n)$ per proof", "$O(n)$"),
 }

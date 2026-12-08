@@ -545,4 +545,7 @@ POSTS = [
     ('sha-256', 'SHA-256',
      'The 256-bit hash behind certificates, Git and Bitcoin: padding into 64-byte blocks, 64 rounds of additions, rotations and bit mixing per block, why sha256(key + message) is not a MAC, and HMAC.',
      ['cryptography', 'hashing']),
+    ('merkle-tree', 'Merkle Trees',
+     'One hash that commits to a whole list: inclusion proofs of log n hashes, consistency proofs that a log only appended, and the RFC 6962 details (leaf and node prefixes, power-of-two splits) that make them sound.',
+     ['cryptography', 'hashing', 'data structures']),
 ]

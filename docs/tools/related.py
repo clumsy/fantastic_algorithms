@@ -287,4 +287,7 @@ PAIRS = [
     ('sha-256', 'rabin-karp', 'a fast hash for matching, with no security', 'a hash meant to resist an adversary'),
     ('sha-256', 'minhash', 'hashing for similarity rather than for integrity', None),
     ('sha-256', 'bloom-filter', 'another data structure built on hash functions', None),
+    ('merkle-tree', 'sha-256', 'the hash function at every node', 'an application: hash trees that commit to whole lists'),
+    ('merkle-tree', 'segment-tree', 'another binary tree over a list, for range queries', None),
+    ('merkle-tree', 'bloom-filter', 'membership in a set, probabilistically and without proofs', None),
 ]
