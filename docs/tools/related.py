@@ -300,4 +300,7 @@ PAIRS = [
     ('rsa', 'chinese-remainder', 'the recombination that speeds up decryption', 'an application: RSA decryption in half-size pieces'),
     ('rsa', 'extended-euclid', 'computing the private exponent', None),
     ('rsa', 'diffie-hellman', 'the other founding public-key idea, from discrete logarithms', 'the other founding public-key scheme, from factoring'),
+    ('shamir-secret-sharing', 'modular-inverse', 'the divisions in Lagrange interpolation', 'an application: secret sharing'),
+    ('shamir-secret-sharing', 'gauss-jordan', 'the same interpolation as a linear system', None),
+    ('shamir-secret-sharing', 'fft', 'another algorithm built on evaluating and interpolating polynomials', None),
 ]

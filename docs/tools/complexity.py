@@ -552,6 +552,9 @@ TEXT = {
 "rsa": (
  "$O(k^3)$ bit operations for a $k$-bit exponentiation with schoolbook multiplication; decryption with the CRT does two half-size ones, about 4 times less work; key generation is dominated by the primality tests.",
  "$O(k)$ bits per key."),
+"shamir-secret-sharing": (
+ "$O(nk)$ field operations to make $n$ shares with threshold $k$; $O(k^2)$ to recombine; times the secret's length in bytes for GF(256).",
+ "$O(n)$ shares, each the size of the secret."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -740,4 +743,5 @@ SHORT = {
 "lamport-signatures": ("$O(h)$ hashes per signature", "8 KiB per signature"),
 "diffie-hellman": ("$O(k^3)$", "$O(k)$"),
 "rsa": ("$O(k^3)$", "$O(k)$"),
+"shamir-secret-sharing": ("$O(k^2)$ to recombine", "$O(n)$ shares"),
 }

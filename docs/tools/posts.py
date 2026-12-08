@@ -557,4 +557,7 @@ POSTS = [
     ('rsa', 'RSA',
      'Public-key encryption from the difficulty of factoring: keys from two primes, decryption four times faster by the Chinese remainder theorem, why textbook RSA is malleable, and OAEP padding, checked against OpenSSL.',
      ['cryptography', 'numeric']),
+    ('shamir-secret-sharing', 'Shamir Secret Sharing',
+     'Split a secret into n shares so that any k rebuild it and k - 1 reveal nothing at all: points on a random polynomial over a finite field, recombined by Lagrange interpolation, for numbers and byte strings.',
+     ['cryptography', 'numeric']),
 ]
