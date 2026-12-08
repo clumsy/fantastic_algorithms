@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Diffie-Hellman Key Exchange</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Diffie-Hellman Key Exchange</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Diffie-Hellman key exchange: two parties who have
+never met, talking over a channel that anyone can read, end up sharing a
+secret number that the listeners cannot compute. Whitfield Diffie and
+Martin Hellman published it in 1976, in the paper that started public-key
+cryptography; Malcolm Williamson at GCHQ had found it a few years
+earlier, in secret. Every TLS connection, SSH session and Signal message
+today begins with a Diffie-Hellman exchange, usually in its
+elliptic-curve form, and the shared secret becomes the key for fast
+symmetric encryption. I like it because the whole protocol is two lines
+of arithmetic, and its security rests on the curious fact that
+exponentiation modulo a prime is easy to do and hard to undo. The code
+here is for learning: it is not constant-time and does not authenticate
+the exchange.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Raising a number to a power modulo a prime scrambles it in a way that is quick to do and, as far as anyone knows, practically impossible to undo. Each side picks a private exponent and announces the scrambled result. Each then scrambles the other's announcement with its own exponent, and because the order of exponents does not matter, both land on the same number. A listener has both announcements but neither exponent, and getting the shared number from them alone means undoing the scramble.</p>
+
+<h3 id="the-exchange">The Exchange</h3>
+<p>Fix a large prime $p$ and a generator $g$ of a big subgroup of the
+numbers modulo $p$. Alice picks a secret $a$ and sends
+$A = g^a \bmod p$; Bob picks a secret $b$ and sends $B = g^b \bmod p$.
+Alice computes $B^a = g^{ab}$ and Bob computes $A^b = g^{ab}$: the same
+number. With toy values:</p>
+<img src="img/exchange.svg" alt="Alice with secret 3 sends A = 4 to the 3 mod 23 = 18, Bob with secret 7 sends B = 4 to the 7 mod 23 = 8; Alice computes 8 to the 3 mod 23 = 6 and Bob 18 to the 7 mod 23 = 6, while Eve sees only 23, 4, 18 and 8" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>An eavesdropper sees $p$, $g$, $A$ and $B$. Computing $g^{ab}$ from
+them is the <em>Diffie-Hellman problem</em>, and the only known way for
+well-chosen groups is to solve a <em>discrete logarithm</em>, recovering
+$a$ from $g^a$. Exponentiation itself is fast by
+<a href="../binary-exponentiation/index.html">square-and-multiply</a>:
+about $3{,}000$ modular multiplications for $2048$-bit numbers.</p>
+
+<h3 id="choosing-the-group">Choosing the Group</h3>
+<p>Discrete logarithms are easy in the wrong group. If the order of $g$,
+the number of distinct powers it has, is a product of small primes, the
+Pohlig-Hellman method solves the logarithm one small prime at a time. So
+the standard choice is a <em>safe prime</em> $p = 2q + 1$ with $q$ also
+prime, and a $g$ whose order is $q$; the code finds such primes with the
+<a href="../miller-rabin/index.html">Miller-Rabin</a> test and uses the
+$2048$-bit prime of RFC 3526 for real-sized exchanges. A received value
+must also be checked: $0$, $1$ and $p - 1$ lie in tiny subgroups and
+would force the shared secret into a handful of values, so the code
+refuses anything that is not a member of the order-$q$ subgroup.</p>
+<p>Even in a good group, the logarithm can be found in about $\sqrt{q}$
+steps by Shanks' <em>baby-step giant-step</em>. Write the secret as
+$x = im + j$ with $m = \lceil\sqrt{q}\,\rceil$; store all baby steps $g^j$
+in a hash table, then walk the giant steps $h \cdot g^{-im}$ until one
+lands in the table. In the demo's tests it recovered secrets in safe-prime
+groups of $24$, $32$ and $40$ bits, taking about $1.3$ million steps for
+$40$ bits. For a $2048$-bit prime, $\sqrt{q}$ is around $2^{1023}$; the
+best attacks there, number field sieves, are much faster than that but
+still out of reach. Elliptic-curve groups have no known sieve, which is
+why $256$-bit curves match the security of $3072$-bit primes.</p>
+<p>Plain Diffie-Hellman authenticates nobody. A man in the middle can run
+one exchange with Alice and another with Bob and relay everything, so
+real protocols sign the exchanged values or check them against known
+keys.</p>
+<p>The demo's code matched Node's built-in Diffie-Hellman with the RFC
+3526 group, and its Miller-Rabin test matched trial division on every
+number below $3{,}000$ and rejected the Carmichael numbers that fool
+Fermat's simpler test.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>exchange(p, q, g) {
+  Alice: a <- random in [2, q-2];  A <- g^a mod p
+  Bob:   b <- random in [2, q-2];  B <- g^b mod p
+  swap A and B over the open channel
+  check 1 < B < p-1 and B^q = 1 mod p (likewise A)
+  Alice: s <- B^a mod p;  Bob: s <- A^b mod p
+}
+
+bsgs(g, h, p, n) {              // g^x = h, x < n
+  m <- ceil(sqrt n)
+  table[g^j] <- j for j = 0 .. m-1
+  y <- h; f <- g^(-m)
+  for i = 0 .. m-1 {
+    if y in table: return i m + table[y]
+    y <- y f
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(k^3)$" data-memory="$O(k)$">
+<li><strong>Time:</strong> $O(k^3)$ bit operations per modular exponentiation with $k$-bit numbers (schoolbook multiplication); baby-step giant-step takes $O(\sqrt{q})$ steps and memory.</li>
+<li><strong>Memory:</strong> $O(k)$ bits per key; $O(\sqrt{q})$ for the baby-step table.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can run an exchange in the $2048$-bit RFC 3526 group, then
+generate a small safe-prime group and watch baby-step giant-step recover
+a secret from the public value alone.</p>
+
+<script>
+
+// BEGIN core
+// Diffie-Hellman key exchange (1976) in a prime-order subgroup of the integers modulo a safe prime p = 2q + 1.
+// Alice picks a secret a and sends A = g^a mod p; Bob picks b and sends B = g^b mod p; both compute
+// g^(ab) = B^a = A^b. An eavesdropper sees g, p, A and B, and recovering g^(ab) from them is believed hard for
+// a 2048-bit p. In a small group the discrete logarithm falls to baby-step giant-step in about sqrt(q) steps.
+// For learning: real implementations validate the other side's public value, use constant-time arithmetic,
+// derive keys with a KDF, and authenticate the exchange (plain DH is open to a man in the middle).
+function modPow(b, e, m) { let r = 1n; b %= m; if (b < 0n) b += m; for (; e > 0n; e >>= 1n) { if (e & 1n) r = r * b % m; b = b * b % m; } return r; }
+function secureBytes(n) { const a = new Uint8Array(n); globalThis.crypto.getRandomValues(a); return a; }
+function randBelow(n, bytes = secureBytes) {     // uniform in [0, n) by rejection
+    const len = (n.toString(2).length + 7) >> 3;
+    for (;;) { let x = 0n; for (const v of bytes(len)) x = x << 8n | BigInt(v); x &= (1n << BigInt(n.toString(2).length)) - 1n; if (x < n) return x; }
+}
+function isProbablePrime(n, rounds = 32, bytes = secureBytes) {   // Miller-Rabin
+    if (n < 2n) return false;
+    for (const p of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) { if (n === p) return true; if (n % p === 0n) return false; }
+    let d = n - 1n, s = 0; while (!(d & 1n)) { d >>= 1n; s++; }
+    for (let r = 0; r < rounds; r++) {
+        const a = 2n + randBelow(n - 3n, bytes);
+        let x = modPow(a, d, n);
+        if (x === 1n || x === n - 1n) continue;
+        let comp = true;
+        for (let i = 1; i < s; i++) { x = x * x % n; if (x === n - 1n) { comp = false; break; } }
+        if (comp) return false;
+    }
+    return true;
+}
+function safePrime(bits, bytes = secureBytes) {  // p = 2q + 1 with q prime, p of the given bit length
+    for (;;) {
+        const q = randBelow(1n << BigInt(bits - 1), bytes) | (1n << BigInt(bits - 2)) | 1n, p = 2n * q + 1n;
+        if (isProbablePrime(q, 16, bytes) && isProbablePrime(p, 16, bytes)) return { p, q, g: 4n };   // 4 = 2^2 generates the order-q subgroup
+    }
+}
+// the 2048-bit MODP group of RFC 3526 (group 14), with generator 2
+const MODP2048 = BigInt('0x' + 'FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA63B139B22514A08798E3404DD' +
+    'EF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7ED' +
+    'EE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3DC2007CB8A163BF0598DA48361C55D39A69163FA8FD24CF5F' +
+    '83655D23DCA3AD961C62F356208552BB9ED529077096966D670C354E4ABC9804F1746C08CA18217C32905E462E36CE3B' +
+    'E39E772C180E86039B2783A2EC07A28FB5C55DF06F4C52C9DE2BCBF6955817183995497CEA956AE515D2261898FA0510' +
+    '15728E5A8AACAA68FFFFFFFFFFFFFFFF');
+function dhKeypair(group, bytes = secureBytes) { const x = 2n + randBelow(group.q - 3n, bytes); return { secret: x, pub: modPow(group.g, x, group.p) }; }
+function dhShared(group, mySecret, theirPub) {
+    if (theirPub < 2n || theirPub > group.p - 2n || modPow(theirPub, group.q, group.p) !== 1n) throw new Error('invalid public value');   // in the subgroup
+    return modPow(theirPub, mySecret, group.p);
+}
+// baby-step giant-step (Shanks): x with g^x = h, 0 <= x < n, in O(sqrt n) time and memory
+function babyStepGiantStep(g, h, p, n, onProgress) {
+    const m = BigInt(Math.ceil(Math.sqrt(Number(n))));
+    const table = new Map();
+    let e = 1n;
+    for (let j = 0n; j < m; j++) { if (!table.has(e)) table.set(e, j); e = e * g % p; }   // baby steps g^j
+    const factor = modPow(g, n - m, p);         // g^(-m), since g^n = 1
+    let gamma = h % p;
+    for (let i = 0n; i < m; i++) {               // giant steps h g^(-im)
+        const j = table.get(gamma);
+        if (j !== undefined) return { x: i * m + j, steps: Number(m) + Number(i) + 1 };
+        gamma = gamma * factor % p;
+        if (onProgress && i % 65536n === 0n) onProgress(i);
+    }
+    return null;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function dhRun() {
+    const G = { p: MODP2048, q: (MODP2048 - 1n) / 2n, g: 2n }, t0 = performance.now(), a = dhKeypair(G), b = dhKeypair(G);
+    const sa = dhShared(G, a.secret, b.pub), sb = dhShared(G, b.secret, a.pub), ms = performance.now() - t0;
+    const short = x => { const h = x.toString(16); return h.slice(0, 24) + '… (' + h.length * 4 + ' bits)'; };
+    document.getElementById('dhout').innerHTML = '<p style="font-family: monospace; font-size: 0.8em;">A = ' + short(a.pub) + '<br/>B = ' + short(b.pub) + '<br/>Alice: B^a = ' + short(sa) + '<br/>Bob:&nbsp;&nbsp; A^b = ' + short(sb) + '</p><p>' +
+        (sa === sb ? 'The shared secrets agree.' : 'They differ!') + ' Two key pairs and two shared secrets in ' + ms.toFixed(0) + ' ms.</p>';
+}
+function dhBreak() {
+    const bits = +document.getElementById('dhb').value, out = document.getElementById('dhbreak');
+    const t0 = performance.now(), H = safePrime(bits), k = dhKeypair(H), t1 = performance.now(), r = babyStepGiantStep(H.g, k.pub, H.p, H.q), t2 = performance.now();
+    out.textContent = 'Safe prime p = ' + H.p + ' (' + bits + ' bits, found in ' + (t1 - t0).toFixed(0) + ' ms), q = ' + H.q + ', g = ' + H.g + '. Public value ' + k.pub + '; baby-step giant-step found the secret ' + r.x + (r.x === k.secret ? ' (correct)' : ' (wrong!)') + ' in ' + r.steps.toLocaleString('en-US') + ' steps and ' + (t2 - t1).toFixed(0) + ' ms. Each extra 2 bits doubles the work; 2048 bits would take about 2^1023 steps.';
+}
+
+</script>
+<div id="demo">
+  <button onClick="dhRun()">Exchange in the 2048-bit group</button>
+  <div id="dhout"></div>
+  <label>small group of <select id="dhb"><option>20</option><option selected>32</option><option>40</option><option>44</option></select> bits</label>
+  <button onClick="dhBreak()">Break it</button>
+  <p id="dhbreak"></p>
+</div>
+<script>
+dhRun(); dhBreak();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/TIT.1976.1055638">New Directions in Cryptography</a> - Diffie and Hellman (1976).</li>
+<li><a rel="external" href="https://doi.org/10.17487/RFC3526">More Modular Exponential (MODP) Diffie-Hellman Groups for IKE</a> - RFC 3526 (2003), the 2048-bit group.</li>
+<li>Class Number, a Theory of Factorization, and Genera - Shanks (1971), Proceedings of Symposia in Pure Mathematics 20, baby-step giant-step.</li>
+<li class="related"><a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> - more arithmetic modulo a prime.</li>
+<li class="related"><a href="../meet-in-the-middle/index.html">Meet in the Middle</a> - baby-step giant-step is a meet-in-the-middle search.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

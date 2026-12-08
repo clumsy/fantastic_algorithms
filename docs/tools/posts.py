@@ -551,4 +551,7 @@ POSTS = [
     ('lamport-signatures', 'Lamport and Merkle Signatures',
      "Signatures from a hash function alone, and so safe from quantum computers: Lamport's one-time keys reveal one secret per hash bit, and a Merkle tree turns many of them into one 32-byte public key.",
      ['cryptography', 'hashing']),
+    ('diffie-hellman', 'Diffie-Hellman Key Exchange',
+     'Two strangers agree on a secret over an open channel: g^a and g^b travel in the clear, g^ab stays private. Safe primes, checking public values, and baby-step giant-step breaking small groups in √q steps.',
+     ['cryptography', 'numeric']),
 ]

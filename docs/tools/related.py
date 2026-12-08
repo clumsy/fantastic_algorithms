@@ -292,4 +292,8 @@ PAIRS = [
     ('merkle-tree', 'bloom-filter', 'membership in a set, probabilistically and without proofs', None),
     ('lamport-signatures', 'merkle-tree', 'the tree that combines the one-time keys', 'an application: signatures from many one-time keys'),
     ('lamport-signatures', 'sha-256', 'the hash function the whole scheme rests on', None),
+    ('diffie-hellman', 'binary-exponentiation', 'the square-and-multiply that makes g^a cheap', 'an application: Diffie-Hellman key exchange'),
+    ('diffie-hellman', 'miller-rabin', 'finding the safe primes', None),
+    ('diffie-hellman', 'modular-inverse', 'more arithmetic modulo a prime', None),
+    ('diffie-hellman', 'meet-in-the-middle', 'baby-step giant-step is a meet-in-the-middle search', 'another meet-in-the-middle: discrete logarithms in square-root time'),
 ]

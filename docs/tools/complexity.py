@@ -546,6 +546,9 @@ TEXT = {
 "lamport-signatures": (
  "512 hashes to make a Lamport key, 256 to verify a signature; $O(2^h)$ keys and hashes to make a Merkle key for $2^h$ signatures, and $O(h)$ extra hashes per signature and verification.",
  "16 KiB per Lamport public key and 8 KiB per signature; a 32-byte Merkle public key, plus $O(2^h)$ for the signer's tree (or a seed to regenerate it)."),
+"diffie-hellman": (
+ "$O(k^3)$ bit operations per modular exponentiation with $k$-bit numbers (schoolbook multiplication); baby-step giant-step takes $O(\\sqrt{q})$ steps and memory.",
+ "$O(k)$ bits per key; $O(\\sqrt{q})$ for the baby-step table."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -732,4 +735,5 @@ SHORT = {
 "sha-256": ("$O(n)$", "$O(1)$"),
 "merkle-tree": ("$O(\\log n)$ per proof", "$O(n)$"),
 "lamport-signatures": ("$O(h)$ hashes per signature", "8 KiB per signature"),
+"diffie-hellman": ("$O(k^3)$", "$O(k)$"),
 }

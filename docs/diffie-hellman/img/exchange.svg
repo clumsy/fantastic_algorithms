@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="540pt" height="230pt" viewBox="0 0 540 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="90" y="24" text-anchor="middle" font-family="Times,serif" font-size="15" fill="blue">Alice</text>
+<text x="90" y="48" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">secret a = 3</text>
+<text x="90" y="72" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">A = 4^3 mod 23 = 18</text>
+<text x="90" y="176" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">B^a = 8^3 mod 23 = 6</text>
+<text x="450" y="24" text-anchor="middle" font-family="Times,serif" font-size="15" fill="red">Bob</text>
+<text x="450" y="48" text-anchor="middle" font-family="Times,serif" font-size="12" fill="red">secret b = 7</text>
+<text x="450" y="72" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">B = 4^7 mod 23 = 8</text>
+<text x="450" y="176" text-anchor="middle" font-family="Times,serif" font-size="12" fill="red">A^b = 18^7 mod 23 = 6</text>
+<path d="M170,92 L370,112" fill="none" stroke="black" stroke-width="1" marker-end="url(#arrow-black)"/>
+<text x="270" y="92" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">A = 18</text>
+<path d="M370,128 L170,148" fill="none" stroke="black" stroke-width="1" marker-end="url(#arrow-black)"/>
+<text x="270" y="158" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">B = 8</text>
+<rect x="200" y="186" width="140" height="34" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="270" y="200" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">Eve sees p = 23, g = 4,</text>
+<text x="270" y="214" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">A = 18, B = 8</text>
+<text x="270" y="128" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">public: p = 23, g = 4</text>
+</svg>
