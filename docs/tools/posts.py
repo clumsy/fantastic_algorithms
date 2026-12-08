@@ -560,4 +560,7 @@ POSTS = [
     ('shamir-secret-sharing', 'Shamir Secret Sharing',
      'Split a secret into n shares so that any k rebuild it and k - 1 reveal nothing at all: points on a random polynomial over a finite field, recombined by Lagrange interpolation, for numbers and byte strings.',
      ['cryptography', 'numeric']),
+    ('x25519', 'X25519: Elliptic-Curve Diffie-Hellman',
+     'Diffie-Hellman on Curve25519, the key exchange in TLS 1.3, SSH and Signal: points of y² = x³ + 486662x² + x mod 2²⁵⁵ − 19, the Montgomery ladder, clamping, checked against the RFC 7748 vectors.',
+     ['cryptography', 'numeric', 'geometry']),
 ]

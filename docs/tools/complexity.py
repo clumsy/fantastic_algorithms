@@ -555,6 +555,9 @@ TEXT = {
 "shamir-secret-sharing": (
  "$O(nk)$ field operations to make $n$ shares with threshold $k$; $O(k^2)$ to recombine; times the secret's length in bytes for GF(256).",
  "$O(n)$ shares, each the size of the secret."),
+"x25519": (
+ "255 ladder steps per scalar multiplication, each a few dozen multiplications of 255-bit numbers modulo p, plus one inversion.",
+ "$O(1)$: a handful of field elements."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -744,4 +747,5 @@ SHORT = {
 "diffie-hellman": ("$O(k^3)$", "$O(k)$"),
 "rsa": ("$O(k^3)$", "$O(k)$"),
 "shamir-secret-sharing": ("$O(k^2)$ to recombine", "$O(n)$ shares"),
+"x25519": ("255 ladder steps", "$O(1)$"),
 }

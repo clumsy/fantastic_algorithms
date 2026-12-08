@@ -303,4 +303,7 @@ PAIRS = [
     ('shamir-secret-sharing', 'modular-inverse', 'the divisions in Lagrange interpolation', 'an application: secret sharing'),
     ('shamir-secret-sharing', 'gauss-jordan', 'the same interpolation as a linear system', None),
     ('shamir-secret-sharing', 'fft', 'another algorithm built on evaluating and interpolating polynomials', None),
+    ('x25519', 'diffie-hellman', 'the same exchange in the integers modulo a prime', 'the same exchange on an elliptic curve, with 32-byte keys'),
+    ('x25519', 'binary-exponentiation', 'double-and-add is square-and-multiply for curve points', None),
+    ('x25519', 'modular-inverse', "the final division, by Fermat's little theorem", None),
 ]
