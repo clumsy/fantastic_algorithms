@@ -54,7 +54,7 @@ out = f"""<!doctype html>
       <div id="content">
         <h1>Fantastic Algorithms</h1>
         <p>Short, illustrated posts on algorithms and data structures, each with a demo you can run in the page.</p>
-        <p><a href="#" id="random-post">Random post →</a> · <a href="complexity.html">Complexity cheat sheet →</a></p>
+        <p><a href="#" id="random-post">Random post →</a> · <a href="complexity.html">Complexity cheat sheet →</a> · <a href="reading-paths.html">Reading paths →</a></p>
         <div id="filter">
           <input type="search" id="search" placeholder="Search the posts" aria-label="Search the posts" autocomplete="off" />
           <p class="tag-filter"><a href="#" data-tag="" class="current">all</a> {chips}</p>

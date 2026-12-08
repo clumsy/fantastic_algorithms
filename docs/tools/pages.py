@@ -4,7 +4,8 @@
 1. each script in pages/ writes its post's index.html (prose, figures, demo),
    with the demo's tested code copied from cores/<post>.js;
 2. sections.py inserts the Intuition and Complexity sections, and crosslinks.py
-   adds links to related posts (from related.py) to each Further Reading list;
+   adds links to related posts (from related.py) to each Further Reading list, and
+   readpaths.py adds the reading order (from prereqs.py) under each title and writes reading-paths.html;
 3. nav.py adds the scripts and icons;
 4. cheatsheet.py writes complexity.html.
 
@@ -32,5 +33,5 @@ subprocess.run([sys.executable, os.path.join(TOOLS, "index.py")], check=True, en
 for s in scripts:
     subprocess.run([sys.executable, os.path.join(PAGES, s)], check=True, env=env)
 print(f"pages: {len(scripts)} posts regenerated")
-for tool in ["sections.py", "crosslinks.py", "nav.py", "cheatsheet.py"]:
+for tool in ["sections.py", "crosslinks.py", "readpaths.py", "nav.py", "cheatsheet.py"]:
     subprocess.run([sys.executable, os.path.join(TOOLS, tool)], check=True, env=env)

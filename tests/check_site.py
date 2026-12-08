@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site consistency checks: every relative link and image resolves, the index
 lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a complexity section with time and memory and
-a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet lists every post, and no post links to the repository's code branches."""
+a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet and the reading paths list every post, and no post links to the repository's code branches."""
 import os
 import re
 import sys
@@ -53,6 +53,15 @@ else:
         problems.append("complexity.html does not list the posts of the index in order (run tools/cheatsheet.py)")
 if 'href="complexity.html"' not in index:
     problems.append("the index does not link to complexity.html")
+paths = os.path.join(DOCS, "reading-paths.html")
+if not os.path.exists(paths):
+    problems.append("reading-paths.html is missing (run tools/readpaths.py)")
+else:
+    drawn = set(re.findall(r'<a href="([^"/]+)/index.html"', open(paths).read()))
+    if drawn != set(listed):
+        problems.append(f"reading-paths.html does not show every post: {sorted(set(listed) ^ drawn)[:5]}")
+if 'href="reading-paths.html"' not in index:
+    problems.append("the index does not link to reading-paths.html")
 
 for p in problems:
     print("FAIL", p)

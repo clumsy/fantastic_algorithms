@@ -22,8 +22,11 @@ Most posts are generated. A post with a script in
 demo code copied from `docs/tools/cores/<post>.js`; the other posts are
 edited in place. Every post's Intuition and Complexity sections come from
 `docs/tools/intuition.py` and `docs/tools/complexity.py`, its links to
-related posts from `docs/tools/related.py`, and the complexity cheat sheet
-(`docs/complexity.html`) from `complexity.py`. Edit those sources, not
+related posts from `docs/tools/related.py`, its "Read first" and "Leads to"
+line from `docs/tools/prereqs.py`, the complexity cheat sheet
+(`docs/complexity.html`) from `complexity.py`, and the reading-order map
+(`docs/reading-paths.html`) from `prereqs.py`, which must stay a DAG with no
+edge implied by a longer path. Edit those sources, not
 the generated HTML: CI regenerates the posts and fails if they differ
 from the committed ones.
 
@@ -43,7 +46,8 @@ python3 docs/tools/pages.py [post ...]
 The index (`docs/index.html`), with its tags and search, is written from
 `docs/tools/posts.py`. To add a post, add it there with its title,
 description and tags, add its texts to `intuition.py` and
-`complexity.py` and its links to `related.py`, and run `pages.py`.
+`complexity.py`, its links to `related.py` and any posts to read first to
+`prereqs.py`, and run `pages.py`.
 
 ## Tests
 
