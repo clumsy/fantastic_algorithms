@@ -558,6 +558,9 @@ TEXT = {
 "x25519": (
  "255 ladder steps per scalar multiplication, each a few dozen multiplications of 255-bit numbers modulo p, plus one inversion.",
  "$O(1)$: a handful of field elements."),
+"chacha20": (
+ "$O(n)$ for $n$ bytes: 20 rounds of 4 quarter rounds of 12 word operations per 64-byte block, and blocks are independent, so they can run in parallel.",
+ "$O(1)$: the 16-word state."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -748,4 +751,5 @@ SHORT = {
 "rsa": ("$O(k^3)$", "$O(k)$"),
 "shamir-secret-sharing": ("$O(k^2)$ to recombine", "$O(n)$ shares"),
 "x25519": ("255 ladder steps", "$O(1)$"),
+"chacha20": ("$O(n)$", "$O(1)$"),
 }

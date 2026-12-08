@@ -563,4 +563,7 @@ POSTS = [
     ('x25519', 'X25519: Elliptic-Curve Diffie-Hellman',
      'Diffie-Hellman on Curve25519, the key exchange in TLS 1.3, SSH and Signal: points of y² = x³ + 486662x² + x mod 2²⁵⁵ − 19, the Montgomery ladder, clamping, checked against the RFC 7748 vectors.',
      ['cryptography', 'numeric', 'geometry']),
+    ('chacha20', 'ChaCha20',
+     'The stream cipher of TLS 1.3 and WireGuard: a 4 × 4 matrix of key, counter and nonce words stirred by 20 rounds of add, rotate and XOR, checked against the RFC 8439 vectors; and why a nonce must never repeat.',
+     ['cryptography']),
 ]

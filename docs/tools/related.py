@@ -306,4 +306,7 @@ PAIRS = [
     ('x25519', 'diffie-hellman', 'the same exchange in the integers modulo a prime', 'the same exchange on an elliptic curve, with 32-byte keys'),
     ('x25519', 'binary-exponentiation', 'double-and-add is square-and-multiply for curve points', None),
     ('x25519', 'modular-inverse', "the final division, by Fermat's little theorem", None),
+    ('chacha20', 'sha-256', 'another design from additions, rotations and XORs', None),
+    ('chacha20', 'x25519', 'the key exchange that usually supplies its key', 'the cipher that usually uses the shared key'),
+    ('chacha20', 'xor-filter', 'another structure that rests on XOR', None),
 ]
