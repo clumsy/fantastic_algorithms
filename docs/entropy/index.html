@@ -50,7 +50,7 @@ entropy. I like it because one formula measures both how
 much a message can be squeezed and how many questions an answer takes.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A surprising event tells you more than an expected one: something with probability p carries log2(1/p) bits. Entropy is the average surprise of a source, and it is the least number of bits per symbol that any lossless code can average. A code built for the wrong probabilities charges each symbol by the probability it believed, and its average bill is the cross-entropy: the entropy you needed to pay plus the KL divergence, the extra bits the wrong belief cost. The same counting bounds questions: telling apart N possible answers with yes-or-no questions takes at least log2 N of them, which is why sorting needs about n log2 n comparisons.</p>
+<p>A surprising event tells you more than an expected one: something with probability p carries log2(1/p) bits. Entropy is the average surprise of a source, and it is the least number of bits per symbol that any lossless code can average. A code built for the wrong probabilities charges each symbol by the probability it believed, and its average bill is the cross-entropy: the entropy you needed to pay plus the KL divergence, the extra bits the wrong belief cost. Fitting a model by maximum likelihood is choosing the code that would make the data shortest. The same counting bounds questions: telling apart N possible answers with yes-or-no questions takes at least log2 N of them, which is why sorting needs about n log2 n comparisons.</p>
 
 <h3 id="surprise-and-entropy">Surprise and Entropy</h3>
 <p>An event of probability $p$ carries $\log_2(1/p)$ bits of
@@ -148,7 +148,15 @@ $\log(1/q_i)$ over the true outcomes, the log loss, which is the
 cross-entropy of the data under the model: the bits it would take to
 compress the data with the model's predictions. The data's own entropy
 does not depend on the model, so lowering the loss lowers exactly the KL
-part, the extra bits. Machine learning usually takes natural logarithms, so the
+part, the extra bits. This is also what <em>maximum likelihood</em> does.
+The likelihood of $N$ observations under the model is $\prod_j q_{x_j}$,
+and its negative logarithm in base $2$ is exactly the number of bits that
+$q$'s code spends on them: $N \cdot H(\hat p, q)$, with $\hat p$ the
+observed frequencies. Maximising the likelihood is therefore minimising
+the cross-entropy, which is minimising $D(\hat p \,\|\, q)$: choosing the
+model whose code would compress the data best. For a single categorical
+distribution the best choice is $q = \hat p$, the observed frequencies,
+where the extra bits are zero. Machine learning usually takes natural logarithms, so the
 units are nats rather than bits. The <em>perplexity</em>, $2^{H(p, q)}$
 with $H$ in bits or $e^{H(p, q)}$ in nats, is the number of equally
 likely choices the model is effectively guessing among.</li>
@@ -286,6 +294,9 @@ function mismatch(a, b) {
     return { syms, p, q, H: entropy(p), crossH: crossEntropy(p, q), kl: klDivergence(p, q),
              ownBits: averageLength(p, own), borrowedBits: averageLength(p, borrowed), shannonBorrowed: averageLength(p, shannonLengths(q)) };
 }
+// the negative log-likelihood of observed counts under a model q, in bits: N H(p_hat, q), the size of the data in
+// q's code. It is smallest at q = p_hat, the maximum-likelihood estimate, where it equals N H(p_hat).
+function negLogLikelihoodBits(counts, q) { let s = 0; counts.forEach((c, i) => { if (c > 0) s += q[i] > 0 ? -c * Math.log2(q[i]) : Infinity; }); return s; }
 // KL between two coins, in nats: the exact exponent of the binomial tail, P(Bin(n, p) >= a n) = exp(-n D(a || p) + o(n))
 function klBernoulliNats(a, p) {
     const t = (x, y) => x > 0 ? x * Math.log(x / y) : 0;

@@ -37,6 +37,16 @@ module.exports = (C, { R }) => {
         if (p.every(x => x > 0) && Math.abs(C.klDivergence(q, p) - d) > 1e-3) asym++;
     }
     ok(asym > 500, 'asymmetric ' + asym);
+    // maximum likelihood: -log2 of the likelihood is N times the cross-entropy, and the observed frequencies minimise it
+    let mle = 0;
+    for (let t = 0; t < 300; t++) {
+        const k = 2 + R(6), counts = Array.from({ length: k }, () => R(30)), N = counts.reduce((x, y) => x + y, 0);
+        if (!N) continue;
+        const ph = counts.map(c => c / N), q = C.normalise(Array.from({ length: k }, () => 1 + R(40)));
+        ok(Math.abs(C.negLogLikelihoodBits(counts, q) - N * C.crossEntropy(ph, q)) < 1e-6, 'NLL = N H(p_hat, q)');
+        ok(C.negLogLikelihoodBits(counts, ph) <= C.negLogLikelihoodBits(counts, q) + 1e-9 && Math.abs(C.negLogLikelihoodBits(counts, ph) - N * C.entropy(ph)) < 1e-6, 'MLE is the observed frequencies');
+        mle++;
+    }
     // the ledger: p = 1/2, 1/4, 1/8, 1/8 against a 2-bit code; per-symbol extras +1, 0, -1, -1 average +0.25
     const lp = [0.5, 0.25, 0.125, 0.125], lq = [0.25, 0.25, 0.25, 0.25];
     ok(C.entropy(lp) === 1.75 && C.crossEntropy(lp, lq) === 2 && C.klDivergence(lp, lq) === 0.25, 'ledger');
@@ -56,5 +66,5 @@ module.exports = (C, { R }) => {
     // English text
     const text = 'the quick brown fox jumps over the lazy dog and then the dog sleeps while the fox runs away into the woods';
     const e = C.entropyOfText(text);
-    return 'H(p, q) = H(p) + D(p || q) with D >= 0 on 1,000 random pairs, and a code built for q costs between H(p, q) and H(p, q) + 1 bits on p; -(1/n) ln of the binomial tail at twice the mean of Bin(n, 0.1) fell to ' + rates[2].toFixed(4) + ' at n = 10,000, against D(0.2 || 0.1) = ' + Dn.toFixed(4) + ' nats; for 500 random sources, H <= Huffman <= Shannon < H + 1 and both codes satisfy Kraft; a 0.9 coin has entropy 0.469 bits, Huffman on blocks of 1, 4 and 8 tosses used ' + b1.toFixed(3) + ', ' + b4.toFixed(3) + ' and ' + b8.toFixed(3) + ' bits per toss; sorting 1,000 items needs at least ' + Math.ceil(lb) + ' comparisons and merge sort uses at most ' + ms + '; a sample sentence has ' + e.H.toFixed(2) + ' bits per character over ' + e.counts.size + ' symbols';
+    return 'H(p, q) = H(p) + D(p || q) with D >= 0 on 1,000 random pairs; on ' + mle + ' random samples, -log2 of the likelihood equalled N H(p_hat, q) and was smallest at the observed frequencies; a code built for q costs between H(p, q) and H(p, q) + 1 bits on p; -(1/n) ln of the binomial tail at twice the mean of Bin(n, 0.1) fell to ' + rates[2].toFixed(4) + ' at n = 10,000, against D(0.2 || 0.1) = ' + Dn.toFixed(4) + ' nats; for 500 random sources, H <= Huffman <= Shannon < H + 1 and both codes satisfy Kraft; a 0.9 coin has entropy 0.469 bits, Huffman on blocks of 1, 4 and 8 tosses used ' + b1.toFixed(3) + ', ' + b4.toFixed(3) + ' and ' + b8.toFixed(3) + ' bits per toss; sorting 1,000 items needs at least ' + Math.ceil(lb) + ' comparisons and merge sort uses at most ' + ms + '; a sample sentence has ' + e.H.toFixed(2) + ' bits per character over ' + e.counts.size + ' symbols';
 };

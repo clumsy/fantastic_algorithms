@@ -115,7 +115,15 @@ $\log(1/q_i)$ over the true outcomes, the log loss, which is the
 cross-entropy of the data under the model: the bits it would take to
 compress the data with the model's predictions. The data's own entropy
 does not depend on the model, so lowering the loss lowers exactly the KL
-part, the extra bits. Machine learning usually takes natural logarithms, so the
+part, the extra bits. This is also what <em>maximum likelihood</em> does.
+The likelihood of $N$ observations under the model is $\prod_j q_{x_j}$,
+and its negative logarithm in base $2$ is exactly the number of bits that
+$q$'s code spends on them: $N \cdot H(\hat p, q)$, with $\hat p$ the
+observed frequencies. Maximising the likelihood is therefore minimising
+the cross-entropy, which is minimising $D(\hat p \,\|\, q)$: choosing the
+model whose code would compress the data best. For a single categorical
+distribution the best choice is $q = \hat p$, the observed frequencies,
+where the extra bits are zero. Machine learning usually takes natural logarithms, so the
 units are nats rather than bits. The <em>perplexity</em>, $2^{H(p, q)}$
 with $H$ in bits or $e^{H(p, q)}$ in nats, is the number of equally
 likely choices the model is effectively guessing among.</li>

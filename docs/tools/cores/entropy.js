@@ -64,6 +64,9 @@ function mismatch(a, b) {
     return { syms, p, q, H: entropy(p), crossH: crossEntropy(p, q), kl: klDivergence(p, q),
              ownBits: averageLength(p, own), borrowedBits: averageLength(p, borrowed), shannonBorrowed: averageLength(p, shannonLengths(q)) };
 }
+// the negative log-likelihood of observed counts under a model q, in bits: N H(p_hat, q), the size of the data in
+// q's code. It is smallest at q = p_hat, the maximum-likelihood estimate, where it equals N H(p_hat).
+function negLogLikelihoodBits(counts, q) { let s = 0; counts.forEach((c, i) => { if (c > 0) s += q[i] > 0 ? -c * Math.log2(q[i]) : Infinity; }); return s; }
 // KL between two coins, in nats: the exact exponent of the binomial tail, P(Bin(n, p) >= a n) = exp(-n D(a || p) + o(n))
 function klBernoulliNats(a, p) {
     const t = (x, y) => x > 0 ? x * Math.log(x / y) : 0;
