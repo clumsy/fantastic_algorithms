@@ -37,6 +37,12 @@ module.exports = (C, { R }) => {
         if (p.every(x => x > 0) && Math.abs(C.klDivergence(q, p) - d) > 1e-3) asym++;
     }
     ok(asym > 500, 'asymmetric ' + asym);
+    // the ledger: p = 1/2, 1/4, 1/8, 1/8 against a 2-bit code; per-symbol extras +1, 0, -1, -1 average +0.25
+    const lp = [0.5, 0.25, 0.125, 0.125], lq = [0.25, 0.25, 0.25, 0.25];
+    ok(C.entropy(lp) === 1.75 && C.crossEntropy(lp, lq) === 2 && C.klDivergence(lp, lq) === 0.25, 'ledger');
+    ok(lp.map((x, i) => Math.log2(x / lq[i])).join() === '1,0,-1,-1', 'some symbols get cheaper');
+    // the coin both ways: 0.737 and 0.531 bits extra
+    ok(Math.abs(C.klDivergence([0.5, 0.5], [0.9, 0.1]) - 0.737) < 1e-3 && Math.abs(C.klDivergence([0.9, 0.1], [0.5, 0.5]) - 0.531) < 1e-3, 'coin both ways');
     ok(C.klDivergence([0.5, 0.5], [1, 0]) === Infinity && C.crossEntropy([0.5, 0.5], [1, 0]) === Infinity, 'zero probability for a real symbol');
     // coding one text with another's frequencies
     const mm = C.mismatch('the quick brown fox jumps over the lazy dog', 'pack my box with five dozen liquor jugs');

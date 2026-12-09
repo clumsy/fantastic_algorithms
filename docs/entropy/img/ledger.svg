@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="680pt" height="300pt" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="20" y="22" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">symbol</text>
+<text x="80" y="22" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999" font-style="italic">p</text>
+<text x="120" y="22" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">bits with its own code (blue) and with the 2-bit code (outline)</text>
+<text x="40" y="62" text-anchor="middle" font-family="Times,serif" font-size="15" fill="black" font-style="italic">a</text>
+<text x="80" y="62" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">1/2</text>
+<rect x="120" y="44" width="52.0" height="14" fill="#dde6ff" stroke="blue" stroke-width="1"/>
+<rect x="120" y="62" width="104.0" height="14" fill="none" stroke="black" stroke-width="1"/>
+<text x="178.0" y="55" text-anchor="start" font-family="Times,serif" font-size="10" fill="blue">1</text>
+<text x="230.0" y="73" text-anchor="start" font-family="Times,serif" font-size="10" fill="black">2</text>
+<text x="310" y="65" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">+1 bit</text>
+<text x="375" y="65" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">× 1/2</text>
+<text x="40" y="112" text-anchor="middle" font-family="Times,serif" font-size="15" fill="black" font-style="italic">b</text>
+<text x="80" y="112" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">1/4</text>
+<rect x="120" y="94" width="104.0" height="14" fill="#dde6ff" stroke="blue" stroke-width="1"/>
+<rect x="120" y="112" width="104.0" height="14" fill="none" stroke="black" stroke-width="1"/>
+<text x="230.0" y="105" text-anchor="start" font-family="Times,serif" font-size="10" fill="blue">2</text>
+<text x="230.0" y="123" text-anchor="start" font-family="Times,serif" font-size="10" fill="black">2</text>
+<text x="310" y="115" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">0 bits</text>
+<text x="375" y="115" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">× 1/4</text>
+<text x="40" y="162" text-anchor="middle" font-family="Times,serif" font-size="15" fill="black" font-style="italic">c</text>
+<text x="80" y="162" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">1/8</text>
+<rect x="120" y="144" width="156.0" height="14" fill="#dde6ff" stroke="blue" stroke-width="1"/>
+<rect x="120" y="162" width="104.0" height="14" fill="none" stroke="black" stroke-width="1"/>
+<text x="282.0" y="155" text-anchor="start" font-family="Times,serif" font-size="10" fill="blue">3</text>
+<text x="230.0" y="173" text-anchor="start" font-family="Times,serif" font-size="10" fill="black">2</text>
+<text x="310" y="165" text-anchor="start" font-family="Times,serif" font-size="12" fill="#2a8a2a">−1 bit</text>
+<text x="375" y="165" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">× 1/8</text>
+<text x="40" y="212" text-anchor="middle" font-family="Times,serif" font-size="15" fill="black" font-style="italic">d</text>
+<text x="80" y="212" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">1/8</text>
+<rect x="120" y="194" width="156.0" height="14" fill="#dde6ff" stroke="blue" stroke-width="1"/>
+<rect x="120" y="212" width="104.0" height="14" fill="none" stroke="black" stroke-width="1"/>
+<text x="282.0" y="205" text-anchor="start" font-family="Times,serif" font-size="10" fill="blue">3</text>
+<text x="230.0" y="223" text-anchor="start" font-family="Times,serif" font-size="10" fill="black">2</text>
+<text x="310" y="215" text-anchor="start" font-family="Times,serif" font-size="12" fill="#2a8a2a">−1 bit</text>
+<text x="375" y="215" text-anchor="start" font-family="Times,serif" font-size="11" fill="#999999">× 1/8</text>
+<text x="120" y="255" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">average extra = (+1)·1/2 + 0·1/4 + (−1)·1/8 + (−1)·1/8 = +0.25 bits</text>
+<rect x="500" y="136.25" width="46" height="113.75" fill="#dde6ff" stroke="blue" stroke-width="1"/>
+<rect x="500" y="120.0" width="46" height="16.25" fill="#ffdede" stroke="red" stroke-width="1"/>
+<text x="556" y="197.125" text-anchor="start" font-family="Times,serif" font-size="12" fill="blue">H(p) = 1.75</text>
+<text x="556" y="213.125" text-anchor="start" font-family="Times,serif" font-size="10" fill="#999999">needed</text>
+<text x="556" y="132.125" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">D(p || q) = 0.25</text>
+<text x="556" y="146.125" text-anchor="start" font-family="Times,serif" font-size="10" fill="#999999">extra</text>
+<path d="M494,120.0 L552,120.0" fill="none" stroke="black" stroke-width="1"/>
+<text x="523" y="110.0" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">H(p, q) = 2: paid</text>
+<text x="523" y="268" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">average bits per symbol</text>
+</svg>
