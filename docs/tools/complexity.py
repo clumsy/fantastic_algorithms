@@ -573,6 +573,9 @@ TEXT = {
 "dijkstra": (
  "$O((V + E) \\log V)$ with a binary heap; $O(V^2)$ with an array scan, better when $E$ is near $V^2$; $O(E + V \\log V)$ with a Fibonacci heap.",
  "$O(V)$ for distances and parents, plus up to $E + 1$ heap entries with lazy deletion."),
+"avl-tree": (
+ "$O(\\log n)$ in the worst case for search, insert and delete, with height below $1.4405 \\log_2(n + 2)$; at most one single or double rotation per insertion, $O(\\log n)$ rotations per deletion.",
+ "$O(n)$: one node per key, each with a height (and here a subtree size)."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -768,4 +771,5 @@ SHORT = {
 "bfs-dfs": ("$O(V + E)$", "$O(V)$"),
 "binary-heap": ("$O(\\log n)$", "$O(n)$"),
 "dijkstra": ("$O((V + E) \\log V)$", "$O(V + E)$"),
+"avl-tree": ("$O(\\log n)$", "$O(n)$"),
 }

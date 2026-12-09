@@ -578,4 +578,7 @@ POSTS = [
     ('dijkstra', "Dijkstra's Algorithm",
      'Shortest paths from one vertex when no edge weight is negative: settle the closest unsettled vertex and relax its edges, with a binary heap and lazy deletion in O((V + E) log V), or an array scan in O(V²) for dense graphs.',
      ['graphs']),
+    ('avl-tree', 'AVL Trees',
+     'The first balanced binary search tree: subtree heights differ by at most one at every node, kept by single and double rotations, for O(log n) search, insert and delete in the worst case, with height under 1.44 log2 n.',
+     ['data structures', 'sorting and searching']),
 ]

@@ -135,4 +135,10 @@ PREREQS = [
     ('min-cost-flow', 'dijkstra', 'the Dijkstra run in each round'),
     ('dijkstra', 'binary-heap', 'the priority queue of tentative distances'),
     ('dijkstra', 'bfs-dfs', 'breadth-first search, which it generalises to weights'),
+    ('treap', 'avl-tree', 'balanced search trees and rotations'),
+    ('splay-tree', 'avl-tree', 'rotations, here without balance information'),
+    ('skip-list', 'avl-tree', 'balanced trees, which it replaces with coin flips'),
+    ('segment-intersection', 'avl-tree', 'the balanced search tree that holds the sweep status'),
+    ('interval-tree', 'avl-tree', 'the balanced search tree it augments for dynamic intervals'),
+    ('optimal-bst', 'avl-tree', 'the balanced tree it is compared with'),
 ]
