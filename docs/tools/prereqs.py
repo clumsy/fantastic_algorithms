@@ -171,4 +171,9 @@ PREREQS = [
     ('monte-carlo-tree-search', 'monte-carlo', 'estimates from random playouts, and their confidence bonus'),
     ('morris-counter', 'monte-carlo', 'an unbiased estimator, and averaging to cut its variance'),
     ('monte-carlo', 'welford', 'the running mean and variance behind the confidence interval'),
+    ('count-min', 'tail-bounds', "Markov's inequality for one row's error"),
+    ('karger-min-cut', 'tail-bounds', 'repeating a rarely successful run until failure is negligible'),
+    ('freivalds', 'tail-bounds', 'repeated rounds, each catching a wrong product half the time'),
+    ('miller-rabin', 'tail-bounds', 'k random bases leaving a chance below 4^(-k)'),
+    ('tail-bounds', 'monte-carlo', 'means, variances and the 1/√n error that the bounds sharpen'),
 ]

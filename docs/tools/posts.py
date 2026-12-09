@@ -602,4 +602,7 @@ POSTS = [
     ('monte-carlo', 'Monte Carlo Estimation and the 1/√n Law',
      'Estimating an average, integral or probability by the mean of random samples: why the error is σ/√n in any dimension, 95% confidence intervals from the central limit theorem, antithetic pairs, control variates, importance sampling, and heavy tails.',
      ['randomized', 'numeric', 'sampling']),
+    ('tail-bounds', 'Tail Bounds and Amplification',
+     'How unlikely is a random quantity to land far from its mean: Markov, Chebyshev and Chernoff-Hoeffding, and how repeating a randomised algorithm, taking a majority vote or the median trick drives failure down exponentially.',
+     ['randomized']),
 ]

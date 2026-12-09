@@ -597,6 +597,9 @@ TEXT = {
 "monte-carlo": (
  "$O(n)$ samples for error $\\sigma / \\sqrt n$; a hundred times more samples for each extra decimal digit.",
  "$O(1)$ with a running mean and variance."),
+"tail-bounds": (
+ "$\\ln(1/\\varepsilon)/p$ repetitions for one-sided failure $\\varepsilon$; $O(\\log(1/\\varepsilon))$ for a majority vote or the median trick.",
+ "$O(1)$ beyond the runs, or $O(r)$ to take a median of $r$ estimates."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -800,4 +803,5 @@ SHORT = {
 "pigeonhole": ("$O(\\sqrt N)$ expected", "$O(\\sqrt N)$"),
 "lp-duality": ("$O(mn)$ to check", "$O(mn)$"),
 "monte-carlo": ("$O(n)$, error $\\sigma/\\sqrt n$", "$O(1)$"),
+"tail-bounds": ("$O(\\log(1/\\varepsilon))$ runs", "$O(r)$"),
 }
