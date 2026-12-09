@@ -576,6 +576,9 @@ TEXT = {
 "avl-tree": (
  "$O(\\log n)$ in the worst case for search, insert and delete, with height below $1.4405 \\log_2(n + 2)$; at most one single or double rotation per insertion, $O(\\log n)$ rotations per deletion.",
  "$O(n)$: one node per key, each with a height (and here a subtree size)."),
+"amortised-analysis": (
+ "$O(1)$ amortised per push or pop on the doubling array (at most $3$ steps), and per increment of a binary counter (at most $2$ flips); single operations can cost $O(n)$.",
+ "At most $4$ slots per item for the array that shrinks at a quarter full."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -772,4 +775,5 @@ SHORT = {
 "binary-heap": ("$O(\\log n)$", "$O(n)$"),
 "dijkstra": ("$O((V + E) \\log V)$", "$O(V + E)$"),
 "avl-tree": ("$O(\\log n)$", "$O(n)$"),
+"amortised-analysis": ("$O(1)$ amortised", "$O(n)$"),
 }

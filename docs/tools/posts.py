@@ -581,4 +581,7 @@ POSTS = [
     ('avl-tree', 'AVL Trees',
      'The first balanced binary search tree: subtree heights differ by at most one at every node, kept by single and double rotations, for O(log n) search, insert and delete in the worst case, with height under 1.44 log2 n.',
      ['data structures', 'sorting and searching']),
+    ('amortised-analysis', 'Amortised Analysis',
+     'Bounding a whole sequence of operations when single ones are sometimes expensive: the aggregate, accounting and potential methods on a doubling array, a binary counter and multipop, and why shrinking at half thrashes.',
+     ['data structures']),
 ]

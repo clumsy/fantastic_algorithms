@@ -141,4 +141,9 @@ PREREQS = [
     ('segment-intersection', 'avl-tree', 'the balanced search tree that holds the sweep status'),
     ('interval-tree', 'avl-tree', 'the balanced search tree it augments for dynamic intervals'),
     ('optimal-bst', 'avl-tree', 'the balanced tree it is compared with'),
+    ('skew-heap', 'amortised-analysis', 'the potential function behind its meld bound'),
+    ('splay-tree', 'amortised-analysis', 'the potential function behind its access bound'),
+    ('monotonic-queue', 'amortised-analysis', 'the aggregate count: each index pushed once and popped at most once'),
+    ('union-find', 'amortised-analysis', 'amortised bounds per operation'),
+    ('suffix-automaton', 'amortised-analysis', 'the amortised argument for linear construction'),
 ]
