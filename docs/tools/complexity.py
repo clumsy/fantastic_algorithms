@@ -564,6 +564,9 @@ TEXT = {
 "binary-search": (
  "$\\lceil \\log_2(n + 1) \\rceil$ evaluations of the predicate on a range of $n$ positions; one bit of precision per step for bisection.",
  "$O(1)$."),
+"bfs-dfs": (
+ "$O(V + E)$ for either search: each vertex is entered once and each edge looked at once from each end it can be followed from.",
+ "$O(V)$ for the queue or the stack and the per-vertex marks, besides the graph."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -756,4 +759,5 @@ SHORT = {
 "x25519": ("255 ladder steps", "$O(1)$"),
 "chacha20": ("$O(n)$", "$O(1)$"),
 "binary-search": ("$O(\\log n)$", "$O(1)$"),
+"bfs-dfs": ("$O(V + E)$", "$O(V)$"),
 }

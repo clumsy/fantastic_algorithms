@@ -117,4 +117,12 @@ PREREQS = [
     ('meet-in-the-middle', 'binary-search', 'searching the sorted sums of one half'),
     ('pareto-front', 'binary-search', 'the binary search on the staircase in three dimensions'),
     ('ternary-search', 'binary-search', 'binary search on the slope, and the halving invariant'),
+    ('shortest-cycle', 'bfs-dfs', 'a breadth-first search from every vertex'),
+    ('zero-one-bfs', 'bfs-dfs', 'the breadth-first queue, kept sorted by distance'),
+    ('hopcroft-karp', 'bfs-dfs', 'the BFS layers and the DFS along them in each phase'),
+    ('dinic', 'bfs-dfs', 'the level graph from a BFS and blocking flow by DFS'),
+    ('tarjan-scc', 'bfs-dfs', 'the depth-first search and its back edges'),
+    ('aho-corasick', 'bfs-dfs', 'building the failure links in breadth-first order'),
+    ('retrograde-analysis', 'bfs-dfs', 'the breadth-first search, run backwards from finished positions'),
+    ('lowest-common-ancestor', 'bfs-dfs', 'the depth-first walk behind the Euler tour'),
 ]

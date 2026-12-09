@@ -1,0 +1,20 @@
+digraph g {
+  rankdir=TB; nodesep=0.5; ranksep=0.45;
+  node [fontname="Times", shape=circle, width=0.6, fixedsize=true];
+  edge [arrowsize=0.7, fontname="Times", fontsize=10];
+  a [label=<a<br/><font point-size="10" color="gray">0/7</font>>];
+  b [label=<b<br/><font point-size="10" color="gray">1/6</font>>];
+  c [label=<c<br/><font point-size="10" color="gray">2/3</font>>];
+  d [label=<d<br/><font point-size="10" color="gray">4/5</font>>];
+  e [label=<e<br/><font point-size="10" color="gray">8/11</font>>];
+  f [label=<f<br/><font point-size="10" color="gray">9/10</font>>];
+  a -> b [penwidth=1.5];
+  b -> c [penwidth=1.5];
+  c -> a [color=red, fontcolor=red, label="back", constraint=false];
+  b -> d [penwidth=1.5];
+  d -> c [color=gray, fontcolor=gray, style=dashed, label="cross", constraint=false];
+  a -> d [color=blue, fontcolor=blue, label="forward"];
+  e -> d [color=gray, fontcolor=gray, style=dashed, label="cross"];
+  e -> f [penwidth=1.5];
+  f -> e [color=red, fontcolor=red, label="back", constraint=false];
+}

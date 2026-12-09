@@ -569,4 +569,7 @@ POSTS = [
     ('binary-search', 'Binary Search on a Predicate',
      'Find where a yes-or-no condition switches from no to yes in log n tests: one half-open invariant gives lower and upper bounds, searching on the answer, and bisection, without the classic off-by-one and overflow bugs.',
      ['sorting and searching']),
+    ('bfs-dfs', 'Breadth-First and Depth-First Search',
+     'The two ways to visit every vertex of a graph in O(V + E): a queue gives shortest paths in edges and layers by distance, a stack gives discovery and finish times, edge types, cycles and topological order, without recursion.',
+     ['graphs']),
 ]
