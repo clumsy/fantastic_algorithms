@@ -591,6 +591,9 @@ TEXT = {
 "pigeonhole": (
  "$O(n)$ to find the run divisible by $n$; about $\\sqrt{\\pi N / 2}$ hash evaluations to find a collision among $N$ outputs.",
  "$O(n)$ for the remainders seen; $O(\\sqrt N)$ for the collision table, or $O(1)$ with cycle detection."),
+"lp-duality": (
+ "Solving the dual costs the same as the primal; the simplex method's final table contains both. Checking a certificate is $O(mn)$.",
+ "$O(mn)$ for the table."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -792,4 +795,5 @@ SHORT = {
 "prefix-sums": ("$O(1)$ per query", "$O(n)$"),
 "greedy-exchange": ("$O(n \\log n)$", "$O(n)$"),
 "pigeonhole": ("$O(\\sqrt N)$ expected", "$O(\\sqrt N)$"),
+"lp-duality": ("$O(mn)$ to check", "$O(mn)$"),
 }

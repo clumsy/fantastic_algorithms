@@ -596,4 +596,7 @@ POSTS = [
     ('pigeonhole', 'The Pigeonhole Principle and the Birthday Paradox',
      'n + 1 items in n boxes force a repeat, and random items repeat after about √n: finding a run with sum divisible by n, the rho shape of iteration, why b-bit hashes give b/2 bits of collision resistance, and collision search.',
      ['combinatorics', 'randomized', 'hashing']),
+    ('lp-duality', 'Linear Programming Duality',
+     'Every linear program has a twin whose solutions bound it and whose optimum equals it: weak and strong duality, complementary slackness, certificates of optimality, shadow prices, the assignment dual and the minimax theorem.',
+     ['numeric', 'graphs']),
 ]

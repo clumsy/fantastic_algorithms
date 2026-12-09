@@ -161,4 +161,7 @@ PREREQS = [
     ('cycle-detection', 'pigeonhole', 'why iterating a function on a finite set must repeat'),
     ('top-trading-cycles', 'pigeonhole', 'why following the pointers must close a cycle'),
     ('pigeonhole', 'prefix-sums', 'the prefix sums whose remainders must collide'),
+    ('hungarian', 'lp-duality', 'the potentials, which are the dual prices'),
+    ('multiplicative-weights', 'lp-duality', 'zero-sum games and the minimax theorem'),
+    ('lp-duality', 'simplex', 'the linear programs and the simplex method that solves both'),
 ]
