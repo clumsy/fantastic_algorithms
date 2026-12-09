@@ -313,4 +313,5 @@ PAIRS = [
     ('bfs-dfs', 'union-find', 'connected components by merging sets as edges arrive, instead of searching', 'connected components by searching the graph'),
     ('prefix-sums', 'sliding-window', 'windows that move by one item, when values are not negative', 'sums of any range, and counting with negative values'),
     ('greedy-exchange', 'dynamic-programming', 'what to use when no greedy rule is safe, as for coins 1, 3, 4', 'when one choice at a time is enough, and how to prove it'),
+    ('pigeonhole', 'sha-256', 'a hash whose 256 bits give 128 bits of collision resistance', 'why a b-bit hash resists collisions only up to about 2^(b/2) tries'),
 ]

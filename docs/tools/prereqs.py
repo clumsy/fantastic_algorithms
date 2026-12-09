@@ -158,4 +158,7 @@ PREREQS = [
     ('johnson-scheduling', 'greedy-exchange', 'the exchange argument, for two machines'),
     ('approximation-algorithms', 'greedy-exchange', 'greedy rules, here good but not optimal'),
     ('online-matching', 'greedy-exchange', 'the greedy baseline it improves on'),
+    ('cycle-detection', 'pigeonhole', 'why iterating a function on a finite set must repeat'),
+    ('top-trading-cycles', 'pigeonhole', 'why following the pointers must close a cycle'),
+    ('pigeonhole', 'prefix-sums', 'the prefix sums whose remainders must collide'),
 ]

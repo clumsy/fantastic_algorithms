@@ -593,4 +593,7 @@ POSTS = [
     ('greedy-exchange', 'Greedy Algorithms and Exchange Arguments',
      "When committing to one choice at a time is optimal, and how to prove it by swapping: Smith's ratio rule for weighted completion time, Jackson's earliest due date for lateness, and where largest-coin-first fails.",
      ['sorting and searching']),
+    ('pigeonhole', 'The Pigeonhole Principle and the Birthday Paradox',
+     'n + 1 items in n boxes force a repeat, and random items repeat after about √n: finding a run with sum divisible by n, the rho shape of iteration, why b-bit hashes give b/2 bits of collision resistance, and collision search.',
+     ['combinatorics', 'randomized', 'hashing']),
 ]

@@ -588,6 +588,9 @@ TEXT = {
 "greedy-exchange": (
  "$O(n \\log n)$ for both scheduling rules: one sort.",
  "$O(n)$."),
+"pigeonhole": (
+ "$O(n)$ to find the run divisible by $n$; about $\\sqrt{\\pi N / 2}$ hash evaluations to find a collision among $N$ outputs.",
+ "$O(n)$ for the remainders seen; $O(\\sqrt N)$ for the collision table, or $O(1)$ with cycle detection."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -788,4 +791,5 @@ SHORT = {
 "master-theorem": ("$O(1)$", "$O(1)$"),
 "prefix-sums": ("$O(1)$ per query", "$O(n)$"),
 "greedy-exchange": ("$O(n \\log n)$", "$O(n)$"),
+"pigeonhole": ("$O(\\sqrt N)$ expected", "$O(\\sqrt N)$"),
 }
