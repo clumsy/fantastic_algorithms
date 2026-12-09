@@ -937,6 +937,34 @@ p.reading-order {
     fill: var(--muted);
     fill-opacity: 0.6;
 }
+/* hovering a post (readpaths.py's script): its arrows in and out stand out, the rest of the drawing fades */
+.reading-map svg.focus .link, .reading-map svg.focus .node {
+    opacity: 0.3;
+    transition: opacity 0.15s;
+}
+.reading-map svg.focus .link.into, .reading-map svg.focus .link.out,
+.reading-map svg.focus .node.current, .reading-map svg.focus .node.near {
+    opacity: 1;
+}
+.reading-map .node.current rect {
+    stroke: var(--link);
+    stroke-width: 2.5;
+}
+.reading-map .link.into .edge, .reading-map .link.out .edge {
+    stroke: var(--link);
+    stroke-opacity: 1;
+    stroke-width: 2.5;
+}
+.reading-map .link.into .arrow, .reading-map .link.out .arrow {
+    fill: var(--link);
+    fill-opacity: 1;
+}
+.reading-map .link.out .edge {
+    stroke-dasharray: 6 3;
+}
+.reading-map .node.near rect {
+    stroke: var(--link);
+}
 ul.reading-alone {
     columns: 2;
     font-size: 0.8em;

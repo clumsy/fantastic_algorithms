@@ -184,8 +184,8 @@ def draw(g):
             mx = (x1 + x2) / 2
             d += f" C{mx:.0f},{y1:.0f} {mx:.0f},{y2:.0f} {x2 - (6 if isinstance(b, str) else 20):.0f},{y2:.0f}"
         x2, y2 = x(s), mid(s)
-        out.append(f'<path class="edge" d="{d}"><title>{esc(titles[s])} needs {esc(why[(s, f)])}</title></path>'
-                   f'<path class="arrow" d="M{x2 - 7:.0f},{y2 - 4:.0f} L{x2:.0f},{y2:.0f} L{x2 - 7:.0f},{y2 + 4:.0f} z"/>')
+        out.append(f'<g class="link" data-from="{f}" data-to="{s}"><path class="edge" d="{d}"><title>{esc(titles[s])} needs {esc(why[(s, f)])}</title></path>'
+                   f'<path class="arrow" d="M{x2 - 7:.0f},{y2 - 4:.0f} L{x2:.0f},{y2:.0f} L{x2 - 7:.0f},{y2 + 4:.0f} z"/></g>')
     for s in g:
         lines = wrap(titles[s])
         text = "".join(f'<tspan x="{x(s) + BOX_W / 2:.0f}" y="{y[s] + PAD + LINE_H * (k + 0.78):.0f}">{esc(t)}</tspan>' for k, t in enumerate(lines))
@@ -224,13 +224,42 @@ page = f"""<!doctype html>
       <nav class="home"><a href="index.html">← All posts</a></nav>
       <div id="content">
         <h1>Reading Paths</h1>
-        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
+        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over a post to highlight its arrows, or over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
 {chr(10).join(sections)}
         <h3>Posts that stand alone</h3>
         <p>These posts need nothing else from this site.</p>
         <ul class="reading-alone">{alone_list}</ul>
       </div>
     </div>
+    <script>
+    // hovering or focusing a post highlights the arrows into it (what to read first) and out of it (what it leads
+    // to), and the posts at their other ends; everything else in that drawing fades
+    document.querySelectorAll('.reading-map svg').forEach(function (svg) {{
+        var links = svg.querySelectorAll('.link');
+        function show(id) {{
+            svg.classList.add('focus');
+            svg.getElementById(id).classList.add('current');
+            links.forEach(function (l) {{
+                var into = l.dataset.to === id, out = l.dataset.from === id;
+                l.classList.toggle('into', into); l.classList.toggle('out', out);
+                if (into) svg.getElementById(l.dataset.from).classList.add('near');
+                if (out) svg.getElementById(l.dataset.to).classList.add('near');
+            }});
+        }}
+        function clear() {{
+            svg.classList.remove('focus');
+            links.forEach(function (l) {{ l.classList.remove('into', 'out'); }});
+            svg.querySelectorAll('.near, .current').forEach(function (n) {{ n.classList.remove('near', 'current'); }});
+        }}
+        svg.querySelectorAll('a').forEach(function (a) {{
+            var id = a.querySelector('.node').id;
+            a.addEventListener('mouseenter', function () {{ show(id); }});
+            a.addEventListener('focus', function () {{ show(id); }});
+            a.addEventListener('mouseleave', clear);
+            a.addEventListener('blur', clear);
+        }});
+    }});
+    </script>
   </body>
 </html>
 """
