@@ -146,4 +146,9 @@ PREREQS = [
     ('monotonic-queue', 'amortised-analysis', 'the aggregate count: each index pushed once and popped at most once'),
     ('union-find', 'amortised-analysis', 'amortised bounds per operation'),
     ('suffix-automaton', 'amortised-analysis', 'the amortised argument for linear construction'),
+    ('karatsuba', 'master-theorem', 'the recurrence 3T(n/2) + O(n)'),
+    ('closest-pair', 'master-theorem', 'the recurrence 2T(n/2) + O(n)'),
+    ('counting-inversions', 'master-theorem', 'the recurrence 2T(n/2) + O(n)'),
+    ('fft', 'master-theorem', 'splitting into two half-size problems at every level'),
+    ('van-emde-boas', 'master-theorem', 'the recurrence T(U) = T(√U) + O(1), by changing variables'),
 ]

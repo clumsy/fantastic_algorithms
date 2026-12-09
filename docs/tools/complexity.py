@@ -579,6 +579,9 @@ TEXT = {
 "amortised-analysis": (
  "$O(1)$ amortised per push or pop on the doubling array (at most $3$ steps), and per increment of a binary counter (at most $2$ flips); single operations can cost $O(n)$.",
  "At most $4$ slots per item for the array that shrinks at a quarter full."),
+"master-theorem": (
+ "Reading off the answer is $O(1)$; the recurrence it solves describes an algorithm's running time.",
+ "The recursion depth is $\\log_b n$ levels."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -776,4 +779,5 @@ SHORT = {
 "dijkstra": ("$O((V + E) \\log V)$", "$O(V + E)$"),
 "avl-tree": ("$O(\\log n)$", "$O(n)$"),
 "amortised-analysis": ("$O(1)$ amortised", "$O(n)$"),
+"master-theorem": ("$O(1)$", "$O(1)$"),
 }

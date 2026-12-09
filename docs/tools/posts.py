@@ -584,4 +584,7 @@ POSTS = [
     ('amortised-analysis', 'Amortised Analysis',
      'Bounding a whole sequence of operations when single ones are sometimes expensive: the aggregate, accounting and potential methods on a doubling array, a binary counter and multipop, and why shrinking at half thrashes.',
      ['data structures']),
+    ('master-theorem', 'Divide-and-Conquer Recurrences',
+     'Solving T(n) = a T(n/b) + f(n) with the recursion tree and the master theorem: leaves dominate, every level equal, or root dominates, with Karatsuba, merge sort and Strassen, uneven splits and changing variables.',
+     ['numeric']),
 ]
