@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="640pt" height="290pt" viewBox="0 0 640 290" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a8a2a" stroke="#2a8a2a"/></marker></defs>
+<path d="M168.5,64.72243186433546 L233.7724133595217,177.77756813566455" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<path d="M242.2724133595217,175.5 L242.27241335952166,114.5" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<path d="M225.27241335952166,97.5 L94.72758664047834,97.5" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<path d="M86.22758664047834,112.22243186433546 L151.5,225.27756813566455" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<path d="M145.27756813566455,231.5 L92.45001850481381,201.00000000000006" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<path d="M86.22758664047835,177.7775681356646 L151.5,64.72243186433546" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+<circle cx="160.0" cy="50.0" r="15" fill="white" stroke="red" stroke-width="2"/>
+<text x="160.0" y="55.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">1</text>
+<circle cx="242.27241335952166" cy="97.5" r="15" fill="white" stroke="red" stroke-width="2"/>
+<text x="242.27241335952166" y="102.5" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">2</text>
+<circle cx="242.2724133595217" cy="192.5" r="15" fill="white" stroke="red" stroke-width="2"/>
+<text x="242.2724133595217" y="197.5" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">3</text>
+<circle cx="160.0" cy="240.0" r="15" fill="white" stroke="red" stroke-width="2"/>
+<text x="160.0" y="245.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">4</text>
+<circle cx="77.72758664047835" cy="192.50000000000006" r="15" fill="white" stroke="red" stroke-width="2"/>
+<text x="77.72758664047835" y="197.50000000000006" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">5</text>
+<circle cx="77.72758664047834" cy="97.5" r="15" fill="white" stroke="red" stroke-width="2"/>
+<text x="77.72758664047834" y="102.5" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">6</text>
+<text x="160" y="26" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">x → 3x mod 7</text>
+<text x="160" y="278" text-anchor="middle" font-family="Times,serif" font-size="12" fill="red">order 6: 1, 3, 2, 6, 4, 5 (every residue)</text>
+<path d="M494.7224318643355,58.5 L547.5499814951862,89.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+<path d="M553.7724133595217,112.22243186433546 L488.5,225.27756813566455" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+<path d="M480.0,223.0 L480.0,67.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+<circle cx="480.0" cy="50.0" r="15" fill="white" stroke="blue" stroke-width="2"/>
+<text x="480.0" y="55.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">1</text>
+<circle cx="562.2724133595217" cy="97.5" r="15" fill="white" stroke="blue" stroke-width="2"/>
+<text x="562.2724133595217" y="102.5" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">2</text>
+<circle cx="562.2724133595217" cy="192.5" r="15" fill="white" stroke="#999999" stroke-width="1"/>
+<text x="562.2724133595217" y="197.5" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">3</text>
+<circle cx="480.0" cy="240.0" r="15" fill="white" stroke="blue" stroke-width="2"/>
+<text x="480.0" y="245.0" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">4</text>
+<circle cx="397.72758664047836" cy="192.50000000000006" r="15" fill="white" stroke="#999999" stroke-width="1"/>
+<text x="397.72758664047836" y="197.50000000000006" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">5</text>
+<circle cx="397.7275866404783" cy="97.5" r="15" fill="white" stroke="#999999" stroke-width="1"/>
+<text x="397.7275866404783" y="102.5" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">6</text>
+<text x="480" y="26" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">x → 2x mod 7</text>
+<text x="480" y="278" text-anchor="middle" font-family="Times,serif" font-size="12" fill="blue">order 3: 1, 2, 4 (a subgroup)</text>
+</svg>

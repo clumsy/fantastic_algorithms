@@ -87,8 +87,6 @@ PREREQS = [
     ("stern-brocot", "extended-euclid", "the Euclidean algorithm, whose quotients are the continued fraction"),
     ("chinese-remainder", "extended-euclid", "inverses from Bézout coefficients"),
     ("modular-inverse", "extended-euclid", "inverses from Bézout coefficients"),
-    ("modular-inverse", "binary-exponentiation", "Fermat inverses as powers"),
-    ("miller-rabin", "binary-exponentiation", "modular powers"),
     ("pollard-rho", "cycle-detection", "Floyd's tortoise and hare"),
     ("lucas-theorem", "chinese-remainder", "combining prime powers"),
     ("lucas-theorem", "modular-inverse", "dividing by factorials mod p"),
@@ -179,4 +177,7 @@ PREREQS = [
     ('huffman-coding', 'entropy', 'the entropy bound it comes within one bit of'),
     ('knuth-yao', 'entropy', 'the entropy bound on the coin flips a sampler needs'),
     ('perfect-hashing', 'entropy', 'the counting bound on the bits a set of keys needs'),
+    ('modular-inverse', 'fermat-euler', 'Fermat inverses as a^(p−2)'),
+    ('miller-rabin', 'fermat-euler', 'the Fermat congruence it starts from'),
+    ('fermat-euler', 'binary-exponentiation', 'the square and multiply that makes the powers cheap'),
 ]

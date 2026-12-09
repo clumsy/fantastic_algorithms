@@ -603,6 +603,9 @@ TEXT = {
 "entropy": (
  "$O(k)$ to compute the entropy of $k$ symbol frequencies; the bounds themselves are about other algorithms.",
  "$O(k)$."),
+"fermat-euler": (
+ "$O(\\log e)$ multiplications for $a^e \\bmod n$; finding the order of $a$ needs the factors of $\\varphi(n)$.",
+ "$O(1)$ numbers."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -808,4 +811,5 @@ SHORT = {
 "monte-carlo": ("$O(n)$, error $\\sigma/\\sqrt n$", "$O(1)$"),
 "tail-bounds": ("$O(\\log(1/\\varepsilon))$ runs", "$O(r)$"),
 "entropy": ("$O(k)$", "$O(k)$"),
+"fermat-euler": ("$O(\\log e)$", "$O(1)$"),
 }

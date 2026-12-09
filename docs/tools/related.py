@@ -315,4 +315,6 @@ PAIRS = [
     ('greedy-exchange', 'dynamic-programming', 'what to use when no greedy rule is safe, as for coins 1, 3, 4', 'when one choice at a time is enough, and how to prove it'),
     ('pigeonhole', 'sha-256', 'a hash whose 256 bits give 128 bits of collision resistance', 'why a b-bit hash resists collisions only up to about 2^(b/2) tries'),
     ('entropy', 'binary-search', 'a search that meets the counting bound exactly', 'why log2(n + 1) probes are the fewest possible'),
+    ('fermat-euler', 'rsa', "the cipher whose decryption is Euler's theorem", 'why decryption undoes encryption'),
+    ('fermat-euler', 'diffie-hellman', 'a protocol living in the cycle of powers of a generator', 'orders, generators and primitive roots'),
 ]
