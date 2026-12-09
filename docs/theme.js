@@ -9,7 +9,8 @@
         georgia: { label: 'Georgia', css: "Georgia, 'DejaVu Serif', serif" },
         charter: { label: 'Charter', css: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif" },
         sans: { label: 'Sans', css: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
-        mono: { label: 'Mono', css: "'Source Code Pro', Menlo, Consolas, monospace" }
+        mono: { label: 'Mono', css: "'Source Code Pro', Menlo, Consolas, monospace" },
+        ember: { label: 'Ember Modern Mono', css: "'Ember Modern Mono', 'Amazon Ember Mono', 'Source Code Pro', Menlo, Consolas, monospace" }   // shows only where installed; not served by the site
     };
     var DEFAULT_FONT = 'iowan';
     // name: [default, min, max, step, unit]
