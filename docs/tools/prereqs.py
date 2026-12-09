@@ -125,4 +125,10 @@ PREREQS = [
     ('aho-corasick', 'bfs-dfs', 'building the failure links in breadth-first order'),
     ('retrograde-analysis', 'bfs-dfs', 'the breadth-first search, run backwards from finished positions'),
     ('lowest-common-ancestor', 'bfs-dfs', 'the depth-first walk behind the Euler tour'),
+    ('skew-heap', 'binary-heap', 'the priority queue it improves on by melding'),
+    ('huffman-coding', 'binary-heap', 'the priority queue of the lightest trees'),
+    ('weighted-reservoir', 'binary-heap', 'the min-heap of the k largest keys'),
+    ('timing-wheels', 'binary-heap', 'the priority queue of timers it replaces'),
+    ('prufer-code', 'binary-heap', 'the min-heap of the current leaves'),
+    ('treap', 'binary-heap', 'the heap property, here on random priorities'),
 ]

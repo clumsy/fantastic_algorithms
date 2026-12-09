@@ -572,4 +572,7 @@ POSTS = [
     ('bfs-dfs', 'Breadth-First and Depth-First Search',
      'The two ways to visit every vertex of a graph in O(V + E): a queue gives shortest paths in edges and layers by distance, a stack gives discovery and finish times, edge types, cycles and topological order, without recursion.',
      ['graphs']),
+    ('binary-heap', 'Binary Heaps',
+     "The usual priority queue: a complete binary tree in an array with children at 2i + 1 and 2i + 2, sift up and sift down in O(log n), Floyd's linear-time heapify, heapsort, the top k of a stream and decrease-key.",
+     ['data structures', 'sorting and searching']),
 ]

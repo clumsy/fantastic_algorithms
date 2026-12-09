@@ -567,6 +567,9 @@ TEXT = {
 "bfs-dfs": (
  "$O(V + E)$ for either search: each vertex is entered once and each edge looked at once from each end it can be followed from.",
  "$O(V)$ for the queue or the stack and the per-vertex marks, besides the graph."),
+"binary-heap": (
+ "$O(\\log n)$ to push or pop, $O(1)$ to peek, $O(n)$ to build from $n$ items (under $2n$ comparisons), $O(n \\log n)$ for heapsort.",
+ "$n$ array slots, no pointers; $O(1)$ extra for heapsort, $O(n)$ more for the positions of an indexed heap."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -760,4 +763,5 @@ SHORT = {
 "chacha20": ("$O(n)$", "$O(1)$"),
 "binary-search": ("$O(\\log n)$", "$O(1)$"),
 "bfs-dfs": ("$O(V + E)$", "$O(V)$"),
+"binary-heap": ("$O(\\log n)$", "$O(n)$"),
 }
