@@ -575,4 +575,7 @@ POSTS = [
     ('binary-heap', 'Binary Heaps',
      "The usual priority queue: a complete binary tree in an array with children at 2i + 1 and 2i + 2, sift up and sift down in O(log n), Floyd's linear-time heapify, heapsort, the top k of a stream and decrease-key.",
      ['data structures', 'sorting and searching']),
+    ('dijkstra', "Dijkstra's Algorithm",
+     'Shortest paths from one vertex when no edge weight is negative: settle the closest unsettled vertex and relax its edges, with a binary heap and lazy deletion in O((V + E) log V), or an array scan in O(V²) for dense graphs.',
+     ['graphs']),
 ]

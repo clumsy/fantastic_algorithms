@@ -1,0 +1,23 @@
+graph g {
+  layout=neato;
+  node [fontname="Times", shape=circle, width=0.5, fixedsize=true];
+  edge [fontname="Times", fontsize=11];
+  s [pos="0.00,1.10!", label=<s<br/><font point-size="10">0</font>>, xlabel=<<font point-size="9" color="gray">1</font>>, color=red, fontcolor=red, penwidth=2];
+  a [pos="1.69,2.20!", label=<a<br/><font point-size="10">2</font>>, xlabel=<<font point-size="9" color="gray">2</font>>];
+  b [pos="2.08,0.66!", label=<b<br/><font point-size="10">3</font>>, xlabel=<<font point-size="9" color="gray">3</font>>];
+  c [pos="3.38,-0.44!", label=<c<br/><font point-size="10">6</font>>, xlabel=<<font point-size="9" color="gray">5</font>>];
+  d [pos="4.03,1.76!", label=<d<br/><font point-size="10">5</font>>, xlabel=<<font point-size="9" color="gray">4</font>>];
+  e [pos="5.20,0.33!", label=<e<br/><font point-size="10">7</font>>, xlabel=<<font point-size="9" color="gray">6</font>>];
+  t [pos="6.50,1.54!", label=<t<br/><font point-size="10">10</font>>, xlabel=<<font point-size="9" color="gray">7</font>>];
+  s -- a [label="2", color=red, fontcolor=red, penwidth=2];
+  s -- b [label="5", color=gray];
+  s -- c [label="9", color=gray];
+  a -- b [label="1", color=red, fontcolor=red, penwidth=2];
+  a -- d [label="7", color=gray];
+  b -- c [label="3", color=red, fontcolor=red, penwidth=2];
+  b -- d [label="2", color=red, fontcolor=red, penwidth=2];
+  c -- e [label="2", color=gray];
+  d -- e [label="2", color=red, fontcolor=red, penwidth=2];
+  d -- t [label="5", color=red, fontcolor=red, penwidth=2];
+  e -- t [label="6", color=gray];
+}

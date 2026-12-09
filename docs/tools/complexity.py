@@ -570,6 +570,9 @@ TEXT = {
 "binary-heap": (
  "$O(\\log n)$ to push or pop, $O(1)$ to peek, $O(n)$ to build from $n$ items (under $2n$ comparisons), $O(n \\log n)$ for heapsort.",
  "$n$ array slots, no pointers; $O(1)$ extra for heapsort, $O(n)$ more for the positions of an indexed heap."),
+"dijkstra": (
+ "$O((V + E) \\log V)$ with a binary heap; $O(V^2)$ with an array scan, better when $E$ is near $V^2$; $O(E + V \\log V)$ with a Fibonacci heap.",
+ "$O(V)$ for distances and parents, plus up to $E + 1$ heap entries with lazy deletion."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -764,4 +767,5 @@ SHORT = {
 "binary-search": ("$O(\\log n)$", "$O(1)$"),
 "bfs-dfs": ("$O(V + E)$", "$O(V)$"),
 "binary-heap": ("$O(\\log n)$", "$O(n)$"),
+"dijkstra": ("$O((V + E) \\log V)$", "$O(V + E)$"),
 }

@@ -118,7 +118,6 @@ PREREQS = [
     ('pareto-front', 'binary-search', 'the binary search on the staircase in three dimensions'),
     ('ternary-search', 'binary-search', 'binary search on the slope, and the halving invariant'),
     ('shortest-cycle', 'bfs-dfs', 'a breadth-first search from every vertex'),
-    ('zero-one-bfs', 'bfs-dfs', 'the breadth-first queue, kept sorted by distance'),
     ('hopcroft-karp', 'bfs-dfs', 'the BFS layers and the DFS along them in each phase'),
     ('dinic', 'bfs-dfs', 'the level graph from a BFS and blocking flow by DFS'),
     ('tarjan-scc', 'bfs-dfs', 'the depth-first search and its back edges'),
@@ -131,4 +130,9 @@ PREREQS = [
     ('timing-wheels', 'binary-heap', 'the priority queue of timers it replaces'),
     ('prufer-code', 'binary-heap', 'the min-heap of the current leaves'),
     ('treap', 'binary-heap', 'the heap property, here on random priorities'),
+    ('a-star', 'dijkstra', "the search that A* guides with an estimate"),
+    ('zero-one-bfs', 'dijkstra', "the priority queue it replaces with a double-ended queue"),
+    ('min-cost-flow', 'dijkstra', 'the Dijkstra run in each round'),
+    ('dijkstra', 'binary-heap', 'the priority queue of tentative distances'),
+    ('dijkstra', 'bfs-dfs', 'breadth-first search, which it generalises to weights'),
 ]
