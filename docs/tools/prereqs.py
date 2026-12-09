@@ -151,4 +151,7 @@ PREREQS = [
     ('counting-inversions', 'master-theorem', 'the recurrence 2T(n/2) + O(n)'),
     ('fft', 'master-theorem', 'splitting into two half-size problems at every level'),
     ('van-emde-boas', 'master-theorem', 'the recurrence T(U) = T(√U) + O(1), by changing variables'),
+    ('fenwick-tree', 'prefix-sums', 'prefix sums, here kept up to date under changes'),
+    ('divide-and-conquer-dp', 'prefix-sums', 'segment costs in O(1) from prefix sums'),
+    ('alias-method', 'prefix-sums', 'the cumulative-sum sampler it improves on'),
 ]

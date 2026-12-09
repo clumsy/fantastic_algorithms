@@ -582,6 +582,9 @@ TEXT = {
 "master-theorem": (
  "Reading off the answer is $O(1)$; the recurrence it solves describes an algorithm's running time.",
  "The recursion depth is $\\log_b n$ levels."),
+"prefix-sums": (
+ "$O(n)$ to build, $O(1)$ per range sum; $O(1)$ per range addition and $O(n)$ to apply them all; $O(hw)$ and $O(1)$ per rectangle in two dimensions.",
+ "$O(n)$, or $O(hw)$ for a grid."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -780,4 +783,5 @@ SHORT = {
 "avl-tree": ("$O(\\log n)$", "$O(n)$"),
 "amortised-analysis": ("$O(1)$ amortised", "$O(n)$"),
 "master-theorem": ("$O(1)$", "$O(1)$"),
+"prefix-sums": ("$O(1)$ per query", "$O(n)$"),
 }

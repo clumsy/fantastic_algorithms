@@ -311,4 +311,5 @@ PAIRS = [
     ('chacha20', 'xor-filter', 'another structure that rests on XOR', None),
     ('binary-search', 'ternary-search', 'the extreme of a unimodal function, by a similar halving', 'the boundary of a monotone condition'),
     ('bfs-dfs', 'union-find', 'connected components by merging sets as edges arrive, instead of searching', 'connected components by searching the graph'),
+    ('prefix-sums', 'sliding-window', 'windows that move by one item, when values are not negative', 'sums of any range, and counting with negative values'),
 ]
