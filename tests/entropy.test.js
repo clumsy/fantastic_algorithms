@@ -23,8 +23,32 @@ module.exports = (C, { R }) => {
     for (const m of [10, 100, 1000]) ok(C.mergeSortWorst(m) >= Math.ceil(C.log2Factorial(m)), 'merge sort above the bound');
     const lb = C.log2Factorial(1000), ms = C.mergeSortWorst(1000);
     ok(ms / lb < 1.06, 'merge sort ' + ms + ' ' + lb);
+    // cross-entropy = entropy + KL, KL >= 0 with equality only at q = p, and it is not symmetric
+    let asym = 0;
+    for (let t = 0; t < 1000; t++) {
+        const k = 2 + R(10), p = C.normalise(Array.from({ length: k }, () => R(50))), q = C.normalise(Array.from({ length: k }, () => 1 + R(50)));
+        if (p.every(x => x === 0)) continue;
+        const ce = C.crossEntropy(p, q), d = C.klDivergence(p, q);
+        ok(Math.abs(ce - (C.entropy(p) + d)) < 1e-9 && d >= -1e-12, 'H(p, q) = H(p) + D(p || q) >= H(p)');
+        ok(Math.abs(C.klDivergence(p, p)) < 1e-12, 'D(p || p) = 0');
+        // Shannon lengths built for q, used on p, cost between H(p, q) and H(p, q) + 1; no prefix code beats H(p)
+        const L = C.averageLength(p, C.shannonLengths(q));
+        ok(L >= ce - 1e-9 && L < ce + 1 + 1e-9 && C.averageLength(p, C.huffmanLengths(q)) >= C.entropy(p) - 1e-9, 'mismatched code cost');
+        if (p.every(x => x > 0) && Math.abs(C.klDivergence(q, p) - d) > 1e-3) asym++;
+    }
+    ok(asym > 500, 'asymmetric ' + asym);
+    ok(C.klDivergence([0.5, 0.5], [1, 0]) === Infinity && C.crossEntropy([0.5, 0.5], [1, 0]) === Infinity, 'zero probability for a real symbol');
+    // coding one text with another's frequencies
+    const mm = C.mismatch('the quick brown fox jumps over the lazy dog', 'pack my box with five dozen liquor jugs');
+    ok(mm.borrowedBits >= mm.ownBits - 1e-9 && Math.abs(mm.crossH - mm.H - mm.kl) < 1e-9 && isFinite(mm.crossH), 'mismatch ' + JSON.stringify([mm.ownBits, mm.borrowedBits]));
+    // KL is the exact exponent of a binomial tail: -(1/n) ln P(Bin(n, 0.1) >= 0.2 n) tends to D(0.2 || 0.1) = 0.0444 nats
+    const Dn = C.klBernoulliNats(0.2, 0.1), rates = [100, 1000, 10000].map(n => -Math.log(C.binomialTailLocal(n, 0.1, 0.2 * n)) / n);
+    ok(Math.abs(Dn - 0.04440) < 1e-4 && rates.every(r => r > Dn) && Math.abs(rates[2] - Dn) < 0.001, 'Chernoff exponent ' + rates + ' ' + Dn);
+    for (const n of [100, 1000]) ok(C.binomialTailLocal(n, 0.1, 0.2 * n) <= Math.exp(-n * Dn) + 1e-300, 'Chernoff-KL bound holds');
+    // the minimal perfect hashing bound tends to log2 e bits per key
+    ok(Math.abs(C.mphfBitsPerKey(1e6) - Math.LOG2E) < 1e-4 && C.mphfBitsPerKey(100) < Math.LOG2E, 'log2 e ' + C.mphfBitsPerKey(1e6));
     // English text
     const text = 'the quick brown fox jumps over the lazy dog and then the dog sleeps while the fox runs away into the woods';
     const e = C.entropyOfText(text);
-    return 'for 500 random sources, H <= Huffman <= Shannon < H + 1 and both codes satisfy Kraft; a 0.9 coin has entropy 0.469 bits, Huffman on blocks of 1, 4 and 8 tosses used ' + b1.toFixed(3) + ', ' + b4.toFixed(3) + ' and ' + b8.toFixed(3) + ' bits per toss; sorting 1,000 items needs at least ' + Math.ceil(lb) + ' comparisons and merge sort uses at most ' + ms + '; a sample sentence has ' + e.H.toFixed(2) + ' bits per character over ' + e.counts.size + ' symbols';
+    return 'H(p, q) = H(p) + D(p || q) with D >= 0 on 1,000 random pairs, and a code built for q costs between H(p, q) and H(p, q) + 1 bits on p; -(1/n) ln of the binomial tail at twice the mean of Bin(n, 0.1) fell to ' + rates[2].toFixed(4) + ' at n = 10,000, against D(0.2 || 0.1) = ' + Dn.toFixed(4) + ' nats; for 500 random sources, H <= Huffman <= Shannon < H + 1 and both codes satisfy Kraft; a 0.9 coin has entropy 0.469 bits, Huffman on blocks of 1, 4 and 8 tosses used ' + b1.toFixed(3) + ', ' + b4.toFixed(3) + ' and ' + b8.toFixed(3) + ' bits per toss; sorting 1,000 items needs at least ' + Math.ceil(lb) + ' comparisons and merge sort uses at most ' + ms + '; a sample sentence has ' + e.H.toFixed(2) + ' bits per character over ' + e.counts.size + ' symbols';
 };

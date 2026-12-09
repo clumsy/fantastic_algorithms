@@ -13,8 +13,10 @@ this site measure themselves against it: <a href="../huffman-coding/index.html">
 coding</a> comes within one bit per symbol of the entropy, and
 <a href="../knuth-yao/index.html">Knuth and Yao</a> showed that turning
 fair coin flips into any distribution needs between $H$ and $H + 2$ flips
-on average. I like it because one formula measures both how much a
-message can be squeezed and how many questions an answer takes.</p>
+on average. Its two relatives, cross-entropy and the Kullback-Leibler
+divergence, measure what a code or a model built for the wrong
+probabilities costs. I like it because one formula measures both how
+much a message can be squeezed and how many questions an answer takes.</p>
 
 <h3 id="surprise-and-entropy">Surprise and Entropy</h3>
 <p>An event of probability $p$ carries $\log_2(1/p)$ bits of
@@ -46,6 +48,48 @@ not fall at every step, because the rounding loss varies with $k$.
 Arithmetic coding gets the same effect without building a code for every
 block.</p>
 
+<h3 id="cross-entropy-and-kl-divergence">Cross-Entropy and KL Divergence</h3>
+<p>A code is a bet on the probabilities. A codeword of length $\ell_i$
+fits a symbol of probability $q_i = 2^{-\ell_i}$. Coding a source $p$ with
+a code built for $q$ costs the <em>cross-entropy</em>
+$$H(p, q) = \sum_i p_i \log_2 \frac{1}{q_i} = H(p) + D(p \,\|\, q)$$
+bits per symbol, where
+$$D(p \,\|\, q) = \sum_i p_i \log_2 \frac{p_i}{q_i}$$
+is the <em>Kullback-Leibler divergence</em> of $q$ from $p$: the bits
+wasted per symbol by believing $q$ when the truth is $p$. Solomon
+Kullback and Richard Leibler introduced it in 1951.</p>
+<ul>
+<li><em>It is never negative</em>, and zero only when $q = p$. This is
+<em>Gibbs' inequality</em>. Since $\ln x \le x - 1$,
+$-D(p \,\|\, q) \ln 2 = \sum p_i \ln(q_i/p_i) \le \sum (q_i - p_i) \le 0$.
+It is the precise form of "no code beats the entropy".</li>
+<li><em>It is not symmetric.</em> Coding a fair coin with a code built for
+a $0.9$ coin wastes $0.737$ bits per toss; the reverse wastes $0.531$.
+$D$ measures surprise under the model, not a distance.</li>
+<li><em>A zero is fatal.</em> If $q_i = 0$ for a symbol that does occur,
+$D$ is infinite: the code has no codeword for it. That is why a code
+built from a sample of text gives every symbol some count, with add-one
+smoothing or an escape code, before Huffman coding text it has not
+seen.</li>
+<li><em>It is the loss function of machine learning.</em> The
+cross-entropy of the data under a model is the average log loss, and
+minimising it means minimising $D$ from the true distribution, since
+$H(p)$ does not depend on the model.</li>
+<li><em>It sets the tails of sums.</em> The probability that $n$ tosses of
+a $p$-coin show heads at least $an$ times, for $a &gt; p$, is
+$e^{-n D(a \| p) + o(n)}$ with $D$ in natural units. This is the exact
+exponent that the <a href="../tail-bounds/index.html">Chernoff bound</a>
+approximates. For $1{,}000$ tosses at $p = 0.1$, $e^{-nD(0.2 \| 0.1)}$
+bounds twice the mean by $5.2 \times 10^{-20}$, against a true
+$2.9 \times 10^{-21}$ and $3.3 \times 10^{-15}$ from the simpler form.</li>
+</ul>
+<p>In the demo below, coding the pangram "pack my box with five dozen
+liquor jugs" with a Huffman code built from the smoothed letter counts
+of the fox sentence above costs $4.62$ bits per character. Its own
+optimal code would cost $4.49$. The cross-entropy is $4.59$ against an
+entropy of $4.44$, so $D = 0.15$ bits per character is the price of the
+borrowed statistics.</p>
+
 <h3 id="counting-bounds">Counting Bounds</h3>
 <p>The same argument bounds algorithms that decide by yes-or-no questions.
 To tell apart $N$ possible answers, a decision tree needs $N$ leaves, so
@@ -58,7 +102,11 @@ that is what it uses. A structure that stores a set of $n$ keys out of a
 universe of $U$ needs at least $\log_2 \binom{U}{n}$ bits. That is why
 filters and <a href="../perfect-hashing/index.html">minimal perfect hash
 functions</a>, which throw the keys away and keep only a few bits per key,
-can be so much smaller than a hash table.</p>
+can be so much smaller than a hash table. Of the $n^n$ functions from $n$
+keys to $n$ slots, $n!$ are one-to-one, so naming a minimal perfect hash
+function takes at least $\log_2(n^n / n!) \approx n \log_2 e$ bits,
+$1.44$ bits per key, which is the bound practical constructions aim
+for.</p>
 <p>The demo's code checked $H \le$ Huffman $\le$ Shannon $&lt; H + 1$ and
 the Kraft inequality on $500$ random sources. For the $0.9$ coin,
 Huffman on blocks of $1$, $4$ and $8$ tosses used $1.000$, $0.493$ and
@@ -69,13 +117,16 @@ $0.476$ bits per toss.</p>
 kraft(lengths) = sum over i of 2^(-l_i)               // <= 1 iff a prefix code exists
 shannon_lengths(p) = ceil(log2(1 / p_i)) for each i  // H <= average < H + 1
 comparison_lower_bound(n) = ceil(log2(n!))           // ~ n log2 n - 1.44 n
+cross_entropy(p, q) = sum of p_i log2(1 / q_i)       // a code built for q, used on p
+kl(p, q) = cross_entropy(p, q) - entropy(p)          // >= 0, zero only if q = p
 </code></pre>
 
 <h3 id="demo">Demo</h3>
 <p>Below you can enter a text and see its entropy per character, the
 Huffman and Shannon code lengths it allows, and how many bits the whole
-text needs at the entropy. You can also see how coding blocks of tosses
-brings a biased coin close to its entropy.</p>
+text needs at the entropy. You can code a second text with the first
+text's statistics and see the cost of the mismatch, and see how coding
+blocks of tosses brings a biased coin close to its entropy.</p>
 '''
 demo_js = ESC + r'''
 
@@ -89,6 +140,13 @@ function enText() {
     out.innerHTML = N + ' characters, ' + syms.length + ' distinct: entropy <b>' + H.toFixed(3) + '</b> bits per character, so at least ' + Math.ceil(H * N) + ' bits for the text with any symbol-by-symbol code, against ' + 8 * new TextEncoder().encode(s).length + ' as UTF-8.<br/>Huffman averages ' + Lh.toFixed(3) + ' bits, Shannon\'s rounded lengths ' + Ls.toFixed(3) + ' (Kraft sums ' + kraftSum(hl).toFixed(3) + ' and ' + kraftSum(sl).toFixed(3) + ').<br/>' +
         order.map(i => escapeHtml(show(syms[i])) + ': p ' + p[i].toFixed(3) + ', ' + hl[i] + ' bits').join('; ') + (syms.length > 12 ? '; and ' + (syms.length - 12) + ' more' : '') + '.';
 }
+function enMismatch() {
+    const a = document.getElementById('ent').value, b = document.getElementById('ent2').value, out = document.getElementById('enmout');
+    if (!a.length || !b.length) { out.textContent = 'Enter both texts.'; return; }
+    const m = mismatch(a, b);
+    out.innerHTML = 'Second text: entropy ' + m.H.toFixed(3) + ' bits per character, its own Huffman code ' + m.ownBits.toFixed(3) + '.<br/>With the first text\'s letter counts, add-one smoothed over ' + m.syms.length + ' symbols: cross-entropy ' + m.crossH.toFixed(3) + ', so <b>D = ' + m.kl.toFixed(3) + '</b> bits per character wasted; a Huffman code built from those counts costs ' + m.borrowedBits.toFixed(3) + '.' +
+        (m.p.some((x, i) => x > 0 && normalise(jointCounts(a, b).pa)[i] === 0) ? ' Some of its characters never occur in the first text: without smoothing the cross-entropy would be infinite.' : '');
+}
 function enCoin() {
     const q = +document.getElementById('enp').value, out = document.getElementById('encout');
     if (!(q > 0 && q < 1)) { out.textContent = 'Use 0 < p < 1.'; return; }
@@ -101,6 +159,9 @@ demo_html = r'''
   <textarea id="ent" rows="3" cols="60">the quick brown fox jumps over the lazy dog and then the dog sleeps while the fox runs away into the woods</textarea><br/>
   <button onClick="enText()">Measure</button>
   <p id="enout"></p>
+  <textarea id="ent2" rows="2" cols="60">pack my box with five dozen liquor jugs</textarea><br/>
+  <button onClick="enMismatch()">Code it with the first text's statistics</button>
+  <p id="enmout"></p>
   <label>heads probability <input id="enp" size="5" value="0.9"/></label>
   <button onClick="enCoin()">Code blocks of tosses</button>
   <p id="encout"></p>
@@ -108,6 +169,7 @@ demo_html = r'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">A Mathematical Theory of Communication</a> - Shannon (1948), entropy and the source coding theorem.</li>',
  '<li>A Device for Quantizing, Grouping, and Coding Amplitude-Modulated Pulses - Kraft (1949), MIT master\'s thesis, the inequality.</li>',
- '<li>Elements of Information Theory - Cover and Thomas (second edition 2006), chapters 2 and 5.</li>',
+ '<li><a rel="external" href="https://doi.org/10.1214/aoms/1177729694">On Information and Sufficiency</a> - Kullback and Leibler (1951), the divergence.</li>',
+ '<li>Elements of Information Theory - Cover and Thomas (second edition 2006), chapters 2, 5 and 11, entropy, codes, and large deviations.</li>',
 ]
-page('entropy/index.html', 'Entropy and Information Lower Bounds', body, 'cores/entropy.js', demo_js, demo_html, 'enText(); enCoin();', further)
+page('entropy/index.html', 'Entropy and Information Lower Bounds', body, 'cores/entropy.js', demo_js, demo_html, 'enText(); enMismatch(); enCoin();', further)

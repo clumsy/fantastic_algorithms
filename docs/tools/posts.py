@@ -606,7 +606,7 @@ POSTS = [
      'How unlikely is a random quantity to land far from its mean: Markov, Chebyshev and Chernoff-Hoeffding, and how repeating a randomised algorithm, taking a majority vote or the median trick drives failure down exponentially.',
      ['randomized']),
     ('entropy', 'Entropy and Information Lower Bounds',
-     'How many bits information really needs: Shannon entropy, the Kraft inequality for prefix codes, why the best code is within one bit of H, coding blocks to close the gap, and counting bounds such as log2(n!) comparisons for sorting.',
+     'How many bits information really needs: Shannon entropy, the Kraft inequality, why the best code is within one bit of H, cross-entropy and KL divergence as the cost of wrong probabilities, and counting bounds such as log2(n!) comparisons for sorting.',
      ['combinatorics', 'strings']),
     ('fermat-euler', "Fermat's Little Theorem and Euler's Theorem",
      'a^(p−1) ≡ 1 mod a prime p and a^φ(n) ≡ 1 mod n: why multiplying every residue by a proves it, orders and primitive roots, inverses as powers, shrinking exponents, Carmichael numbers that fool the Fermat test, and why RSA decrypts.',
