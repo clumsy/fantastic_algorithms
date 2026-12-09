@@ -1,7 +1,8 @@
 """Add links between related posts, from related.py, to the end of each post's Further Reading list.
 
 Idempotent: the links it adds carry class="related" and are replaced on each run, so related.py
-is the source. A link is skipped when the post already links to that post anywhere else.
+is the source. A link is skipped when the post already links to that post anywhere else, except in
+the reading-order line under the title, which readpaths.py writes after this runs.
 """
 import html
 import os
@@ -34,9 +35,10 @@ for slug in titles:
         if links.get(slug):
             sys.exit(f"{slug}: no Further Reading list for its related links")
         continue
+    body = re.sub(r"<!-- reading -->.*?<!-- /reading -->", "", h2, flags=re.S)
     items = []
     for dst, why in links.get(slug, []):
-        if f'href="../{dst}/index.html' in h2:
+        if f'href="../{dst}/index.html' in body:
             continue
         items.append(f'\n<li class="related"><a href="../{dst}/index.html">{titles[dst]}</a> - {html.escape(why, quote=False)}.</li>')
     h2 = h2[:m.end(1)] + "".join(items) + h2[m.end(1):]
