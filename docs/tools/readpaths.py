@@ -224,7 +224,7 @@ page = f"""<!doctype html>
       <nav class="home"><a href="index.html">← All posts</a></nav>
       <div id="content">
         <h1>Reading Paths</h1>
-        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over a post to highlight its arrows, or over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
+        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over a post to highlight everything to read before it and what it leads to, or over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
 {chr(10).join(sections)}
         <h3>Posts that stand alone</h3>
         <p>These posts need nothing else from this site.</p>
@@ -232,18 +232,26 @@ page = f"""<!doctype html>
       </div>
     </div>
     <script>
-    // hovering or focusing a post highlights the arrows into it (what to read first) and out of it (what it leads
-    // to), and the posts at their other ends; everything else in that drawing fades
+    // hovering or focusing a post highlights everything to read before it: all its ancestors, with the arrows
+    // between them, and the arrows out of it to what it leads to (dashed); the rest of that drawing fades
     document.querySelectorAll('.reading-map svg').forEach(function (svg) {{
-        var links = svg.querySelectorAll('.link');
+        var links = Array.prototype.slice.call(svg.querySelectorAll('.link')), into = {{}};
+        links.forEach(function (l) {{ (into[l.dataset.to] = into[l.dataset.to] || []).push(l); }});
         function show(id) {{
             svg.classList.add('focus');
             svg.getElementById(id).classList.add('current');
+            var seen = {{}}, stack = [id];
+            seen[id] = true;
+            while (stack.length) {{                  // walk the prerequisites back to the first posts
+                var v = stack.pop();
+                (into[v] || []).forEach(function (l) {{
+                    l.classList.add('into');
+                    var u = l.dataset.from;
+                    if (!seen[u]) {{ seen[u] = true; stack.push(u); svg.getElementById(u).classList.add('near'); }}
+                }});
+            }}
             links.forEach(function (l) {{
-                var into = l.dataset.to === id, out = l.dataset.from === id;
-                l.classList.toggle('into', into); l.classList.toggle('out', out);
-                if (into) svg.getElementById(l.dataset.from).classList.add('near');
-                if (out) svg.getElementById(l.dataset.to).classList.add('near');
+                if (l.dataset.from === id) {{ l.classList.add('out'); svg.getElementById(l.dataset.to).classList.add('near'); }}
             }});
         }}
         function clear() {{

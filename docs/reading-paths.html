@@ -15,7 +15,7 @@
       <nav class="home"><a href="index.html">← All posts</a></nav>
       <div id="content">
         <h1>Reading Paths</h1>
-        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over a post to highlight its arrows, or over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
+        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over a post to highlight everything to read before it and what it leads to, or over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
 <h3>Breadth-First and Depth-First Search</h3>
 <p>Start with <a href="dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>, <a href="reservoir-sampling/index.html">Reservoir Sampling</a>, <a href="bitap/index.html">Bitap</a>, <a href="welford/index.html">Welford's Algorithm</a>, <a href="lyndon-factorization/index.html">Lyndon Factorization</a>, <a href="kmp/index.html">Knuth-Morris-Pratt</a>, <a href="predictive-text/index.html">Predictive Text</a>, <a href="eulerian-tour/index.html">Eulerian Tours</a>, <a href="polygon-area/index.html">Polygon Area and Point in Polygon</a>, <a href="gauss-jordan/index.html">Gauss-Jordan Elimination</a>, <a href="extended-euclid/index.html">Extended Euclid and the Chinese Remainder Theorem</a>, <a href="binary-exponentiation/index.html">Binary Exponentiation</a>, <a href="wilson/index.html">Wilson's Algorithm</a>, <a href="regret-matching/index.html">Regret Matching and CFR</a>, <a href="binary-search/index.html">Binary Search on a Predicate</a>, <a href="bfs-dfs/index.html">Breadth-First and Depth-First Search</a>, <a href="binary-heap/index.html">Binary Heaps</a>, <a href="avl-tree/index.html">AVL Trees</a>, <a href="amortised-analysis/index.html">Amortised Analysis</a>, <a href="master-theorem/index.html">Divide-and-Conquer Recurrences</a>, <a href="prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, <a href="greedy-exchange/index.html">Greedy Algorithms and Exchange Arguments</a>, <a href="entropy/index.html">Entropy and Information Lower Bounds</a>.</p>
 <div class="reading-map">
@@ -412,18 +412,26 @@
       </div>
     </div>
     <script>
-    // hovering or focusing a post highlights the arrows into it (what to read first) and out of it (what it leads
-    // to), and the posts at their other ends; everything else in that drawing fades
+    // hovering or focusing a post highlights everything to read before it: all its ancestors, with the arrows
+    // between them, and the arrows out of it to what it leads to (dashed); the rest of that drawing fades
     document.querySelectorAll('.reading-map svg').forEach(function (svg) {
-        var links = svg.querySelectorAll('.link');
+        var links = Array.prototype.slice.call(svg.querySelectorAll('.link')), into = {};
+        links.forEach(function (l) { (into[l.dataset.to] = into[l.dataset.to] || []).push(l); });
         function show(id) {
             svg.classList.add('focus');
             svg.getElementById(id).classList.add('current');
+            var seen = {}, stack = [id];
+            seen[id] = true;
+            while (stack.length) {                  // walk the prerequisites back to the first posts
+                var v = stack.pop();
+                (into[v] || []).forEach(function (l) {
+                    l.classList.add('into');
+                    var u = l.dataset.from;
+                    if (!seen[u]) { seen[u] = true; stack.push(u); svg.getElementById(u).classList.add('near'); }
+                });
+            }
             links.forEach(function (l) {
-                var into = l.dataset.to === id, out = l.dataset.from === id;
-                l.classList.toggle('into', into); l.classList.toggle('out', out);
-                if (into) svg.getElementById(l.dataset.from).classList.add('near');
-                if (out) svg.getElementById(l.dataset.to).classList.add('near');
+                if (l.dataset.from === id) { l.classList.add('out'); svg.getElementById(l.dataset.to).classList.add('near'); }
             });
         }
         function clear() {
