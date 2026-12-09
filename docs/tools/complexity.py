@@ -585,6 +585,9 @@ TEXT = {
 "prefix-sums": (
  "$O(n)$ to build, $O(1)$ per range sum; $O(1)$ per range addition and $O(n)$ to apply them all; $O(hw)$ and $O(1)$ per rectangle in two dimensions.",
  "$O(n)$, or $O(hw)$ for a grid."),
+"greedy-exchange": (
+ "$O(n \\log n)$ for both scheduling rules: one sort.",
+ "$O(n)$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -784,4 +787,5 @@ SHORT = {
 "amortised-analysis": ("$O(1)$ amortised", "$O(n)$"),
 "master-theorem": ("$O(1)$", "$O(1)$"),
 "prefix-sums": ("$O(1)$ per query", "$O(n)$"),
+"greedy-exchange": ("$O(n \\log n)$", "$O(n)$"),
 }

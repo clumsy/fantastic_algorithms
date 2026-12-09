@@ -154,4 +154,8 @@ PREREQS = [
     ('fenwick-tree', 'prefix-sums', 'prefix sums, here kept up to date under changes'),
     ('divide-and-conquer-dp', 'prefix-sums', 'segment costs in O(1) from prefix sums'),
     ('alias-method', 'prefix-sums', 'the cumulative-sum sampler it improves on'),
+    ('huffman-coding', 'greedy-exchange', 'the exchange argument behind merging the two rarest'),
+    ('johnson-scheduling', 'greedy-exchange', 'the exchange argument, for two machines'),
+    ('approximation-algorithms', 'greedy-exchange', 'greedy rules, here good but not optimal'),
+    ('online-matching', 'greedy-exchange', 'the greedy baseline it improves on'),
 ]

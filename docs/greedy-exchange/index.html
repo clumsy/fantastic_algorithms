@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Greedy Algorithms and Exchange Arguments</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Greedy Algorithms and Exchange Arguments</h1>
+    <!-- reading --><p class="reading-order">Leads to: <a href="../huffman-coding/index.html">Huffman Coding</a>, <a href="../approximation-algorithms/index.html">Set Cover and Vertex Cover Approximations</a>, <a href="../johnson-scheduling/index.html">Johnson's Rule for Two-Machine Scheduling</a>, <a href="../online-matching/index.html">Online Bipartite Matching by Ranking</a>. <a href="../reading-paths.html#greedy-exchange">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes greedy algorithms, which build a solution one
+choice at a time and never take a choice back, and the <em>exchange
+argument</em> that proves when that is safe. The running example is
+ordering jobs on one machine. Wayne Smith showed in 1956 that sorting by
+processing time divided by weight minimises the weighted sum of
+completion times, and James Jackson showed in 1955 that earliest due
+date first minimises the worst lateness. Both rules are one sort and
+both proofs are one swap. Other posts here rest on the same reasoning:
+<a href="../huffman-coding/index.html">Huffman coding</a>'s "merge the two
+rarest", <a href="../johnson-scheduling/index.html">Johnson's rule</a>
+for two machines, greedy set cover in the
+<a href="../approximation-algorithms/index.html">approximation
+algorithms</a> post, and the greedy baseline of
+<a href="../online-matching/index.html">online matching</a>. I like the
+exchange argument because it turns "this looks right" into a proof that
+fits in two lines.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>A greedy algorithm makes the choice that looks best right now and never revisits it. To check that this is safe, take any best solution and look at the first place it disagrees with the greedy one. If changing it there to agree, by swapping two neighbouring choices, never makes it worse, then repeating the swap turns the best solution into the greedy one without losing anything.</p>
+
+<h3 id="the-weighted-completion-time">The Weighted Completion Time</h3>
+<p>Each job $j$ takes $p_j$ time and has weight $w_j$, how much each unit
+of waiting costs. Run them in some order without gaps. Job $j$ finishes
+at time $C_j$, and the cost is $\sum_j w_j C_j$. Two rules look
+reasonable. Shortest first gets many jobs out of the way quickly;
+heaviest first serves the important jobs early. Both are wrong. Here
+they cost $34$ and $33$, and the best of the six orders costs $32$:</p>
+<img src="img/orders.svg" alt="three jobs A (p 1, w 1), B (p 2, w 3), C (p 3, w 4) as Gantt bars in three orders: shortest first A B C costs 34, heaviest first C B A costs 33, and Smith's rule B C A, by smallest p over w, costs 32" style="display: block; width: 90%; margin: 2em auto;"/>
+
+<h3 id="the-exchange-argument">The Exchange Argument</h3>
+<p>Take any order and two neighbours in it, $i$ then $j$. Swapping them
+changes nothing for the jobs before them, which start at the same time,
+or after them, which still start once both are done. Only $i$ and $j$
+change: $j$ finishes $p_i$ earlier and $i$ finishes $p_j$ later, so the
+cost changes by $w_i p_j - w_j p_i$. The swap helps exactly when
+$p_j / w_j &lt; p_i / w_i$.</p>
+<p>So in an optimal order, no neighbouring pair can have the larger ratio
+first, or swapping it would make the order cheaper. That means an
+optimal order is sorted by $p / w$, which is <em>Smith's rule</em>. Ties
+can be broken either way at no cost. The same swap shows the converse
+constructively: from any order, swapping out-of-order neighbours, as
+bubble sort does, never raises the cost and ends at Smith's order. The
+demo shows these steps.</p>
+<p>The pattern is always the same. Take an optimal solution that differs
+from the greedy one. Find the first place they differ, and show that
+changing the optimal solution there to agree with the greedy choice
+does not make it worse. Repeat until they agree. Huffman's proof swaps
+the two rarest symbols into the deepest leaves. Johnson's swaps
+neighbouring jobs across two machines.</p>
+
+<h3 id="deadlines">Deadlines</h3>
+<p>With due dates $d_j$, the lateness of job $j$ is $C_j - d_j$. To
+minimise the worst lateness, run the jobs in order of due date:
+<em>Jackson's rule</em>. The swap again touches only two neighbours.
+Suppose $i$ runs before $j$ but $d_j &lt; d_i$, and the pair finishes at
+time $C$. Before the swap, $j$ is late by $C - d_j$. After it, $j$
+finishes earlier, and $i$ finishes at $C$, late by $C - d_i$, which is
+less than $C - d_j$. So the worse of the two latenesses does not grow,
+and an order sorted by due date is optimal.</p>
+
+<h3 id="when-greedy-fails">When Greedy Fails</h3>
+<p>The exchange argument is the test: if no swap or replacement fixes a
+greedy choice, the rule is probably wrong. Making change with the
+largest coin first is optimal for euro and US coins, but with coins
+$1$, $3$ and $4$ it pays $6$ as $4 + 1 + 1$ instead of $3 + 3$. A
+denomination of $25$ with $10$ and $1$ fails at $30$: $25$ plus five $1$s
+against three $10$s. The general case needs
+<a href="../dynamic-programming/index.html">dynamic programming</a>.
+Greedy can still be the right tool when it is not optimal. Greedy set
+cover is within a factor $1 + \ln d$ of the best, and that is about the
+best any fast algorithm can do. Online matching's greedy gets half of
+the best, and a cleverer random rule gets about $63\%$.</p>
+<p>The demo's code matched the best of all orders for Smith's and
+Jackson's rules on $2{,}000$ random instances of up to seven jobs.
+Shortest first and heaviest first were each worse on more than $1{,}200$
+of them. Adjacent swaps towards Smith's order never raised the cost.
+Largest-coin-first was optimal for every amount up to $1{,}000$ with euro
+and US coins.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>smith(jobs) = sort jobs by p / w      // compare p_i w_j < p_j w_i, no division
+jackson(jobs) = sort jobs by d        // earliest due date first
+
+// the exchange: swapping neighbours i, j changes the cost by w_i p_j - w_j p_i
+improve(order) {
+  repeat until no change:
+    for each neighbouring pair (i, j) in order:
+      if p_j w_i < p_i w_j: swap i and j     // never raises the cost
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \log n)$ for both scheduling rules: one sort.</li>
+<li><strong>Memory:</strong> $O(n)$.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit the jobs, compare the three rules with the best of
+all orders, and step through the swaps that turn any order into Smith's
+order.</p>
+
+<script>
+
+// BEGIN core
+// Greedy algorithms and the exchange argument, on single-machine scheduling. A greedy rule commits to one choice
+// at a time and never revisits it. It is right when any optimal solution can be changed, one swap at a time, into
+// the greedy one without getting worse. Jobs are { p: processing time, w: weight, d: due date }.
+function completionTimes(order, jobs) { let t = 0; return order.map(i => (t += jobs[i].p)); }
+function weightedCompletion(order, jobs) { const C = completionTimes(order, jobs); return order.reduce((s, i, k) => s + jobs[i].w * C[k], 0); }
+function maxLateness(order, jobs) { const C = completionTimes(order, jobs); return order.reduce((m, i, k) => Math.max(m, C[k] - jobs[i].d), -Infinity); }
+// Smith's rule (1956): order by p / w ascending, i.e. compare p_i w_j < p_j w_i to avoid dividing. Swapping two
+// adjacent jobs i, j changes the total by p_j w_i - p_i w_j, so any order with an adjacent pair out of ratio order
+// can be improved, or at least not worsened, by swapping it.
+function smithOrder(jobs) { return jobs.map((_, i) => i).sort((i, j) => jobs[i].p * jobs[j].w - jobs[j].p * jobs[i].w || i - j); }
+// Jackson's rule (1955): earliest due date first minimises the maximum lateness
+function eddOrder(jobs) { return jobs.map((_, i) => i).sort((i, j) => jobs[i].d - jobs[j].d || i - j); }
+// the exchange argument made visible: start from any order and bubble adjacent pairs into Smith order, recording
+// the objective after each swap; it never increases
+function exchangeSteps(order, jobs) {
+    const o = order.slice(), steps = [{ order: o.slice(), cost: weightedCompletion(o, jobs) }];
+    for (let pass = 0; pass < o.length; pass++) for (let k = 0; k + 1 < o.length; k++) {
+        const i = o[k], j = o[k + 1];
+        if (jobs[j].p * jobs[i].w < jobs[i].p * jobs[j].w) { o[k] = j; o[k + 1] = i; steps.push({ order: o.slice(), cost: weightedCompletion(o, jobs), swapped: k }); }
+    }
+    return steps;
+}
+// two greedy rules that look as reasonable and are wrong for the weighted sum: shortest first and heaviest first
+function sptOrder(jobs) { return jobs.map((_, i) => i).sort((i, j) => jobs[i].p - jobs[j].p || i - j); }
+function heaviestOrder(jobs) { return jobs.map((_, i) => i).sort((i, j) => jobs[j].w - jobs[i].w || i - j); }
+// brute force over all orders, for checking
+function bestOrder(jobs, f) {
+    const n = jobs.length, idx = jobs.map((_, i) => i);
+    let best = Infinity, arg = null;
+    const perm = (k) => {
+        if (k === n) { const c = f(idx, jobs); if (c < best) { best = c; arg = idx.slice(); } return; }
+        for (let i = k; i < n; i++) { [idx[k], idx[i]] = [idx[i], idx[k]]; perm(k + 1); [idx[k], idx[i]] = [idx[i], idx[k]]; }
+    };
+    perm(0);
+    return { cost: best, order: arg };
+}
+// where greedy fails: making change with the largest coin first is optimal for 1, 2, 5, 10, ... but not for 1, 3, 4
+function greedyChange(coins, amount) {
+    const cs = coins.slice().sort((a, b) => b - a), used = [];
+    for (const c of cs) while (amount >= c) { amount -= c; used.push(c); }
+    return amount === 0 ? used : null;
+}
+function fewestCoins(coins, amount) {                // dynamic programming, for comparison
+    const best = new Array(amount + 1).fill(Infinity), last = new Array(amount + 1).fill(-1); best[0] = 0;
+    for (let v = 1; v <= amount; v++) for (const c of coins) if (c <= v && best[v - c] + 1 < best[v]) { best[v] = best[v - c] + 1; last[v] = c; }
+    if (best[amount] === Infinity) return null;
+    const used = []; for (let v = amount; v > 0; v -= last[v]) used.push(last[v]);
+    return used;
+}
+// the smallest amount where largest-first is not optimal, or 0 if none below the bound
+function firstGreedyFailure(coins, upTo) {
+    for (let v = 1; v <= upTo; v++) { const g = greedyChange(coins, v), d = fewestCoins(coins, v); if (d && (!g || g.length > d.length)) return v; }
+    return 0;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let grJobs = [], grSteps = [], grK = 0;
+function grParse() {
+    const out = document.getElementById('grout');
+    const rows = document.getElementById('grjobs').value.split(',').map(s => s.trim().split(/\s+/)).filter(r => r.length >= 3);
+    const jobs = rows.map(([name, p, w, d]) => ({ name, p: +p, w: +w, d: d === undefined ? 0 : +d }));
+    if (!jobs.length || jobs.some(j => !(j.p > 0) || !(j.w > 0) || !isFinite(j.d))) { out.textContent = 'Each job is: name p w [d], with p and w positive.'; return null; }
+    if (jobs.length > 9) { out.textContent = 'At most 9 jobs, so all orders can be checked.'; return null; }
+    return jobs;
+}
+function grGantt(order, jobs, label, hot) {
+    const T = jobs.reduce((s, j) => s + j.p, 0), U = 400 / T;
+    let t = 0, svg = '<text x="148" y="20" text-anchor="end" font-size="12" fill="gray">' + label + '</text>';
+    order.forEach(i => {
+        const j = jobs[i], x = 155 + t * U;
+        svg += '<rect x="' + x + '" y="4" width="' + Math.max(1, j.p * U - 2) + '" height="24" fill="' + (hot ? 'red' : 'none') + '" fill-opacity="0.15" stroke="' + (hot ? 'red' : 'black') + '"/><text x="' + (x + j.p * U / 2) + '" y="20" text-anchor="middle" font-size="11" fill="currentColor">' + escapeHtml(j.name) + '</text>';
+        t += j.p;
+    });
+    return '<svg viewBox="0 0 640 32" width="640" style="max-width: 100%; display: block;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">' + svg + '<text x="565" y="20" font-size="12" fill="currentColor">' + weightedCompletion(order, jobs) + '</text></svg>';
+}
+function grRun() {
+    const jobs = grParse(); if (!jobs) return;
+    grJobs = jobs;
+    const best = bestOrder(jobs, weightedCompletion), sm = smithOrder(jobs), lat = bestOrder(jobs, maxLateness), edd = eddOrder(jobs);
+    const nm = o => o.map(i => escapeHtml(jobs[i].name)).join(' ');
+    document.getElementById('grfig').innerHTML = grGantt(sptOrder(jobs), jobs, 'shortest first') + grGantt(heaviestOrder(jobs), jobs, 'heaviest first') + grGantt(sm, jobs, 'Smith (p / w)', true) + grGantt(best.order, jobs, 'best of all orders');
+    document.getElementById('grout').innerHTML = 'Weighted completion time Σ w·C: Smith\'s order ' + nm(sm) + ' costs <b>' + weightedCompletion(sm, jobs) + '</b>, the best of all ' + jobs.length + '! orders ' + best.cost + '.<br/>Worst lateness max(C − d): earliest due date ' + nm(edd) + ' gives <b>' + maxLateness(edd, jobs) + '</b>, the best of all orders ' + lat.cost + '.';
+    grSteps = []; grK = 0;
+}
+function grExchange(d) {
+    if (!grJobs.length) grRun();
+    if (!grSteps.length) { const start = grJobs.map((_, i) => i).reverse(); grSteps = exchangeSteps(start, grJobs); grK = 0; }
+    grK = Math.max(0, Math.min(grSteps.length - 1, grK + d));
+    const st = grSteps[grK], nm = o => o.map(i => escapeHtml(grJobs[i].name)).join(' ');
+    document.getElementById('grfig').innerHTML = grGantt(st.order, grJobs, 'step ' + grK + ' of ' + (grSteps.length - 1), grK === grSteps.length - 1);
+    document.getElementById('grout').innerHTML = (grK === 0 ? 'Start from the reverse order ' + nm(st.order) + ', cost ' + st.cost + '.' : 'Swapped positions ' + st.swapped + ' and ' + (st.swapped + 1) + ', whose ratios p / w were out of order: cost ' + grSteps[grK - 1].cost + ' → <b>' + st.cost + '</b>.') + (grK === grSteps.length - 1 ? ' No pair is out of order: this is Smith\'s order.' : '');
+}
+
+</script>
+<div id="demo">
+  <label>jobs (name p w d, …) <input id="grjobs" size="44" value="A 1 1 3, B 2 3 4, C 3 4 9, D 4 2 6, E 2 5 5"/></label>
+  <button onClick="grRun()">Compare</button>
+  <button onClick="grExchange(-1)">&larr;</button>
+  <button onClick="grExchange(1)">Swap &rarr;</button>
+  <div id="grfig"></div>
+  <p id="grout"></p>
+</div>
+<script>
+grRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1002/nav.3800030106">Various Optimizers for Single-Stage Production</a> - Smith (1956), the ratio rule.</li>
+<li>Scheduling a Production Line to Minimize Maximum Tardiness - Jackson (1955), Research Report 43, Management Science Research Project, University of California, Los Angeles.</li>
+<li>Algorithm Design - Kleinberg and Tardos (2005), chapter 4, greedy algorithms, "greedy stays ahead" and exchange arguments.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

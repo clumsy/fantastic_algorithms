@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="680pt" height="220pt" viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="150" y="52" text-anchor="end" font-family="Times,serif" font-size="13" fill="#999999">shortest first</text>
+<rect x="165" y="30" width="45" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="187.5" y="51" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">A  w=1</text>
+<text x="210" y="76" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">1</text>
+<rect x="213" y="30" width="93" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="259.5" y="51" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">B  w=3</text>
+<text x="306" y="76" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<rect x="309" y="30" width="141" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="379.5" y="51" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">C  w=4</text>
+<text x="450" y="76" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<text x="467" y="51" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">Σ w·C = 1·1 + 3·3 + 4·6 = 34</text>
+<text x="150" y="114" text-anchor="end" font-family="Times,serif" font-size="13" fill="#999999">heaviest first</text>
+<rect x="165" y="92" width="141" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="235.5" y="113" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">C  w=4</text>
+<text x="306" y="138" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">3</text>
+<rect x="309" y="92" width="93" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="355.5" y="113" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">B  w=3</text>
+<text x="402" y="138" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<rect x="405" y="92" width="45" height="32" fill="none" stroke="black" stroke-width="1"/>
+<text x="427.5" y="113" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">A  w=1</text>
+<text x="450" y="138" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<text x="467" y="113" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">Σ w·C = 4·3 + 3·5 + 1·6 = 33</text>
+<text x="150" y="176" text-anchor="end" font-family="Times,serif" font-size="13" fill="#999999">Smith: smallest p/w first</text>
+<rect x="165" y="154" width="93" height="32" fill="#ffdede" stroke="red" stroke-width="2"/>
+<text x="211.5" y="175" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">B  w=3</text>
+<text x="258" y="200" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">2</text>
+<rect x="261" y="154" width="141" height="32" fill="#ffdede" stroke="red" stroke-width="2"/>
+<text x="331.5" y="175" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">C  w=4</text>
+<text x="402" y="200" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">5</text>
+<rect x="405" y="154" width="45" height="32" fill="#ffdede" stroke="red" stroke-width="2"/>
+<text x="427.5" y="175" text-anchor="middle" font-family="Times,serif" font-size="12" fill="black">A  w=1</text>
+<text x="450" y="200" text-anchor="middle" font-family="Times,serif" font-size="10" fill="#999999">6</text>
+<text x="467" y="175" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">Σ w·C = 3·2 + 4·5 + 1·6 = 32</text>
+</svg>

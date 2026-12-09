@@ -590,4 +590,7 @@ POSTS = [
     ('prefix-sums', 'Prefix Sums and Difference Arrays',
      'Any range sum in O(1) after one O(n) pass, as P[r] − P[l]; range additions as two point updates in a difference array; summed-area tables in two dimensions; and counting subarrays with a given sum in one pass with a hash map.',
      ['data structures']),
+    ('greedy-exchange', 'Greedy Algorithms and Exchange Arguments',
+     "When committing to one choice at a time is optimal, and how to prove it by swapping: Smith's ratio rule for weighted completion time, Jackson's earliest due date for lateness, and where largest-coin-first fails.",
+     ['sorting and searching']),
 ]
