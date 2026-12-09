@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Monte Carlo Estimation and the 1/√n Law</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Monte Carlo Estimation and the 1/√n Law</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../welford/index.html">Welford's Algorithm</a>, for the running mean and variance behind the confidence interval. Leads to: <a href="../morris-counter/index.html">Morris Counters</a>, <a href="../minhash/index.html">MinHash and LSH</a>, <a href="../hyperloglog/index.html">HyperLogLog</a>, <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>, <a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a>, <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a>. <a href="../reading-paths.html#monte-carlo">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Monte Carlo estimation: computing an average, an
+integral or a probability by sampling at random and taking the mean. The
+law of large numbers says the mean converges to the true value, and the
+central limit theorem says how fast. The error is about $\sigma / \sqrt{n}$
+for $n$ samples, whatever the dimension, so each extra decimal digit
+costs a hundred times more samples. Stanislaw Ulam and John von Neumann
+named the method in 1946 at Los Alamos, after the casino, and Nicholas
+Metropolis and Ulam published it in 1949. Many posts on this site
+estimate something this way and quote its error. The
+<a href="../minhash/index.html">MinHash</a> estimate of a Jaccard
+similarity has standard deviation $\sqrt{J(1 - J)/k}$, a
+<a href="../hyperloglog/index.html">HyperLogLog</a>'s error is
+$1.04 / \sqrt m$, <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>
+averages along a random walk, and <a href="../low-discrepancy/index.html">low-discrepancy
+sequences</a> exist to beat $1/\sqrt n$. I like it because one formula
+for the error tells you in advance how much work an answer will cost.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Average a quantity over random samples and the average drifts towards the true value. The random errors of independent samples partly cancel, so the average of n of them is off by about one sample's spread divided by the square root of n. That makes the cost of accuracy predictable: ten times more precision takes a hundred times more samples, in one dimension or a thousand.</p>
+
+<h3 id="the-mean-and-its-error">The Mean and Its Error</h3>
+<p>To estimate $\mu = E[f(X)]$, draw $X_1, \ldots, X_n$ independently and
+take $\bar f = \frac1n \sum f(X_i)$. It is <em>unbiased</em>: its
+expectation is $\mu$. Variances of independent terms add, so
+$\text{Var}(\sum f(X_i)) = n\sigma^2$ and $\text{Var}(\bar f) = \sigma^2 / n$.
+The spread of the estimate, its <em>standard error</em>, is
+$\sigma / \sqrt n$. The central limit theorem adds that for large $n$ the
+error is close to normally distributed. So
+$\bar f \pm 1.96\, s / \sqrt n$, with $s$ the sample standard deviation,
+is a $95\%$ confidence interval: it contains $\mu$ in $95\%$ of runs.
+<a href="../welford/index.html">Welford's algorithm</a> keeps $\bar f$ and
+$s$ in one pass.</p>
+<p>For $\pi$, throw points into the unit square and count the fraction
+inside the quarter circle, which is $\pi / 4$. Five runs of $100{,}000$
+points each wander a lot at first and then settle inside the band that
+the formula predicts. About one run in twenty spends time outside it, as
+a $95\%$ band should allow:</p>
+<img src="img/funnel.svg" alt="five running estimates of pi from random points, from 10 to 100,000 points on a log scale, inside a shaded funnel pi plus or minus 1.96 sigma over root n that narrows tenfold for every hundredfold increase in points" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>The rate does not depend on the dimension, which is why Monte Carlo
+wins for integrals over many variables, where grids need
+exponentially many points. It also needs only a way to sample, not a
+formula. That is how <a href="../monte-carlo-tree-search/index.html">Monte
+Carlo tree search</a> rates a move by the mean result of random
+playouts, and its $c\sqrt{\ln N / n}$ bonus is a confidence width of
+exactly this shape. A <a href="../morris-counter/index.html">Morris
+counter</a> is an unbiased estimator too, and averaging several cuts its
+variance in the same way.</p>
+
+<h3 id="beating-one-over-root-n">Beating 1/√n</h3>
+<p>The $\sqrt n$ cannot be avoided with independent samples, but $\sigma$
+can be made smaller:</p>
+<ul>
+<li><em>Antithetic pairs</em>: use $u$ and $1 - u$ together. For a monotone
+$f$ the two errors tend to cancel. For $\int_0^1 e^x\,dx$ the demo's code
+got $30$ times less variance per evaluation.</li>
+<li><em>Control variates</em>: subtract $c\,(g(u) - E[g])$ for a function
+$g$ whose mean is known and which tracks $f$. With $g(u) = 1 + u$ the same
+integral had $61$ times less variance.</li>
+<li><em>Importance sampling</em>: sample where the contributions are and
+reweight by the ratio of densities. A rare event such as $P(Z &gt; 4)
+\approx 3.2 \times 10^{-5}$ for a standard normal $Z$ gives about one hit
+in $10{,}000$ plain samples. Sampling from a normal shifted to $4$ and
+reweighting each sample by $e^{8 - 4x}$ estimated it to within $2\%$ from
+those $10{,}000$.</li>
+<li><em>Quasi-random points</em>: replace independent samples by
+low-discrepancy sequences, which spread out evenly and give errors closer
+to $1/n$ for smooth integrands in low dimensions.</li>
+</ul>
+
+<h3 id="when-it-fails">When It Fails</h3>
+<p>Everything above assumes a finite variance. For the Cauchy distribution
+the mean of $n$ samples has exactly the same distribution as one sample,
+so averaging does nothing. In the demo's code the middle half of the
+means was $2.4$ wide for $n = 10$ and still $1.9$ wide for $n = 1{,}000$.
+Heavy tails are common in practice: file sizes, network flows and
+incomes. A few huge samples dominate the mean and the sample variance
+underestimates the truth, which is why
+<a href="../priority-sampling/index.html">priority sampling</a> samples
+large items with certainty. Samples that are not independent, such as
+the steps of a Markov chain, have a larger error than $\sigma / \sqrt n$,
+and confidence intervals must use the effective number of independent
+samples.</p>
+<p>The demo's code checked these claims. One hundred times more samples cut
+the standard error by $10.02$ times. $95\%$ intervals for
+$\int_0^1 x^2\,dx$ contained $1/3$ in $94.8\%$ of $2{,}000$ runs. The
+variance reductions and the rare-event estimate are the figures quoted
+above.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>estimate(sample, n) {
+  mean <- 0; m2 <- 0
+  for k in 1..n {                    // Welford: one pass, no stored samples
+    x <- sample()
+    d <- x - mean; mean <- mean + d / k; m2 <- m2 + d (x - mean)
+  }
+  se <- sqrt(m2 / (n - 1)) / sqrt(n)
+  return mean, [mean - 1.96 se, mean + 1.96 se]   // 95% interval
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$, error $\sigma/\sqrt n$" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(n)$ samples for error $\sigma / \sqrt n$; a hundred times more samples for each extra decimal digit.</li>
+<li><strong>Memory:</strong> $O(1)$ with a running mean and variance.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can estimate $\pi$ with any number of points and see the
+interval shrink, check how often $95\%$ intervals cover the truth, and
+compare plain sampling with the variance reductions on
+$\int_0^1 e^x\,dx = e - 1$.</p>
+
+<script>
+
+// BEGIN core
+// Monte Carlo estimation: the mean of n independent samples of f(X) estimates E[f(X)]. The law of large numbers
+// says it converges; the central limit theorem says how fast: the error is about sigma / sqrt(n), normally
+// distributed, so mean +- 1.96 s / sqrt(n) is a 95% confidence interval, with s the sample standard deviation.
+// Running mean and variance by Welford's update, so one pass and no stored samples.
+function makeRng(seed) {                         // mulberry32, so runs repeat
+    let s = seed >>> 0;
+    return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function estimate(sample, n, rng, z = 1.959964) {
+    let mean = 0, m2 = 0;
+    for (let k = 1; k <= n; k++) { const x = sample(rng), d = x - mean; mean += d / k; m2 += d * (x - mean); }
+    const sd = n > 1 ? Math.sqrt(m2 / (n - 1)) : 0, se = sd / Math.sqrt(n);
+    return { mean, sd, se, lo: mean - z * se, hi: mean + z * se, n };
+}
+// pi from points in the unit square: P(inside the quarter circle) = pi / 4, so 4 times the indicator
+const piSample = rng => { const x = rng(), y = rng(); return x * x + y * y <= 1 ? 4 : 0; };
+// an integral over [0, 1] as the mean of f at uniform points
+const integralSample = f => rng => f(rng());
+// antithetic pairs: average f(u) and f(1 - u); for monotone f the two are negatively correlated
+const antitheticSample = f => rng => { const u = rng(); return (f(u) + f(1 - u)) / 2; };
+// control variate: subtract c (g(u) - E[g]) for a g with known mean that tracks f; c = cov(f, g) / var(g)
+function controlVariate(f, g, gMean, n, rng) {
+    const fs = [], gs = [];
+    for (let i = 0; i < n; i++) { const u = rng(); fs.push(f(u)); gs.push(g(u)); }
+    const mf = fs.reduce((a, b) => a + b, 0) / n, mg = gs.reduce((a, b) => a + b, 0) / n;
+    let cov = 0, vg = 0; for (let i = 0; i < n; i++) { cov += (fs[i] - mf) * (gs[i] - mg); vg += (gs[i] - mg) ** 2; }
+    const c = vg ? cov / vg : 0, adj = fs.map((v, i) => v - c * (gs[i] - gMean));
+    const mean = adj.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(adj.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1));
+    return { mean, sd, se: sd / Math.sqrt(n), c };
+}
+// importance sampling: to estimate a rare probability P(X > t) for X standard normal, sample from a normal
+// shifted to t and reweight each sample by the density ratio phi(x) / phi(x - t) = exp(t^2 / 2 - t x)
+function normal(rng) { let u = 0; while (u === 0) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+const tailPlain = t => rng => normal(rng) > t ? 1 : 0;
+const tailImportance = t => rng => { const x = normal(rng) + t; return x > t ? Math.exp(t * t / 2 - t * x) : 0; };
+function normalTail(t) {                         // P(Z > t) by the complementary error function (Numerical Recipes erfcc)
+    const z = t / Math.SQRT2, a = Math.abs(z), k = 1 / (1 + 0.5 * a);
+    const r = k * Math.exp(-a * a - 1.26551223 + k * (1.00002368 + k * (0.37409196 + k * (0.09678418 + k * (-0.18628806 + k * (0.27886807 + k * (-1.13520398 + k * (1.48851587 + k * (-0.82215223 + k * 0.17087277)))))))));
+    return (z >= 0 ? r : 2 - r) / 2;
+}
+// heavy tails: the mean of Cauchy samples is itself Cauchy, with the same spread, however many there are
+const cauchySample = rng => Math.tan(Math.PI * (rng() - 0.5));
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let mcSeed = 1;
+function mcPi() {
+    const n = Math.max(10, Math.min(1e7, Math.floor(+document.getElementById('mcn').value) || 10)), rng = makeRng(mcSeed++), W = 260;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + W + '" width="' + W + '" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="' + W + '" height="' + W + '" fill="none" stroke="gray"/>';
+    let mean = 0, m2 = 0;
+    for (let k = 1; k <= n; k++) {
+        const x = rng(), y = rng(), v = x * x + y * y <= 1 ? 4 : 0, d = v - mean; mean += d / k; m2 += d * (v - mean);
+        if (k <= 3000) svg += '<circle cx="' + (x * W).toFixed(1) + '" cy="' + ((1 - y) * W).toFixed(1) + '" r="1.3" fill="' + (v ? 'blue' : 'red') + '" fill-opacity="0.6"/>';
+    }
+    const se = Math.sqrt(m2 / (n - 1)) / Math.sqrt(n);
+    document.getElementById('mcfig').innerHTML = svg + '<path d="M0,0 A' + W + ',' + W + ' 0 0 1 ' + W + ',' + W + '" fill="none" stroke="blue" stroke-width="1.5"/></svg>';
+    document.getElementById('mcout').textContent = n.toLocaleString('en-US') + ' points' + (n > 3000 ? ' (3,000 drawn)' : '') + ': π ≈ ' + mean.toFixed(5) + ' ± ' + (1.96 * se).toFixed(5) + ' (95%), error ' + (mean - Math.PI).toExponential(2) + '. The interval ' + (Math.abs(mean - Math.PI) <= 1.96 * se ? 'contains' : 'misses') + ' π; ten times more points would make it about √10 ≈ 3.2 times narrower.';
+}
+function mcCover() {
+    const runs = 1000, n = Math.max(5, Math.min(5000, Math.floor(+document.getElementById('mccn').value) || 5));
+    let hit = 0;
+    for (let t = 0; t < runs; t++) { const e = estimate(integralSample(x => x * x), n, makeRng(mcSeed++)); if (e.lo <= 1 / 3 && 1 / 3 <= e.hi) hit++; }
+    document.getElementById('mccout').textContent = 'Of ' + runs + ' independent estimates of ∫x² dx = 1/3 from ' + n + ' samples each, ' + hit + ' (' + (hit / 10).toFixed(1) + '%) of the 95% intervals contained 1/3.';
+}
+function mcReduce() {
+    const n = 10000, f = Math.exp, truth = Math.E - 1, seed = mcSeed++;
+    const plain = estimate(integralSample(f), n, makeRng(seed)), anti = estimate(antitheticSample(f), n / 2, makeRng(seed)), cv = controlVariate(f, u => 1 + u, 1.5, n, makeRng(seed));
+    const line = (name, e, evals) => name + ': ' + e.mean.toFixed(6) + ' ± ' + (1.96 * e.se).toFixed(6) + ', error ' + (e.mean - truth).toExponential(1) + ' (' + evals.toLocaleString('en-US') + ' evaluations of eˣ)';
+    document.getElementById('mcrout').innerHTML = [line('plain', plain, n), line('antithetic', anti, n), line('control variate g(u) = 1 + u', cv, n)].join('<br/>') + '<br/>True value e − 1 = ' + truth.toFixed(6) + '.';
+}
+
+</script>
+<div id="demo">
+  <label>points <input id="mcn" size="8" value="10000"/></label>
+  <button onClick="mcPi()">Estimate π</button>
+  <div id="mcfig"></div>
+  <p id="mcout"></p>
+  <label>samples per run <input id="mccn" size="5" value="50"/></label>
+  <button onClick="mcCover()">Check 95% coverage</button>
+  <p id="mccout"></p>
+  <button onClick="mcReduce()">Compare variance reductions on ∫eˣ dx</button>
+  <p id="mcrout"></p>
+</div>
+<script>
+mcPi(); mcReduce();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1080/01621459.1949.10483310">The Monte Carlo Method</a> - Metropolis and Ulam (1949), Journal of the American Statistical Association.</li>
+<li>Monte Carlo Theory, Methods and Examples - Owen (2013), online book, chapters 2 and 8 to 10, error estimates and variance reduction.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

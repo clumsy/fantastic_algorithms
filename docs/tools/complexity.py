@@ -594,6 +594,9 @@ TEXT = {
 "lp-duality": (
  "Solving the dual costs the same as the primal; the simplex method's final table contains both. Checking a certificate is $O(mn)$.",
  "$O(mn)$ for the table."),
+"monte-carlo": (
+ "$O(n)$ samples for error $\\sigma / \\sqrt n$; a hundred times more samples for each extra decimal digit.",
+ "$O(1)$ with a running mean and variance."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -796,4 +799,5 @@ SHORT = {
 "greedy-exchange": ("$O(n \\log n)$", "$O(n)$"),
 "pigeonhole": ("$O(\\sqrt N)$ expected", "$O(\\sqrt N)$"),
 "lp-duality": ("$O(mn)$ to check", "$O(mn)$"),
+"monte-carlo": ("$O(n)$, error $\\sigma/\\sqrt n$", "$O(1)$"),
 }

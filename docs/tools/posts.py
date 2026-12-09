@@ -599,4 +599,7 @@ POSTS = [
     ('lp-duality', 'Linear Programming Duality',
      'Every linear program has a twin whose solutions bound it and whose optimum equals it: weak and strong duality, complementary slackness, certificates of optimality, shadow prices, the assignment dual and the minimax theorem.',
      ['numeric', 'graphs']),
+    ('monte-carlo', 'Monte Carlo Estimation and the 1/√n Law',
+     'Estimating an average, integral or probability by the mean of random samples: why the error is σ/√n in any dimension, 95% confidence intervals from the central limit theorem, antithetic pairs, control variates, importance sampling, and heavy tails.',
+     ['randomized', 'numeric', 'sampling']),
 ]

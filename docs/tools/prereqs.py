@@ -164,4 +164,11 @@ PREREQS = [
     ('hungarian', 'lp-duality', 'the potentials, which are the dual prices'),
     ('multiplicative-weights', 'lp-duality', 'zero-sum games and the minimax theorem'),
     ('lp-duality', 'simplex', 'the linear programs and the simplex method that solves both'),
+    ('low-discrepancy', 'monte-carlo', 'the 1/√n error that quasi-random points beat'),
+    ('minhash', 'monte-carlo', 'an unbiased estimate with standard deviation √(J(1 − J)/k)'),
+    ('hyperloglog', 'monte-carlo', 'an estimator whose standard error falls like 1/√m'),
+    ('metropolis-hastings', 'monte-carlo', 'averages along a walk as estimates of expectations'),
+    ('monte-carlo-tree-search', 'monte-carlo', 'estimates from random playouts, and their confidence bonus'),
+    ('morris-counter', 'monte-carlo', 'an unbiased estimator, and averaging to cut its variance'),
+    ('monte-carlo', 'welford', 'the running mean and variance behind the confidence interval'),
 ]
