@@ -561,6 +561,9 @@ TEXT = {
 "chacha20": (
  "$O(n)$ for $n$ bytes: 20 rounds of 4 quarter rounds of 12 word operations per 64-byte block, and blocks are independent, so they can run in parallel.",
  "$O(1)$: the 16-word state."),
+"binary-search": (
+ "$\\lceil \\log_2(n + 1) \\rceil$ evaluations of the predicate on a range of $n$ positions; one bit of precision per step for bisection.",
+ "$O(1)$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -752,4 +755,5 @@ SHORT = {
 "shamir-secret-sharing": ("$O(k^2)$ to recombine", "$O(n)$ shares"),
 "x25519": ("255 ladder steps", "$O(1)$"),
 "chacha20": ("$O(n)$", "$O(1)$"),
+"binary-search": ("$O(\\log n)$", "$O(1)$"),
 }

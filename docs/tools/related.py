@@ -309,4 +309,5 @@ PAIRS = [
     ('chacha20', 'sha-256', 'another design from additions, rotations and XORs', None),
     ('chacha20', 'x25519', 'the key exchange that usually supplies its key', 'the cipher that usually uses the shared key'),
     ('chacha20', 'xor-filter', 'another structure that rests on XOR', None),
+    ('binary-search', 'ternary-search', 'the extreme of a unimodal function, by a similar halving', 'the boundary of a monotone condition'),
 ]

@@ -566,4 +566,7 @@ POSTS = [
     ('chacha20', 'ChaCha20',
      'The stream cipher of TLS 1.3 and WireGuard: a 4 × 4 matrix of key, counter and nonce words stirred by 20 rounds of add, rotate and XOR, checked against the RFC 8439 vectors; and why a nonce must never repeat.',
      ['cryptography']),
+    ('binary-search', 'Binary Search on a Predicate',
+     'Find where a yes-or-no condition switches from no to yes in log n tests: one half-open invariant gives lower and upper bounds, searching on the answer, and bisection, without the classic off-by-one and overflow bugs.',
+     ['sorting and searching']),
 ]

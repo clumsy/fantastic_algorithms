@@ -110,4 +110,11 @@ PREREQS = [
     ("rsa", "miller-rabin", "finding the primes"),
     ("rsa", "chinese-remainder", "decryption in half-size pieces"),
     ("shamir-secret-sharing", "modular-inverse", "the divisions in interpolation"),
+    ('patience-sorting', 'binary-search', "finding each card's pile by binary search over the tops"),
+    ('suffix-array', 'binary-search', "finding a pattern's range of sorted suffixes"),
+    ('point-in-convex-polygon', 'binary-search', 'the binary search over the wedges of a fan'),
+    ('convex-hull-trick', 'binary-search', 'the binary search over the hull for a query'),
+    ('meet-in-the-middle', 'binary-search', 'searching the sorted sums of one half'),
+    ('pareto-front', 'binary-search', 'the binary search on the staircase in three dimensions'),
+    ('ternary-search', 'binary-search', 'binary search on the slope, and the halving invariant'),
 ]
