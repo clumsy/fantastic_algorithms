@@ -173,7 +173,7 @@ def draw(g):
     W = ncol * COL_W - (COL_W - BOX_W) + 12
     H = max(y[v] + height[v] for v in y) + 6
     x = lambda v: 6 + layer[v] * COL_W
-    out = [f'<svg viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="reading order of {len(g)} posts">']
+    out = [f'<svg viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="reading order starting from {esc(titles[g[0]])}">']
     for (s, f), chain in chains.items():
         d = ""
         for a, b in zip(chain, chain[1:]):
@@ -203,7 +203,7 @@ for g in connected:
         return len(seen)
     hub = max(g, key=lambda r: (descendants(r), len(before[r]) + len(after[r]), -order.index(r)))
     roots = [s for s in g if not any(f in g for f in before[s])]
-    sections.append(f'<h3>Around {esc(titles[hub])}: {len(g)} posts</h3>\n<p>Start with ' + ", ".join(link(r, "") for r in roots) + '.</p>\n'
+    sections.append(f'<h3>{esc(titles[hub])}</h3>\n<p>Start with ' + ", ".join(link(r, "") for r in roots) + '.</p>\n'
                     f'<div class="reading-map">\n{draw(g)}\n</div>')
 alone_list = "".join(f"<li>{link(s, '')}</li>" for s in sorted(alone, key=lambda s: titles[s].lower()))
 edges = len(PREREQS)
@@ -224,10 +224,10 @@ page = f"""<!doctype html>
       <nav class="home"><a href="index.html">← All posts</a></nav>
       <div id="content">
         <h1>Reading Paths</h1>
-        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right; {len(order) - len(alone)} of the {len(order)} posts are in a group, linked by {edges} arrows.</p>
+        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
 {chr(10).join(sections)}
         <h3>Posts that stand alone</h3>
-        <p>These {len(alone)} posts need nothing else from this site.</p>
+        <p>These posts need nothing else from this site.</p>
         <ul class="reading-alone">{alone_list}</ul>
       </div>
     </div>

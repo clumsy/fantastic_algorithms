@@ -6,6 +6,7 @@ others, adds "Read first" and "Leads to" lines under each post's title, and draw
 
 PREREQS = [
     # dynamic programming: the patterns of the overview post
+    ("shapley-value", "dynamic-programming", "the knapsack-style count of coalitions"),
     ("patience-sorting", "dynamic-programming", "the longest increasing subsequence as an ending-at-i DP"),
     ("hirschberg", "dynamic-programming", "the edit-distance table it computes in linear space"),
     ("myers-bit-parallel", "dynamic-programming", "the edit-distance table it packs into words"),
@@ -40,6 +41,7 @@ PREREQS = [
     ("quotient-filter", "bloom-filter", "filters with false positives"),
     ("bloomier-filter", "xor-filter", "the peeling construction it reuses"),
     # strings
+    ("aho-corasick", "predictive-text", "tries"),
     ("aho-corasick", "kmp", "the failure function, for many patterns at once"),
     ("manacher", "z-algorithm", "reusing answers inside a known window"),
     ("eertree", "manacher", "palindromes around every centre"),
@@ -52,6 +54,9 @@ PREREQS = [
     ("de-bruijn", "eulerian-tour", "the tour of the de Bruijn graph"),
     ("rope", "treap", "the balanced tree it splits and joins"),
     # trees and ranges
+    ("centroid-decomposition", "lowest-common-ancestor", "lowest common ancestors, here in the centroid tree"),
+    ("permutation-rank", "fenwick-tree", "counting the smaller unused values and finding the k-th"),
+    ("fifteen-puzzle", "counting-inversions", "inversions, whose parity decides solvability"),
     ("segment-tree", "fenwick-tree", "prefix sums over a tree of ranges"),
     ("rectangle-union", "segment-tree", "the covered-length tree of the sweep"),
     ("heavy-light", "segment-tree", "range queries on each heavy path"),
@@ -59,6 +64,7 @@ PREREQS = [
     ("link-cut-tree", "splay-tree", "the splay trees that hold each path"),
     ("karger-min-cut", "union-find", "contracting edges with union-find"),
     # graphs: matchings and flows
+    ("online-matching", "hopcroft-karp", "maximum bipartite matching, the yardstick it is measured against"),
     ("blossom", "hopcroft-karp", "augmenting paths in bipartite graphs"),
     ("micali-vazirani", "blossom", "blossoms in general graphs"),
     ("tutte-matrix", "blossom", "maximum matching in general graphs"),
@@ -78,6 +84,7 @@ PREREQS = [
     ("two-sat", "tarjan-scc", "strongly connected components of the implication graph"),
     ("biconnected-components", "tarjan-scc", "low-link values from a depth-first search"),
     # numbers
+    ("stern-brocot", "extended-euclid", "the Euclidean algorithm, whose quotients are the continued fraction"),
     ("chinese-remainder", "extended-euclid", "inverses from Bézout coefficients"),
     ("modular-inverse", "extended-euclid", "inverses from Bézout coefficients"),
     ("modular-inverse", "binary-exponentiation", "Fermat inverses as powers"),
@@ -89,6 +96,7 @@ PREREQS = [
     ("simplex", "gauss-jordan", "pivoting"),
     ("multiplicative-weights", "regret-matching", "no-regret learning in games"),
     # geometry
+    ("diffusion-limited-aggregation", "box-counting", "fractal dimension, which it measures by mass and radius"),
     ("point-in-convex-polygon", "polygon-area", "orientation tests"),
     ("lattice-points", "polygon-area", "the shoelace formula"),
     ("minkowski-sum", "convex-hull", "convex polygons in angular order"),
