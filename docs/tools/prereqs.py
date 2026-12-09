@@ -176,4 +176,7 @@ PREREQS = [
     ('freivalds', 'tail-bounds', 'repeated rounds, each catching a wrong product half the time'),
     ('miller-rabin', 'tail-bounds', 'k random bases leaving a chance below 4^(-k)'),
     ('tail-bounds', 'monte-carlo', 'means, variances and the 1/√n error that the bounds sharpen'),
+    ('huffman-coding', 'entropy', 'the entropy bound it comes within one bit of'),
+    ('knuth-yao', 'entropy', 'the entropy bound on the coin flips a sampler needs'),
+    ('perfect-hashing', 'entropy', 'the counting bound on the bits a set of keys needs'),
 ]

@@ -605,4 +605,7 @@ POSTS = [
     ('tail-bounds', 'Tail Bounds and Amplification',
      'How unlikely is a random quantity to land far from its mean: Markov, Chebyshev and Chernoff-Hoeffding, and how repeating a randomised algorithm, taking a majority vote or the median trick drives failure down exponentially.',
      ['randomized']),
+    ('entropy', 'Entropy and Information Lower Bounds',
+     'How many bits information really needs: Shannon entropy, the Kraft inequality for prefix codes, why the best code is within one bit of H, coding blocks to close the gap, and counting bounds such as log2(n!) comparisons for sorting.',
+     ['combinatorics', 'strings']),
 ]

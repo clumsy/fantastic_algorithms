@@ -600,6 +600,9 @@ TEXT = {
 "tail-bounds": (
  "$\\ln(1/\\varepsilon)/p$ repetitions for one-sided failure $\\varepsilon$; $O(\\log(1/\\varepsilon))$ for a majority vote or the median trick.",
  "$O(1)$ beyond the runs, or $O(r)$ to take a median of $r$ estimates."),
+"entropy": (
+ "$O(k)$ to compute the entropy of $k$ symbol frequencies; the bounds themselves are about other algorithms.",
+ "$O(k)$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -804,4 +807,5 @@ SHORT = {
 "lp-duality": ("$O(mn)$ to check", "$O(mn)$"),
 "monte-carlo": ("$O(n)$, error $\\sigma/\\sqrt n$", "$O(1)$"),
 "tail-bounds": ("$O(\\log(1/\\varepsilon))$ runs", "$O(r)$"),
+"entropy": ("$O(k)$", "$O(k)$"),
 }
