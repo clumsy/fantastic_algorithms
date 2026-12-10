@@ -627,6 +627,9 @@ TEXT = {
 "floyd-warshall": (
  "$O(V^3)$; $O(V^3 / w)$ for the transitive closure with $w$-bit words.",
  "$O(V^2)$ for the distance and next tables."),
+"minimum-spanning-tree": (
+ "$O(E \\log V)$ for each of Kruskal, Prim with a binary heap, and Borůvka; $O(V^2)$ for Prim on a dense graph with an array.",
+ "$O(V + E)$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -840,4 +843,5 @@ SHORT = {
 "coloured-noise": ("$O(n)$, synthesis $O(n \\log n)$", "$O(1)$"),
 "bellman-ford": ("$O(VE)$", "$O(V)$"),
 "floyd-warshall": ("$O(V^3)$", "$O(V^2)$"),
+"minimum-spanning-tree": ("$O(E \\log V)$", "$O(V + E)$"),
 }

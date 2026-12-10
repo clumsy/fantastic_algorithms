@@ -325,4 +325,6 @@ PAIRS = [
     ('coloured-noise', 'monte-carlo', 'the same √n spread of a sum of independent steps', 'the √n spread of a random walk'),
     ('bellman-ford', 'dynamic-programming', 'the recurrence over path lengths, as a DP', 'a shortest-path DP over the number of edges'),
     ('floyd-warshall', 'dijkstra', 'the faster choice from one source with non-negative weights', 'all pairs at once, with negative weights'),
+    ('minimum-spanning-tree', 'dijkstra', 'the same loop as Prim, keyed by distance from the source', "Prim's algorithm, the same loop keyed by edge weight"),
+    ('minimum-spanning-tree', 'wilson', 'a uniformly random spanning tree instead of the lightest', 'the lightest spanning tree instead of a random one'),
 ]

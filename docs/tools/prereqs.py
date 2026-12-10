@@ -62,7 +62,6 @@ PREREQS = [
     ("heavy-light", "segment-tree", "range queries on each heavy path"),
     ("heavy-light", "lowest-common-ancestor", "splitting a path at the ancestor"),
     ("link-cut-tree", "splay-tree", "the splay trees that hold each path"),
-    ("karger-min-cut", "union-find", "contracting edges with union-find"),
     # graphs: matchings and flows
     ("online-matching", "hopcroft-karp", "maximum bipartite matching, the yardstick it is measured against"),
     ("blossom", "hopcroft-karp", "augmenting paths in bipartite graphs"),
@@ -193,4 +192,7 @@ PREREQS = [
     ('bellman-ford', 'dijkstra', 'single-source shortest paths and relaxation'),
     ('chinese-postman', 'floyd-warshall', 'the shortest paths between all odd vertices'),
     ('floyd-warshall', 'bellman-ford', 'negative edges, negative cycles and relaxation'),
+    ('karger-min-cut', 'minimum-spanning-tree', "Kruskal's algorithm, which a contraction run is with random weights"),
+    ('minimum-spanning-tree', 'union-find', "Kruskal's test for whether two ends are already connected"),
+    ('minimum-spanning-tree', 'binary-heap', "Prim's queue of edges leaving the tree"),
 ]

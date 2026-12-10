@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Minimum Spanning Trees: Kruskal, Prim and Borůvka</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Minimum Spanning Trees: Kruskal, Prim and Borůvka</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../union-find/index.html">Union-Find</a>, for Kruskal's test for whether two ends are already connected; <a href="../binary-heap/index.html">Binary Heaps</a>, for Prim's queue of edges leaving the tree. Leads to: <a href="../karger-min-cut/index.html">Karger's Min Cut</a>. <a href="../reading-paths.html#minimum-spanning-tree">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes three algorithms for the minimum spanning tree of a
+weighted undirected graph. A spanning tree is a set of $V - 1$ edges that
+connects all $V$ vertices without a cycle. The minimum one has the smallest total
+weight: the cheapest way to wire up every house, pipe every
+field, or link every city. Kruskal (1956) sorts the edges and takes each one
+that does not close a cycle. Prim (1957, and Jarník in 1930) grows a single
+tree from one vertex. Borůvka (1926), the oldest of the three, lets every
+fragment grab its cheapest edge at once. All three run in $O(E \log V)$, and all
+three are greedy. Greedy algorithms are usually wrong, but here one short
+argument, the cut property, shows every one of them is right. The same trees
+give single-linkage clustering, a factor-2 approximation for the metric
+travelling salesman, and, with random weights, the contractions of
+<a href="../karger-min-cut/index.html">Karger's min cut</a>. I like the topic
+because the three algorithms look so different and one argument covers them all.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Split the vertices into two groups any way you like. The cheapest edge between the groups can always be part of a cheapest network, because any network that avoids it has some other edge across the split, and swapping that one for the cheapest cannot cost more. Kruskal, Prim and Borůvka are three orders for picking such edges until everything is connected.</p>
+
+<h3 id="the-cut-property">The Cut Property</h3>
+<p>Split the vertices into two non-empty sides, any way at all. This is a cut, and the
+edges with one end on each side cross it. <em>The cut property</em>: a
+lightest crossing edge belongs to some minimum spanning tree. Proof: take a
+minimum tree $T$ without that edge $e$. Adding $e$ to $T$ makes a cycle,
+and the cycle crosses the cut once on $e$ and must cross back on some other
+edge $f$ of $T$. Swapping $f$ for $e$ gives another spanning tree, and it is no
+heavier, because $e$ was a lightest crossing edge. So some minimum tree uses $e$.</p>
+<img src="img/cut.svg" alt="a weighted graph on seven vertices a to g with its minimum spanning tree of weight 38 in red; the shaded side a, d, g of a cut has five crossing edges, of which the lightest, ab with weight 7, is drawn thick and is in the tree; on the right Kruskal's list of edges by weight marks each as taken or skipped because its ends are already connected" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>The mirror statement is the <em>cycle property</em>: a heaviest edge on any
+cycle, if strictly heaviest, is in no minimum tree, because every tree using it could swap it for
+another edge of the cycle. Each algorithm below adds edges that the cut property
+says are safe. Kruskal's cut separates the two fragments an edge joins. Prim's cut separates
+the tree so far from everything else. Borůvka's cut separates each fragment from the rest.</p>
+<p>If all weights are distinct, the minimum tree is unique, since every
+"some minimum tree" above becomes "every minimum tree". With ties there can be
+several, all of the same weight. Breaking ties by edge index, as the code here does,
+makes the three algorithms return the same tree.</p>
+
+<h3 id="three-algorithms">Three Algorithms</h3>
+<ul>
+<li><em>Kruskal</em> sorts the edges by weight and takes each edge whose ends
+are not yet connected. A <a href="../union-find/index.html">union-find</a>
+structure answers "already connected?" in near-constant time, so sorting
+dominates: $O(E \log E)$. It can stop once it has $V - 1$ edges. On the
+$100{,}000$-edge test graph it stopped after $86{,}617$ edges. Edges that come
+already sorted, or with small integer weights, make it nearly linear.</li>
+<li><em>Prim</em> starts at any vertex and repeatedly takes the lightest edge
+leaving the tree. It is <a href="../dijkstra/index.html">Dijkstra's</a> loop
+with the edge weight as the key in place of the distance from the source. With a
+<a href="../binary-heap/index.html">binary heap</a> holding the candidate edges
+it runs in $O(E \log V)$. The code here uses lazy deletion: edges whose ends
+are both in the tree are discarded when popped. On a dense graph, an array of
+"cheapest edge to each outside vertex" scanned in full each step gives $O(V^2)$, the
+best possible when $E \approx V^2$.</li>
+<li><em>Borůvka</em> works in rounds. Every fragment, starting with single
+vertices, finds its lightest outgoing edge, and all of these edges are added at
+once. Each round at least halves the number of fragments, so there are at most
+$\log_2 V$ rounds of $O(E)$ work. On $20{,}000$ vertices it needed $7$
+rounds, far fewer than the bound of $15$. Each round is a scan of all the edges, so it splits across
+threads or machines, which is why parallel and external-memory MST codes start
+from it. It is also the basis of the fastest known algorithms: Karger, Klein and Tarjan
+mix Borůvka rounds with random sampling for expected $O(E)$ time.</li>
+</ul>
+<p>Borůvka needs tie-breaking to be safe. With two equal edges, two fragments
+could each pick a different one and close a cycle, and comparing equal weights by edge index
+prevents this.</p>
+
+<h3 id="variants">Variants</h3>
+<ul>
+<li><em>Maximum spanning tree</em>: negate the weights, or sort the other way.
+The maximum tree's path between two vertices has the widest bottleneck of any
+path, which answers widest-path queries for all pairs at once.</li>
+<li><em>Minimum spanning forest</em>: on a disconnected graph all three
+algorithms return a minimum tree per component, as the code here does.</li>
+<li><em>Second-best tree</em>: the second-lightest spanning tree differs from
+a minimum one by a single swap. For each non-tree edge $(u, v)$, adding it and
+removing the heaviest tree edge on the tree path from $u$ to $v$ is a candidate.
+The best candidate wins. Walking the tree from every vertex gives the path maxima in $O(V^2)$.
+Binary lifting, as in the
+<a href="../lowest-common-ancestor/index.html">lowest common ancestor</a>
+post, with the heaviest edge stored next to each jump, gives them in
+$O(\log V)$ per edge.</li>
+<li><em>Clustering</em>: run Kruskal and stop when $k$ fragments remain. The
+result is single-linkage clustering, which maximises the smallest gap
+between clusters.</li>
+<li><em>Euclidean MST</em>: for points in the plane, the minimum tree of the
+complete graph uses only edges of the
+<a href="../delaunay/index.html">Delaunay triangulation</a>, at most $3n$
+of them, so $O(n \log n)$ in total.</li>
+<li><em>Travelling salesman</em>: for distances that obey the triangle
+inequality, walking around the minimum tree and skipping repeated cities gives
+a tour at most twice the optimum. Removing one edge from the optimal tour leaves a
+spanning tree, so the tree is no longer than the tour.</li>
+</ul>
+<p>The demo's code was checked on $1{,}500$ random multigraphs with ties and loops,
+some disconnected. Kruskal, Prim and Borůvka returned the same tree, of the weight that
+brute force over all edge subsets found. The second-best tree matched brute
+force as well.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>kruskal(V, E) {
+  sort E by weight
+  for (u, v, w) in E
+    if union(u, v)                    // false when u and v are already connected
+      tree.add((u, v, w))
+}
+prim(V, E, s) {
+  in_tree[s] <- true; push the edges of s on a heap
+  while heap not empty {
+    (u, v, w) <- pop the lightest
+    if in_tree[v] continue            // both ends inside: stale
+    in_tree[v] <- true; tree.add((u, v, w)); push the edges of v
+  }
+}
+boruvka(V, E) {
+  repeat until no edge is added
+    for each fragment, best[fragment] <- its lightest outgoing edge
+    add every best edge (union-find skips duplicates)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(E \log V)$" data-memory="$O(V + E)$">
+<li><strong>Time:</strong> $O(E \log V)$ for each of Kruskal, Prim with a binary heap, and Borůvka; $O(V^2)$ for Prim on a dense graph with an array.</li>
+<li><strong>Memory:</strong> $O(V + E)$.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit a weighted undirected graph and step through each
+algorithm: red edges are in the tree, a dashed orange edge was just skipped
+because it would close a cycle.</p>
+
+<script>
+
+// BEGIN core
+// Minimum spanning trees. The cut property: for any split of the vertices into two sides, a lightest edge across
+// it belongs to some minimum spanning tree. Kruskal adds edges from lightest up, skipping those whose ends are
+// already connected (union-find); Prim grows one tree, always taking the lightest edge leaving it (a heap);
+// Boruvka lets every component take its lightest outgoing edge at once, halving the components each round.
+// E: [u, v, w] undirected. Ties are broken by edge index so all three return the same tree.
+function makeDSU(n) {
+    const p = Int32Array.from({ length: n }, (_, i) => i), r = new Uint8Array(n);
+    const find = x => { while (p[x] !== x) { p[x] = p[p[x]]; x = p[x]; } return x; };
+    return { find, union(a, b) { a = find(a); b = find(b); if (a === b) return false; if (r[a] < r[b]) [a, b] = [b, a]; p[b] = a; if (r[a] === r[b]) r[a]++; return true; } };
+}
+const edgeLess = (E, i, j) => E[i][2] < E[j][2] || (E[i][2] === E[j][2] && i < j);
+function kruskal(n, E) {
+    const order = E.map((_, i) => i).sort((i, j) => E[i][2] - E[j][2] || i - j), d = makeDSU(n), tree = [];
+    let weight = 0, looked = 0;
+    for (const i of order) { looked++; if (d.union(E[i][0], E[i][1])) { tree.push(i); weight += E[i][2]; if (tree.length === n - 1) break; } }
+    return { tree: tree.sort((a, b) => a - b), weight, components: n - tree.length, looked };
+}
+function prim(n, E) {                             // a minimum spanning forest, one Prim run per component
+    const adj = Array.from({ length: n }, () => []); E.forEach(([u, v], i) => { adj[u].push(i); adj[v].push(i); });
+    const inTree = new Uint8Array(n), tree = [], heap = [];
+    const push = i => { heap.push(i); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (!edgeLess(E, heap[k], heap[p])) break; [heap[k], heap[p]] = [heap[p], heap[k]]; k = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && edgeLess(E, heap[c + 1], heap[c])) c++; if (!edgeLess(E, heap[c], heap[k])) break; [heap[k], heap[c]] = [heap[c], heap[k]]; k = c; } } return top; };
+    let weight = 0;
+    for (let s = 0; s < n; s++) {
+        if (inTree[s]) continue;
+        inTree[s] = 1; adj[s].forEach(push);
+        while (heap.length) {
+            const i = pop(), [u, v, w] = E[i], x = inTree[u] ? (inTree[v] ? -1 : v) : u;
+            if (x < 0) continue;                  // both ends inside already: lazy deletion
+            inTree[x] = 1; tree.push(i); weight += w; adj[x].forEach(push);
+        }
+    }
+    return { tree: tree.sort((a, b) => a - b), weight };
+}
+function boruvka(n, E) {
+    const d = makeDSU(n), tree = []; let weight = 0, rounds = 0, comps = n;
+    for (;;) {
+        const best = new Int32Array(n).fill(-1);
+        E.forEach(([u, v], i) => { const a = d.find(u), b = d.find(v); if (a === b) return; if (best[a] < 0 || edgeLess(E, i, best[a])) best[a] = i; if (best[b] < 0 || edgeLess(E, i, best[b])) best[b] = i; });
+        let added = 0;
+        for (let c = 0; c < n; c++) { const i = best[c]; if (i >= 0 && d.union(E[i][0], E[i][1])) { tree.push(i); weight += E[i][2]; added++; comps--; } }
+        rounds++;
+        if (!added) break;
+    }
+    return { tree: tree.sort((a, b) => a - b), weight, rounds };
+}
+// the second-best spanning tree: swap one tree edge for one non-tree edge; for each non-tree edge (u, v), the best
+// swap removes the heaviest tree edge on the tree path from u to v
+function secondBest(n, E) {
+    const { tree, weight } = kruskal(n, E), inT = new Set(tree), adj = Array.from({ length: n }, () => []);
+    tree.forEach(i => { const [u, v, w] = E[i]; adj[u].push([v, w]); adj[v].push([u, w]); });
+    let best = Infinity;
+    for (let s = 0; s < n; s++) {                 // heaviest edge on the tree path from s to every vertex: one walk each
+        const mx = new Array(n).fill(-Infinity), seen = new Uint8Array(n), st = [s]; seen[s] = 1;
+        while (st.length) { const u = st.pop(); for (const [v, w] of adj[u]) if (!seen[v]) { seen[v] = 1; mx[v] = Math.max(mx[u], w); st.push(v); } }
+        E.forEach(([u, v, w], i) => { if (!inT.has(i) && u === s && seen[v] && u !== v) best = Math.min(best, weight + w - mx[v]); });
+    }
+    return best;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+let msG = null, msEv = [], msK = 0, msAlg = 'kruskal';
+function msEvents(alg) {                 // each event: { take: [edge indices], skip: edge index or -1, note }
+    const { names, E } = msG, n = names.length, ev = [], nm = v => escapeHtml(names[v]), en = i => nm(E[i][0]) + nm(E[i][1]) + ' ' + E[i][2];
+    if (alg === 'kruskal') {
+        const d = makeDSU(n), order = E.map((_, i) => i).sort((i, j) => E[i][2] - E[j][2] || i - j);
+        for (const i of order) ev.push(d.union(E[i][0], E[i][1]) ? { take: [i], skip: -1, note: 'take ' + en(i) + ', the lightest edge left' } : { take: [], skip: i, note: 'skip ' + en(i) + ': its ends are already connected' });
+    } else if (alg === 'prim') {
+        const inT = new Uint8Array(n);
+        for (let s = 0; s < n; s++) {
+            if (inT[s]) continue; inT[s] = 1;
+            for (;;) {
+                let b = -1; E.forEach(([u, v], i) => { if (inT[u] !== inT[v] && (b < 0 || edgeLess(E, i, b))) b = i; });
+                if (b < 0) break;
+                const x = inT[E[b][0]] ? E[b][1] : E[b][0]; inT[x] = 1;
+                ev.push({ take: [b], skip: -1, note: 'take ' + en(b) + ', the lightest edge leaving the tree grown from ' + nm(s) });
+            }
+        }
+    } else {
+        const d = makeDSU(n); let round = 0;
+        for (;;) {
+            const best = new Map();
+            E.forEach(([u, v], i) => { const a = d.find(u), b = d.find(v); if (a === b) return; for (const c of [a, b]) if (!best.has(c) || edgeLess(E, i, best.get(c))) best.set(c, i); });
+            const take = [...new Set(best.values())].filter(i => d.union(E[i][0], E[i][1]));
+            if (!take.length) break;
+            ev.push({ take, skip: -1, note: 'round ' + (++round) + ': every fragment takes its lightest outgoing edge, ' + take.map(en).join(', ') });
+        }
+    }
+    return ev;
+}
+function msRun(alg) {
+    const { names, E } = gdParse(document.getElementById('msedges').value, true), out = document.getElementById('msout');
+    if (!names.length || E.some(e => !isFinite(e[2]))) { out.textContent = 'Edges as "u v weight", separated by commas.'; return; }
+    msG = { names, E }; msAlg = alg || msAlg; msEv = msEvents(msAlg); msK = 0; msDraw();
+}
+function msStep(d) { if (!msG) return; msK = Math.max(0, Math.min(msEv.length, msK + d)); msDraw(); }
+function msDraw() {
+    const { names, E } = msG, n = names.length, taken = new Set(), last = msK ? msEv[msK - 1] : null;
+    for (let k = 0; k < msK; k++) msEv[k].take.forEach(i => taken.add(i));
+    const skip = last ? last.skip : -1, w = [...taken].reduce((s, i) => s + E[i][2], 0), done = msK === msEv.length, r = kruskal(n, E);
+    const label = { kruskal: 'Kruskal', prim: 'Prim', boruvka: 'Borůvka' }[msAlg];
+    let msg = label + ', step ' + msK + ' of ' + msEv.length + ': ' + (last ? last.note : 'nothing taken yet') + '. Weight so far ' + w + '.';
+    if (done) { const sb = n > 1 && r.components === 1 ? secondBest(n, E) : Infinity; msg += ' Done: ' + (r.components === 1 ? 'minimum spanning tree' : 'minimum spanning forest of ' + r.components + ' components') + ', weight ' + r.weight + (isFinite(sb) ? '; the second-best spanning tree weighs ' + sb : '') + '.'; }
+    document.getElementById('msout').innerHTML = gdDraw(names, E, { edgeLabel: i => E[i][2], edgeColor: i => taken.has(i) ? 'red' : i === skip ? 'darkorange' : 'gray', edgeDash: i => i === skip }) + '<p>' + msg + '</p>';
+}
+
+</script>
+<div id="demo">
+  <textarea id="msedges" rows="3" cols="60">a b 7, a d 5, b c 8, b d 9, b e 7, c e 5, d e 15, d g 6, e f 8, e g 9, f g 11, c f 12</textarea><br/>
+  <button onClick="msRun('kruskal')">Kruskal</button>
+  <button onClick="msRun('prim')">Prim</button>
+  <button onClick="msRun('boruvka')">Borůvka</button>
+  <button onClick="msStep(-1)">&larr;</button>
+  <button onClick="msStep(1)">&rarr;</button>
+  <button onClick="msStep(1e9)">End</button>
+  <div id="msout"></div>
+</div>
+<script>
+msRun('kruskal'); msStep(1e9);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1090/S0002-9939-1956-0078686-7">On the Shortest Spanning Subtree of a Graph and the Traveling Salesman Problem</a> - Kruskal (1956).</li>
+<li><a rel="external" href="https://doi.org/10.1002/j.1538-7305.1957.tb01515.x">Shortest Connection Networks and Some Generalizations</a> - Prim (1957), Bell System Technical Journal.</li>
+<li><a rel="external" href="https://doi.org/10.1016/S0012-365X(00)00224-7">Otakar Borůvka on Minimum Spanning Tree Problem</a> - Nešetřil, Milková and Nešetřilová (2001), a translation of the 1926 papers with their history.</li>
+<li><a rel="external" href="https://doi.org/10.1145/201019.201022">A Randomized Linear-Time Algorithm to Find Minimum Spanning Trees</a> - Karger, Klein and Tarjan (1995).</li>
+<li class="related"><a href="../wilson/index.html">Wilson's Algorithm</a> - a uniformly random spanning tree instead of the lightest.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

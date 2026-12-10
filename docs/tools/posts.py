@@ -632,4 +632,7 @@ POSTS = [
     ('floyd-warshall', 'Floyd-Warshall All-Pairs Shortest Paths',
      'Shortest paths between every pair in O(V³) with three loops: allow one more intermediate vertex at a time, reconstruct paths with a next table, detect negative cycles, and reuse the loop for transitive closure and widest paths.',
      ['graphs', 'dynamic programming']),
+    ('minimum-spanning-tree', 'Minimum Spanning Trees: Kruskal, Prim and Borůvka',
+     "The cheapest set of edges connecting every vertex: the cut property that makes greedy choices safe, Kruskal with union-find, Prim with a heap, Borůvka's parallel rounds, the second-best tree, clustering and Euclidean trees.",
+     ['graphs', 'greedy']),
 ]
