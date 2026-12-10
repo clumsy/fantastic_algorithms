@@ -321,4 +321,6 @@ PAIRS = [
     ('arithmetic-coding', 'entropy', 'the bound it reaches without coding blocks', 'the coder that reaches the entropy without coding blocks'),
     ('lz77-deflate', 'burrows-wheeler', 'compression by sorting instead of copying', 'compression by copying from a window instead of sorting'),
     ('hamming-codes', 'gray-code', 'another code where one bit at a time matters', 'another code built on single-bit differences'),
+    ('coloured-noise', 'box-counting', 'the dimension of a Brownian path, which brown noise traces', 'brown noise, whose path has dimension 2'),
+    ('coloured-noise', 'monte-carlo', 'the same √n spread of a sum of independent steps', 'the √n spread of a random walk'),
 ]

@@ -186,4 +186,7 @@ PREREQS = [
     ('reed-solomon', 'hamming-codes', 'distance, syndromes and correcting errors'),
     ('reed-solomon', 'berlekamp-massey', 'the error locator, found as the shortest recurrence of the syndromes'),
     ('reed-solomon', 'shamir-secret-sharing', 'polynomials over a finite field and recovery from enough values'),
+    ('fractal-noise', 'coloured-noise', 'fractional Brownian motion as noise with a 1/f^β spectrum'),
+    ('poisson-disk', 'coloured-noise', 'blue noise, a spectrum without low frequencies'),
+    ('coloured-noise', 'fft', 'the power spectrum and spectral synthesis'),
 ]

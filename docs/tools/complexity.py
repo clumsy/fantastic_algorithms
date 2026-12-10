@@ -618,6 +618,9 @@ TEXT = {
 "reed-solomon": (
  "$O(n \\cdot (n - k))$ per block of $n$ bytes with $n - k$ check bytes, for the syndromes, Berlekamp-Massey and the Chien search.",
  "$O(n)$, and two 256-entry tables for the field."),
+"coloured-noise": (
+ "$O(n)$ for white, brown, violet and Voss-McCartney pink; $O(n \\log n)$ for spectral synthesis and for measuring a spectrum.",
+ "$O(1)$ for the streaming generators (16 rows for pink), $O(n)$ for spectral synthesis."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -828,4 +831,5 @@ SHORT = {
 "lz77-deflate": ("$O(n)$ to inflate", "32 KiB window"),
 "hamming-codes": ("$O(n)$", "$O(1)$"),
 "reed-solomon": ("$O(n (n - k))$", "$O(n)$"),
+"coloured-noise": ("$O(n)$, synthesis $O(n \\log n)$", "$O(1)$"),
 }

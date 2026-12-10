@@ -623,4 +623,7 @@ POSTS = [
     ('reed-solomon', 'Reed-Solomon Codes',
      "Add 2t check bytes and correct any t wrong bytes or fill 2t lost ones: polynomials over GF(256), systematic encoding by division, syndromes, Berlekamp-Massey for the error locator, Chien search and Forney's formula, and erasures.",
      ['numeric', 'combinatorics']),
+    ('coloured-noise', 'White, Pink and Brown Noise',
+     "Random signals by the slope of their power spectrum: white, pink (Voss-McCartney), brown (a random walk), blue and violet, any 1/f^β by spectral synthesis, Welch's method to measure the slope, and the link to fractional Brownian motion.",
+     ['randomized', 'numeric', 'sampling']),
 ]

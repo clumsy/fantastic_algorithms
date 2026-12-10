@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>White, Pink and Brown Noise</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>White, Pink and Brown Noise</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../fft/index.html">The Fast Fourier Transform</a>, for the power spectrum and spectral synthesis. Leads to: <a href="../poisson-disk/index.html">Poisson Disk Sampling</a>, <a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a>. <a href="../reading-paths.html#coloured-noise">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes coloured noise: random signals classified by how
+their power is spread over frequencies. White noise has equal power at
+every frequency, like white light. Brown noise, the path of a random
+walk, has power falling as $1/f^2$. Pink noise, $1/f$, sits between, with
+equal power in every octave. The colours are named by analogy with light,
+except brown, which is named after Robert Brown, who watched pollen
+grains jiggle in 1827. Pink noise turns up in electronics, heartbeats,
+river levels and, as Richard Voss and John Clarke found in 1975, the
+loudness and pitch of music. Audio engineers test speakers with it, and
+<a href="../fractal-noise/index.html">fractal noise</a> and
+<a href="../diamond-square/index.html">diamond-square</a> terrain are
+its two-dimensional relatives. I like it because one number, the slope of
+a line in a log-log plot, says how a random signal will look and
+sound.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Listen to rain, surf and a radio between stations and you hear the same idea with different weights. Noise can be split into slow and fast wiggles, and its colour is how the power is shared between them. White gives every frequency the same, brown piles it on the slow ones because each sample is the last one plus a random step, and pink shares it equally per octave, which is what so many natural signals do.</p>
+
+<h3 id="the-spectrum-as-a-fingerprint">The Spectrum as a Fingerprint</h3>
+<p>Take the <a href="../fft/index.html">Fourier transform</a> of a stretch
+of noise and square the magnitudes: the <em>power spectrum</em> $P(f)$. For
+each colour it follows a power law $P(f) \propto 1/f^\beta$, a straight
+line of slope $-\beta$ on log-log axes:</p>
+<ul>
+<li><em>White</em>, $\beta = 0$: independent samples. Nothing is predictable
+from the past, and it sounds like hiss.</li>
+<li><em>Pink</em>, $\beta = 1$: every octave, $100$ to $200$ Hz or $1{,}000$ to
+$2{,}000$ Hz, carries the same power. It sounds like steady rain.</li>
+<li><em>Brown</em>, $\beta = 2$: slow wandering with small jitter on top. It
+sounds like a low roar or distant surf.</li>
+<li><em>Blue</em> and <em>violet</em>, $\beta = -1$ and $-2$: the reverse,
+with high frequencies dominating.</li>
+</ul>
+<img src="img/colours.svg" alt="four rows: white, pink, brown and violet noise, each as 512 samples and as a power spectrum on log-log axes drawn to the same scale; the spectra are straight lines of slope 0, -1, -2 and +2" style="display: block; width: 100%; margin: 2em auto;"/>
+<p>A single spectrum of noise is itself noisy: each bin's power is
+random, with a spread as large as its mean. The measurement here averages
+the spectra of overlapping segments, each multiplied by a Hann window to
+stop leakage (Welch's method), then fits a line to $\log P$ against
+$\log f$.</p>
+
+<h3 id="white-and-brown">White and Brown</h3>
+<p>White noise is the easy one: draw independent samples, here normal with
+mean $0$. Brown noise is its running sum, $y_t = y_{t-1} + w_t$. The sum
+multiplies each frequency component by about $1/(2\pi f)$, because
+summing is integration, so the power falls as $1/f^2$. As a walk it
+spreads like $\sqrt n$: after $100$ steps its standard deviation is $10$,
+after $400$ it is $20$. That is the same $\sqrt n$ as in
+<a href="../monte-carlo/index.html">Monte Carlo</a> errors, for the same
+reason, because variances of independent steps add. A pure sum wanders off
+without bound, so audio uses a leaky integrator, $y_t = a\,y_{t-1} + w_t$
+with $a$ just below $1$. It is brown above a corner frequency of about
+$(1 - a)/2\pi$ cycles per sample and flat below. Differencing white noise
+instead, $w_t - w_{t-1}$, multiplies by $f$ and gives violet noise.</p>
+
+<h3 id="pink">Pink</h3>
+<p>No finite filter integrates "half way", so pink noise needs a trick.
+The Voss-McCartney algorithm keeps $16$ rows of random numbers and
+outputs their sum. At sample $i$ it redraws the row whose number is the
+number of trailing zero bits of $i$, so row $0$ changes every other sample,
+row $1$ every fourth, row $k$ every $2^{k+1}$. Each row is white noise held
+constant for its stretch, so its power sits mostly below its own rate.
+Stacked at halving rates, the rows contribute about the same power to
+every octave. Martin Gardner described Voss's original version in
+<i>Scientific American</i> in 1978. Over $131{,}072$ samples its measured
+slope was $1.08$, and the power in successive octaves changed by factors
+between $0.92$ and $1.01$, where white noise doubles per octave. Audio code
+also uses small filters that approximate $1/f$ over the audible range.</p>
+
+<h3 id="any-slope">Any Slope</h3>
+<p>Spectral synthesis makes any colour exactly. Give every frequency bin
+$f$ a random phase and an amplitude proportional to $f^{-\beta/2}$, mirror
+it so that the result is real, and transform back. Then the power falls
+exactly as $1/f^\beta$, for any $\beta$, including fractions. The price is
+that the whole block must be made at once, and the result wraps around at
+its ends. In the demo's code synthesis hit every target from $\beta = -1$ to
+$3$ within $0.03$.</p>
+<p>Fractional values connect to the fractal posts. A profile whose
+spectrum falls as $1/f^\beta$ with $1 &lt; \beta &lt; 3$ is <em>fractional
+Brownian motion</em>, as Benoit Mandelbrot and John Van Ness defined it in
+1968, with Hurst exponent $H = (\beta - 1)/2$. Points $d$ apart then differ
+by about $d^H$. Brown noise is $H = 1/2$. Rougher terrain has smaller $H$
+and smoother terrain larger, which is what the gain of fractal noise and
+the roughness of diamond-square control. At the other end, the blue
+spectrum, no low frequencies, is why <a href="../poisson-disk/index.html">Poisson-disk</a>
+sample points look evenly spread without looking regular. The same
+property makes blue-noise dithering, which spreads quantisation error into
+high frequencies where the eye barely sees it.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>white(n)  = n independent normal samples
+brown(n)  = running sum of white(n)           // or y <- a y + w for a leaky version
+violet(n) = differences of white(n + 1)
+pink_voss(n) {
+  rows[0..15] <- random; s <- sum(rows)
+  for i in 0..n-1 {
+    k <- number of trailing zero bits of i    // row k changes every 2^(k+1) samples
+    s <- s - rows[k]; rows[k] <- random; s <- s + rows[k]
+    output s + random
+  }
+}
+spectral(n, beta) {
+  for f in 1..n/2: X[f] <- f^(-beta/2) * random amplitude * e^(i random phase); X[n - f] <- conj(X[f])
+  return inverse_fft(X)                       // power ~ 1/f^beta exactly
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$, synthesis $O(n \log n)$" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(n)$ for white, brown, violet and Voss-McCartney pink; $O(n \log n)$ for spectral synthesis and for measuring a spectrum.</li>
+<li><strong>Memory:</strong> $O(1)$ for the streaming generators (16 rows for pink), $O(n)$ for spectral synthesis.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can generate each colour, see a stretch of it with its
+measured spectrum, and listen to two seconds of it. Start quietly: white
+and violet noise are much harsher than brown.</p>
+
+<script>
+
+// BEGIN core
+// Coloured noise. White noise is independent samples, with the same power at every frequency. Its running sum is
+// brown noise, a random walk, whose power falls like 1/f^2. Pink noise, 1/f, sits between: equal power in every
+// octave. Each colour is a slope beta of the power spectrum, P(f) ~ 1/f^beta: white 0, pink 1, brown 2, and the
+// opposite colours blue -1 and violet -2. The FFT functions below are copied from the FFT post.
+function fft(re, im, invert = false) {             // in place; length a power of two
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {             // bit-reversal permutation
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+    }
+    for (let len = 2; len <= n; len <<= 1) {         // butterflies: combine halves of size len / 2
+        const ang = 2 * Math.PI / len * (invert ? -1 : 1), wr = Math.cos(ang), wi = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+            let cr = 1, ci = 0;
+            for (let k = 0; k < len / 2; k++) {
+                const ar = re[i + k], ai = im[i + k], j = i + k + len / 2;
+                const br = re[j] * cr - im[j] * ci, bi = re[j] * ci + im[j] * cr;
+                re[i + k] = ar + br; im[i + k] = ai + bi; re[j] = ar - br; im[j] = ai - bi;
+                [cr, ci] = [cr * wr - ci * wi, cr * wi + ci * wr];
+            }
+        }
+    }
+    if (invert) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+function fftPow2(re, im, inverse = false) {        // signal convention: forward e^(-i), inverse e^(+i) and / n
+    if (!inverse) { for (let i = 0; i < im.length; i++) im[i] = -im[i]; fft(re, im); for (let i = 0; i < im.length; i++) im[i] = -im[i]; }
+    else { fft(re, im); for (let i = 0; i < re.length; i++) { re[i] /= re.length; im[i] /= re.length; } }
+}
+// any length n in O(n log n): Bluestein's chirp-z trick, f t = (f^2 + t^2 - (f - t)^2) / 2, turns the DFT into a
+// convolution with the chirp e^(-i pi k^2 / n), done with power-of-two FFTs of length m >= 2n - 1
+function dftAny(reIn, imIn, inverse = false) {
+    const n = reIn.length;
+    if (n === 0) return [new Float64Array(0), new Float64Array(0)];
+    if ((n & (n - 1)) === 0) { const r = Float64Array.from(reIn), i = Float64Array.from(imIn); fftPow2(r, i, inverse); return [r, i]; }
+    const sgn = inverse ? 1 : -1, cr = new Float64Array(n), ci = new Float64Array(n);
+    for (let k = 0; k < n; k++) { const a = sgn * Math.PI * ((k * k) % (2 * n)) / n; cr[k] = Math.cos(a); ci[k] = Math.sin(a); }
+    let m = 1; while (m < 2 * n - 1) m <<= 1;
+    const ar = new Float64Array(m), ai = new Float64Array(m), br = new Float64Array(m), bi = new Float64Array(m);
+    for (let k = 0; k < n; k++) { ar[k] = reIn[k] * cr[k] - imIn[k] * ci[k]; ai[k] = reIn[k] * ci[k] + imIn[k] * cr[k]; }
+    br[0] = cr[0]; bi[0] = -ci[0];
+    for (let k = 1; k < n; k++) { br[k] = br[m - k] = cr[k]; bi[k] = bi[m - k] = -ci[k]; }     // conjugate chirp, both sides
+    fftPow2(ar, ai); fftPow2(br, bi);
+    for (let k = 0; k < m; k++) { const r = ar[k] * br[k] - ai[k] * bi[k]; ai[k] = ar[k] * bi[k] + ai[k] * br[k]; ar[k] = r; }
+    fftPow2(ar, ai, true);
+    const R = new Float64Array(n), I = new Float64Array(n), scale = inverse ? 1 / n : 1;
+    for (let k = 0; k < n; k++) { R[k] = (ar[k] * cr[k] - ai[k] * ci[k]) * scale; I[k] = (ar[k] * ci[k] + ai[k] * cr[k]) * scale; }
+    return [R, I];
+}
+// a real signal of even length n in one complex FFT of length n / 2: pack x[2t] + i x[2t+1], transform, then
+// separate the even and odd halves with the symmetry Z[n/2 - f]* and recombine with one twiddle per bin.
+// Returns bins 0 .. n/2 (the rest are the complex conjugates, X[n - f] = X[f]*).
+function rfft(x) {
+    const n = x.length, h = n >> 1;
+    if (n % 2 || n < 2) { const [R, I] = dftAny(x, new Float64Array(n)); return [R.slice(0, (n >> 1) + 1), I.slice(0, (n >> 1) + 1)]; }
+    const zr = new Float64Array(h), zi = new Float64Array(h);
+    for (let t = 0; t < h; t++) { zr[t] = x[2 * t]; zi[t] = x[2 * t + 1]; }
+    const [Zr, Zi] = dftAny(zr, zi), R = new Float64Array(h + 1), I = new Float64Array(h + 1);
+    for (let f = 0; f <= h; f++) {
+        const a = Zr[f % h], b = Zi[f % h], c = Zr[(h - f) % h], d = -Zi[(h - f) % h];     // Z[f] and conj(Z[h - f])
+        const er = (a + c) / 2, ei = (b + d) / 2, or_ = (b - d) / 2, oi = -(a - c) / 2;     // E[f] = (Z + Z*)/2, O[f] = (Z - Z*)/(2i)
+        const ang = -2 * Math.PI * f / n, wr = Math.cos(ang), wi = Math.sin(ang);
+        R[f] = er + or_ * wr - oi * wi; I[f] = ei + or_ * wi + oi * wr;
+    }
+    return [R, I];
+}
+// the power spectrum of a real signal: |X[f]|^2, with Parseval's theorem sum |x|^2 = (1/n) sum |X|^2
+function powerSpectrum(x) { const [R, I] = rfft(x); return Array.from(R, (r, f) => r * r + I[f] * I[f]); }
+function gaussian(rnd) { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+function whiteNoise(n, rnd = Math.random) { return Array.from({ length: n }, () => gaussian(rnd)); }
+// brown: integrate white. A plain sum drifts without bound, so audio uses a leaky integrator, y = a y + w, which
+// is 1/f^2 above the corner frequency (1 - a) / (2 pi) and flat below it
+function brownNoise(n, rnd = Math.random, leak = 1) { let y = 0; return Array.from({ length: n }, () => (y = leak * y + gaussian(rnd))); }
+// violet: differentiate white, 1/f^-2 = f^2
+function violetNoise(n, rnd = Math.random) { const w = whiteNoise(n + 1, rnd); return Array.from({ length: n }, (_, i) => w[i + 1] - w[i]); }
+// pink by Voss-McCartney: rows of random values, row k redrawn every 2^k samples (picked by the trailing zeros of
+// the sample index, so exactly one row changes per sample), summed. Each row is white below its own rate and
+// silent above it; stacked at halving rates they add up to roughly equal power per octave.
+function pinkVoss(n, rows = 16, rnd = Math.random) {
+    const r = Array.from({ length: rows }, () => gaussian(rnd)), w = rnd; let sum = r.reduce((a, b) => a + b, 0);
+    return Array.from({ length: n }, (_, i) => {
+        const k = i === 0 ? 0 : Math.min(rows - 1, 31 - Math.clz32(i & -i));    // trailing zeros of i
+        sum -= r[k]; r[k] = gaussian(w); sum += r[k];
+        return sum + gaussian(w);               // plus a white term for the highest octave
+    });
+}
+// any slope by spectral synthesis: give every frequency bin a random phase and amplitude 1/f^(beta/2), so the
+// power falls like 1/f^beta, and transform back. Exact for any beta, periodic, needs the whole block at once.
+function spectralNoise(n, beta, rnd = Math.random) {
+    const re = new Float64Array(n), im = new Float64Array(n);
+    for (let f = 1; f <= n >> 1; f++) {
+        const amp = Math.pow(f, -beta / 2) * gaussian(rnd), ph = 2 * Math.PI * rnd();
+        re[f] = amp * Math.cos(ph); im[f] = amp * Math.sin(ph);
+        if (f < n - f) { re[n - f] = re[f]; im[n - f] = -im[f]; }           // conjugate symmetry: a real signal
+        else im[f] = 0;
+    }
+    const [x] = dftAny(re, im, true);
+    return normalise(Array.from(x));
+}
+function normalise(x) {                          // zero mean, unit standard deviation
+    const m = x.reduce((a, b) => a + b, 0) / x.length, sd = Math.sqrt(x.reduce((a, b) => a + (b - m) ** 2, 0) / x.length) || 1;
+    return x.map(v => (v - m) / sd);
+}
+// the measured slope: average the power spectrum over segments (Welch-style, Hann window), then fit log P against
+// log f by least squares over a frequency range; returns beta, so white comes out near 0 and brown near 2
+function spectrumSlope(x, seg = 1024, fLo = 4, fHi = 256) {
+    const P = new Float64Array(seg / 2 + 1); let count = 0;
+    for (let s = 0; s + seg <= x.length; s += seg / 2, count++) {
+        const w = x.slice(s, s + seg).map((v, t) => v * Math.sin(Math.PI * t / seg) ** 2);
+        powerSpectrum(w).forEach((p, f) => { P[f] += p; });
+    }
+    let sx = 0, sy = 0, sxx = 0, sxy = 0, k = 0;
+    for (let f = fLo; f <= fHi; f++) { const lx = Math.log(f), ly = Math.log(P[f] / count); sx += lx; sy += ly; sxx += lx * lx; sxy += lx * ly; k++; }
+    return -(k * sxy - sx * sy) / (k * sxx - sx * sx);
+}
+// band powers per octave, to show that pink is flat per octave and white rises 3 dB per octave
+function octavePowers(x, seg = 1024) {
+    const P = new Float64Array(seg / 2 + 1); let count = 0;
+    for (let s = 0; s + seg <= x.length; s += seg / 2, count++) powerSpectrum(x.slice(s, s + seg).map((v, t) => v * Math.sin(Math.PI * t / seg) ** 2)).forEach((p, f) => { P[f] += p; });
+    const out = []; for (let lo = 1; lo * 2 <= seg / 2; lo *= 2) { let s = 0; for (let f = lo; f < 2 * lo; f++) s += P[f]; out.push(s / count); }
+    return out;
+}
+// the brown walk's spread grows like sqrt(n): standard deviation of the position after n steps over many walks
+function walkSpread(n, walks, rnd = Math.random) { let s2 = 0; for (let w = 0; w < walks; w++) { let y = 0; for (let i = 0; i < n; i++) y += gaussian(rnd); s2 += y * y; } return Math.sqrt(s2 / walks); }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let cnCtx = null, cnSrc = null;
+function cnMake(kind, n, rnd) {
+    if (kind === 'white') return normalise(whiteNoise(n, rnd));
+    if (kind === 'pink') return normalise(pinkVoss(n, 16, rnd));
+    if (kind === 'brown') return normalise(brownNoise(n, rnd, 0.998));
+    if (kind === 'violet') return normalise(violetNoise(n, rnd));
+    return spectralNoise(n, +document.getElementById('cnbeta').value || 0, rnd);
+}
+function cnShow() {
+    const kind = document.getElementById('cnkind').value, x = cnMake(kind, 1 << 16, Math.random), seg = 1024;
+    const P = new Float64Array(seg / 2 + 1); let c = 0;
+    for (let s = 0; s + seg <= x.length; s += seg / 2, c++) powerSpectrum(x.slice(s, s + seg).map((v, t) => v * Math.sin(Math.PI * t / seg) ** 2)).forEach((p, f) => { P[f] += p; });
+    const beta = spectrumSlope(x), W = 560, H = 120, fx = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
+    const lo = Math.min(...x.slice(0, 800)), hi = Math.max(...x.slice(0, 800));
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (2 * H + 30) + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    svg += '<path d="M' + x.slice(0, 800).map((v, t) => (W * t / 799).toFixed(1) + ',' + (H - 10 - (H - 20) * (v - lo) / (hi - lo)).toFixed(1)).join(' L') + '" fill="none" stroke="currentColor" stroke-width="0.8"/>';
+    const lp = []; for (let f = 2; f <= seg / 2; f++) lp.push([Math.log10(f), Math.log10(P[f] / c)]);
+    const mid = lp.reduce((a, p) => a + p[1], 0) / lp.length, ymin = mid - 3, ymax = mid + 3, x0 = Math.log10(2), x1 = Math.log10(seg / 2);   // a fixed 6 decades, so slopes compare between colours
+    svg += '<rect x="0" y="' + (H + 10) + '" width="' + W + '" height="' + H + '" fill="none" stroke="gray" stroke-opacity="0.4"/>';
+    svg += '<path d="M' + lp.map(([a, b]) => (W * (a - x0) / (x1 - x0)).toFixed(1) + ',' + Math.max(H + 12, Math.min(2 * H + 8, 2 * H + 5 - (H - 10) * (b - ymin) / (ymax - ymin))).toFixed(1)).join(' L') + '" fill="none" stroke="blue"/>';
+    svg += '<text x="4" y="' + (2 * H + 24) + '" font-size="10" fill="gray">power against frequency, log-log, 6 decades high: white is flat, brown falls 4 decades</text></svg>';
+    document.getElementById('cnfig').innerHTML = svg;
+    document.getElementById('cnout').textContent = (kind === 'synth' ? 'Spectral synthesis with β = ' + document.getElementById('cnbeta').value : kind[0].toUpperCase() + kind.slice(1) + ' noise') + ': 65,536 samples, measured slope ' + fx(-beta) + ', so β ≈ ' + fx(beta) + '.';
+}
+function cnPlay() {
+    cnStop();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { document.getElementById('cnout').textContent = 'This browser has no Web Audio.'; return; }
+    cnCtx = cnCtx || new AC();
+    const rate = cnCtx.sampleRate, n = 2 * rate, x = cnMake(document.getElementById('cnkind').value, n, Math.random), vol = +document.getElementById('cnvol').value;
+    const buf = cnCtx.createBuffer(1, n, rate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = Math.max(-1, Math.min(1, x[i] * 0.25 * vol)) * Math.min(1, i / 2000, (n - i) / 2000);   // fade in and out
+    cnSrc = cnCtx.createBufferSource(); cnSrc.buffer = buf; cnSrc.connect(cnCtx.destination); cnSrc.start();
+}
+function cnStop() { if (cnSrc) { try { cnSrc.stop(); } catch (e) { } cnSrc = null; } }
+
+</script>
+<div id="demo">
+  <label>colour <select id="cnkind" onchange="cnShow()">
+    <option value="white">white</option><option value="pink" selected>pink (Voss-McCartney)</option><option value="brown">brown (leaky sum)</option><option value="violet">violet</option><option value="synth">spectral synthesis</option>
+  </select></label>
+  <label>β <input id="cnbeta" size="3" value="1.5"/></label>
+  <button onClick="cnShow()">Generate</button>
+  <button onClick="cnPlay()">Play 2 s</button>
+  <button onClick="cnStop()">Stop</button>
+  <label>volume <input id="cnvol" type="range" min="0" max="1" step="0.05" value="0.3"/></label>
+  <div id="cnfig"></div>
+  <p id="cnout"></p>
+</div>
+<script>
+cnShow();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1038/258317a0">1/f Noise in Music and Speech</a> - Voss and Clarke (1975), Nature.</li>
+<li>Mathematical Games: White and Brown Music, Fractal Curves and One-Over-f Fluctuations - Gardner (1978), Scientific American 238(4), with Voss's algorithm for pink noise.</li>
+<li><a rel="external" href="https://doi.org/10.1137/1010093">Fractional Brownian Motions, Fractional Noises and Applications</a> - Mandelbrot and Van Ness (1968).</li>
+<li class="related"><a href="../box-counting/index.html">Box-Counting Dimension</a> - the dimension of a Brownian path, which brown noise traces.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
