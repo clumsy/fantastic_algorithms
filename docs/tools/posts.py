@@ -635,4 +635,7 @@ POSTS = [
     ('minimum-spanning-tree', 'Minimum Spanning Trees: Kruskal, Prim and Borůvka',
      "The cheapest set of edges connecting every vertex: the cut property that makes greedy choices safe, Kruskal with union-find, Prim with a heap, Borůvka's parallel rounds, the second-best tree, clustering and Euclidean trees.",
      ['graphs']),
+    ('newtons-method', "Newton's Method",
+     'Solve f(x) = 0 by following tangent lines: why the correct digits double each step, the double roots, cycles and fractal basins where it fails, safe Newton inside a bracket, and division, square roots and systems by Newton steps.',
+     ['numeric']),
 ]

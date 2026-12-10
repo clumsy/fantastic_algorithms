@@ -195,4 +195,7 @@ PREREQS = [
     ('karger-min-cut', 'minimum-spanning-tree', "Kruskal's algorithm, which a contraction run is with random weights"),
     ('minimum-spanning-tree', 'union-find', "Kruskal's test for whether two ends are already connected"),
     ('minimum-spanning-tree', 'binary-heap', "Prim's queue of edges leaving the tree"),
+    ('fast-inverse-sqrt', 'newtons-method', 'the Newton step that polishes the guess'),
+    ('gaussian-quadrature', 'newtons-method', "Newton's method for the roots of Legendre polynomials"),
+    ('newtons-method', 'binary-search', 'bisection, the safe method it is kept inside'),
 ]

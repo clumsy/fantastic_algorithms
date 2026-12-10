@@ -327,4 +327,6 @@ PAIRS = [
     ('floyd-warshall', 'dijkstra', 'the faster choice from one source with non-negative weights', 'all pairs at once, with negative weights'),
     ('minimum-spanning-tree', 'dijkstra', 'the same loop as Prim, keyed by distance from the source', "Prim's algorithm, the same loop keyed by edge weight"),
     ('minimum-spanning-tree', 'wilson', 'a uniformly random spanning tree instead of the lightest', 'the lightest spanning tree instead of a random one'),
+    ('newtons-method', 'ternary-search', 'finding an extremum without derivatives', 'Newton on the derivative, when there is one'),
+    ('newtons-method', 'gauss-jordan', 'the linear solve in each step for several unknowns', "the linear solves inside Newton's method for systems"),
 ]
