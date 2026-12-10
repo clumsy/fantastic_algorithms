@@ -634,5 +634,5 @@ POSTS = [
      ['graphs', 'dynamic programming']),
     ('minimum-spanning-tree', 'Minimum Spanning Trees: Kruskal, Prim and Borůvka',
      "The cheapest set of edges connecting every vertex: the cut property that makes greedy choices safe, Kruskal with union-find, Prim with a heap, Borůvka's parallel rounds, the second-best tree, clustering and Euclidean trees.",
-     ['graphs', 'greedy']),
+     ['graphs']),
 ]
