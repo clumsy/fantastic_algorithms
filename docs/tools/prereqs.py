@@ -182,4 +182,5 @@ PREREQS = [
     ('fermat-euler', 'binary-exponentiation', 'the square and multiply that makes the powers cheap'),
     ('arithmetic-coding', 'huffman-coding', 'prefix codes, whose whole bits it improves on'),
     ('arithmetic-coding', 'fenwick-tree', 'the cumulative counts of the adaptive model'),
+    ('lz77-deflate', 'huffman-coding', 'the codes for its literals, lengths and distances'),
 ]

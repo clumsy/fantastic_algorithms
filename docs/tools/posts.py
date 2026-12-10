@@ -614,4 +614,7 @@ POSTS = [
     ('arithmetic-coding', 'Arithmetic Coding',
      'Compress a message to within two bits of its information content by narrowing an interval for every symbol: fractional bits per symbol, the 32-bit integer coder with pending bits, and adaptive models kept in a Fenwick tree.',
      ['strings', 'numeric']),
+    ('lz77-deflate', 'LZ77 and DEFLATE',
+     'The compression in zip, gzip and PNG: LZ77 replaces repeats with (length, distance) copies found by hash chains and lazy matching, and DEFLATE Huffman-codes the tokens with length-limited canonical codes; checked against zlib both ways.',
+     ['strings']),
 ]

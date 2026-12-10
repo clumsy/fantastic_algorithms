@@ -609,6 +609,9 @@ TEXT = {
 "arithmetic-coding": (
  "$O(1)$ arithmetic per symbol with a static model, $O(\\log n)$ for an adaptive model over $n$ symbols in a Fenwick tree; output within 2 bits of the information content.",
  "$O(n)$ for the model's counts, and a few integers for the coder."),
+"lz77-deflate": (
+ "$O(n \\cdot c)$ to compress with hash chains searched up to $c$ candidates deep; $O(n)$ to decompress.",
+ "$O(n)$ here, or a 32 KiB window plus the hash table in a streaming compressor."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -816,4 +819,5 @@ SHORT = {
 "entropy": ("$O(k)$", "$O(k)$"),
 "fermat-euler": ("$O(\\log e)$", "$O(1)$"),
 "arithmetic-coding": ("$O(\\log n)$ per symbol", "$O(n)$"),
+"lz77-deflate": ("$O(n)$ to inflate", "32 KiB window"),
 }
