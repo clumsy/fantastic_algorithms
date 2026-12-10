@@ -639,6 +639,9 @@ TEXT = {
 "simulated-annealing": (
  "$O(1)$ per 2-opt move for the tour, chosen in advance as the number of moves.",
  "$O(n)$ for the tour."),
+"catalan-numbers": (
+ "$O(n)$ big-number steps for $C_n$, for ranking and unranking with a ballot table, and for a uniform random sample.",
+ "$O(n)$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -856,4 +859,5 @@ SHORT = {
 "newtons-method": ("$O(\\log \\log (1/\\varepsilon))$", "$O(1)$"),
 "inclusion-exclusion": ("$O(2^k)$", "$O(k)$"),
 "simulated-annealing": ("$O(\\text{moves})$", "$O(n)$"),
+"catalan-numbers": ("$O(n)$", "$O(n)$"),
 }

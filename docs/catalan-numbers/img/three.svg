@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="760pt" height="330pt" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="118" y="30" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">a path that never dips</text>
+<path d="M30,120 L206,120" fill="none" stroke="#999999" stroke-width="1"/>
+<polyline points="30,120 52,98 74,76 96,98 118,76 140,98 162,120 184,98 206,120" fill="none" stroke="red" stroke-width="2"/>
+<text x="41.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">(</text>
+<text x="63.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">(</text>
+<text x="85.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">)</text>
+<text x="107.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">(</text>
+<text x="129.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">)</text>
+<text x="151.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">)</text>
+<text x="173.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">(</text>
+<text x="195.0" y="138" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">)</text>
+<text x="118" y="175" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">a bad path, reflected after it first hits −1</text>
+<path d="M30,250 L206,250" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M30,272 L206,272" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<polyline points="30,250 52,228 74,250 96,272 118,250 140,228 162,250 184,228 206,250" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<polyline points="96,272 118,294 140,316 162,294 184,316 206,294" fill="none" stroke="blue" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="212" y="298" text-anchor="start" font-family="Times,serif" font-size="11" fill="blue">ends at −2</text>
+<text x="390" y="30" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">( left ) right</text>
+<path d="M390.0,60 L345.0,115" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M390.0,60 L435.0,115" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M345.0,115 L367.5,170" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="390.0" cy="60" r="9" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="345.0" cy="115" r="9" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="367.5" cy="170" r="9" fill="white" stroke="black" stroke-width="1"/>
+<circle cx="435.0" cy="115" r="9" fill="white" stroke="black" stroke-width="1"/>
+<text x="640" y="30" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">a triangulated hexagon</text>
+<path d="M595.0,227.94228634059948 L550.0,150.00000000000006" fill="none" stroke="currentColor" stroke-width="1"/>
+<path d="M550.0,150.00000000000006 L595.0,72.05771365940055" fill="none" stroke="currentColor" stroke-width="1"/>
+<path d="M595.0,72.05771365940055 L685.0,72.05771365940052" fill="none" stroke="currentColor" stroke-width="1"/>
+<path d="M685.0,72.05771365940052 L730.0,149.99999999999997" fill="none" stroke="currentColor" stroke-width="1"/>
+<path d="M730.0,149.99999999999997 L685.0,227.94228634059948" fill="none" stroke="currentColor" stroke-width="1"/>
+<path d="M685.0,227.94228634059948 L595.0,227.94228634059948" fill="none" stroke="currentColor" stroke-width="1"/>
+<path d="M595.0,227.94228634059948 L685.0,72.05771365940052" fill="none" stroke="red" stroke-width="2"/>
+<path d="M685.0,72.05771365940052 L685.0,227.94228634059948" fill="none" stroke="red" stroke-width="2"/>
+<path d="M550.0,150.00000000000006 L685.0,72.05771365940052" fill="none" stroke="red" stroke-width="2"/>
+<text x="588.25" y="243.6336292916894" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">0</text>
+<text x="536.5" y="154.00000000000006" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">1</text>
+<text x="588.25" y="64.36637070831063" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">2</text>
+<text x="691.75" y="64.3663707083106" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">3</text>
+<text x="743.5" y="153.99999999999997" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">4</text>
+<text x="691.75" y="243.6336292916894" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">5</text>
+<text x="640" y="285" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">root triangle on edge 0–5</text>
+<text x="390" y="290" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">the same object, one of C₄ = 14</text>
+</svg>

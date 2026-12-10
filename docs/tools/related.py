@@ -334,4 +334,7 @@ PAIRS = [
     ('inclusion-exclusion', 'prefix-sums', 'the 2D prefix-sum formula, inclusion-exclusion over two sides', None),
     ('simulated-annealing', 'held-karp', 'the exact tour, in exponential time', 'a heuristic for tours too large for exact DP'),
     ('simulated-annealing', 'approximation-algorithms', 'answers with a proven bound instead of a heuristic', 'a heuristic with no bound, often close in practice'),
+    ('catalan-numbers', 'optimal-bst', 'choosing the best of the Cₙ search trees on n keys', 'the Cₙ binary search trees it chooses between'),
+    ('catalan-numbers', 'permutation-rank', 'ranking permutations in the same digit-by-digit way', 'ranking balanced strings in the same way'),
+    ('catalan-numbers', 'lucas-theorem', 'binomials modulo a small prime', None),
 ]

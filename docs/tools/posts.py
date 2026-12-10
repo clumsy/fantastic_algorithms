@@ -644,4 +644,7 @@ POSTS = [
     ('simulated-annealing', 'Simulated Annealing',
      'Local search that sometimes accepts a worse move, with probability exp(−Δ/T), and cools slowly: why each temperature is a Metropolis chain, a travelling salesman tour by 2-opt moves, and how to choose a cooling schedule.',
      ['randomized']),
+    ('catalan-numbers', 'Catalan Numbers',
+     '1, 2, 5, 14, 42: balanced parentheses, binary trees and polygon triangulations as one object, the reflection that proves C(2n, n)/(n + 1), ranking by ballot numbers, and uniform sampling by the cycle lemma.',
+     ['combinatorics']),
 ]

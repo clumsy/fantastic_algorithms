@@ -200,4 +200,5 @@ PREREQS = [
     ('newtons-method', 'binary-search', 'bisection, the safe method it is kept inside'),
     ('subset-convolution', 'inclusion-exclusion', 'inclusion-exclusion, which the Möbius transform does for every set at once'),
     ('simulated-annealing', 'metropolis-hastings', 'the acceptance rule it runs at each temperature'),
+    ('catalan-numbers', 'modular-inverse', 'Cₙ modulo a prime by factorials and one Fermat inverse'),
 ]

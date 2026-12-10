@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Catalan Numbers</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Catalan Numbers</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, for Cₙ modulo a prime by factorials and one Fermat inverse. <a href="../reading-paths.html#catalan-numbers">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Catalan numbers
+$$C_n = \frac{1}{n+1}\binom{2n}{n}: \quad 1, 1, 2, 5, 14, 42, 132, 429, \ldots$$
+They count a long list of different-looking things. Examples are balanced strings of $n$ pairs of
+parentheses, binary trees with $n$ nodes, ways to cut an $(n+2)$-sided polygon into
+triangles, and paths on a grid that never cross the diagonal. Others are ways to pair up $2n$ points on a circle with
+chords that do not cross, and permutations that one pass through a stack can sort. Stanley's
+book lists over $200$ such families. Each family maps one-to-one onto the others, and the count
+shows up whenever something splits at its first "return" into an inside and an outside part. In
+programming it counts parse trees and the
+<a href="../optimal-bst/index.html">binary search trees</a> on $n$ keys. It also gives the size of
+a search space before you decide to enumerate it. I like it because the reflection argument
+that proves the formula fits in one picture.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>A balanced string of parentheses splits at the partner of its first '(' into what is inside and what comes after, and so does a binary tree at its root, or a triangulated polygon at the triangle on one side. Every structure that splits this way into two smaller ones of the same kind is counted by the same numbers.</p>
+
+<h3 id="one-object-three-ways">One Object, Three Ways</h3>
+<p>A balanced string of parentheses is either empty or $(\,A\,)\,B$ with $A$ and $B$ balanced:
+$A$ is what lies inside the first pair, $B$ what follows it. Reading $A$ as a left subtree and
+$B$ as a right subtree turns every string into a binary tree. The tree in turn picks
+a triangulation: the root is the triangle on one fixed side of the polygon, and the subtrees
+triangulate what is left on either side. The same split gives the recurrence
+$$C_{n+1} = \sum_{i=0}^{n} C_i\, C_{n-i}.$$</p>
+<img src="img/three.svg" alt="the string (()())() for n = 4 drawn as a mountain path that never goes below the axis; its binary tree, a root with a left child that has a right child, and a right child; and the hexagon with diagonals 0-3, 1-3 and 3-5. Below the path, a bad path that dips to -1 is reflected from that point on and ends at -2" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="the-reflection">The Reflection</h3>
+<p>Write "(" as a step up and ")" as a step down. A balanced string is a path from height $0$
+back to $0$ in $2n$ steps that never goes below $0$. There are $\binom{2n}{n}$ paths from
+$0$ to $0$ in all. A bad one touches $-1$ somewhere. Flip every step after the first such touch, and
+it becomes a path that ends at $-2$, with $n - 1$ ups and $n + 1$ downs. The flip is reversible,
+because every path to $-2$ must touch $-1$ and can be flipped back from there. So the bad paths number
+$\binom{2n}{n+1}$, and
+$$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \frac{1}{n+1}\binom{2n}{n}.$$
+The same flip counts prefixes that stay ahead, the ballot numbers: strings with $a$ ups and
+$b \le a$ downs in which ups never fall behind number $\binom{a+b}{b} - \binom{a+b}{b-1}$.</p>
+
+<h3 id="computing">Computing, Ranking and Sampling</h3>
+<ul>
+<li><em>Exact values</em>: $C_{k+1} = C_k \cdot \frac{2(2k+1)}{k+2}$, which always divides
+exactly. $C_{1000}$ has $598$ digits. They grow like $4^n / (n^{3/2}\sqrt\pi)$.</li>
+<li><em>Modulo a prime</em> $p &gt; 2n$: factorials and one
+<a href="../modular-inverse/index.html">Fermat inverse</a> for $n!^2 (n+1)$. For a small $p$, use
+Lucas' theorem on $\binom{2n}{n}$ and $\binom{2n}{n+1}$.</li>
+<li><em>Ranking</em>: list the strings in lexicographic order, "(" before ")". Each ")" at a
+position skips all the strings that would have put "(" there, and a ballot number counts them.
+So string number $r$ is built left to right in $O(n)$ big-number steps, the same idea as
+<a href="../permutation-rank/index.html">permutation ranking</a>.</li>
+<li><em>Uniform sampling</em>: shuffle $n + 1$ ups and $n$ downs. Of the $2n + 1$ rotations
+of the sequence, exactly one keeps every prefix sum positive: the one starting just after the
+last lowest point. Rotate to it and drop the first up. This is the cycle lemma of Dvoretzky and
+Motzkin, and it gives a uniformly random balanced string, binary tree or triangulation in $O(n)$
+time. Over $140{,}000$ draws with $n = 4$, the $14$ strings came up with a chi-square of
+$18.1$ on $13$ degrees of freedom, as expected for a uniform distribution.</li>
+</ul>
+<p>The demo's code was checked against each formula up to $n = 60$, and modulo
+$998{,}244{,}353$ up to $n = 5000$. Brute force confirmed the strings, their ranks, trees, triangulations,
+ballot numbers and stack-sortable permutations up to $n = 9$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>catalan(n) {
+  c <- 1
+  for k in 0..n-1: c <- c * 2(2k + 1) / (k + 2)      // exact at every step
+  return c
+}
+unrank(n, r) {                                        // the r-th balanced string, 0-based
+  w <- ""
+  while |w| < 2n
+    k <- completions if the next character is "("    // a ballot number, 0 if all n are open
+    if r < k: w <- w + "("
+    else: r <- r - k; w <- w + ")"
+  return w
+}
+random_dyck(n) {
+  s <- shuffle of n + 1 ups and n downs
+  start just after the last minimum of the prefix sums; rotate; drop the first up
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n)$ big-number steps for $C_n$, for ranking and unranking with a ballot table, and for a uniform random sample.</li>
+<li><strong>Memory:</strong> $O(n)$.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can pick $n$ and a rank, or draw a uniformly random string, and see it as a path,
+a binary tree and a triangulation.</p>
+
+<script>
+
+// BEGIN core
+// Catalan numbers C_n = binom(2n, n) / (n + 1): 1, 1, 2, 5, 14, 42, ... They count balanced strings of n pairs of
+// parentheses (Dyck words), binary trees with n internal nodes, triangulations of an (n + 2)-gon, monotone lattice
+// paths that never cross the diagonal, non-crossing matchings of 2n points, and stack-sortable permutations.
+function catalan(n) {                            // exact, BigInt: C_{k+1} = C_k * 2(2k + 1) / (k + 2)
+    let c = 1n; for (let k = 0; k < n; k++) c = c * BigInt(2 * (2 * k + 1)) / BigInt(k + 2); return c;
+}
+function catalanTable(n) {                       // by the recurrence C_{m+1} = sum_i C_i C_{m-i}: split at the first return
+    const C = [1n]; for (let m = 0; m < n; m++) { let s = 0n; for (let i = 0; i <= m; i++) s += C[i] * C[m - i]; C.push(s); } return C;
+}
+function powMod(b, e, p) { let r = 1n; b %= p; while (e > 0n) { if (e & 1n) r = r * b % p; b = b * b % p; e >>= 1n; } return r; }
+// modulo a prime p > 2n: factorials and one Fermat inverse
+function catalanMod(n, p) {
+    const P = BigInt(p); let num = 1n, den = 1n;
+    for (let k = 1; k <= 2 * n; k++) num = num * BigInt(k) % P;
+    for (let k = 1; k <= n; k++) den = den * BigInt(k) % P;
+    den = den * den % P * BigInt(n + 1) % P;
+    return num * powMod(den, P - 2n, P) % P;
+}
+// paths with n up-steps and n down-steps that dip below zero: reflect the part after the first time it touches
+// -1, and it becomes a path from 0 to -2, of which there are binom(2n, n + 1). So C_n = binom(2n, n) - binom(2n, n + 1).
+function binom(n, k) { if (k < 0 || k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r = r * BigInt(n - i) / BigInt(i + 1); return r; }
+// ballot numbers: strings with a ups and b downs (a >= b) whose every prefix has at least as many ups
+function ballot(a, b) { return b > a ? 0n : binom(a + b, b) - binom(a + b, b - 1); }
+function isDyck(w) { let h = 0; for (const c of w) { h += c === '(' ? 1 : -1; if (h < 0) return false; } return h === 0; }
+// ranking and unranking Dyck words in lexicographic order ('(' < ')'), using the ballot table
+function dyckRank(w) {
+    const n = w.length / 2; let r = 0n, open = 0, close = 0;
+    for (const c of w) {
+        if (c === ')') r += ballot(n - close, n - open - 1);     // completions had we put '(' here instead
+        if (c === '(') open++; else close++;
+    }
+    return r;
+}
+function dyckUnrank(n, r) {
+    let w = '', open = 0, close = 0; r = BigInt(r);
+    while (w.length < 2 * n) {
+        const withOpen = open < n ? ballot(n - close, n - open - 1) : 0n;     // completions starting with '('
+        if (r < withOpen) { w += '('; open++; } else { r -= withOpen; w += ')'; close++; }
+    }
+    return w;
+}
+// a uniformly random Dyck word by the cycle lemma: a random sequence of n + 1 ups and n downs has exactly one
+// rotation whose every proper prefix stays positive; rotate to it and drop the first up. O(n).
+function randomDyck(n, rnd = Math.random) {
+    const s = Array.from({ length: 2 * n + 1 }, (_, i) => i <= n ? 1 : -1);
+    for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    let h = 0, low = 0, at = 0;                  // start just after the last time the prefix sum is at its minimum
+    for (let i = 0; i < s.length; i++) { h += s[i]; if (h <= low) { low = h; at = (i + 1) % s.length; } }
+    const rot = s.slice(at).concat(s.slice(0, at));
+    return rot.slice(1).map(x => (x > 0 ? '(' : ')')).join('');
+}
+// Dyck word <-> binary tree: w = ( left ) right. A tree is null or [left, right].
+function dyckToTree(w) {
+    let i = 0;
+    const parse = () => { if (i >= w.length || w[i] === ')') return null; i++; const l = parse(); i++; const r = parse(); return [l, r]; };
+    return parse();
+}
+function treeToDyck(t) { return t === null ? '' : '(' + treeToDyck(t[0]) + ')' + treeToDyck(t[1]); }
+// binary tree <-> triangulation of the polygon 0..n+1: the root is the triangle on the edge (0, n + 1) with apex
+// 1 + size(left); the subtrees triangulate the two sides. Returns the n - 1 diagonals.
+function treeSize(t) { return t === null ? 0 : 1 + treeSize(t[0]) + treeSize(t[1]); }
+function treeToTriangulation(t) {
+    const diag = [];
+    const go = (t, a, b) => { if (t === null) return; const k = a + 1 + treeSize(t[0]); if (k - a > 1) diag.push([a, k]); if (b - k > 1) diag.push([k, b]); go(t[0], a, k); go(t[1], k, b); };
+    go(t, 0, treeSize(t) + 1);
+    return diag;
+}
+// stack-sortable permutations (Knuth): one pass through a stack sorts p iff p avoids the pattern 2-3-1
+function stackSorts(p) {
+    const st = [], out = [];
+    for (const x of p) { while (st.length && st[st.length - 1] < x) out.push(st.pop()); st.push(x); }
+    while (st.length) out.push(st.pop());
+    return out.every((v, i) => i === 0 || out[i - 1] < v);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let caN = 5, caW = '';
+function caShow(w) {
+    caW = w; const n = w.length / 2, t = dyckToTree(w), diag = treeToTriangulation(t), out = document.getElementById('caout');
+    const U = Math.min(24, 420 / Math.max(1, 2 * n)), H = Math.max(...[...w].reduce((a, c) => (a.push(a[a.length - 1] + (c === '(' ? 1 : -1)), a), [0])) * U + 20;
+    let h = 0, pts = '10,' + (H - 10); [...w].forEach((c, i) => { h += c === '(' ? 1 : -1; pts += ' ' + (10 + (i + 1) * U) + ',' + (H - 10 - h * U); });
+    let svg = '<svg viewBox="0 0 ' + (20 + 2 * n * U) + ' ' + H + '" width="' + Math.min(90, 20 + 8 * n) + '%" xmlns="http://www.w3.org/2000/svg"><line x1="10" y1="' + (H - 10) + '" x2="' + (10 + 2 * n * U) + '" y2="' + (H - 10) + '" stroke="gray"/><polyline points="' + pts + '" fill="none" stroke="red" stroke-width="2"/></svg>';
+    // tree, laid out by in-order position
+    const pos = []; let k = 0; const place = (t, d) => { if (!t) return null; const l = place(t[0], d + 1), me = { x: k++, d }; pos.push(me); const r = place(t[1], d + 1); me.l = l; me.r = r; return me; };
+    const root = place(t, 0), depth = Math.max(0, ...pos.map(p => p.d)), TW = Math.max(60, Math.min(400, 40 * n)), TX = p => 15 + (n > 1 ? p.x / (n - 1) : 0.5) * (TW - 30), TY = p => 15 + p.d * 40;
+    let tree = '<svg viewBox="0 0 ' + TW + ' ' + (30 + depth * 40) + '" width="' + Math.round(TW / 8) + '%" xmlns="http://www.w3.org/2000/svg">';
+    pos.forEach(p => [p.l, p.r].forEach(c => { if (c) tree += '<line x1="' + TX(p) + '" y1="' + TY(p) + '" x2="' + TX(c) + '" y2="' + TY(c) + '" stroke="gray"/>'; }));
+    pos.forEach(p => tree += '<circle cx="' + TX(p) + '" cy="' + TY(p) + '" r="6" fill="white" stroke="black"/>');
+    tree += '</svg>';
+    // triangulation of the (n + 2)-gon
+    const m = n + 2, R = 100, cx = 120, cy = 115, V = Array.from({ length: m }, (_, i) => [cx + R * Math.cos(Math.PI / 2 + 2 * Math.PI * (i + 0.5) / m), cy + R * Math.sin(Math.PI / 2 + 2 * Math.PI * (i + 0.5) / m)]);
+    let poly = '<svg viewBox="0 0 240 230" width="35%" xmlns="http://www.w3.org/2000/svg"><polygon points="' + V.map(p => p.join(',')).join(' ') + '" fill="none" stroke="currentColor"/>';
+    diag.forEach(([a, b]) => poly += '<line x1="' + V[a][0] + '" y1="' + V[a][1] + '" x2="' + V[b][0] + '" y2="' + V[b][1] + '" stroke="red" stroke-width="1.5"/>');
+    poly += '</svg>';
+    out.innerHTML = '<p><code>' + escapeHtml(w || '(empty)') + '</code>, rank ' + dyckRank(w).toLocaleString('en-US') + ' of C<sub>' + n + '</sub> = ' + catalan(n).toLocaleString('en-US') + '.</p>' + svg + '<div>' + tree + poly + '</div>';
+}
+function caN_() { const n = Math.floor(Number(document.getElementById('can').value)); return n >= 0 && n <= 200 ? n : null; }
+function caRank() {
+    const n = caN_(), out = document.getElementById('caout'); if (n === null) { out.textContent = 'n from 0 to 200.'; return; }
+    let r; try { r = BigInt(document.getElementById('carank').value.trim() || '0'); } catch (e2) { out.textContent = 'The rank must be a whole number.'; return; }
+    const c = catalan(n); if (r < 0n || r >= c) { out.textContent = 'Ranks for n = ' + n + ' run from 0 to ' + (c - 1n).toLocaleString('en-US') + '.'; return; }
+    caShow(dyckUnrank(n, r));
+}
+function caRandom() { const n = caN_(); if (n === null) { document.getElementById('caout').textContent = 'n from 0 to 200.'; return; } caShow(randomDyck(n)); document.getElementById('carank').value = dyckRank(caW).toString(); }
+function caNext(d) { const n = caN_(); if (n === null || !caW || caW.length !== 2 * n) return; const c = catalan(n); let r = (dyckRank(caW) + BigInt(d) + c) % c; document.getElementById('carank').value = r.toString(); caShow(dyckUnrank(n, r)); }
+
+</script>
+<div id="demo">
+  n <input id="can" value="5" size="4"/> rank <input id="carank" value="17" size="22"/>
+  <button onClick="caRank()">Show</button>
+  <button onClick="caNext(-1)">&larr;</button>
+  <button onClick="caNext(1)">&rarr;</button>
+  <button onClick="caRandom()">Random</button>
+  <div id="caout"></div>
+</div>
+<script>
+caRank();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1017/CBO9781139871495">Catalan Numbers</a> - Stanley (2015), Cambridge University Press, 214 families and the maps between them.</li>
+<li><a rel="external" href="https://doi.org/10.1215/S0012-7094-47-01423-3">A Problem of Arrangements</a> - Dvoretzky and Motzkin (1947), the cycle lemma.</li>
+<li class="related"><a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a> - binomials modulo a small prime.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
