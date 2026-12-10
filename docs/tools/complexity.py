@@ -606,6 +606,9 @@ TEXT = {
 "fermat-euler": (
  "$O(\\log e)$ multiplications for $a^e \\bmod n$; finding the order of $a$ needs the factors of $\\varphi(n)$.",
  "$O(1)$ numbers."),
+"arithmetic-coding": (
+ "$O(1)$ arithmetic per symbol with a static model, $O(\\log n)$ for an adaptive model over $n$ symbols in a Fenwick tree; output within 2 bits of the information content.",
+ "$O(n)$ for the model's counts, and a few integers for the coder."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -812,4 +815,5 @@ SHORT = {
 "tail-bounds": ("$O(\\log(1/\\varepsilon))$ runs", "$O(r)$"),
 "entropy": ("$O(k)$", "$O(k)$"),
 "fermat-euler": ("$O(\\log e)$", "$O(1)$"),
+"arithmetic-coding": ("$O(\\log n)$ per symbol", "$O(n)$"),
 }

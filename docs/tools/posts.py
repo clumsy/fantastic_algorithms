@@ -611,4 +611,7 @@ POSTS = [
     ('fermat-euler', "Fermat's Little Theorem and Euler's Theorem",
      'a^(p−1) ≡ 1 mod a prime p and a^φ(n) ≡ 1 mod n: why multiplying every residue by a proves it, orders and primitive roots, inverses as powers, shrinking exponents, Carmichael numbers that fool the Fermat test, and why RSA decrypts.',
      ['numeric', 'cryptography']),
+    ('arithmetic-coding', 'Arithmetic Coding',
+     'Compress a message to within two bits of its information content by narrowing an interval for every symbol: fractional bits per symbol, the 32-bit integer coder with pending bits, and adaptive models kept in a Fenwick tree.',
+     ['strings', 'numeric']),
 ]

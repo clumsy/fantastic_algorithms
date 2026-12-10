@@ -318,4 +318,5 @@ PAIRS = [
     ('entropy', 'tail-bounds', 'the Chernoff bound, whose exact exponent is a KL divergence', 'KL divergence, the exact exponent of binomial tails'),
     ('fermat-euler', 'rsa', "the cipher whose decryption is Euler's theorem", 'why decryption undoes encryption'),
     ('fermat-euler', 'diffie-hellman', 'a protocol living in the cycle of powers of a generator', 'orders, generators and primitive roots'),
+    ('arithmetic-coding', 'entropy', 'the bound it reaches without coding blocks', 'the coder that reaches the entropy without coding blocks'),
 ]

@@ -180,4 +180,6 @@ PREREQS = [
     ('modular-inverse', 'fermat-euler', 'Fermat inverses as a^(p−2)'),
     ('miller-rabin', 'fermat-euler', 'the Fermat congruence it starts from'),
     ('fermat-euler', 'binary-exponentiation', 'the square and multiply that makes the powers cheap'),
+    ('arithmetic-coding', 'huffman-coding', 'prefix codes, whose whole bits it improves on'),
+    ('arithmetic-coding', 'fenwick-tree', 'the cumulative counts of the adaptive model'),
 ]
