@@ -332,4 +332,6 @@ PAIRS = [
     ('inclusion-exclusion', 'sattolo', 'random permutations, about 1/e of which are derangements', 'counting derangements, the permutations with no fixed point'),
     ('inclusion-exclusion', 'linear-sieve', 'the Möbius function for every number up to n', 'the Möbius function as inclusion-exclusion signs'),
     ('inclusion-exclusion', 'prefix-sums', 'the 2D prefix-sum formula, inclusion-exclusion over two sides', None),
+    ('simulated-annealing', 'held-karp', 'the exact tour, in exponential time', 'a heuristic for tours too large for exact DP'),
+    ('simulated-annealing', 'approximation-algorithms', 'answers with a proven bound instead of a heuristic', 'a heuristic with no bound, often close in practice'),
 ]

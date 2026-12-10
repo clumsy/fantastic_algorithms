@@ -636,6 +636,9 @@ TEXT = {
 "inclusion-exclusion": (
  "$O(2^k)$ terms for $k$ properties, each as costly as one count $N(S)$; $O(2^n n)$ to test a $k$-colouring of $n$ vertices.",
  "$O(k)$ for the sum; $O(2^n)$ for the colouring test."),
+"simulated-annealing": (
+ "$O(1)$ per 2-opt move for the tour, chosen in advance as the number of moves.",
+ "$O(n)$ for the tour."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -852,4 +855,5 @@ SHORT = {
 "minimum-spanning-tree": ("$O(E \\log V)$", "$O(V + E)$"),
 "newtons-method": ("$O(\\log \\log (1/\\varepsilon))$", "$O(1)$"),
 "inclusion-exclusion": ("$O(2^k)$", "$O(k)$"),
+"simulated-annealing": ("$O(\\text{moves})$", "$O(n)$"),
 }

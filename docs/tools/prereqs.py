@@ -199,4 +199,5 @@ PREREQS = [
     ('gaussian-quadrature', 'newtons-method', "Newton's method for the roots of Legendre polynomials"),
     ('newtons-method', 'binary-search', 'bisection, the safe method it is kept inside'),
     ('subset-convolution', 'inclusion-exclusion', 'inclusion-exclusion, which the Möbius transform does for every set at once'),
+    ('simulated-annealing', 'metropolis-hastings', 'the acceptance rule it runs at each temperature'),
 ]

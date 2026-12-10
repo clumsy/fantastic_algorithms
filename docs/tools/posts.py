@@ -641,4 +641,7 @@ POSTS = [
     ('inclusion-exclusion', 'Inclusion-Exclusion',
      'Count what has none of several properties by adding and subtracting what has at least some of them: why each element ends up counted once, derangements, onto functions, coprime counts with the Möbius function, and graph colouring in 2ⁿ steps.',
      ['combinatorics']),
+    ('simulated-annealing', 'Simulated Annealing',
+     'Local search that sometimes accepts a worse move, with probability exp(−Δ/T), and cools slowly: why each temperature is a Metropolis chain, a travelling salesman tour by 2-opt moves, and how to choose a cooling schedule.',
+     ['randomized']),
 ]
