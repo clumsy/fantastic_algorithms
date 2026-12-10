@@ -617,4 +617,7 @@ POSTS = [
     ('lz77-deflate', 'LZ77 and DEFLATE',
      'The compression in zip, gzip and PNG: LZ77 replaces repeats with (length, distance) copies found by hash chains and lazy matching, and DEFLATE Huffman-codes the tokens with length-limited canonical codes; checked against zlib both ways.',
      ['strings']),
+    ('hamming-codes', 'Hamming Codes',
+     'Correct any single flipped bit with r parity bits per 2^r − 1: parity by position, so the XOR of the positions of the 1 bits names the error; minimum distance, perfect codes, and SECDED as in ECC memory.',
+     ['combinatorics']),
 ]

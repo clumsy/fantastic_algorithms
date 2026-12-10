@@ -612,6 +612,9 @@ TEXT = {
 "lz77-deflate": (
  "$O(n \\cdot c)$ to compress with hash chains searched up to $c$ candidates deep; $O(n)$ to decompress.",
  "$O(n)$ here, or a 32 KiB window plus the hash table in a streaming compressor."),
+"hamming-codes": (
+ "$O(n)$ to encode or decode a block of $n = 2^r - 1$ bits: one XOR of positions.",
+ "$O(1)$ beyond the block; $r$ check bits for $2^r - 1 - r$ data bits."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -820,4 +823,5 @@ SHORT = {
 "fermat-euler": ("$O(\\log e)$", "$O(1)$"),
 "arithmetic-coding": ("$O(\\log n)$ per symbol", "$O(n)$"),
 "lz77-deflate": ("$O(n)$ to inflate", "32 KiB window"),
+"hamming-codes": ("$O(n)$", "$O(1)$"),
 }

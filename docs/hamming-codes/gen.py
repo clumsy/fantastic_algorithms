@@ -1,0 +1,43 @@
+"""positions: Hamming(7,4) for the data 1 0 1 1. Positions 1 to 7 with their numbers in binary; parity bits at the
+powers of two 1, 2, 4, data elsewhere. The codeword is computed below, then position 5 is flipped: the XOR of the
+positions of the received 1 bits is 101 in binary, 5, which names the bad bit."""
+import sys
+sys.path.insert(0, "../tools")
+from svg import SVG
+
+def encode(d):
+    c = [0] * 8; it = iter(d)
+    for p in range(1, 8):
+        if p & (p - 1): c[p] = next(it)
+    s = 0
+    for p in range(1, 8):
+        if c[p]: s ^= p
+    for j in range(3):
+        if s >> j & 1: c[1 << j] = 1
+    return c[1:]
+data = [1, 0, 1, 1]
+cw = encode(data)
+rx = cw[:]; rx[4] ^= 1
+syn = 0
+for i, b in enumerate(rx):
+    if b: syn ^= i + 1
+assert syn == 5 and cw == [0, 1, 1, 0, 0, 1, 1], cw
+C, X0 = 62, 150
+s = SVG(640, 300)
+labels = ["position", "in binary", "role", "sent", "received"]
+for r, lab in enumerate(labels): s.text(X0 - 14, 40 + r * 44, lab, size=12, color="gray", anchor="end")
+for p in range(1, 8):
+    x = X0 + (p - 1) * C; par = not (p & (p - 1))
+    s.text(x + C / 2, 40, p, size=14)
+    s.text(x + C / 2, 84, format(p, "03b"), size=13, color="blue" if par else "black")
+    s.text(x + C / 2, 128, "parity" if par else "data", size=12, color="blue" if par else "gray")
+    s.rect(x + 8, 152, C - 16, 28, stroke="blue" if par else "black", fill="#dde6ff" if par else "none")
+    s.text(x + C / 2, 171, cw[p - 1], size=14)
+    bad = p == 5
+    s.rect(x + 8, 196, C - 16, 28, stroke="red" if bad else "black", fill="#ffdede" if bad else "none", sw=2 if bad else 1)
+    s.text(x + C / 2, 215, rx[p - 1], size=14, color="red" if bad else "black")
+ones = [i + 1 for i, b in enumerate(rx) if b]
+s.text(X0, 262, "received 1s at positions " + ", ".join(map(str, ones)) + ":  " + " ⊕ ".join(format(p, "03b") for p in ones) + f" = {syn:03b} = {syn}", size=13, color="red", anchor="start")
+s.text(X0, 284, "the syndrome is the position of the flipped bit; for a codeword it is 000", size=12, color="gray", anchor="start")
+s.save("img/positions.svg")
+print(cw, rx, syn)
