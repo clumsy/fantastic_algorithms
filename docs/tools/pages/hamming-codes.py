@@ -49,7 +49,7 @@ errors leave the overall parity even but the syndrome nonzero, so the
 decoder reports them instead of guessing. ECC memory uses exactly this:
 $8$ check bits on each $64$-bit word, a $(72, 64)$ code.</p>
 <p>When errors come in bursts, or whole bytes are lost, one error per block
-is not enough. Reed-Solomon codes
+is not enough. <a href="../reed-solomon/index.html">Reed-Solomon codes</a>
 work on bytes instead of bits and correct as many as half their check
 symbols, and modern links use LDPC codes, whose decoding graphs need long
 <a href="../shortest-cycle/index.html">shortest cycles</a> to work well.</p>

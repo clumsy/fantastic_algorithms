@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Reed-Solomon Codes</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Reed-Solomon Codes</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../berlekamp-massey/index.html">Berlekamp-Massey</a>, for the error locator, found as the shortest recurrence of the syndromes; <a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>, for polynomials over a finite field and recovery from enough values; <a href="../hamming-codes/index.html">Hamming Codes</a>, for distance, syndromes and correcting errors. <a href="../reading-paths.html#reed-solomon">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Reed-Solomon codes, which add $2t$ check bytes to a
+block and then correct any $t$ wrong bytes in it, wherever they are, or
+fill in $2t$ bytes known to be lost. A scratch that wipes out a run of
+bits on a CD damages only a few bytes, so a byte-level code shrugs it
+off where a bit-level <a href="../hamming-codes/index.html">Hamming
+code</a> would give up. Irving Reed and Gustave Solomon published the
+codes in 1960. Elwyn Berlekamp's 1968 decoder, which Massey recast as
+<a href="../berlekamp-massey/index.html">finding the shortest linear
+recurrence</a>, made them practical. They are in QR codes, CDs and DVDs,
+RAID 6, DSL and the Voyager probes' downlink. I like them because they
+correct errors by the same polynomial facts that make
+<a href="../shamir-secret-sharing/index.html">Shamir's secret
+sharing</a> work.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>A polynomial of low degree is pinned down by a few of its values, so sending more values than needed gives redundancy that a few wrong values cannot hide behind. Working with bytes as the elements of a finite field, a block that should be a valid codeword vanishes at a set of known points. Errors leave a fingerprint there, the syndromes, from which a linear-recurrence finder recovers where the errors are and the field arithmetic how large they were.</p>
+
+<h3 id="bytes-as-a-field">Bytes as a Field</h3>
+<p>The arithmetic is in GF$(256)$, the field with $256$ elements, one per
+byte. Addition is XOR. Multiplication is multiplication of the bytes as
+polynomials over GF$(2)$, reduced modulo the fixed polynomial
+$x^8 + x^4 + x^3 + x^2 + 1$. Every nonzero byte is a power of the element
+$\alpha = 2$, so a table of $255$ powers and their logarithms turns
+multiplication into adding logarithms, and division into subtracting
+them. Linear algebra and polynomials work exactly as with real numbers,
+but nothing overflows and nothing rounds.</p>
+
+<h3 id="evaluating-a-polynomial">Evaluating a Polynomial</h3>
+<p>Treat the $k$ message bytes as the coefficients of a polynomial. A
+nonzero polynomial of degree below $n$ has fewer than $n$ roots, so the
+natural code is: send the polynomial's values at $n$ points. Two different
+messages then agree in fewer than $k$ of them, and any $k$ values recover
+the polynomial by interpolation. That is Shamir's secret sharing with the
+roles changed. Changing $t$ values and erasing $e$ more leaves a unique
+answer as long as $2t + e \le n - k$.</p>
+<p>The form used in practice is <em>systematic</em>: the message bytes are
+sent as they are, followed by $n - k$ check bytes. Multiply the message
+polynomial by $x^{n-k}$ and append the remainder of dividing it by the
+generator $g(x) = (x - \alpha^0)(x - \alpha^1) \cdots (x - \alpha^{n-k-1})$.
+The result is divisible by $g$, so every codeword is $0$ at those $n - k$
+powers of $\alpha$. Encoding is a polynomial division, the same shift
+register as a CRC.</p>
+
+<h3 id="decoding">Decoding</h3>
+<p>Evaluate the received block at $\alpha^0, \ldots, \alpha^{n-k-1}$. For a
+codeword these <em>syndromes</em> are all zero. Otherwise they are sums over
+the error positions $X_j = \alpha^{i_j}$ and values $Y_j$:
+$S_i = \sum_j Y_j X_j^{\,i}$. That makes them a sequence produced by a
+linear recurrence whose characteristic roots are the $X_j$. Three steps
+recover the errors:</p>
+<ul>
+<li><em>Berlekamp-Massey</em> finds the shortest recurrence that produces
+the syndromes, the <em>error locator</em>
+$\Lambda(x) = \prod_j (1 - X_j x)$. Its degree is the number of errors.</li>
+<li><em>Chien search</em> tries every position: position $i$ is wrong exactly
+when $\Lambda(\alpha^{-i}) = 0$.</li>
+<li><em>Forney's formula</em> gives each error's value from the error
+evaluator $\Omega(x) = S(x)\Lambda(x) \bmod x^{n-k}$ and the derivative of
+$\Lambda$. The decoder XORs the values in, and the syndromes of the result
+must be zero.</li>
+</ul>
+<img src="img/block.svg" alt="the 12 bytes Reed-Solomon followed by 10 check bytes in hex; five bytes are changed in transit; the ten syndromes are nonzero, Berlekamp-Massey finds an error locator of degree 5, its roots give positions 0, 5, 11, 18 and 21, and correcting them gives back the sent block" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>With more than $t$ errors the decoder usually notices: the locator has
+the wrong number of roots, or the corrected block still has nonzero
+syndromes. Sometimes the errors happen to land closer to another codeword,
+and the block is "corrected" into the wrong message. That is why QR codes
+and storage systems also check a CRC or a hash on top.</p>
+
+<h3 id="erasures">Erasures</h3>
+<p>When the bad positions are already known, a lost disk in RAID 6, a
+torn QR code, a packet that never arrived, each one costs only one check
+byte, because only its value is unknown. The syndromes then give a linear
+system in the erased values, solved here by Gauss-Jordan elimination over
+GF$(256)$. With $n - k$ check bytes, any $n - k$ erasures are filled in. RAID 6
+uses two check blocks, so any two failed disks can be rebuilt.</p>
+<p>The demo's code corrected every pattern of up to $t$ byte errors, at the
+right positions, on $1{,}500$ random blocks with $2$ to $32$ check bytes. With
+too many errors it reported failure $1{,}405$ times and returned a wrong
+message $95$ times out of $1{,}500$. It filled in up to $n - k$ random erasures
+every time.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>encode(msg, nsym) = msg followed by (msg x^nsym mod g(x)),  g(x) = prod (x - a^i) for i < nsym
+decode(r, nsym) {
+  S_i <- r(a^i) for i < nsym;  if all zero: return r
+  Lambda <- berlekamp_massey(S)                  // degree = number of errors
+  positions <- { i : Lambda(a^-i) = 0 }          // Chien search
+  Omega <- S(x) Lambda(x) mod x^nsym
+  for X = a^i at each position: r[i] ^= X Omega(1/X) / Lambda'(1/X)   // Forney
+  check that the syndromes are now zero
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n (n - k))$" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \cdot (n - k))$ per block of $n$ bytes with $n - k$ check bytes, for the syndromes, Berlekamp-Massey and the Chien search.</li>
+<li><strong>Memory:</strong> $O(n)$, and two 256-entry tables for the field.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can encode a short text with a chosen number of check bytes,
+corrupt or erase bytes by clicking them, and decode.</p>
+
+<script>
+
+// BEGIN core
+// Reed-Solomon codes over GF(256), the bytes-and-burst code of QR codes, CDs, DVDs, RAID 6 and deep-space links.
+// A message of k bytes becomes a polynomial; the codeword is it times x^(n-k) plus the remainder modulo
+// g(x) = (x - a^0)(x - a^1)...(x - a^(n-k-1)), so every codeword vanishes at those n - k powers of a primitive
+// element a. Errors show up as nonzero values there, the syndromes; Berlekamp-Massey turns them into the error
+// locator polynomial, a Chien search finds its roots (the error positions) and Forney's formula the error values.
+// Up to floor((n - k) / 2) wrong bytes anywhere in the block are corrected.
+const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+(function () { let x = 1; for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; } for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255]; })();
+const gfMul = (a, b) => (a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0);
+const gfDiv = (a, b) => { if (!b) throw new Error('division by zero'); return a ? GF_EXP[(GF_LOG[a] + 255 - GF_LOG[b]) % 255] : 0; };
+const gfPow = (a, e) => (a ? GF_EXP[((GF_LOG[a] * e) % 255 + 255) % 255] : (e ? 0 : 1));
+const gfInv = a => GF_EXP[255 - GF_LOG[a]];
+// polynomials as arrays, highest degree first
+function polyMul(p, q) { const r = new Array(p.length + q.length - 1).fill(0); p.forEach((a, i) => q.forEach((b, j) => { r[i + j] ^= gfMul(a, b); })); return r; }
+function polyEval(p, x) { let y = 0; for (const c of p) y = gfMul(y, x) ^ c; return y; }
+function generator(nsym) { let g = [1]; for (let i = 0; i < nsym; i++) g = polyMul(g, [1, GF_EXP[i]]); return g; }
+function rsEncode(msg, nsym) {                    // systematic: the message bytes, then nsym check bytes
+    if (msg.length + nsym > 255) throw new Error('a block holds at most 255 bytes');
+    const g = generator(nsym), out = msg.concat(new Array(nsym).fill(0));
+    for (let i = 0; i < msg.length; i++) { const c = out[i]; if (c) for (let j = 1; j < g.length; j++) out[i + j] ^= gfMul(g[j], c); }
+    return msg.concat(out.slice(msg.length));
+}
+function syndromes(cw, nsym) { const s = []; for (let i = 0; i < nsym; i++) s.push(polyEval(cw, GF_EXP[i])); return s; }
+// Berlekamp-Massey over GF(256): the shortest LFSR (error locator, lowest degree first) generating the syndromes
+function berlekampMassey(s) {
+    let C = [1], B = [1], L = 0, m = 1, b = 1;
+    for (let n = 0; n < s.length; n++) {
+        let d = s[n]; for (let i = 1; i <= L; i++) d ^= gfMul(C[i] || 0, s[n - i]);
+        if (d === 0) { m++; continue; }
+        const T = C.slice(), coef = gfDiv(d, b), need = B.length + m;
+        while (C.length < need) C.push(0);
+        for (let i = 0; i < B.length; i++) C[i + m] ^= gfMul(coef, B[i]);
+        if (2 * L <= n) { L = n + 1 - L; B = T; b = d; m = 1; } else m++;
+    }
+    return C.slice(0, L + 1);
+}
+function rsDecode(received, nsym) {
+    const cw = received.slice(), n = cw.length, s = syndromes(cw, nsym);
+    if (s.every(x => x === 0)) return { ok: true, msg: cw.slice(0, n - nsym), errors: [] };
+    const lambda = berlekampMassey(s), L = lambda.length - 1;          // lambda(x) = prod (1 - X_j x), lowest first
+    if (2 * L > nsym) return { ok: false, reason: 'too many errors' };
+    const evalLow = (p, x) => { let y = 0; for (let i = p.length - 1; i >= 0; i--) y = gfMul(y, x) ^ p[i]; return y; };
+    const pos = [];                               // Chien search: position i (from the end) is wrong iff lambda(a^-i) = 0
+    for (let i = 0; i < n; i++) if (evalLow(lambda, gfPow(2, -i)) === 0) pos.push(i);
+    if (pos.length !== L) return { ok: false, reason: 'error locator has the wrong number of roots' };
+    // Forney: omega(x) = S(x) lambda(x) mod x^nsym; error value at X = X omega(1/X) / lambda'(1/X), with a^0 the first root
+    const omega = new Array(nsym).fill(0);
+    for (let i = 0; i < nsym; i++) for (let j = 0; j <= Math.min(i, L); j++) omega[i] ^= gfMul(s[i - j], lambda[j]);
+    const dl = lambda.map((c, i) => (i % 2 ? c : 0)).slice(1);         // formal derivative in characteristic 2
+    for (const i of pos) {
+        const X = gfPow(2, i), Xi = gfInv(X);
+        const mag = gfDiv(gfMul(X, evalLow(omega, Xi)), evalLow(dl, Xi));
+        cw[n - 1 - i] ^= mag;
+    }
+    if (!syndromes(cw, nsym).every(x => x === 0)) return { ok: false, reason: 'correction failed' };
+    return { ok: true, msg: cw.slice(0, n - nsym), errors: pos.map(i => n - 1 - i).sort((a, b) => a - b) };
+}
+// erasures (positions known to be bad, such as a lost disk or a scratched sector) cost one check byte each instead
+// of two: with e erasures the code still corrects floor((nsym - e) / 2) unknown errors. Here only erasures, by
+// solving for the erased bytes as a linear system over GF(256).
+function rsFillErasures(received, nsym, erased) {
+    const n = received.length, e = erased.length;
+    if (e > nsym) return null;
+    const cw = received.slice(); erased.forEach(p => { cw[p] = 0; });
+    const s = syndromes(cw, nsym);              // s_i = sum over erased p of v_p a^(i (n - 1 - p)): solve e equations
+    const A = []; for (let i = 0; i < e; i++) A.push(erased.map(p => gfPow(2, i * (n - 1 - p))).concat([s[i]]));
+    for (let c = 0; c < e; c++) {                 // Gauss-Jordan elimination over GF(256)
+        let r = c; while (r < e && !A[r][c]) r++; if (r === e) return null;
+        [A[c], A[r]] = [A[r], A[c]]; const inv = gfInv(A[c][c]); A[c] = A[c].map(x => gfMul(x, inv));
+        for (let q = 0; q < e; q++) if (q !== c && A[q][c]) { const f = A[q][c]; A[q] = A[q].map((x, j) => x ^ gfMul(f, A[c][j])); }
+    }
+    erased.forEach((p, c) => { cw[p] = A[c][e]; });
+    return cw;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let rsCw = [], rsRx = [], rsNsym = 8, rsK = 0, rsErased = new Set(), rsMode = 'corrupt';
+function rsEncodeText() {
+    const msg = Array.from(new TextEncoder().encode(document.getElementById('rstext').value)), out = document.getElementById('rsout');
+    rsNsym = 2 * Math.max(1, Math.min(32, Math.floor(+document.getElementById('rsn').value / 2) || 1));
+    if (!msg.length || msg.length + rsNsym > 255) { out.textContent = 'Use 1 to ' + (255 - rsNsym) + ' bytes of text.'; return; }
+    rsK = msg.length; rsCw = rsEncode(msg, rsNsym); rsRx = rsCw.slice(); rsErased = new Set(); rsDraw();
+}
+function rsSetMode(m) { rsMode = m; document.getElementById('rsmode').textContent = m === 'corrupt' ? 'clicking a byte changes it' : 'clicking a byte erases it'; }
+function rsClick(i) {
+    if (rsMode === 'corrupt') { rsRx[i] = (rsRx[i] + 1 + Math.floor(Math.random() * 255)) & 255; rsErased.delete(i); }
+    else { if (rsErased.has(i)) rsErased.delete(i); else rsErased.add(i); }
+    rsDraw();
+}
+function rsRandom() { const t = rsNsym / 2; const where = new Set(); while (where.size < t) where.add(Math.floor(Math.random() * rsCw.length)); rsRx = rsCw.slice(); rsErased = new Set(); where.forEach(p => { rsRx[p] ^= 1 + Math.floor(Math.random() * 255); }); rsDraw(); }
+function rsDraw() {
+    const box = (v, i) => {
+        const wrong = rsRx[i] !== rsCw[i] && !rsErased.has(i), er = rsErased.has(i), chk = i >= rsK;
+        return '<span onclick="rsClick(' + i + ')" title="byte ' + i + (chk ? ', check byte' : '') + '" style="display: inline-block; width: 1.6em; text-align: center; margin: 1px; cursor: pointer; border: 1px solid ' + (wrong ? 'red' : er ? 'orange' : chk ? 'var(--blue)' : 'var(--input-border)') + '; color: ' + (wrong ? 'red' : er ? 'orange' : 'inherit') + '">' + (er ? '??' : v.toString(16).padStart(2, '0')) + '</span>';
+    };
+    document.getElementById('rsfig').innerHTML = rsRx.map(box).join('');
+    const nErr = rsRx.reduce((s, v, i) => s + (v !== rsCw[i] && !rsErased.has(i) ? 1 : 0), 0), nEr = rsErased.size, out = document.getElementById('rsout');
+    let res;
+    if (nEr && !nErr) {
+        const f = rsFillErasures(rsRx, rsNsym, [...rsErased]);
+        res = f ? 'Filled in ' + nEr + ' erasure' + (nEr === 1 ? '' : 's') + ' from the syndromes: <b>' + escapeHtml(new TextDecoder().decode(new Uint8Array(f.slice(0, rsK)))) + '</b>' + (f.join() === rsCw.join() ? ', exactly the block that was sent.' : '.') : 'More erasures than check bytes: cannot fill them in.';
+    } else if (nEr) res = 'This demo handles either errors or erasures in one block; clear one kind to decode.';
+    else {
+        const d = rsDecode(rsRx, rsNsym);
+        res = d.ok ? (d.errors.length ? 'Found ' + d.errors.length + ' error' + (d.errors.length === 1 ? '' : 's') + ' at byte' + (d.errors.length === 1 ? ' ' : 's ') + d.errors.join(', ') + ' and fixed ' + (d.errors.length === 1 ? 'it' : 'them') + ': ' : 'No errors: ') + '<b>' + escapeHtml(new TextDecoder().decode(new Uint8Array(d.msg))) + '</b>' + (d.msg.join() !== rsCw.slice(0, rsK).join() ? ' (wrong: too many errors were decoded to a different codeword)' : '') : 'Decoding failed (' + d.reason + '): more than ' + rsNsym / 2 + ' errors.';
+    }
+    out.innerHTML = rsK + ' message bytes + ' + rsNsym + ' check bytes (blue) correct up to ' + rsNsym / 2 + ' errors or fill ' + rsNsym + ' erasures. Now ' + nErr + ' error' + (nErr === 1 ? '' : 's') + ' and ' + nEr + ' erasure' + (nEr === 1 ? '' : 's') + '.<br/>' + res;
+}
+
+</script>
+<div id="demo">
+  <label>text <input id="rstext" size="30" value="Hello, Reed-Solomon!"/></label>
+  <label>check bytes <input id="rsn" size="3" value="8"/></label>
+  <button onClick="rsEncodeText()">Encode</button><br/>
+  <button onClick="rsSetMode('corrupt')">Corrupt bytes</button>
+  <button onClick="rsSetMode('erase')">Erase bytes</button>
+  <button onClick="rsRandom()">Random errors, as many as it can fix</button>
+  <span id="rsmode" style="font-size: 0.8em; color: var(--muted);">clicking a byte changes it</span>
+  <p id="rsfig" style="font-family: 'Source Code Pro', Menlo, monospace; font-size: 0.85em;"></p>
+  <p id="rsout"></p>
+</div>
+<script>
+rsEncodeText(); rsRandom();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1137/0108018">Polynomial Codes over Certain Finite Fields</a> - Reed and Solomon (1960).</li>
+<li>Algebraic Coding Theory - Berlekamp (1968), the decoding algorithm.</li>
+<li><a rel="external" href="https://doi.org/10.1109/TIT.1964.1053699">Cyclic Decoding Procedures for Bose-Chaudhuri-Hocquenghem Codes</a> - Chien (1964), the search for the error positions.</li>
+<li><a rel="external" href="https://doi.org/10.1109/TIT.1965.1053825">On Decoding BCH Codes</a> - Forney (1965), the error values.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

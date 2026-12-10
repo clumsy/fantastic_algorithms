@@ -183,4 +183,7 @@ PREREQS = [
     ('arithmetic-coding', 'huffman-coding', 'prefix codes, whose whole bits it improves on'),
     ('arithmetic-coding', 'fenwick-tree', 'the cumulative counts of the adaptive model'),
     ('lz77-deflate', 'huffman-coding', 'the codes for its literals, lengths and distances'),
+    ('reed-solomon', 'hamming-codes', 'distance, syndromes and correcting errors'),
+    ('reed-solomon', 'berlekamp-massey', 'the error locator, found as the shortest recurrence of the syndromes'),
+    ('reed-solomon', 'shamir-secret-sharing', 'polynomials over a finite field and recovery from enough values'),
 ]

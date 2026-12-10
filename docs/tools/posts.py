@@ -620,4 +620,7 @@ POSTS = [
     ('hamming-codes', 'Hamming Codes',
      'Correct any single flipped bit with r parity bits per 2^r − 1: parity by position, so the XOR of the positions of the 1 bits names the error; minimum distance, perfect codes, and SECDED as in ECC memory.',
      ['combinatorics']),
+    ('reed-solomon', 'Reed-Solomon Codes',
+     "Add 2t check bytes and correct any t wrong bytes or fill 2t lost ones: polynomials over GF(256), systematic encoding by division, syndromes, Berlekamp-Massey for the error locator, Chien search and Forney's formula, and erasures.",
+     ['numeric', 'combinatorics']),
 ]

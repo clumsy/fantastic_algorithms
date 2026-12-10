@@ -615,6 +615,9 @@ TEXT = {
 "hamming-codes": (
  "$O(n)$ to encode or decode a block of $n = 2^r - 1$ bits: one XOR of positions.",
  "$O(1)$ beyond the block; $r$ check bits for $2^r - 1 - r$ data bits."),
+"reed-solomon": (
+ "$O(n \\cdot (n - k))$ per block of $n$ bytes with $n - k$ check bytes, for the syndromes, Berlekamp-Massey and the Chien search.",
+ "$O(n)$, and two 256-entry tables for the field."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -824,4 +827,5 @@ SHORT = {
 "arithmetic-coding": ("$O(\\log n)$ per symbol", "$O(n)$"),
 "lz77-deflate": ("$O(n)$ to inflate", "32 KiB window"),
 "hamming-codes": ("$O(n)$", "$O(1)$"),
+"reed-solomon": ("$O(n (n - k))$", "$O(n)$"),
 }
