@@ -191,4 +191,6 @@ PREREQS = [
     ('min-mean-cycle', 'bellman-ford', 'the Bellman-Ford recurrence over walks of k edges'),
     ('min-cost-flow', 'bellman-ford', 'potentials that make negative residual edges safe for Dijkstra'),
     ('bellman-ford', 'dijkstra', 'single-source shortest paths and relaxation'),
+    ('chinese-postman', 'floyd-warshall', 'the shortest paths between all odd vertices'),
+    ('floyd-warshall', 'bellman-ford', 'negative edges, negative cycles and relaxation'),
 ]

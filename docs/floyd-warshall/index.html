@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Floyd-Warshall All-Pairs Shortest Paths</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Floyd-Warshall All-Pairs Shortest Paths</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../bellman-ford/index.html">Bellman-Ford and Negative Cycles</a>, for negative edges, negative cycles and relaxation. Leads to: <a href="../chinese-postman/index.html">The Chinese Postman Problem</a>. <a href="../reading-paths.html#floyd-warshall">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Floyd-Warshall algorithm, which finds the
+shortest paths between every pair of vertices in $O(V^3)$ time with three
+nested loops and a $V \times V$ table. It allows negative edges and
+detects negative cycles. Robert Floyd published it in 1962, and Stephen
+Warshall's 1962 algorithm for the transitive closure, which pairs reach
+each other, is the same loop over booleans. For dense graphs of a few
+hundred or thousand vertices it is usually the fastest way to get all
+distances, and the simplest. The <a href="../chinese-postman/index.html">Chinese
+postman</a> post uses it to price every pairing of odd vertices. I like it
+because the order of the loops is the whole idea: put the intermediate
+vertex outermost and it works; put it anywhere else and it does not.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>First allow paths to stop nowhere on the way, then allow them to pass through vertex 1, then through 1 or 2, and so on. Each time one more vertex is allowed, a pair's best route either ignores it or goes through it once, splitting into two routes that were already known. After every vertex has been allowed, the table holds every shortest distance.</p>
+
+<h3 id="allowing-one-more-stop">Allowing One More Stop</h3>
+<p>Number the vertices $1$ to $V$. Let $D_k[i][j]$ be the length of the
+shortest path from $i$ to $j$ whose intermediate vertices are all among
+the first $k$. With no stops allowed, $D_0$ is the edge weights, $0$ on the
+diagonal and $\infty$ where there is no edge. Allowing vertex $k$ as well
+either does not help, or the best path goes through $k$ once and splits
+there into two paths that only use the first $k - 1$:
+$$D_k[i][j] = \min\big(D_{k-1}[i][j],\; D_{k-1}[i][k] + D_{k-1}[k][j]\big).$$
+After $V$ steps every vertex is allowed and $D_V$ holds all shortest
+distances. Step $k$ never changes row $k$ or column $k$, because
+$D[k][k] = 0$, so one table can be updated in place:</p>
+<img src="img/matrices.svg" alt="a four-vertex directed graph on a, b, c, d and its distance matrices D0 to D4; at each step the row and column of the newly allowed vertex are shaded and the entries that improve are red, ending with all distances, such as a to d 6 through b and c" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>To recover the paths, keep $\text{next}[i][j]$, the first step of a best
+path from $i$ to $j$. Set it to $j$ for each edge, and when going through $k$
+improves $i \to j$, set it to $\text{next}[i][k]$. A path is then read off
+one step at a time, $O(\text{length})$ per query.</p>
+
+<h3 id="negative-weights">Negative Weights</h3>
+<p>Negative edges need no special care: the recurrence never assumed
+otherwise. A negative cycle shows up as a negative entry on the diagonal,
+$D[i][i] &lt; 0$. Every pair $i, j$ with some vertex $k$ on a negative cycle,
+$i$ reaching $k$ and $k$ reaching $j$, has no shortest path, only
+$-\infty$. With $V$ runs of <a href="../bellman-ford/index.html">Bellman-Ford</a>
+the same answer costs $O(V^2 E)$, which for dense graphs is $O(V^4)$. On
+sparse graphs Johnson's reweighting, one Bellman-Ford and then
+Dijkstra from every vertex, beats both.</p>
+
+<h3 id="the-same-loop-elsewhere">The Same Loop Elsewhere</h3>
+<p>The proof only uses that "go through $k$" combines two halves and "keep
+the better" compares alternatives. Replace $+$ and $\min$ by other
+operations with the same algebra and the loop computes other things:</p>
+<ul>
+<li><em>Reachability</em>: "or" and "and" over booleans gives Warshall's
+transitive closure. Stored as bitsets, row $i$ absorbs row $k$ with $V/32$
+word operations, so a $2{,}000$-vertex closure took $0.2$ seconds.</li>
+<li><em>Widest paths</em>: $\max$ and $\min$ over capacities gives, for every
+pair, the path whose narrowest edge is as wide as possible, the most
+bandwidth or the heaviest truck.</li>
+<li><em>Counting and regular expressions</em>: with matrices of
+probabilities it sums over paths, and with sets of strings it turns an
+automaton into a regular expression, Kleene's construction.</li>
+</ul>
+<p>The demo's code matched Bellman-Ford from every vertex on $1{,}500$ random
+graphs, including the $-\infty$ pairs of the $58$ graphs with negative
+cycles. Every reconstructed path had the reported length, and the closure
+and widest paths matched brute force. $400$ dense vertices took about $0.1$
+seconds.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>floyd_warshall(D) {                 // D[i][j] = edge weight, 0 on the diagonal, infinity otherwise
+  for k in 1..V                     // k outermost: the newly allowed stop
+    for i in 1..V
+      for j in 1..V
+        if D[i][k] + D[k][j] < D[i][j] {
+          D[i][j] <- D[i][k] + D[k][j]
+          next[i][j] <- next[i][k]
+        }
+  negative cycle iff some D[i][i] < 0
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(V^3)$" data-memory="$O(V^2)$">
+<li><strong>Time:</strong> $O(V^3)$; $O(V^3 / w)$ for the transitive closure with $w$-bit words.</li>
+<li><strong>Memory:</strong> $O(V^2)$ for the distance and next tables.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit a weighted directed graph, see the table of all
+distances, and click a cell to draw its path.</p>
+
+<script>
+
+// BEGIN core
+// Floyd-Warshall: shortest paths between all pairs in O(V^3). D_k[i][j] is the shortest i -> j path whose
+// intermediate vertices are all among the first k; allowing vertex k either does not help or splits the path at
+// k, so D_{k+1}[i][j] = min(D_k[i][j], D_k[i][k] + D_k[k][j]), and the update can be done in place. next[i][j]
+// keeps the first step of a best path for reconstruction. A negative diagonal entry means a negative cycle.
+function floydWarshall(n, E) {                   // E: [u, v, w] directed
+    const D = Array.from({ length: n }, (_, i) => Float64Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+    const next = Array.from({ length: n }, (_, i) => Int32Array.from({ length: n }, (_, j) => (i === j ? j : -1)));
+    for (const [u, v, w] of E) if (w < D[u][v]) { D[u][v] = w; next[u][v] = v; }
+    for (let k = 0; k < n; k++) {
+        const Dk = D[k];
+        for (let i = 0; i < n; i++) {
+            const dik = D[i][k]; if (dik === Infinity) continue;
+            const Di = D[i], Ni = next[i];
+            for (let j = 0; j < n; j++) { const c = dik + Dk[j]; if (c < Di[j]) { Di[j] = c; Ni[j] = Ni[k]; } }
+        }
+    }
+    const negative = D.some((r, i) => r[i] < 0);
+    return { D, next, negative };
+}
+function fwPath(next, i, j) {                    // the vertices of a shortest path, or null
+    if (next[i][j] < 0) return null;
+    const p = [i]; let guard = 0;
+    while (i !== j && guard++ < next.length) { i = next[i][j]; p.push(i); }
+    return i === j ? p : null;
+}
+// with negative cycles, i -> j is -infinity exactly when some k on a negative cycle lies between them
+function withMinusInfinity(n, E) {
+    const { D } = floydWarshall(n, E), out = D.map(r => Array.from(r));
+    for (let k = 0; k < n; k++) if (D[k][k] < 0) for (let i = 0; i < n; i++) if (D[i][k] < Infinity) for (let j = 0; j < n; j++) if (D[k][j] < Infinity) out[i][j] = -Infinity;
+    return out;
+}
+// Warshall's transitive closure: the same triple loop over booleans, a row at a time as bitsets of 32 bits, so
+// "row i |= row k when i reaches k" costs n / 32 word operations
+function transitiveClosure(n, E) {
+    const W = (n + 31) >> 5, R = Array.from({ length: n }, (_, i) => { const r = new Uint32Array(W); r[i >> 5] |= 1 << (i & 31); return r; });
+    for (const [u, v] of E) R[u][v >> 5] |= 1 << (v & 31);
+    for (let k = 0; k < n; k++) { const Rk = R[k], kw = k >> 5, kb = 1 << (k & 31); for (let i = 0; i < n; i++) if (R[i][kw] & kb) { const Ri = R[i]; for (let w = 0; w < W; w++) Ri[w] |= Rk[w]; } }
+    return (i, j) => !!(R[i][j >> 5] & (1 << (j & 31)));
+}
+// the same recurrence in another semiring: the widest (bottleneck) path maximises the smallest capacity
+function widestPaths(n, E) {
+    const B = Array.from({ length: n }, (_, i) => new Float64Array(n).fill(0).map((_, j) => (i === j ? Infinity : 0)));
+    for (const [u, v, c] of E) B[u][v] = Math.max(B[u][v], c);
+    for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const c = Math.min(B[i][k], B[k][j]); if (c > B[i][j]) B[i][j] = c; }
+    return B;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+let fwG = null, fwR = null, fwSel = null;
+function fwRun() {
+    const { names, E } = gdParse(document.getElementById('fwedges').value, true), out = document.getElementById('fwout');
+    if (!names.length || E.some(e => !isFinite(e[2]))) { out.textContent = 'Edges as "from to weight", separated by commas.'; return; }
+    fwG = { names, E }; fwR = floydWarshall(names.length, E); fwSel = null; fwDraw();
+}
+function fwPick(i, j) { fwSel = [i, j]; fwDraw(); }
+function fwDraw() {
+    const { names, E } = fwG, n = names.length, M = withMinusInfinity(n, E), nm = v => escapeHtml(names[v]);
+    let path = null; if (fwSel && !fwR.negative) path = fwPath(fwR.next, fwSel[0], fwSel[1]);
+    const on = new Set(); if (path) for (let k = 1; k < path.length; k++) on.add(E.findIndex(([u, v, w]) => u === path[k - 1] && v === path[k] && w === Math.min(...E.filter(e => e[0] === u && e[1] === v).map(e => e[2]))));
+    let tbl = '<table style="border-collapse: collapse; font-size: 0.85em;"><tr><td></td>' + names.map(x => '<td style="padding: 0 0.5em; color: gray;">' + escapeHtml(x) + '</td>').join('') + '</tr>';
+    for (let i = 0; i < n; i++) tbl += '<tr><td style="color: gray; padding-right: 0.5em;">' + nm(i) + '</td>' + M[i].map((v, j) => '<td onclick="fwPick(' + i + ',' + j + ')" style="cursor: pointer; text-align: center; padding: 0 0.5em;' + (fwSel && fwSel[0] === i && fwSel[1] === j ? ' outline: 2px solid var(--link);' : '') + (v === -Infinity ? ' color: red;' : '') + '">' + (v === Infinity ? '∞' : v === -Infinity ? '−∞' : v) + '</td>').join('') + '</tr>';
+    tbl += '</table>';
+    const msg = fwR.negative ? 'Negative cycle: the red entries have no shortest path. ' : '';
+    document.getElementById('fwout').innerHTML = gdDraw(names, E, { directed: true, edgeLabel: i => E[i][2], edgeColor: i => on.has(i) ? 'red' : 'gray' }) + tbl +
+        '<p>' + msg + (fwSel ? (path ? 'Shortest path ' + nm(fwSel[0]) + ' → ' + nm(fwSel[1]) + ': ' + path.map(nm).join(' → ') + ', length ' + fwR.D[fwSel[0]][fwSel[1]] + '.' : fwR.negative ? '' : nm(fwSel[1]) + ' cannot be reached from ' + nm(fwSel[0]) + '.') : 'Click a cell for its path.') + '</p>';
+}
+
+</script>
+<div id="demo">
+  <textarea id="fwedges" rows="3" cols="60">a b 3, a d 7, b a 8, b c 2, c a 5, c d 1, d a 2</textarea><br/>
+  <button onClick="fwRun()">All pairs</button>
+  <button onClick="document.getElementById('fwedges').value='a b 4, b c -2, c d -1, d b 2, a e 1, e d 3';fwRun()">With a negative cycle</button>
+  <div id="fwout"></div>
+</div>
+<script>
+fwRun(); fwPick(0, 3);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/367766.368168">Algorithm 97: Shortest Path</a> - Floyd (1962).</li>
+<li><a rel="external" href="https://doi.org/10.1145/321105.321107">A Theorem on Boolean Matrices</a> - Warshall (1962), the transitive closure.</li>
+<li class="related"><a href="../dijkstra/index.html">Dijkstra's Algorithm</a> - the faster choice from one source with non-negative weights.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

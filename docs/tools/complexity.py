@@ -624,6 +624,9 @@ TEXT = {
 "bellman-ford": (
  "$O(VE)$; often far less with early stopping or the queue version, with the same worst case.",
  "$O(V)$ for distances and parents."),
+"floyd-warshall": (
+ "$O(V^3)$; $O(V^3 / w)$ for the transitive closure with $w$-bit words.",
+ "$O(V^2)$ for the distance and next tables."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -836,4 +839,5 @@ SHORT = {
 "reed-solomon": ("$O(n (n - k))$", "$O(n)$"),
 "coloured-noise": ("$O(n)$, synthesis $O(n \\log n)$", "$O(1)$"),
 "bellman-ford": ("$O(VE)$", "$O(V)$"),
+"floyd-warshall": ("$O(V^3)$", "$O(V^2)$"),
 }

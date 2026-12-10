@@ -629,4 +629,7 @@ POSTS = [
     ('bellman-ford', 'Bellman-Ford and Negative Cycles',
      "Shortest paths when edges can be negative: V − 1 rounds of relaxing every edge, early stopping and the queue version, finding a negative cycle and the −∞ vertices, arbitrage, difference constraints, and Johnson's potentials.",
      ['graphs', 'dynamic programming']),
+    ('floyd-warshall', 'Floyd-Warshall All-Pairs Shortest Paths',
+     'Shortest paths between every pair in O(V³) with three loops: allow one more intermediate vertex at a time, reconstruct paths with a next table, detect negative cycles, and reuse the loop for transitive closure and widest paths.',
+     ['graphs', 'dynamic programming']),
 ]
