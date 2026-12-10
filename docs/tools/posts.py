@@ -249,7 +249,7 @@ POSTS = [
      'Multiplying n-digit numbers with three half-size products instead of four, n^1.585 instead of n².',
      ['numeric']),
     ('fft', 'The Fast Fourier Transform',
-     'Multiplying polynomials and big numbers in O(n log n) by evaluating at roots of unity.',
+     'The discrete Fourier transform in O(n log n): spectra of signals of any length (Bluestein), real input at half cost, Parseval and leakage, and multiplying polynomials and big numbers by evaluating at roots of unity.',
      ['numeric']),
     ('linear-sieve', 'The Linear Sieve',
      "All primes up to n and every number's smallest prime factor, crossing each composite out exactly once.",

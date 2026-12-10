@@ -45,4 +45,62 @@ function multiplyDecimal(x, y) {
     while (c.length > 1 && c[c.length - 1] === 0) c.pop();
     return c.reverse().join('');
 }
+// ---- the DFT of a signal: X[f] = sum_t x[t] e^(-2 pi i f t / n). The fft above uses e^(+2 pi i k / n), the
+// convention of evaluating polynomials at roots of unity; for signals the minus sign is standard, so the forward
+// transform here conjugates around it. Bin f is the frequency f / n cycles per sample, f / n * rate in hertz.
+function dftDirect(re, im) {                       // the O(n^2) definition, for checking
+    const n = re.length, R = new Float64Array(n), I = new Float64Array(n);
+    for (let f = 0; f < n; f++) for (let t = 0; t < n; t++) {
+        const a = -2 * Math.PI * ((f * t) % n) / n, c = Math.cos(a), s = Math.sin(a);
+        R[f] += re[t] * c - im[t] * s; I[f] += re[t] * s + im[t] * c;
+    }
+    return [R, I];
+}
+function fftPow2(re, im, inverse = false) {        // signal convention: forward e^(-i), inverse e^(+i) and / n
+    if (!inverse) { for (let i = 0; i < im.length; i++) im[i] = -im[i]; fft(re, im); for (let i = 0; i < im.length; i++) im[i] = -im[i]; }
+    else { fft(re, im); for (let i = 0; i < re.length; i++) { re[i] /= re.length; im[i] /= re.length; } }
+}
+// any length n in O(n log n): Bluestein's chirp-z trick, f t = (f^2 + t^2 - (f - t)^2) / 2, turns the DFT into a
+// convolution with the chirp e^(-i pi k^2 / n), done with power-of-two FFTs of length m >= 2n - 1
+function dftAny(reIn, imIn, inverse = false) {
+    const n = reIn.length;
+    if (n === 0) return [new Float64Array(0), new Float64Array(0)];
+    if ((n & (n - 1)) === 0) { const r = Float64Array.from(reIn), i = Float64Array.from(imIn); fftPow2(r, i, inverse); return [r, i]; }
+    const sgn = inverse ? 1 : -1, cr = new Float64Array(n), ci = new Float64Array(n);
+    for (let k = 0; k < n; k++) { const a = sgn * Math.PI * ((k * k) % (2 * n)) / n; cr[k] = Math.cos(a); ci[k] = Math.sin(a); }
+    let m = 1; while (m < 2 * n - 1) m <<= 1;
+    const ar = new Float64Array(m), ai = new Float64Array(m), br = new Float64Array(m), bi = new Float64Array(m);
+    for (let k = 0; k < n; k++) { ar[k] = reIn[k] * cr[k] - imIn[k] * ci[k]; ai[k] = reIn[k] * ci[k] + imIn[k] * cr[k]; }
+    br[0] = cr[0]; bi[0] = -ci[0];
+    for (let k = 1; k < n; k++) { br[k] = br[m - k] = cr[k]; bi[k] = bi[m - k] = -ci[k]; }     // conjugate chirp, both sides
+    fftPow2(ar, ai); fftPow2(br, bi);
+    for (let k = 0; k < m; k++) { const r = ar[k] * br[k] - ai[k] * bi[k]; ai[k] = ar[k] * bi[k] + ai[k] * br[k]; ar[k] = r; }
+    fftPow2(ar, ai, true);
+    const R = new Float64Array(n), I = new Float64Array(n), scale = inverse ? 1 / n : 1;
+    for (let k = 0; k < n; k++) { R[k] = (ar[k] * cr[k] - ai[k] * ci[k]) * scale; I[k] = (ar[k] * ci[k] + ai[k] * cr[k]) * scale; }
+    return [R, I];
+}
+// a real signal of even length n in one complex FFT of length n / 2: pack x[2t] + i x[2t+1], transform, then
+// separate the even and odd halves with the symmetry Z[n/2 - f]* and recombine with one twiddle per bin.
+// Returns bins 0 .. n/2 (the rest are the complex conjugates, X[n - f] = X[f]*).
+function rfft(x) {
+    const n = x.length, h = n >> 1;
+    if (n % 2 || n < 2) { const [R, I] = dftAny(x, new Float64Array(n)); return [R.slice(0, (n >> 1) + 1), I.slice(0, (n >> 1) + 1)]; }
+    const zr = new Float64Array(h), zi = new Float64Array(h);
+    for (let t = 0; t < h; t++) { zr[t] = x[2 * t]; zi[t] = x[2 * t + 1]; }
+    const [Zr, Zi] = dftAny(zr, zi), R = new Float64Array(h + 1), I = new Float64Array(h + 1);
+    for (let f = 0; f <= h; f++) {
+        const a = Zr[f % h], b = Zi[f % h], c = Zr[(h - f) % h], d = -Zi[(h - f) % h];     // Z[f] and conj(Z[h - f])
+        const er = (a + c) / 2, ei = (b + d) / 2, or_ = (b - d) / 2, oi = -(a - c) / 2;     // E[f] = (Z + Z*)/2, O[f] = (Z - Z*)/(2i)
+        const ang = -2 * Math.PI * f / n, wr = Math.cos(ang), wi = Math.sin(ang);
+        R[f] = er + or_ * wr - oi * wi; I[f] = ei + or_ * wi + oi * wr;
+    }
+    return [R, I];
+}
+// the power spectrum of a real signal: |X[f]|^2, with Parseval's theorem sum |x|^2 = (1/n) sum |X|^2
+function powerSpectrum(x) { const [R, I] = rfft(x); return Array.from(R, (r, f) => r * r + I[f] * I[f]); }
+// a test signal: a sum of sines (amplitude, cycles per n samples, phase) plus optional noise
+function sines(n, parts, noise = 0, rnd = Math.random) {
+    return Array.from({ length: n }, (_, t) => parts.reduce((s, [a, f, ph]) => s + a * Math.cos(2 * Math.PI * f * t / n + (ph || 0)), 0) + noise * (rnd() * 2 - 1));
+}
 // END core

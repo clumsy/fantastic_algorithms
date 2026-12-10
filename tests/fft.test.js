@@ -16,5 +16,23 @@ module.exports = (C, { R }) => {
     const num = n => { let s = String(1 + R(9)); for (let i = 1; i < n; i++) s += R(10); return s; };
     for (let t = 0; t < 50; t++) { const x = num(1 + R(500)), y = num(1 + R(500)); ok(C.multiplyDecimal(x, y) === (BigInt(x) * BigInt(y)).toString(), 'decimal product'); }
     const x = num(100000), y = num(100000); ok(C.multiplyDecimal(x, y) === (BigInt(x) * BigInt(y)).toString(), '1e5 digits');
-    return 'two 100,000-digit numbers multiplied exactly in floating point';
+    // signals: every length from 1 to 300 against the O(n^2) definition, forward and back
+    let worst = 0;
+    for (let n = 1; n <= 300; n++) {
+        const re = Array.from({ length: n }, () => Math.random() - 0.5), im = Array.from({ length: n }, () => Math.random() - 0.5);
+        const [Dr, Di] = C.dftDirect(re, im), [Fr, Fi] = C.dftAny(re, im), [Br, Bi] = C.dftAny(Fr, Fi, true);
+        for (let f = 0; f < n; f++) { worst = Math.max(worst, Math.abs(Dr[f] - Fr[f]), Math.abs(Di[f] - Fi[f])); ok(Math.abs(Br[f] - re[f]) < 1e-9 && Math.abs(Bi[f] - im[f]) < 1e-9, 'inverse ' + n); }
+        // real input: half-length transform agrees with the full one, and Parseval holds
+        const x = re, [Rr, Ri] = C.rfft(x), [Xr, Xi] = C.dftDirect(x, new Array(n).fill(0));
+        for (let f = 0; f <= n >> 1; f++) ok(Math.abs(Rr[f] - Xr[f]) < 1e-9 && Math.abs(Ri[f] - Xi[f]) < 1e-9, 'rfft ' + n + ' ' + f);
+        const e1 = x.reduce((a, v) => a + v * v, 0), e2 = Array.from(Xr, (r, f) => r * r + Xi[f] * Xi[f]).reduce((a, b) => a + b, 0) / n;
+        ok(Math.abs(e1 - e2) < 1e-9 * (1 + e1), 'Parseval');
+    }
+    ok(worst < 1e-9, 'worst ' + worst);
+    // a pure tone lands in its bin with amplitude n a / 2; a prime length is still O(n log n), with a larger constant
+    const n = 1000, sig = C.sines(n, [[3, 50, 0], [1, 120, 1]]), P = C.powerSpectrum(sig);
+    ok(Math.abs(Math.sqrt(P[50]) - 1500) < 1e-6 && Math.abs(Math.sqrt(P[120]) - 500) < 1e-6 && P[51] < 1e-12, 'tones');
+    const big = n => Array.from({ length: n }, () => Math.random()), time = f => { const t0 = Date.now(); f(); return Date.now() - t0; };
+    const tPrime = time(() => C.dftAny(big(65537), big(65537))), tPow2 = time(() => C.dftAny(big(65536), big(65536)));
+    return 'two 100,000-digit numbers multiplied exactly in floating point; the transform of every length from 1 to 300, primes included, matched the O(n^2) definition within ' + worst.toExponential(1) + ' and inverted back; the half-length real transform matched the full one and Parseval held; tones of amplitude 3 and 1 landed in bins 50 and 120 with nothing in between; 65,537 points (prime, by Bluestein) took ' + tPrime + ' ms against ' + tPow2 + ' ms for 65,536';
 };

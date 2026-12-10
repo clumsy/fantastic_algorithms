@@ -32,8 +32,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the fast Fourier transform and how it multiplies
-polynomials, and therefore big integers, in $O(n \log n)$ time. The
+<p>This post describes the fast Fourier transform: how it turns a signal
+into its spectrum, the strength of each frequency in it, and how it
+multiplies polynomials, and therefore big integers, in $O(n \log n)$
+time. Both are the discrete Fourier transform, computed fast. The
 direct product of two degree-$n$ polynomials takes $n^2$
 multiplications; the FFT evaluates both at $n$ special points, multiplies
 the values, and converts back. Cooley and Tukey published it in 1965
@@ -74,6 +76,49 @@ polynomial of degree $32{,}767$ in $12$ milliseconds against $1.4$
 seconds for the direct product. Number-theoretic transforms replace
 complex roots of unity by roots modulo a prime and are exact.</p>
 
+<h3 id="the-spectrum-of-a-signal">The Spectrum of a Signal</h3>
+<p>For a signal of $n$ samples $x_0, \ldots, x_{n-1}$, the <em>discrete
+Fourier transform</em> is
+$$X_f = \sum_{t=0}^{n-1} x_t \, e^{-2\pi i f t / n}, \qquad f = 0, \ldots, n - 1.$$
+That is the evaluation above with the coefficients read as samples. The
+sign of the exponent is the convention for signals; it only mirrors the
+frequencies. Bin $f$ measures how much of a wave with $f$ cycles in
+the $n$ samples the signal contains. At a sample rate $r$ that is
+$f r / n$ hertz, and bins above $n/2$ are the same frequencies with
+negative sign. A cosine of amplitude $a$ exactly on bin $f$ gives
+$|X_f| = n a / 2$, and the inverse transform, $x_t = \frac1n \sum_f X_f
+e^{+2\pi i f t / n}$, rebuilds the signal from its spectrum. Two tones
+stand out clearly from noise that is louder than either of them sample
+by sample:</p>
+<img src="img/spectrum.svg" alt="left, 256 samples of two cosines at 20 and 45 cycles plus uniform noise, which looks irregular; right, the magnitude of its DFT, with tall spikes at bins 20 and 45 above a low, flat floor of noise" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>A few facts make the transform practical for signals:</p>
+<ul>
+<li><em>Parseval's theorem</em>: energy is the same in both views,
+$\sum_t |x_t|^2 = \frac1n \sum_f |X_f|^2$. So $|X_f|^2$, the <em>power
+spectrum</em>, says how the signal's energy is spread over
+frequencies.</li>
+<li><em>Real signals cost half.</em> For real samples $X_{n-f}$ is the
+complex conjugate of $X_f$, so only bins $0$ to $n/2$ carry information.
+Packing the even samples as real parts and the odd ones as imaginary parts
+computes them with one complex FFT of length $n/2$ and one twiddle per
+bin.</li>
+<li><em>Any length.</em> Radix $2$ needs $n$ to be a power of two, and
+padding with zeros changes the frequencies the bins stand for. Bluestein's
+trick writes $ft = (f^2 + t^2 - (f - t)^2)/2$, which turns the DFT into a
+convolution with the "chirp" $e^{-i\pi k^2/n}$. A convolution is three
+power-of-two FFTs, so any $n$, even a prime, is still $O(n \log n)$.</li>
+<li><em>Leakage.</em> A tone that does not fit a whole number of cycles
+into the $n$ samples spreads over neighbouring bins, because the transform
+treats the signal as periodic and sees a jump at the ends. Multiplying by
+a smooth window such as the Hann window, $\sin^2(\pi t / n)$, before
+transforming confines the spread.</li>
+</ul>
+<p>The demo's code matched the $O(n^2)$ definition, within $4 \times 10^{-13}$,
+for every length from $1$ to $300$, primes included, and transformed back
+exactly. The half-length real transform matched the full one, and
+Parseval's theorem held. $65{,}537$ points, a prime, took about seven times
+as long as $65{,}536$, still fast.</p>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>fft(a, invert) {                      // n = |a| is a power of two
   reorder a by bit-reversed indices
@@ -88,6 +133,12 @@ complex roots of unity by roots modulo a prime and are exact.</p>
 }
 
 multiply(p, q) = round(fft(fft(p) * fft(q), invert))
+
+dft(x) of any length n {            // Bluestein
+  chirp[k] = exp(-i pi k^2 / n)
+  a[k] = x[k] chirp[k];  b[k] = conj(chirp[|k|])   // zero-padded to a power of two m >= 2n - 1
+  X[f] = chirp[f] * (a convolved with b)[f]        // three FFTs of length m
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -97,8 +148,9 @@ multiply(p, q) = round(fft(fft(p) * fft(q), invert))
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can multiply polynomials given by their coefficients, or race
-the FFT against the direct product on random polynomials.</p>
+<p>Below you can see the spectrum of a sum of tones and noise of any
+length, multiply polynomials given by their coefficients, or race the FFT
+against the direct product on random polynomials.</p>
 
 <script>
 
@@ -149,6 +201,64 @@ function multiplyDecimal(x, y) {
     while (c.length > 1 && c[c.length - 1] === 0) c.pop();
     return c.reverse().join('');
 }
+// ---- the DFT of a signal: X[f] = sum_t x[t] e^(-2 pi i f t / n). The fft above uses e^(+2 pi i k / n), the
+// convention of evaluating polynomials at roots of unity; for signals the minus sign is standard, so the forward
+// transform here conjugates around it. Bin f is the frequency f / n cycles per sample, f / n * rate in hertz.
+function dftDirect(re, im) {                       // the O(n^2) definition, for checking
+    const n = re.length, R = new Float64Array(n), I = new Float64Array(n);
+    for (let f = 0; f < n; f++) for (let t = 0; t < n; t++) {
+        const a = -2 * Math.PI * ((f * t) % n) / n, c = Math.cos(a), s = Math.sin(a);
+        R[f] += re[t] * c - im[t] * s; I[f] += re[t] * s + im[t] * c;
+    }
+    return [R, I];
+}
+function fftPow2(re, im, inverse = false) {        // signal convention: forward e^(-i), inverse e^(+i) and / n
+    if (!inverse) { for (let i = 0; i < im.length; i++) im[i] = -im[i]; fft(re, im); for (let i = 0; i < im.length; i++) im[i] = -im[i]; }
+    else { fft(re, im); for (let i = 0; i < re.length; i++) { re[i] /= re.length; im[i] /= re.length; } }
+}
+// any length n in O(n log n): Bluestein's chirp-z trick, f t = (f^2 + t^2 - (f - t)^2) / 2, turns the DFT into a
+// convolution with the chirp e^(-i pi k^2 / n), done with power-of-two FFTs of length m >= 2n - 1
+function dftAny(reIn, imIn, inverse = false) {
+    const n = reIn.length;
+    if (n === 0) return [new Float64Array(0), new Float64Array(0)];
+    if ((n & (n - 1)) === 0) { const r = Float64Array.from(reIn), i = Float64Array.from(imIn); fftPow2(r, i, inverse); return [r, i]; }
+    const sgn = inverse ? 1 : -1, cr = new Float64Array(n), ci = new Float64Array(n);
+    for (let k = 0; k < n; k++) { const a = sgn * Math.PI * ((k * k) % (2 * n)) / n; cr[k] = Math.cos(a); ci[k] = Math.sin(a); }
+    let m = 1; while (m < 2 * n - 1) m <<= 1;
+    const ar = new Float64Array(m), ai = new Float64Array(m), br = new Float64Array(m), bi = new Float64Array(m);
+    for (let k = 0; k < n; k++) { ar[k] = reIn[k] * cr[k] - imIn[k] * ci[k]; ai[k] = reIn[k] * ci[k] + imIn[k] * cr[k]; }
+    br[0] = cr[0]; bi[0] = -ci[0];
+    for (let k = 1; k < n; k++) { br[k] = br[m - k] = cr[k]; bi[k] = bi[m - k] = -ci[k]; }     // conjugate chirp, both sides
+    fftPow2(ar, ai); fftPow2(br, bi);
+    for (let k = 0; k < m; k++) { const r = ar[k] * br[k] - ai[k] * bi[k]; ai[k] = ar[k] * bi[k] + ai[k] * br[k]; ar[k] = r; }
+    fftPow2(ar, ai, true);
+    const R = new Float64Array(n), I = new Float64Array(n), scale = inverse ? 1 / n : 1;
+    for (let k = 0; k < n; k++) { R[k] = (ar[k] * cr[k] - ai[k] * ci[k]) * scale; I[k] = (ar[k] * ci[k] + ai[k] * cr[k]) * scale; }
+    return [R, I];
+}
+// a real signal of even length n in one complex FFT of length n / 2: pack x[2t] + i x[2t+1], transform, then
+// separate the even and odd halves with the symmetry Z[n/2 - f]* and recombine with one twiddle per bin.
+// Returns bins 0 .. n/2 (the rest are the complex conjugates, X[n - f] = X[f]*).
+function rfft(x) {
+    const n = x.length, h = n >> 1;
+    if (n % 2 || n < 2) { const [R, I] = dftAny(x, new Float64Array(n)); return [R.slice(0, (n >> 1) + 1), I.slice(0, (n >> 1) + 1)]; }
+    const zr = new Float64Array(h), zi = new Float64Array(h);
+    for (let t = 0; t < h; t++) { zr[t] = x[2 * t]; zi[t] = x[2 * t + 1]; }
+    const [Zr, Zi] = dftAny(zr, zi), R = new Float64Array(h + 1), I = new Float64Array(h + 1);
+    for (let f = 0; f <= h; f++) {
+        const a = Zr[f % h], b = Zi[f % h], c = Zr[(h - f) % h], d = -Zi[(h - f) % h];     // Z[f] and conj(Z[h - f])
+        const er = (a + c) / 2, ei = (b + d) / 2, or_ = (b - d) / 2, oi = -(a - c) / 2;     // E[f] = (Z + Z*)/2, O[f] = (Z - Z*)/(2i)
+        const ang = -2 * Math.PI * f / n, wr = Math.cos(ang), wi = Math.sin(ang);
+        R[f] = er + or_ * wr - oi * wi; I[f] = ei + or_ * wi + oi * wr;
+    }
+    return [R, I];
+}
+// the power spectrum of a real signal: |X[f]|^2, with Parseval's theorem sum |x|^2 = (1/n) sum |X|^2
+function powerSpectrum(x) { const [R, I] = rfft(x); return Array.from(R, (r, f) => r * r + I[f] * I[f]); }
+// a test signal: a sum of sines (amplitude, cycles per n samples, phase) plus optional noise
+function sines(n, parts, noise = 0, rnd = Math.random) {
+    return Array.from({ length: n }, (_, t) => parts.reduce((s, [a, f, ph]) => s + a * Math.cos(2 * Math.PI * f * t / n + (ph || 0)), 0) + noise * (rnd() * 2 - 1));
+}
 // END core
 
 function escapeHtml(s) {
@@ -163,6 +273,20 @@ function ffGrowth() {
         same: (a, b) => a.length === b.length && a.every((x, i) => x === b[i]) });
 }
 
+function ffSpectrum() {
+    const n = Math.max(8, Math.min(1 << 16, Math.floor(+document.getElementById('ffsn').value) || 8)), noise = Math.max(0, +document.getElementById('ffsnoise').value || 0), win = document.getElementById('ffswin').checked;
+    const parts = document.getElementById('ffstones').value.split(',').map(s => s.trim().split(/\s+/).map(Number)).filter(p => p.length >= 2 && p.every(isFinite));
+    let x = sines(n, parts.map(([a, f]) => [a, f, 0]), noise);
+    if (win) x = x.map((v, t) => v * Math.sin(Math.PI * t / n) ** 2);
+    const t0 = performance.now(), P = powerSpectrum(x), ms = performance.now() - t0, mag = P.map(Math.sqrt), top = Math.max(...mag, 1e-12);
+    const W = 560, H = 160;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 24) + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    const step = Math.max(1, Math.floor(mag.length / W));
+    for (let f = 0; f < mag.length; f += step) { let m = 0; for (let g = f; g < Math.min(mag.length, f + step); g++) m = Math.max(m, mag[g]); const x0 = 4 + (W - 8) * f / (mag.length - 1); svg += '<line x1="' + x0.toFixed(1) + '" x2="' + x0.toFixed(1) + '" y1="' + H + '" y2="' + (H - (H - 6) * m / top).toFixed(1) + '" stroke="blue"/>'; }
+    svg += '<text x="4" y="' + (H + 18) + '" font-size="10" fill="gray">0</text><text x="' + (W - 4) + '" y="' + (H + 18) + '" font-size="10" fill="gray" text-anchor="end">' + (n >> 1) + '</text></svg>';
+    const peaks = mag.map((v, f) => [v, f]).filter(([v, f]) => f > 0 && v > top / 4 && v >= (mag[f - 1] || 0) && v >= (mag[f + 1] || 0)).slice(0, 8).map(([v, f]) => 'bin ' + f + ' (' + (2 * v / n / (win ? 0.5 : 1)).toFixed(2) + ')');
+    document.getElementById('ffsout').innerHTML = svg + '<p>' + n.toLocaleString('en-US') + ' samples' + ((n & (n - 1)) ? ' (not a power of two: Bluestein)' : '') + ', transformed in ' + ms.toFixed(1) + ' ms. Peaks with estimated amplitudes: ' + (peaks.join(', ') || 'none') + '.' + (parts.some(([, f]) => f !== Math.round(f)) && !win ? ' A tone between bins leaks into its neighbours; try the window.' : '') + '</p>';
+}
 function ffRun() {
     const p = document.getElementById('ffp').value.split(/[\s,]+/).filter(Boolean).map(Number), q = document.getElementById('ffq').value.split(/[\s,]+/).filter(Boolean).map(Number);
     if (!p.length || !q.length || p.some(isNaN) || q.some(isNaN)) { document.getElementById('ffout').innerHTML = '<p>enter coefficients, constant term first</p>'; return; }
@@ -180,6 +304,12 @@ function ffRace() {
 </script>
 <script src="../growth.js"></script>
 <div id="demo">
+  <label>tones (amplitude cycles, …) <input id="ffstones" size="18" value="3 20, 1 45.5"/></label>
+  <label>samples <input id="ffsn" size="6" value="1000"/></label>
+  <label>noise <input id="ffsnoise" size="3" value="1"/></label>
+  <label><input type="checkbox" id="ffswin"/> Hann window</label>
+  <button onClick="ffSpectrum()">Spectrum</button>
+  <div id="ffsout"></div>
   <label>p <input type="text" id="ffp" value="1 2 3" size="20" oninput="ffRun()" /></label>
   <label>q <input type="text" id="ffq" value="4 0 -1 1" size="20" oninput="ffRun()" /></label><br/>
   <label>race with degree <select id="ffn"><option value="1024">1,023</option><option value="8192" selected>8,191</option><option value="32768">32,767</option></select></label>
@@ -189,7 +319,7 @@ function ffRace() {
   <div id="ffgrowth"></div>
 </div>
 <script>
-ffRun(); ffGrowth();
+ffSpectrum(); ffRun(); ffGrowth();
 </script>
 <br />
 
