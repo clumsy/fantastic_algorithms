@@ -323,4 +323,5 @@ PAIRS = [
     ('hamming-codes', 'gray-code', 'another code where one bit at a time matters', 'another code built on single-bit differences'),
     ('coloured-noise', 'box-counting', 'the dimension of a Brownian path, which brown noise traces', 'brown noise, whose path has dimension 2'),
     ('coloured-noise', 'monte-carlo', 'the same √n spread of a sum of independent steps', 'the √n spread of a random walk'),
+    ('bellman-ford', 'dynamic-programming', 'the recurrence over path lengths, as a DP', 'a shortest-path DP over the number of edges'),
 ]

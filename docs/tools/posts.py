@@ -626,4 +626,7 @@ POSTS = [
     ('coloured-noise', 'White, Pink and Brown Noise',
      "Random signals by the slope of their power spectrum: white, pink (Voss-McCartney), brown (a random walk), blue and violet, any 1/f^β by spectral synthesis, Welch's method to measure the slope, and the link to fractional Brownian motion.",
      ['randomized', 'numeric', 'sampling']),
+    ('bellman-ford', 'Bellman-Ford and Negative Cycles',
+     "Shortest paths when edges can be negative: V − 1 rounds of relaxing every edge, early stopping and the queue version, finding a negative cycle and the −∞ vertices, arbitrage, difference constraints, and Johnson's potentials.",
+     ['graphs', 'dynamic programming']),
 ]

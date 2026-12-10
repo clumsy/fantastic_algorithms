@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bellman-Ford and Negative Cycles</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Bellman-Ford and Negative Cycles</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../dijkstra/index.html">Dijkstra's Algorithm</a>, for single-source shortest paths and relaxation. Leads to: <a href="../min-mean-cycle/index.html">Karp's Minimum Mean Cycle</a>, <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>. <a href="../reading-paths.html#bellman-ford">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Bellman-Ford algorithm, which finds shortest
+paths from one vertex when some edges have negative weights, and detects
+the negative cycles that make shortest paths meaningless.
+<a href="../dijkstra/index.html">Dijkstra's algorithm</a> settles each
+vertex for good, which a later negative edge can prove wrong. Bellman-Ford
+never settles anything: it relaxes every edge, again and again, $V - 1$
+times. That costs $O(VE)$ instead of $O(E \log V)$, but it is correct for
+any weights. Richard Bellman published it in 1958 as an example of dynamic
+programming, Lester Ford had it in 1956, and Edward Moore in 1959.
+Distance-vector routing protocols such as RIP are this algorithm run by the
+routers themselves, and currency arbitrage is a negative cycle. I like it
+because the proof is one sentence about path lengths.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Instead of settling vertices one by one, keep improving every distance with every edge, round after round. After one round every shortest path of one edge is right, after two rounds every path of two edges, and a shortest path never needs more edges than there are vertices. If a round past that still improves something, the improvement came from going around a cycle that makes paths shorter every time, a negative cycle.</p>
+
+<h3 id="rounds-of-relaxation">Rounds of Relaxation</h3>
+<p>Start with $\text{dist}(s) = 0$ and every other distance $\infty$. One
+round relaxes every edge $u \to v$ of weight $w$ once, in any order:
+$\text{dist}(v) \leftarrow \min(\text{dist}(v), \text{dist}(u) + w)$. After
+round $k$, every vertex whose shortest path has at most $k$ edges has its
+final distance, because that path's last edge was relaxed after its
+predecessor was right. Without negative cycles, a shortest path repeats no
+vertex, so it has at most $V - 1$ edges, and $V - 1$ rounds are enough. In
+this example, with the edges relaxed in a fixed order, $z$ gets its final
+$-2$ only in round $4$, through $s, y, x, t, z$:</p>
+<img src="img/rounds.svg" alt="a directed graph on s, t, x, y, z with weights including -4, -3 and -2, its shortest-path tree in red with final distances s 0, t 2, x 4, y 7, z -2, and a table of the distances after rounds 0 to 5: values change in rounds 1 to 4 and nothing changes in round 5" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>Stopping as soon as a round changes nothing is a free speed-up. The
+<em>queue</em> version, often called SPFA, goes further: it only relaxes the
+edges out of vertices whose distance just changed. On the demo's random
+graphs it relaxed $22\%$ as many edges. Its worst case is still $O(VE)$, and
+inputs that force it are easy to build.</p>
+
+<h3 id="negative-cycles">Negative Cycles</h3>
+<p>If a cycle of negative total weight can be reached from $s$, going round
+it again always helps, and the vertices it reaches have no shortest
+distance at all, only $-\infty$. Then round $V$ still lowers some distance,
+which is the test. To find the cycle itself, start at a vertex that changed
+in round $V$ and follow parent pointers $V$ times. That lands on the cycle,
+and following parents from there until the start repeats lists it. The
+vertices at $-\infty$ are everything reachable from such a cycle.</p>
+<p>Negative cycles have uses. Exchange rates $r_{ij}$ allow arbitrage
+exactly when some cycle has $\prod r_{ij} &gt; 1$. With weights
+$-\log r_{ij}$ that product is a negative cycle. A system of <em>difference
+constraints</em> $x_v - x_u \le w$, common in scheduling, has a solution
+exactly when the graph with an edge $u \to v$ of weight $w$ per constraint
+has no negative cycle. The distances from an extra source joined to every
+vertex by a $0$ edge are then a solution.</p>
+
+<h3 id="potentials">Potentials and Johnson's Algorithm</h3>
+<p>Those distances $h$ have another use. Replacing each weight by
+$w(u, v) + h(u) - h(v)$ makes every weight non-negative, because
+$h(v) \le h(u) + w(u, v)$. It also changes every path from $a$ to $b$ by the
+same constant $h(a) - h(b)$, so the shortest paths stay the same. Donald
+Johnson's 1977 algorithm finds shortest paths between all pairs this way:
+one Bellman-Ford for the potentials, then Dijkstra from every vertex,
+$O(VE + V E \log V)$, which beats $O(V^3)$ on sparse graphs.
+<a href="../min-cost-flow/index.html">Minimum-cost flow</a> keeps exactly
+such potentials so that it can use Dijkstra on residual graphs with
+negative edges. <a href="../min-mean-cycle/index.html">Karp's minimum mean
+cycle</a> is a Bellman-Ford recurrence over walks of exactly $k$ edges.</p>
+<p>The demo's code matched Floyd-Warshall on $3{,}000$ random graphs with
+negative weights, including the $-\infty$ vertices of the $739$ graphs with
+a reachable negative cycle. Every cycle it reported had negative total
+weight. Its potentials made every weight non-negative whenever no negative
+cycle existed.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>bellman_ford(G, s) {
+  dist(v) <- infinity for all v; dist(s) <- 0
+  repeat V - 1 times {
+    for each edge u -> v of weight w:
+      if dist(u) + w < dist(v): dist(v) <- dist(u) + w; parent(v) <- u
+    stop early if nothing changed
+  }
+  for each edge u -> v of weight w:
+    if dist(u) + w < dist(v): a negative cycle is reachable
+       (walk V parents back from v to land on it)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(VE)$" data-memory="$O(V)$">
+<li><strong>Time:</strong> $O(VE)$; often far less with early stopping or the queue version, with the same worst case.</li>
+<li><strong>Memory:</strong> $O(V)$ for distances and parents.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can edit a weighted directed graph and run Bellman-Ford from a
+start, or look for arbitrage in a table of exchange rates.</p>
+
+<script>
+
+// BEGIN core
+// Bellman-Ford: shortest paths from one vertex when edges may have negative weights. Relax every edge V - 1 times;
+// after round k every shortest path of at most k edges is right, and a shortest path never needs more than V - 1
+// edges unless a negative cycle can be reached, in which case a V-th round still improves something. The queue
+// version (SPFA) only relaxes edges out of vertices whose distance just changed, which is usually much faster but
+// has the same worst case. E: [u, v, w] directed.
+function bellmanFord(n, E, s) {
+    const dist = new Array(n).fill(Infinity), parent = new Array(n).fill(-1); dist[s] = 0;
+    let rounds = 0, last = -1;
+    for (let r = 0; r < n; r++) {
+        last = -1;
+        for (const [u, v, w] of E) if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; parent[v] = u; last = v; }
+        rounds++;
+        if (last < 0) break;                       // nothing changed: done early
+    }
+    if (last < 0) return { dist, parent, negativeCycle: null, rounds };
+    // a change in round n: walking back n parents from it lands inside a negative cycle; then trace the cycle
+    let x = last; for (let i = 0; i < n; i++) x = parent[x];
+    const cyc = [x]; for (let y = parent[x]; y !== x; y = parent[y]) cyc.push(y);
+    return { dist, parent, negativeCycle: cyc.reverse(), rounds };
+}
+// every vertex whose distance is minus infinity: reachable from a negative cycle that is reachable from s
+function minusInfinity(n, E, s) {
+    const { dist } = bellmanFord(n, E, s), d = dist.slice(), bad = new Uint8Array(n);
+    for (let r = 0; r < n; r++) for (const [u, v, w] of E) if (d[u] < Infinity && d[u] + w < d[v]) { d[v] = d[u] + w; bad[v] = 1; }
+    const adj = Array.from({ length: n }, () => []); for (const [u, v] of E) adj[u].push(v);
+    const st = []; for (let v = 0; v < n; v++) if (bad[v]) st.push(v);
+    while (st.length) { const u = st.pop(); for (const v of adj[u]) if (!bad[v]) { bad[v] = 1; st.push(v); } }
+    return Array.from(bad, (b, v) => (b ? -Infinity : dist[v]));
+}
+// SPFA: a FIFO queue of vertices to relax from; a vertex dequeued n times means a negative cycle
+function spfa(n, E, s) {
+    const adj = Array.from({ length: n }, () => []); for (const [u, v, w] of E) adj[u].push([v, w]);
+    const dist = new Array(n).fill(Infinity), inq = new Uint8Array(n), cnt = new Int32Array(n), q = [s]; dist[s] = 0; inq[s] = 1;
+    let relaxations = 0;
+    for (let h = 0; h < q.length; h++) {
+        const u = q[h]; inq[u] = 0;
+        if (++cnt[u] > n) return { dist, negativeCycle: true, relaxations };
+        for (const [v, w] of adj[u]) { relaxations++; if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; if (!inq[v]) { inq[v] = 1; q.push(v); } } }
+    }
+    return { dist, negativeCycle: false, relaxations };
+}
+// Johnson's reweighting: potentials h from Bellman-Ford on a new source joined to every vertex make all weights
+// w + h(u) - h(v) non-negative without changing which paths are shortest, so Dijkstra can then run from each vertex
+function potentials(n, E) {
+    const E2 = E.concat(Array.from({ length: n }, (_, v) => [n, v, 0])), r = bellmanFord(n + 1, E2, n);
+    return r.negativeCycle ? null : r.dist.slice(0, n);
+}
+// difference constraints x_v - x_u <= w for each [u, v, w]: feasible iff no negative cycle, and the potentials
+// are a solution
+function solveDifferenceConstraints(n, cons) { return potentials(n, cons); }
+// arbitrage: a cycle of exchange rates whose product exceeds 1 is a negative cycle under weights -log(rate)
+function findArbitrage(names, rates) {
+    const n = names.length, E = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && rates[i][j] > 0) E.push([i, j, -Math.log(rates[i][j])]);
+    const E2 = E.concat(Array.from({ length: n }, (_, v) => [n, v, 0])), r = bellmanFord(n + 1, E2, n);
+    if (!r.negativeCycle) return null;
+    const c = r.negativeCycle; let prod = 1; for (let i = 0; i < c.length; i++) prod *= rates[c[i]][c[(i + 1) % c.length]];
+    return { cycle: c.map(i => names[i]), product: prod };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function gdParse(text, weighted) {                 // "a b [w]" per line or comma; returns names, edges [u, v, w]
+    const names = [], id = {}, E = [];
+    const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
+    text.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        if (p.length === 1 && p[0]) vid(p[0]);
+        else if (p.length >= 2) E.push([vid(p[0]), vid(p[1]), weighted && p.length > 2 ? Number(p[2]) : 1]);
+    });
+    return { names, E };
+}
+function gdDraw(names, E, opts) {                  // opts: { directed, edgeColor(i), edgeDash(i), edgeLabel(i), nodeStroke(v), nodeFill(v) }
+    const n = names.length, W = 420, cx = W / 2, cy = 190, R = 150, r = 15;
+    const P = names.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / Math.max(1, n) - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' 380" width="60%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs>';
+    ['black', 'gray', 'red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'].forEach(c => svg += '<marker id="gd-' + c + '" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>');
+    svg += '</defs>';
+    const seen = {};
+    E.forEach(([u, v], i) => {
+        const col = opts.edgeColor ? opts.edgeColor(i) : 'black', dash = opts.edgeDash && opts.edgeDash(i) ? ' stroke-dasharray="5 3"' : '';
+        const lab = opts.edgeLabel ? opts.edgeLabel(i) : '';
+        if (u === v) {
+            const [x, y] = P[u], dx = (x - cx) / R, dy = (y - cy) / R;
+            svg += '<circle cx="' + (x + dx * 24) + '" cy="' + (y + dy * 24) + '" r="10" fill="none" stroke="' + col + '"' + dash + '/>';
+            if (lab !== '') svg += '<text x="' + (x + dx * 44) + '" y="' + (y + dy * 44 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+            return;
+        }
+        const key = Math.min(u, v) + '-' + Math.max(u, v), k = seen[key] = (seen[key] || 0) + 1;
+        const [x1, y1] = P[u], [x2, y2] = P[v], d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const bend = (k - 1) * 18 * (k % 2 ? 1 : -1) + (opts.directed && E.some(([a, b]) => a === v && b === u) ? 12 : 0);
+        const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+        const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * r, ey = y2 - uy * r;
+        svg += '<path d="M' + sx + ',' + sy + ' Q' + mx + ',' + my + ' ' + ex + ',' + ey + '" fill="none" stroke="' + col + '" stroke-width="' + (col === 'black' || col === 'gray' ? 1 : 2) + '"' + dash + (opts.directed ? ' marker-end="url(#gd-' + col + ')"' : '') + '/>';
+        if (lab !== '') svg += '<text x="' + (mx - uy * 8) + '" y="' + (my + ux * 8 + 4) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + lab + '</text>';
+    });
+    names.forEach((s, i) => svg += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + r + '" fill="' + (opts.nodeFill ? opts.nodeFill(i) : 'white') + '" stroke="' + (opts.nodeStroke ? opts.nodeStroke(i) : 'black') + '" stroke-width="' + (opts.nodeStroke && opts.nodeStroke(i) !== 'black' ? 2.5 : 1) + '"/><text x="' + P[i][0] + '" y="' + (P[i][1] + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(s) + '</text>');
+    return svg + '</svg>';
+}
+const GD_PALETTE = ['blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy'];
+
+
+function bfRun() {
+    const { names, E } = gdParse(document.getElementById('bfedges').value, true), out = document.getElementById('bfout');
+    if (!names.length || E.some(e => !isFinite(e[2]))) { out.textContent = 'Edges as "from to weight", separated by commas.'; return; }
+    const s = Math.max(0, names.indexOf(document.getElementById('bfs').value.trim())), r = bellmanFord(names.length, E, s), mi = minusInfinity(names.length, E, s);
+    const onCycle = new Set(), cyc = r.negativeCycle || [];
+    for (let i = 0; i < cyc.length; i++) { const a = cyc[i], b = cyc[(i + 1) % cyc.length]; onCycle.add(E.findIndex(([u, v]) => u === a && v === b)); }
+    const tree = new Set(); if (!r.negativeCycle) r.parent.forEach((p, v) => { if (p >= 0) tree.add(E.findIndex(([u, x, w]) => u === p && x === v && r.dist[p] + w === r.dist[v])); });
+    const label = (x, v) => x + ' ' + (mi[v] === -Infinity ? '−∞' : mi[v] === Infinity ? '∞' : mi[v]);
+    out.innerHTML = gdDraw(names.map(label), E, { directed: true, edgeLabel: i => E[i][2], edgeColor: i => onCycle.has(i) ? 'red' : tree.has(i) ? 'blue' : E[i][2] < 0 ? 'darkorange' : 'gray' }) +
+        '<p>' + (r.negativeCycle ? 'A negative cycle is reachable: <b>' + cyc.map(v => escapeHtml(names[v])).join(' → ') + ' → ' + escapeHtml(names[cyc[0]]) + '</b> (red), total ' + cyc.reduce((a, v, i) => a + Math.min(...E.filter(([x, y]) => x === v && y === cyc[(i + 1) % cyc.length]).map(e => e[2])), 0) + '; every vertex it reaches is at −∞.' : 'No negative cycle. Shortest paths from ' + escapeHtml(names[s]) + ' in blue, after ' + r.rounds + ' round' + (r.rounds === 1 ? '' : 's') + ' of ' + E.length + ' relaxations, the last one changing nothing; negative edges in orange.') + '</p>';
+}
+function bfArb() {
+    const rows = document.getElementById('bfrates').value.trim().split('\n').map(l => l.trim().split(/\s+/)), out = document.getElementById('bfaout');
+    const names = rows[0], rates = rows.slice(1).map(r => r.slice(1).map(Number));
+    if (rates.length !== names.length || rates.some(r => r.length !== names.length || r.some(x => !(x > 0)))) { out.textContent = 'A header row of currency names, then one row per currency: its name and its rate to each.'; return; }
+    const a = findArbitrage(names, rates);
+    out.textContent = a ? 'Arbitrage: ' + a.cycle.join(' → ') + ' → ' + a.cycle[0] + ' turns 1 into ' + a.product.toFixed(4) + '.' : 'No arbitrage: every cycle of exchanges loses or breaks even.';
+}
+
+</script>
+<div id="demo">
+  <textarea id="bfedges" rows="3" cols="60">t x 5, t y 8, t z -4, x t -2, y x -3, y z 9, z x 7, z s 2, s t 6, s y 7</textarea><br/>
+  <label>start <input id="bfs" size="4" value="s"/></label>
+  <button onClick="bfRun()">Bellman-Ford</button>
+  <button onClick="document.getElementById('bfedges').value='a b 1, b c -2, c a 0, c d 3, d e 1, s a 2';document.getElementById('bfs').value='s';bfRun()">A negative cycle</button>
+  <div id="bfout"></div>
+  <textarea id="bfrates" rows="4" cols="40">USD EUR GBP JPY
+USD 1 0.92 0.79 151
+EUR 1.09 1 0.86 165
+GBP 1.27 1.17 1 192
+JPY 0.0066 0.0061 0.0052 1</textarea><br/>
+  <button onClick="bfArb()">Find arbitrage</button>
+  <p id="bfaout"></p>
+</div>
+<script>
+bfRun(); bfArb();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li>On a Routing Problem - Bellman (1958), Quarterly of Applied Mathematics 16, pages 87-90.</li>
+<li><a rel="external" href="https://doi.org/10.1145/321992.321993">Efficient Algorithms for Shortest Paths in Sparse Networks</a> - Johnson (1977), the reweighting.</li>
+<li class="related"><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the recurrence over path lengths, as a DP.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

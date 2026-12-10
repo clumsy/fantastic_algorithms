@@ -621,6 +621,9 @@ TEXT = {
 "coloured-noise": (
  "$O(n)$ for white, brown, violet and Voss-McCartney pink; $O(n \\log n)$ for spectral synthesis and for measuring a spectrum.",
  "$O(1)$ for the streaming generators (16 rows for pink), $O(n)$ for spectral synthesis."),
+"bellman-ford": (
+ "$O(VE)$; often far less with early stopping or the queue version, with the same worst case.",
+ "$O(V)$ for distances and parents."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -832,4 +835,5 @@ SHORT = {
 "hamming-codes": ("$O(n)$", "$O(1)$"),
 "reed-solomon": ("$O(n (n - k))$", "$O(n)$"),
 "coloured-noise": ("$O(n)$, synthesis $O(n \\log n)$", "$O(1)$"),
+"bellman-ford": ("$O(VE)$", "$O(V)$"),
 }

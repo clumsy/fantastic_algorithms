@@ -147,6 +147,6 @@ demo_html = r'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1007/BF01386390">A Note on Two Problems in Connexion with Graphs</a> - Dijkstra (1959), shortest paths and minimum spanning trees in three pages.</li>',
  '<li><a rel="external" href="https://doi.org/10.1145/1787234.1787249">An Interview with Edsger W. Dijkstra</a> - Frana and Misa (2010), Communications of the ACM, where he tells how he designed it.</li>',
- '<li><a rel="external" href="https://doi.org/10.1145/28869.28874">Fibonacci Heaps and Their Uses in Improved Network Optimization Algorithms</a> - Fredman and Tarjan (1987), the $O(E + V \log V)$ bound.</li>',
+ '<li><a rel="external" href="https://doi.org/10.1145/28869.28874">Fibonacci Heaps and Their Uses in Improved Network Optimization Algorithms</a> - Fredman and Tarjan (1987), the $O(E + V \\log V)$ bound.</li>',
 ]
 page('dijkstra/index.html', "Dijkstra's Algorithm", body, 'cores/dijkstra.js', demo_js, demo_html, 'djRun();', further)

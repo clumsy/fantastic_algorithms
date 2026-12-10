@@ -130,7 +130,6 @@ PREREQS = [
     ('treap', 'binary-heap', 'the heap property, here on random priorities'),
     ('a-star', 'dijkstra', "the search that A* guides with an estimate"),
     ('zero-one-bfs', 'dijkstra', "the priority queue it replaces with a double-ended queue"),
-    ('min-cost-flow', 'dijkstra', 'the Dijkstra run in each round'),
     ('dijkstra', 'binary-heap', 'the priority queue of tentative distances'),
     ('dijkstra', 'bfs-dfs', 'breadth-first search, which it generalises to weights'),
     ('treap', 'avl-tree', 'balanced search trees and rotations'),
@@ -189,4 +188,7 @@ PREREQS = [
     ('fractal-noise', 'coloured-noise', 'fractional Brownian motion as noise with a 1/f^β spectrum'),
     ('poisson-disk', 'coloured-noise', 'blue noise, a spectrum without low frequencies'),
     ('coloured-noise', 'fft', 'the power spectrum and spectral synthesis'),
+    ('min-mean-cycle', 'bellman-ford', 'the Bellman-Ford recurrence over walks of k edges'),
+    ('min-cost-flow', 'bellman-ford', 'potentials that make negative residual edges safe for Dijkstra'),
+    ('bellman-ford', 'dijkstra', 'single-source shortest paths and relaxation'),
 ]
