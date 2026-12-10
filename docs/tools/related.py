@@ -329,4 +329,7 @@ PAIRS = [
     ('minimum-spanning-tree', 'wilson', 'a uniformly random spanning tree instead of the lightest', 'the lightest spanning tree instead of a random one'),
     ('newtons-method', 'ternary-search', 'finding an extremum without derivatives', 'Newton on the derivative, when there is one'),
     ('newtons-method', 'gauss-jordan', 'the linear solve in each step for several unknowns', "the linear solves inside Newton's method for systems"),
+    ('inclusion-exclusion', 'sattolo', 'random permutations, about 1/e of which are derangements', 'counting derangements, the permutations with no fixed point'),
+    ('inclusion-exclusion', 'linear-sieve', 'the Möbius function for every number up to n', 'the Möbius function as inclusion-exclusion signs'),
+    ('inclusion-exclusion', 'prefix-sums', 'the 2D prefix-sum formula, inclusion-exclusion over two sides', None),
 ]

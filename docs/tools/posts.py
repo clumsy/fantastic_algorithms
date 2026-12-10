@@ -638,4 +638,7 @@ POSTS = [
     ('newtons-method', "Newton's Method",
      'Solve f(x) = 0 by following tangent lines: why the correct digits double each step, the double roots, cycles and fractal basins where it fails, safe Newton inside a bracket, and division, square roots and systems by Newton steps.',
      ['numeric']),
+    ('inclusion-exclusion', 'Inclusion-Exclusion',
+     'Count what has none of several properties by adding and subtracting what has at least some of them: why each element ends up counted once, derangements, onto functions, coprime counts with the Möbius function, and graph colouring in 2ⁿ steps.',
+     ['combinatorics']),
 ]

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="700pt" height="330pt" viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<circle cx="150" cy="130" r="88" fill="#d63031" fill-opacity="0.12" stroke="#d63031" stroke-width="2"/>
+<circle cx="250" cy="130" r="88" fill="#2962ff" fill-opacity="0.12" stroke="#2962ff" stroke-width="2"/>
+<circle cx="200" cy="215" r="88" fill="#27ae60" fill-opacity="0.12" stroke="#27ae60" stroke-width="2"/>
+<text x="85" y="55" text-anchor="middle" font-family="Times,serif" font-size="16" fill="#d63031" font-style="italic">A</text>
+<text x="315" y="55" text-anchor="middle" font-family="Times,serif" font-size="16" fill="#2962ff" font-style="italic">B</text>
+<text x="200" y="322" text-anchor="middle" font-family="Times,serif" font-size="16" fill="#27ae60" font-style="italic">C</text>
+<text x="110" y="115" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="290" y="115" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="200" y="265" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">1</text>
+<text x="200" y="100" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2−1</text>
+<text x="148" y="195" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2−1</text>
+<text x="252" y="195" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">2−1</text>
+<text x="200" y="160" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">3−3+1</text>
+<text x="400" y="50" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">an element in j of the sets is counted</text>
+<text x="400" y="82" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">in one set</text>
+<text x="510" y="82" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">1</text>
+<text x="600" y="82" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">= 1</text>
+<text x="400" y="106" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">in two sets</text>
+<text x="510" y="106" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">2 − 1</text>
+<text x="600" y="106" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">= 1</text>
+<text x="400" y="130" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">in all three</text>
+<text x="510" y="130" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">3 − 3 + 1</text>
+<text x="600" y="130" text-anchor="start" font-family="Times,serif" font-size="12" fill="red">= 1</text>
+<text x="400" y="166" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">levels: + singles, − pairs, + triples</text>
+<text x="400" y="194" text-anchor="start" font-family="Times,serif" font-size="12" fill="black">with j sets: C(j,1) − C(j,2) + … = 1 − (1 − 1)ʲ = 1</text>
+<text x="400" y="218" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">and an element in none of them: 0</text>
+</svg>

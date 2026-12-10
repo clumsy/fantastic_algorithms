@@ -633,6 +633,9 @@ TEXT = {
 "newtons-method": (
  "$O(\\log \\log (1/\\varepsilon))$ steps near a simple root for precision $\\varepsilon$, each one evaluation of $f$ and $f'$; at most about $\\log_2((b - a)/\\varepsilon)$ steps for the bracketed version.",
  "$O(1)$; $O(n^2)$ for the Jacobian with $n$ unknowns."),
+"inclusion-exclusion": (
+ "$O(2^k)$ terms for $k$ properties, each as costly as one count $N(S)$; $O(2^n n)$ to test a $k$-colouring of $n$ vertices.",
+ "$O(k)$ for the sum; $O(2^n)$ for the colouring test."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -848,4 +851,5 @@ SHORT = {
 "floyd-warshall": ("$O(V^3)$", "$O(V^2)$"),
 "minimum-spanning-tree": ("$O(E \\log V)$", "$O(V + E)$"),
 "newtons-method": ("$O(\\log \\log (1/\\varepsilon))$", "$O(1)$"),
+"inclusion-exclusion": ("$O(2^k)$", "$O(k)$"),
 }
