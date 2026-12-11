@@ -383,4 +383,6 @@ CUES = {
     'The cross product is the signed area of the parallelogram two arrows span.'),
 "circles": I(points([(0.3, 0.5), (0.75, 0.5)], circle=((0.3, 0.5), 0.25), segs=[((0.3, 0.5), (0.3, 0.75), Rd), ((0.0, 0.75), (1.0, 0.75), B)], h=90, box=(0, 1, 0.2, 0.9)),
     'A tangent meets the radius at a right angle; everything else is Pythagoras.'),
+"manhattan-distance": I(points([(0.5, 0.5)], poly=[(0.5, 0.15), (0.85, 0.5), (0.5, 0.85), (0.15, 0.5)], hull_color=B, h=90),
+    'The points at one street-grid step from a centre form a diamond.'),
 }

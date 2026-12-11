@@ -660,6 +660,9 @@ TEXT = {
 "circles": (
  "$O(1)$ for each circle-line, circle-circle, tangent and lens computation; $O(n)$ for the area a circle shares with a polygon of $n$ edges.",
  "$O(1)$ besides the polygon."),
+"manhattan-distance": (
+ "$O(n)$ for the farthest pair; $O(n \\log n)$ for the spanning tree with a balanced tree as the sweep map (the demo's sorted array makes each sweep $O(n^2)$ in the worst case), plus Kruskal on at most $4n$ edges.",
+ "$O(n)$ for the candidate edges and the union-find."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -884,4 +887,5 @@ SHORT = {
 "johnson-lindenstrauss": ("$O(nkd)$", "$O(kd)$"),
 "dot-and-cross": ("$O(1)$ per test", "$O(1)$"),
 "circles": ("$O(1)$; $O(n)$ for a polygon", "$O(1)$"),
+"manhattan-distance": ("$O(n \\log n)$", "$O(n)$"),
 }

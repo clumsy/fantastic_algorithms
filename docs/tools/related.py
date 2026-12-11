@@ -349,4 +349,6 @@ PAIRS = [
     ('dot-and-cross', 'delaunay', 'the in-circle test, the orientation test one dimension up', 'the orientation test it builds on'),
     ('circles', 'welzl', 'the smallest circle around a set of points', 'more computations with circles: intersections, tangents and areas'),
     ('circles', 'polygon-area', 'the shoelace sum that the circle-polygon area follows', 'the same edge-by-edge sum for the area a circle shares with a polygon'),
+    ('manhattan-distance', 'closest-pair', 'the closest pair under ordinary distance', 'farthest pairs and spanning trees under street-grid distance'),
+    ('manhattan-distance', 'delaunay', 'the Euclidean spanning tree, which lies inside the Delaunay triangulation', 'the spanning tree under Manhattan distance from an octant sweep'),
 ]

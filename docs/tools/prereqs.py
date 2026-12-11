@@ -212,4 +212,5 @@ PREREQS = [
     ('convex-hull', 'dot-and-cross', 'the cross product as a left-or-right turn test'),
     ('segment-intersection', 'dot-and-cross', 'the four-orientation test for one pair of segments'),
     ('circles', 'dot-and-cross', 'projections, perpendiculars and the line equations'),
+    ('manhattan-distance', 'minimum-spanning-tree', "the cycle property and Kruskal's algorithm"),
 ]

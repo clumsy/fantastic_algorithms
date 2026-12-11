@@ -665,4 +665,7 @@ POSTS = [
     ('circles', 'Circles: Intersections, Tangents and Shared Areas',
      'Where a circle meets a line or another circle, tangents from a point, the four common tangents of two circles, the lens two circles share, and the part of a circle inside a polygon, each from one right triangle.',
      ['geometry']),
+    ('manhattan-distance', 'Manhattan Distance: Farthest Pairs and Spanning Trees',
+     'Street-grid distance |dx| + |dy|: the farthest pair in O(n) from four signs, the 45° rotation that turns it into max(|dx|, |dy|), and the minimum spanning tree in O(n log n) from at most 4n edges, one per octant.',
+     ['geometry', 'graphs']),
 ]
