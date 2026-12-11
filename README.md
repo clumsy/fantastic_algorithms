@@ -60,6 +60,13 @@ sh tests/demos.sh
 python3 tests/check_site.py
 ```
 
+To check the contents list in the margin of a post (shown only when there is room, and highlighting the
+section being read), also in headless Chrome:
+
+```sh
+sh tests/toc.sh [post]
+```
+
 To preview locally:
 
 ```sh
