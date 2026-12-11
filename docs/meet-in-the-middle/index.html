@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes meet in the middle, a way to search an
+<p>This post describes meet in the middle, a way to search an
 exponential space in roughly its square root, shown on subset sum: is
 there a subset of $n$ numbers that adds up to a target? Trying all $2^n$
 subsets is hopeless for $n = 40$; splitting the numbers in two halves
@@ -44,7 +44,7 @@ why triple DES has three keys, and solves puzzle searches from both ends.
 I'm fond of it because the exponent is halved by sorting.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Every subset is a subset of the first half joined with a subset of the second half. So list the sums of each half separately, which is only the square root of the work, sort one list, and for every sum from the first half look up the partner that would complete the target. Two small searches replace one enormous one.</p>
+<p data-cue="0">Every subset is a subset of the first half joined with a subset of the second half. So list the sums of each half separately, which is only the square root of the work, sort one list, and for every sum from the first half look up the partner that would complete the target. Two small searches replace one enormous one.</p>
 
 <h3 id="two-halves">Two Halves</h3>
 <p>A subset of all the numbers is a subset of the left half together
@@ -60,7 +60,7 @@ $2{,}097{,}152$ sums instead of $2^{40} \approx 1.1 \times 10^{12}$
 subsets, and answered in about half a second in Node.</p>
 
 <h3 id="variants">Variants</h3>
-<p data-cue="1">Sorting both lists turns other questions into a two-pointer sweep:
+<p>Sorting both lists turns other questions into a two-pointer sweep:
 the subset sum closest to the target without going over, for example,
 which is the 0/1 knapsack with equal weights and values. The space,
 $2^{n/2}$ sums, is the limit in practice; Schroeppel and Shamir showed
@@ -189,8 +189,7 @@ mmRunSS(); mmGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">2ⁿ → 2 · 2^(n/2)</text></svg><figcaption>Split a search in two halves and match them up.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="variants"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">baby-step giant-step</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">= the same split</text></svg><figcaption>Baby-step giant-step and 4-SUM are the same trick.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="84.0" y1="42.8" x2="136.0" y2="60.2" stroke="red" stroke-width="2"/><circle cx="75.5" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="75.5" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="75.5" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="144.5" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="144.5" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="144.5" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Two half-size lists and one matching pair instead of every combination.</figcaption></figure>
 </aside>
 </article>
       </div>

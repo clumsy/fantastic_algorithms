@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes digital signatures built from nothing but a hash
+<p>This post describes digital signatures built from nothing but a hash
 function: Lamport's one-time signatures (1979) and Merkle's scheme that
 turns many one-time keys into one public key using a
 <a href="../merkle-tree/index.html">Merkle tree</a>. Most signatures in use
@@ -48,7 +48,7 @@ fits in a page. The code here is for learning: real keys need a secure
 random seed, careful state handling, and the refined schemes above.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Pick two random secrets for every bit of a message's hash and publish only their hashes. To sign, reveal, for each bit, the secret that matches it; anyone can hash what you revealed and compare. Nobody else can sign a different message, since that needs secrets you never showed, and hashes cannot be run backwards. But every signature shows more secrets, so each key signs once. To sign many times, make many keys and publish a single Merkle root of them all, and attach each key's short path to the root when you use it.</p>
+<p data-cue="0">Pick two random secrets for every bit of a message's hash and publish only their hashes. To sign, reveal, for each bit, the secret that matches it; anyone can hash what you revealed and compare. Nobody else can sign a different message, since that needs secrets you never showed, and hashes cannot be run backwards. But every signature shows more secrets, so each key signs once. To sign many times, make many keys and publish a single Merkle root of them all, and attach each key's short path to the root when you use it.</p>
 
 <h3 id="lamport">Lamport</h3>
 <p>The private key is $256$ pairs of random $32$-byte secrets,
@@ -303,7 +303,7 @@ lsNew(); lsSign(); lsReuse();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">only a hash function</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">safe against quantum computers</text></svg><figcaption>Signatures whose security rests on the hash function alone.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="36.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="161.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Reveal one of two secrets for each bit of the message.</figcaption></figure>
 </aside>
 </article>
       </div>

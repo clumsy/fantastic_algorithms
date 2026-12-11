@@ -44,7 +44,7 @@ which are rarer.</p>
 <p>Give every key two possible homes. If both are taken, the newcomer moves in anyway and the evicted key moves to its own other home, perhaps evicting someone else in turn. Lookups always check just two places. The price is paid at insertion, and only rarely, when the evictions go round in a loop and the table is rebuilt.</p>
 
 <h3 id="two-choices">Two Choices</h3>
-<p data-cue="0">Use two tables $T_0$ and $T_1$ of $m$ slots each, and two hash
+<p>Use two tables $T_0$ and $T_1$ of $m$ slots each, and two hash
 functions. Key $x$ may only be stored at $T_0[h_0(x)]$ or at
 $T_1[h_1(x)]$. Lookup checks both:</p>
 <pre><code>contains(x) = T0[h0(x)] == x or T1[h1(x)] == x
@@ -74,7 +74,7 @@ slots. In practice most inserts need no kick at all, and long chains
 are rare while the table is less than half full.</p>
 
 <h3 id="the-cuckoo-graph">The Cuckoo Graph</h3>
-<p data-cue="1">Whether an insert can succeed is a graph question. Draw every slot
+<p data-cue="0">Whether an insert can succeed is a graph question. Draw every slot
 as a vertex and every key as an edge between its two slots:</p>
 <div class="cue-moved" data-section="the-cuckoo-graph"><img src="img/graph.svg" alt="slots as vertices and keys as edges" style="display: block; width: 35%; margin: 2em auto;"/></div><!-- /cue-moved -->
 <p>A placement assigns each edge to one of its endpoints, with no
@@ -298,8 +298,7 @@ doInsert();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="two-choices"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">h₁(x) or h₂(x)</text></svg><figcaption>Every key lives in one of its two cells, so lookups are worst-case O(1).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-cuckoo-graph"><img src="img/graph.svg" alt="slots as vertices and keys as edges" style="display: block; width: 100%;"/><figcaption>Cells are vertices, keys are edges: inserts fail only on two cycles.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-cuckoo-graph"><img src="img/graph.svg" alt="slots as vertices and keys as edges" style="display: block; width: 100%;"/><figcaption>Cells are vertices, keys are edges: inserts fail only on two cycles.</figcaption></figure>
 </aside>
 </article>
       </div>

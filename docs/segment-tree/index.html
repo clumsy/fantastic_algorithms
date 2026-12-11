@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the segment tree with lazy propagation, which
+<p>This post describes the segment tree with lazy propagation, which
 keeps an array of $n$ numbers under two operations: add a value to every
 element of a range, and ask for the sum or the minimum of a range. Both
 take $O(\log n)$ time. A plain array makes one of them cost $O(n)$, and
@@ -46,7 +46,7 @@ procrastination: an update that covers a whole block writes a note on
 the block and goes no further.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Cut the array in halves, the halves in halves, and so on, and keep a summary of every piece. Any range is made of a few whole pieces, about two per size, so a question reads only those summaries. A change to a range does the same, and instead of telling every element inside a whole piece, it writes a note on the piece and passes the note down only when someone later needs to look inside.</p>
+<p data-cue="0">Cut the array in halves, the halves in halves, and so on, and keep a summary of every piece. Any range is made of a few whole pieces, about two per size, so a question reads only those summaries. A change to a range does the same, and instead of telling every element inside a whole piece, it writes a note on the piece and passes the note down only when someone later needs to look inside.</p>
 
 <h3 id="blocks-of-blocks">Blocks of Blocks</h3>
 <p>The root stands for the whole array, and every node's block is split
@@ -236,7 +236,7 @@ stReset(); stAdd(); stGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">O(log n) per query</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">and per range update</text></svg><figcaption>Range queries and range updates, each touching O(log n) stored blocks.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="24.6" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="40.6" y="47.0" width="24.6" height="39.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="69.1" y="47.0" width="24.6" height="39.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="97.7" y="66.5" width="24.6" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="126.3" y="66.5" width="24.6" height="19.5" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="154.9" y="66.5" width="24.6" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="183.4" y="66.5" width="24.6" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Any range is a few stored blocks, one per level at most twice.</figcaption></figure>
 </aside>
 </article>
       </div>

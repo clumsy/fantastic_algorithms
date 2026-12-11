@@ -44,7 +44,7 @@ dimensions. I'm fond of it because the front is usually tiny: of a
 million random points in the plane, only about $14$ survive.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Line the points up from the fastest to the slowest. Any point earlier in the line is at least as fast, so it beats the current one exactly when it also lasts at least as long. Remembering only the longest battery life seen so far is enough to decide, and a point joins the front when it lasts longer than everything faster than it.</p>
+<p data-cue="0">Line the points up from the fastest to the slowest. Any point earlier in the line is at least as fast, so it beats the current one exactly when it also lasts at least as long. Remembering only the longest battery life seen so far is enough to decide, and a point joins the front when it lasts longer than everything faster than it.</p>
 
 <h3 id="dominance">Dominance</h3>
 <p>Point $p$ <em>dominates</em> $q$ if it is at least as good in every
@@ -55,7 +55,7 @@ battery life than the one before:</p>
 <img src="img/front.svg" alt="twenty laptops plotted by speed and battery life; four on a red staircase form the Pareto front, and one of them dominates a shaded rectangle below and to its left" style="display: block; width: 55%; margin: 2em auto;"/>
 
 <h3 id="one-sweep">One Sweep</h3>
-<p data-cue="0">Sort the points by decreasing $x$. Every point that comes before $p$
+<p>Sort the points by decreasing $x$. Every point that comes before $p$
 in this order is at least as far right, so it dominates $p$ exactly when
 its $y$ is also at least $p$'s (ties aside). Keeping the best $y$ seen so
 far answers that in $O(1)$, and $p$ is on the front when its $y$ beats
@@ -74,7 +74,7 @@ $O(n \log n)$ bound in 1975, and for $d \ge 4$ their divide and conquer
 takes $O(n \log^{d - 2} n)$.</p>
 
 <h3 id="how-big-is-the-front">How Big Is the Front</h3>
-<p data-cue="1">For $n$ points with independent random coordinates, the expected size
+<p>For $n$ points with independent random coordinates, the expected size
 of the front is the harmonic number $H_n \approx \ln n + 0.58$ in two
 dimensions and $\sum_{i \le n} H_i / i \approx (\ln n)^2 / 2$ in three.
 Over $20$ runs of $100{,}000$ points, the demo's code averaged $11.5$
@@ -238,8 +238,7 @@ pfInit(); pfGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="one-sweep"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">sort by x desc</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">keep record highs of y</text></svg><figcaption>In two dimensions: sort, then sweep keeping the best y so far.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="how-big-is-the-front"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">E[size] = Hₙ ≈ ln n</text></svg><figcaption>For random points the front has about ln n points in two dimensions.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="77.1,22.1 95.9,22.1 95.9,36.2 119.4,36.2 119.4,50.3 142.9,50.3 142.9,83.2" fill="none" stroke="red" stroke-width="1.8"/><circle cx="77.1" cy="22.1" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="95.9" cy="36.2" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="119.4" cy="50.3" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="142.9" cy="83.2" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="91.2" cy="64.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="114.7" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="81.8" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Keep only the points that nothing beats in both directions.</figcaption></figure>
 </aside>
 </article>
       </div>

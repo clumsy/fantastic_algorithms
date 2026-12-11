@@ -45,7 +45,7 @@ rests on one inequality about where the best root can be, and the same
 argument speeds up a whole family of interval dynamic programs.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Pick a root, and the keys before it and after it form two smaller problems of the same kind, each pushed one level deeper. Trying every root of every range of keys finds the best tree. Knuth noticed that adding a key on the right can only move the best root to the right, never left, so each range only needs to try the roots between those of its two slightly smaller neighbours.</p>
+<p data-cue="0">Pick a root, and the keys before it and after it form two smaller problems of the same kind, each pushed one level deeper. Trying every root of every range of keys finds the best tree. Knuth noticed that adding a key on the right can only move the best root to the right, never left, so each range only needs to try the roots between those of its two slightly smaller neighbours.</p>
 
 <h3 id="the-cost-of-a-tree">The Cost of a Tree</h3>
 <p>If key $k_i$ is searched $w_i$ times and sits at depth $d_i$, the
@@ -55,7 +55,7 @@ in total. For eight words with these example counts, the best tree puts
 <img src="img/tree.svg" alt="the optimal search tree for eight words with of at the root; it costs 205 against 227 for the balanced tree" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="choosing-the-root">Choosing the Root</h3>
-<p data-cue="0">Whatever the root of a range of keys is, its left subtree holds the
+<p>Whatever the root of a range of keys is, its left subtree holds the
 keys before it and its right subtree the keys after it, and both must
 themselves be optimal. Let $C(i, j)$ be the cost of the best tree for
 keys $i$ to $j - 1$, and $W(i, j)$ their total count. Making $r$ the root
@@ -66,7 +66,7 @@ the answer $C(0, n)$ in $O(n^3)$ time: $O(n^2)$ ranges, and up to $n$
 roots to try for each. A table of the best roots rebuilds the tree.</p>
 
 <h3 id="knuths-speed-up">Knuth's Speed-Up</h3>
-<p data-cue="1">Knuth proved in 1971 that the best roots are monotone: adding a key
+<p>Knuth proved in 1971 that the best roots are monotone: adding a key
 on the right never moves the best root left, and adding one on the left
 never moves it right,
 $$ \text{root}(i, j - 1) \;\le\; \text{root}(i, j) \;\le\; \text{root}(i + 1, j). $$
@@ -222,8 +222,7 @@ obRun(); obGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="choosing-the-root"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">C(i,j) = W(i,j) + min_r</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">C(i,r) + C(r+1,j)</text></svg><figcaption>Try every root; each subtree is again optimal.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="knuths-speed-up"><svg data-kind="formula" class="fig" viewBox="0 0 220 41" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="12" text-anchor="middle" font-style="italic">root(i,j−1) ≤ root(i,j) ≤ root(i+1,j)</text></svg><figcaption>The best root only moves right: O(n²) instead of O(n³).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="93.0" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="93.0" y1="53.0" x2="110.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="93.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="76.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="118.5" cy="14.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/></svg><figcaption>Frequent keys near the root, rare ones deeper.</figcaption></figure>
 </aside>
 </article>
       </div>

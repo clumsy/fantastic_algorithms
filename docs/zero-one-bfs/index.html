@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes 0-1 BFS, a shortest-path algorithm for graphs
+<p>This post describes 0-1 BFS, a shortest-path algorithm for graphs
 whose edges all weigh $0$ or $1$. Dijkstra's algorithm works but pays
 $O(\log V)$ per step for its priority queue; 0-1 BFS replaces the queue
 with a double-ended queue and runs in $O(V + E)$. Such graphs are common:
@@ -43,10 +43,10 @@ target. I'm fond of it because the deque is a priority queue that only
 ever needs to hold two priorities.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Breadth-first search works because its queue is always sorted by distance. A free edge reaches a vertex at the same distance as the current one, so put it at the front of the queue instead of the back. The queue stays sorted, now as a deque, and no priority queue is needed.</p>
+<p data-cue="0">Breadth-first search works because its queue is always sorted by distance. A free edge reaches a vertex at the same distance as the current one, so put it at the front of the queue instead of the back. The queue stays sorted, now as a deque, and no priority queue is needed.</p>
 
 <h3 id="the-deque">The Deque</h3>
-<p data-cue="1">Ordinary BFS works because a queue holds vertices in order of
+<p>Ordinary BFS works because a queue holds vertices in order of
 distance, with at most two consecutive distances present. A $0$-edge
 breaks that: it reaches a vertex at the <em>same</em> distance as the
 current one. So put such vertices at the <em>front</em> of the deque,
@@ -55,7 +55,7 @@ distances $d$ and $d + 1$ in order, its front is always a closest
 unsettled vertex, and each vertex is settled once. Here, entering a dark
 cell costs $1$ and a light cell $0$, with distances from the top
 left:</p>
-<div class="cue-moved" data-section="the-deque"><img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 45%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 45%; margin: 2em auto;"/>
 <p>Every light region connected to the start has distance $0$, found
 by pushing to the front; each dark wall crossed adds one. A vertex can
 enter the deque twice, when a later $0$-edge improves it, so the code
@@ -218,8 +218,7 @@ zRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="110.0" y="18.0" font-size="11" text-anchor="middle" fill="gray">the deque holds two distances</text><rect x="45.0" y="24.0" width="26.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="0"/><text x="58.0" y="40.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">0</text><rect x="71.0" y="24.0" width="26.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="0"/><text x="84.0" y="40.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">0</text><rect x="97.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="110.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="123.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="136.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="149.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="162.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text></svg><figcaption>Shortest paths with weights 0 and 1 in O(V + E) with a deque.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-deque"><img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 100%;"/><figcaption>0-edges go to the front, 1-edges to the back: the deque stays sorted.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></svg><figcaption>Free steps go to the front of the line, paid steps to the back.</figcaption></figure>
 </aside>
 </article>
       </div>

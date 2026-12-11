@@ -43,10 +43,10 @@ because one comparison decides who is responsible for each
 composite.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Every composite number has a smallest prime factor, and can be written in exactly one way as that prime times something else. Let that one product be responsible for crossing it out, and no number is crossed out twice. The table of smallest factors it leaves behind then factors any number in a few lookups.</p>
+<p data-cue="0">Every composite number has a smallest prime factor, and can be written in exactly one way as that prime times something else. Let that one product be responsible for crossing it out, and no number is crossed out twice. The table of smallest factors it leaves behind then factors any number in a few lookups.</p>
 
 <h3 id="one-owner-per-composite">One Owner per Composite</h3>
-<p data-cue="0">Every composite $m$ can be written in exactly one way as $m = p
+<p>Every composite $m$ can be written in exactly one way as $m = p
 \cdot i$ with $p$ its smallest prime factor, and then $p \leq$ the
 smallest prime factor of $i$. So loop over $i$ from $2$ to $n$; for
 each prime $p$ found so far, cross out $p \cdot i$ and record $p$ as its
@@ -175,7 +175,7 @@ lsSieve(); lsGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="one-owner-per-composite"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">x = spf(x) · rest</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">crossed out once, by rest</text></svg><figcaption>Each composite is crossed out exactly once: by its smallest prime times the rest.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 30" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="22.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="40.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="58.2" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="76.0" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="93.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="129.2" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="147.0" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="164.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="182.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="200.2" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>Every composite is crossed out once, by its smallest prime factor.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -44,7 +44,7 @@ triangulation around each. I'm fond of it because the repair step is a
 hole cut out and filled in, with no case analysis at all.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A good triangulation avoids long thin triangles, and a triangle is fat exactly when its circumscribed circle does not reach out to swallow other points. So insist that no circle contains another point. When a new point arrives, the triangles whose circles now contain it are the only ones that break the rule; cut them out, and the hole they leave can be filled by joining the new point to its rim.</p>
+<p data-cue="0">A good triangulation avoids long thin triangles, and a triangle is fat exactly when its circumscribed circle does not reach out to swallow other points. So insist that no circle contains another point. When a new point arrives, the triangles whose circles now contain it are the only ones that break the rule; cut them out, and the hole they leave can be filled by joining the new point to its rim.</p>
 
 <h3 id="empty-circles">Empty Circles</h3>
 <p>Through any three points not on a line there is exactly one circle.
@@ -60,7 +60,7 @@ points and closer to them than to any other, since the circle is
 empty.</p>
 
 <h3 id="bowyer-watson">Bowyer-Watson</h3>
-<p data-cue="0">Start with one huge triangle around all the points and insert the
+<p>Start with one huge triangle around all the points and insert the
 points one at a time. A new point $p$ lies inside the circumcircle of
 some triangles. Those triangles are no longer Delaunay, and together
 they form a star-shaped hole around $p$. Remove them, and join $p$ to
@@ -232,7 +232,7 @@ dlInit(); dlGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="bowyer-watson"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="4.0" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="34.7" y="27.0" font-size="11.925925925925926" text-anchor="middle">add point</text><line x1="66.3" y1="23.0" x2="78.3" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="79.3" y="8.0" width="61.3" height="30.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="4"/><text x="110.0" y="27.0" font-size="10.733333333333334" text-anchor="middle" fill="red">delete bad</text><line x1="141.7" y1="23.0" x2="153.7" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="154.7" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="185.3" y="27.0" font-size="12" text-anchor="middle">re-fan</text></svg><figcaption>Bowyer-Watson: delete triangles whose circles hold the new point, then re-fan the hole.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="81.8,73.8 138.2,73.8 110.0,26.8" fill="none" stroke="red" stroke-width="1.8"/><circle cx="110.0" cy="61.6" r="31.0" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="81.8" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="26.8" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>No point inside any triangle's circle: fat triangles, no slivers.</figcaption></figure>
 </aside>
 </article>
       </div>

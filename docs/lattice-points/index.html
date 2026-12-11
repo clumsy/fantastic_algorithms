@@ -50,10 +50,10 @@ theorem for small polygons. I like it because counting points under a
 line turns out to be the same computation as finding a gcd.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Count the grid points under a straight line by columns and you get a long sum. Count the same points by rows and you get the same kind of sum, but for the line with its slope turned upside down, and after removing the whole number of steps the slope becomes the remainder of a division. Turning it over again and again is Euclid's algorithm, so even a line across a billion columns takes only a few dozen steps.</p>
+<p data-cue="0">Count the grid points under a straight line by columns and you get a long sum. Count the same points by rows and you get the same kind of sum, but for the line with its slope turned upside down, and after removing the whole number of steps the slope becomes the remainder of a division. Turning it over again and again is Euclid's algorithm, so even a line across a billion columns takes only a few dozen steps.</p>
 
 <h3 id="the-floor-sum">The Floor Sum</h3>
-<p data-cue="0">$\lfloor (ax + b)/m \rfloor$ is the number of lattice points in column
+<p>$\lfloor (ax + b)/m \rfloor$ is the number of lattice points in column
 $x$ strictly above the axis and on or below the line $y = (ax + b)/m$, so
 the floor sum counts all of them for $0 \le x < n$. Two reductions keep the
 numbers small. If $a \ge m$, each column gets $\lfloor a/m \rfloor x$ extra
@@ -70,7 +70,7 @@ recursion has $O(\log m)$ levels.</p>
 <img src="img/floor.svg" alt="lattice points under the line y = (5x + 3) / 8 for x from 0 to 10, counted per column in red (0, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6) and per row in green (10, 8, 6, 5, 3, 2), both adding up to 34" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="pick-and-ehrhart">Pick and Ehrhart</h3>
-<p data-cue="1">For a polygon with integer corners, twice its area is an integer from
+<p>For a polygon with integer corners, twice its area is an integer from
 the shoelace formula, and the number $B$ of lattice points on its boundary
 is the sum over edges of $\gcd(|\Delta x|, |\Delta y|)$. Pick's theorem
 then gives the interior count, $I = A - B/2 + 1$, with no search at all.
@@ -199,8 +199,7 @@ lpFloor(); lpPick();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-floor-sum"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">Σ ⌊(a i + b) / m⌋</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">by Euclid on the slope</text></svg><figcaption>The floor sum recurses like Euclid's algorithm.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="pick-and-ehrhart"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">A = I + B/2 − 1</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">L(tP) is a polynomial in t</text></svg><figcaption>Pick's area formula, and Ehrhart: dilations count as a polynomial.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="80.0" y="6.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="6.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="6.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="21.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="21.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="21.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="21.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="36.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="36.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="36.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="36.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="51.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="51.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="51.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="51.0" width="15.0" height="15.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Count the points under a line column by column, recursively like Euclid.</figcaption></figure>
 </aside>
 </article>
       </div>

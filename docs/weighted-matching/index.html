@@ -50,10 +50,10 @@ linear program with fractional answers from one whose best answers are
 always matchings.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Give every vertex a price so that the two prices at the ends of any edge add up to at least its weight; the total price is then an upper bound on any matching. Use only edges priced exactly at their weight, search along them for a way to grow the matching as in the unweighted case, and when stuck, lower some prices and raise others until a new edge becomes usable. Odd cycles need their own price, and when the matching uses every edge it can and the leftover vertices cost nothing, the bound is reached and the matching is the heaviest.</p>
+<p data-cue="0">Give every vertex a price so that the two prices at the ends of any edge add up to at least its weight; the total price is then an upper bound on any matching. Use only edges priced exactly at their weight, search along them for a way to grow the matching as in the unweighted case, and when stuck, lower some prices and raise others until a new edge becomes usable. Odd cycles need their own price, and when the matching uses every edge it can and the leftover vertices cost nothing, the bound is reached and the matching is the heaviest.</p>
 
 <h3 id="greedy-and-the-lp">Greedy and the Linear Program</h3>
-<p data-cue="0">Taking edges heaviest first fails already on a path: with weights
+<p>Taking edges heaviest first fails already on a path: with weights
 $2, 3, 2$ it takes the middle edge and stops at $3$, while the two outer
 edges give $4$ (left). The natural linear program puts a value
 $x_e \ge 0$ on every edge, at most $1$ in total at each vertex, and
@@ -69,7 +69,7 @@ optimum of the larger program is attained at a matching. The triangle's
 set $\{u, v, w\}$ allows only $1$.</p>
 
 <h3 id="duals-and-blossoms">Duals and Blossoms</h3>
-<p data-cue="1">The dual program gives every vertex a price $y_v \ge 0$ and every odd
+<p>The dual program gives every vertex a price $y_v \ge 0$ and every odd
 set a price $z_B \ge 0$, and asks that each edge be covered:
 $y_u + y_v + \sum_{B \ni u, v} z_B \ge w_{uv}$. Any covering bounds every
 matching from above, so a matching and a covering of equal value are
@@ -358,8 +358,7 @@ wmRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="greedy-and-the-lp"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">greedy ≥ ½ OPT</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">the LP needs odd sets</text></svg><figcaption>Greedy gets half; the exact LP needs constraints on odd sets.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="duals-and-blossoms"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">vertex and blossom duals</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">tight edges grow trees</text></svg><figcaption>Edmonds' primal-dual: grow along tight edges, shrink and expand blossoms.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 40" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="26.0" y1="20.0" x2="70.0" y2="20.0" stroke="red" stroke-width="2"/><line x1="88.0" y1="20.0" x2="132.0" y2="20.0" stroke="black" stroke-width="1.2"/><line x1="150.0" y1="20.0" x2="194.0" y2="20.0" stroke="red" stroke-width="2"/><circle cx="17.0" cy="20.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="79.0" cy="20.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="141.0" cy="20.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="203.0" cy="20.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Greedy grabs the heaviest edge; the best can be two lighter ones.</figcaption></figure>
 </aside>
 </article>
       </div>

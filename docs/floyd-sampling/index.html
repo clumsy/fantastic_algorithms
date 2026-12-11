@@ -41,7 +41,7 @@ one line that handles collisions is exactly what makes it
 correct.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To pick k distinct numbers, grow the range one number at a time and draw once per step from the current range. If the draw is already taken, take the newest number of the range instead. That fallback is exactly what keeps every possible set equally likely, and it means k draws are enough, with no retries.</p>
+<p data-cue="0">To pick k distinct numbers, grow the range one number at a time and draw once per step from the current range. If the draw is already taken, take the newest number of the range instead. That fallback is exactly what keeps every possible set equally likely, and it means k draws are enough, with no retries.</p>
 
 <h3 id="the-obvious-approaches">The Obvious Approaches</h3>
 <ul>
@@ -52,7 +52,7 @@ correct.</p>
 <p>Floyd's algorithm needs only a set of the values chosen so far.</p>
 
 <h3 id="the-algorithm">The Algorithm</h3>
-<p data-cue="0">Let $j$ run from $n - k + 1$ up to $n$, one step per value needed.
+<p>Let $j$ run from $n - k + 1$ up to $n$, one step per value needed.
 At each step draw $t$ uniformly from $1 \ldots j$. If $t$ is new, add
 it. If it was already chosen, add $j$ instead:</p>
 <img src="img/cases.svg" alt="the two cases: add t, or add j on a collision" style="display: block; width: 75%; margin: 2em auto;"/>
@@ -67,7 +67,7 @@ The sample is $\lbrace 3, 6, 8, 9 \rbrace$ after four draws. A
 retrying method would have needed a fifth.</p>
 
 <h3 id="why-its-uniform">Why It's Uniform</h3>
-<p data-cue="1">The claim is that after the step for $j$, the set $S$ is a
+<p>The claim is that after the step for $j$, the set $S$ is a
 uniformly random $i$-subset of $1 \ldots j$, where $i$ is the number
 of steps so far. Before the first step it holds trivially: the empty
 set is the only $0$-subset of $1 \ldots n - k$.</p>
@@ -247,8 +247,7 @@ many();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-algorithm"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">t = random(1..j)</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">t ∈ S ? add j : add t</text></svg><figcaption>Grow the range one number at a time; a repeat draw takes the new top.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-its-uniform"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">(k−1)/(j−1) · … = k/n</text></svg><figcaption>Each j adds exactly the probability its newest element needs.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><polygon points="193.5,39.0 197.5,33.0 201.5,39.0" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>A repeat draw takes the newest number of the range instead.</figcaption></figure>
 </aside>
 </article>
       </div>

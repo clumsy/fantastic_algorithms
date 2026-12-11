@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes timing wheels, the data structure Varghese and
+<p>This post describes timing wheels, the data structure Varghese and
 Lauck proposed for managing large numbers of timers: starting a timer,
 cancelling it, and advancing the clock one tick are all $O(1)$. Kafka
 and Netty use them, and the Linux kernel used the hierarchical form for
@@ -42,7 +42,7 @@ odometer: timers ride the digits of their expiry time and drop down a
 wheel each time a digit rolls over.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A clock does not track every second of the day separately: the second hand covers the current minute, the minute hand the current hour. Timers are stored the same way, each on the finest wheel that can hold it, so distant timers wait on coarse wheels. When time reaches them they drop to finer wheels, like an odometer rolling over. Each timer is handled a few times at most, however many timers are pending.</p>
+<p data-cue="0">A clock does not track every second of the day separately: the second hand covers the current minute, the minute hand the current hour. Timers are stored the same way, each on the finest wheel that can hold it, so distant timers wait on coarse wheels. When time reaches them they drop to finer wheels, like an odometer rolling over. Each timer is handled a few times at most, however many timers are pending.</p>
 
 <h3 id="the-problem">The Problem</h3>
 <p>A network server may have a timeout for every connection, every
@@ -60,11 +60,11 @@ poor cache behaviour show up in profiles. Timing wheels trade exact
 ordering within a tick, which nobody needs, for constant time.</p>
 
 <h3 id="one-wheel">One Wheel</h3>
-<p data-cue="1">If every delay is less than $N$ ticks, use a circular array of $N$
+<p>If every delay is less than $N$ ticks, use a circular array of $N$
 slots, each holding a list of timers. A timer due at time $t$ goes in
 slot $t \bmod N$. Each tick moves a pointer one slot forward and fires
 everything in the slot it lands on.</p>
-<div class="cue-moved" data-section="one-wheel"><img src="img/single.svg" alt="an eight-slot wheel at time 20 with two timers" style="display: block; width: 40%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/single.svg" alt="an eight-slot wheel at time 20 with two timers" style="display: block; width: 40%; margin: 2em auto;"/>
 <p>At time $20$ the pointer is at slot $20 \bmod 8 = 4$ (red). A
 timer started with delay $2$ (A) is due at $22$ and sits in slot $6$.
 One with delay $5$ (E) is due at $25$ and sits in slot $1$, which the
@@ -344,8 +344,7 @@ reset();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">start, cancel, expire</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">all O(1)</text></svg><figcaption>Millions of timers with O(1) start, cancel and tick.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="one-wheel"><img src="img/single.svg" alt="an eight-slot wheel at time 20 with two timers" style="display: block; width: 100%;"/><figcaption>One wheel: a bucket per tick, the hand moves one slot each tick.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="112.9" x2="143.9" y2="98.9" stroke="#999999" stroke-width="1.6"/><line x1="143.9" y1="98.9" x2="157.9" y2="65.0" stroke="#999999" stroke-width="1.6"/><line x1="157.9" y1="65.0" x2="143.9" y2="31.1" stroke="#999999" stroke-width="1.6"/><line x1="143.9" y1="31.1" x2="110.0" y2="17.1" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="17.1" x2="76.1" y2="31.1" stroke="#999999" stroke-width="1.6"/><line x1="76.1" y1="31.1" x2="62.1" y2="65.0" stroke="#999999" stroke-width="1.6"/><line x1="62.1" y1="65.0" x2="76.1" y2="98.9" stroke="#999999" stroke-width="1.6"/><line x1="76.1" y1="98.9" x2="110.0" y2="112.9" stroke="#999999" stroke-width="1.6"/><circle cx="110.0" cy="112.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="143.9" cy="98.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="157.9" cy="65.0" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="143.9" cy="31.1" r="4.5" fill="red" stroke="red" stroke-width="1"/><circle cx="110.0" cy="17.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="76.1" cy="31.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="62.1" cy="65.0" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="76.1" cy="98.9" r="4.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A hand that moves one slot per tick; each slot holds the timers due then.</figcaption></figure>
 </aside>
 </article>
       </div>

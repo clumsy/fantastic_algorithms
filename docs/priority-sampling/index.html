@@ -44,10 +44,10 @@ its variance is close to the best any $k$-item sample can achieve. I'm
 fond of it because the whole estimator is one threshold.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Rank the items by weight divided by a random number, and keep the top k. Heavy items almost always make the cut, and light ones occasionally do. The first item that did not make the cut sets a threshold, and each kept light item is scaled up to that threshold. That scaling exactly makes up, on average, for the light items that were left out.</p>
+<p data-cue="0">Rank the items by weight divided by a random number, and keep the top k. Heavy items almost always make the cut, and light ones occasionally do. The first item that did not make the cut sets a threshold, and each kept light item is scaled up to that threshold. That scaling exactly makes up, on average, for the light items that were left out.</p>
 
 <h3 id="priorities">Priorities</h3>
-<p data-cue="0">Give item $i$ with weight $w_i$ the priority $q_i = w_i / u_i$,
+<p>Give item $i$ with weight $w_i$ the priority $q_i = w_i / u_i$,
 where $u_i$ is uniform in $(0, 1]$. Keep the $k$ items with the highest
 priorities, and remember $\tau$, the $(k+1)$-th highest priority. Heavy
 items get high priorities and are nearly always kept; light ones are
@@ -62,7 +62,7 @@ that were not kept. The estimated total is $109.6$, against a true
 $118$.</p>
 
 <h3 id="why-it-is-unbiased">Why It Is Unbiased</h3>
-<p data-cue="1">Fix item $i$ and pretend the other items' draws are known. Then
+<p>Fix item $i$ and pretend the other items' draws are known. Then
 $i$ is kept exactly when its priority beats the $k$-th highest of the
 others, call it $\tau'$, which happens with probability $\min(1, w_i /
 \tau')$. When it is kept, $\tau$ equals $\tau'$, so its estimate is
@@ -200,8 +200,7 @@ psData();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="priorities"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">q = w / u</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">keep the k largest</text></svg><figcaption>Priority = weight / uniform; keep the top k and the (k+1)-th as a threshold.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-it-is-unbiased"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">ŵ = max(w, τ)</text></svg><figcaption>Each kept item counts as max(w, τ): unbiased for every subset.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="24.6" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="40.6" y="76.2" width="24.6" height="9.8" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="69.1" y="37.2" width="24.6" height="48.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="97.7" y="66.5" width="24.6" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="126.3" y="27.5" width="24.6" height="58.5" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="154.9" y="76.2" width="24.6" height="9.8" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="183.4" y="56.8" width="24.6" height="29.2" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Heavy items almost always make the cut; light ones are scaled up.</figcaption></figure>
 </aside>
 </article>
       </div>

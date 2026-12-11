@@ -1,4 +1,6 @@
 """Small drawings for the margin cues (tools/margin.py): each function returns an SVG string 220 units wide.
+The margin is too narrow for text, so cues use the pictures only: cells, graph and tree with labels=False,
+plot, points, grid, bars. margin.py rejects a drawing with text in it.
 
 The colours are the figure palette's (style.css recolours them per theme): black, gray, #999999, #dddddd,
 #eeeeee, white, red, blue, darkgreen, darkorange, purple, teal, brown, and the light fills #dde6ff (blue),
@@ -210,7 +212,7 @@ def _parse_tree(s):
     return node()
 
 
-def tree(spec, r=9, dy=30, h=None, note=None):
+def tree(spec, r=9, dy=30, h=None, note=None, labels=True):
     t = _parse_tree(spec.replace(" ", ""))
     leaves = []
     def count(n):
@@ -245,6 +247,8 @@ def tree(spec, r=9, dy=30, h=None, note=None):
         if n[0] == "":
             out.append(C(x, y, 3, fill="#999999", stroke="#999999")); continue
         fill = LIGHT.get(col, "white") if col else "white"
+        if not labels:
+            out.append(C(x, y, r * 0.7, fill=col or "white", stroke=col or "black", sw=1.4, dash="?" in n[1])); continue
         if len(n[0]) <= 2:
             out.append(C(x, y, r, fill=fill, stroke=col or "black", sw=2 if col else 1.2, dash="?" in n[1]))
         else:                               # a longer label gets a rounded box
@@ -408,3 +412,27 @@ def stack(*parts, gap=4):
 def text(s, size=12, color="gray"):
     """a line of plain text as a drawing, for labels between stacked parts"""
     return svg(T(W / 2, size + 2, s, size=size, color=color), size + 6)
+
+
+def cells(colors, mark=None, size=None, gap=3, rows_=None, h=None):
+    """squares without text: colors is a list of colour names (None for empty), or a list of such lists for
+    several rows; mark puts a red caret under one or more cells of the last row"""
+    rws = colors if colors and isinstance(colors[0], (list, tuple)) else [colors]
+    n = max(len(r) for r in rws)
+    cs = size or min(22, (W - 10 - gap * (n - 1)) / n)
+    x0 = (W - n * cs - gap * (n - 1)) / 2
+    out = []
+    y = 6
+    for r in rws:
+        for i, c in enumerate(r):
+            if c == "_":
+                continue
+            out.append(R(x0 + i * (cs + gap), y, cs, cs, fill=(c if c in ("black", "gray") else LIGHT.get(c, c)) if c else "white",
+                         stroke=c if c and c not in ("gray",) else "#999999", sw=1.4 if c else 1, rx=2))
+        y += cs + gap + 2
+    if mark is not None:
+        for m in ([mark] if isinstance(mark, int) else mark):
+            x = x0 + m * (cs + gap) + cs / 2
+            out.append(P([(x - 4, y + 6), (x, y), (x + 4, y + 6)], color="red", fill="red", close=True))
+        y += 8
+    return svg("".join(out), h or y + 4)

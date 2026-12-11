@@ -44,10 +44,10 @@ base is known for general instances. I'm fond of it because the trick is to
 forget the order of the cities already visited.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To continue a partial tour, you only need to know which cities it has already visited and where it stands now, not the order it took. So store the best path for every set of visited cities and every end point, and build bigger sets from smaller ones. There are only 2ⁿ sets, far fewer than the n! orders.</p>
+<p data-cue="0">To continue a partial tour, you only need to know which cities it has already visited and where it stands now, not the order it took. So store the best path for every set of visited cities and every end point, and build bigger sets from smaller ones. There are only 2ⁿ sets, far fewer than the n! orders.</p>
 
 <h3 id="forgetting-the-order">Forgetting the Order</h3>
-<p data-cue="0">To extend a partial tour, it is enough to know which cities it has
+<p>To extend a partial tour, it is enough to know which cities it has
 visited and where it stands now; the order in which it visited them no
 longer matters. So let $\text{best}(S, v)$ be the length of the
 shortest path that starts at city $0$, visits exactly the set $S$, and
@@ -57,7 +57,7 @@ with $\text{best}(\{0\}, 0) = 0$. The answer closes the loop:
 $\min_v \text{best}(\text{all}, v) + d(v, 0)$. There are $2^{n-1}$
 sets containing city $0$ and $n$ end points, each taking $O(n)$
 work.</p>
-<div class="cue-moved" data-section="forgetting-the-order"><img src="img/tour.svg" alt="the shortest tour through ten random cities" style="display: block; width: 45%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/tour.svg" alt="the shortest tour through ten random cities" style="display: block; width: 45%; margin: 2em auto;"/>
 <p>Sets are bit masks, so the table is an array indexed by mask and
 end city, filled in increasing mask order. Remembering which $u$ gave
 each minimum lets the tour be read back. On random points in the plane
@@ -66,7 +66,7 @@ $84$ for $18$; memory, $2^n \cdot n$ entries, runs out a few cities
 later.</p>
 
 <h3 id="hamiltonian-cycles">Hamiltonian Cycles</h3>
-<p data-cue="1">With distances $1$ for edges and $\infty$ for non-edges, the same
+<p>With distances $1$ for edges and $\infty$ for non-edges, the same
 table decides whether a graph has a Hamiltonian cycle, a cycle through
 every vertex. That problem is NP-complete, so an exponential algorithm
 is expected; the point is that $2^n$ is far smaller than $n!$.</p>
@@ -168,8 +168,7 @@ hkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="forgetting-the-order"><img src="img/tour.svg" alt="the shortest tour through ten random cities" style="display: block; width: 100%;"/><figcaption>Only the set visited and the last city matter, not the order.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="hamiltonian-cycles"><svg data-kind="formula" class="fig" viewBox="0 0 220 40" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="11" text-anchor="middle" font-style="italic">dp[S][v] = min dp[S−v][u] + d(u, v)</text></svg><figcaption>dp[S][v]: the shortest path from the start through S ending at v.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="54.0" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="77.0" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="100.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="123.0" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="146.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="123.0" y="31.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></svg><figcaption>Only which cities are done and where you are now matter, not the order.</figcaption></figure>
 </aside>
 </article>
       </div>

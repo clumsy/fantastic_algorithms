@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Knuth's optimisation, which speeds up interval
+<p>This post describes Knuth's optimisation, which speeds up interval
 dynamic programs of the form
 $$dp[i][j] = \min_{i < k < j} \big( dp[i][k] + dp[k][j] \big) + C(i, j)$$
 from $O(n^3)$ to $O(n^2)$. Choosing how to split an interval is the
@@ -49,10 +49,10 @@ optimisation</a>. I like it because a bound that sounds too good to save
 much, one window per cell, adds up to a whole factor of $n$.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To merge a stretch of piles, you choose where the last merge splits it. Growing the stretch by one pile on the right can only push that best split to the right, and growing it on the left can only push it to the left. So for each stretch, look only between the best splits of the two slightly shorter stretches inside it. Those search windows overlap so little that together they cost about as much as one pass per stretch length.</p>
+<p data-cue="0">To merge a stretch of piles, you choose where the last merge splits it. Growing the stretch by one pile on the right can only push that best split to the right, and growing it on the left can only push it to the left. So for each stretch, look only between the best splits of the two slightly shorter stretches inside it. Those search windows overlap so little that together they cost about as much as one pass per stretch length.</p>
 
 <h3 id="merging-piles">Merging Piles</h3>
-<p data-cue="1">A row of $n$ piles of stones is merged into one, two neighbouring
+<p>A row of $n$ piles of stones is merged into one, two neighbouring
 piles at a time; each merge costs the size of the new pile. With
 boundaries $0, \dots, n$, let $dp[i][j]$ be the cheapest way to merge
 piles $i$ to $j - 1$ into one. The last merge joins some $[i, k)$ and
@@ -61,7 +61,7 @@ interval, $C(i, j) = s_i + \dots + s_{j-1}$, read from prefix sums. Trying
 every $k$ for every interval is $O(n^3)$.</p>
 
 <h3 id="the-monotone-split">The Monotone Split</h3>
-<p data-cue="2">Let $\text{opt}(i, j)$ be the best $k$ (the smallest, if there are ties).
+<p>Let $\text{opt}(i, j)$ be the best $k$ (the smallest, if there are ties).
 Yao's theorem: if $C$ satisfies the <em>quadrangle inequality</em>
 $$C(a, c) + C(b, d) \le C(a, d) + C(b, c) \quad \text{for } a \le b \le c \le d$$
 and is monotone, $C(b, c) \le C(a, d)$, then so does $dp$, and
@@ -223,9 +223,7 @@ knRun(); knGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 47" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="18" text-anchor="middle" font-style="italic">O(n³) → O(n²)</text></svg><figcaption>Interval DP in O(n²) when the best split point is monotone.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="merging-piles"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="110.0" y="18.0" font-size="11" text-anchor="middle" fill="gray">merge neighbours, cost = combined size</text><rect x="58.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="71.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">3</text><rect x="84.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="97.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">4</text><rect x="110.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="123.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">2</text><rect x="136.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="149.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">5</text></svg><figcaption>Merging piles: the classic example of the quadrangle inequality.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="the-monotone-split"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">opt[i][j−1] ≤ opt[i][j]</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">≤ opt[i+1][j]</text></svg><figcaption>Search each split only between the neighbours' splits.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="80.0" y="6.0" width="15.0" height="15.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="6.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="6.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="21.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="21.0" width="15.0" height="15.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="21.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="21.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="36.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="36.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="36.0" width="15.0" height="15.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="36.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="51.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="95.0" y="51.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="51.0" width="15.0" height="15.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="125.0" y="51.0" width="15.0" height="15.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>The best split only moves right, so each cell tries a short range.</figcaption></figure>
 </aside>
 </article>
       </div>

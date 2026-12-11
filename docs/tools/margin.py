@@ -4,7 +4,8 @@ A cue belongs to a paragraph: cue.js draws it in the right margin level with tha
 (section, drawing, caption) or (section, drawing, caption, anchor). The drawing is an SVG string from
 cuelib.py, or "move:img/name.svg" for one of the post's own small figures in that section, which then leaves
 the text while the margin is shown (it is wrapped in <div class="cue-moved"> where it stands) instead of being
-shown twice. A drawn cue may not share a section with a figure that stays in the text; a formula may. The anchor is a piece of the paragraph's text; without one, a cue goes beside the first paragraph
+shown twice. A drawn cue has no text in it, only shapes, and may not share a section with a figure that
+stays in the text. The anchor is a piece of the paragraph's text; without one, a cue goes beside the first paragraph
 of its section, and a moved figure beside the paragraph just before it, the one that introduces it.
 
 The paragraph gets data-cue="k" and the cue data-anchor="k"; the cues go into a hidden <aside class="cues"> at
@@ -74,8 +75,11 @@ for slug in slugs:
         elif not drawing.startswith("<svg"):
             sys.exit(f"{slug}: a cue must be an SVG or move:img/...")
         else:
-            # a drawing must not repeat a figure that stays in the text: only formulas may sit beside one
-            if 'data-kind="formula"' not in drawing.split(">", 1)[0] and re.search(r'<img src="img/', h2[hs:he]):
+            # the margin is for small pictures that help the intuition: text there is too small to read
+            if "<text" in drawing:
+                sys.exit(f"{slug}: the drawn cue in {section} has text in it; the caption is the place for words")
+            # and a drawing must not repeat a figure that stays in the text
+            if re.search(r'<img src="img/', h2[hs:he]):
                 stays = [m.group(1) for m in re.finditer(r'<img src="(img/[^"]+)"', h2[hs:he])
                          if f'<div class="cue-moved" data-section="{section}"><img src="{m.group(1)}"' not in h2[hs:he]]
                 if stays:

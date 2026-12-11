@@ -49,10 +49,10 @@ like it because winning a game becomes adding numbers in binary without
 carries.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>In Nim, write each heap in binary and add the columns without carrying. If every column comes out even, any move you make spoils some column, and your opponent can always make them all even again, until you face an empty table. Every game where both players have the same moves works like a single Nim heap of some size, found by asking which sizes its moves can reach, so several such games played at once are solved by the same binary addition.</p>
+<p data-cue="0">In Nim, write each heap in binary and add the columns without carrying. If every column comes out even, any move you make spoils some column, and your opponent can always make them all even again, until you face an empty table. Every game where both players have the same moves works like a single Nim heap of some size, found by asking which sizes its moves can reach, so several such games played at once are solved by the same binary addition.</p>
 
 <h3 id="nim">Nim</h3>
-<p data-cue="0">Call a position a <em>P-position</em> if the previous player, the one
+<p>Call a position a <em>P-position</em> if the previous player, the one
 who just moved, wins with best play, and an <em>N-position</em> if the
 next player does. The empty position is a P-position. A position is an
 N-position exactly when some move leads to a P-position. Bouton's
@@ -69,7 +69,7 @@ heaps $3, 5, 7$:</p>
 <img src="img/nim.svg" alt="Nim heaps of 3, 5 and 7 stones with their binary forms 011, 101, 111; the xor is 001, and the winning move removes one stone from the heap of 3; below, the grundy values of the game where a move removes 1, 3 or 4 stones, 0 1 0 1 2 3 2 repeating" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="grundy-values">Grundy Values</h3>
-<p data-cue="1">For any impartial game, define the Grundy value of a position as
+<p>For any impartial game, define the Grundy value of a position as
 $$g(p) = \operatorname{mex}\{\, g(q) : p \to q \text{ is a move} \,\},$$
 where $\operatorname{mex}$ is the smallest non-negative integer not in the
 set. A position with no moves has $g = 0$. A Nim heap of size $h$ has
@@ -238,8 +238,7 @@ sgInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="nim"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">first player wins</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">⇔ XOR ≠ 0</text></svg><figcaption>Move to XOR 0 whenever you can; from XOR 0 every move breaks it.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="grundy-values"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">g(x) = mex{ g(y) : x → y }</text></svg><figcaption>Every impartial game position is a Nim heap of size mex of its options.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="33.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="74.0" y="33.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="99.0" y="33.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="124.0" y="33.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="149.0" y="33.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="49.0" y="60.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="74.0" y="60.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="99.0" y="60.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="124.0" y="60.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="149.0" y="60.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/></svg><figcaption>Every impartial game position is a Nim heap in disguise.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -32,7 +32,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes how to solve the numbers round of the TV game
+<p>This post describes how to solve the numbers round of the TV game
 <em>Countdown</em>: given six numbers and a three-digit target, combine
 some of the numbers with $+$, $-$, $\times$ and $\div$ to hit the target,
 or get as close as possible. Every intermediate result must be a
@@ -45,10 +45,10 @@ search fast is to stop thinking about expressions and think about sets
 of numbers instead.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>The last operation of any answer joins two smaller answers that use separate numbers. So work out, for every group of the numbers, every value it can make, starting with single numbers and joining two smaller groups at a time. Many different calculations give the same value from the same numbers, and keeping each value only once is what makes the search fast.</p>
+<p data-cue="0">The last operation of any answer joins two smaller answers that use separate numbers. So work out, for every group of the numbers, every value it can make, starting with single numbers and joining two smaller groups at a time. Many different calculations give the same value from the same numbers, and keeping each value only once is what makes the search fast.</p>
 
 <h3 id="subsets-not-expressions">Subsets, Not Expressions</h3>
-<p data-cue="1">Any expression combines its last two parts with one operation, and
+<p>Any expression combines its last two parts with one operation, and
 those two parts use disjoint sets of the given numbers. So for every
 subset $S$ of the numbers, the values reachable from exactly the numbers
 in $S$ are found by splitting $S$ into two non-empty parts $A$ and $S
@@ -65,7 +65,7 @@ $17{,}465$ distinct values:</p>
 <img src="img/solution.svg" alt="the expression tree of 25 + 75 × 6 ÷ 50 × (100 + 3) = 952, with the value at every inner node, and the number of values reachable from one to six numbers" style="display: block; width: 80%; margin: 2em auto;"/>
 
 <h3 id="pruning">Pruning</h3>
-<p data-cue="2">The rules prune the search by themselves. Subtraction is only kept
+<p>The rules prune the search by themselves. Subtraction is only kept
 when the result is positive and division only when it is exact. Since
 $a + b = b + a$, each split is taken once and both orders of $-$ and
 $\div$ are tried within it; a split $\{A, S \setminus A\}$ is taken only
@@ -199,9 +199,7 @@ cdRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">25 50 75 100 3 6</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">→ 952</text></svg><figcaption>Reach a target from six numbers with + − × ÷.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="subsets-not-expressions"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">values(S) from</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">values(A) ⊕ values(S − A)</text></svg><figcaption>Keep the set of values each subset can make, not the expressions.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="pruning"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">skip a − b &lt; 0, a ÷ b ∉ ℕ</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">and duplicates</text></svg><figcaption>Rules and symmetry cut the search to the distinct values.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="93.0" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="93.0" y1="53.0" x2="110.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="93.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="76.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="118.5" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Keep the values each subset of numbers can make, not the expressions.</figcaption></figure>
 </aside>
 </article>
       </div>

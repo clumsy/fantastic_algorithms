@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes greedy algorithms, which build a solution one
+<p>This post describes greedy algorithms, which build a solution one
 choice at a time and never take a choice back, and the <em>exchange
 argument</em> that proves when that is safe. The running example is
 ordering jobs on one machine. Wayne Smith showed in 1956 that sorting by
@@ -51,7 +51,7 @@ exchange argument because it turns "this looks right" into a proof that
 fits in two lines.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A greedy algorithm makes the choice that looks best right now and never revisits it. To check that this is safe, take any best solution and look at the first place it disagrees with the greedy one. If changing it there to agree, by swapping two neighbouring choices, never makes it worse, then repeating the swap turns the best solution into the greedy one without losing anything.</p>
+<p data-cue="0">A greedy algorithm makes the choice that looks best right now and never revisits it. To check that this is safe, take any best solution and look at the first place it disagrees with the greedy one. If changing it there to agree, by swapping two neighbouring choices, never makes it worse, then repeating the swap turns the best solution into the greedy one without losing anything.</p>
 
 <h3 id="the-weighted-completion-time">The Weighted Completion Time</h3>
 <p>Each job $j$ takes $p_j$ time and has weight $w_j$, how much each unit
@@ -94,7 +94,7 @@ less than $C - d_j$. So the worse of the two latenesses does not grow,
 and an order sorted by due date is optimal.</p>
 
 <h3 id="when-greedy-fails">When Greedy Fails</h3>
-<p data-cue="1">The exchange argument is the test: if no swap or replacement fixes a
+<p>The exchange argument is the test: if no swap or replacement fixes a
 greedy choice, the rule is probably wrong. Making change with the
 largest coin first is optimal for euro and US coins, but with coins
 $1$, $3$ and $4$ it pays $6$ as $4 + 1 + 1$ instead of $3 + 3$. A
@@ -258,8 +258,7 @@ grRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">commit to one choice at a time</text></svg><figcaption>When committing greedily is optimal, and how to prove it.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="when-greedy-fails"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">coins 1, 3, 4; make 6</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">greedy 4+1+1, best 3+3</text></svg><figcaption>Largest-coin-first fails for some coin systems.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="62.7" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="78.7" y="34.0" width="62.7" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="145.3" y="60.0" width="62.7" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Swap two neighbours out of order: the cost never gets worse.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -32,7 +32,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the next-permutation algorithm: rearranging a
+<p>This post describes the next-permutation algorithm: rearranging a
 sequence, in place, into the next one in lexicographic order. Called
 repeatedly from the sorted order, it visits every arrangement exactly
 once, and when values repeat it skips duplicates automatically, so
@@ -43,7 +43,7 @@ needs no memory beyond the sequence itself and only a few swaps on
 average.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A decreasing tail is already the last arrangement of its values, so the next permutation must change the element just before it. Replace that element with the next larger value from the tail, then put the tail in its smallest order by reversing it. The change is as small and as far right as possible, which is exactly the next one.</p>
+<p data-cue="0">A decreasing tail is already the last arrangement of its values, so the next permutation must change the element just before it. Replace that element with the next larger value from the tail, then put the tail in its smallest order by reversing it. The change is as small and as far right as possible, which is exactly the next one.</p>
 
 <h3 id="three-steps">Three Steps</h3>
 <p>The next permutation changes as little as possible at the end. A
@@ -151,7 +151,7 @@ npStart();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">1 2 3 → 1 3 2 → 2 1 3 → …</text></svg><figcaption>Step through all permutations in order, each in amortised O(1).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="70.4" width="36.0" height="15.6" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="52.0" y="39.2" width="36.0" height="46.8" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="92.0" y="8.0" width="36.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="132.0" y="23.6" width="36.0" height="62.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="172.0" y="54.8" width="36.0" height="31.2" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Find the last ascent, swap in the next larger value, reverse the tail.</figcaption></figure>
 </aside>
 </article>
       </div>

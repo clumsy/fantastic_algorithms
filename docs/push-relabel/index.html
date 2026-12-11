@@ -48,10 +48,10 @@ bipartite matching at scale, and in network design. I like it because
 water running downhill is a good enough rule to find a maximum flow.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Pour as much water as the pipes allow out of the source and let every junction hold some for a while. Water may only run to a neighbour one step lower, so a junction that is full but has no lower outlet is raised a little. Water that can still reach the sink eventually does; water that cannot keeps being raised until it is higher than the source and runs back there. What arrives at the sink is the largest possible flow.</p>
+<p data-cue="0">Pour as much water as the pipes allow out of the source and let every junction hold some for a while. Water may only run to a neighbour one step lower, so a junction that is full but has no lower outlet is raised a little. Water that can still reach the sink eventually does; water that cannot keeps being raised until it is higher than the source and runs back there. What arrives at the sink is the largest possible flow.</p>
 
 <h3 id="preflows-and-heights">Preflows and Heights</h3>
-<p data-cue="0">A <em>preflow</em> respects every edge capacity, but a vertex may
+<p>A <em>preflow</em> respects every edge capacity, but a vertex may
 receive more than it sends: the difference is its <em>excess</em>. Each
 vertex has a height $h$. The source starts at height $V$, everything else
 at $0$, and the source pushes as much as each of its edges can take.
@@ -73,7 +73,7 @@ source.</p>
 <img src="img/heights.svg" alt="a six-vertex network drawn with each vertex at its height on a vertical axis, s at height 6, t at 0; edges labelled flow over capacity, saturated ones red; vertices b and d hold excess 5 and 2; t has received 11 so far" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="bounds-and-heuristics">Bounds and Heuristics</h3>
-<p data-cue="1">Every height stays below $2V$, so there are $O(V^2)$ relabels.
+<p>Every height stays below $2V$, so there are $O(V^2)$ relabels.
 Pushes that saturate an edge number $O(VE)$, and the non-saturating ones,
 which empty a vertex, $O(V^3)$ when vertices are processed in FIFO order,
 or $O(V^2 \sqrt E)$ always taking the highest vertex. The
@@ -232,8 +232,7 @@ prExample();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="preflows-and-heights"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">push if h(u) = h(v) + 1</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">else relabel u</text></svg><figcaption>Push excess along residual edges one step down; relabel when stuck.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="bounds-and-heuristics"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">O(V²E), O(V³)</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">gap + global relabel</text></svg><figcaption>Gap and global relabelling make it the fastest in practice.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="36.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="52.0" y="47.0" width="36.0" height="39.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="92.0" y="47.0" width="36.0" height="39.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="132.0" y="60.0" width="36.0" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="172.0" y="86.0" width="36.0" height="0.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Excess flows downhill; a stuck vertex is lifted.</figcaption></figure>
 </aside>
 </article>
       </div>

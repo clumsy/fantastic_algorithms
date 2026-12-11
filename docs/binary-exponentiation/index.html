@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes binary exponentiation, also called square and
+<p>This post describes binary exponentiation, also called square and
 multiply: computing $x^n$ with about $2 \log_2 n$ multiplications
 instead of $n - 1$. It works for anything with an associative
 multiplication: integers modulo $m$, matrices, polynomials,
@@ -47,7 +47,7 @@ years ago, already computes $2^n$ this way. I like it because the binary
 digits of the exponent are the whole algorithm.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Squaring doubles the exponent, so a few squarings reach huge powers: x, x squared, x to the 4, x to the 8, and so on. Any exponent is a sum of powers of two, its binary digits, so multiplying together the squares where the digit is 1 gives the power. The same works for matrices, which turns a DP that applies one fixed linear step n times into about log n matrix products.</p>
+<p data-cue="0">Squaring doubles the exponent, so a few squarings reach huge powers: x, x squared, x to the 4, x to the 8, and so on. Any exponent is a sum of powers of two, its binary digits, so multiplying together the squares where the digit is 1 gives the power. The same works for matrices, which turns a DP that applies one fixed linear step n times into about log n matrix products.</p>
 
 <h3 id="squares-and-bits">Squares and Bits</h3>
 <p>Write $n$ in binary, $n = \sum_i b_i 2^i$. Then
@@ -68,7 +68,7 @@ shortest chain in general. Window methods, which take the bits a few at a time, 
 for the large exponents of cryptography.</p>
 
 <h3 id="matrix-powers">Matrix Powers and DP</h3>
-<p data-cue="1">A DP whose next row is a fixed linear function of the current row is
+<p>A DP whose next row is a fixed linear function of the current row is
 a matrix multiplication: $v_{t+1} = M v_t$, so $v_n = M^n v_0$. With
 binary exponentiation, $n$ steps cost $O(k^3 \log n)$ for a $k \times k$
 matrix instead of $O(k^2 n)$, which matters when $n$ is huge and $k$
@@ -220,8 +220,7 @@ beRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">x¹³ = x⁸ · x⁴ · x¹</text></svg><figcaption>xⁿ in O(log n) multiplications by squaring.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="matrix-powers"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">[1 1; 1 0]ⁿ</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">→ Fibonacci in O(log n)</text></svg><figcaption>Matrix powers turn linear recurrences into O(log n) products.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>Square for every bit; multiply in where the bit is set.</figcaption></figure>
 </aside>
 </article>
       </div>

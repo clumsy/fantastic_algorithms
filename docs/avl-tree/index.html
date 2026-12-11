@@ -48,10 +48,10 @@ replace one, such as <a href="../treap/index.html">treaps</a>,
 because its rule fits in one line and a single local move enforces it.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A search tree is only as fast as it is short, and keys that arrive in sorted order turn a plain one into a long path. An AVL tree checks, at every node on the way back up from a change, that its two sides differ in height by at most one. When a side gets two taller, a rotation lifts the tall child into its parent's place, which shortens that side by one without changing the order of the keys.</p>
+<p data-cue="0">A search tree is only as fast as it is short, and keys that arrive in sorted order turn a plain one into a long path. An AVL tree checks, at every node on the way back up from a change, that its two sides differ in height by at most one. When a side gets two taller, a rotation lifts the tall child into its parent's place, which shortens that side by one without changing the order of the keys.</p>
 
 <h3 id="search-trees-and-their-height">Search Trees and Their Height</h3>
-<p data-cue="0">In a binary search tree every key in a node's left subtree is smaller
+<p>In a binary search tree every key in a node's left subtree is smaller
 than the node's key and every key in its right subtree is larger, so a
 search goes down one path and reading the tree in order lists the keys
 sorted. Every operation costs the height of the tree. Inserting keys in
@@ -297,7 +297,7 @@ avDo('ins');
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="search-trees-and-their-height"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">height ≤ 1.44 log₂ n</text></svg><figcaption>Balance factors of −1, 0 or +1 keep the height logarithmic.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="53.0" x2="59.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="161.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Heights of siblings differ by at most one, so the tree stays shallow.</figcaption></figure>
 </aside>
 </article>
       </div>

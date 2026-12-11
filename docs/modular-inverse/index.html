@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes how to compute modular inverses: for $a$ and $m$
+<p>This post describes how to compute modular inverses: for $a$ and $m$
 with $\gcd(a, m) = 1$, the number $a^{-1}$ with $a \cdot a^{-1} \equiv 1
 \pmod m$, which makes division possible modulo $m$. One inverse costs a
 run of the extended Euclidean algorithm, or a modular exponentiation
@@ -50,10 +50,10 @@ with elliptic curves. I like it because it pays for one division and
 gets the rest by multiplying.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Inverting a number modulo m is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
+<p data-cue="0">Inverting a number modulo m is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
-<p data-cue="1">The <a href="../extended-euclid/index.html">extended Euclidean
+<p>The <a href="../extended-euclid/index.html">extended Euclidean
 algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
 $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
@@ -78,7 +78,7 @@ separately.</p>
 <img src="img/batch.svg" alt="four numbers 3, 5, 4, 7 modulo 11: prefix products 3, 4, 5, 2 computed left to right, one inversion of 2 giving 6, then a walk back right to left producing the inverses 8, 3, 9, 4" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="all-inverses-up-to-n">All Inverses up to n</h3>
-<p data-cue="2">When the numbers are $1, 2, \dots, n$ and the modulus is a prime
+<p>When the numbers are $1, 2, \dots, n$ and the modulus is a prime
 $p > n$, write $p = q i + r$ with $q = \lfloor p / i \rfloor$ and
 $r = p \bmod i < i$. Modulo $p$ that says $q i + r \equiv 0$.
 Multiplying both sides by $i^{-1} r^{-1}$ gives $q r^{-1} + i^{-1} \equiv 0$,
@@ -231,9 +231,7 @@ miRun(); miGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">a · a⁻¹ ≡ 1 mod m</text></svg><figcaption>Division modulo m: one inverse, many inverses, all inverses up to n.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="one-inverse"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">Euclid or a^(p−2)</text></svg><figcaption>One inverse: extended Euclid, or Fermat's a^(p−2) for a prime p.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="all-inverses-up-to-n"><svg data-kind="formula" class="fig" viewBox="0 0 220 41" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="12" text-anchor="middle" font-style="italic">inv[i] = −(p / i) · inv[p mod i]</text></svg><figcaption>All inverses up to n in O(n) from one recurrence.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="66.5" width="46.0" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="62.0" y="47.0" width="46.0" height="39.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="27.5" width="46.0" height="58.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="8.0" width="46.0" height="78.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Many inverses for the price of one: prefix products, then walk back.</figcaption></figure>
 </aside>
 </article>
       </div>

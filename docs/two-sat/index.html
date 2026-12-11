@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the linear-time algorithm for 2-SAT: deciding
+<p>This post describes the linear-time algorithm for 2-SAT: deciding
 whether a formula made of clauses with two literals each, such as $(a
 \lor b) \land (\lnot a \lor c)$, can be satisfied, and finding a
 satisfying assignment. General satisfiability is NP-complete, but with
@@ -45,7 +45,7 @@ choosing one of two time slots per meeting, are 2-SAT. I'm fond of it
 because a logic problem becomes a reachability question in a graph.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Each clause 'a or b' means: if a is false, b must be true, and the other way round. Draw those implications as arrows between literals. If following arrows can lead from x to not x and back again, the formula is impossible; otherwise, the order in which the groups of mutually reachable literals appear tells you which literal of each pair to make true.</p>
+<p data-cue="0">Each clause 'a or b' means: if a is false, b must be true, and the other way round. Draw those implications as arrows between literals. If following arrows can lead from x to not x and back again, the formula is impossible; otherwise, the order in which the groups of mutually reachable literals appear tells you which literal of each pair to make true.</p>
 
 <h3 id="implications">Implications</h3>
 <p>The clause $a \lor b$ says: if $a$ is false then $b$ must be true,
@@ -63,7 +63,7 @@ its negation land in the same component: then $x$ implies $\lnot x$
 and $\lnot x$ implies $x$.</p>
 
 <h3 id="choosing-values">Choosing Values</h3>
-<p data-cue="1">Otherwise, an assignment comes from the order of the components.
+<p>Otherwise, an assignment comes from the order of the components.
 Contract each component to a vertex; the result is acyclic. For every
 variable, set $x$ true when $x$'s component comes <em>after</em>
 $\lnot x$'s in topological order, and false otherwise. That never makes
@@ -182,8 +182,7 @@ tsRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">(a ∨ ¬b) ∧ (b ∨ c) ∧ …</text></svg><figcaption>Satisfiability with two literals per clause, in linear time.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="choosing-values"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">x and ¬x in one SCC</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">⇒ unsatisfiable</text></svg><figcaption>Unsatisfiable exactly when a variable and its negation share a component.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="84.5" y1="17.0" x2="133.5" y2="17.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="135.5" y1="63.0" x2="86.5" y2="63.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><circle cx="75.5" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="144.5" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="75.5" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="144.5" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>A clause of two literals is two implications, one each way.</figcaption></figure>
 </aside>
 </article>
       </div>

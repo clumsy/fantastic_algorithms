@@ -46,7 +46,7 @@ the edges of a polytope uphill, becomes a few lines of row operations on
 a table.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>The points that satisfy a set of linear inequalities form a polytope, and a linear objective is best at one of its corners. Start at a corner and keep stepping to a neighbouring corner that is better. Since the polytope is convex, a corner with no better neighbour is the best of all. Each step is a row operation on a table of the constraints: one variable rises from zero until another drops to zero.</p>
+<p data-cue="0">The points that satisfy a set of linear inequalities form a polytope, and a linear objective is best at one of its corners. Start at a corner and keep stepping to a neighbouring corner that is better. Since the polytope is convex, a corner with no better neighbour is the best of all. Each step is a row operation on a table of the constraints: one variable rises from zero until another drops to zero.</p>
 
 <h3 id="vertices-and-edges">Vertices and Edges</h3>
 <p>The feasible region, the points satisfying all the constraints, is a
@@ -62,7 +62,7 @@ first depends on the pivoting rule:</p>
 <img src="img/polygon.svg" alt="a five-sided feasible region with corners (0,0), (4,0), (4,3), (2,6) and (0,6); Bland's rule walks (0,0) to (4,0) to (4,3) to (2,6), the largest coefficient rule walks (0,0) to (0,6) to (2,6)" style="display: block; width: 60%; margin: 2em auto;"/>
 
 <h3 id="the-tableau">The Tableau</h3>
-<p data-cue="0">Add a slack variable $s_i \ge 0$ to each inequality to make it an
+<p>Add a slack variable $s_i \ge 0$ to each inequality to make it an
 equation, $a_i^\top x + s_i = b_i$. When $b \ge 0$, setting $x = 0$
 and $s = b$ is a vertex. The variables are split into $m$ <em>basic</em>
 ones, which the equations determine, and $n$ <em>nonbasic</em> ones, held
@@ -79,7 +79,7 @@ the new basis. This is one step along one edge, $O(mn)$ arithmetic.
 When no reduced cost is positive, the vertex is optimal.</p>
 
 <h3 id="cycling-and-blands-rule">Cycling and Bland's Rule</h3>
-<p data-cue="1">Dantzig's rule enters the variable with the largest reduced cost. It
+<p>Dantzig's rule enters the variable with the largest reduced cost. It
 usually does well, but at a <em>degenerate</em> vertex, where more than
 $n$ constraints are tight, a pivot can move zero distance: the basis
 changes, the point doesn't. A sequence of such pivots can come back to
@@ -328,8 +328,7 @@ sxTextbook();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-tableau"><svg data-kind="formula" class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">x_B = B⁻¹b − B⁻¹N x_N</text><text x="110.0" y="48.0" font-size="11" text-anchor="middle">swap one in, one out</text></svg><figcaption>A pivot swaps one basic variable for one non-basic one.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="cycling-and-blands-rule"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">smallest index enters</text></svg><figcaption>Bland's rule picks the lowest-index candidate and never cycles.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="72.4,92.6 138.2,92.6 147.6,55.0 119.4,22.1 72.4,36.2" fill="none" stroke="red" stroke-width="1.8"/><circle cx="72.4" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="55.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="119.4" cy="22.1" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="72.4" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The best point is a corner; walk uphill along the edges.</figcaption></figure>
 </aside>
 </article>
       </div>

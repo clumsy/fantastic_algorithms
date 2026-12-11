@@ -42,7 +42,7 @@ like it should need sorting, and here it's a walk down a tree of bit
 vectors.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Instead of storing the values, store one bit per value at each level: is it in the lower or the upper half of the remaining range? Splitting by that bit and repeating gives a tree in which a range of positions maps to a range at the next level. Questions such as “the k-th smallest in this range” walk down one level at a time, using only counts of bits.</p>
+<p data-cue="0">Instead of storing the values, store one bit per value at each level: is it in the lower or the upper half of the remaining range? Splitting by that bit and repeating gives a tree in which a range of positions maps to a range at the next level. Questions such as “the k-th smallest in this range” walk down one level at a time, using only counts of bits.</p>
 
 <h3 id="one-bit-per-level">One Bit per Level</h3>
 <p>The root holds the whole sequence. Split the value range in half:
@@ -58,7 +58,7 @@ shown for reading. There are $\lceil \log_2 \sigma \rceil$ levels of
 $n$ bits each.</p>
 
 <h3 id="ranges-map-to-ranges">Ranges Map to Ranges</h3>
-<p data-cue="0">The tree works because a range of positions in a node maps to a
+<p>The tree works because a range of positions in a node maps to a
 range in each child. If positions $[l, r)$ of a node contain $z$ zeros,
 the zeros among them occupy a contiguous range of the left child,
 starting at the number of zeros before $l$. That count, the
@@ -208,7 +208,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="ranges-map-to-ranges"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">[l, r) ↦ [rank₀ l, rank₀ r)</text></svg><figcaption>A range at one level maps to a range in a child by two rank queries.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="11.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="36.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="33.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="136.5" y="33.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="161.5" y="33.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="186.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>One bit per value per level: lower half or upper half?</figcaption></figure>
 </aside>
 </article>
       </div>

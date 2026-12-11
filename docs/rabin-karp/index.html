@@ -43,10 +43,10 @@ compares many windows at once, and underlies plagiarism detection and
 string comparison into arithmetic.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Instead of comparing the pattern with every window letter by letter, compare one number: a hash of each. Sliding the window by one letter updates its hash with a single subtraction, multiplication and addition. Equal hashes are only a hint, so the letters are checked then, and with a randomly chosen hash such false alarms almost never happen.</p>
+<p data-cue="0">Instead of comparing the pattern with every window letter by letter, compare one number: a hash of each. Sliding the window by one letter updates its hash with a single subtraction, multiplication and addition. Equal hashes are only a hint, so the letters are checked then, and with a randomly chosen hash such false alarms almost never happen.</p>
 
 <h3 id="a-rolling-hash">A Rolling Hash</h3>
-<p data-cue="0">Read a window of $m$ characters as a number in base $b$, modulo a
+<p>Read a window of $m$ characters as a number in base $b$, modulo a
 prime $q$:
 $$ h(s_i \ldots s_{i+m-1}) = \left(s_i b^{m-1} + s_{i+1} b^{m-2} + \cdots + s_{i+m-1}\right) \bmod q. $$
 Sliding the window by one drops the leading character and appends a
@@ -62,7 +62,7 @@ $13$ (red): a <em>spurious hit</em>, caught by comparing the
 characters.</p>
 
 <h3 id="choosing-the-base">Choosing the Base</h3>
-<p data-cue="1">With a large prime $q$ and a base $b$ chosen <em>at random</em>,
+<p>With a large prime $q$ and a base $b$ chosen <em>at random</em>,
 two different strings of length $m$ collide with probability at most
 about $m / q$: their difference is a polynomial in $b$ of degree below
 $m$, which has fewer than $m$ roots modulo $q$. With $q = 2^{31} - 1$
@@ -76,7 +76,7 @@ integer a JavaScript double holds exactly, by splitting the multiplier
 into $16$-bit halves.</p>
 
 <h3 id="beyond-one-pattern">Beyond One Pattern</h3>
-<p data-cue="2">Because a window's hash does not depend on the pattern, all windows
+<p>Because a window's hash does not depend on the pattern, all windows
 of the text can be hashed once and put in a set. That finds a
 substring of length $L$ that occurs twice in linear expected time, and
 with a binary search on $L$ gives the longest repeated substring in
@@ -204,9 +204,7 @@ rkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="a-rolling-hash"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">H ← (H − c₀ bᵐ⁻¹) b + cₘ</text></svg><figcaption>Slide the window by removing one character and adding one: O(1).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="choosing-the-base"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">P[collision] ≤ m / q</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">b random mod a prime q</text></svg><figcaption>A random base modulo a large prime makes collisions improbable for any input.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="beyond-one-pattern"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">all windows of length L</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">in one hash set</text></svg><figcaption>Hash every window into a set to find repeats and many patterns at once.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="43.5,39.0 47.5,33.0 51.5,39.0" fill="red" stroke="red" stroke-width="1.5"/><polygon points="118.5,39.0 122.5,33.0 126.5,39.0" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Slide the window: remove one character, add one, hash in O(1).</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes HyperLogLog, which estimates the number of
+<p>This post describes HyperLogLog, which estimates the number of
 distinct elements in a stream (its <em>cardinality</em>) using a
 fixed, tiny amount of memory. With $12$&thinsp;KB it counts billions of
 distinct items to within about $1\%$. Counting exactly needs memory
@@ -43,7 +43,7 @@ because it replaces that memory with a single observation about random
 bits.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>If you flip coins and once saw ten heads in a row, you have probably flipped about a thousand times. Hash each item and look at how many zeros its hash starts with: the longest run seen says roughly how many different items there were, and repeats change nothing. One run is a noisy guess, so split the items into many groups by their hash, keep the longest run of each, and average the guesses.</p>
+<p data-cue="0">If you flip coins and once saw ten heads in a row, you have probably flipped about a thousand times. Hash each item and look at how many zeros its hash starts with: the longest run seen says roughly how many different items there were, and repeats change nothing. One run is a noisy guess, so split the items into many groups by their hash, keep the longest run of each, and average the guesses.</p>
 
 <h3 id="leading-zeros">Leading Zeros</h3>
 <p>Hash each element to a string of bits that look uniformly random.
@@ -298,7 +298,7 @@ addItems(10000);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">count 10⁹ distinct</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">in 1.5 KB</text></svg><figcaption>Count distinct items with a few kilobytes and 2% error.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>A long run of leading zeros means many distinct items were seen.</figcaption></figure>
 </aside>
 </article>
       </div>

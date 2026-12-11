@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Fermat's little theorem, $a^{p-1} \equiv 1 \pmod p$
+<p>This post describes Fermat's little theorem, $a^{p-1} \equiv 1 \pmod p$
 for a prime $p$ and any $a$ it does not divide, and Euler's extension
 $a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ coprime to $n$. Pierre de
 Fermat stated the first in a letter in 1640 without proof. Leonhard Euler
@@ -49,10 +49,10 @@ the theorem because its proof is a single observation about multiplying
 every residue by $a$.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Multiplying all the nonzero remainders modulo a prime by the same number only shuffles them, so the product of the list is unchanged; cancelling it shows that the number raised to p − 1 is 1. Equivalently, repeated multiplication by a number walks around a cycle of remainders whose length divides p − 1. That one fact gives inverses as powers, lets huge exponents be reduced, and is the reason RSA decryption undoes encryption.</p>
+<p data-cue="0">Multiplying all the nonzero remainders modulo a prime by the same number only shuffles them, so the product of the list is unchanged; cancelling it shows that the number raised to p − 1 is 1. Equivalently, repeated multiplication by a number walks around a cycle of remainders whose length divides p − 1. That one fact gives inverses as powers, lets huge exponents be reduced, and is the reason RSA decryption undoes encryption.</p>
 
 <h3 id="why-it-holds">Why It Holds</h3>
-<p data-cue="1">Modulo a prime $p$, multiplying the nonzero residues
+<p>Modulo a prime $p$, multiplying the nonzero residues
 $1, 2, \ldots, p - 1$ by $a$ only shuffles them, since $ax \equiv ay$
 forces $x \equiv y$. So the products of the two lists are equal:
 $a^{p-1}(p-1)! \equiv (p-1)!$, and $(p-1)!$ can be cancelled because it
@@ -71,7 +71,7 @@ order of the base sets the size of the group that Diffie-Hellman works
 in, which is why it uses a generator of a large subgroup.</p>
 
 <h3 id="what-it-is-used-for">What It Is Used For</h3>
-<ul data-cue="2">
+<ul>
 <li><em>Inverses</em>: $a \cdot a^{p-2} = a^{p-1} \equiv 1$, so
 $a^{-1} \equiv a^{p-2} \pmod p$, about $2\log_2 p$ multiplications by
 square and multiply, with no extended Euclid.</li>
@@ -235,9 +235,7 @@ feRun(); feTest();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 48" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="19" text-anchor="middle" font-style="italic">aᵖ⁻¹ ≡ 1 mod p</text></svg><figcaption>Powers modulo a prime cycle back to 1.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-it-holds"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">{a, 2a, …, (p−1)a}</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">is {1, …, p−1} again</text></svg><figcaption>Multiplying by a permutes the nonzero residues.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="what-it-is-used-for"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">a⁻¹ = aᵖ⁻²</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">primality tests, RSA</text></svg><figcaption>Inverses, primality tests and RSA all rest on it.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="112.9" x2="151.5" y2="88.9" stroke="#999999" stroke-width="1.6"/><line x1="151.5" y1="88.9" x2="151.5" y2="41.1" stroke="#999999" stroke-width="1.6"/><line x1="151.5" y1="41.1" x2="110.0" y2="17.1" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="17.1" x2="68.5" y2="41.1" stroke="#999999" stroke-width="1.6"/><line x1="68.5" y1="41.1" x2="68.5" y2="88.9" stroke="#999999" stroke-width="1.6"/><line x1="68.5" y1="88.9" x2="110.0" y2="112.9" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="112.9" x2="151.5" y2="41.1" stroke="blue" stroke-width="1.6"/><line x1="151.5" y1="41.1" x2="68.5" y2="41.1" stroke="blue" stroke-width="1.6"/><line x1="68.5" y1="41.1" x2="110.0" y2="112.9" stroke="blue" stroke-width="1.6"/><circle cx="110.0" cy="112.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="151.5" cy="88.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="151.5" cy="41.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="17.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="68.5" cy="41.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="68.5" cy="88.9" r="4.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Powers go round a cycle that closes after p − 1 steps.</figcaption></figure>
 </aside>
 </article>
       </div>

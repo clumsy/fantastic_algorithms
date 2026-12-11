@@ -48,10 +48,10 @@ the one usually written in practice. I like it because a region nobody describes
 checking corners at the two ends of a list.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Each rule cuts the plane in two and keeps one side. Walk around the rules in order of the direction they face, the same order in which they would appear around the edge of the answer. Keep a list of the rules that still form part of the edge; when a new rule cuts off the corner where the last two meet, the last one no longer matters, so drop it, and check the other end of the list the same way.</p>
+<p data-cue="0">Each rule cuts the plane in two and keeps one side. Walk around the rules in order of the direction they face, the same order in which they would appear around the edge of the answer. Keep a list of the rules that still form part of the edge; when a new rule cuts off the corner where the last two meet, the last one no longer matters, so drop it, and check the other end of the list the same way.</p>
 
 <h3 id="sorting-by-angle">Sorting by Angle</h3>
-<p data-cue="0">Represent each half-plane by a directed line, with the allowed side on
+<p>Represent each half-plane by a directed line, with the allowed side on
 its left, and sort the lines by the angle of their direction. Around the
 boundary of the final convex region the edges appear in exactly this
 angular order, so the region can be built by scanning the sorted lines
@@ -207,7 +207,7 @@ hpInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="sorting-by-angle"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">sort by angle</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">a deque of edges</text></svg><figcaption>Sort the half-planes by angle and keep a deque of the useful ones.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="81.8,83.2 138.2,78.5 142.9,36.2 100.6,22.1 77.1,50.3" fill="none" stroke="red" stroke-width="1.8"/><circle cx="81.8" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="78.5" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="142.9" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="100.6" cy="22.1" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="77.1" cy="50.3" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Every inequality cuts the plane; what survives is convex.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -43,7 +43,7 @@ in practice: Redis sorted sets and the LevelDB and RocksDB memtables
 are skip lists.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A sorted list is slow to search because you must walk it one element at a time. Promote about half the elements to a second lane that skips the others, half of those to a third lane, and so on, by flipping a coin for each new element. A search runs along the top lane until it would overshoot, drops a lane, and repeats, so it crosses only a few elements per lane.</p>
+<p data-cue="0">A sorted list is slow to search because you must walk it one element at a time. Promote about half the elements to a second lane that skips the others, half of those to a third lane, and so on, by flipping a coin for each new element. A search runs along the top lane until it would overshoot, drops a lane, and repeats, so it crosses only a few elements per lane.</p>
 
 <h3 id="linked-lists">Linked Lists</h3>
 <p>A sorted linked list keeps its keys in order, so inserting is cheap
@@ -67,7 +67,7 @@ on a linked list.</p>
 pattern would change the heights of every tower after it.</p>
 
 <h3 id="flipping-coins">Flipping Coins</h3>
-<p data-cue="0">Pugh's observation is that the pattern doesn't need to be exact.
+<p>Pugh's observation is that the pattern doesn't need to be exact.
 When a key is inserted, give it height $1$, then keep flipping a coin
 and add a level for each heads. A tower reaches height $h$ with
 probability $2^{-(h-1)}$, so on average half the towers reach level
@@ -352,7 +352,7 @@ doSearch();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="flipping-coins"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">level ≥ i with chance 2⁻ⁱ</text></svg><figcaption>Each node gets a random height by coin flips.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>Express lanes over a sorted list, built by coin flips.</figcaption></figure>
 </aside>
 </article>
       </div>

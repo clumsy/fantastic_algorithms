@@ -41,7 +41,7 @@ these because the difference between right, wrong and "something else
 entirely" is the upper bound of one random number.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Fisher-Yates shuffles by filling positions from the end, each with a random element from those not placed yet. Sattolo's one-character change forbids an element from staying where it is at its step. That small restriction guarantees a single cycle: following “where does this element go” from any start visits every element before coming back.</p>
+<p data-cue="0">Fisher-Yates shuffles by filling positions from the end, each with a random element from those not placed yet. Sattolo's one-character change forbids an element from staying where it is at its step. That small restriction guarantees a single cycle: following “where does this element go” from any start visits every element before coming back.</p>
 
 <h3 id="fisher-yates">Fisher-Yates</h3>
 <p>Fill the array from the back. Position $n-1$ gets a uniformly
@@ -62,7 +62,7 @@ Yates's original 1938 method was for shuffling by hand: strike out a
 random remaining number from a list and write it down.</p>
 
 <h3 id="the-naive-shuffle">The Naive Shuffle</h3>
-<p data-cue="0">The version that's easy to write by mistake swaps each position
+<p>The version that's easy to write by mistake swaps each position
 with <em>any</em> position:</p>
 <pre><code>for i in 0 .. n-1:
     j = random integer in [0, n)     # should be [0, i] (or [i, n))
@@ -267,7 +267,7 @@ never produce.</p>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-naive-shuffle"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">nⁿ choice sequences</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">n! permutations</text></svg><figcaption>Swapping with any position: nⁿ is not divisible by n!, so some come up more.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="112.9" x2="151.5" y2="88.9" stroke="red" stroke-width="1.6"/><line x1="151.5" y1="88.9" x2="151.5" y2="41.1" stroke="red" stroke-width="1.6"/><line x1="151.5" y1="41.1" x2="110.0" y2="17.1" stroke="red" stroke-width="1.6"/><line x1="110.0" y1="17.1" x2="68.5" y2="41.1" stroke="red" stroke-width="1.6"/><line x1="68.5" y1="41.1" x2="68.5" y2="88.9" stroke="red" stroke-width="1.6"/><line x1="68.5" y1="88.9" x2="110.0" y2="112.9" stroke="red" stroke-width="1.6"/><circle cx="110.0" cy="112.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="151.5" cy="88.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="151.5" cy="41.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="17.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="68.5" cy="41.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="68.5" cy="88.9" r="4.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Nobody may stay put at their step, so everyone ends up in one cycle.</figcaption></figure>
 </aside>
 </article>
       </div>

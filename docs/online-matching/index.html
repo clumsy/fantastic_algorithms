@@ -50,10 +50,10 @@ it. I like it because choosing a random order once, before anything
 happens, beats any clever decisions made along the way.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>When people arrive one by one and each must be given a seat on the spot, handing out any free seat wastes seats a later arrival needed. Shuffling the seats once, before anyone arrives, and always handing out the free seat that came first in the shuffle protects against an unlucky pattern of arrivals: on average it fills about 63% as many seats as the best plan made with hindsight, and nothing that has to decide on the spot can promise more.</p>
+<p data-cue="0">When people arrive one by one and each must be given a seat on the spot, handing out any free seat wastes seats a later arrival needed. Shuffling the seats once, before anyone arrives, and always handing out the free seat that came first in the shuffle protects against an unlucky pattern of arrivals: on average it fills about 63% as many seats as the best plan made with hindsight, and nothing that has to decide on the spot can promise more.</p>
 
 <h3 id="greedy-gets-half">Greedy Gets Half</h3>
-<p data-cue="0">Greedy never leaves an arriving vertex unmatched while it has a free
+<p>Greedy never leaves an arriving vertex unmatched while it has a free
 neighbour, so its matching is <em>maximal</em>: every edge of a maximum
 matching touches a greedy edge, and a greedy edge touches at most two of
 them, so greedy has at least half as many edges. The bound is tight. Take
@@ -63,7 +63,7 @@ taking slot $i$ matches everyone, but a greedy that takes the
 second half needed, and matches only $n/2$.</p>
 
 <h3 id="ranking">Ranking</h3>
-<p data-cue="1">Ranking draws a uniformly random permutation of the slots before any
+<p>Ranking draws a uniformly random permutation of the slots before any
 user arrives, and matches each arrival to its free neighbour that comes
 first in that permutation. The analysis (later simplified by Birnbaum
 and Mathieu, and others) shows that each edge of a maximum matching is
@@ -182,8 +182,7 @@ rkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="greedy-gets-half"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">greedy ≥ ½ OPT</text></svg><figcaption>Any maximal matching is at least half the maximum.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="ranking"><svg data-kind="formula" class="fig" viewBox="0 0 220 47" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="18" text-anchor="middle" font-style="italic">1 − 1/e ≈ 0.63</text></svg><figcaption>Ranking: a random order of the offline side, then greedy; 1 − 1/e of the optimum.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="134.0" y1="17.0" x2="86.0" y2="17.0" stroke="red" stroke-width="2"/><line x1="134.0" y1="50.0" x2="86.0" y2="50.0" stroke="red" stroke-width="2"/><line x1="134.0" y1="83.0" x2="86.0" y2="83.0" stroke="black" stroke-width="1.2"/><circle cx="77.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="77.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="77.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Decide each arrival on the spot; a random order guards against the worst.</figcaption></figure>
 </aside>
 </article>
       </div>

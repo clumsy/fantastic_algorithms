@@ -48,10 +48,10 @@ it because one swap turns a puzzle into an impossible one, and parity
 says why.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Read the tiles in rows and count how many pairs are out of order. Sliding a tile sideways leaves the reading order alone; sliding it up or down hops it over a row's worth of tiles, which on a 4-wide board flips whether that count is odd or even, while the gap also changes row. So the count plus the gap's row never changes from odd to even, and a position on the wrong side of that can never become the solved one.</p>
+<p data-cue="0">Read the tiles in rows and count how many pairs are out of order. Sliding a tile sideways leaves the reading order alone; sliding it up or down hops it over a row's worth of tiles, which on a 4-wide board flips whether that count is odd or even, while the gap also changes row. So the count plus the gap's row never changes from odd to even, and a position on the wrong side of that can never become the solved one.</p>
 
 <h3 id="parity">Parity</h3>
-<p data-cue="0">Read the tiles row by row, skipping the gap, and count the
+<p>Read the tiles row by row, skipping the gap, and count the
 <em>inversions</em>: pairs of tiles in the wrong order. The solved board
 has none. Sliding a tile left or right does not change the reading order,
 so it keeps the count. Sliding a tile up or down moves it past the
@@ -202,7 +202,7 @@ fpInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="parity"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">inversions + blank row</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">parity is invariant</text></svg><figcaption>Every move keeps a parity; half the arrangements are unreachable.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="75.0" y="6.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="6.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="6.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="75.0" y="23.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="23.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="23.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="23.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="75.0" y="41.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="41.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="41.0" width="17.5" height="17.5" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="41.0" width="17.5" height="17.5" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="75.0" y="58.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="58.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="58.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="58.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Every move keeps a parity, so a single swap can never be undone.</figcaption></figure>
 </aside>
 </article>
       </div>

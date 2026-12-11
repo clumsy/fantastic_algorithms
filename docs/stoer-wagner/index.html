@@ -47,7 +47,7 @@ Ibaraki's method. I'm fond of it because each phase finds a minimum
 cut, just not between vertices you get to choose.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Grow a group of vertices by always pulling in the one most strongly tied to the group. The last vertex left out is the hardest to separate from the rest only through its own edges, and that turns out to be the cheapest way to separate it from the vertex pulled in just before it. Either the best cut of the whole graph separates those two, and you have found it, or it doesn't, and you can glue them together and repeat on a smaller graph.</p>
+<p data-cue="0">Grow a group of vertices by always pulling in the one most strongly tied to the group. The last vertex left out is the hardest to separate from the rest only through its own edges, and that turns out to be the cheapest way to separate it from the vertex pulled in just before it. Either the best cut of the whole graph separates those two, and you have found it, or it doesn't, and you can glue them together and repeat on a smaller graph.</p>
 
 <h3 id="maximum-adjacency-order">Maximum Adjacency Order</h3>
 <p>A phase starts from any vertex and grows a set $A$ one vertex at a
@@ -67,7 +67,7 @@ $5, 7, 7, 4, 8, 7, 5$, and the minimum, $4$, separates $\{3, 4, 7, 8\}$:</p>
 <img src="img/graph.svg" alt="an eight-vertex weighted graph in two rows; the minimum cut of weight 4, edges of weight 3 and 1, separates vertices 3, 4, 7 and 8" style="display: block; width: 60%; margin: 2em auto;"/>
 
 <h3 id="why-the-lemma-holds">Why the Lemma Holds</h3>
-<p data-cue="0">Take any cut $C$ separating $s$ from $t$, and call a vertex
+<p>Take any cut $C$ separating $s$ from $t$, and call a vertex
 <em>active</em> if it lies on the other side of $C$ from the vertex added
 just before it. By induction over the active vertices, each one's
 connection to the set before it is at most the weight of the edges of
@@ -198,7 +198,7 @@ swPaper();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-the-lemma-holds"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">cut(last) = min s-t cut</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">merge s, t, repeat</text></svg><figcaption>Record that cut, merge the last two vertices, and repeat n − 1 times.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="73.0" y1="17.0" x2="101.0" y2="17.0" stroke="black" stroke-width="1.2"/><line x1="64.0" y1="26.0" x2="64.0" y2="54.0" stroke="black" stroke-width="1.2"/><line x1="110.0" y1="26.0" x2="110.0" y2="54.0" stroke="black" stroke-width="1.2"/><line x1="73.0" y1="63.0" x2="101.0" y2="63.0" stroke="black" stroke-width="1.2"/><line x1="119.0" y1="17.0" x2="147.0" y2="17.0" stroke="red" stroke-width="2"/><line x1="119.0" y1="63.0" x2="147.0" y2="63.0" stroke="red" stroke-width="2"/><line x1="156.0" y1="26.0" x2="156.0" y2="54.0" stroke="black" stroke-width="1.2"/><circle cx="64.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="64.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Add vertices by strongest connection; the last one's cut is minimal.</figcaption></figure>
 </aside>
 </article>
       </div>

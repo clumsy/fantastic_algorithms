@@ -23,8 +23,8 @@ demo code copied from `docs/tools/cores/<post>.js`; the other posts are
 edited in place. Every post's Intuition and Complexity sections come from
 `docs/tools/intuition.py` and `docs/tools/complexity.py`, its links to
 related posts from `docs/tools/related.py`, its "Read first" and "Leads to"
-line from `docs/tools/prereqs.py`, its margin cues (small drawings with a
-caption, shown beside their paragraphs by `docs/cue.js`) from
+line from `docs/tools/prereqs.py`, its margin cues (small pictures with a
+one-line caption to help the intuition, shown beside their paragraphs by `docs/cue.js`) from
 `docs/tools/cues.py`, drawn with `docs/tools/cuelib.py`, the complexity cheat sheet
 (`docs/complexity.html`) from `complexity.py`, and the reading-order map
 (`docs/reading-paths.html`) from `prereqs.py`, which must stay a DAG with no

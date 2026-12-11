@@ -50,7 +50,7 @@ compression: the coder is a few lines that never change, and everything
 clever is in predicting the next symbol.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Picture the numbers from 0 to 1 and give each symbol a slice as wide as its probability. Coding a symbol means zooming into its slice and slicing that again for the next symbol. A likely symbol barely shrinks the interval and an unlikely one shrinks it a lot, so the final width is the probability of the whole message, and writing down a number inside it takes as many bits as the message carries, fractions of bits included.</p>
+<p data-cue="0">Picture the numbers from 0 to 1 and give each symbol a slice as wide as its probability. Coding a symbol means zooming into its slice and slicing that again for the next symbol. A likely symbol barely shrinks the interval and an unlikely one shrinks it a lot, so the final width is the probability of the whole message, and writing down a number inside it takes as many bits as the message carries, fractions of bits included.</p>
 
 <h3 id="a-message-is-an-interval">A Message Is an Interval</h3>
 <p>Start with the interval $[0, 1)$ and split it into one part per
@@ -73,7 +73,7 @@ $100{,}000$ tosses the demo's code used $0.289$ bits per toss, where
 Huffman needs $1$.</p>
 
 <h3 id="finite-precision">Finite Precision</h3>
-<p data-cue="0">The exact interval needs more and more digits. The integer coder keeps
+<p>The exact interval needs more and more digits. The integer coder keeps
 the bounds as $32$-bit integers $\text{low}$ and $\text{high}$, scaled so
 that $[0, 2^{32})$ stands for $[0, 1)$, and narrows them with integer
 arithmetic. Whenever both bounds are in the lower half, the next bit of
@@ -94,7 +94,7 @@ $2^{16}$: the products then stay below $2^{48}$ and are exact even in a
 JavaScript double.</p>
 
 <h3 id="models">Models</h3>
-<p data-cue="1">The coder only needs, for each symbol, its share of the current
+<p>The coder only needs, for each symbol, its share of the current
 interval: a cumulative count range $[\text{cum}_s, \text{cum}_{s+1})$ out of
 a total. Where that comes from is the <em>model</em>, and any model that
 the decoder can reproduce works.</p>
@@ -339,8 +339,7 @@ acRun(); acCoin();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="finite-precision"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">shift out settled bits</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">track pending ones</text></svg><figcaption>Emit leading bits as soon as they are settled; carry the undecided ones.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="models"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">adaptive counts</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">→ better shares</text></svg><figcaption>Better probability models give narrower intervals and shorter output.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="86.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="33.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></svg><figcaption>A message is a smaller and smaller interval.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Freivalds' algorithm, which checks whether a
+<p>This post describes Freivalds' algorithm, which checks whether a
 claimed matrix product is correct without computing the product.
 Multiplying two $n \times n$ matrices the schoolbook way costs $n^3$
 multiplications; checking the claimed answer $C$ costs $3n^2$ per round,
@@ -43,10 +43,10 @@ I'm fond of it because verifying is often far cheaper than computing,
 and this is the cleanest example of that.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Checking an answer can be far cheaper than computing it. If two matrices are equal, they do the same thing to every vector, so test them on one random vector instead of comparing them entry by entry. A wrong answer has to get lucky to pass, and it gets lucky at most half the time, so a few tests are as good as a proof.</p>
+<p data-cue="0">Checking an answer can be far cheaper than computing it. If two matrices are equal, they do the same thing to every vector, so test them on one random vector instead of comparing them entry by entry. A wrong answer has to get lucky to pass, and it gets lucky at most half the time, so a few tests are as good as a proof.</p>
 
 <h3 id="one-random-vector">One Random Vector</h3>
-<p data-cue="1">If $AB = C$, then $A(Bx) = Cx$ for every vector $x$. Pick $x$ at
+<p>If $AB = C$, then $A(Bx) = Cx$ for every vector $x$. Pick $x$ at
 random with entries $0$ or $1$ and compare the two sides. Each side is
 a matrix-vector product, so the comparison costs three of those, never
 a matrix-matrix product. Here $C$ is wrong in one entry, row $2$,
@@ -59,7 +59,7 @@ caught exactly when $x_j = 1$, half of the time; the demo's code caught
 one in $49.3\%$ of $4{,}000$ single rounds.</p>
 
 <h3 id="why-one-half">Why One Half</h3>
-<p data-cue="2">Let $D = AB - C$. The check fails to notice exactly when $Dx = 0$.
+<p>Let $D = AB - C$. The check fails to notice exactly when $Dx = 0$.
 If $D$ is not zero, some entry $d_{ij} \neq 0$. Fix every entry of
 $x$ except $x_j$. The $i$-th entry of $Dx$ is then $d_{ij} x_j$ plus a
 constant, and at most one of the two choices $x_j = 0$ or $x_j = 1$
@@ -179,9 +179,7 @@ fvBuild();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">A · B ≟ C</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">in O(n²)</text></svg><figcaption>Check a matrix product without multiplying.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="one-random-vector"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">A(Br) = Cr ?</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">r random in {0, 1}ⁿ</text></svg><figcaption>Multiply both sides by a random 0/1 vector: three products of a matrix and a vector.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="why-one-half"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">P[miss] ≤ 1/2</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">k rounds: 2⁻ᵏ</text></svg><figcaption>A wrong product is caught at least half the time; repeat to be sure.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="103.6" y1="56.6" x2="71.8" y2="24.8" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="110.0" y1="54.0" x2="110.0" y2="28.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="116.4" y1="56.6" x2="148.2" y2="24.8" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><circle cx="64.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Equal matrices do the same thing to every vector: test one random one.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -60,7 +60,7 @@ triangle $1, 3, 4$ averages $4/3$, the triangle $0, 1, 2$ averages $2$.</p>
 <div class="cue-moved" data-section="walks-of-exactly-k-edges"><img src="img/graph.svg" alt="a weighted digraph of five vertices; the cycle 0, 1, 3, 4, 2 has the smallest mean" style="display: block; width: 50%; margin: 2em auto;"/></div><!-- /cue-moved -->
 
 <h3 id="why-it-works">Why It Works</h3>
-<p data-cue="1">Subtracting the same constant from every edge weight shifts every
+<p>Subtracting the same constant from every edge weight shifts every
 cycle mean by that constant, and shifts the formula by it too. So
 assume $\mu = 0$; we must show the formula gives $0$. With no negative
 cycle, the lightest walks of any length are bounded below by
@@ -219,7 +219,6 @@ mmRun();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="walks-of-exactly-k-edges"><img src="img/graph.svg" alt="a weighted digraph of five vertices; the cycle 0, 1, 3, 4, 2 has the smallest mean" style="display: block; width: 100%;"/><figcaption>D_k(v): the lightest walk of exactly k edges ending at v.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-it-works"><svg data-kind="formula" class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">μ = min_v max_k</text><text x="110.0" y="48.0" font-size="11" text-anchor="middle">(Dₙ(v) − Dₖ(v)) / (n − k)</text></svg><figcaption>Karp's formula reads the minimum mean off the table of walk lengths.</figcaption></figure>
 </aside>
 </article>
       </div>

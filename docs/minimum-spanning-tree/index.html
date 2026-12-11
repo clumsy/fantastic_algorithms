@@ -49,7 +49,7 @@ travelling salesman, and, with random weights, the contractions of
 because the three algorithms look so different and one argument covers them all.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Split the vertices into two groups any way you like. The cheapest edge between the groups can always be part of a cheapest network, because any network that avoids it has some other edge across the split, and swapping that one for the cheapest cannot cost more. Kruskal, Prim and Borůvka are three orders for picking such edges until everything is connected.</p>
+<p data-cue="0">Split the vertices into two groups any way you like. The cheapest edge between the groups can always be part of a cheapest network, because any network that avoids it has some other edge across the split, and swapping that one for the cheapest cannot cost more. Kruskal, Prim and Borůvka are three orders for picking such edges until everything is connected.</p>
 
 <h3 id="the-cut-property">The Cut Property</h3>
 <p>Split the vertices into two non-empty sides, any way at all. This is a cut, and the
@@ -71,7 +71,7 @@ several, all of the same weight. Breaking ties by edge index, as the code here d
 makes the three algorithms return the same tree.</p>
 
 <h3 id="three-algorithms">Three Algorithms</h3>
-<ul data-cue="0">
+<ul>
 <li><em>Kruskal</em> sorts the edges by weight and takes each edge whose ends
 are not yet connected. A <a href="../union-find/index.html">union-find</a>
 structure answers "already connected?" in near-constant time, so sorting
@@ -100,7 +100,7 @@ could each pick a different one and close a cycle, and comparing equal weights b
 prevents this.</p>
 
 <h3 id="variants">Variants</h3>
-<ul data-cue="1">
+<ul>
 <li><em>Maximum spanning tree</em>: negate the weights, or sort the other way.
 The maximum tree's path between two vertices has the widest bottleneck of any
 path, which answers widest-path queries for all pairs at once.</li>
@@ -342,8 +342,7 @@ msRun('kruskal'); msStep(1e9);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="three-algorithms"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="4.0" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="34.7" y="27.0" font-size="12" text-anchor="middle">Kruskal</text><line x1="66.3" y1="23.0" x2="78.3" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="79.3" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="110.0" y="27.0" font-size="12" text-anchor="middle">Prim</text><line x1="141.7" y1="23.0" x2="153.7" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="154.7" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="185.3" y="27.0" font-size="12" text-anchor="middle">Borůvka</text></svg><figcaption>Kruskal by sorted edges, Prim by a growing tree, Borůvka by rounds.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="variants"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">second best: one swap</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">clustering: stop at k</text></svg><figcaption>The second-best tree, maximum trees, clustering, Euclidean trees.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="96.0" y1="17.0" x2="124.0" y2="17.0" stroke="red" stroke-width="2"/><line x1="87.0" y1="26.0" x2="87.0" y2="54.0" stroke="red" stroke-width="2"/><line x1="133.0" y1="26.0" x2="133.0" y2="54.0" stroke="red" stroke-width="2"/><line x1="96.0" y1="63.0" x2="124.0" y2="63.0" stroke="black" stroke-width="1.2"/><line x1="93.4" y1="23.4" x2="126.6" y2="56.6" stroke="black" stroke-width="1.2"/><circle cx="87.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="133.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="87.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="133.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>The lightest edge across any split is always safe to take.</figcaption></figure>
 </aside>
 </article>
       </div>

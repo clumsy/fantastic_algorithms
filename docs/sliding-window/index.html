@@ -45,7 +45,7 @@ because the proof that it is linear is just that neither pointer ever
 moves back.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Keep a window between two markers and a tally of what is inside. Push the right marker forward while the window still has at most k different values, and when it cannot go further, the window is as large as it can be. Then move the left marker forward until one value disappears completely, and push the right one again. Neither marker ever goes back, so the whole sequence is crossed twice at most.</p>
+<p data-cue="0">Keep a window between two markers and a tally of what is inside. Push the right marker forward while the window still has at most k different values, and when it cannot go further, the window is as large as it can be. Then move the left marker forward until one value disappears completely, and push the right one again. Neither marker ever goes back, so the whole sequence is crossed twice at most.</p>
 
 <h3 id="two-pointers">Two Pointers</h3>
 <p>The window is $x[i..j)$. Moving $j$ right takes in one element:
@@ -61,7 +61,7 @@ again:</p>
 <img src="img/windows.svg" alt="the string abacbbcdcdbcba with its three largest windows with exactly three distinct letters drawn as bars underneath" style="display: block; width: 80%; margin: 2em auto;"/>
 
 <h3 id="why-each-window-is-found">Why Each Window Is Found</h3>
-<p data-cue="0">A largest window $[i, j)$ cannot be extended on the right, because
+<p>A largest window $[i, j)$ cannot be extended on the right, because
 $x[j]$ would be a $(k + 1)$-th value, nor on the left, for the same
 reason. When the left pointer reaches $i$, the window holds the values
 of $x[i..j')$ for some $j' \le j$: it has just dropped the last copy of
@@ -225,7 +225,7 @@ swRun(); swGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-each-window-is-found"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">left never moves back</text></svg><figcaption>Both pointers only move right, so the total work is linear.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="43.5,39.0 47.5,33.0 51.5,39.0" fill="red" stroke="red" stroke-width="1.5"/><polygon points="118.5,39.0 122.5,33.0 126.5,39.0" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Grow the right end, shrink the left: both only move forwards.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes how to solve the recurrences that divide and
+<p>This post describes how to solve the recurrences that divide and
 conquer produces. An algorithm splits a problem of size $n$ into $a$
 subproblems of size $n/b$ and spends $f(n)$ on splitting and combining,
 so its time is $T(n) = a\,T(n/b) + f(n)$. The <em>master theorem</em>
@@ -49,7 +49,7 @@ as the "master method". Several posts here end with such a recurrence:
 because one picture of the recursion tree explains all three cases.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Draw the recursive calls as a tree and add up the work level by level. Each level has a times more calls, each on a problem b times smaller, so the level totals form a geometric series. Either they grow towards the leaves, and the number of leaves sets the answer; or they stay level, and the answer is one level's work times the number of levels; or they shrink, and the top call's own work is the answer.</p>
+<p data-cue="0">Draw the recursive calls as a tree and add up the work level by level. Each level has a times more calls, each on a problem b times smaller, so the level totals form a geometric series. Either they grow towards the leaves, and the number of leaves sets the answer; or they stay level, and the answer is one level's work times the number of levels; or they shrink, and the top call's own work is the answer.</p>
 
 <h3 id="the-recursion-tree">The Recursion Tree</h3>
 <p>Draw the calls as a tree. The root costs $f(n)$. Level $i$ has $a^i$
@@ -62,7 +62,7 @@ term. So only three things can happen:</p>
 <img src="img/levels.svg" alt="the cost of each level of the recursion tree for n = 64, drawn as bars: for 3T(n/2) + n the bars grow from 64 to 729 at the leaves, total 2059; for 2T(n/2) + n all seven are 64, total 448; for 2T(n/2) + n squared they shrink from 4096 at the root to 64, total 8128" style="display: block; width: 95%; margin: 2em auto;"/>
 
 <h3 id="the-three-cases">The Three Cases</h3>
-<p data-cue="1">Let $c = \log_b a$, the exponent of the number of leaves.</p>
+<p>Let $c = \log_b a$, the exponent of the number of leaves.</p>
 <ul>
 <li><em>Leaves dominate</em>: if $f(n) = O(n^{c - \epsilon})$ for some
 $\epsilon &gt; 0$, the level costs grow towards the bottom and
@@ -222,8 +222,7 @@ mtRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">T(n) = a T(n/b) + f(n)</text></svg><figcaption>Solve divide-and-conquer recurrences by comparing levels.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-three-cases"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">leaves win, tie, root wins</text></svg><figcaption>Compare f(n) with n^(log_b a): the leaves, every level, or the root dominates.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="53.0" x2="59.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="161.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Compare the work at the root with the work at the leaves.</figcaption></figure>
 </aside>
 </article>
       </div>

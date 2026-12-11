@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes two approximation algorithms: greedy set cover,
+<p>This post describes two approximation algorithms: greedy set cover,
 which comes within a factor $H(d) \le 1 + \ln d$ of the fewest sets that
 cover everything, and the vertex cover from a maximal matching, which
 comes within a factor $2$ of the fewest vertices that touch every edge.
@@ -47,7 +47,7 @@ vertex cover. I'm fond of them because each guarantee is proved against
 an optimum nobody has computed.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>When the best answer is too expensive to find, find one that is provably not much worse. For vertex cover, take both ends of edges that share no vertex until every edge is touched: the best cover needs at least one end of each of those edges, so yours is at most twice as big. For set cover, keep taking the set that covers the most of what is left; the bill for each newly covered element can be split so that every optimal set pays at most about the logarithm of its size.</p>
+<p data-cue="0">When the best answer is too expensive to find, find one that is provably not much worse. For vertex cover, take both ends of edges that share no vertex until every edge is touched: the best cover needs at least one end of each of those edges, so yours is at most twice as big. For set cover, keep taking the set that covers the most of what is left; the bill for each newly covered element can be split so that every optimal set pays at most about the logarithm of its size.</p>
 
 <h3 id="greedy-set-cover">Greedy Set Cover</h3>
 <p>Given a universe of $n$ elements and a family of sets, choose as few
@@ -219,7 +219,7 @@ apGraph(); apSets();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">fast, and within ln n</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">or factor 2</text></svg><figcaption>Fast answers with a proven bound, for NP-hard covering problems.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="62.0" y="34.0" width="46.0" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="47.0" width="46.0" height="39.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="60.0" width="46.0" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Greedy takes whatever covers the most that is still uncovered.</figcaption></figure>
 </aside>
 </article>
       </div>

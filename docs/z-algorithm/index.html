@@ -43,7 +43,7 @@ reconstruct from memory: it keeps one window and reuses what's
 inside it.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Each position asks how far the text starting there agrees with the text's own beginning. If an earlier match already covers the position, most of the answer was computed before, at the mirrored spot near the beginning. Only characters beyond the furthest match so far ever need new comparisons, and that frontier only moves right.</p>
+<p data-cue="0">Each position asks how far the text starting there agrees with the text's own beginning. If an earlier match already covers the position, most of the answer was computed before, at the mirrored spot near the beginning. Only characters beyond the furthest match so far ever need new comparisons, and that frontier only moves right.</p>
 
 <h3 id="the-z-array">The Z Array</h3>
 <p>For a string $s$ of length $n$, $Z[i]$ is the length of the longest
@@ -79,7 +79,7 @@ s[18]$. $Z[13] = 5$, and since $13 + 5 > 17$, the Z-box becomes
 $[13, 18)$.</p>
 
 <h3 id="why-its-linear">Why It's Linear</h3>
-<p data-cue="0">Each position does a constant amount of work plus its explicit
+<p>Each position does a constant amount of work plus its explicit
 character comparisons. Every comparison that succeeds pushes $r$ one
 to the right: either $i$ was outside the box and the match extends a
 new box, or the comparison starts at the box's edge. $r$ never moves
@@ -111,7 +111,7 @@ strings.</p>
 </code></pre>
 
 <h3 id="pattern-search">Pattern Search</h3>
-<p data-cue="1">To find a pattern $p$ of length $m$ in a text $t$, compute the Z
+<p>To find a pattern $p$ of length $m$ in a text $t$, compute the Z
 array of $p \mathbin{\$} t$, where $\$$ is a character in neither
 string. Any position in the text part with $Z[i] = m$ is an
 occurrence. The separator stops every match at $m$, so the Z values
@@ -253,8 +253,7 @@ search();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-its-linear"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">r only moves right</text></svg><figcaption>Each comparison past r moves r right, so the total is O(n).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="pattern-search"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="110.0" y="18.0" font-size="11" text-anchor="middle" fill="gray">pattern + separator + text</text><rect x="32.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="45.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">p</text><rect x="58.0" y="24.0" width="26.0" height="24.0" fill="#ffe5e5" stroke="red" stroke-width="1.6" rx="0"/><text x="71.0" y="40.7" font-size="13" text-anchor="middle" fill="red" font-family="Menlo, monospace">$</text><rect x="84.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="97.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">t</text><rect x="110.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="123.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">e</text><rect x="136.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="149.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">x</text><rect x="162.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="175.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">t</text></svg><figcaption>Search: Z of pattern$text; Z[i] = |p| marks a match.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 41" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="26.3" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="47.6" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="68.9" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="90.2" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.8" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="154.1" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="175.4" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="196.7" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="138.0,35.3 142.0,29.3 146.0,35.3" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Inside an earlier match, the answer was computed at the mirrored spot.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -48,7 +48,7 @@ because convexity turns a geometric question into a binary search
 over an array.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Stand at one corner of a convex shape and look at the other corners: they appear in order as you turn your head. So the direction of the query point falls between two consecutive corners, which a binary search on that order finds quickly. Inside that slice there is only one edge to check: the point is inside the shape exactly when it is on the near side of it.</p>
+<p data-cue="0">Stand at one corner of a convex shape and look at the other corners: they appear in order as you turn your head. So the direction of the query point falls between two consecutive corners, which a binary search on that order finds quickly. Inside that slice there is only one edge to check: the point is inside the shape exactly when it is on the near side of it.</p>
 
 <h3 id="a-fan-of-wedges">A Fan of Wedges</h3>
 <p>Fix the first corner $P_0$. The rays from $P_0$ through the other
@@ -64,7 +64,7 @@ on the inner side of the edge $P_i P_{i+1}$.</p>
 <img src="img/fan.svg" alt="an eleven-sided convex polygon cut into a fan of triangles from corner P0; three rays tried by the binary search are drawn red and numbered, and the wedge containing the query point q is shaded, with its far edge in blue" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="the-boundary">The Boundary</h3>
-<p data-cue="0">With integer coordinates every test is an exact cross product, and
+<p>With integer coordinates every test is an exact cross product, and
 points on the boundary need care: on the far edge of the wedge the final
 cross product is zero, and on the two edges at $P_0$ the first and last
 rays' products are zero. The code returns $1$ inside, $0$ on the boundary
@@ -205,7 +205,7 @@ pcInit(); pcGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-boundary"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">on an edge counts as inside</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">test with cross = 0</text></svg><figcaption>Points on the boundary need the zero cross products handled on purpose.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="81.8,87.9 138.2,83.2 152.3,45.6 119.4,17.4 77.1,36.2" fill="none" stroke="red" stroke-width="1.8"/><line x1="81.8" y1="87.9" x2="152.3" y2="45.6" stroke="blue" stroke-width="1.6"/><line x1="81.8" y1="87.9" x2="119.4" y2="17.4" stroke="blue" stroke-width="1.6"/><circle cx="81.8" cy="87.9" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="152.3" cy="45.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="119.4" cy="17.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="77.1" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A fan of wedges from one corner: binary search for the right wedge.</figcaption></figure>
 </aside>
 </article>
       </div>

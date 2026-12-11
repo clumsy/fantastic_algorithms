@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the quotient filter, an approximate set like a
+<p>This post describes the quotient filter, an approximate set like a
 Bloom filter that stores each key's fingerprint in a single slot of a
 compact hash table. Unlike a Bloom filter it supports deletion, it can
 be resized and merged without the original keys, and a lookup touches
@@ -42,7 +42,7 @@ slot are enough to make linear probing reversible: from any slot you
 can tell which home slot its contents belong to.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Split each key's fingerprint in two: the first part chooses a slot, and only the second part is stored there. The slot's position remembers the first part, so no information is lost. Keys that want the same slot are kept in sorted runs close by, and three flag bits per slot are enough to tell which run belongs to which slot.</p>
+<p data-cue="0">Split each key's fingerprint in two: the first part chooses a slot, and only the second part is stored there. The slot's position remembers the first part, so no information is lost. Keys that want the same slot are kept in sorted runs close by, and three flag bits per slot are enough to tell which run belongs to which slot.</p>
 
 <h3 id="quotient-and-remainder">Quotient and Remainder</h3>
 <p>Hash each key to a $p$-bit fingerprint and split it into the top $q$
@@ -76,7 +76,7 @@ $6$ and the one for home $6$ to slot $7$. Each slot $i$'s occupied bit
 still describes home $i$, wherever its run ended up.</p>
 
 <h3 id="lookup">Lookup</h3>
-<p data-cue="1">To find home $q$'s run: if occupied[$q$] is $0$, the key is absent.
+<p>To find home $q$'s run: if occupied[$q$] is $0$, the key is absent.
 Otherwise walk left while slots are shifted, to the start of the
 cluster. That slot is a home slot whose run starts there. Then walk
 right in step: every occupied bit passed means one more run, and every
@@ -310,8 +310,7 @@ act('insert');
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">f = q · 2ʳ + r</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">slot q, remainder r</text></svg><figcaption>Store the remainder of a fingerprint in the slot named by its quotient.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="lookup"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="4.0" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="34.7" y="27.0" font-size="12" text-anchor="middle">home q</text><line x1="66.3" y1="23.0" x2="78.3" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="79.3" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="110.0" y="27.0" font-size="8.256410256410257" text-anchor="middle">cluster start</text><line x1="141.7" y1="23.0" x2="153.7" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="154.7" y="8.0" width="61.3" height="30.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="4"/><text x="185.3" y="27.0" font-size="12" text-anchor="middle" fill="blue">run of q</text></svg><figcaption>Lookup walks back to the cluster start, then forward to q's run.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="28.7" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="52.3" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="76.0" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="123.3" y="6.0" width="20.7" height="20.7" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="147.0" y="6.0" width="20.7" height="20.7" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="170.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="194.3" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><polygon points="35.0,37.7 39.0,31.7 43.0,37.7" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>The slot's position remembers half of the fingerprint.</figcaption></figure>
 </aside>
 </article>
       </div>

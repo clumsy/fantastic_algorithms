@@ -42,10 +42,10 @@ three indices moving forward through the string, and it never
 backtracks further than it has to.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A Lyndon word is a string that is strictly smaller than all its rotations, like “aab”. Every string splits in exactly one way into a sequence of Lyndon words that never increases. Duval's algorithm finds them in one pass by comparing the text with itself a fixed distance back: while it repeats or grows the current word continues, and the first drop ends it.</p>
+<p data-cue="0">A Lyndon word is a string that is strictly smaller than all its rotations, like “aab”. Every string splits in exactly one way into a sequence of Lyndon words that never increases. Duval's algorithm finds them in one pass by comparing the text with itself a fixed distance back: while it repeats or grows the current word continues, and the first drop ends it.</p>
 
 <h3 id="lyndon-words">Lyndon Words</h3>
-<p data-cue="0">A <em>Lyndon word</em> is a non-empty string that is strictly smaller
+<p>A <em>Lyndon word</em> is a non-empty string that is strictly smaller
 than all of its proper rotations. Equivalently, it is strictly smaller
 than all of its proper suffixes. For example:</p>
 <ul>
@@ -213,7 +213,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="lyndon-words"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">aab &lt; aba, baa</text></svg><figcaption>A Lyndon word is strictly smaller than all of its rotations.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="36.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="52.0" y="39.2" width="36.0" height="46.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="92.0" y="39.2" width="36.0" height="46.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="132.0" y="54.8" width="36.0" height="31.2" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="172.0" y="70.4" width="36.0" height="15.6" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Lyndon words that never increase: one way to split, and only one.</figcaption></figure>
 </aside>
 </article>
       </div>

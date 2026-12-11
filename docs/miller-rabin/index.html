@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the Miller-Rabin primality test, which decides
+<p>This post describes the Miller-Rabin primality test, which decides
 whether a number of hundreds of digits is prime in milliseconds, without
 trying to factor it. Each round picks a base $a$ and checks a property
 every prime has; a composite number fails it for at least three
@@ -47,7 +47,7 @@ made it a randomised test in 1980. I'm fond of it because it turns
 small as you like.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Modulo a prime, the only numbers whose square is 1 are 1 and -1. Take a base, raise it to the odd part of n - 1, and keep squaring until you reach a to the n - 1. If the sequence hits 1 without passing through -1 first, you have found another square root of 1, and n cannot be prime. A composite number can hide this from at most a quarter of the bases, so a few random tries expose it almost surely.</p>
+<p data-cue="0">Modulo a prime, the only numbers whose square is 1 are 1 and -1. Take a base, raise it to the odd part of n - 1, and keep squaring until you reach a to the n - 1. If the sequence hits 1 without passing through -1 first, you have found another square root of 1, and n cannot be prime. A composite number can hide this from at most a quarter of the bases, so a few random tries expose it almost surely.</p>
 
 <h3 id="square-roots-of-one">Square Roots of One</h3>
 <p>Fermat's little theorem says $a^{n-1} \equiv 1 \pmod n$ for a prime
@@ -66,7 +66,7 @@ already fails. For $561$ and $a = 2$:</p>
 <img src="img/witness.svg" alt="the sequence 263, 166, 67, 1, 1 of repeated squares of 2 to the 35 modulo 561; 67 squared is 1 although 67 is not plus or minus 1" style="display: block; width: 95%; margin: 2em auto;"/>
 
 <h3 id="how-many-liars">How Many Liars</h3>
-<p data-cue="1">A base that lets a composite pass is a <em>strong liar</em> for it.
+<p>A base that lets a composite pass is a <em>strong liar</em> for it.
 Monier and Rabin proved that a composite odd $n > 9$ has at most
 $\varphi(n)/4$ strong liars, fewer than a quarter of the bases. Below
 $3{,}000$ the largest share found by the demo's code was $23.7\%$, for
@@ -211,8 +211,7 @@ mrRun(); mrLiars();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">aⁿ⁻¹ ≡ 1 mod n ?</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">and square roots of 1</text></svg><figcaption>A fast primality test: random bases expose composites.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="how-many-liars"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">≤ n/4 liars</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">k bases: 4⁻ᵏ</text></svg><figcaption>At most a quarter of bases lie, so k rounds leave a chance below 4^(−k).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/></svg><figcaption>Modulo a prime, the only square roots of 1 are ±1.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -50,7 +50,7 @@ idea because it explains why so many structures that look slow in the
 worst case are fast in practice.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Some operations are cheap almost always and occasionally very expensive, like a growable array that now and then copies everything into a bigger one. Instead of charging each operation its worst case, count what any whole sequence can cost. Each expensive copy only happens after many cheap pushes that filled the space, so spreading its cost over them leaves a small constant per push, guaranteed for every sequence.</p>
+<p data-cue="0">Some operations are cheap almost always and occasionally very expensive, like a growable array that now and then copies everything into a bigger one. Instead of charging each operation its worst case, count what any whole sequence can cost. Each expensive copy only happens after many cheap pushes that filled the space, so spreading its cost over them leaves a small constant per push, guaranteed for every sequence.</p>
 
 <h3 id="the-doubling-array">The Doubling Array</h3>
 <p>Keep the items in an array of capacity $c$. When a push finds it full,
@@ -65,7 +65,7 @@ $n^2 / 2{,}000$: still quadratic. Any constant factor above one works;
 some libraries grow by $1.5$ to waste less memory.</p>
 
 <h3 id="three-methods">Three Methods</h3>
-<ul data-cue="0">
+<ul>
 <li><em>Aggregate</em>: bound the total cost of $n$ operations directly
 and divide by $n$, as above. A stack with a <code>multipop(k)</code>
 that pops up to $k$ items can take $O(n)$ in one call, but each item is
@@ -92,7 +92,7 @@ subtree sizes.</li>
 </ul>
 
 <h3 id="shrinking-without-thrashing">Shrinking Without Thrashing</h3>
-<p data-cue="1">An array that also shrinks when items are popped shows why the
+<p>An array that also shrinks when items are popped shows why the
 details matter. Halving the capacity as soon as the array is half full
 fails. At exactly a power of two, a push doubles the array and the next
 pop halves it again, and alternating the two copies everything every
@@ -260,8 +260,7 @@ amRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="three-methods"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">aggregate, banker,</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">potential</text></svg><figcaption>Aggregate, accounting or potential: three ways to spread the cost.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="shrinking-without-thrashing"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">grow at full,</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">shrink at a quarter</text></svg><figcaption>Shrink at one quarter, not one half, or one element can cost O(n) each time.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="21.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="37.0" y="8.0" width="21.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="62.0" y="8.0" width="21.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="87.0" y="8.0" width="21.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="8.0" width="21.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="137.0" y="8.0" width="21.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="8.0" width="21.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="187.0" y="8.0" width="21.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><line x1="8.0" y1="8.0" x2="212.0" y2="8.0" stroke="red" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Spread the rare big cost over the many cheap steps.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -45,7 +45,7 @@ the text that looks scrambled remembers enough to put itself back
 together.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Sort every rotation of a text and look at the character just before each one. Rotations that start with the same words sort next to each other, and the characters before the same words tend to be the same, so they come out in runs. The sorted first column is just the last column sorted, and each occurrence of a letter keeps its order between the two columns, so the last column alone is enough to walk the text backwards and rebuild it.</p>
+<p data-cue="0">Sort every rotation of a text and look at the character just before each one. Rotations that start with the same words sort next to each other, and the characters before the same words tend to be the same, so they come out in runs. The sorted first column is just the last column sorted, and each occurrence of a letter keeps its order between the two columns, so the last column alone is enough to walk the text backwards and rebuild it.</p>
 
 <h3 id="sorted-rotations">Sorted Rotations</h3>
 <p>Add a sentinel $\$$, smaller than every other character, and write
@@ -60,7 +60,7 @@ even $O(n)$ time without building the $n$ rotations. The demo's code
 uses prefix doubling on cyclic shifts.</p>
 
 <h3 id="undoing-it">Undoing It</h3>
-<p data-cue="0">The first column $F$ holds the same characters as $L$, sorted, so it
+<p>The first column $F$ holds the same characters as $L$, sorted, so it
 can be rebuilt from $L$. In every row, $L$'s character comes just before
 $F$'s in the text. And the occurrences of each character appear in the
 same order in $L$ as in $F$: the $k$-th "a" of $L$ and the $k$-th "a" of
@@ -195,7 +195,7 @@ bwRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="undoing-it"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">LF: last → first</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">the same rank</text></svg><figcaption>The k-th a in the last column is the k-th a in the first.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="24.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="174.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>Sorting the rotations puts letters with the same context together.</figcaption></figure>
 </aside>
 </article>
       </div>

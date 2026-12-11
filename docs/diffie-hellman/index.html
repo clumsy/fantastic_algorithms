@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Diffie-Hellman key exchange: two parties who have
+<p>This post describes Diffie-Hellman key exchange: two parties who have
 never met, talking over a channel that anyone can read, end up sharing a
 secret number that the listeners cannot compute. Whitfield Diffie and
 Martin Hellman published it in 1976, in the paper that started public-key
@@ -48,7 +48,7 @@ here is for learning: it is not constant-time and does not authenticate
 the exchange.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Raising a number to a power modulo a prime scrambles it in a way that is quick to do and, as far as anyone knows, practically impossible to undo. Each side picks a private exponent and announces the scrambled result. Each then scrambles the other's announcement with its own exponent, and because the order of exponents does not matter, both land on the same number. A listener has both announcements but neither exponent, and getting the shared number from them alone means undoing the scramble.</p>
+<p data-cue="0">Raising a number to a power modulo a prime scrambles it in a way that is quick to do and, as far as anyone knows, practically impossible to undo. Each side picks a private exponent and announces the scrambled result. Each then scrambles the other's announcement with its own exponent, and because the order of exponents does not matter, both land on the same number. A listener has both announcements but neither exponent, and getting the shared number from them alone means undoing the scramble.</p>
 
 <h3 id="the-exchange">The Exchange</h3>
 <p>Fix a large prime $p$ and a generator $g$ of a big subgroup of the
@@ -65,7 +65,7 @@ $a$ from $g^a$. Exponentiation itself is fast by
 about $3{,}000$ modular multiplications for $2048$-bit numbers.</p>
 
 <h3 id="choosing-the-group">Choosing the Group</h3>
-<p data-cue="1">Discrete logarithms are easy in the wrong group. If the order of $g$,
+<p>Discrete logarithms are easy in the wrong group. If the order of $g$,
 the number of distinct powers it has, is a product of small primes, the
 Pohlig-Hellman method solves the logarithm one small prime at a time. So
 the standard choice is a <em>safe prime</em> $p = 2q + 1$ with $q$ also
@@ -234,8 +234,7 @@ dhRun(); dhBreak();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 47" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="18" text-anchor="middle" font-style="italic">gᵃ, gᵇ → gᵃᵇ</text></svg><figcaption>Agree on a secret over a public channel.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="choosing-the-group"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">safe prime p = 2q + 1</text></svg><figcaption>A safe prime defeats Pohlig-Hellman; check received values.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="80.4" y1="23.4" x2="102.2" y2="45.2" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="139.6" y1="23.4" x2="117.8" y2="45.2" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="74.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="146.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="53.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Both sides reach the same secret by different roads.</figcaption></figure>
 </aside>
 </article>
       </div>

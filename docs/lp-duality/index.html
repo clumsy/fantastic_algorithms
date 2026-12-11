@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes linear programming duality: every linear program
+<p>This post describes linear programming duality: every linear program
 comes with a twin, its <em>dual</em>, whose solutions are upper bounds on
 the original's and whose best value is exactly the original's optimum. A
 solution of the dual is a <em>certificate</em>. Anyone can check with one
@@ -52,10 +52,10 @@ it because it turns "no better solution exists" into something you can
 write down.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To prove that no plan earns more than some amount, add up the constraints with non-negative weights so that the left side becomes the profit; the right side is then a bound. Choosing the weights to make the bound as small as possible is another linear program, the dual. Its best bound always meets the best plan exactly, so a plan and a set of weights with the same value prove each other optimal.</p>
+<p data-cue="0">To prove that no plan earns more than some amount, add up the constraints with non-negative weights so that the left side becomes the profit; the right side is then a bound. Choosing the weights to make the bound as small as possible is another linear program, the dual. Its best bound always meets the best plan exactly, so a plan and a set of weights with the same value prove each other optimal.</p>
 
 <h3 id="bounds-from-the-constraints">Bounds from the Constraints</h3>
-<p data-cue="1">Take the program: maximise $3x + 2y$ subject to $x + y \le 4$,
+<p>Take the program: maximise $3x + 2y$ subject to $x + y \le 4$,
 $x + 3y \le 7$, $x \le 3$ and $x, y \ge 0$. The best corner is $(3, 1)$,
 with value $11$. To prove that nothing does better, add up the
 constraints with non-negative multipliers. Twice the first plus once the
@@ -72,7 +72,7 @@ $y \ge 0$. It has one variable per primal constraint and one constraint
 per primal variable, and the dual of the dual is the primal again.</p>
 
 <h3 id="weak-and-strong-duality">Weak and Strong Duality</h3>
-<p data-cue="2"><em>Weak duality</em> is the one-line argument above. For any feasible
+<p><em>Weak duality</em> is the one-line argument above. For any feasible
 $x$ and $y$,
 $c^\top x \le (A^\top y)^\top x = y^\top (Ax) \le y^\top b$. Every dual
 solution bounds every primal one. So if a feasible pair has equal values,
@@ -302,9 +302,7 @@ lpRun(); lpGame();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">max cᵀx  =  min bᵀy</text></svg><figcaption>Every linear program has a dual with the same optimum.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="bounds-from-the-constraints"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">y ≥ 0, Aᵀy ≥ c</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">⇒ cᵀx ≤ bᵀy</text></svg><figcaption>Weighted sums of the constraints bound the objective.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="weak-and-strong-duality"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">weak: ≤ always</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">strong: equal at the optimum</text></svg><figcaption>The best bound meets the best solution; slackness says which constraints bind.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="72.4,92.6 138.2,92.6 147.6,55.0 110.0,22.1 72.4,45.6" fill="none" stroke="red" stroke-width="1.8"/><line x1="91.2" y1="8.0" x2="157.0" y2="61.6" stroke="red" stroke-width="1.6"/><circle cx="72.4" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="55.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="22.1" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="72.4" cy="45.6" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Combining the constraints gives a ceiling; the best one touches the optimum.</figcaption></figure>
 </aside>
 </article>
       </div>

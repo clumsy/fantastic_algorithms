@@ -43,11 +43,11 @@ produces a price for every worker and job that shows no assignment
 can be cheaper.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Subtracting the same amount from a whole row or a whole column of costs does not change which assignment is best, because every assignment uses exactly one entry of that row or column. Keep subtracting until there is an assignment that uses only zeros. The algorithm is a careful way of choosing those subtractions so that the zeros appear where they are needed.</p>
+<p data-cue="0">Subtracting the same amount from a whole row or a whole column of costs does not change which assignment is best, because every assignment uses exactly one entry of that row or column. Keep subtracting until there is an assignment that uses only zeros. The algorithm is a careful way of choosing those subtractions so that the zeros appear where they are needed.</p>
 
 <h3 id="the-problem">The Problem</h3>
-<p data-cue="0">Four people, four jobs, and the cost of each pairing:</p>
-<div class="cue-moved" data-section="the-problem"><img src="img/cost.svg" alt="a four by four cost matrix" style="display: block; width: 40%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<p>Four people, four jobs, and the cost of each pairing:</p>
+<img src="img/cost.svg" alt="a four by four cost matrix" style="display: block; width: 40%; margin: 2em auto;"/>
 <p>Choose one cell in each row and each column, minimising the sum.
 Going row by row and taking each person's cheapest remaining job
 gives Ann job 2, Bob job 3, Cy job 1 and Di job 4, at a cost of $2 + 3
@@ -78,7 +78,7 @@ cost is $2 + 6 + 1 + 4 = 13$, and the potentials add up to $4 + 6 + 4
 cells that the matching didn't need.</p>
 
 <h3 id="the-algorithm">The Algorithm</h3>
-<p data-cue="1">Assign rows one at a time. To add row $i$, search for an
+<p>Assign rows one at a time. To add row $i$, search for an
 <em>augmenting path</em> using only zero-reduced-cost cells: from
 row $i$ to a free column, possibly passing through columns that are
 already matched and their rows, re-assigning each along the way. If
@@ -243,8 +243,7 @@ solve();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-problem"><img src="img/cost.svg" alt="a four by four cost matrix" style="display: block; width: 100%;"/><figcaption>A cost matrix: pick one entry in every row and column, as cheaply as possible.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-algorithm"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">u_i + v_j ≤ c_ij</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">tight edges carry the matching</text></svg><figcaption>Grow along tight edges; adjust the potentials when stuck.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="75.0" y="6.0" width="17.5" height="17.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="6.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="6.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="75.0" y="23.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="23.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="23.5" width="17.5" height="17.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="23.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="75.0" y="41.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="41.0" width="17.5" height="17.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="41.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="41.0" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="75.0" y="58.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.5" y="58.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="58.5" width="17.5" height="17.5" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.5" y="58.5" width="17.5" height="17.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Lower the costs by row and column until zeros pick one cell per row and column.</figcaption></figure>
 </aside>
 </article>
       </div>

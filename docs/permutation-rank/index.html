@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes how to number the permutations of $n$ items:
+<p>This post describes how to number the permutations of $n$ items:
 turning a permutation into its position in lexicographic order
 (<em>ranking</em>) and back (<em>unranking</em>). With the factorial
 number system both directions take $n$ steps, and a Fenwick tree makes
@@ -43,7 +43,7 @@ gives a uniformly random permutation. I'm fond of it because $n!$
 orderings get a number system of their own.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>In sorted order, permutations come in blocks: all those starting with the smallest value, then the next, each block of the same size. So a permutation's number is how many blocks come before it at the first position, plus its number inside its block, worked out the same way for the rest. Those block counts are the digits of a number system whose place values are factorials.</p>
+<p data-cue="0">In sorted order, permutations come in blocks: all those starting with the smallest value, then the next, each block of the same size. So a permutation's number is how many blocks come before it at the first position, plus its number inside its block, worked out the same way for the rest. Those block counts are the digits of a number system whose place values are factorials.</p>
 
 <h3 id="the-factorial-number-system">The Factorial Number System</h3>
 <p>In lexicographic order, the permutations of $\{0, 1, 2, 3\}$ come in
@@ -186,7 +186,7 @@ rpRank();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">n! permutations</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">↔ 0 … n! − 1</text></svg><figcaption>A bijection between permutations and numbers, both ways in O(n log n).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="62.0" y="34.0" width="46.0" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="60.0" width="46.0" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="86.0" width="46.0" height="0.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Each digit counts the smaller values still unused: a factorial base.</figcaption></figure>
 </aside>
 </article>
       </div>

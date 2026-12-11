@@ -42,10 +42,10 @@ array of bits and a handful of hash functions, and the error rate can
 be calculated exactly.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Give every element a few marks in a row of light switches, chosen by hashing it, and turn those switches on. Something you added always finds all its switches on. Something you never added usually hits at least one switch that is still off, and only when the row gets crowded will all of its switches happen to be on by chance.</p>
+<p data-cue="0">Give every element a few marks in a row of light switches, chosen by hashing it, and turn those switches on. Something you added always finds all its switches on. Something you never added usually hits at least one switch that is still off, and only when the row gets crowded will all of its switches happen to be on by chance.</p>
 
 <h3 id="the-bit-array">The Bit Array</h3>
-<p data-cue="0">A Bloom filter is an array of $m$ bits, all initially $0$, together
+<p>A Bloom filter is an array of $m$ bits, all initially $0$, together
 with $k$ hash functions $h_1, \ldots, h_k$. Each hash function maps an
 element to one of the $m$ positions.</p>
 <p>See an empty filter below with $m = 16$:</p>
@@ -130,7 +130,7 @@ contains(x) {
 </code></pre>
 
 <h3 id="deletion">Deletion</h3>
-<p data-cue="1">Clearing an element's bits would also clear bits shared with other
+<p>Clearing an element's bits would also clear bits shared with other
 elements, which would make the filter answer "no" for those, breaking
 the one guarantee it has. Plain Bloom filters therefore do not support
 deletion.</p>
@@ -271,8 +271,7 @@ query();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-bit-array"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">m bits, k hashes</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">no false negatives</text></svg><figcaption>Memory is m bits whatever the keys are; only the false positive rate depends on n.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="deletion"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">counting filter:</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">4-bit counters, not bits</text></svg><figcaption>Deleting needs counters instead of bits, at four times the memory.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 38" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="22.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="40.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="58.2" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="76.0" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="93.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="129.2" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="147.0" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="164.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="182.5" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="200.2" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="8.4,31.8 12.4,25.8 16.4,31.8" fill="red" stroke="red" stroke-width="1.5"/><polygon points="79.4,31.8 83.4,25.8 87.4,31.8" fill="red" stroke="red" stroke-width="1.5"/><polygon points="168.1,31.8 172.1,25.8 176.1,31.8" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>A crowded row: a key never added can find all its switches already on.</figcaption></figure>
 </aside>
 </article>
       </div>

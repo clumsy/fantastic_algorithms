@@ -44,10 +44,10 @@ algorithm is "walk until stuck, then back up and fill in the gaps",
 and that is enough.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Start walking along unused edges and you can only get stuck where you started, because every other vertex has a way out for every way in. The loop may miss some edges, so back up along it, and wherever edges remain, walk another loop and splice it in. A stack does the splicing for free.</p>
+<p data-cue="0">Start walking along unused edges and you can only get stuck where you started, because every other vertex has a way out for every way in. The loop may miss some edges, so back up along it, and wherever edges remain, walk another loop and splice it in. A stack does the splicing for free.</p>
 
 <h3 id="the-degree-condition">The Degree Condition</h3>
-<p data-cue="0">A closed tour enters and leaves each vertex the same number of
+<p>A closed tour enters and leaves each vertex the same number of
 times, so in an undirected graph every vertex must have even degree.
 An open tour, starting and ending at different vertices, allows exactly
 two odd vertices, its ends. In a directed graph, in-degree must equal
@@ -57,7 +57,7 @@ plus connectivity of the edges, are also sufficient, and the
 construction below proves it.</p>
 
 <h3 id="splicing-loops">Splicing Loops</h3>
-<p data-cue="1">Start anywhere (at an odd vertex, if there is one) and follow unused
+<p>Start anywhere (at an odd vertex, if there is one) and follow unused
 edges until stuck. With even degrees, being stuck can only happen back
 at the start: every other vertex has an unused edge out for every edge
 in. That first loop may miss edges, so back up along it, and from the
@@ -65,7 +65,7 @@ first vertex that still has unused edges, walk another loop and splice
 it in. Here the first walk from $0$ is $0, 1, 2, 0$ (blue). Backing up
 to $2$, which still has unused edges, gives the loop $2, 4, 3, 1, 4, 5,
 2$ (red), and the numbers show the order of the final tour:</p>
-<div class="cue-moved" data-section="splicing-loops"><img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 35%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 35%; margin: 2em auto;"/>
 <p>With a stack, the splicing is implicit. Push the start. Repeatedly
 look at the vertex on top: if it has an unused edge, mark it and push
 the other end; if not, pop it onto the output. The output, reversed, is
@@ -269,8 +269,7 @@ euRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-degree-condition"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">every degree even</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">(or exactly two odd)</text></svg><figcaption>Connected and every degree even: an Eulerian circuit exists.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="splicing-loops"><img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 100%;"/><figcaption>Hierholzer: walk until stuck, then splice in loops from vertices with unused edges.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="62.0" y1="41.0" x2="100.2" y2="21.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="118.0" y1="21.0" x2="156.2" y2="40.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="158.0" y1="49.0" x2="119.8" y2="68.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="102.0" y1="69.0" x2="63.8" y2="49.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="110.0" y1="26.0" x2="110.0" y2="62.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="110.0" y1="64.0" x2="110.0" y2="28.0" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="54.0" cy="45.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="73.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="166.0" cy="45.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Walk until you are stuck, then splice in a loop from a vertex with spare edges.</figcaption></figure>
 </aside>
 </article>
       </div>

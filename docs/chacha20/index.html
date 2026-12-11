@@ -47,7 +47,7 @@ here is for learning: real use needs Poly1305 or another MAC, since
 encryption alone does not detect tampering.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Fill a small grid with the key, a block number and a one-time number, then stir it hard: add one word into another, rotate, combine with a third, over and over along the columns and then the diagonals. Twenty rounds of stirring leave nothing recognisable, and adding the starting grid back on top makes the result impossible to unstir. The stirred grid is 64 bytes of noise that only the key holder can reproduce; mixing it into the message hides the message, and the next block number gives fresh noise.</p>
+<p data-cue="0">Fill a small grid with the key, a block number and a one-time number, then stir it hard: add one word into another, rotate, combine with a third, over and over along the columns and then the diagonals. Twenty rounds of stirring leave nothing recognisable, and adding the starting grid back on top makes the result impossible to unstir. The stirred grid is 64 bytes of noise that only the key holder can reproduce; mixing it into the message hides the message, and the next block number gives fresh noise.</p>
 
 <h3 id="the-state">The State</h3>
 <p>ChaCha20 arranges $16$ words of $32$ bits as a $4 \times 4$ matrix: the
@@ -58,7 +58,7 @@ blocks can be computed in any order and in parallel.</p>
 <img src="img/state.svg" alt="the ChaCha20 state as a 4 by 4 grid: constants in the first row, key words in the second and third, counter and nonce in the fourth; on the left each column is outlined in its own colour for the column round, on the right each diagonal for the diagonal round" style="display: block; width: 92%; margin: 2em auto;"/>
 
 <h3 id="quarter-rounds">Quarter Rounds</h3>
-<p data-cue="0">The only mixing step is the quarter round on four words
+<p>The only mixing step is the quarter round on four words
 $a, b, c, d$:
 $$a \mathrel{+}= b,\ d \mathrel{\oplus}= a,\ d \lll 16;\quad c \mathrel{+}= d,\ b \mathrel{\oplus}= c,\ b \lll 12;$$
 $$a \mathrel{+}= b,\ d \mathrel{\oplus}= a,\ d \lll 8;\quad c \mathrel{+}= d,\ b \mathrel{\oplus}= c,\ b \lll 7.$$
@@ -201,7 +201,7 @@ ccNew();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="quarter-rounds"><svg data-kind="formula" class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">a += b; d ^= a; d &lt;&lt;&lt;= 16</text><text x="110.0" y="48.0" font-size="11" text-anchor="middle">…</text></svg><figcaption>Add, XOR, rotate: 20 rounds of quarter-rounds mix the state.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="69.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="90.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="69.5" y="29.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="90.5" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.5" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="69.5" y="52.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="90.5" y="52.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="52.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="132.5" y="52.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="69.5" y="75.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="90.5" y="75.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="75.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.5" y="75.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>Add, rotate, XOR, again and again, until every bit depends on every other.</figcaption></figure>
 </aside>
 </article>
       </div>

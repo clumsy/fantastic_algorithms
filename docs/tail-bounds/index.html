@@ -50,10 +50,10 @@ line of algebra, and together they explain how a test that is often
 wrong becomes one that is almost never wrong.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Knowing only the average of something that is never negative already limits how often it can be large. Knowing its spread limits that more, and knowing it is a sum of many independent pieces limits it exponentially, because large deviations need many pieces to go wrong together. The same fact makes repetition powerful: run a randomised test several times and take the best, the majority or the middle answer, and the chance that all of them mislead you shrinks geometrically.</p>
+<p data-cue="0">Knowing only the average of something that is never negative already limits how often it can be large. Knowing its spread limits that more, and knowing it is a sum of many independent pieces limits it exponentially, because large deviations need many pieces to go wrong together. The same fact makes repetition powerful: run a randomised test several times and take the best, the majority or the middle answer, and the chance that all of them mislead you shrinks geometrically.</p>
 
 <h3 id="three-bounds">Three Bounds</h3>
-<ul data-cue="0">
+<ul>
 <li><em>Markov</em>: for $X \ge 0$, $P(X \ge a) \le E[X] / a$. If more
 than a fraction $\mu / a$ of the probability sat at or above $a$, the mean
 would exceed $\mu$.</li>
@@ -76,7 +76,7 @@ Chernoff $3.3 \times 10^{-15}$:</p>
 <img src="img/bounds.svg" alt="the probability that a binomial with n = 1,000 and p = 0.1 reaches at least a, for a from 100 to 200, on a log scale from 1 to 10 to the minus 20: the exact tail falls to 10 to the minus 20, the Chernoff bound to 10 to the minus 15, while Chebyshev stays near 10 to the minus 2 and Markov near 1" style="display: block; width: 95%; margin: 2em auto;"/>
 
 <h3 id="amplification">Amplification</h3>
-<p data-cue="1">Repetition turns a weak guarantee into a strong one, and how depends
+<p>Repetition turns a weak guarantee into a strong one, and how depends
 on the kind of error:</p>
 <ul>
 <li><em>One-sided error</em>: the algorithm is never wrong when it says
@@ -215,8 +215,7 @@ tbBounds(); tbAmplify();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="three-bounds"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">Markov, Chebyshev,</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">Chernoff</text></svg><figcaption>Markov uses the mean, Chebyshev the variance, Chernoff the whole distribution.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="amplification"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">k repeats: error δᵏ</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">or majority vote</text></svg><figcaption>Repeat a weak test and failure becomes exponentially rare.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="70.0" x2="208.0" y2="70.0" stroke="#999999" stroke-width="1"/><polygon points="12.0,70.0 12.0,70.0 13.6,70.0 15.3,70.0 16.9,70.0 18.5,70.0 20.2,69.9 21.8,69.9 23.4,69.9 25.1,69.9 26.7,69.8 28.3,69.8 30.0,69.7 31.6,69.7 33.2,69.6 34.9,69.5 36.5,69.4 38.1,69.2 39.8,69.0 41.4,68.8 43.0,68.6 44.7,68.3 46.3,68.0 47.9,67.6 49.6,67.2 51.2,66.7 52.8,66.1 54.5,65.4 56.1,64.7 57.7,63.9 59.4,62.9 61.0,61.9 62.6,60.8 64.3,59.5 65.9,58.1 67.5,56.7 69.2,55.1 70.8,53.3 72.4,51.5 74.1,49.5 75.7,47.5 77.3,45.3 79.0,43.1 80.6,40.8 82.2,38.4 83.9,36.0 85.5,33.6 87.1,31.2 88.8,28.8 90.4,26.4 92.0,24.2 93.7,22.0 95.3,19.9 96.9,18.0 98.6,16.2 100.2,14.6 101.8,13.2 103.5,12.1 105.1,11.2 106.7,10.5 108.4,10.1 110.0,10.0 111.6,10.1 113.3,10.5 114.9,11.2 116.5,12.1 118.2,13.2 119.8,14.6 121.4,16.2 123.1,18.0 124.7,19.9 126.3,22.0 128.0,24.2 129.6,26.4 131.2,28.8 132.9,31.2 134.5,33.6 136.1,36.0 137.8,38.4 139.4,40.8 141.0,43.1 142.7,45.3 144.3,47.5 145.9,49.5 147.6,51.5 149.2,53.3 150.8,55.1 152.5,56.7 154.1,58.1 155.7,59.5 157.4,60.8 159.0,61.9 160.6,62.9 162.3,63.9 163.9,64.7 165.5,65.4 167.2,66.1 168.8,66.7 170.4,67.2 172.1,67.6 173.7,68.0 175.3,68.3 177.0,68.6 178.6,68.8 180.2,69.0 181.9,69.2 183.5,69.4 185.1,69.5 186.8,69.6 188.4,69.7 190.0,69.7 191.7,69.8 193.3,69.8 194.9,69.9 196.6,69.9 198.2,69.9 199.8,69.9 201.5,70.0 203.1,70.0 204.7,70.0 206.4,70.0 208.0,70.0 208.0,70.0" fill="#ffe5e5" stroke="none" stroke-width="0"/><polyline points="12.0,70.0 13.6,70.0 15.3,70.0 16.9,70.0 18.5,70.0 20.2,69.9 21.8,69.9 23.4,69.9 25.1,69.9 26.7,69.8 28.3,69.8 30.0,69.7 31.6,69.7 33.2,69.6 34.9,69.5 36.5,69.4 38.1,69.2 39.8,69.0 41.4,68.8 43.0,68.6 44.7,68.3 46.3,68.0 47.9,67.6 49.6,67.2 51.2,66.7 52.8,66.1 54.5,65.4 56.1,64.7 57.7,63.9 59.4,62.9 61.0,61.9 62.6,60.8 64.3,59.5 65.9,58.1 67.5,56.7 69.2,55.1 70.8,53.3 72.4,51.5 74.1,49.5 75.7,47.5 77.3,45.3 79.0,43.1 80.6,40.8 82.2,38.4 83.9,36.0 85.5,33.6 87.1,31.2 88.8,28.8 90.4,26.4 92.0,24.2 93.7,22.0 95.3,19.9 96.9,18.0 98.6,16.2 100.2,14.6 101.8,13.2 103.5,12.1 105.1,11.2 106.7,10.5 108.4,10.1 110.0,10.0 111.6,10.1 113.3,10.5 114.9,11.2 116.5,12.1 118.2,13.2 119.8,14.6 121.4,16.2 123.1,18.0 124.7,19.9 126.3,22.0 128.0,24.2 129.6,26.4 131.2,28.8 132.9,31.2 134.5,33.6 136.1,36.0 137.8,38.4 139.4,40.8 141.0,43.1 142.7,45.3 144.3,47.5 145.9,49.5 147.6,51.5 149.2,53.3 150.8,55.1 152.5,56.7 154.1,58.1 155.7,59.5 157.4,60.8 159.0,61.9 160.6,62.9 162.3,63.9 163.9,64.7 165.5,65.4 167.2,66.1 168.8,66.7 170.4,67.2 172.1,67.6 173.7,68.0 175.3,68.3 177.0,68.6 178.6,68.8 180.2,69.0 181.9,69.2 183.5,69.4 185.1,69.5 186.8,69.6 188.4,69.7 190.0,69.7 191.7,69.8 193.3,69.8 194.9,69.9 196.6,69.9 198.2,69.9 199.8,69.9 201.5,70.0 203.1,70.0 204.7,70.0 206.4,70.0 208.0,70.0" fill="none" stroke="black" stroke-width="1.8"/></svg><figcaption>Straying far from the mean is exponentially unlikely.</figcaption></figure>
 </aside>
 </article>
       </div>

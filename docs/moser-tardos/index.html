@@ -32,7 +32,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the Moser-Tardos algorithm, which finds an object
+<p>This post describes the Moser-Tardos algorithm, which finds an object
 that the Lovász Local Lemma only proves exists. The Local Lemma (Erdős
 and Lovász, 1975) says that if many bad events are each unlikely and
 each depends on only a few of the others, there is a positive chance
@@ -47,10 +47,10 @@ stops quickly is a counting argument: a long run would have to compress
 its own random bits.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>If every requirement is unlikely to fail and each one shares its ingredients with only a few others, fixing one failure rarely breaks more than it repairs. So start anywhere at random, and whenever a requirement fails, redraw only the things it depends on, leaving everything else alone. Each redraw can only disturb its few neighbours, and when failures are rare enough the disturbances die out instead of spreading, so the process settles quickly on an outcome where everything holds.</p>
+<p data-cue="0">If every requirement is unlikely to fail and each one shares its ingredients with only a few others, fixing one failure rarely breaks more than it repairs. So start anywhere at random, and whenever a requirement fails, redraw only the things it depends on, leaving everything else alone. Each redraw can only disturb its few neighbours, and when failures are rare enough the disturbances die out instead of spreading, so the process settles quickly on an outcome where everything holds.</p>
 
 <h3 id="the-local-lemma">The Local Lemma</h3>
-<p data-cue="1">Take a formula in conjunctive normal form where every clause has $k$
+<p>Take a formula in conjunctive normal form where every clause has $k$
 literals on distinct variables. Under a random assignment each clause is
 false with probability $p = 2^{-k}$. Two clauses are <em>dependent</em>
 if they share a variable; let $d$ be the largest number of clauses any
@@ -212,8 +212,7 @@ moRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">bad events, all avoided</text></svg><figcaption>A constructive Lovász local lemma: resample until nothing is bad.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-local-lemma"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">e p (d + 1) ≤ 1</text></svg><figcaption>If each bad event is rare and depends on few others, all can be avoided.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="68.0" y1="25.0" x2="83.0" y2="55.0" stroke="black" stroke-width="1.2"/><line x1="106.0" y1="25.0" x2="91.0" y2="55.0" stroke="red" stroke-width="2"/><line x1="114.0" y1="25.0" x2="129.0" y2="55.0" stroke="black" stroke-width="1.2"/><line x1="152.0" y1="25.0" x2="137.0" y2="55.0" stroke="black" stroke-width="1.2"/><circle cx="64.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="87.0" cy="63.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><circle cx="133.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Resample any violated clause's variables until nothing is violated.</figcaption></figure>
 </aside>
 </article>
       </div>

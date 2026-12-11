@@ -44,22 +44,22 @@ because a single BFS can overestimate, yet the minimum over all
 starting points is exact.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A breadth-first search from a vertex explores the graph in rings of equal distance. The first edge that links two parts of the search that are already explored closes a cycle back through the start. From a start that lies on a shortest cycle, that first cycle is the shortest one, so trying every start finds it.</p>
+<p data-cue="0">A breadth-first search from a vertex explores the graph in rings of equal distance. The first edge that links two parts of the search that are already explored closes a cycle back through the start. From a start that lies on a shortest cycle, that first cycle is the shortest one, so trying every start finds it.</p>
 
 <h3 id="one-search">One Search</h3>
-<p data-cue="0">Run a BFS from $s$. A non-tree edge $(u, v)$ between two visited
+<p>Run a BFS from $s$. A non-tree edge $(u, v)$ between two visited
 vertices closes a cycle through $s$'s search tree: up from $u$ to where
 the two tree paths meet, and down to $v$. Its length is at most
 $\text{dist}(u) + \text{dist}(v) + 1$, and exactly that when the two
 paths meet at $s$. In the Petersen graph, the first such edge found
 from $0$ is $2$-$3$ (dashed), closing the cycle $0, 1, 2, 3, 4$ of
 length $5$ (red); the small numbers are BFS distances:</p>
-<div class="cue-moved" data-section="one-search"><img src="img/petersen.svg" alt="the Petersen graph with a 5-cycle through vertex 0 highlighted" style="display: block; width: 40%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/petersen.svg" alt="the Petersen graph with a 5-cycle through vertex 0 highlighted" style="display: block; width: 40%; margin: 2em auto;"/>
 <p>The Petersen graph has $10$ vertices and $15$ edges, every vertex has
 degree $3$, and its girth is $5$: no triangles or squares at all.</p>
 
 <h3 id="why-every-start">Why Every Start</h3>
-<p data-cue="1">From one start, the value $\text{dist}(u) + \text{dist}(v) + 1$ can
+<p>From one start, the value $\text{dist}(u) + \text{dist}(v) + 1$ can
 exceed the cycle it actually closes, when the two tree paths share a
 tail; and the shortest cycle may not show up as the first closing edge.
 But for a start $s$ <em>on</em> a shortest cycle $C$ of length $g$, the
@@ -213,8 +213,7 @@ scRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="one-search"><img src="img/petersen.svg" alt="the Petersen graph with a 5-cycle through vertex 0 highlighted" style="display: block; width: 100%;"/><figcaption>A BFS from each vertex: the first non-tree edge closes the shortest cycle through it.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-every-start"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">n BFS: O(nm)</text></svg><figcaption>One BFS can miss the shortest cycle; from every start it cannot.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="103.6" y1="23.4" x2="88.4" y2="38.6" stroke="black" stroke-width="1.2"/><line x1="116.4" y1="23.4" x2="131.6" y2="38.6" stroke="black" stroke-width="1.2"/><line x1="78.0" y1="53.0" x2="72.0" y2="65.0" stroke="black" stroke-width="1.2"/><line x1="142.0" y1="53.0" x2="148.0" y2="65.0" stroke="black" stroke-width="1.2"/><line x1="77.0" y1="73.0" x2="143.0" y2="73.0" stroke="red" stroke-width="2"/><circle cx="110.0" cy="17.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="82.0" cy="45.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="138.0" cy="45.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="68.0" cy="73.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="152.0" cy="73.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Search outwards from a vertex; the first edge that closes back is the shortest cycle.</figcaption></figure>
 </aside>
 </article>
       </div>

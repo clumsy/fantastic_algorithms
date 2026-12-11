@@ -44,7 +44,7 @@ graphics still rely on it. I'm fond of it because the algorithm is
 exactly what one does by hand, done in the right order.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Use one equation to remove a variable from all the others, then the next equation for the next variable, until every equation mentions just one variable and the answer can be read off. Choosing the row with the largest coefficient each time keeps rounding errors from growing.</p>
+<p data-cue="0">Use one equation to remove a variable from all the others, then the next equation for the next variable, until every equation mentions just one variable and the answer can be read off. Choosing the row with the largest coefficient each time keeps rounding errors from growing.</p>
 
 <h3 id="eliminating-columns">Eliminating Columns</h3>
 <p>Work column by column. Choose a <em>pivot</em> row with a nonzero
@@ -61,7 +61,7 @@ which needs about half the operations; Gauss-Jordan clears the whole
 column, which reads more simply and makes inversion direct.</p>
 
 <h3 id="pivoting-and-rank">Pivoting and Rank</h3>
-<p data-cue="0">In floating point, dividing by a tiny pivot magnifies rounding error.
+<p>In floating point, dividing by a tiny pivot magnifies rounding error.
 <em>Partial pivoting</em> picks, among the remaining rows, the one with
 the largest entry in the column; the first column above took row $2$,
 whose $|-3|$ is largest. It makes the method stable in practice, though
@@ -181,7 +181,7 @@ gjRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="pivoting-and-rank"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">largest |pivot| first</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">rank = number of pivots</text></svg><figcaption>Partial pivoting keeps the rounding small; zero columns lower the rank.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="80.0" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="100.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="120.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="26.0" width="20.0" height="20.0" fill="#eeeeee" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="100.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="120.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="46.0" width="20.0" height="20.0" fill="#eeeeee" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="100.0" y="46.0" width="20.0" height="20.0" fill="#eeeeee" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="120.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Clear each pivot's column until the identity remains.</figcaption></figure>
 </aside>
 </article>
       </div>

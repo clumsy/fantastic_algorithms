@@ -43,7 +43,7 @@ has $\lceil e / \varepsilon \rceil \times \lceil \ln(1/\delta)
 $\min$, and that $\min$ is the whole idea.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Give every item a few shared counters instead of a private one. Other items that share a counter can only push it up, never down, so the smallest of an item's counters is the one closest to its true count. With several independent rows, it is unlikely that all of an item's counters are crowded at once.</p>
+<p data-cue="0">Give every item a few shared counters instead of a private one. Other items that share a counter can only push it up, never down, so the smallest of an item's counters is the one closest to its true count. With several independent rows, it is unlikely that all of an item's counters are crowded at once.</p>
 
 <h3 id="the-grid">The Grid</h3>
 <p>The sketch is $d$ rows of $w$ counters, all starting at $0$, with
@@ -72,7 +72,7 @@ same direction: Count-Min overestimates and never
 underestimates.</p>
 
 <h3 id="the-guarantee">The Guarantee</h3>
-<p data-cue="0">Take one row, and let $N$ be the total of all counts. The other
+<p>Take one row, and let $N$ be the total of all counts. The other
 items' counts are spread over $w$ columns, so the expected amount
 colliding with any one item in that row is at most $N / w$. By
 Markov's inequality, the collision exceeds $e \cdot N / w$ with
@@ -264,7 +264,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-guarantee"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">error ≤ εN</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">with probability 1 − δ</text></svg><figcaption>w = e/ε and d = ln(1/δ) bound the overestimate.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="60.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="111.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="136.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Shared counters only get pushed up, so the smallest is closest.</figcaption></figure>
 </aside>
 </article>
       </div>

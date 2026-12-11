@@ -42,21 +42,21 @@ fond of it because randomness turns an obvious but slow incremental
 method into a fast one, with an analysis that fits in a paragraph.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>The smallest circle around a set of points is pinned by at most three of them. Add points in random order: a new point usually falls inside the current circle and costs nothing. When it falls outside, it must be one of the pins, and in a random order that happens rarely enough that the occasional rebuilds add up to linear time.</p>
+<p data-cue="0">The smallest circle around a set of points is pinned by at most three of them. Add points in random order: a new point usually falls inside the current circle and costs nothing. When it falls outside, it must be one of the pins, and in a random order that happens rarely enough that the occasional rebuilds add up to linear time.</p>
 
 <h3 id="two-or-three-points">Two or Three Points</h3>
-<p data-cue="0">The smallest enclosing circle is unique, and it is determined by at
+<p>The smallest enclosing circle is unique, and it is determined by at
 most three of the points on its boundary: either two points at the ends
 of a diameter, or three points around it. All other points are inside
 and could be moved a little without changing anything:</p>
-<div id="wzfig"><div class="cue-moved" data-section="two-or-three-points"><img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 40%; margin: 2em auto;"/></div><!-- /cue-moved --></div>
+<div id="wzfig"><img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 40%; margin: 2em auto;"/></div>
 <p>The player runs the three loops of the pseudocode below on these
 points in their numbered order, skipping the shuffle. The points fixed
 on the boundary are blue and the point being tested is ringed in orange.
 Drag the points, click to add one, double-click to remove one.</p>
 
 <h3 id="adding-points">Adding Points</h3>
-<p data-cue="1">Add the points one at a time, keeping the smallest circle of the
+<p>Add the points one at a time, keeping the smallest circle of the
 points so far. A new point inside the circle changes nothing. A new
 point outside it must lie <em>on</em> the boundary of the new smallest
 circle. Otherwise the new circle would contain the new point strictly
@@ -70,7 +70,7 @@ outside point fixes the circle completely. That gives three nested
 loops.</p>
 
 <h3 id="why-random-order">Why Random Order</h3>
-<p data-cue="2">The nested loops look cubic, and for a bad order they are. In a
+<p>The nested loops look cubic, and for a bad order they are. In a
 random order, the $i$-th point falls outside the circle of the points
 before it only if it is one of the at most three points that define the
 circle of the first $i$ points. Every one of those $i$ points is equally
@@ -258,9 +258,7 @@ wzRandom(12); wzFigInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="two-or-three-points"><img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 100%;"/><figcaption>The smallest circle is fixed by two or three points on its boundary.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="adding-points"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">p outside?</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">then p is on the boundary</text></svg><figcaption>A point outside the current circle must lie on the new circle's edge.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="why-random-order"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">P[last point is on it] ≤ 3/i</text></svg><figcaption>In random order, rebuilding is rare, so the expected time is linear.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="110.0" cy="59.7" r="29.1" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="86.5" cy="73.8" r="2.6" fill="blue" stroke="blue" stroke-width="1"/><circle cx="133.5" cy="73.8" r="2.6" fill="blue" stroke="blue" stroke-width="1"/><circle cx="110.0" cy="31.5" r="2.6" fill="blue" stroke="blue" stroke-width="1"/><circle cx="105.3" cy="59.7" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="114.7" cy="55.0" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Two or three points on the edge pin down the smallest circle.</figcaption></figure>
 </aside>
 </article>
       </div>

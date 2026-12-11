@@ -33,7 +33,7 @@ for slug in slugs:
     h = open(path).read()
 
     block = '<h3 id="intuition">Intuition</h3>\n<p>' + html.escape(INTUITION[slug], quote=False) + '</p>\n\n'
-    h = re.sub(r'<h3 id="intuition">Intuition</h3>\n<p>.*?</p>\n\n', '', h, flags=re.S)
+    h = re.sub(r'<h3 id="intuition">Intuition</h3>\n<p[^>]*>.*?</p>\n\n', '', h, flags=re.S)   # the paragraph may carry a margin-cue mark
     i = h.index('<h3 id="introduction">')
     j = h.index('<h3 id=', i + 10)
     h = h[:j] + block + h[j:]

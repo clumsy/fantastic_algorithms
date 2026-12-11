@@ -46,10 +46,10 @@ the algorithmic use. I like it because $i \oplus (i \gg 1)$, one xor and one
 shift, is the whole construction.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Write the one-bit list 0, 1. To get two bits, write the list, then the same list backwards, and put a 0 in front of the first copy and a 1 in front of the second: 00, 01, 11, 10. Each copy changes one bit at a time, the middle seam changes only the new front bit, and repeating the trick gives any number of bits. The bit that changes at each step follows a ruler pattern, the same one that says which disc to move in the Tower of Hanoi.</p>
+<p data-cue="0">Write the one-bit list 0, 1. To get two bits, write the list, then the same list backwards, and put a 0 in front of the first copy and a 1 in front of the second: 00, 01, 11, 10. Each copy changes one bit at a time, the middle seam changes only the new front bit, and repeating the trick gives any number of bits. The bit that changes at each step follows a ruler pattern, the same one that says which disc to move in the Tower of Hanoi.</p>
 
 <h3 id="reflection">Reflection</h3>
-<p data-cue="0">The <em>reflected</em> Gray code is built recursively. The $1$-bit
+<p>The <em>reflected</em> Gray code is built recursively. The $1$-bit
 code is $0, 1$. To get $n + 1$ bits, write the $n$-bit code, then the same
 list backwards, and put $0$ in front of the first half and $1$ in front of
 the second. Within each half neighbours differ in one bit because the
@@ -61,7 +61,7 @@ from the top bit down: $i = g \oplus (g \gg 1) \oplus (g \gg 2) \oplus \dots$.</
 <img src="img/codes.svg" alt="the numbers 0 to 15 in binary and in Gray code side by side; binary changes up to four bits between neighbours, the Gray code always exactly one, marked in red; a dashed mirror line between 7 and 8 shows the second half reflects the first" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="the-bit-that-flips">The Bit That Flips, and Hanoi</h3>
-<p data-cue="1">Going from $g(i - 1)$ to $g(i)$ flips the bit at the position of the
+<p>Going from $g(i - 1)$ to $g(i)$ flips the bit at the position of the
 lowest set bit of $i$: bit $0$ every other step, bit $1$ every fourth, and
 so on. That sequence, $0, 1, 0, 2, 0, 1, 0, 3, \dots$, is also which disc
 moves in the optimal solution of the Tower of Hanoi. Disc $0$, the
@@ -188,8 +188,7 @@ gcRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="reflection"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">g(n) = n ⊕ (n ≫ 1)</text></svg><figcaption>Reflect the list and prefix a 1: g(n) = n XOR (n &gt;&gt; 1).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-bit-that-flips"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">step n flips bit</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">trailing zeros of n</text></svg><figcaption>Step n flips the bit at the position of n's lowest set bit.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 115" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="83.0" y="6.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="102.0" y="6.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="121.0" y="6.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="83.0" y="27.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="102.0" y="27.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="121.0" y="27.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="83.0" y="48.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="102.0" y="48.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="121.0" y="48.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="83.0" y="69.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="102.0" y="69.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="121.0" y="69.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="83.0" y="90.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="102.0" y="90.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="121.0" y="90.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Consecutive numbers differ in exactly one bit.</figcaption></figure>
 </aside>
 </article>
       </div>

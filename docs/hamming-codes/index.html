@@ -45,10 +45,10 @@ two. I like them because the decoder does almost nothing: the XOR of the
 positions of the $1$ bits is the position of the error.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Number the bits of a block and put parity checks at the positions 1, 2, 4, 8 and so on, each covering the positions whose number has that bit set. A clean block passes every check. If one bit flips, exactly the checks that cover it fail, and reading the failed checks as a binary number spells out the flipped bit's position. One more overall parity bit tells a single error, which it fixes, from a double one, which it only reports.</p>
+<p data-cue="0">Number the bits of a block and put parity checks at the positions 1, 2, 4, 8 and so on, each covering the positions whose number has that bit set. A clean block passes every check. If one bit flips, exactly the checks that cover it fail, and reading the failed checks as a binary number spells out the flipped bit's position. One more overall parity bit tells a single error, which it fixes, from a double one, which it only reports.</p>
 
 <h3 id="distance">Distance</h3>
-<p data-cue="0">The <em>Hamming distance</em> between two bit strings is the number of
+<p>The <em>Hamming distance</em> between two bit strings is the number of
 positions where they differ. If every two codewords differ in at least $d$
 places, a received word with at most $\lfloor (d-1)/2 \rfloor$ errors is
 still closer to the codeword that was sent than to any other, so decoding
@@ -75,7 +75,7 @@ beat. The price is that two errors are miscorrected: the syndrome then
 names some third position, and decoding makes things worse.</p>
 
 <h3 id="one-more-parity-bit">One More Parity Bit</h3>
-<p data-cue="1">Adding an overall parity bit over the whole codeword raises the minimum
+<p>Adding an overall parity bit over the whole codeword raises the minimum
 distance to $4$ and gives <em>single error correction, double error
 detection</em>. One error makes the overall parity odd, and the syndrome
 locates it (a zero syndrome means the parity bit itself flipped). Two
@@ -218,8 +218,7 @@ hmEncode(); hmFlip(4);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="distance"><svg data-kind="formula" class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">distance 3</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">→ fix 1 error</text></svg><figcaption>Codewords differ in at least 3 bits, so one error points back to one codeword.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="one-more-parity-bit"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">+ overall parity</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">→ detect 2 errors</text></svg><figcaption>An extra parity bit tells single from double errors.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="24.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="174.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="131.0,39.0 135.0,33.0 139.0,39.0" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Parity bits at powers of two spell out where the error is.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -43,7 +43,7 @@ economics Nobel prize for this line of work. I'm fond of it because a
 stable matching always exists, and the proof is the algorithm.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Let one side propose, best choice first, and let the other side hold on to the best offer so far while rejecting the rest. Proposers only move down their lists and acceptors only trade up, so the process ends, and no pair is left who would both rather be together: the acceptor would have kept that proposer.</p>
+<p data-cue="0">Let one side propose, best choice first, and let the other side hold on to the best offer so far while rejecting the rest. Proposers only move down their lists and acceptors only trade up, so the process ends, and no pair is left who would both rather be together: the acceptor would have kept that proposer.</p>
 
 <h3 id="proposals">Proposals</h3>
 <p>While some proposer is unmatched, it proposes to the best acceptor
@@ -56,7 +56,7 @@ Acceptors only ever trade up, and proposers only move down their
 lists, so after at most $n^2$ proposals everyone is matched.</p>
 
 <h3 id="why-it-is-stable">Why It Is Stable</h3>
-<p data-cue="0">Suppose proposer $p$ and acceptor $a$ prefer each other to their
+<p>Suppose proposer $p$ and acceptor $a$ prefer each other to their
 final partners. Then $p$ proposed to $a$ before reaching its final
 partner, and $a$ rejected $p$, at that moment or later, for someone it
 liked better. Since acceptors only trade up, $a$'s final partner is
@@ -229,7 +229,7 @@ gsRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-it-is-stable"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">receivers only trade up</text></svg><figcaption>A blocking pair is impossible: the proposer would have been held.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="85.0" y1="21.0" x2="133.2" y2="45.1" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#cue-ar-gray)"/><line x1="86.0" y1="50.0" x2="132.0" y2="50.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="83.4" y1="76.6" x2="135.2" y2="24.8" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#cue-ar-gray)"/><line x1="86.0" y1="17.0" x2="132.0" y2="17.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><circle cx="77.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="77.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="77.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Receivers only ever trade up, so no pair would rather defect.</figcaption></figure>
 </aside>
 </article>
       </div>

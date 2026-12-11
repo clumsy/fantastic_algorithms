@@ -42,7 +42,7 @@ is a single idea, cancellation, and the second algorithm is the first
 with the idea applied $k$ ways.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Pair each vote with a vote for someone else and throw both away. A candidate with more than half of the votes can't be paired off completely, so it is what is left at the end. One remembered candidate and one counter are enough to do this pairing on the fly. Misra-Gries keeps a few candidates instead of one, and catches every item that appears more than a given fraction of the time.</p>
+<p data-cue="0">Pair each vote with a vote for someone else and throw both away. A candidate with more than half of the votes can't be paired off completely, so it is what is left at the end. One remembered candidate and one counter are enough to do this pairing on the fly. Misra-Gries keeps a few candidates instead of one, and catches every item that appears more than a given fraction of the time.</p>
 
 <h3 id="the-problem">The Problem</h3>
 <p>Given a sequence of $n$ items, is there one that makes up more than
@@ -73,9 +73,9 @@ on the fly with two variables: a <em>candidate</em> and a
 <li>If the item equals the candidate, increment count.</li>
 <li>Otherwise, the item cancels one copy of the candidate; decrement count.</li>
 </ul>
-<p data-cue="0">Running it on the same stream, with changes of candidate in blue
+<p>Running it on the same stream, with changes of candidate in blue
 and cancellations in red:</p>
-<div class="cue-moved" data-section="the-algorithm"><img src="img/trace.svg" alt="step-by-step trace of the majority vote" style="display: block; width: 35%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/trace.svg" alt="step-by-step trace of the majority vote" style="display: block; width: 35%; margin: 2em auto;"/>
 <p>The candidate switches from A to B at step $3$, after A and B have
 cancelled. It switches back to A at step $5$ and stays there.</p>
 <p>One catch: if no majority exists, the algorithm still returns
@@ -279,7 +279,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-algorithm"><img src="img/trace.svg" alt="step-by-step trace of the majority vote" style="display: block; width: 100%;"/><figcaption>Boyer-Moore: one candidate and a counter.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="24.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="174.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="24.0" y="33.0" width="22.0" height="22.0" fill="gray" stroke="#999999" stroke-width="1.4" rx="2"/><rect x="49.0" y="33.0" width="22.0" height="22.0" fill="gray" stroke="#999999" stroke-width="1.4" rx="2"/><rect x="74.0" y="33.0" width="22.0" height="22.0" fill="gray" stroke="#999999" stroke-width="1.4" rx="2"/><rect x="99.0" y="33.0" width="22.0" height="22.0" fill="gray" stroke="#999999" stroke-width="1.4" rx="2"/><rect x="124.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="174.0" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Pair off different votes and throw both away: a majority survives.</figcaption></figure>
 </aside>
 </article>
       </div>

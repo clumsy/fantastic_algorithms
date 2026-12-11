@@ -48,10 +48,10 @@ reallocates goods that agents already own. I like it because every round
 is just "follow the arrows until they loop".</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Let everyone point at whoever owns the thing they want most. Follow the arrows and they must come back on themselves somewhere, closing a loop in which each person can hand over what they own and receive what they want most, so the loop trades and walks away happy. The others look again at what is left and point anew. Nobody leaves worse off than they came, no group could have done better by trading on their own, and since each person always gets the best thing still available when their loop closes, exaggerating or hiding wants cannot get them anything better.</p>
+<p data-cue="0">Let everyone point at whoever owns the thing they want most. Follow the arrows and they must come back on themselves somewhere, closing a loop in which each person can hand over what they own and receive what they want most, so the loop trades and walks away happy. The others look again at what is left and point anew. Nobody leaves worse off than they came, no group could have done better by trading on their own, and since each person always gets the best thing still available when their loop closes, exaggerating or hiding wants cannot get them anything better.</p>
 
 <h3 id="cycles">Cycles</h3>
-<p data-cue="0">Each remaining agent points at the owner of its favourite remaining
+<p>Each remaining agent points at the owner of its favourite remaining
 house; an agent whose favourite is its own house points at itself. Every
 agent points somewhere, so following the arrows from anyone must repeat
 an agent, and there is at least one cycle. Everyone on a cycle gets the
@@ -66,7 +66,7 @@ already taken makes the whole run $O(n^2)$ for complete rankings, which
 is the size of the input.</p>
 
 <h3 id="why-it-works">Why It Works</h3>
-<ul data-cue="1">
+<ul>
 <li><strong>Individually rational.</strong> An agent's own house stays
 available until the agent leaves, so it never ends with a house it ranks
 below its own.</li>
@@ -242,8 +242,7 @@ ttRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="cycles"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">a cycle always exists</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">trade, remove, repeat</text></svg><figcaption>Following pointers must cycle; trade along it and remove those agents.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-it-works"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">core, Pareto, strategy-proof</text></svg><figcaption>The result is in the core, and nobody gains by lying.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="112.9" x2="151.5" y2="41.1" stroke="red" stroke-width="1.6"/><line x1="151.5" y1="41.1" x2="110.0" y2="112.9" stroke="red" stroke-width="1.6"/><line x1="110.0" y1="17.1" x2="68.5" y2="88.9" stroke="blue" stroke-width="1.6"/><line x1="68.5" y1="88.9" x2="68.5" y2="41.1" stroke="blue" stroke-width="1.6"/><line x1="68.5" y1="41.1" x2="110.0" y2="17.1" stroke="blue" stroke-width="1.6"/><circle cx="110.0" cy="112.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="151.5" cy="88.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="151.5" cy="41.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="17.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="68.5" cy="41.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="68.5" cy="88.9" r="4.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Everyone points at their favourite; trade along the cycles.</figcaption></figure>
 </aside>
 </article>
       </div>

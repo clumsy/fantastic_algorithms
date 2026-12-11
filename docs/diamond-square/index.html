@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes midpoint displacement and its two-dimensional
+<p>This post describes midpoint displacement and its two-dimensional
 form, the diamond-square algorithm, which make fractal terrain by
 repeatedly filling in midpoints with the average of their neighbours plus
 a random offset that shrinks at each scale. Fournier, Fussell and
@@ -48,7 +48,7 @@ like it because it shows exactly where the fractal comes from: the same
 rule, applied at every scale.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Pick heights for the four corners of a map. The middle should be about their average, but nature is rougher than that, so nudge it up or down at random. Now there are four smaller squares; fill in their middles and edges the same way, with smaller nudges, and keep going down to single cells. Because the same rule repeats at every scale, with the nudges shrinking by the same factor each time, the result looks alike whether you look at a mountain or a boulder, and that factor decides how rugged it is.</p>
+<p data-cue="0">Pick heights for the four corners of a map. The middle should be about their average, but nature is rougher than that, so nudge it up or down at random. Now there are four smaller squares; fill in their middles and edges the same way, with smaller nudges, and keep going down to single cells. Because the same rule repeats at every scale, with the nudges shrinking by the same factor each time, the result looks alike whether you look at a mountain or a boulder, and that factor decides how rugged it is.</p>
 
 <h3 id="midpoints">Midpoints</h3>
 <p>On a line: start with the two ends. Set the midpoint to the average
@@ -206,7 +206,7 @@ dsRun(false);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">noise × 2^(−H) per halving</text></svg><figcaption>One parameter, H, sets how rough the terrain is: its dimension is 3 − H.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="70.0" y="6.0" width="16.0" height="16.0" fill="#999999" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="86.0" y="6.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="102.0" y="6.0" width="16.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.0" y="6.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="134.0" y="6.0" width="16.0" height="16.0" fill="#999999" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="70.0" y="22.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="86.0" y="22.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="102.0" y="22.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.0" y="22.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="134.0" y="22.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="70.0" y="38.0" width="16.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="86.0" y="38.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="102.0" y="38.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.0" y="38.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="134.0" y="38.0" width="16.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="70.0" y="54.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="86.0" y="54.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="102.0" y="54.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.0" y="54.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="134.0" y="54.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="70.0" y="70.0" width="16.0" height="16.0" fill="#999999" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="86.0" y="70.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="102.0" y="70.0" width="16.0" height="16.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.0" y="70.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="134.0" y="70.0" width="16.0" height="16.0" fill="#999999" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Fill in midpoints with less and less noise each round.</figcaption></figure>
 </aside>
 </article>
       </div>

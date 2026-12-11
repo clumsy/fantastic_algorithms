@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the two ways to visit every vertex of a graph
+<p>This post describes the two ways to visit every vertex of a graph
 that the graph posts on this site build on. Breadth-first search (BFS)
 visits vertices in order of their distance in edges from a start, and so
 finds shortest paths when every edge counts the same. Depth-first search
@@ -49,7 +49,7 @@ compute. I like how small the difference between them is: the same loop
 with a queue or with a stack.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Breadth-first search explores like a ripple: everything one step away, then everything two steps away, so it reaches each vertex first by a path with the fewest edges. Depth-first search explores like someone in a maze with chalk: follow one passage as far as it goes and back up only at a dead end. When it meets a vertex it is still inside, it has found a cycle, and the order in which vertices are finished puts a graph without cycles in an order that respects every edge.</p>
+<p data-cue="0">Breadth-first search explores like a ripple: everything one step away, then everything two steps away, so it reaches each vertex first by a path with the fewest edges. Depth-first search explores like someone in a maze with chalk: follow one passage as far as it goes and back up only at a dead end. When it meets a vertex it is still inside, it has found a cycle, and the order in which vertices are finished puts a graph without cycles in an order that respects every edge.</p>
 
 <h3 id="breadth-first-search">Breadth-First Search</h3>
 <p>Put the start $s$ in a queue with distance $0$. Repeatedly take the
@@ -395,7 +395,7 @@ bdRun('bfs');
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">O(V + E)</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">queue: BFS, stack: DFS</text></svg><figcaption>The same loop with a queue or a stack gives breadth-first or depth-first order.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="53.0" x2="59.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="161.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>A queue explores in rings; a stack dives down one branch first.</figcaption></figure>
 </aside>
 </article>
       </div>

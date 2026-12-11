@@ -47,10 +47,10 @@ is just "get the second machine busy early, and leave it something short
 to finish with".</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>The first machine never waits, but the second one does, until work reaches it. So start with jobs that are quick on the first machine and long on the second, which feeds the second machine early and gives it a backlog. End with jobs that are long on the first machine and quick on the second, so that once the first machine is done, little is left. Sorting the jobs this way can be shown to beat every other order.</p>
+<p data-cue="0">The first machine never waits, but the second one does, until work reaches it. So start with jobs that are quick on the first machine and long on the second, which feeds the second machine early and gives it a backlog. End with jobs that are long on the first machine and quick on the second, so that once the first machine is done, little is left. Sorting the jobs this way can be shown to beat every other order.</p>
 
 <h3 id="the-rule">The Rule</h3>
-<p data-cue="0">Machine $A$ never waits: it runs the jobs back to back and is done
+<p>Machine $A$ never waits: it runs the jobs back to back and is done
 after $\sum a_i$. Machine $B$ waits at the start, until the first job
 leaves $A$, and whenever it catches up with $A$. The order decides those
 waits. A job that is quick on $A$ and long on $B$ is good to start with:
@@ -180,7 +180,7 @@ jsRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-rule"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">a &lt; b: early, by a</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">else: late, by b</text></svg><figcaption>Jobs short on machine 1 go first, those short on machine 2 go last.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 50" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="20.0" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="40.0" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="60.0" y="6.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="6.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="100.0" y="6.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="120.0" y="6.0" width="20.0" height="20.0" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="140.0" y="6.0" width="20.0" height="20.0" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="160.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="180.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="20.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="40.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="60.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="100.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="120.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="140.0" y="26.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="160.0" y="26.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="180.0" y="26.0" width="20.0" height="20.0" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Short on the first machine goes first, short on the second goes last.</figcaption></figure>
 </aside>
 </article>
       </div>

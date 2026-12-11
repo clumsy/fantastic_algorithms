@@ -49,7 +49,7 @@ a line in a log-log plot, says how a random signal will look and
 sound.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Listen to rain, surf and a radio between stations and you hear the same idea with different weights. Noise can be split into slow and fast wiggles, and its colour is how the power is shared between them. White gives every frequency the same, brown piles it on the slow ones because each sample is the last one plus a random step, and pink shares it equally per octave, which is what so many natural signals do.</p>
+<p data-cue="0">Listen to rain, surf and a radio between stations and you hear the same idea with different weights. Noise can be split into slow and fast wiggles, and its colour is how the power is shared between them. White gives every frequency the same, brown piles it on the slow ones because each sample is the last one plus a random step, and pink shares it equally per octave, which is what so many natural signals do.</p>
 
 <h3 id="the-spectrum-as-a-fingerprint">The Spectrum as a Fingerprint</h3>
 <p>Take the <a href="../fft/index.html">Fourier transform</a> of a stretch
@@ -74,7 +74,7 @@ stop leakage (Welch's method), then fits a line to $\log P$ against
 $\log f$.</p>
 
 <h3 id="white-and-brown">White and Brown</h3>
-<p data-cue="0">White noise is the easy one: draw independent samples, here normal with
+<p>White noise is the easy one: draw independent samples, here normal with
 mean $0$. Brown noise is its running sum, $y_t = y_{t-1} + w_t$. The sum
 multiplies each frequency component by about $1/(2\pi f)$, because
 summing is integration, so the power falls as $1/f^2$. As a walk it
@@ -348,7 +348,7 @@ cnShow();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="white-and-brown"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">brown = Σ white</text></svg><figcaption>Brown noise is a random walk: the running sum of white noise.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="33.6" x2="208.0" y2="33.6" stroke="#999999" stroke-width="1"/><polyline points="12.0,33.6 13.6,29.6 15.3,25.9 16.9,22.5 18.5,19.6 20.2,17.3 21.8,15.7 23.4,14.7 25.1,14.1 26.7,13.9 28.3,14.0 30.0,14.1 31.6,14.1 33.2,13.9 34.9,13.5 36.5,12.9 38.1,12.2 39.8,11.4 41.4,10.6 43.0,10.1 44.7,10.0 46.3,10.3 47.9,11.2 49.6,12.6 51.2,14.6 52.8,16.9 54.5,19.4 56.1,22.0 57.7,24.5 59.4,26.7 61.0,28.4 62.6,29.5 64.3,30.0 65.9,29.9 67.5,29.4 69.2,28.5 70.8,27.4 72.4,26.3 74.1,25.3 75.7,24.6 77.3,24.3 79.0,24.5 80.6,25.0 82.2,25.9 83.9,27.0 85.5,28.2 87.1,29.3 88.8,30.3 90.4,30.9 92.0,31.2 93.7,31.2 95.3,30.9 96.9,30.5 98.6,30.0 100.2,29.7 101.8,29.7 103.5,30.2 105.1,31.3 106.7,33.0 108.4,35.2 110.0,38.0 111.6,41.2 113.3,44.5 114.9,47.9 116.5,51.1 118.2,54.0 119.8,56.3 121.4,58.1 123.1,59.3 124.7,59.9 126.3,60.0 128.0,59.8 129.6,59.4 131.2,58.9 132.9,58.5 134.5,58.3 136.1,58.2 137.8,58.4 139.4,58.6 141.0,58.9 142.7,59.0 144.3,58.8 145.9,58.1 147.6,56.9 149.2,55.1 150.8,52.7 152.5,49.8 154.1,46.4 155.7,42.7 157.4,38.9 159.0,35.2 160.6,31.9 162.3,29.0 163.9,26.7 165.5,25.0 167.2,23.9 168.8,23.3 170.4,23.1 172.1,23.2 173.7,23.5 175.3,23.6 177.0,23.6 178.6,23.3 180.2,22.7 181.9,21.8 183.5,20.8 185.1,19.7 186.8,18.7 188.4,17.9 190.0,17.5 191.7,17.5 193.3,18.0 194.9,19.0 196.6,20.3 198.2,21.9 199.8,23.6 201.5,25.2 203.1,26.6 204.7,27.5 206.4,27.9 208.0,27.7" fill="none" stroke="brown" stroke-width="1.8"/></svg><figcaption>Brown noise is a random walk: white noise, added up.</figcaption></figure>
 </aside>
 </article>
       </div>

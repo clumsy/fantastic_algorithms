@@ -32,7 +32,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Horn-SAT, satisfiability for formulas whose
+<p>This post describes Horn-SAT, satisfiability for formulas whose
 clauses each contain at most one positive literal. Such a clause reads
 as a rule, "if $a$ and $b$ and $c$, then $h$", or as a constraint "not
 all of $a$, $b$, $c$". General satisfiability is NP-complete, but Horn
@@ -42,7 +42,7 @@ because the answer is not just any model but the smallest one: exactly
 the facts that must hold.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Read each clause as a rule: if all of these are true, then that one is. Start with everything false and keep firing rules whose conditions hold. Everything that becomes true was forced, so it is true in every possible solution; if a rule concluding 'false' fires, there is no solution at all.</p>
+<p data-cue="0">Read each clause as a rule: if all of these are true, then that one is. Start with everything false and keep firing rules whose conditions hold. Everything that becomes true was forced, so it is true in every possible solution; if a rule concluding 'false' fires, there is no solution at all.</p>
 
 <h3 id="rules-and-facts">Rules and Facts</h3>
 <p>A clause $\lnot a \lor \lnot b \lor h$ is the rule $a \land b \to
@@ -60,7 +60,7 @@ the facts force a contradiction. Drop that rule and the same run
 returns the model {rain, wet, slippery, cold, ice, closed}.</p>
 
 <h3 id="the-least-model">The Least Model</h3>
-<p data-cue="1">Every variable made true was forced: by induction on the firing
+<p>Every variable made true was forced: by induction on the firing
 order, it is true in <em>every</em> model of the formula. So if the
 process ends without reaching false, its result is a model, and it is
 contained in every other model, the least model. If it reaches false,
@@ -168,8 +168,7 @@ hsRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">a ∧ b → c</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">at most one positive literal</text></svg><figcaption>Horn formulas: rules and facts, solved by forward chaining.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-least-model"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">set only what is forced</text></svg><figcaption>Forward chaining finds the smallest model; a fired goal clause means no model.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="72.0" y1="21.0" x2="100.2" y2="35.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="72.0" y1="59.0" x2="100.2" y2="44.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="119.0" y1="40.0" x2="145.0" y2="40.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><circle cx="64.0" cy="17.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="64.0" cy="63.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="110.0" cy="40.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="156.0" cy="40.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/></svg><figcaption>Facts fire rules, rules add facts: set only what is forced.</figcaption></figure>
 </aside>
 </article>
       </div>

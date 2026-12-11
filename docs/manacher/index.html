@@ -44,7 +44,7 @@ answers on the right can be read off the answers already computed on
 the left.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A palindrome is its own mirror image. Inside a long palindrome already found, the palindromes on its right half mirror ones already measured on its left half, so their lengths are known for free up to the long palindrome's edge. Only growing past that edge costs comparisons, and the edge only moves right.</p>
+<p data-cue="0">A palindrome is its own mirror image. Inside a long palindrome already found, the palindromes on its right half mirror ones already measured on its left half, so their lengths are known for free up to the long palindrome's edge. Only growing past that edge costs comparisons, and the edge only moves right.</p>
 
 <h3 id="radii">Radii</h3>
 <p>For each position $i$, let $d_1[i]$ be the number of odd-length
@@ -77,7 +77,7 @@ $ a against $s[10] = $ b, fails, so $d_1[7] = 3$: the palindrome bacab,
 of length $5$.</p>
 
 <h3 id="why-its-linear">Why It's Linear</h3>
-<p data-cue="0">Each successful comparison beyond the mirrored value extends the
+<p>Each successful comparison beyond the mirrored value extends the
 palindrome at $i$ past $r$, and $r$ then moves right by the same
 amount. Since $r$ only increases and never exceeds $n$, there are at
 most $n$ successful comparisons in total, plus one failed comparison
@@ -233,7 +233,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-its-linear"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">the right edge only grows</text></svg><figcaption>Every expansion moves the rightmost reach, so the total is linear.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 31" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="24.4" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="43.7" y="6.0" width="16.4" height="16.4" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="63.1" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="82.5" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="101.8" y="6.0" width="16.4" height="16.4" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="121.2" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="140.5" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="159.9" y="6.0" width="16.4" height="16.4" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="179.3" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="198.6" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>A palindrome is its own mirror image: the right half repeats the left.</figcaption></figure>
 </aside>
 </article>
       </div>

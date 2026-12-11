@@ -43,7 +43,7 @@ and keep the $k$ largest", with one exponent that makes the keys come
 out right.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Give each item a random key that tends to be larger when its weight is larger, and keep the k items with the largest keys. Each key depends only on the item's own weight and its own random draw, so the stream is processed in one pass with a small heap, and heavier items are kept exactly as often as they should be.</p>
+<p data-cue="0">Give each item a random key that tends to be larger when its weight is larger, and keep the k items with the largest keys. Each key depends only on the item's own weight and its own random draw, so the stream is processed in one pass with a small heap, and heavier items are kept exactly as often as they should be.</p>
 
 <h3 id="the-target">The Target</h3>
 <p>"Weighted sampling without replacement" means: pick the first item
@@ -55,7 +55,7 @@ removing all of a person's tickets once they're drawn.</p>
 advance. We want one pass over a stream of unknown length.</p>
 
 <h3 id="random-keys">Random Keys</h3>
-<p data-cue="0">For each item, draw $u$ uniformly from $(0, 1)$ and compute the
+<p>For each item, draw $u$ uniformly from $(0, 1)$ and compute the
 key</p>
 <p>$$
 \text{key} = u^{1/w}
@@ -96,7 +96,7 @@ items saturate. That is the behaviour of sampling without
 replacement.</p>
 
 <h3 id="skipping">Skipping</h3>
-<p data-cue="1">Like reservoir sampling's Algorithm L, A-Res has a variant that
+<p>Like reservoir sampling's Algorithm L, A-Res has a variant that
 avoids drawing a random number for every item. A-ExpJ draws, after
 each replacement, how much total <em>weight</em> will go past before
 the next item enters the reservoir, and skips items until that weight
@@ -243,8 +243,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="random-keys"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">key = u^(1/w)</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">keep the k largest</text></svg><figcaption>Give each item the key u^(1/w); the k largest keys are the sample.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="skipping"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">skip weight X</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">until the next entry</text></svg><figcaption>A-ExpJ jumps over items, drawing far fewer random numbers.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="80.0" x2="208.0" y2="80.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,80.0 13.6,65.8 15.3,62.1 16.9,59.5 18.5,57.5 20.2,55.7 21.8,54.2 23.4,52.9 25.1,51.6 26.7,50.5 28.3,49.4 30.0,48.4 31.6,47.5 33.2,46.6 34.9,45.8 36.5,45.0 38.1,44.2 39.8,43.5 41.4,42.8 43.0,42.1 44.7,41.5 46.3,40.8 47.9,40.2 49.6,39.6 51.2,39.1 52.8,38.5 54.5,38.0 56.1,37.4 57.7,36.9 59.4,36.4 61.0,35.9 62.6,35.4 64.3,34.9 65.9,34.5 67.5,34.0 69.2,33.6 70.8,33.1 72.4,32.7 74.1,32.3 75.7,31.9 77.3,31.5 79.0,31.1 80.6,30.7 82.2,30.3 83.9,29.9 85.5,29.5 87.1,29.2 88.8,28.8 90.4,28.4 92.0,28.1 93.7,27.7 95.3,27.4 96.9,27.0 98.6,26.7 100.2,26.4 101.8,26.0 103.5,25.7 105.1,25.4 106.7,25.1 108.4,24.8 110.0,24.4 111.6,24.1 113.3,23.8 114.9,23.5 116.5,23.2 118.2,22.9 119.8,22.6 121.4,22.4 123.1,22.1 124.7,21.8 126.3,21.5 128.0,21.2 129.6,21.0 131.2,20.7 132.9,20.4 134.5,20.2 136.1,19.9 137.8,19.6 139.4,19.4 141.0,19.1 142.7,18.8 144.3,18.6 145.9,18.3 147.6,18.1 149.2,17.8 150.8,17.6 152.5,17.4 154.1,17.1 155.7,16.9 157.4,16.6 159.0,16.4 160.6,16.2 162.3,15.9 163.9,15.7 165.5,15.5 167.2,15.2 168.8,15.0 170.4,14.8 172.1,14.6 173.7,14.3 175.3,14.1 177.0,13.9 178.6,13.7 180.2,13.5 181.9,13.3 183.5,13.0 185.1,12.8 186.8,12.6 188.4,12.4 190.0,12.2 191.7,12.0 193.3,11.8 194.9,11.6 196.6,11.4 198.2,11.2 199.8,11.0 201.5,10.8 203.1,10.6 204.7,10.4 206.4,10.2 208.0,10.0" fill="none" stroke="red" stroke-width="1.8"/><polyline points="12.0,80.0 13.6,80.0 15.3,80.0 16.9,80.0 18.5,79.9 20.2,79.9 21.8,79.8 23.4,79.8 25.1,79.7 26.7,79.6 28.3,79.5 30.0,79.4 31.6,79.3 33.2,79.2 34.9,79.0 36.5,78.9 38.1,78.8 39.8,78.6 41.4,78.4 43.0,78.2 44.7,78.1 46.3,77.9 47.9,77.6 49.6,77.4 51.2,77.2 52.8,77.0 54.5,76.7 56.1,76.5 57.7,76.2 59.4,75.9 61.0,75.6 62.6,75.3 64.3,75.0 65.9,74.7 67.5,74.4 69.2,74.0 70.8,73.7 72.4,73.3 74.1,73.0 75.7,72.6 77.3,72.2 79.0,71.8 80.6,71.4 82.2,71.0 83.9,70.6 85.5,70.2 87.1,69.7 88.8,69.3 90.4,68.8 92.0,68.3 93.7,67.8 95.3,67.4 96.9,66.9 98.6,66.3 100.2,65.8 101.8,65.3 103.5,64.8 105.1,64.2 106.7,63.6 108.4,63.1 110.0,62.5 111.6,61.9 113.3,61.3 114.9,60.7 116.5,60.1 118.2,59.5 119.8,58.8 121.4,58.2 123.1,57.5 124.7,56.9 126.3,56.2 128.0,55.5 129.6,54.8 131.2,54.1 132.9,53.4 134.5,52.7 136.1,51.9 137.8,51.2 139.4,50.4 141.0,49.7 142.7,48.9 144.3,48.1 145.9,47.3 147.6,46.5 149.2,45.7 150.8,44.9 152.5,44.0 154.1,43.2 155.7,42.4 157.4,41.5 159.0,40.6 160.6,39.7 162.3,38.9 163.9,38.0 165.5,37.0 167.2,36.1 168.8,35.2 170.4,34.3 172.1,33.3 173.7,32.4 175.3,31.4 177.0,30.4 178.6,29.4 180.2,28.4 181.9,27.4 183.5,26.4 185.1,25.4 186.8,24.3 188.4,23.3 190.0,22.2 191.7,21.2 193.3,20.1 194.9,19.0 196.6,17.9 198.2,16.8 199.8,15.7 201.5,14.6 203.1,13.5 204.7,12.3 206.4,11.2 208.0,10.0" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>Heavier items draw keys that tend to be larger.</figcaption></figure>
 </aside>
 </article>
       </div>

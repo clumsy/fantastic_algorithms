@@ -45,10 +45,10 @@ special cases. I'm fond of it because one rule, always take the
 cheapest remaining path, is enough, once you allow taking flow back.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Ship one batch at a time along the cheapest route that still has room. Sometimes a cheaper plan needs an earlier batch rerouted, so let a route run backwards along a used pipe, which refunds that pipe's cost. With refunds allowed, always taking the cheapest route gives the cheapest plan for every amount shipped so far.</p>
+<p data-cue="0">Ship one batch at a time along the cheapest route that still has room. Sometimes a cheaper plan needs an earlier batch rerouted, so let a route run backwards along a used pipe, which refunds that pipe's cost. With refunds allowed, always taking the cheapest route gives the cheapest plan for every amount shipped so far.</p>
 
 <h3 id="cheapest-paths-first">Cheapest Paths First</h3>
-<p data-cue="0">Keep the <em>residual network</em>: an edge with spare capacity can
+<p>Keep the <em>residual network</em>: an edge with spare capacity can
 carry more at its cost, and an edge that carries flow can give it back,
 which saves its cost, so it appears reversed with the cost negated. Find
 the cheapest path from source to sink in the residual network, push as
@@ -64,7 +64,7 @@ integer capacities each push is a whole number, so the algorithm makes
 at most $F$ pushes for a flow of $F$ units.</p>
 
 <h3 id="potentials">Potentials</h3>
-<p data-cue="1">Reverse edges have negative costs, which rules out Dijkstra's
+<p>Reverse edges have negative costs, which rules out Dijkstra's
 algorithm. Johnson's trick fixes that: keep a potential $\pi(v)$ for
 every vertex, the distance from the source found in the previous round,
 and use the reduced cost $c(u, v) + \pi(u) - \pi(v)$, which is never
@@ -216,8 +216,7 @@ mcRun(); mcAssign();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="cheapest-paths-first"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">augment along the</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">cheapest residual path</text></svg><figcaption>Always augment along the cheapest path in the residual graph.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="potentials"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">c&#x27;(u,v) = c + π(u) − π(v) ≥ 0</text></svg><figcaption>Johnson's potentials keep reduced costs non-negative, so Dijkstra works.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="72.0" y1="36.0" x2="100.2" y2="21.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="118.0" y1="21.0" x2="146.2" y2="35.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="72.0" y1="44.0" x2="100.2" y2="58.1" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="118.0" y1="59.0" x2="146.2" y2="44.9" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><circle cx="64.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Always send along the cheapest path still open.</figcaption></figure>
 </aside>
 </article>
       </div>

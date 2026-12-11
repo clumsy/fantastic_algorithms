@@ -43,7 +43,7 @@ turns up again in string periodicity, in the least rotation of a
 cyclic string and in many contest problems.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>When a match fails, you already know the last few text characters, because they are the part of the pattern you just matched. So you never need to read them again. The pattern alone tells you how far you can safely slide, and that can be worked out once, before the search starts.</p>
+<p data-cue="0">When a match fails, you already know the last few text characters, because they are the part of the pattern you just matched. So you never need to read them again. The pattern alone tells you how far you can safely slide, and that can be worked out once, before the search starts.</p>
 
 <h3 id="borders">Borders</h3>
 <p>A <em>border</em> of a string is a proper prefix that is also a
@@ -74,7 +74,7 @@ of $10^6$ copies of "a" and the pattern "a" $\times 999$ followed by
 $999{,}001{,}000$.</p>
 
 <h3 id="computing-pi">Computing $\pi$</h3>
-<p data-cue="0">The prefix function is computed by running the same search with the
+<p>The prefix function is computed by running the same search with the
 pattern against itself. If $\pi[i-1] = k$ and $p[i] = p[k]$, the border
 grows: $\pi[i] = k + 1$. Otherwise fall back to $k = \pi[k-1]$ and try
 again. The same counting argument gives $O(m)$ time.</p>
@@ -285,7 +285,7 @@ kmpRun(); kmpPlay(); kmpGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="computing-pi"><svg data-kind="formula" class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">π[i]: fall back k ← π[k−1]</text><text x="110.0" y="48.0" font-size="11" text-anchor="middle">while p[k] ≠ p[i]</text></svg><figcaption>π is computed by running the search on the pattern against itself.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="99.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>The characters just matched are the pattern itself: slide without rereading.</figcaption></figure>
 </aside>
 </article>
       </div>

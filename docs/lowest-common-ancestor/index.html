@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes two ways to find the lowest common ancestor of
+<p>This post describes two ways to find the lowest common ancestor of
 two vertices in a rooted tree: the deepest vertex that has both of them
 below it. <em>Binary lifting</em> stores every vertex's ancestors at
 distances $1, 2, 4, 8, \ldots$ and answers in $O(\log n)$. The
@@ -48,7 +48,7 @@ the same answer comes out of a jump table and out of a walk written down
 as a list.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To meet two climbers on a tree, first bring the lower one up to the other's height, then move both up together until one more step would make them meet. Jumps of 8, 4, 2 and 1 levels cover any climb in a few moves, the way any number is a sum of powers of two. Or write down the walk around the whole tree: between the two vertices, the walk never climbs higher than their common ancestor, so it is the shallowest point in between.</p>
+<p data-cue="0">To meet two climbers on a tree, first bring the lower one up to the other's height, then move both up together until one more step would make them meet. Jumps of 8, 4, 2 and 1 levels cover any climb in a few moves, the way any number is a sum of powers of two. Or write down the walk around the whole tree: between the two vertices, the walk never climbs higher than their common ancestor, so it is the shallowest point in between.</p>
 
 <h3 id="binary-lifting">Binary Lifting</h3>
 <p>For every vertex $v$ and every $k$, store $\text{up}[k][v]$, the
@@ -276,7 +276,7 @@ lcaRandom(16);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">lca(u, v)</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">the deepest shared ancestor</text></svg><figcaption>Two answers: binary lifting in O(log n), or an Euler tour with a sparse table in O(1).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="53.0" x2="59.0" y2="65.0" stroke="blue" stroke-width="1.2"/><line x1="76.0" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="127.0" y2="65.0" stroke="blue" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="161.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="74.0" r="6.3" fill="blue" stroke="blue" stroke-width="1.4"/><circle cx="93.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="74.0" r="6.3" fill="blue" stroke="blue" stroke-width="1.4"/><circle cx="161.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/></svg><figcaption>Walk both nodes up to the same depth, then up together.</figcaption></figure>
 </aside>
 </article>
       </div>

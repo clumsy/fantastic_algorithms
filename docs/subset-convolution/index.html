@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes three transforms on functions of the subsets of
+<p>This post describes three transforms on functions of the subsets of
 an $n$-element set: the <em>zeta</em> transform, which replaces each
 value $f(S)$ with the sum of $f$ over all subsets of $S$; its inverse,
 the <em>Möbius</em> transform, which is inclusion-exclusion; and
@@ -49,7 +49,7 @@ version of the <a href="../fft/index.html">fast Fourier transform</a>:
 turn a hard product into a pointwise one, multiply, and turn back.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To add up a value over every subset of every set, do not visit the subsets one by one: let each set, for each of its elements in turn, take in what the same set without that element has gathered so far, and every subset arrives exactly once. Undoing the passes in the same way is inclusion-exclusion. To combine two functions over ways of splitting a set into two disjoint parts, sort both by the size of the sets they talk about; then sizes that add up to the whole set's size can only come from disjoint parts, and the splitting turns into adding up products set by set.</p>
+<p data-cue="0">To add up a value over every subset of every set, do not visit the subsets one by one: let each set, for each of its elements in turn, take in what the same set without that element has gathered so far, and every subset arrives exactly once. Undoing the passes in the same way is inclusion-exclusion. To combine two functions over ways of splitting a set into two disjoint parts, sort both by the size of the sets they talk about; then sizes that add up to the whole set's size can only come from disjoint parts, and the splitting turns into adding up products set by set.</p>
 
 <h3 id="sums-over-subsets">Sums over Subsets</h3>
 <p>The zeta transform $F(S) = \sum_{T \subseteq S} f(T)$ makes one pass
@@ -71,7 +71,7 @@ exactly when its union does. Transform both, multiply, transform
 back.</p>
 
 <h3 id="fast-subset-convolution">Fast Subset Convolution</h3>
-<p data-cue="1">The subset convolution needs $A$ and $B$ to be disjoint as well,
+<p>The subset convolution needs $A$ and $B$ to be disjoint as well,
 which a union cannot tell. Sizes can: $A \cup B = S$ with
 $|A| + |B| = |S|$ holds exactly when $A$ and $B$ are disjoint. So split
 $f$ by the size of its argument into $f_0, \dots, f_n$, likewise $g$,
@@ -275,8 +275,7 @@ scRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">Σ over subsets in O(n 2ⁿ)</text></svg><figcaption>Zeta, Möbius and subset convolution over all 2ⁿ sets.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="fast-subset-convolution"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">ranked zeta, pointwise,</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Möbius back</text></svg><figcaption>Split by set size, transform, multiply pointwise, transform back.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="102.8" y1="22.4" x2="73.2" y2="44.6" stroke="black" stroke-width="1.2"/><line x1="110.0" y1="26.0" x2="110.0" y2="41.0" stroke="black" stroke-width="1.2"/><line x1="117.2" y1="22.4" x2="146.8" y2="44.6" stroke="black" stroke-width="1.2"/><line x1="66.0" y1="59.0" x2="66.0" y2="74.0" stroke="black" stroke-width="1.2"/><line x1="102.8" y1="55.4" x2="73.2" y2="77.6" stroke="black" stroke-width="1.2"/><line x1="73.2" y1="55.4" x2="102.8" y2="77.6" stroke="black" stroke-width="1.2"/><line x1="146.8" y1="55.4" x2="117.2" y2="77.6" stroke="black" stroke-width="1.2"/><line x1="117.2" y1="55.4" x2="146.8" y2="77.6" stroke="black" stroke-width="1.2"/><line x1="154.0" y1="59.0" x2="154.0" y2="74.0" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="66.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="154.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="66.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="154.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Add every set's value into each set that contains it, one element at a time.</figcaption></figure>
 </aside>
 </article>
       </div>

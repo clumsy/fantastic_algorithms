@@ -47,10 +47,10 @@ tree has a centroid. I like it because a tree, however lopsided, always
 has a vertex that cuts it fairly.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Every tree has a vertex whose removal leaves pieces no bigger than half of it. Cut there, then cut each piece the same way, and after a handful of rounds nothing is left. Any path between two vertices crosses the first cut that separated them, so instead of looking at every path, you only look at paths through each cut point, and each vertex belongs to just a few of those rounds.</p>
+<p data-cue="0">Every tree has a vertex whose removal leaves pieces no bigger than half of it. Cut there, then cut each piece the same way, and after a handful of rounds nothing is left. Any path between two vertices crosses the first cut that separated them, so instead of looking at every path, you only look at paths through each cut point, and each vertex belongs to just a few of those rounds.</p>
 
 <h3 id="the-centroid">The Centroid</h3>
-<p data-cue="0">A <em>centroid</em> of a tree with $n$ vertices is a vertex whose
+<p>A <em>centroid</em> of a tree with $n$ vertices is a vertex whose
 removal leaves no piece with more than $n/2$ vertices. One always exists,
 and finding one takes a single pass: compute subtree sizes from any root,
 then start at the root and step to a child whose subtree has more than
@@ -65,7 +65,7 @@ is in one piece per level, the whole construction costs $O(n \log n)$.</p>
 <img src="img/decomposition.svg" alt="left: a 19-vertex tree with each vertex shaded by the level at which it becomes a centroid, the first centroid 6 ringed in red; right: the centroid tree rooted at 6, three levels deep" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="paths-through-centroids">Paths Through Centroids</h3>
-<p data-cue="1">The key property: for any two vertices $u$ and $v$, the path between
+<p>The key property: for any two vertices $u$ and $v$, the path between
 them passes through their lowest common ancestor in the centroid tree.
 That centroid was the first one removed that separated them (before it,
 they were in the same piece; after it, in different pieces, or one of
@@ -253,8 +253,7 @@ cdInit(); cdGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-centroid"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">every part ≤ n/2</text></svg><figcaption>Removing the centroid leaves pieces of at most half the size.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="paths-through-centroids"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">every path passes the</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">highest centroid on it</text></svg><figcaption>Each path is counted once, at the first centroid that cuts it.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="59.0" y1="53.0" x2="42.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="59.0" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="53.0" x2="110.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="161.0" y1="53.0" x2="144.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="161.0" y1="53.0" x2="178.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="59.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="110.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="161.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="42.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="59.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="178.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/></svg><figcaption>Remove the centre: every piece is at most half the size.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -46,7 +46,7 @@ reservoir sampling</a>, to order timers before
 it because the whole tree structure is two lines of index arithmetic.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Keep the items in a tree where every parent is no larger than its children, so the smallest is always at the top. A new item starts at the bottom and swaps with its parent while it is smaller; to remove the top, move the last item up there and let it sink below its smaller child until it fits. Filling the tree level by level means it can live in an array, with the children of position i at 2i + 1 and 2i + 2, and every change touches only one path from the top to the bottom.</p>
+<p data-cue="0">Keep the items in a tree where every parent is no larger than its children, so the smallest is always at the top. A new item starts at the bottom and swaps with its parent while it is smaller; to remove the top, move the last item up there and let it sink below its smaller child until it fits. Filling the tree level by level means it can live in an array, with the children of position i at 2i + 1 and 2i + 2, and every change touches only one path from the top to the bottom.</p>
 
 <h3 id="the-array-layout">The Array Layout</h3>
 <p>Fill a binary tree level by level, left to right, and number the
@@ -75,7 +75,7 @@ code does. A max-heap is the same with the comparison reversed, and
 keys can be pairs such as (priority, item).</p>
 
 <h3 id="building-a-heap-in-linear-time">Building a Heap in Linear Time</h3>
-<p data-cue="0">Inserting $n$ items one at a time costs $O(n \log n)$ in the worst
+<p>Inserting $n$ items one at a time costs $O(n \log n)$ in the worst
 case, which happens when they arrive in decreasing order. Floyd's method
 treats the unsorted array as a tree and sifts down every node that has
 children, from the last one, $\lfloor n/2 \rfloor - 1$, back to the root.
@@ -331,7 +331,7 @@ bhHeapify();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="building-a-heap-in-linear-time"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">Σ height × count = O(n)</text></svg><figcaption>Sift down from the last parent up: most nodes are near the bottom.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="53.0" x2="59.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="161.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/></svg><figcaption>Every parent is smaller than its children; the smallest is on top.</figcaption></figure>
 </aside>
 </article>
       </div>

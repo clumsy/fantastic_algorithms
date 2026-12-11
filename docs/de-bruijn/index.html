@@ -48,7 +48,7 @@ counted the binary ones in 1894. I like them because the smallest one is just th
 order.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Each new symbol should complete a word not seen yet. Think of the last few symbols as where you are and each possible next symbol as a road to where you will be; every word is one road, and every place has as many roads in as out, so there is a walk using each road once. The smallest such sequence has a neater description: list, in dictionary order, the words that come before all their own rotations, and simply join them up.</p>
+<p data-cue="0">Each new symbol should complete a word not seen yet. Think of the last few symbols as where you are and each possible next symbol as a road to where you will be; every word is one road, and every place has as many roads in as out, so there is a walk using each road once. The smallest such sequence has a neater description: list, in dictionary order, the words that come before all their own rotations, and simply join them up.</p>
 
 <h3 id="the-de-bruijn-graph">The de Bruijn Graph</h3>
 <p>Make a vertex for each word of length $n - 1$ and, for each word of
@@ -63,7 +63,7 @@ once, as consecutive windows:</p>
 a table of the $k^{n-1}$ vertices.</p>
 
 <h3 id="lyndon-words">Lyndon Words</h3>
-<p data-cue="0">A <em>Lyndon word</em> is a nonempty word that is strictly smaller,
+<p>A <em>Lyndon word</em> is a nonempty word that is strictly smaller,
 in lexicographic order, than every rotation of itself, such as
 $0001$, $0011$ or $01$. Fredricksen, Kessler and Maiorana showed that
 writing down, in lexicographic order, every Lyndon word over the
@@ -207,7 +207,7 @@ dbRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="lyndon-words"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">concatenate Lyndon words</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">whose length divides k</text></svg><figcaption>Concatenating Lyndon words in order gives the lexicographically smallest one.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="112.9" x2="143.9" y2="98.9" stroke="#999999" stroke-width="1.6"/><line x1="143.9" y1="98.9" x2="157.9" y2="65.0" stroke="#999999" stroke-width="1.6"/><line x1="157.9" y1="65.0" x2="143.9" y2="31.1" stroke="#999999" stroke-width="1.6"/><line x1="143.9" y1="31.1" x2="110.0" y2="17.1" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="17.1" x2="76.1" y2="31.1" stroke="#999999" stroke-width="1.6"/><line x1="76.1" y1="31.1" x2="62.1" y2="65.0" stroke="#999999" stroke-width="1.6"/><line x1="62.1" y1="65.0" x2="76.1" y2="98.9" stroke="#999999" stroke-width="1.6"/><line x1="76.1" y1="98.9" x2="110.0" y2="112.9" stroke="#999999" stroke-width="1.6"/><circle cx="110.0" cy="112.9" r="4.5" fill="None" stroke="None" stroke-width="1"/><circle cx="143.9" cy="98.9" r="4.5" fill="None" stroke="None" stroke-width="1"/><circle cx="157.9" cy="65.0" r="4.5" fill="None" stroke="None" stroke-width="1"/><circle cx="143.9" cy="31.1" r="4.5" fill="blue" stroke="blue" stroke-width="1"/><circle cx="110.0" cy="17.1" r="4.5" fill="None" stroke="None" stroke-width="1"/><circle cx="76.1" cy="31.1" r="4.5" fill="blue" stroke="blue" stroke-width="1"/><circle cx="62.1" cy="65.0" r="4.5" fill="blue" stroke="blue" stroke-width="1"/><circle cx="76.1" cy="98.9" r="4.5" fill="blue" stroke="blue" stroke-width="1"/></svg><figcaption>A cycle of bits in which every 3-bit word appears exactly once.</figcaption></figure>
 </aside>
 </article>
       </div>

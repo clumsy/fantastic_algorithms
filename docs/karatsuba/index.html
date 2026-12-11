@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Karatsuba's algorithm, which multiplies two
+<p>This post describes Karatsuba's algorithm, which multiplies two
 $n$-digit numbers with about $n^{1.585}$ digit multiplications instead
 of the $n^2$ of the school method. In 1960 Kolmogorov conjectured that
 $n^2$ was optimal at a seminar in Moscow, and within a week Karatsuba,
@@ -43,10 +43,10 @@ because one subtraction saves a quarter of the work, and recursion
 compounds the saving.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Splitting each number in halves seems to need four half-size products. But the two middle products only ever appear added together, and their sum equals the product of the two sums minus the outer products, which are needed anyway. So three products are enough, and saving one at every level of recursion adds up.</p>
+<p data-cue="0">Splitting each number in halves seems to need four half-size products. But the two middle products only ever appear added together, and their sum equals the product of the two sums minus the outer products, which are needed anyway. So three products are enough, and saving one at every level of recursion adds up.</p>
 
 <h3 id="three-products">Three Products</h3>
-<p data-cue="1">Split both numbers in half: $x = a \cdot B + b$ and $y = c \cdot B +
+<p>Split both numbers in half: $x = a \cdot B + b$ and $y = c \cdot B +
 d$, where $B$ is a power of the base. The product is
 $$ x y = ac \cdot B^2 + (ad + bc) \cdot B + bd, $$
 which looks like four half-size products. But
@@ -184,8 +184,7 @@ kaRun(); kaGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">3 products, not 4</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">O(n^1.585)</text></svg><figcaption>Multiply n-digit numbers with three half-size products instead of four.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="three-products"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">(a+b)(c+d) − ac − bd</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">= ad + bc</text></svg><figcaption>The middle term comes from one extra product and two subtractions.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="88.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="88.0" y="28.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="28.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Four products, but the two middle ones come from one extra.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the Main-Lorentz algorithm, which finds all the
+<p>This post describes the Main-Lorentz algorithm, which finds all the
 <em>squares</em> of a string, substrings of the form $uu$ like
 <code>abab</code> or <code>aa</code>, also called tandem repeats.
 Checking every start and length is $O(n^3)$ with direct comparison, or
@@ -49,7 +49,7 @@ splitting a string in half leaves only one kind of square to find
 cleverly: the kind that straddles the cut.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Cut the string in half. Any repeated block either sits wholly in one half, which is the same problem twice over, or straddles the cut. For a straddling one, pick where its second copy starts: the copy must agree with the first copy on both sides of the cut, and how far the agreement reaches on each side can be read off precomputed match lengths. If the two reaches together cover the block, a repeat is there.</p>
+<p data-cue="0">Cut the string in half. Any repeated block either sits wholly in one half, which is the same problem twice over, or straddles the cut. For a straddling one, pick where its second copy starts: the copy must agree with the first copy on both sides of the cut, and how far the agreement reaches on each side can be read off precomputed match lengths. If the two reaches together cover the block, a repeat is there.</p>
 
 <h3 id="squares-across-the-middle">Squares Across the Middle</h3>
 <p>Split $s$ into a left half $u$ and a right half $v$. Every square lies
@@ -200,7 +200,7 @@ mlRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">uu: a square</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">O(n log n) for all of them</text></svg><figcaption>Every square in a string, reported in runs, by divide and conquer.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></svg><figcaption>A square uu: one half followed by an exact copy.</figcaption></figure>
 </aside>
 </article>
       </div>

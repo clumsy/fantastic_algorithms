@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the "fast inverse square root" from the Quake
+<p>This post describes the "fast inverse square root" from the Quake
 III Arena source, which computes $1/\sqrt{x}$ for a 32-bit float with
 one integer shift, one subtraction from a magic constant, and one step
 of Newton's method, accurate to $0.18\%$. Normalising vectors for
@@ -43,7 +43,7 @@ bits as an integer, which is a crude but surprisingly good
 logarithm.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A float's bits, read as an integer, are roughly the logarithm of the number. In logarithms, taking one over the square root is just multiplying by minus a half, which on the integer becomes a shift and a subtraction from a constant. That gives a good first guess, and one step of Newton's method polishes it.</p>
+<p data-cue="0">A float's bits, read as an integer, are roughly the logarithm of the number. In logarithms, taking one over the square root is just multiplying by minus a half, which on the integer becomes a shift and a subtraction from a constant. That gives a good first guess, and one step of Newton's method polishes it.</p>
 
 <h3 id="bits-as-a-logarithm">Bits as a Logarithm</h3>
 <p>A positive float $x = (1 + m) \cdot 2^{e}$ is stored as the integer
@@ -57,7 +57,7 @@ $$</p>
 <img src="img/log.svg" alt="the integer view of a float follows a scaled logarithm" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="the-magic-constant">The Magic Constant</h3>
-<p data-cue="1">Taking logarithms, $y = x^{-1/2}$ means $\log_2 y = -\frac{1}{2}
+<p>Taking logarithms, $y = x^{-1/2}$ means $\log_2 y = -\frac{1}{2}
 \log_2 x$. Translating both sides through the approximation above:</p>
 <p>$$
 I_y \approx \tfrac{3}{2} \cdot 2^{23} \cdot 127 - \tfrac{1}{2} I_x
@@ -176,8 +176,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">0x5f3759df − (i ≫ 1)</text></svg><figcaption>1/√x from one shift and one subtraction, then one Newton step.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-magic-constant"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">log(1/√x) = −½ log x</text></svg><figcaption>Halving and negating the logarithm is a shift and a subtraction.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="80.0" x2="208.0" y2="80.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,80.0 13.6,79.2 15.3,78.4 16.9,77.6 18.5,76.8 20.2,76.0 21.8,75.3 23.4,74.6 25.1,73.9 26.7,73.2 28.3,72.5 30.0,71.8 31.6,71.2 33.2,70.5 34.9,69.9 36.5,69.3 38.1,68.7 39.8,68.1 41.4,67.5 43.0,66.9 44.7,66.4 46.3,65.8 47.9,65.2 49.6,64.7 51.2,64.2 52.8,63.7 54.5,63.1 56.1,62.6 57.7,62.1 59.4,61.6 61.0,61.2 62.6,60.7 64.3,60.2 65.9,59.7 67.5,59.3 69.2,58.8 70.8,58.4 72.4,58.0 74.1,57.5 75.7,57.1 77.3,56.7 79.0,56.2 80.6,55.8 82.2,55.4 83.9,55.0 85.5,54.6 87.1,54.2 88.8,53.8 90.4,53.5 92.0,53.1 93.7,52.7 95.3,52.3 96.9,52.0 98.6,51.6 100.2,51.2 101.8,50.9 103.5,50.5 105.1,50.2 106.7,49.8 108.4,49.5 110.0,49.2 111.6,48.8 113.3,48.5 114.9,48.2 116.5,47.8 118.2,47.5 119.8,47.2 121.4,46.9 123.1,46.6 124.7,46.3 126.3,45.9 128.0,45.6 129.6,45.3 131.2,45.0 132.9,44.7 134.5,44.5 136.1,44.2 137.8,43.9 139.4,43.6 141.0,43.3 142.7,43.0 144.3,42.7 145.9,42.5 147.6,42.2 149.2,41.9 150.8,41.6 152.5,41.4 154.1,41.1 155.7,40.8 157.4,40.6 159.0,40.3 160.6,40.1 162.3,39.8 163.9,39.6 165.5,39.3 167.2,39.1 168.8,38.8 170.4,38.6 172.1,38.3 173.7,38.1 175.3,37.8 177.0,37.6 178.6,37.4 180.2,37.1 181.9,36.9 183.5,36.6 185.1,36.4 186.8,36.2 188.4,36.0 190.0,35.7 191.7,35.5 193.3,35.3 194.9,35.1 196.6,34.8 198.2,34.6 199.8,34.4 201.5,34.2 203.1,34.0 204.7,33.8 206.4,33.5 208.0,33.3" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="12.0,80.0 13.6,79.4 15.3,78.8 16.9,78.2 18.5,77.7 20.2,77.1 21.8,76.5 23.4,75.9 25.1,75.3 26.7,74.8 28.3,74.2 30.0,73.6 31.6,73.0 33.2,72.4 34.9,71.8 36.5,71.2 38.1,70.7 39.8,70.1 41.4,69.5 43.0,68.9 44.7,68.3 46.3,67.8 47.9,67.2 49.6,66.6 51.2,66.0 52.8,65.4 54.5,64.8 56.1,64.2 57.7,63.7 59.4,63.1 61.0,62.5 62.6,61.9 64.3,61.3 65.9,60.8 67.5,60.2 69.2,59.6 70.8,59.0 72.4,58.4 74.1,57.8 75.7,57.2 77.3,56.7 79.0,56.1 80.6,55.5 82.2,54.9 83.9,54.3 85.5,53.8 87.1,53.2 88.8,52.6 90.4,52.0 92.0,51.4 93.7,50.8 95.3,50.2 96.9,49.7 98.6,49.1 100.2,48.5 101.8,47.9 103.5,47.3 105.1,46.8 106.7,46.2 108.4,45.6 110.0,45.0 111.6,44.4 113.3,43.8 114.9,43.2 116.5,42.7 118.2,42.1 119.8,41.5 121.4,40.9 123.1,40.3 124.7,39.7 126.3,39.2 128.0,38.6 129.6,38.0 131.2,37.4 132.9,36.8 134.5,36.2 136.1,35.7 137.8,35.1 139.4,34.5 141.0,33.9 142.7,33.3 144.3,32.8 145.9,32.2 147.6,31.6 149.2,31.0 150.8,30.4 152.5,29.8 154.1,29.2 155.7,28.7 157.4,28.1 159.0,27.5 160.6,26.9 162.3,26.3 163.9,25.8 165.5,25.2 167.2,24.6 168.8,24.0 170.4,23.4 172.1,22.8 173.7,22.2 175.3,21.7 177.0,21.1 178.6,20.5 180.2,19.9 181.9,19.3 183.5,18.8 185.1,18.2 186.8,17.6 188.4,17.0 190.0,16.4 191.7,15.8 193.3,15.2 194.9,14.7 196.6,14.1 198.2,13.5 199.8,12.9 201.5,12.3 203.1,11.8 204.7,11.2 206.4,10.6 208.0,10.0" fill="none" stroke="red" stroke-width="1.8" stroke-dasharray="4 3"/></svg><figcaption>A float's bits read as an integer are roughly its logarithm.</figcaption></figure>
 </aside>
 </article>
       </div>

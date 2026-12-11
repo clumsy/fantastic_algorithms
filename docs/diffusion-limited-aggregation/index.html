@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes diffusion-limited aggregation (DLA): release
+<p>This post describes diffusion-limited aggregation (DLA): release
 particles one at a time, let each wander at random until it touches a
 growing cluster, and fix it there. Witten and Sander introduced the
 model in 1981, and its branching, fern-like clusters turned out to match
@@ -46,7 +46,7 @@ it needs no rule about branching at all: the branches are made by
 nothing but chance, and by the shadow that the tips cast.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Let one particle at a time drift in from far away, tumbling at random, and freeze it the moment it bumps into the clump. A drifter is much more likely to bump into an arm that sticks out than to slip all the way into the narrow gap between two arms, so the arms keep getting longer and the gaps stay empty. Any small bump becomes the start of a new arm, and the clump grows into a branching, lacy shape like frost or lightning, without any rule that mentions branching.</p>
+<p data-cue="0">Let one particle at a time drift in from far away, tumbling at random, and freeze it the moment it bumps into the clump. A drifter is much more likely to bump into an arm that sticks out than to slip all the way into the narrow gap between two arms, so the arms keep getting longer and the gaps stay empty. Any small bump becomes the start of a new arm, and the clump grows into a branching, lacy shape like frost or lightning, without any rule that mentions branching.</p>
 
 <h3 id="why-it-branches">Why It Branches</h3>
 <p>A random walker coming in from far away is far more likely to touch
@@ -63,7 +63,7 @@ all at the tips. The fjords stop growing early, screened by the arms
 around them.</p>
 
 <h3 id="making-it-fast">Making It Fast</h3>
-<p data-cue="1">A plain walker released far away can take a very long time to arrive,
+<p>A plain walker released far away can take a very long time to arrive,
 and may never. Three standard tricks fix this without changing what
 grows. Release each walker on a circle a few cells outside the
 cluster's current radius, since a walker coming from infinity would
@@ -236,8 +236,7 @@ dlRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">random walkers stick</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">on contact</text></svg><figcaption>Particles wander and stick: branching clusters with dimension 1.71.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="making-it-fast"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">launch on a circle</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">big jumps when far</text></svg><figcaption>Launch walkers near the cluster and let them jump far when far away.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 103" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="93.0" y1="71.0" x2="93.0" y2="77.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="47.0" x2="59.0" y2="53.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="47.0" x2="93.0" y2="53.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="71.0" x2="127.0" y2="77.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="71.0" x2="161.0" y2="77.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="47.0" x2="144.0" y2="53.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="29.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="29.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="62.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="86.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="62.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="38.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="86.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="86.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="62.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="38.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Tips catch wandering particles first, so branches grow.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -49,7 +49,7 @@ because it shows how little of a half-filled board the future actually
 depends on.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Fill a board with dominoes one square at a time, in reading order. When you reach a square, the future does not care how the filled part looks, only which of the next row's worth of squares are already covered by dominoes sticking down from above. That is a short list of yes and no answers, so count the ways to reach each possible list, and carry the counts forward square by square.</p>
+<p data-cue="0">Fill a board with dominoes one square at a time, in reading order. When you reach a square, the future does not care how the filled part looks, only which of the next row's worth of squares are already covered by dominoes sticking down from above. That is a short list of yes and no answers, so count the ways to reach each possible list, and carry the counts forward square by square.</p>
 
 <h3 id="the-profile">The Profile</h3>
 <p>Fill the board cell by cell in row order. When the cell at
@@ -70,7 +70,7 @@ alone.</p>
 <img src="img/profile.svg" alt="left: a 6 by 6 board filled up to a red cell in the fourth row; cells already covered by vertical dominoes from above are blue, and the profile of the next six cells is 100110; right: a complete random domino tiling of the 6 by 6 board" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="counts">Counts</h3>
-<p data-cue="0">The tests check every board up to $6 \times 7$, with and without holes,
+<p>The tests check every board up to $6 \times 7$, with and without holes,
 against a brute-force search that places dominoes one at a time. The
 $6 \times 6$ board has $6728$ tilings, the $8 \times 8$ board
 $12{,}988{,}816$ and the $10 \times 10$ board $258{,}584{,}046{,}368$,
@@ -228,7 +228,7 @@ bpInit(); bpGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="counts"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">2ʷ profiles per cell</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">O(n w 2ʷ) in total</text></svg><figcaption>One profile per state of the jagged edge: exponential only in the width.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="76.7" y="6.0" width="16.7" height="16.7" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="93.3" y="6.0" width="16.7" height="16.7" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="16.7" height="16.7" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="126.7" y="6.0" width="16.7" height="16.7" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="76.7" y="22.7" width="16.7" height="16.7" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="93.3" y="22.7" width="16.7" height="16.7" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="22.7" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="126.7" y="22.7" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="76.7" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="93.3" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="126.7" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>The state is the jagged edge between the filled and empty cells.</figcaption></figure>
 </aside>
 </article>
       </div>

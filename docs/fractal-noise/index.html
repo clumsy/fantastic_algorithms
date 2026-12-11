@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Perlin noise and fractional Brownian motion
+<p>This post describes Perlin noise and fractional Brownian motion
 (fBm), the standard way to make random-looking detail that is smooth,
 repeatable and controllable: terrain heightmaps, clouds, marble and wood
 textures, flickering fire, the wobble of a procedural animation. Ken
@@ -47,7 +47,7 @@ statistical fractal. I like it because a table of $256$ shuffled numbers
 and a polynomial produce whole landscapes.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Pin a random slope to every point of a grid, like little tilted tiles, and blend the tiles smoothly between the points: the result is a gentle, random landscape of hills about one grid step apart, the same every time for the same seed. Add a copy at twice the frequency and half the height, then another, and another; big hills get smaller hills on them, which get bumps, which get grit, the way real terrain and clouds look rough at every scale.</p>
+<p data-cue="0">Pin a random slope to every point of a grid, like little tilted tiles, and blend the tiles smoothly between the points: the result is a gentle, random landscape of hills about one grid step apart, the same every time for the same seed. Add a copy at twice the frequency and half the height, then another, and another; big hills get smaller hills on them, which get bumps, which get grit, the way real terrain and clouds look rough at every scale.</p>
 
 <h3 id="gradient-noise">Gradient Noise</h3>
 <p>Place a lattice on the plane and give each lattice point a
@@ -210,7 +210,7 @@ fnRun(false);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">Σ 2^(−iH) noise(2ⁱ x)</text></svg><figcaption>Fractal noise: sum octaves of smooth noise, each twice the frequency and smaller.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="29.6" x2="208.0" y2="29.6" stroke="#999999" stroke-width="1"/><polyline points="12.0,18.2 13.6,16.9 15.3,16.4 16.9,16.7 18.5,17.1 20.2,17.5 21.8,17.5 23.4,17.0 25.1,16.1 26.7,14.9 28.3,13.8 30.0,13.0 31.6,13.0 33.2,13.7 34.9,15.2 36.5,17.4 38.1,19.9 39.8,22.3 41.4,24.2 43.0,25.3 44.7,25.3 46.3,24.3 47.9,22.3 49.6,19.9 51.2,17.3 52.8,15.1 54.5,13.8 56.1,13.4 57.7,14.2 59.4,16.1 61.0,18.8 62.6,21.9 64.3,25.1 65.9,28.0 67.5,30.5 69.2,32.3 70.8,33.7 72.4,34.9 74.1,36.2 75.7,37.8 77.3,40.0 79.0,42.9 80.6,46.4 82.2,50.1 83.9,53.8 85.5,56.9 87.1,59.1 88.8,60.0 90.4,59.4 92.0,57.5 93.7,54.3 95.3,50.4 96.9,46.1 98.6,42.0 100.2,38.3 101.8,35.5 103.5,33.5 105.1,32.2 106.7,31.3 108.4,30.6 110.0,29.7 111.6,28.4 113.3,26.5 114.9,24.2 116.5,21.7 118.2,19.3 119.8,17.3 121.4,16.1 123.1,15.8 124.7,16.6 126.3,18.2 128.0,20.4 129.6,22.7 131.2,24.7 132.9,25.9 134.5,26.2 136.1,25.3 137.8,23.4 139.4,20.7 141.0,17.7 142.7,14.7 144.3,12.3 145.9,10.7 147.6,10.0 149.2,10.3 150.8,11.3 152.5,12.8 154.1,14.3 155.7,15.7 157.4,16.8 159.0,17.4 160.6,17.7 162.3,18.0 163.9,18.6 165.5,19.9 167.2,22.1 168.8,25.3 170.4,29.5 172.1,34.4 173.7,39.7 175.3,44.9 177.0,49.5 178.6,53.0 180.2,55.3 181.9,56.1 183.5,55.7 185.1,54.3 186.8,52.4 188.4,50.2 190.0,48.3 191.7,46.8 193.3,45.8 194.9,45.2 196.6,44.8 198.2,44.3 199.8,43.4 201.5,41.9 203.1,39.6 204.7,36.7 206.4,33.4 208.0,30.0" fill="none" stroke="black" stroke-width="1.8"/></svg><figcaption>Big hills, smaller hills on them, and smaller still.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -47,7 +47,7 @@ obvious.</p>
 <p>The cheapest ways to separate different pairs of vertices can always be chosen so that they never cross. Cuts that never cross nest inside each other, and nested things fit in a tree. So a tree of n − 1 cuts answers every pair: the weakest link on the path between two vertices is the cheapest cut between them.</p>
 
 <h3 id="cuts-and-flows">Cuts and Flows</h3>
-<p data-cue="0">A cut between $s$ and $t$ splits the vertices into two sides, one
+<p>A cut between $s$ and $t$ splits the vertices into two sides, one
 containing $s$ and the other $t$; its weight is the total weight of
 the edges between the sides. By the max-flow min-cut theorem, the
 lightest such cut weighs as much as the maximum flow from $s$ to $t$,
@@ -59,7 +59,7 @@ separated from $\{3, 5\}$ by edges of weight $2 + 8 + 4 = 14$
 <img src="img/graph.svg" alt="a weighted graph of six vertices with the minimum cut between 2 and 3" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="the-tree">The Tree</h3>
-<p data-cue="1">The Gomory-Hu tree on the same vertices has two properties. The
+<p data-cue="0">The Gomory-Hu tree on the same vertices has two properties. The
 minimum cut between any $u$ and $v$ in the graph equals the smallest
 edge weight on the tree path from $u$ to $v$. And removing that tree
 edge splits the vertices into the two sides of such a cut. For $2$ and
@@ -71,7 +71,7 @@ weight $8$ in the graph but $17$ in the tree, the minimum cut between
 $1$ and $4$.</p>
 
 <h3 id="gusfield">Gusfield's Construction</h3>
-<p data-cue="2">Start with every vertex hanging off vertex $0$. Then for $s = 1, 2,
+<p>Start with every vertex hanging off vertex $0$. Then for $s = 1, 2,
 \ldots, n - 1$, let $t$ be $s$'s current parent:</p>
 <ul>
 <li>Compute a minimum $s$-$t$ cut in the original graph and give the
@@ -240,9 +240,7 @@ ghBuild();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="cuts-and-flows"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">min cut(s, t) = max flow</text></svg><figcaption>Each pair's minimum cut is the smallest edge on its tree path.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-tree"><img src="img/tree.svg" alt="the Gomory-Hu tree of the graph" style="display: block; width: 100%;"/><figcaption>n − 1 maximum flows build the tree; each edge weight is one cut.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="gusfield"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">n − 1 flows</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">on the original graph</text></svg><figcaption>Gusfield's version needs no contractions, only n − 1 flow computations.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-tree"><img src="img/tree.svg" alt="the Gomory-Hu tree of the graph" style="display: block; width: 100%;"/><figcaption>n − 1 maximum flows build the tree; each edge weight is one cut.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -43,7 +43,7 @@ question. I'm fond of it because a packing argument shows each point
 needs only a handful of comparisons across the divide.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Split the points down the middle and solve each half. A closer pair across the split must lie in a thin strip along it, and points in each half of that strip are spread out by at least the best distance so far. So each strip point can only have a few close neighbours to check, and combining the halves costs linear time.</p>
+<p data-cue="0">Split the points down the middle and solve each half. A closer pair across the split must lie in a thin strip along it, and points in each half of that strip are spread out by at least the best distance so far. So each strip point can only have a few close neighbours to check, and combining the halves costs linear time.</p>
 
 <h3 id="divide">Divide</h3>
 <p>Sort the points by $x$ and split them at the median into a left and a
@@ -58,7 +58,7 @@ check finds. Drag the points to move the line and the strip, click to
 add a point, double-click to remove one.</p>
 
 <h3 id="the-strip">The Strip</h3>
-<p data-cue="0">The strip can still hold every point, so comparing all pairs in it
+<p>The strip can still hold every point, so comparing all pairs in it
 would be quadratic again. Sort the strip by $y$ and compare each point
 only with the points above it that are less than $d$ higher. Those lie
 in a $2d \times d$ rectangle, and within each half of the rectangle,
@@ -220,7 +220,7 @@ cpRun(); cpFigInit(); cpGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-strip"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">≤ 7 neighbours</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">in the strip</text></svg><figcaption>Inside the strip each point needs only its next few neighbours by y.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="111.9" y1="50.3" x2="117.5" y2="45.6" stroke="red" stroke-width="1.6"/><circle cx="72.4" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="86.5" cy="26.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="100.6" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="111.9" cy="50.3" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="117.5" cy="45.6" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="133.5" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="22.1" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>In the strip around the middle, each point has only a few neighbours.</figcaption></figure>
 </aside>
 </article>
       </div>

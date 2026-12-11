@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the Morris counter, which counts up to $n$
+<p>This post describes the Morris counter, which counts up to $n$
 using about $\log_2 \log_2 n$ bits instead of $\log_2 n$. Robert
 Morris invented it at Bell Labs in the 1970s, when he needed to keep
 counts of many different events in $8$-bit registers. I'm fond of it
@@ -42,7 +42,7 @@ off by a random amount, but the expected value is exactly right and
 the error can be tuned.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To count up to a billion, it is almost enough to know how many digits the count has. So store only the exponent, and bump it with a probability that shrinks as it grows, so that on average each bump stands for the right number of events. Any single count is approximate, but its expected value is exact, and the counter fits in a handful of bits.</p>
+<p data-cue="0">To count up to a billion, it is almost enough to know how many digits the count has. So store only the exponent, and bump it with a probability that shrinks as it grows, so that on average each bump stands for the right number of events. Any single count is approximate, but its expected value is exact, and the counter fits in a handful of bits.</p>
 
 <h3 id="counting-the-exponent">Counting the Exponent</h3>
 <p>An exact counter that reaches $n$ needs $\log_2 n$ bits; there is
@@ -74,7 +74,7 @@ come early or late. At $n = 1000$ two counters read $1023$ and two
 read $255$.</p>
 
 <h3 id="why-its-unbiased">Why It's Unbiased</h3>
-<p data-cue="1">Let $C_n$ be the register after $n$ events. Given $C_n = c$, the
+<p>Let $C_n$ be the register after $n$ events. Given $C_n = c$, the
 next event doubles $2^c$ with probability $2^{-c}$ and leaves it alone
 otherwise:</p>
 <p>$$
@@ -89,7 +89,7 @@ standard deviation is about $0.71n$, which is large. A single base-$2$
 Morris counter is more an order-of-magnitude tool than a counter.</p>
 
 <h3 id="a-smaller-base">A Smaller Base</h3>
-<p data-cue="2">Morris also gave the fix. Use base $1 + a$ instead of $2$: increment
+<p>Morris also gave the fix. Use base $1 + a$ instead of $2$: increment
 with probability $(1+a)^{-c}$ and estimate</p>
 <p>$$
 \hat{n} = \frac{(1+a)^c - 1}{a}
@@ -259,9 +259,7 @@ feed(10000);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">store e, not n</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">n ≈ 2ᵉ − 1</text></svg><figcaption>Count to a billion in a few bits by storing roughly log n.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-its-unbiased"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">E[2ᵉ⁺¹ − 2ᵉ] · 2⁻ᵉ = 1</text></svg><figcaption>Each event adds exactly 1 to the expected value of 2^e.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="a-smaller-base"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">increment w.p. aᵉ</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">a closer to 1: less spread</text></svg><figcaption>A base closer to 1 trades bits for a smaller spread.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="80.0" x2="208.0" y2="80.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,80.0 13.6,57.4 15.3,50.9 16.9,47.0 18.5,44.2 20.2,42.0 21.8,40.2 23.4,38.6 25.1,37.3 26.7,36.1 28.3,35.1 30.0,34.1 31.6,33.2 33.2,32.4 34.9,31.7 36.5,31.0 38.1,30.3 39.8,29.7 41.4,29.2 43.0,28.6 44.7,28.1 46.3,27.6 47.9,27.1 49.6,26.7 51.2,26.3 52.8,25.9 54.5,25.5 56.1,25.1 57.7,24.7 59.4,24.4 61.0,24.0 62.6,23.7 64.3,23.4 65.9,23.1 67.5,22.8 69.2,22.5 70.8,22.2 72.4,21.9 74.1,21.6 75.7,21.4 77.3,21.1 79.0,20.9 80.6,20.6 82.2,20.4 83.9,20.1 85.5,19.9 87.1,19.7 88.8,19.5 90.4,19.3 92.0,19.1 93.7,18.9 95.3,18.7 96.9,18.5 98.6,18.3 100.2,18.1 101.8,17.9 103.5,17.7 105.1,17.5 106.7,17.4 108.4,17.2 110.0,17.0 111.6,16.8 113.3,16.7 114.9,16.5 116.5,16.4 118.2,16.2 119.8,16.0 121.4,15.9 123.1,15.7 124.7,15.6 126.3,15.5 128.0,15.3 129.6,15.2 131.2,15.0 132.9,14.9 134.5,14.8 136.1,14.6 137.8,14.5 139.4,14.4 141.0,14.2 142.7,14.1 144.3,14.0 145.9,13.9 147.6,13.7 149.2,13.6 150.8,13.5 152.5,13.4 154.1,13.3 155.7,13.1 157.4,13.0 159.0,12.9 160.6,12.8 162.3,12.7 163.9,12.6 165.5,12.5 167.2,12.4 168.8,12.3 170.4,12.2 172.1,12.0 173.7,11.9 175.3,11.8 177.0,11.7 178.6,11.6 180.2,11.5 181.9,11.4 183.5,11.4 185.1,11.3 186.8,11.2 188.4,11.1 190.0,11.0 191.7,10.9 193.3,10.8 194.9,10.7 196.6,10.6 198.2,10.5 199.8,10.4 201.5,10.3 203.1,10.3 204.7,10.2 206.4,10.1 208.0,10.0" fill="none" stroke="black" stroke-width="1.8"/></svg><figcaption>Store only how many digits the count has, roughly log n.</figcaption></figure>
 </aside>
 </article>
       </div>

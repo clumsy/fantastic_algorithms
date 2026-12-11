@@ -47,10 +47,10 @@ polynomials. The code here is for learning; real use needs shares that
 are authenticated, so that a cheating holder cannot corrupt the result.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Two points pin down a line, three a parabola. Hide the secret where a random curve crosses the vertical axis, and hand each person one other point on the curve. Enough people together can redraw the curve and read the secret off it. One person fewer has points that some curve through every possible secret also passes through, all equally likely, so they learn nothing, no matter how clever or how patient they are.</p>
+<p data-cue="0">Two points pin down a line, three a parabola. Hide the secret where a random curve crosses the vertical axis, and hand each person one other point on the curve. Enough people together can redraw the curve and read the secret off it. One person fewer has points that some curve through every possible secret also passes through, all equally likely, so they learn nothing, no matter how clever or how patient they are.</p>
 
 <h3 id="polynomials">Polynomials</h3>
-<p data-cue="0">Two points fix a line, three a parabola, and in general $k$ points fix
+<p>Two points fix a line, three a parabola, and in general $k$ points fix
 a polynomial of degree $k - 1$. To share a secret $s$ with threshold $k$,
 pick random coefficients $a_1, \dots, a_{k-1}$, set
 $f(x) = s + a_1 x + \dots + a_{k-1} x^{k-1}$, and give holder $i$ the
@@ -63,7 +63,7 @@ those points and that value at $0$. Drawn over the real numbers:</p>
 <img src="img/shares.svg" alt="left: a parabola through the secret f(0) = 4 and five shares at x = 1 to 5; right: through just the two shares at x = 2 and x = 4, parabolas pass through every possible secret on the vertical axis" style="display: block; width: 92%; margin: 2em auto;"/>
 
 <h3 id="finite-fields">Finite Fields</h3>
-<p data-cue="1">Over the real numbers, shares leak: a point's size says something about
+<p>Over the real numbers, shares leak: a point's size says something about
 the coefficients, and nothing can be chosen uniformly at random from all
 reals. So the arithmetic is done in a finite field, where every element
 is equally likely and the counting argument is exact: for $k - 1$ shares
@@ -218,8 +218,7 @@ smSplit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="polynomials"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">k points fix a degree k − 1</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">polynomial; f(0) = secret</text></svg><figcaption>Shares are points on a random polynomial whose constant is the secret.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="finite-fields"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">work mod a prime</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">k − 1 shares reveal nothing</text></svg><figcaption>Modulo a prime, fewer than k shares leave every secret equally likely.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="70.0" x2="208.0" y2="70.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,36.7 13.6,35.6 15.3,34.5 16.9,33.4 18.5,32.4 20.2,31.4 21.8,30.4 23.4,29.5 25.1,28.5 26.7,27.6 28.3,26.7 30.0,25.8 31.6,25.0 33.2,24.2 34.9,23.4 36.5,22.6 38.1,21.9 39.8,21.1 41.4,20.4 43.0,19.7 44.7,19.1 46.3,18.4 47.9,17.8 49.6,17.2 51.2,16.7 52.8,16.1 54.5,15.6 56.1,15.1 57.7,14.6 59.4,14.2 61.0,13.8 62.6,13.3 64.3,13.0 65.9,12.6 67.5,12.3 69.2,12.0 70.8,11.7 72.4,11.4 74.1,11.2 75.7,10.9 77.3,10.7 79.0,10.6 80.6,10.4 82.2,10.3 83.9,10.2 85.5,10.1 87.1,10.0 88.8,10.0 90.4,10.0 92.0,10.0 93.7,10.0 95.3,10.1 96.9,10.2 98.6,10.3 100.2,10.4 101.8,10.6 103.5,10.7 105.1,10.9 106.7,11.2 108.4,11.4 110.0,11.7 111.6,12.0 113.3,12.3 114.9,12.6 116.5,13.0 118.2,13.3 119.8,13.8 121.4,14.2 123.1,14.6 124.7,15.1 126.3,15.6 128.0,16.1 129.6,16.7 131.2,17.2 132.9,17.8 134.5,18.4 136.1,19.1 137.8,19.7 139.4,20.4 141.0,21.1 142.7,21.9 144.3,22.6 145.9,23.4 147.6,24.2 149.2,25.0 150.8,25.8 152.5,26.7 154.1,27.6 155.7,28.5 157.4,29.5 159.0,30.4 160.6,31.4 162.3,32.4 163.9,33.4 165.5,34.5 167.2,35.6 168.8,36.7 170.4,37.8 172.1,38.9 173.7,40.1 175.3,41.3 177.0,42.5 178.6,43.8 180.2,45.0 181.9,46.3 183.5,47.6 185.1,48.9 186.8,50.3 188.4,51.7 190.0,53.1 191.7,54.5 193.3,55.9 194.9,57.4 196.6,58.9 198.2,60.4 199.8,62.0 201.5,63.5 203.1,65.1 204.7,66.7 206.4,68.3 208.0,70.0" fill="none" stroke="black" stroke-width="1.8"/><circle cx="12.0" cy="36.7" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="61.0" cy="13.8" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="110.0" cy="11.7" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="159.0" cy="30.4" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/></svg><figcaption>Any k points pin down the curve, and with it the secret at zero.</figcaption></figure>
 </aside>
 </article>
       </div>

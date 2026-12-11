@@ -44,7 +44,7 @@ because it is the first of the sweep-line algorithms, and the idea that
 neighbours are enough carries over to many of the others.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Slide a ruler across the drawing from left to right and keep track of which segments it touches, in order from bottom to top. Two segments cannot cross without first becoming next to each other in that order, since anything between them would be crossed first. So it is enough to compare each segment with its neighbours when it appears, and the two segments that become neighbours when one disappears.</p>
+<p data-cue="0">Slide a ruler across the drawing from left to right and keep track of which segments it touches, in order from bottom to top. Two segments cannot cross without first becoming next to each other in that order, since anything between them would be crossed first. So it is enough to compare each segment with its neighbours when it appears, and the two segments that become neighbours when one disappears.</p>
 
 <h3 id="the-sweep">The Sweep</h3>
 <p>Picture a vertical line moving from left to right. At any moment it
@@ -58,7 +58,7 @@ just become neighbours:</p>
 <img src="img/sweep.svg" alt="six segments A to F with a dashed vertical sweep line at x = 6, the order of the five segments it crosses, and segments A and C crossing just to its right" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="why-neighbours-suffice">Why Neighbours Suffice</h3>
-<p data-cue="0">Take the intersection point with the smallest $x$, between two
+<p>Take the intersection point with the smallest $x$, between two
 segments $s$ and $t$. Just before it, $s$ and $t$ are adjacent in the
 status: anything between them would have to cross one of them earlier.
 They became adjacent at some event to the left of the point, either
@@ -230,7 +230,7 @@ sxRandom();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-neighbours-suffice"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">two segments meet only after</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">being neighbours</text></svg><figcaption>Only segments adjacent on the sweep line can meet next.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="72.4" y1="83.2" x2="147.6" y2="26.8" stroke="blue" stroke-width="1.6"/><line x1="72.4" y1="26.8" x2="147.6" y2="73.8" stroke="darkgreen" stroke-width="1.6"/><line x1="114.7" y1="97.3" x2="114.7" y2="12.7" stroke="red" stroke-width="1.6"/><circle cx="72.4" cy="83.2" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="26.8" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="72.4" cy="26.8" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="73.8" r="2.0" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Only segments next to each other on the sweep line can meet next.</figcaption></figure>
 </aside>
 </article>
       </div>

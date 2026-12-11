@@ -44,7 +44,7 @@ failure function. I'm fond of it because it reuses the KMP idea for a
 problem that has nothing to do with searching.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Scan the string written twice, keeping the best starting point found so far. Rotations that agree with the best one for a while are tracked the way KMP tracks partial matches, so nothing is read twice. The moment one of them shows a smaller character, it becomes the new best.</p>
+<p data-cue="0">Scan the string written twice, keeping the best starting point found so far. Rotations that agree with the best one for a while are tracked the way KMP tracks partial matches, so nothing is read twice. The moment one of them shows a smaller character, it becomes the new best.</p>
 
 <h3 id="rotations">Rotations</h3>
 <p>Every rotation of $s$ is a substring of length $n$ of $s + s$. Here
@@ -56,7 +56,7 @@ linear-time method has to settle such ties without re-reading the
 shared prefix for every pair.</p>
 
 <h3 id="one-candidate">One Candidate at a Time</h3>
-<p data-cue="0">Booth's algorithm scans $t = s + s$ left to right and keeps a single
+<p>Booth's algorithm scans $t = s + s$ left to right and keeps a single
 candidate start $k$, the least rotation found so far. Alongside it, it
 maintains the KMP failure function of $t[k..j]$, the part of the
 candidate read so far. A border of $t[k..j-1]$ of length $i + 1$ means
@@ -186,7 +186,7 @@ boothRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="one-candidate"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">two candidates i, j</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">the loser skips ahead</text></svg><figcaption>Compare two candidate starts; the worse one jumps past the compared block.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="112.9" x2="143.9" y2="98.9" stroke="#999999" stroke-width="1.6"/><line x1="143.9" y1="98.9" x2="157.9" y2="65.0" stroke="#999999" stroke-width="1.6"/><line x1="157.9" y1="65.0" x2="143.9" y2="31.1" stroke="#999999" stroke-width="1.6"/><line x1="143.9" y1="31.1" x2="110.0" y2="17.1" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="17.1" x2="76.1" y2="31.1" stroke="#999999" stroke-width="1.6"/><line x1="76.1" y1="31.1" x2="62.1" y2="65.0" stroke="#999999" stroke-width="1.6"/><line x1="62.1" y1="65.0" x2="76.1" y2="98.9" stroke="#999999" stroke-width="1.6"/><line x1="76.1" y1="98.9" x2="110.0" y2="112.9" stroke="#999999" stroke-width="1.6"/><circle cx="110.0" cy="112.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="143.9" cy="98.9" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="157.9" cy="65.0" r="4.5" fill="red" stroke="red" stroke-width="1"/><circle cx="143.9" cy="31.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="17.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="76.1" cy="31.1" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="62.1" cy="65.0" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="76.1" cy="98.9" r="4.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Scan the string twice round; a smaller character makes a new best start.</figcaption></figure>
 </aside>
 </article>
       </div>

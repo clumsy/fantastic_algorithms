@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the van Emde Boas tree, a set of integers from a
+<p>This post describes the van Emde Boas tree, a set of integers from a
 universe $0 \ldots U-1$ that supports insert, delete, membership,
 successor and predecessor in $O(\log \log U)$ time. For $32$-bit keys
 that's $5$ steps, whatever the number of keys. A balanced binary tree
@@ -42,7 +42,7 @@ from one recursive idea, splitting each key into its high and low half,
 and one trick that keeps the recursion from branching.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Split each number into a high half and a low half, like an area code and a local number. To find the next number after x, first look in x's own block; only if nothing follows there, ask a summary which later block is non-empty. Each step halves the number of bits, so a 64-bit key needs only about six steps.</p>
+<p data-cue="0">Split each number into a high half and a low half, like an area code and a local number. To find the next number after x, first look in x's own block; only if nothing follows there, ask a summary which later block is non-empty. Each step halves the number of bits, so a 64-bit key needs only about six steps.</p>
 
 <h3 id="splitting-keys">Splitting Keys</h3>
 <p>Write a $k$-bit key $x$ as a high half $h$ (the top $\lceil k/2
@@ -72,7 +72,7 @@ which solves to $O(\log \log U)$. Predecessor is symmetric. With $x =
 cluster $1$ is cluster $3$, whose minimum is $14$.</p>
 
 <h3 id="the-min-trick">The Minimum Trick</h3>
-<p data-cue="1">Insertion seems to need two recursive calls: one into the key's
+<p>Insertion seems to need two recursive calls: one into the key's
 cluster, and one into the summary if that cluster was empty. Two calls
 would make the recurrence $T(U) = 2T(\sqrt{U}) + O(1)$, which is
 $O(\log U)$, no better than a balanced tree.</p>
@@ -290,8 +290,7 @@ act('query');
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">successor in O(log log U)</text></svg><figcaption>Predecessor and successor among integers in O(log log U).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-min-trick"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">min lives outside</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">the recursion</text></svg><figcaption>Storing the minimum apart keeps every operation to one recursive call.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 83" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="49.0" x2="59.0" y2="57.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="49.0" x2="93.0" y2="57.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="49.0" x2="127.0" y2="57.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="49.0" x2="161.0" y2="57.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="31.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="31.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="66.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="66.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="40.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="66.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="66.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="40.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Split the bits in half at every level: about log log U steps.</figcaption></figure>
 </aside>
 </article>
       </div>

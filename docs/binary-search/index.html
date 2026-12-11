@@ -47,7 +47,7 @@ a different condition finds a position in a sorted array, the minimum
 capacity that meets a deadline, and the root of an equation.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>If a question has the answer no up to some point and yes after it, testing the middle tells you which half the switch is in, so you can throw the other half away. Keep a range where everything to the left is known to be no and everything to the right known to be yes, and shrink it by halves until nothing unknown is left; where the two sides meet is the switch. The question can be about a sorted list, a capacity that is big enough, or the sign of a function.</p>
+<p data-cue="0">If a question has the answer no up to some point and yes after it, testing the middle tells you which half the switch is in, so you can throw the other half away. Keep a range where everything to the left is known to be no and everything to the right known to be yes, and shrink it by halves until nothing unknown is left; where the two sides meet is the switch. The question can be about a sorted list, a capacity that is big enough, or the sign of a function.</p>
 
 <h3 id="the-boundary-of-a-predicate">The Boundary of a Predicate</h3>
 <p>Let $p(i)$ be a condition on positions $lo \le i &lt; hi$ that is false
@@ -81,7 +81,7 @@ pattern's occurrences as a range of sorted suffixes, and
 searches the wedges of a fan by angle.</p>
 
 <h3 id="searching-on-the-answer">Searching on the Answer</h3>
-<p data-cue="0">The predicate need not come from an array. "A truck of capacity $c$
+<p>The predicate need not come from an array. "A truck of capacity $c$
 can ship these packages, in order, within $d$ days" is false for small
 $c$ and true for large $c$, and is easy to test greedily for any one $c$.
 So the least sufficient capacity is a binary search over $c$ from the
@@ -226,7 +226,7 @@ bsRun(); bsCap();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="searching-on-the-answer"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">can we do it with c?</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">monotone in c → search c</text></svg><figcaption>If feasibility is monotone in the answer, binary search the answer.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="28.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="52.3" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="76.0" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="99.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="123.3" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="147.0" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="170.7" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="194.3" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><polygon points="129.7,37.7 133.7,31.7 137.7,37.7" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Where does the answer flip from no to yes? Halve the gap each step.</figcaption></figure>
 </aside>
 </article>
       </div>

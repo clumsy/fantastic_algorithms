@@ -44,7 +44,7 @@ construction in particular, Kasai's algorithm, because it runs in
 linear time on an argument that fits in one sentence.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>List every suffix of the text in sorted order. Each occurrence of a pattern is the start of a suffix that begins with the pattern, and those suffixes sit next to each other in sorted order, so one binary search finds them all. Recording how much neighbouring suffixes have in common then answers many questions about repeats as well.</p>
+<p data-cue="0">List every suffix of the text in sorted order. Each occurrence of a pattern is the start of a suffix that begins with the pattern, and those suffixes sit next to each other in sorted order, so one binary search finds them all. Recording how much neighbouring suffixes have in common then answers many questions about repeats as well.</p>
 
 <h3 id="sorted-suffixes">Sorted Suffixes</h3>
 <p>The suffix array $SA$ of a string $s$ of length $n$ lists the
@@ -68,7 +68,7 @@ information the $\log n$ comparisons can share work and it drops to
 $O(|p| + \log n)$.</p>
 
 <h3 id="building-sa">Building the Suffix Array</h3>
-<p data-cue="0">Comparing suffixes directly costs up to $n$ per comparison. Prefix
+<p>Comparing suffixes directly costs up to $n$ per comparison. Prefix
 doubling avoids that. First sort suffixes by their first character and
 give each a rank. If suffixes are already ranked by their first $k$
 characters, then the first $2k$ characters of the suffix at $i$ are
@@ -248,7 +248,7 @@ saGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="building-sa"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">rank by 1, 2, 4, 8 … chars</text></svg><figcaption>Prefix doubling: sort by pairs of ranks, doubling the length each round.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="49.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="49.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="149.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="87.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="74.0" y="87.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="99.0" y="87.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="124.0" y="87.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="149.0" y="87.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Suffixes that start with the pattern sit next to each other.</figcaption></figure>
 </aside>
 </article>
       </div>

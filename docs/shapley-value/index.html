@@ -48,10 +48,10 @@ estimate it by sampling when it has none. I like it because a
 definition built only from fairness rules turns out to have one formula.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Let the members of a group arrive one at a time and pay each of them what the group gains when they walk in. That depends on who came first, so average over every order of arrival. A member who never changes anything gets nothing, interchangeable members get the same, and the payments add up to exactly what the whole group makes. In a vote, what a member adds is either nothing or everything, so its share is how often it is the one that tips a losing group into a winning one.</p>
+<p data-cue="0">Let the members of a group arrive one at a time and pay each of them what the group gains when they walk in. That depends on who came first, so average over every order of arrival. A member who never changes anything gets nothing, interchangeable members get the same, and the payments add up to exactly what the whole group makes. In a vote, what a member adds is either nothing or everything, so its share is how often it is the one that tips a losing group into a winning one.</p>
 
 <h3 id="the-definition">The Definition</h3>
-<p data-cue="0">A cooperative game gives each coalition $S$ of the $n$ players a
+<p>A cooperative game gives each coalition $S$ of the $n$ players a
 worth $v(S)$, with $v(\emptyset) = 0$. Imagine the players arriving one
 at a time in a uniformly random order, each receiving what they add to
 those already there. Player $i$'s expected receipt is
@@ -89,7 +89,7 @@ stretch of runway equally among the planes that need it (Littlechild and
 Owen, 1973).</p>
 
 <h3 id="sampling">Sampling</h3>
-<p data-cue="1">When nothing is known about $v$, sample: draw random orders, add each
+<p>When nothing is known about $v$, sample: draw random orders, add each
 player's marginal contribution, and average. Each order gives one
 unbiased sample for every player at a cost of $n$ evaluations of $v$,
 and the error shrinks like $1/\sqrt{M}$ for $M$ orders (Castro, Gómez
@@ -238,8 +238,7 @@ shRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-definition"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">φᵢ = avg over orders</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">v(S + i) − v(S)</text></svg><figcaption>Average each player's added value over all orders of arrival.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="sampling"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">random orders</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">error ∝ 1/√m</text></svg><figcaption>With many players, sample random orders.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="62.0" y="27.5" width="46.0" height="58.5" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="112.0" y="47.0" width="46.0" height="39.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="162.0" y="66.5" width="46.0" height="19.5" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Average each player's added value over every order of arrival.</figcaption></figure>
 </aside>
 </article>
       </div>

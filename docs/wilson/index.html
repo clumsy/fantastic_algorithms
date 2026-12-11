@@ -50,7 +50,7 @@ from a random walk sounds like a way to lose information, and yet it is
 exactly what makes every tree equally likely.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Start a tree with one vertex. From any vertex outside it, wander at random until you bump into the tree, then keep only the path you would have taken if you had never gone round in a circle, and add it to the tree. Repeat until everything is connected. Throwing away the loops is exactly what removes any preference for one tree over another, so every possible tree is equally likely.</p>
+<p data-cue="0">Start a tree with one vertex. From any vertex outside it, wander at random until you bump into the tree, then keep only the path you would have taken if you had never gone round in a circle, and add it to the tree. Repeat until everything is connected. Throwing away the loops is exactly what removes any preference for one tree over another, so every possible tree is equally likely.</p>
 
 <h3 id="loop-erased-walks">Loop-Erased Walks</h3>
 <p>Choose a root and make it the whole tree. Take any vertex not in the
@@ -68,7 +68,7 @@ overwritten by the later exit that left it.</p>
 <img src="img/walk.svg" alt="left: a 7 by 7 grid with part of a tree in black, a dashed random walk from a vertex in the lower left that loops before reaching the tree, and the red loop-erased path that joins the tree; right: a 14 by 14 maze from a uniform spanning tree" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="why-every-tree-is-equally-likely">Why Every Tree Is Equally Likely</h3>
-<p data-cue="0">Wilson's proof looks at the walk differently. Give every vertex an
+<p>Wilson's proof looks at the walk differently. Give every vertex an
 infinite stack of random arrows, each pointing to a random neighbour.
 The walk at a vertex follows the arrow on top of its stack and pops it.
 The arrows on top of all the stacks always form a graph in which each
@@ -232,7 +232,7 @@ wiRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-every-tree-is-equally-likely"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">the stacks of arrows</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">are independent</text></svg><figcaption>Whatever order the walks run in, every tree comes out equally often.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="96.0" y1="17.0" x2="99.0" y2="17.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="119.0" y1="17.0" x2="122.0" y2="17.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="133.0" y1="26.0" x2="133.0" y2="29.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="124.0" y1="40.0" x2="121.0" y2="40.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#cue-ar-gray)"/><line x1="110.0" y1="31.0" x2="110.0" y2="28.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#cue-ar-gray)"/><line x1="110.0" y1="49.0" x2="110.0" y2="52.0" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><circle cx="87.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="133.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="133.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Walk at random, erase the loops, keep the path.</figcaption></figure>
 </aside>
 </article>
       </div>

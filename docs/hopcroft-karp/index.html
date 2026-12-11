@@ -44,7 +44,7 @@ the speed-up comes from an observation about path lengths, not from any
 clever data structure.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Instead of improving the matching along one detour at a time, improve it along many of the shortest detours at once. Each round makes the shortest remaining detour longer, and there cannot be many long detours, so a few rounds finish the job.</p>
+<p data-cue="0">Instead of improving the matching along one detour at a time, improve it along many of the shortest detours at once. Each round makes the shortest remaining detour longer, and there cannot be many long detours, so a few rounds finish the job.</p>
 
 <h3 id="augmenting-paths">Augmenting Paths</h3>
 <p>Given a matching, an <em>augmenting path</em> starts at a free left
@@ -62,7 +62,7 @@ outside the matching and solid ones inside:</p>
 <img src="img/phase2.svg" alt="the perfect matching after flipping the path" style="display: block; width: 25%; margin: 2em auto;"/>
 
 <h3 id="phases">Phases</h3>
-<p data-cue="0">Each phase of Hopcroft-Karp does two searches:</p>
+<p>Each phase of Hopcroft-Karp does two searches:</p>
 <ul>
 <li>A breadth-first search from all free left vertices at once, moving
 along unmatched edges to the right and matched edges back to the left.
@@ -292,7 +292,7 @@ hkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="phases"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">√V phases</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">BFS levels, then DFS</text></svg><figcaption>Each phase finds a maximal set of shortest augmenting paths.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="86.0" y1="17.0" x2="134.0" y2="17.0" stroke="red" stroke-width="2"/><line x1="86.0" y1="50.0" x2="134.0" y2="50.0" stroke="blue" stroke-width="2"/><line x1="86.0" y1="83.0" x2="134.0" y2="83.0" stroke="red" stroke-width="2"/><line x1="85.0" y1="21.0" x2="135.0" y2="46.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="85.0" y1="54.0" x2="135.0" y2="79.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="77.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="77.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="77.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="50.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="143.0" cy="83.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Improve along many shortest detours at once, not one at a time.</figcaption></figure>
 </aside>
 </article>
       </div>

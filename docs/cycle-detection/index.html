@@ -41,10 +41,10 @@ factoring uses in practice. I'm fond of them because they answer a
 question about an unbounded sequence with two variables.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Send two walkers along the sequence, one twice as fast as the other. If the sequence loops, the fast one eventually laps the slow one inside the loop, like runners on a circular track. One more walk from where they meet finds where the loop begins. Brent's version needs fewer steps by moving the slow walker up to the fast one at powers of two.</p>
+<p data-cue="0">Send two walkers along the sequence, one twice as fast as the other. If the sequence loops, the fast one eventually laps the slow one inside the loop, like runners on a circular track. One more walk from where they meet finds where the loop begins. Brent's version needs fewer steps by moving the slow walker up to the fast one at powers of two.</p>
 
 <h3 id="the-rho">The Rho</h3>
-<p data-cue="0">If $f$ maps a finite set to itself, the sequence must eventually
+<p>If $f$ maps a finite set to itself, the sequence must eventually
 revisit a value, and from then on it repeats forever. Its picture is
 a tail leading into a loop, shaped like the Greek letter $\rho$. Two
 numbers describe it: the tail length $\mu$, and the cycle length
@@ -58,11 +58,11 @@ matters when the sequence is long, or when $f$ is part of a
 cryptographic attack and the set would be enormous.</p>
 
 <h3 id="floyd">Floyd: Tortoise and Hare</h3>
-<p data-cue="1">Run two pointers: the tortoise takes one step at a time, the hare
+<p>Run two pointers: the tortoise takes one step at a time, the hare
 two. Once both are on the cycle, the gap between them changes by one
 each step, so the hare catches up with the tortoise within $\lambda$
 steps:</p>
-<div class="cue-moved" data-section="floyd"><img src="img/floyd.svg" alt="tortoise and hare positions until they meet" style="display: block; width: 30%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/floyd.svg" alt="tortoise and hare positions until they meet" style="display: block; width: 30%; margin: 2em auto;"/>
 <p>They meet at $8$ after $6$ steps, at $x_6 = x_{12}$. In general they
 meet at step $i$, a multiple of $\lambda$ with $i \geq \mu$, because
 $x_i = x_{2i}$ means the $i$ extra steps the hare took went round the
@@ -81,7 +81,7 @@ $n + 1$ values in $1 \ldots n$, treat the array as a function $i \to
 \text{nums}[i]$; the entry point of its cycle is the duplicate.</p>
 
 <h3 id="brent">Brent: Teleporting Tortoise</h3>
-<p data-cue="2">Floyd evaluates $f$ three times per step: once for the tortoise and
+<p>Floyd evaluates $f$ three times per step: once for the tortoise and
 twice for the hare. Brent's variant moves only the hare. The
 tortoise stays put while the hare runs ahead $1$, then $2$, then $4$,
 then $8$ steps. After each stretch, if the hare hasn't landed on the
@@ -133,7 +133,7 @@ brent(f, x0) {
 </code></pre>
 
 <h3 id="pollard-rho">Pollard's Rho</h3>
-<p data-cue="3">The best-known application is factoring. To find a factor of $N$,
+<p>The best-known application is factoring. To find a factor of $N$,
 iterate $x \to x^2 + c \bmod N$. If $p$ is an unknown prime factor of
 $N$, the same sequence taken mod $p$ is a random-looking walk on only
 $p$ values, so it falls into a cycle after about $\sqrt{p}$ steps.
@@ -242,10 +242,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-rho"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">μ = tail, λ = cycle</text></svg><figcaption>Two numbers describe the walk: tail length μ and cycle length λ.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="floyd"><img src="img/floyd.svg" alt="tortoise and hare positions until they meet" style="display: block; width: 100%;"/><figcaption>Tortoise and hare: the hare moves twice as fast and catches it in the cycle.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="brent"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">teleport at 1, 2, 4, 8, …</text></svg><figcaption>Brent: the tortoise jumps to the hare at powers of two; λ falls out directly.</figcaption></figure>
-<figure class="cue" data-anchor="3" data-section="pollard-rho"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">gcd(x − y, n) &gt; 1</text></svg><figcaption>Pollard's rho: the walk modulo a hidden factor cycles first.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="43.4" y1="45.0" x2="65.4" y2="45.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="85.4" y1="45.0" x2="107.4" y2="45.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="125.3" y1="39.2" x2="143.5" y2="24.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="158.9" y1="22.8" x2="177.1" y2="38.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="178.7" y1="50.8" x2="160.5" y2="66.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="145.1" y1="67.2" x2="126.9" y2="52.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><circle cx="34.4" cy="45.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="76.4" cy="45.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="118.4" cy="45.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="152.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="185.6" cy="45.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><circle cx="152.0" cy="73.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>The fast walker laps the slow one inside the loop.</figcaption></figure>
 </aside>
 </article>
       </div>

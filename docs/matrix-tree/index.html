@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Kirchhoff's matrix-tree theorem: the number of
+<p>This post describes Kirchhoff's matrix-tree theorem: the number of
 spanning trees of a graph is a determinant, computable in $O(n^3)$ even
 though the count itself can be exponential. Kirchhoff found it in 1847
 while working out the currents in electrical networks. In programming it
@@ -45,7 +45,7 @@ arborescences (Tutte, 1948). I like it because a question about trees, which hav
 obvious algebra, is answered by Gaussian elimination.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Write down, for each vertex, how many edges it has, and minus one for each pair of neighbours. Strike out one vertex's row and column and take the determinant: expanding it in full gives one term for every way to choose one fewer edge than there are vertices, and the terms are one exactly for the choices that connect everything without a cycle, and zero for the others. So all the trees are counted at once, without listing a single one.</p>
+<p data-cue="0">Write down, for each vertex, how many edges it has, and minus one for each pair of neighbours. Strike out one vertex's row and column and take the determinant: expanding it in full gives one term for every way to choose one fewer edge than there are vertices, and the terms are one exactly for the choices that connect everything without a cycle, and zero for the others. So all the trees are counted at once, without listing a single one.</p>
 
 <h3 id="the-theorem">The Theorem</h3>
 <p>The <em>Laplacian</em> of a graph with $n$ vertices is the
@@ -64,7 +64,7 @@ is $1$ when $F$ is a spanning tree and $0$ otherwise, since a set with a
 cycle gives dependent columns.</p>
 
 <h3 id="variants">Variants</h3>
-<ul data-cue="1">
+<ul>
 <li><strong>Weights.</strong> Put the edge weights in $L$ (weighted
 degrees on the diagonal, minus the weights off it), and the determinant
 is the sum over spanning trees of the products of their weights. With
@@ -283,8 +283,7 @@ mtRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic"># spanning trees</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">= det L₀</text></svg><figcaption>The number of spanning trees is a determinant.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="variants"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">weights, directed,</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">effective resistance</text></svg><figcaption>Weighted sums, arborescences, and each edge's share of all trees.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="72.0" y1="36.0" x2="102.0" y2="21.0" stroke="red" stroke-width="2"/><line x1="118.0" y1="21.0" x2="148.0" y2="36.0" stroke="red" stroke-width="2"/><line x1="148.0" y1="44.0" x2="118.0" y2="59.0" stroke="black" stroke-width="1.2"/><line x1="72.0" y1="44.0" x2="102.0" y2="59.0" stroke="red" stroke-width="2"/><line x1="73.0" y1="40.0" x2="147.0" y2="40.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="64.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="156.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>One determinant counts every spanning tree.</figcaption></figure>
 </aside>
 </article>
       </div>

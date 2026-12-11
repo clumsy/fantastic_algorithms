@@ -32,7 +32,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Burnside's lemma and Pólya's enumeration
+<p>This post describes Burnside's lemma and Pólya's enumeration
 theorem, which count objects up to symmetry: necklaces that are the same
 when rotated, bracelets that may also be turned over, cubes painted in
 $k$ colours, chemical isomers, graphs up to relabelling. Counting
@@ -47,10 +47,10 @@ name: Cauchy and Frobenius knew it, and Burnside's 1897 book made it
 popular. I like it because it counts orbits without ever finding one.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To count necklaces that differ only by a turn as one, do not hunt for duplicates. Instead, for every way of turning the necklace, count the colourings that look exactly the same after that turn, and average those counts. A turn leaves a colouring unchanged only if all the beads it moves around in a loop share a colour, so each count is just the number of colours raised to the number of loops.</p>
+<p data-cue="0">To count necklaces that differ only by a turn as one, do not hunt for duplicates. Instead, for every way of turning the necklace, count the colourings that look exactly the same after that turn, and average those counts. A turn leaves a colouring unchanged only if all the beads it moves around in a loop share a colour, so each count is just the number of colours raised to the number of loops.</p>
 
 <h3 id="averaging-fixed-points">Averaging Fixed Points</h3>
-<p data-cue="1">Let a group $G$ of symmetries act on a set $X$ of colourings; the
+<p>Let a group $G$ of symmetries act on a set $X$ of colourings; the
 <em>orbit</em> of a colouring is everything it can be turned into, and
 we want the number of orbits. Burnside's lemma:
 $$|X / G| = \frac{1}{|G|} \sum_{g \in G} |\text{Fix}(g)|,$$
@@ -69,7 +69,7 @@ fix $16, 2, 4, 2$ colourings: $(16 + 2 + 4 + 2) / 4 = 6$.</p>
 <img src="img/necklaces.svg" alt="the 16 black-and-white colourings of a four-bead necklace grouped into 6 classes of rotations, and a table: rotations by 0, 1, 2 and 3 steps fix 16, 2, 4 and 2 colourings, which average to 6" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="necklaces-and-cubes">Necklaces, Bracelets and Cubes</h3>
-<p data-cue="2">Rotating a necklace of $n$ beads by $r$ steps splits it into
+<p>Rotating a necklace of $n$ beads by $r$ steps splits it into
 $\gcd(n, r)$ cycles, and $\varphi(d)$ rotations have $\gcd = n/d$, which
 gives the closed form $\frac{1}{n} \sum_{d \mid n} \varphi(d)\, k^{n/d}$.
 Bracelets add the $n$ reflections. The $24$ rotations of a cube permute
@@ -225,9 +225,7 @@ buRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">orbits = average</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">number of fixed points</text></svg><figcaption>Count objects up to symmetry by averaging what each symmetry fixes.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="averaging-fixed-points"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">|X/G| = (1/|G|) Σ |Fix(g)|</text></svg><figcaption>Average, over the symmetries, the colourings each leaves unchanged.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="necklaces-and-cubes"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">(1/n) Σ_{d|n} φ(d) k^(n/d)</text></svg><figcaption>Necklaces: a rotation by r has gcd(n, r) cycles of beads.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="110.0" cy="85.3" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="145.3" cy="50.0" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="14.7" r="4.5" fill="black" stroke="black" stroke-width="1"/><circle cx="74.7" cy="50.0" r="4.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Count the colourings each symmetry leaves unchanged, and average.</figcaption></figure>
 </aside>
 </article>
       </div>

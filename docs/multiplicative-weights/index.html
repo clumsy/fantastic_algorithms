@@ -52,7 +52,7 @@ against an adversary.</p>
 <p>When advisers disagree, follow each with a probability that reflects how well they have done, and after every round cut the trust in each by a factor that grows with its mistake. An adviser who keeps doing badly fades exponentially fast, while a good one keeps most of its weight, so you are never far behind the best of them, however the rounds are chosen. In a game, let one player learn this way while the other always answers with its best reply; their averages close in on optimal play from both sides.</p>
 
 <h3 id="hedge">Hedge</h3>
-<p data-cue="1">Each round $t$, every option $i$ suffers a loss $\ell_t(i)$ in
+<p>Each round $t$, every option $i$ suffers a loss $\ell_t(i)$ in
 $[0, 1]$, possibly chosen by an adversary who knows the algorithm.
 Hedge picks option $i$ with probability $w_i / \sum_j w_j$ before the
 losses are revealed, then sets $w_i \leftarrow w_i e^{-\eta \ell_t(i)}$.
@@ -68,7 +68,7 @@ zero, and only logarithmically in the number of options, so millions of
 options cost little more than a handful.</p>
 
 <h3 id="zero-sum-games">Zero-Sum Games</h3>
-<p data-cue="2">In a zero-sum game with payoff matrix $A$, the row player chooses a
+<p>In a zero-sum game with payoff matrix $A$, the row player chooses a
 mixed strategy $x$, the column player $y$, and the row player wins
 $x^T A y$. Von Neumann's minimax theorem says
 $\max_x \min_y x^T A y = \min_y \max_x x^T A y$, the value $v$. Freund and
@@ -216,9 +216,7 @@ mwRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><text x="35.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">e1</text><rect x="62.0" y="39.2" width="46.0" height="46.8" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="85.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">e2</text><rect x="112.0" y="70.4" width="46.0" height="15.6" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="135.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">e3</text><rect x="162.0" y="70.4" width="46.0" height="15.6" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="185.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">e4</text><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Follow experts, shrinking the weight of each one that errs.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="hedge"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">w ← w · e^(−η loss)</text></svg><figcaption>Multiply each weight by e^(−η loss); regret grows only like √(T ln n).</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="zero-sum-games"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">two learners → equilibrium</text></svg><figcaption>Two players running Hedge converge to the value of the game.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="62.0" y="39.2" width="46.0" height="46.8" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="70.4" width="46.0" height="15.6" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="70.4" width="46.0" height="15.6" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Follow experts, shrinking the weight of each one that errs.</figcaption></figure>
 </aside>
 </article>
       </div>

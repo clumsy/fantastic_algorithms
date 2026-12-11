@@ -41,7 +41,7 @@ client computes the same answer independently, by holding a small
 election for each key.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Every key holds an election: each server gets a score by hashing the server's name together with the key, and the highest score wins. When a server leaves, only the keys it had won vote again; every other key keeps its winner. There is no ring and no table to share, only the same hash function on every machine.</p>
+<p data-cue="0">Every key holds an election: each server gets a score by hashing the server's name together with the key, and the highest score wins. When a server leaves, only the keys it had won vote again; every other key keeps its winner. There is no ring and no table to share, only the same hash function on every machine.</p>
 
 <h3 id="the-problem">The Problem</h3>
 <p>We have keys (cache entries, user IDs, shards) and $n$ servers,
@@ -108,7 +108,7 @@ implementation assigns $16.6\%$, $33.0\%$ and $50.4\%$ of $100{,}000$
 keys.</p>
 
 <h3 id="compared-with-consistent-hashing">Compared with Consistent Hashing</h3>
-<p data-cue="0">Consistent hashing places servers at points on a ring and assigns
+<p>Consistent hashing places servers at points on a ring and assigns
 each key to the next server clockwise, which makes a lookup a binary
 search, $O(\log n)$. With one point per server the arcs are very
 uneven, so implementations place each server at $100$ or more points
@@ -276,7 +276,7 @@ document.getElementById('servers').value = 'A, B, D';
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="compared-with-consistent-hashing"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">no ring, no virtual nodes</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">O(servers) per lookup</text></svg><figcaption>Rendezvous trades a ring for computing every server's score, which is simple and even.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="47.0" width="46.0" height="39.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="62.0" y="8.0" width="46.0" height="78.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="112.0" y="60.0" width="46.0" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="34.0" width="46.0" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Every key holds an election among the servers; the top score wins.</figcaption></figure>
 </aside>
 </article>
       </div>

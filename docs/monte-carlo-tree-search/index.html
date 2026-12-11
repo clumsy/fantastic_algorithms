@@ -46,7 +46,7 @@ simulated. I like it because random,
 clueless games, counted carefully, add up to good play.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>To judge a move without knowing anything about the game, play it and then finish the game at random many times, and see how often it wins. Random games are poor players, but averaged they tell good moves from bad. Spend more of the random games on moves that are doing well, while still giving the others an occasional try in case the early results were unlucky, and do the same one move deeper, and deeper again, so the search concentrates on the lines that matter.</p>
+<p data-cue="0">To judge a move without knowing anything about the game, play it and then finish the game at random many times, and see how often it wins. Random games are poor players, but averaged they tell good moves from bad. Spend more of the random games on moves that are doing well, while still giving the others an occasional try in case the early results were unlucky, and do the same one move deeper, and deeper again, so the search concentrates on the lines that matter.</p>
 
 <h3 id="four-phases">Four Phases</h3>
 <p>The search keeps a tree of positions, each with a count of visits
@@ -69,7 +69,7 @@ win for a draw).</li>
 visits are a steadier measure than win rates of rarely tried moves.</p>
 
 <h3 id="the-ucb-rule">The UCB Rule</h3>
-<p data-cue="0">Each node's choice among its children is a multi-armed bandit: every
+<p>Each node's choice among its children is a multi-armed bandit: every
 child is an arm with an unknown win rate, and each visit is a pull. The
 UCB1 rule of Auer, Cesa-Bianchi and Fischer (2002) adds to each observed
 rate a bonus that shrinks as the arm is tried, so a move is abandoned
@@ -244,7 +244,7 @@ mcNew(true);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-ucb-rule"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">w/n + c √(ln N / n)</text></svg><figcaption>UCB balances exploiting good moves with exploring rarely tried ones.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="93.0" y1="53.0" x2="76.0" y2="65.0" stroke="red" stroke-width="1.2"/><line x1="93.0" y1="53.0" x2="110.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="144.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="93.0" y2="35.0" stroke="red" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="76.0" cy="74.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/><circle cx="110.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="44.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/><circle cx="144.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="118.5" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Grow the tree where random playouts say it pays.</figcaption></figure>
 </aside>
 </article>
       </div>

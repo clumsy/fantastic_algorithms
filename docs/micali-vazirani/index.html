@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the Micali-Vazirani algorithm for maximum
+<p>This post describes the Micali-Vazirani algorithm for maximum
 matching in a general graph in $O(E\sqrt{V})$ time. For bipartite graphs
 <a href="../hopcroft-karp/index.html">Hopcroft-Karp</a> reached that
 bound in 1973 by working in phases, each of which finds many shortest
@@ -49,7 +49,7 @@ shortest paths of a graph with odd cycles from two depth first searches
 racing each other downhill.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Grow the matching in rounds, and in each round flip as many of the shortest improving paths as fit side by side without sharing a vertex; the shortest length then grows every round, so few rounds are needed. To find those paths despite odd cycles, record for each vertex both its shortest even and its shortest odd distance from an unmatched vertex. An edge that is not on any shortest route to its ends marks where two routes meet, and two searches going downhill from its ends, taking turns so neither runs ahead, either reach two different unmatched vertices, which is a shortest improving path, or both get squeezed through one vertex, which then stands in for everything above it.</p>
+<p data-cue="0">Grow the matching in rounds, and in each round flip as many of the shortest improving paths as fit side by side without sharing a vertex; the shortest length then grows every round, so few rounds are needed. To find those paths despite odd cycles, record for each vertex both its shortest even and its shortest odd distance from an unmatched vertex. An edge that is not on any shortest route to its ends marks where two routes meet, and two searches going downhill from its ends, taking turns so neither runs ahead, either reach two different unmatched vertices, which is a shortest improving path, or both get squeezed through one vertex, which then stands in for everything above it.</p>
 
 <h3 id="phases">Phases</h3>
 <p>An augmenting path runs between two unmatched (free) vertices,
@@ -90,7 +90,7 @@ tenacity $9$. The shortest odd path to $e$ goes round through $g$: $5$
 edges, $9 - 4$.</p>
 
 <h3 id="double-depth-first-search">Double Depth First Search</h3>
-<p data-cue="1">For a bridge $(s, t)$ the algorithm runs two depth first searches at
+<p>For a bridge $(s, t)$ the algorithm runs two depth first searches at
 once, a green one from $s$ and a red one from $t$, both stepping only
 from a vertex to its predecessors, so always downhill. They take turns
 so that neither gets ahead: the one at the higher level moves. Each wants
@@ -485,8 +485,7 @@ mvRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 74" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="18" text-anchor="middle" font-style="italic">O(E √V)</text><text x="110.0" y="53.0" font-size="16" text-anchor="middle">general graphs</text></svg><figcaption>Maximum matching in general graphs in O(E √V).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="double-depth-first-search"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">two DFS race down</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">from a bridge&#x27;s ends</text></svg><figcaption>Double DFS from a bridge finds disjoint paths or a blossom's bottleneck.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="103.6" y1="23.4" x2="93.4" y2="33.6" stroke="black" stroke-width="1.2"/><line x1="116.4" y1="23.4" x2="126.6" y2="33.6" stroke="black" stroke-width="1.2"/><line x1="87.0" y1="49.0" x2="87.0" y2="54.0" stroke="black" stroke-width="1.2"/><line x1="133.0" y1="49.0" x2="133.0" y2="54.0" stroke="black" stroke-width="1.2"/><line x1="96.0" y1="63.0" x2="124.0" y2="63.0" stroke="red" stroke-width="2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="87.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="133.0" cy="40.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="87.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="133.0" cy="63.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Searches from both ends meet at a bridge.</figcaption></figure>
 </aside>
 </article>
       </div>

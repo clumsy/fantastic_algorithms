@@ -43,7 +43,7 @@ tiny, about $n^{2/3}$, yet it removes almost every element from
 consideration in one pass.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A small random sample shows roughly where the answer sits among all the elements. Pick two sample elements that are almost sure to bracket it, then make one pass that only keeps what falls between them. Nearly every element is looked at once or twice and then dropped, so selection costs little more than reading the input.</p>
+<p data-cue="0">A small random sample shows roughly where the answer sits among all the elements. Pick two sample elements that are almost sure to bracket it, then make one pass that only keeps what falls between them. Nearly every element is looked at once or twice and then dropped, so selection costs little more than reading the input.</p>
 
 <h3 id="two-bracketing-elements">Two Bracketing Elements</h3>
 <p>Quickselect splits around one pivot and continues on the side
@@ -66,7 +66,7 @@ That is where $n + \min(k, n - k)$ comes from.</p>
 algorithm simply repeats on the side that holds the answer.</p>
 
 <h3 id="the-classic-implementation">The Classic Implementation</h3>
-<p data-cue="0">Algorithm 489, which Floyd and Rivest published alongside the
+<p>Algorithm 489, which Floyd and Rivest published alongside the
 analysis, is shorter than this description. It never builds a
 separate sample array. It takes the elements around position $k$ as the
 sample, which is random if the input is, and calls itself on that
@@ -218,7 +218,7 @@ frRun(); frGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-classic-implementation"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">recurse on the sample</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">then partition once</text></svg><figcaption>Sample, recurse to find the brackets, then partition the rest once.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 50" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="104.9" y1="35.2" x2="104.9" y2="14.8" stroke="red" stroke-width="1.6"/><line x1="111.7" y1="35.2" x2="111.7" y2="14.8" stroke="red" stroke-width="1.6"/><circle cx="94.7" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="96.4" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="98.1" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="99.8" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="101.5" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="103.2" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="104.9" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="106.6" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="108.3" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="111.7" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="113.4" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="115.1" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="116.8" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="118.5" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="120.2" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="121.9" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="123.6" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/><circle cx="125.3" cy="25.0" r="2.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Two sampled elements bracket the answer; almost nothing lies between.</figcaption></figure>
 </aside>
 </article>
       </div>

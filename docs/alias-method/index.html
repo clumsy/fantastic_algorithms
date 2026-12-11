@@ -41,7 +41,7 @@ construction is a simple greedy rearrangement of rectangles, and once
 you see the picture it's obvious why it works.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Picture the probabilities as bars of different heights, and the goal as a row of columns of equal height. Cut pieces off the tall bars to top up the short ones, so that every column holds at most two outcomes. Sampling is then one random column and one biased coin flip between its two outcomes, however lopsided the original probabilities were.</p>
+<p data-cue="0">Picture the probabilities as bars of different heights, and the goal as a row of columns of equal height. Cut pieces off the tall bars to top up the short ones, so that every column holds at most two outcomes. Sampling is then one random column and one biased coin flip between its two outcomes, however lopsided the original probabilities were.</p>
 
 <h3 id="the-problem">The Problem</h3>
 <p>We have outcomes with probabilities $p_1, \ldots, p_n$ and want to
@@ -96,7 +96,7 @@ heights always average $1$ over the unfinished columns, so if any bar
 is below $1$, some other bar must be above it.</p>
 
 <h3 id="sampling">Sampling</h3>
-<p data-cue="0">Sampling is now a dart thrown at the box. Choose a column $i$
+<p>Sampling is now a dart thrown at the box. Choose a column $i$
 uniformly; this is the fair die. Then draw $u$ from $[0, 1)$; if
 $u < \text{prob}[i]$ return $i$, otherwise return
 $\text{alias}[i]$. This is the biased coin.</p>
@@ -276,7 +276,7 @@ draw(100000);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="sampling"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">i = roll(n)</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">u &lt; prob[i] ? i : alias[i]</text></svg><figcaption>Pick a column uniformly, then flip its biased coin.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="97.5" y="6.0" width="12.5" height="12.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="12.5" height="12.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="97.5" y="18.5" width="12.5" height="12.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="18.5" width="12.5" height="12.5" fill="#ffe2d9" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="97.5" y="31.0" width="12.5" height="12.5" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="31.0" width="12.5" height="12.5" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="97.5" y="43.5" width="12.5" height="12.5" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="43.5" width="12.5" height="12.5" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Equal columns, each holding at most two outcomes.</figcaption></figure>
 </aside>
 </article>
       </div>

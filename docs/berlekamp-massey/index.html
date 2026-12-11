@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the Berlekamp-Massey algorithm, which finds the
+<p>This post describes the Berlekamp-Massey algorithm, which finds the
 shortest linear recurrence $s_i = c_1 s_{i-1} + \dots + c_L s_{i-L}$
 that generates a given sequence, in $O(N^2)$ time for $N$ terms.
 Berlekamp devised it in 1968 for decoding BCH and Reed-Solomon codes, and
@@ -47,10 +47,10 @@ term. I like it because it finds the rule behind a sequence without
 being told how long the rule is.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Guess the shortest rule that makes each term a fixed mix of the few before it, and check it against each new term. When it predicts wrongly, the size of the miss tells exactly how much of an older rule, one that missed by a known amount earlier, to blend in to fix this term without breaking the ones already right. The rule only grows when it must, so it ends as short as possible, and twice its length in terms is enough to pin it down.</p>
+<p data-cue="0">Guess the shortest rule that makes each term a fixed mix of the few before it, and check it against each new term. When it predicts wrongly, the size of the miss tells exactly how much of an older rule, one that missed by a known amount earlier, to blend in to fix this term without breaking the ones already right. The rule only grows when it must, so it ends as short as possible, and twice its length in terms is enough to pin it down.</p>
 
 <h3 id="discrepancies">Discrepancies</h3>
-<p data-cue="1">The algorithm reads the terms one at a time and keeps the shortest
+<p>The algorithm reads the terms one at a time and keeps the shortest
 recurrence $C$, of length $L$, that produces all the terms so far. For
 the next term it computes the <em>discrepancy</em> $d$: the term minus
 what $C$ predicts. If $d = 0$, $C$ still works. Otherwise it repairs
@@ -74,7 +74,7 @@ statistical tests for random bit generators: a generator whose output
 has a short recurrence is predictable.</p>
 
 <h3 id="the-nth-term">The n-th Term</h3>
-<p data-cue="2">With the recurrence in hand, the $n$-th term follows from
+<p>With the recurrence in hand, the $n$-th term follows from
 $x^n \bmod \chi(x)$, where $\chi(x) = x^L - c_1 x^{L-1} - \dots - c_L$ is
 the characteristic polynomial. Shifting the sequence by one is
 multiplication by $x$, and $\chi(x)$ is zero on it, so if
@@ -213,9 +213,7 @@ bmRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="110.0" y="18.0" font-size="11" text-anchor="middle" fill="gray">aₙ = aₙ₋₁ + aₙ₋₂</text><rect x="43.9" y="24.0" width="18.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="52.9" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="61.9" y="24.0" width="18.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="70.9" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="79.9" y="24.0" width="18.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="88.9" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">2</text><rect x="97.9" y="24.0" width="18.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="106.9" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">3</text><rect x="115.9" y="24.0" width="18.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="124.9" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">5</text><rect x="133.9" y="24.0" width="18.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="142.9" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">8</text><rect x="151.9" y="24.0" width="24.1" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="164.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">13</text></svg><figcaption>The shortest linear recurrence that generates a sequence.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="discrepancies"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">d = aₙ − Σ cᵢ aₙ₋ᵢ</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">d ≠ 0: fix with an old copy</text></svg><figcaption>When the recurrence mispredicts, add a scaled copy of an earlier one.</figcaption></figure>
-<figure class="cue" data-anchor="2" data-section="the-nth-term"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">xⁿ mod χ(x)</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">in O(L² log n)</text></svg><figcaption>The n-th term from xⁿ modulo the characteristic polynomial.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="60.0" x2="208.0" y2="60.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,60.0 13.6,59.0 15.3,57.9 16.9,56.9 18.5,55.8 20.2,54.8 21.8,53.8 23.4,52.7 25.1,51.7 26.7,50.6 28.3,49.6 30.0,48.5 31.6,47.5 33.2,46.5 34.9,45.4 36.5,44.4 38.1,43.3 39.8,42.3 41.4,41.2 43.0,40.2 44.7,39.2 46.3,38.1 47.9,37.1 49.6,36.0 51.2,35.0 52.8,34.0 54.5,32.9 56.1,31.9 57.7,30.8 59.4,29.8 61.0,28.8 62.6,27.7 64.3,26.7 65.9,25.6 67.5,24.6 69.2,23.5 70.8,22.5 72.4,21.5 74.1,20.4 75.7,19.4 77.3,18.3 79.0,17.3 80.6,16.2 82.2,15.2 83.9,14.2 85.5,13.1 87.1,12.1 88.8,11.0 90.4,10.0 92.0,10.0 93.7,10.0 95.3,10.0 96.9,10.0 98.6,10.0 100.2,10.0 101.8,10.0 103.5,10.0 105.1,10.0 106.7,10.0 108.4,10.0 110.0,10.0 111.6,10.0 113.3,10.0 114.9,10.0 116.5,10.0 118.2,10.0 119.8,10.0 121.4,10.0 123.1,10.0 124.7,10.0 126.3,10.0 128.0,10.0 129.6,10.0 131.2,10.0 132.9,10.0 134.5,10.0 136.1,10.0 137.8,10.0 139.4,10.0 141.0,10.0 142.7,10.0 144.3,10.0 145.9,10.0 147.6,10.0 149.2,10.0 150.8,10.0 152.5,10.0 154.1,10.0 155.7,10.0 157.4,10.0 159.0,10.0 160.6,10.0 162.3,10.0 163.9,10.0 165.5,10.0 167.2,10.0 168.8,10.0 170.4,10.0 172.1,10.0 173.7,10.0 175.3,10.0 177.0,10.0 178.6,10.0 180.2,10.0 181.9,10.0 183.5,10.0 185.1,10.0 186.8,10.0 188.4,10.0 190.0,10.0 191.7,10.0 193.3,10.0 194.9,10.0 196.6,10.0 198.2,10.0 199.8,10.0 201.5,10.0 203.1,10.0 204.7,10.0 206.4,10.0 208.0,10.0" fill="none" stroke="red" stroke-width="1.8"/></svg><figcaption>The shortest recurrence's length stops growing once it is found.</figcaption></figure>
 </aside>
 </article>
       </div>

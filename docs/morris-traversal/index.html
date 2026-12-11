@@ -43,7 +43,7 @@ back up, and removes every one of them before it finishes. I'm fond of it
 because the tree itself becomes the stack, and is handed back unchanged.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>After finishing the left side of a node, a walk has to find its way back to that node. The last node of the left side has an empty right link, so point it at the node before going down, like leaving a rope on the way into a cave. Reaching the end of the rope brings you back, and you take the rope with you, so the tree ends exactly as it began.</p>
+<p data-cue="0">After finishing the left side of a node, a walk has to find its way back to that node. The last node of the left side has an empty right link, so point it at the node before going down, like leaving a rope on the way into a cave. Reaching the end of the rope brings you back, and you take the rope with you, so the tree ends exactly as it began.</p>
 
 <h3 id="the-way-back-up">The Way Back Up</h3>
 <p>In order means: the left subtree, then the node, then the right
@@ -63,7 +63,7 @@ left. If it already points at <code>cur</code>, the left subtree is
 done: remove the thread, visit <code>cur</code> and go right.</p>
 
 <h3 id="why-its-linear">Why It's Linear</h3>
-<p data-cue="0">The search for the predecessor looks expensive, since it walks down
+<p>The search for the predecessor looks expensive, since it walks down
 a chain of right links from every node with a left child. But each such
 chain belongs to one node and is walked exactly twice, once to make the
 thread and once to find it again, and different nodes' chains don't
@@ -231,7 +231,7 @@ moRandom(9);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="why-its-linear"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">each edge walked ≤ 3 times</text></svg><figcaption>Every edge is walked a constant number of times.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="93.0" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="93.0" y1="53.0" x2="110.0" y2="65.0" stroke="red" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="93.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="76.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="74.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/><circle cx="93.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="118.5" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>A temporary thread from the predecessor leads back up.</figcaption></figure>
 </aside>
 </article>
       </div>

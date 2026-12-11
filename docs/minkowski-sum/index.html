@@ -47,10 +47,10 @@ a map region by a disc is a Minkowski sum. I like it because adding two
 shapes turns out to be the same as merging two sorted lists.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Slide one shape all the way around the other and look at the region it covers. Going round a convex shape its edges keep turning the same way, and the covered region's edges are simply both shapes' edges, each used once, in the order they point. So building the sum is like merging two sorted lists. Two shapes touch exactly when some point of one minus some point of the other is zero, so testing a collision is asking whether one such sum contains the origin.</p>
+<p data-cue="0">Slide one shape all the way around the other and look at the region it covers. Going round a convex shape its edges keep turning the same way, and the covered region's edges are simply both shapes' edges, each used once, in the order they point. So building the sum is like merging two sorted lists. Two shapes touch exactly when some point of one minus some point of the other is zero, so testing a collision is asking whether one such sum contains the origin.</p>
 
 <h3 id="merging-edges">Merging Edges</h3>
-<p data-cue="0">Walk around a convex polygon counter-clockwise and its edge directions
+<p>Walk around a convex polygon counter-clockwise and its edge directions
 turn steadily, once round the circle. The boundary of $P \oplus Q$ is made
 of exactly the edges of $P$ and of $Q$, each once, in order of their
 direction: where an edge of $P$ points in some direction, the sum's
@@ -63,7 +63,7 @@ Every step is $O(1)$.</p>
 <img src="img/sum.svg" alt="a triangle P and a square Q, and their Minkowski sum, a seven-sided convex polygon whose edges are the three edges of P in blue and the four edges of Q in red, in order of direction; copies of Q at the corners of P are dashed" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="collisions">Collisions</h3>
-<p data-cue="1">$P$ and $Q$ share a point exactly when some $p - q = 0$, that is when
+<p>$P$ and $Q$ share a point exactly when some $p - q = 0$, that is when
 the origin lies in $P \oplus (-Q)$, where $-Q$ is $Q$ turned half a turn
 about the origin (still convex and counter-clockwise). One sum and one
 point-in-polygon test answer the question, and the distance from the
@@ -191,8 +191,7 @@ mkInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="merging-edges"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">merge edge directions</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">by angle</text></svg><figcaption>Merge the two polygons' edges sorted by angle, like merging sorted lists.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="collisions"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">A ∩ B ≠ ∅ ⇔ 0 ∈ A ⊕ (−B)</text></svg><figcaption>Two shapes collide exactly when the origin is inside A ⊕ (−B).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="105.3,69.1 138.2,73.8 152.3,40.9 128.8,17.4 110.0,31.5" fill="none" stroke="red" stroke-width="1.8"/><circle cx="72.4" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="91.2" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="100.6" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Slide one shape around the other: the sum's edges are both sets of edges, merged.</figcaption></figure>
 </aside>
 </article>
       </div>

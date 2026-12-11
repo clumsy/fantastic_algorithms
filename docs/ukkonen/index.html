@@ -51,7 +51,7 @@ save memory. I like it because three tricks, none of them deep, turn a
 quadratic structure into a linear one.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Write every ending of a text into one tree, sharing common beginnings, and you can find any piece of the text by walking down from the root. Building it naively redoes every ending each time a letter arrives. Ukkonen's insight is that most of that work is free: endings that already stop at a leaf grow on their own, the work for a new letter stops as soon as it finds that letter already in place, and shortcuts between related branches save walking back to the root.</p>
+<p data-cue="0">Write every ending of a text into one tree, sharing common beginnings, and you can find any piece of the text by walking down from the root. Building it naively redoes every ending each time a letter arrives. Ukkonen's insight is that most of that work is free: endings that already stop at a leaf grow on their own, the work for a new letter stops as soon as it finds that letter already in place, and shortcuts between related branches save walking back to the root.</p>
 
 <h3 id="the-tree">The Tree</h3>
 <p>Append a character that does not occur in the text, such as
@@ -63,7 +63,7 @@ substring spelled on the way to an internal node occurs at least twice.</p>
 <img src="img/banana.svg" alt="the suffix tree of banana$, with leaves numbered 0 to 6 by where each suffix starts, edges labelled with substrings such as banana$, na and na$, and dashed suffix links from the node for ana to the node for na to the node for a" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="ukkonens-tricks">Ukkonen's Tricks</h3>
-<p data-cue="0">Adding the character $s_i$ means extending every suffix of $s_0 \dots
+<p>Adding the character $s_i$ means extending every suffix of $s_0 \dots
 s_{i-1}$ by it. Done naively that is $O(i)$ work per character, $O(n^2)$
 in all. Three observations remove almost all of it:</p>
 <ul>
@@ -259,7 +259,7 @@ ukRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="ukkonens-tricks"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">open leaves grow alone</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">suffix links skip</text></svg><figcaption>Leaves extend for free, suffix links jump, and each phase stops at the first match.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="59.0" y1="53.0" x2="42.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="59.0" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="161.0" y1="53.0" x2="144.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="161.0" y1="53.0" x2="178.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="59.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="110.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="161.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="42.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="59.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="178.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Every suffix is a path from the root.</figcaption></figure>
 </aside>
 </article>
       </div>

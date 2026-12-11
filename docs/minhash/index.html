@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes MinHash, which shrinks a set to a short
+<p>This post describes MinHash, which shrinks a set to a short
 signature such that the fraction of matching positions between two
 signatures estimates how similar the sets are. Combined with
 locality-sensitive hashing (LSH), it finds near-duplicate documents in
@@ -43,7 +43,7 @@ key fact, that two sets share a minimum hash with probability equal to
 their similarity, takes two lines to prove.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Shuffle all possible elements and see which element of each set comes first. Two sets share that first element exactly as often as the fraction of elements they have in common. Many independent shuffles turn this into a short signature per set, and comparing parts of the signatures lets similar sets find each other without comparing every pair.</p>
+<p data-cue="0">Shuffle all possible elements and see which element of each set comes first. Two sets share that first element exactly as often as the fraction of elements they have in common. Many independent shuffles turn this into a short signature per set, and comparing parts of the signatures lets similar sets find each other without comparing every pair.</p>
 
 <h3 id="jaccard-similarity">Jaccard Similarity</h3>
 <p>Turn each document into a set of <em>shingles</em>: overlapping runs
@@ -62,7 +62,7 @@ the texts look.</p>
 question.</p>
 
 <h3 id="the-minimum">The Minimum</h3>
-<p data-cue="1">Apply a random hash function $h$ to every element of a set and keep
+<p>Apply a random hash function $h$ to every element of a set and keep
 only the smallest value, $\min h(A)$. Then</p>
 <p>$$
 \Pr\big[\min h(A) = \min h(B)\big] = J(A, B)
@@ -214,8 +214,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">J(A, B) = |A ∩ B| / |A ∪ B|</text></svg><figcaption>Estimate set similarity from short signatures.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-minimum"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">P[min h(A) = min h(B)] = J</text></svg><figcaption>The smallest hash in A ∪ B lies in A ∩ B with probability J.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="161.5" y="33.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><polygon points="93.5,66.0 97.5,60.0 101.5,66.0" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Shuffle everything; two sets share the first element as often as they overlap.</figcaption></figure>
 </aside>
 </article>
       </div>

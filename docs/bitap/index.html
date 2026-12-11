@@ -42,7 +42,7 @@ because it simulates a nondeterministic automaton with no automaton
 in sight, just integer arithmetic.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Track every partial match at once, one bit per pattern position: a bit says that the last few text characters match the same number of characters at the start of the pattern. A new text character moves all those partial matches one step forward together and keeps only the ones it continues. For the whole pattern, that is one shift and one AND.</p>
+<p data-cue="0">Track every partial match at once, one bit per pattern position: a bit says that the last few text characters match the same number of characters at the start of the pattern. A new text character moves all those partial matches one step forward together and keeps only the ones it continues. For the whole pattern, that is one shift and one AND.</p>
 
 <h3 id="partial-matches">Partial Matches</h3>
 <p>Searching for a pattern $p$ of length $m$, we want to know, after
@@ -61,15 +61,15 @@ $p_0 \ldots p_j$ matches the text ending at the current
 position.</p>
 
 <h3 id="masks">Masks</h3>
-<p data-cue="0">For each character $c$, precompute a mask $B[c]$ with bit $j$ set
+<p>For each character $c$, precompute a mask $B[c]$ with bit $j$ set
 when $p_j = c$. For the pattern abab:</p>
-<div class="cue-moved" data-section="masks"><img src="img/masks.svg" alt="character masks for the pattern abab" style="display: block; width: 30%; margin: 2em auto;"/></div><!-- /cue-moved -->
+<img src="img/masks.svg" alt="character masks for the pattern abab" style="display: block; width: 30%; margin: 2em auto;"/>
 <p>A character that doesn't occur in the pattern has an all-zero
 mask. The masks take $O(m + \sigma)$ to build, where $\sigma$ is the
 alphabet size, and that's the whole preprocessing.</p>
 
 <h3 id="the-update">The Update</h3>
-<p data-cue="1">State $j$ becomes active on character $c$ exactly when state $j-1$
+<p>State $j$ becomes active on character $c$ exactly when state $j-1$
 was active before and $p_j = c$. State $0$ only needs $p_0 = c$,
 because a new match can start anywhere. In bits:</p>
 <p>$$
@@ -264,8 +264,7 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="masks"><img src="img/masks.svg" alt="character masks for the pattern abab" style="display: block; width: 100%;"/><figcaption>A mask per character: where it occurs in the pattern.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-update"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">D ← ((D ≪ 1) | 1) &amp; mask[c]</text></svg><figcaption>Extend every partial match at once, keep those the character allows.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="65.5" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="88.5" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="134.5" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="65.5" y="31.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="88.5" y="31.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="31.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="134.5" y="31.0" width="20.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>One bit per partial match, all of them advanced by one shift.</figcaption></figure>
 </aside>
 </article>
       </div>

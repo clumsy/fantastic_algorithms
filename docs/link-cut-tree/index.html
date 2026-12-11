@@ -61,7 +61,7 @@ above the path's top (the dashed edges): $3$'s path points to $1$,
 $5$'s to $2$ and $7$'s to $3$.</p>
 
 <h3 id="access">Access</h3>
-<p data-cue="1">Every operation starts with <em>access(v)</em>, which makes the
+<p>Every operation starts with <em>access(v)</em>, which makes the
 path from the root to $v$ preferred and puts $v$ at the root of that
 path's splay tree. Splay $v$ within its path and drop everything below
 $v$ (its right subtree) into a separate path. Then follow the
@@ -268,7 +268,6 @@ lcReset();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="preferred-paths"><img src="img/paths.svg" alt="a tree of 10 vertices split into preferred paths" style="display: block; width: 100%;"/><figcaption>The tree splits into preferred paths, each kept in a splay tree.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="access"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">access(v): make the path</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">root → v preferred</text></svg><figcaption>Access rewires preferred paths so that v's path to the root is one splay tree.</figcaption></figure>
 </aside>
 </article>
       </div>

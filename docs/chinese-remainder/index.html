@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the Chinese remainder theorem and the two ways to
+<p>This post describes the Chinese remainder theorem and the two ways to
 use it as an algorithm: Gauss's formula, and Garner's algorithm, which
 rebuilds a large number from its remainders using only small-number
 arithmetic. The theorem says that for pairwise coprime moduli
@@ -56,7 +56,7 @@ is about the representation itself: computing in residues, and getting
 the number back.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>Two clocks with 3 and 5 hours tick together. Only after 15 ticks do both point at 12 again, so for the first 15 ticks the pair of readings is different every time, and each pair names one tick. Big numbers can be handled the same way: keep only their remainders by a few small coprime numbers, add and multiply those separately, and rebuild the answer one digit at a time at the end.</p>
+<p data-cue="0">Two clocks with 3 and 5 hours tick together. Only after 15 ticks do both point at 12 again, so for the first 15 ticks the pair of readings is different every time, and each pair names one tick. Big numbers can be handled the same way: keep only their remainders by a few small coprime numbers, add and multiply those separately, and rebuild the answer one digit at a time at the end.</p>
 
 <h3 id="counting-in-two-clocks">Counting in Two Clocks</h3>
 <p>Count $0, 1, 2, \dots$ and write each number in a grid by its
@@ -86,7 +86,7 @@ large as $M$, so it needs big-number arithmetic throughout, and the
 weights $e_i$ change whenever a modulus is added.</p>
 
 <h3 id="garners-algorithm">Garner's Algorithm</h3>
-<p data-cue="1">Garner writes $x$ in a mixed radix instead:
+<p>Garner writes $x$ in a mixed radix instead:
 $$x = v_1 + v_2 m_1 + v_3 m_1 m_2 + \dots + v_k m_1 \cdots m_{k-1}, \qquad 0 \le v_i < m_i.$$
 Reducing modulo $m_1$ leaves $v_1 = r_1$. Reducing modulo $m_2$ leaves
 $r_2 \equiv v_1 + v_2 m_1$, so $v_2 = (r_2 - v_1)\, m_1^{-1} \bmod m_2$.
@@ -244,8 +244,7 @@ crSolve(); crMultiply();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">x ≡ 2 mod 3</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">x ≡ 3 mod 5 → x = 8</text></svg><figcaption>Remainders modulo coprime numbers determine x modulo their product.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="garners-algorithm"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">x = a₁ + m₁(c₂ + m₂(c₃ + …))</text></svg><figcaption>Garner builds x digit by digit, never handling the full product.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="68.3" y="6.0" width="16.7" height="16.7" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="85.0" y="6.0" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="101.7" y="6.0" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.3" y="6.0" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="135.0" y="6.0" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="68.3" y="22.7" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="85.0" y="22.7" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="101.7" y="22.7" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.3" y="22.7" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="135.0" y="22.7" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="68.3" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="85.0" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="101.7" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="118.3" y="39.3" width="16.7" height="16.7" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="135.0" y="39.3" width="16.7" height="16.7" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Two clocks read together name every number up to their product once.</figcaption></figure>
 </aside>
 </article>
       </div>
