@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -228,6 +229,11 @@ sxRandom();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="68.4" y1="91.2" x2="151.6" y2="28.8" stroke="black" stroke-width="1.6"/><line x1="68.4" y1="28.8" x2="151.6" y2="80.8" stroke="blue" stroke-width="1.6"/><line x1="99.6" y1="101.6" x2="120.4" y2="18.4" stroke="darkgreen" stroke-width="1.6"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="28.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="68.4" cy="28.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Report all intersections among n segments in O((n + k) log n).</figcaption></figure>
+<figure class="cue" data-section="the-sweep"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="68.4" y1="91.2" x2="151.6" y2="28.8" stroke="black" stroke-width="1.6"/><line x1="68.4" y1="28.8" x2="151.6" y2="80.8" stroke="blue" stroke-width="1.6"/><line x1="104.8" y1="112.0" x2="104.8" y2="8.0" stroke="red" stroke-width="1.6"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="28.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="68.4" cy="28.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Sweep left to right; keep the segments the line crosses, sorted by height.</figcaption></figure>
+<figure class="cue" data-section="why-neighbours-suffice"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">two segments meet only after</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">being neighbours</text></svg><figcaption>Only segments adjacent on the sweep line can meet next.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

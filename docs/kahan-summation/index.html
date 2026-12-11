@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -216,6 +217,11 @@ repeat();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" fill="red" font-style="italic">1e16 + 1 − 1e16 = 0</text></svg><figcaption>Adding many floats loses the small ones; a second variable keeps them.</figcaption></figure>
+<figure class="cue" data-section="the-compensation"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">c = (t − s) − y</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">the part of y that was lost</text></svg><figcaption>Recover the rounding error of each addition and feed it into the next.</figcaption></figure>
+<figure class="cue" data-section="neumaier"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">|s| ≥ |x| ? … : …</text></svg><figcaption>Neumaier's variant also handles terms larger than the running sum.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

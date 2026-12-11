@@ -66,6 +66,9 @@
             links[idx].classList.add('current');
             links[idx].setAttribute('aria-current', 'location');
             current = idx;
+            // tell other margin aids (cue.js) which section is being read
+            window.__currentSection = heads[idx].id;
+            try { document.dispatchEvent(new CustomEvent('sectionchange', { detail: heads[idx].id })); } catch (e) { }
         }
         function highlight() {
             if (chosen >= 0) return select(chosen);     // a section picked from the list stays picked

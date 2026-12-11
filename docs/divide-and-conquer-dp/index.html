@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -253,6 +254,10 @@ dcRandom(); dcGrowth();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">dp[i] = min_k dp&#x27;[k] + C(k, i)</text></svg><figcaption>Layered DP in O(kn log n) when the best split moves monotonically.</figcaption></figure>
+<figure class="cue" data-section="monotone-splits"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="80.0" x2="208.0" y2="80.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,80.0 13.6,80.0 15.3,80.0 16.9,80.0 18.5,80.0 20.2,80.0 21.8,80.0 23.4,80.0 25.1,80.0 26.7,80.0 28.3,80.0 30.0,80.0 31.6,80.0 33.2,80.0 34.9,80.0 36.5,80.0 38.1,80.0 39.8,80.0 41.4,80.0 43.0,80.0 44.7,68.3 46.3,68.3 47.9,68.3 49.6,68.3 51.2,68.3 52.8,68.3 54.5,68.3 56.1,68.3 57.7,68.3 59.4,68.3 61.0,68.3 62.6,68.3 64.3,68.3 65.9,68.3 67.5,68.3 69.2,68.3 70.8,68.3 72.4,68.3 74.1,68.3 75.7,68.3 77.3,56.7 79.0,56.7 80.6,56.7 82.2,56.7 83.9,56.7 85.5,56.7 87.1,56.7 88.8,56.7 90.4,56.7 92.0,56.7 93.7,56.7 95.3,56.7 96.9,56.7 98.6,56.7 100.2,56.7 101.8,56.7 103.5,56.7 105.1,56.7 106.7,56.7 108.4,56.7 110.0,45.0 111.6,45.0 113.3,45.0 114.9,45.0 116.5,45.0 118.2,45.0 119.8,45.0 121.4,45.0 123.1,45.0 124.7,45.0 126.3,45.0 128.0,45.0 129.6,45.0 131.2,45.0 132.9,45.0 134.5,45.0 136.1,45.0 137.8,45.0 139.4,45.0 141.0,45.0 142.7,33.3 144.3,33.3 145.9,33.3 147.6,33.3 149.2,33.3 150.8,33.3 152.5,33.3 154.1,33.3 155.7,33.3 157.4,33.3 159.0,33.3 160.6,33.3 162.3,33.3 163.9,33.3 165.5,33.3 167.2,33.3 168.8,33.3 170.4,33.3 172.1,33.3 173.7,33.3 175.3,21.7 177.0,21.7 178.6,21.7 180.2,21.7 181.9,21.7 183.5,21.7 185.1,21.7 186.8,21.7 188.4,21.7 190.0,21.7 191.7,21.7 193.3,21.7 194.9,21.7 196.6,21.7 198.2,21.7 199.8,21.7 201.5,21.7 203.1,21.7 204.7,21.7 206.4,21.7 208.0,10.0" fill="none" stroke="red" stroke-width="1.8"/></svg><figcaption>opt(i) ≤ opt(i + 1): solve the middle, then each half in a narrowed range.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

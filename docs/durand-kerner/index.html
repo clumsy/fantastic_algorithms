@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -258,6 +259,12 @@ dkRun();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="110.0" cy="55.0" r="37.6" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="144.6" cy="40.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.1" cy="18.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="88.0" cy="24.5" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="72.4" cy="53.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="85.2" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="116.6" cy="92.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="143.0" cy="72.9" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>All roots of a polynomial at once, from guesses on a circle.</figcaption></figure>
+<figure class="cue" data-section="all-roots-at-once"><svg class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">zᵢ ← zᵢ − p(zᵢ) / Π(zᵢ − zⱼ)</text></svg><figcaption>Each guess moves by p over its distances to the others.</figcaption></figure>
+<figure class="cue" data-section="aberth"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">cubic convergence</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Newton + repulsion</text></svg><figcaption>Aberth's step converges cubically near simple roots.</figcaption></figure>
+<figure class="cue" data-section="when-to-stop"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">|p(z)| ≤ rounding error</text></svg><figcaption>Stop when |p(z)| reaches the rounding level of evaluating p.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

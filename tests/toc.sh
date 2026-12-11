@@ -1,8 +1,10 @@
 #!/bin/sh
-# Check the contents list that docs/toc.js adds to a post, in headless Chrome: it is shown only when the margin
+# Check the margins that docs/toc.js and docs/cue.js add to a post, in headless Chrome. The contents list: it is shown only when the margin
 # is wide enough, the highlighted entry follows the section being read as the page scrolls, a link picked
 # from the list stays highlighted even when its section is too near the end of the page to reach the top,
-# and scrolling afterwards hands the highlight back to the scroll position.
+# and scrolling afterwards hands the highlight back to the scroll position. The cue card: it sits in the right
+# margin, shows the cue of the section being read (or the last one before it), and figures moved into it leave
+# the text only while the card is shown.
 # usage: tests/toc.sh [post]      CHROME=/path/to/chrome to override
 set -e
 cd "$(dirname "$0")/.."
@@ -60,11 +62,40 @@ wide=$(run 1400,2000 "
   location.hash = '#' + heads[3].id; await wait(400); window.dispatchEvent(new Event('scroll')); await wait(50);
   check(cur() === 3, 'following a heading link highlights its section');
   check(heads.every(h => h.querySelector('a.heading-link[href=\"#' + h.id + '\"]')), 'every heading links to itself');
+  // the margin cue on the right follows the same sections
+  const card = document.querySelector('aside.cue-card'), cued = [...document.querySelectorAll('aside.cues figure.cue')].map(f => f.dataset.section);
+  check(card && cued.length > 0, 'the post has margin cues (' + cued.length + ')');
+  if (card && cued.length) {
+    await scrollTo(0);
+    check(card.classList.contains('shown') && card.dataset.section === 'introduction' && card.querySelector('figcaption'), 'the introduction cue is shown at the top');
+    const r = card.getBoundingClientRect(), w = document.getElementById('wrapper').getBoundingClientRect();
+    check(r.left >= w.right && r.right <= innerWidth && Math.abs(r.width - nav.getBoundingClientRect().width) < 2, 'the card sits in the right margin, as wide as the contents list');
+    const later = cued.filter(id => id !== 'introduction' && reach.includes(heads.findIndex(h => h.id === id)));
+    if (later.length) {
+      const id = later[later.length - 1];
+      await scrollTo(document.getElementById(id).getBoundingClientRect().top + scrollY - 40);
+      check(card.dataset.section === id, 'scrolling to ' + id + ' shows its cue (got ' + card.dataset.section + ')');
+      const next = heads.findIndex(h => h.id === id) + 1;
+      if (next < heads.length && !cued.includes(heads[next].id) && reach.includes(next)) {
+        await scrollTo(heads[next].getBoundingClientRect().top + scrollY - 40);
+        check(card.dataset.section === id, 'a section without a cue keeps the previous one');
+      }
+    }
+    const moved = [...document.querySelectorAll('.cue-moved')];
+    for (const m of moved) {
+      check(getComputedStyle(m.firstElementChild).display === 'none', 'the moved figure in ' + m.dataset.section + ' leaves the text while the margin is shown');
+      await scrollTo(document.getElementById(m.dataset.section).getBoundingClientRect().top + scrollY - 40);
+      check(card.dataset.section === m.dataset.section && card.querySelector('svg, img'), '... and appears in the card');
+    }
+  }
 ")
 # a narrow window: no room in the margin, so the list stays hidden
 narrow=$(run 700,900 "
   const nav = document.querySelector('nav.toc');
   R.push((nav && !nav.classList.contains('shown') && getComputedStyle(nav).display === 'none' ? 'ok   ' : 'FAIL ') + 'hidden in a narrow window (' + (nav ? nav.className + ', display ' + getComputedStyle(nav).display : 'no list') + ', margin ' + Math.round(document.getElementById('wrapper').getBoundingClientRect().left) + 'px, window ' + innerWidth + 'px)');
+  const card = document.querySelector('aside.cue-card');
+  R.push((!card || getComputedStyle(card).display === 'none' ? 'ok   ' : 'FAIL ') + 'the margin cue is hidden in a narrow window');
+  for (const m of document.querySelectorAll('.cue-moved')) R.push((getComputedStyle(m.firstElementChild).display !== 'none' ? 'ok   ' : 'FAIL ') + 'the moved figure in ' + m.dataset.section + ' stays in the text');
 ")
 printf '%s\n%s\n' "$wide" "$narrow"
 fails=$(printf '%s\n%s\n' "$wide" "$narrow" | grep -c '^FAIL' || true)

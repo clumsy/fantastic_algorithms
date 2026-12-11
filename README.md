@@ -23,7 +23,9 @@ demo code copied from `docs/tools/cores/<post>.js`; the other posts are
 edited in place. Every post's Intuition and Complexity sections come from
 `docs/tools/intuition.py` and `docs/tools/complexity.py`, its links to
 related posts from `docs/tools/related.py`, its "Read first" and "Leads to"
-line from `docs/tools/prereqs.py`, the complexity cheat sheet
+line from `docs/tools/prereqs.py`, its margin cues (a small drawing and a
+caption per key section, shown beside the text by `docs/cue.js`) from
+`docs/tools/cues.py`, drawn with `docs/tools/cuelib.py`, the complexity cheat sheet
 (`docs/complexity.html`) from `complexity.py`, and the reading-order map
 (`docs/reading-paths.html`) from `prereqs.py`, which must stay a DAG with no
 edge implied by a longer path. Edit those sources, not
@@ -60,8 +62,8 @@ sh tests/demos.sh
 python3 tests/check_site.py
 ```
 
-To check the contents list in the margin of a post (shown only when there is room, and highlighting the
-section being read), also in headless Chrome:
+To check the margins of a post, the contents list on the left and the cue card on the right (both shown
+only when there is room, and following the section being read), also in headless Chrome:
 
 ```sh
 sh tests/toc.sh [post]

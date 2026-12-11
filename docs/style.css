@@ -483,6 +483,79 @@ nav.toc a.current {
     font-weight: 600;
 }
 
+/* Margin cues (cue.js, tools/margin.py): a sticky card in the right margin with a small drawing and a
+   caption for the section being read, the same width as the contents list on the left */
+aside.cue-card {
+    display: none;
+    position: fixed;
+    top: 6.5em;
+    max-height: calc(100vh - 8em);
+    overflow-y: auto;
+    font: 12.5px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: normal;
+    color: var(--muted);
+}
+
+aside.cue-card.shown {
+    display: block;
+}
+
+aside.cue-card figure {
+    margin: 0;
+    padding: 0 0 0 12px;
+    border-left: 1px solid var(--rule);
+}
+
+aside.cue-card svg, aside.cue-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(320px, 45vh);   /* tall figures shrink to fit, centred */
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+aside.cue-card img {
+    filter: var(--fig-filter);
+}
+
+aside.cue-card figcaption {
+    margin-top: 0.5em;
+}
+
+aside.cue-card.visible figure {
+    animation: cue-in 0.25s ease-out;
+}
+
+@keyframes cue-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    aside.cue-card.visible figure { animation: none; }
+}
+
+/* a figure moved to the margin leaves the text only while the margin is shown, with a pointer to it */
+:root.cues-on .cue-moved > * {
+    display: none !important;
+}
+
+:root.cues-on .cue-moved::after {
+    content: "drawn in the margin \2192";
+    display: block;
+    margin: 0.6em 0 1.2em;
+    text-align: right;
+    font: 12.5px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: var(--muted);
+}
+
+@media print {
+    aside.cue-card { display: none !important; }
+    :root.cues-on .cue-moved > * { display: block !important; }
+    :root.cues-on .cue-moved::after { content: none; }
+}
+
 /* headings reached from the contents list stop a little below the top edge */
 article h3[id] {
     scroll-margin-top: 1em;

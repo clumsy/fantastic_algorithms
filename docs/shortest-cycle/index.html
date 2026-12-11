@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -53,7 +54,7 @@ $\text{dist}(u) + \text{dist}(v) + 1$, and exactly that when the two
 paths meet at $s$. In the Petersen graph, the first such edge found
 from $0$ is $2$-$3$ (dashed), closing the cycle $0, 1, 2, 3, 4$ of
 length $5$ (red); the small numbers are BFS distances:</p>
-<img src="img/petersen.svg" alt="the Petersen graph with a 5-cycle through vertex 0 highlighted" style="display: block; width: 40%; margin: 2em auto;"/>
+<div class="cue-moved" data-section="one-search"><img src="img/petersen.svg" alt="the Petersen graph with a 5-cycle through vertex 0 highlighted" style="display: block; width: 40%; margin: 2em auto;"/></div><!-- /cue-moved -->
 <p>The Petersen graph has $10$ vertices and $15$ edges, every vertex has
 degree $3$, and its girth is $5$: no triangles or squares at all.</p>
 
@@ -211,6 +212,11 @@ scRun();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="117.5" y1="21.9" x2="151.6" y2="44.0" stroke="black" stroke-width="1.2"/><line x1="156.4" y1="57.5" x2="144.7" y2="94.4" stroke="black" stroke-width="1.2"/><line x1="132.9" y1="103.0" x2="87.1" y2="103.0" stroke="black" stroke-width="1.2"/><line x1="75.3" y1="94.4" x2="63.6" y2="57.5" stroke="black" stroke-width="1.2"/><line x1="68.4" y1="44.0" x2="102.5" y2="21.9" stroke="black" stroke-width="1.2"/><line x1="113.1" y1="25.4" x2="138.8" y2="94.6" stroke="red" stroke-width="2"/><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="21.0" font-size="11" text-anchor="middle" font-style="italic">a</text><circle cx="159.1" cy="48.9" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="159.1" y="52.9" font-size="11" text-anchor="middle" font-style="italic">b</text><circle cx="141.9" cy="103.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="141.9" y="107.0" font-size="11" text-anchor="middle" font-style="italic">c</text><circle cx="78.1" cy="103.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="78.1" y="107.0" font-size="11" text-anchor="middle" font-style="italic">d</text><circle cx="60.9" cy="48.9" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="60.9" y="52.9" font-size="11" text-anchor="middle" font-style="italic">e</text></svg><figcaption>The girth: the shortest cycle in an unweighted graph.</figcaption></figure>
+<figure class="cue" data-section="one-search"><img src="img/petersen.svg" alt="the Petersen graph with a 5-cycle through vertex 0 highlighted" style="display: block; width: 100%;"/><figcaption>A BFS from each vertex: the first non-tree edge closes the shortest cycle through it.</figcaption></figure>
+<figure class="cue" data-section="why-every-start"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">n BFS: O(nm)</text></svg><figcaption>One BFS can miss the shortest cycle; from every start it cannot.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

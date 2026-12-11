@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -203,6 +204,10 @@ pcInit(); pcGrowth();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="78.8,96.4 141.2,91.2 156.8,49.6 120.4,18.4 73.6,39.2" fill="none" stroke="red" stroke-width="1.8"/><circle cx="78.8" cy="96.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="141.2" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="156.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="115.2" cy="60.0" r="2.6" fill="red" stroke="red" stroke-width="1"/></svg><figcaption>Is a point in a convex polygon? O(log n) by binary search.</figcaption></figure>
+<figure class="cue" data-section="a-fan-of-wedges"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="78.8,96.4 141.2,91.2 156.8,49.6 120.4,18.4 73.6,39.2" fill="none" stroke="red" stroke-width="1.8"/><line x1="78.8" y1="96.4" x2="156.8" y2="49.6" stroke="blue" stroke-width="1.6"/><line x1="78.8" y1="96.4" x2="120.4" y2="18.4" stroke="blue" stroke-width="1.6"/><circle cx="78.8" cy="96.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="141.2" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="156.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A fan from one vertex; binary search for the wedge, then one cross product.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

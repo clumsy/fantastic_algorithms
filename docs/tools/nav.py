@@ -1,4 +1,4 @@
-"""Add the theme, contents and figure scripts and the favicon links to every post listed in index.html.
+"""Add the theme, contents, margin-cue and figure scripts and the favicon links to every post listed in index.html.
 
 Idempotent: the script and icon tags are only added where they are missing. Posts no longer have a
 previous/next pager (the order of index.html says nothing about which post to read next); any old
@@ -24,6 +24,7 @@ def add_theme(html, script, css):
     ]
     if base:                                # posts only: the index has no sections or figures
         tags.append(f'<script src="{base}toc.js"></script>')
+        tags.append(f'<script src="{base}cue.js"></script>')
         tags.append(f'<script src="{base}figures.js"></script>')
     prev = link                             # each missing tag goes right after the one before it
     for tag in tags:

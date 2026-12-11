@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -86,7 +87,7 @@ the distance from the old mean times the distance from the new mean.
 Every quantity is a deviation from the mean, so the arithmetic works
 at the scale of the spread, not the scale of the values.</p>
 <p>For $4, 7, 13, 16$:</p>
-<img src="img/steps.svg" alt="Welford's state after each of four values" style="display: block; width: 45%; margin: 2em auto;"/>
+<div class="cue-moved" data-section="the-update"><img src="img/steps.svg" alt="Welford's state after each of four values" style="display: block; width: 45%; margin: 2em auto;"/></div><!-- /cue-moved -->
 <p>For instance, $13$ arrives when the mean is $5.5$, so $\delta =
 7.5$; the new mean is $8$, and $M_2$ grows by $7.5 \times 5 = 37.5$.
 At the end $M_2 = 90$ and $s^2 = 90 / 3 = 30$.</p>
@@ -251,6 +252,11 @@ run();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">Σx² − (Σx)²/n</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle" fill="red">loses all its digits</text></svg><figcaption>The textbook variance formula cancels catastrophically; Welford does not.</figcaption></figure>
+<figure class="cue" data-section="the-update"><img src="img/steps.svg" alt="Welford's state after each of four values" style="display: block; width: 100%;"/><figcaption>Nudge the mean and the sum of squared deviations with each value.</figcaption></figure>
+<figure class="cue" data-section="merging"><svg class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">M = M_a + M_b + δ² n_a n_b / n</text></svg><figcaption>Two partial results merge exactly, so the work splits across threads.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

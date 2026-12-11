@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -54,7 +55,7 @@ distances $d$ and $d + 1$ in order, its front is always a closest
 unsettled vertex, and each vertex is settled once. Here, entering a dark
 cell costs $1$ and a light cell $0$, with distances from the top
 left:</p>
-<img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 45%; margin: 2em auto;"/>
+<div class="cue-moved" data-section="the-deque"><img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 45%; margin: 2em auto;"/></div><!-- /cue-moved -->
 <p>Every light region connected to the start has distance $0$, found
 by pushing to the front; each dark wall crossed adds one. A vertex can
 enter the deque twice, when a later $0$-edge improves it, so the code
@@ -216,6 +217,10 @@ zRun();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="110.0" y="18.0" font-size="11" text-anchor="middle" fill="gray">the deque holds two distances</text><rect x="45.0" y="24.0" width="26.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="0"/><text x="58.0" y="40.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">0</text><rect x="71.0" y="24.0" width="26.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.6" rx="0"/><text x="84.0" y="40.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">0</text><rect x="97.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="110.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="123.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="136.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="149.0" y="24.0" width="26.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="162.0" y="40.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text></svg><figcaption>Shortest paths with weights 0 and 1 in O(V + E) with a deque.</figcaption></figure>
+<figure class="cue" data-section="the-deque"><img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 100%;"/><figcaption>0-edges go to the front, 1-edges to the back: the deque stays sorted.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

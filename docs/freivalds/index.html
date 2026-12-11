@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -177,6 +178,11 @@ fvBuild();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">A · B ≟ C</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">in O(n²)</text></svg><figcaption>Check a matrix product without multiplying.</figcaption></figure>
+<figure class="cue" data-section="one-random-vector"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">A(Br) = Cr ?</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">r random in {0, 1}ⁿ</text></svg><figcaption>Multiply both sides by a random 0/1 vector: three products of a matrix and a vector.</figcaption></figure>
+<figure class="cue" data-section="why-one-half"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">P[miss] ≤ 1/2</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">k rounds: 2⁻ᵏ</text></svg><figcaption>A wrong product is caught at least half the time; repeat to be sure.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

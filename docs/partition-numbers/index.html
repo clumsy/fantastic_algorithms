@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -206,6 +207,11 @@ pnRun();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">p(5) = 7</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">5, 4+1, 3+2, 3+1+1, …</text></svg><figcaption>Count the ways to write n as a sum, in O(n√n).</figcaption></figure>
+<figure class="cue" data-section="the-pentagonal-number-theorem"><svg class="fig" viewBox="0 0 220 41" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="12" text-anchor="middle" font-style="italic">Π(1 − xᵏ) = Σ (−1)ᵏ x^(k(3k−1)/2)</text></svg><figcaption>Euler: almost everything cancels, leaving the pentagonal numbers.</figcaption></figure>
+<figure class="cue" data-section="the-recurrence"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">p(n) = p(n−1) + p(n−2)</text><text x="110.0" y="48.0" font-size="11" text-anchor="middle">− p(n−5) − p(n−7) + …</text></svg><figcaption>Only O(√n) earlier terms are needed for each p(n).</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

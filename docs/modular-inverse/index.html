@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -229,6 +230,12 @@ miRun(); miGrowth();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">a · a⁻¹ ≡ 1 mod m</text></svg><figcaption>Division modulo m: one inverse, many inverses, all inverses up to n.</figcaption></figure>
+<figure class="cue" data-section="one-inverse"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">Euclid or a^(p−2)</text></svg><figcaption>One inverse: extended Euclid, or Fermat's a^(p−2) for a prime p.</figcaption></figure>
+<figure class="cue" data-section="montgomerys-trick"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="110.0" y="18.0" font-size="10.871794871794872" text-anchor="middle" fill="gray">prefix products, one inverse, walk back</text><rect x="44.0" y="24.0" width="18.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="53.0" y="39.6" font-size="10" text-anchor="middle">a₁</text><rect x="62.0" y="24.0" width="28.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="76.0" y="39.6" font-size="10" text-anchor="middle">a₁a₂</text><rect x="90.0" y="24.0" width="38.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="109.0" y="39.6" font-size="10" text-anchor="middle">a₁a₂a₃</text><rect x="128.0" y="24.0" width="48.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="0"/><text x="152.0" y="39.6" font-size="10" text-anchor="middle">a₁a₂a₃a₄</text></svg><figcaption>Montgomery's trick: n inverses for one inversion and 3(n − 1) products.</figcaption></figure>
+<figure class="cue" data-section="all-inverses-up-to-n"><svg class="fig" viewBox="0 0 220 41" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="12" text-anchor="middle" font-style="italic">inv[i] = −(p / i) · inv[p mod i]</text></svg><figcaption>All inverses up to n in O(n) from one recurrence.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

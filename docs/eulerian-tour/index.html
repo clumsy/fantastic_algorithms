@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -64,7 +65,7 @@ first vertex that still has unused edges, walk another loop and splice
 it in. Here the first walk from $0$ is $0, 1, 2, 0$ (blue). Backing up
 to $2$, which still has unused edges, gives the loop $2, 4, 3, 1, 4, 5,
 2$ (red), and the numbers show the order of the final tour:</p>
-<img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 35%; margin: 2em auto;"/>
+<div class="cue-moved" data-section="splicing-loops"><img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 35%; margin: 2em auto;"/></div><!-- /cue-moved -->
 <p>With a stack, the splicing is implicit. Push the start. Repeatedly
 look at the vertex on top: if it has an unused edge, mark it and push
 the other end; if not, pop it onto the output. The output, reversed, is
@@ -267,6 +268,11 @@ euRun();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="33.0" y1="17.0" x2="101.0" y2="17.0" stroke="red" stroke-width="2"/><line x1="119.0" y1="17.0" x2="187.0" y2="17.0" stroke="red" stroke-width="2"/><line x1="192.0" y1="25.0" x2="157.0" y2="95.0" stroke="red" stroke-width="2"/><line x1="149.0" y1="95.0" x2="114.0" y2="25.0" stroke="red" stroke-width="2"/><line x1="106.0" y1="25.0" x2="71.0" y2="95.0" stroke="red" stroke-width="2"/><line x1="63.0" y1="95.0" x2="28.0" y2="25.0" stroke="red" stroke-width="2"/><circle cx="24.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="24.0" y="21.0" font-size="11" text-anchor="middle" font-style="italic">a</text><circle cx="110.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="21.0" font-size="11" text-anchor="middle" font-style="italic">b</text><circle cx="196.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="196.0" y="21.0" font-size="11" text-anchor="middle" font-style="italic">c</text><circle cx="67.0" cy="103.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="67.0" y="107.0" font-size="11" text-anchor="middle" font-style="italic">d</text><circle cx="153.0" cy="103.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="153.0" y="107.0" font-size="11" text-anchor="middle" font-style="italic">e</text></svg><figcaption>A walk that uses every edge exactly once.</figcaption></figure>
+<figure class="cue" data-section="the-degree-condition"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">every degree even</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">(or exactly two odd)</text></svg><figcaption>Connected and every degree even: an Eulerian circuit exists.</figcaption></figure>
+<figure class="cue" data-section="splicing-loops"><img src="img/tour.svg" alt="a graph whose edges are numbered 1 to 9 in Eulerian tour order" style="display: block; width: 100%;"/><figcaption>Hierholzer: walk until stuck, then splice in loops from vertices with unused edges.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>

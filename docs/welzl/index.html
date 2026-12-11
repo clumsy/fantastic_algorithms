@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <script src="../theme.js"></script>
     <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
     <script src="../figures.js"></script>
 <script>
 MathJax = {
@@ -48,7 +49,7 @@ method into a fast one, with an analysis that fits in a paragraph.</p>
 most three of the points on its boundary: either two points at the ends
 of a diameter, or three points around it. All other points are inside
 and could be moved a little without changing anything:</p>
-<div id="wzfig"><img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 40%; margin: 2em auto;"/></div>
+<div id="wzfig"><div class="cue-moved" data-section="two-or-three-points"><img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 40%; margin: 2em auto;"/></div><!-- /cue-moved --></div>
 <p>The player runs the three loops of the pseudocode below on these
 points in their numbered order, skipping the shuffle. The points fixed
 on the boundary are blue and the point being tested is ringed in orange.
@@ -256,6 +257,12 @@ wzRandom(12); wzFigInit();
 </ul>
 
     </div>
+<aside class="cues" hidden>
+<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="110.0" cy="62.7" r="38.8" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="75.8" cy="87.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="30.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="144.2" cy="76.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="104.3" cy="65.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="121.4" cy="93.5" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="92.9" cy="47.9" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The smallest circle around n points in expected O(n).</figcaption></figure>
+<figure class="cue" data-section="two-or-three-points"><img src="img/circle.svg" alt="eleven points inside their smallest enclosing circle, which passes through two of them" style="display: block; width: 100%;"/><figcaption>The smallest circle is fixed by two or three points on its boundary.</figcaption></figure>
+<figure class="cue" data-section="adding-points"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">p outside?</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">then p is on the boundary</text></svg><figcaption>A point outside the current circle must lie on the new circle's edge.</figcaption></figure>
+<figure class="cue" data-section="why-random-order"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">P[last point is on it] ≤ 3/i</text></svg><figcaption>In random order, rebuilding is rare, so the expected time is linear.</figcaption></figure>
+</aside>
 </article>
       </div>
     </div>
