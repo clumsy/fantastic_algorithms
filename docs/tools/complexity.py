@@ -657,6 +657,9 @@ TEXT = {
 "dot-and-cross": (
  "$O(1)$ per test: orientation, line intersection, segment intersection and point-to-segment distance each take a few multiplications; sorting $n$ directions by angle is $O(n \\log n)$ comparisons.",
  "$O(1)$ per test."),
+"circles": (
+ "$O(1)$ for each circle-line, circle-circle, tangent and lens computation; $O(n)$ for the area a circle shares with a polygon of $n$ edges.",
+ "$O(1)$ besides the polygon."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -880,4 +883,5 @@ SHORT = {
 "durand-kerner": ("$O(n^2)$ per iteration", "$O(n)$"),
 "johnson-lindenstrauss": ("$O(nkd)$", "$O(kd)$"),
 "dot-and-cross": ("$O(1)$ per test", "$O(1)$"),
+"circles": ("$O(1)$; $O(n)$ for a polygon", "$O(1)$"),
 }

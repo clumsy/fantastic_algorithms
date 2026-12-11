@@ -211,4 +211,5 @@ PREREQS = [
     ('polygon-area', 'dot-and-cross', "the cross product as twice a triangle's signed area"),
     ('convex-hull', 'dot-and-cross', 'the cross product as a left-or-right turn test'),
     ('segment-intersection', 'dot-and-cross', 'the four-orientation test for one pair of segments'),
+    ('circles', 'dot-and-cross', 'projections, perpendiculars and the line equations'),
 ]

@@ -662,4 +662,7 @@ POSTS = [
     ('dot-and-cross', 'Dot and Cross Products: Lines and Segments',
      'The two products behind plane geometry code: left or right of a line, where two lines meet, whether two segments intersect and where, distances to segments, and sorting directions by angle, all exact with integer coordinates.',
      ['geometry']),
+    ('circles', 'Circles: Intersections, Tangents and Shared Areas',
+     'Where a circle meets a line or another circle, tangents from a point, the four common tangents of two circles, the lens two circles share, and the part of a circle inside a polygon, each from one right triangle.',
+     ['geometry']),
 ]

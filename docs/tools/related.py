@@ -347,4 +347,6 @@ PAIRS = [
     ('johnson-lindenstrauss', 'minhash', 'similarity sketches for sets instead of Euclidean distances', 'random projections for Euclidean distances'),
     ('dot-and-cross', 'welzl', 'circumcircles, found by intersecting perpendicular bisectors', 'the line intersections behind a circle through three points'),
     ('dot-and-cross', 'delaunay', 'the in-circle test, the orientation test one dimension up', 'the orientation test it builds on'),
+    ('circles', 'welzl', 'the smallest circle around a set of points', 'more computations with circles: intersections, tangents and areas'),
+    ('circles', 'polygon-area', 'the shoelace sum that the circle-polygon area follows', 'the same edge-by-edge sum for the area a circle shares with a polygon'),
 ]

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="560pt" height="260pt" viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<circle cx="150" cy="130" r="75" fill="none" stroke="black" stroke-width="2"/>
+<circle cx="410" cy="140" r="45" fill="none" stroke="black" stroke-width="2"/>
+<circle cx="150" cy="130" r="3" fill="black" stroke="black" stroke-width="1"/>
+<circle cx="410" cy="140" r="3" fill="black" stroke="black" stroke-width="1"/>
+<path d="M115.53263508968666,48.751487668146815 L462.8742829546218,102.66864317983351" fill="none" stroke="blue" stroke-width="2"/>
+<path d="M150,130 L161.50432377769278,55.8875817799877" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M410,140 L416.90259426661567,95.53254906799262" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<circle cx="161.50432377769278" cy="55.8875817799877" r="3.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="416.90259426661567" cy="95.53254906799262" r="3.5" fill="blue" stroke="blue" stroke-width="1"/>
+<path d="M109.39380508756594,208.361067723286 L459.8506801177563,181.28231693833487" fill="none" stroke="blue" stroke-width="2"/>
+<path d="M150,130 L155.77780325332643,204.77711541351306" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M410,140 L413.46668195199584,184.8662692481078" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<circle cx="155.77780325332643" cy="204.77711541351306" r="3.5" fill="blue" stroke="blue" stroke-width="1"/>
+<circle cx="413.46668195199584" cy="184.8662692481078" r="3.5" fill="blue" stroke="blue" stroke-width="1"/>
+<path d="M151.01297515618148,44.26264593928176 L423.8357748923221,199.6698527996256" fill="none" stroke="red" stroke-width="2"/>
+<path d="M150,130 L187.1218751212589,64.83124684726845" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M410,140 L387.72687492724464,179.10125189163892" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<circle cx="187.1218751212589" cy="64.83124684726845" r="3.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="387.72687492724464" cy="179.10125189163892" r="3.5" fill="red" stroke="red" stroke-width="1"/>
+<path d="M144.42454330762948,215.56187400163404 L428.37810989349765,81.56914276905975" fill="none" stroke="red" stroke-width="2"/>
+<path d="M150,130 L182.00663300281792,197.8275419267345" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<path d="M410,140 L390.79602019830924,99.3034748439593" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
+<circle cx="182.00663300281792" cy="197.8275419267345" r="3.5" fill="red" stroke="red" stroke-width="1"/>
+<circle cx="390.79602019830924" cy="99.3034748439593" r="3.5" fill="red" stroke="red" stroke-width="1"/>
+<text x="150" y="250" text-anchor="middle" font-family="Times,serif" font-size="17" fill="blue">outer tangents: both centres on one side</text>
+<text x="420" y="250" text-anchor="middle" font-family="Times,serif" font-size="17" fill="red">inner: one centre on each side</text>
+</svg>

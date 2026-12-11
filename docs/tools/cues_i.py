@@ -381,4 +381,6 @@ CUES = {
     "An average of many random squares: it clusters tightly around 1."),
 "dot-and-cross": I(points([(0.1, 0.2), (0.85, 0.35), (0.35, 0.85)], segs=[((0.1, 0.2), (0.85, 0.35), B), ((0.1, 0.2), (0.35, 0.85), Rd), ((0.85, 0.35), (1.1, 1.0), "#bbbbbb"), ((0.35, 0.85), (1.1, 1.0), "#bbbbbb")], h=100, box=(0, 1.15, 0, 1.05)),
     'The cross product is the signed area of the parallelogram two arrows span.'),
+"circles": I(points([(0.3, 0.5), (0.75, 0.5)], circle=((0.3, 0.5), 0.25), segs=[((0.3, 0.5), (0.3, 0.75), Rd), ((0.0, 0.75), (1.0, 0.75), B)], h=90, box=(0, 1, 0.2, 0.9)),
+    'A tangent meets the radius at a right angle; everything else is Pythagoras.'),
 }
