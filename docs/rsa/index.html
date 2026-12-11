@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes RSA, the first published public-key encryption
+<p data-cue="0">This post describes RSA, the first published public-key encryption
 and signature scheme, by Rivest, Shamir and Adleman in 1977 (Clifford
 Cocks had found it at GCHQ in 1973, in secret). Anyone can encrypt with
 the public key, a pair $(n, e)$; only the holder of the private key $d$
@@ -51,7 +51,7 @@ timing attacks.</p>
 <p>Multiply two large secret primes. Raising a number to a public power modulo the product scrambles it; raising the result to a second, secret power unscrambles it, because the two powers multiply to one more than a multiple of the cycle length that numbers modulo the product go around. Computing that cycle length needs the two primes, and recovering them from the product is a factoring problem nobody can solve at this size. The bare scheme leaks patterns, so the message is first mixed with randomness in a way that is checked on the way out.</p>
 
 <h3 id="keys">Keys</h3>
-<p>Pick two large random primes $p$ and $q$, with the
+<p data-cue="1">Pick two large random primes $p$ and $q$, with the
 <a href="../miller-rabin/index.html">Miller-Rabin</a> test, and let
 $n = pq$. Take $e = 65537$ and compute
 $d = e^{-1} \bmod \lambda(n)$, where $\lambda(n) = \operatorname{lcm}(p - 1, q - 1)$,
@@ -69,7 +69,7 @@ quantum computer would factor them, which is the reason for the
 post-quantum schemes.</p>
 
 <h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
-<p>Decryption can work modulo $p$ and $q$ separately, with exponents
+<p data-cue="2">Decryption can work modulo $p$ and $q$ separately, with exponents
 $d_p = d \bmod (p-1)$ and $d_q = d \bmod (q-1)$, on numbers half the size,
 and the two results $m_1, m_2$ are recombined by Garner's formula
 $m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, the
@@ -82,7 +82,7 @@ signature}^e - m)$ reveal a factor (the Bellcore attack), so
 implementations check their results.</p>
 
 <h3 id="why-textbook-rsa-is-not-enough">Why Textbook RSA Is Not Enough</h3>
-<p>Plain $m^e \bmod n$ is deterministic, so an attacker can encrypt
+<p data-cue="3">Plain $m^e \bmod n$ is deterministic, so an attacker can encrypt
 guesses and compare; and it is <em>malleable</em>: $c \cdot s^e$ decrypts
 to $m \cdot s$, so a ciphertext can be changed into one of a related
 message without knowing it. OAEP (Bellare and Rogaway, Eurocrypt 1994; RFC 8017)
@@ -298,10 +298,10 @@ rsGen();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">c = mᵉ mod n</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">m = cᵈ mod n</text></svg><figcaption>Public-key encryption and signatures from modular exponentiation.</figcaption></figure>
-<figure class="cue" data-section="keys"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">n = pq, ed ≡ 1 mod λ(n)</text></svg><figcaption>Two primes, a public exponent e and its inverse d.</figcaption></figure>
-<figure class="cue" data-section="the-chinese-remainder-theorem"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">cᵈ mod p, cᵈ mod q</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">→ about 4× faster</text></svg><figcaption>Decrypt modulo p and q separately and combine by CRT.</figcaption></figure>
-<figure class="cue" data-section="why-textbook-rsa-is-not-enough"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">pad with OAEP / PSS</text></svg><figcaption>Textbook RSA is deterministic and malleable: always pad.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">c = mᵉ mod n</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">m = cᵈ mod n</text></svg><figcaption>Public-key encryption and signatures from modular exponentiation.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="keys"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">n = pq, ed ≡ 1 mod λ(n)</text></svg><figcaption>Two primes, a public exponent e and its inverse d.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="the-chinese-remainder-theorem"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">cᵈ mod p, cᵈ mod q</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">→ about 4× faster</text></svg><figcaption>Decrypt modulo p and q separately and combine by CRT.</figcaption></figure>
+<figure class="cue" data-anchor="3" data-section="why-textbook-rsa-is-not-enough"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">pad with OAEP / PSS</text></svg><figcaption>Textbook RSA is deterministic and malleable: always pad.</figcaption></figure>
 </aside>
 </article>
       </div>

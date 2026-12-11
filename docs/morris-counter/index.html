@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Morris counter, which counts up to $n$
+<p data-cue="0">This post describes the Morris counter, which counts up to $n$
 using about $\log_2 \log_2 n$ bits instead of $\log_2 n$. Robert
 Morris invented it at Bell Labs in the 1970s, when he needed to keep
 counts of many different events in $8$-bit registers. I'm fond of it
@@ -74,7 +74,7 @@ come early or late. At $n = 1000$ two counters read $1023$ and two
 read $255$.</p>
 
 <h3 id="why-its-unbiased">Why It's Unbiased</h3>
-<p>Let $C_n$ be the register after $n$ events. Given $C_n = c$, the
+<p data-cue="1">Let $C_n$ be the register after $n$ events. Given $C_n = c$, the
 next event doubles $2^c$ with probability $2^{-c}$ and leaves it alone
 otherwise:</p>
 <p>$$
@@ -89,7 +89,7 @@ standard deviation is about $0.71n$, which is large. A single base-$2$
 Morris counter is more an order-of-magnitude tool than a counter.</p>
 
 <h3 id="a-smaller-base">A Smaller Base</h3>
-<p>Morris also gave the fix. Use base $1 + a$ instead of $2$: increment
+<p data-cue="2">Morris also gave the fix. Use base $1 + a$ instead of $2$: increment
 with probability $(1+a)^{-c}$ and estimate</p>
 <p>$$
 \hat{n} = \frac{(1+a)^c - 1}{a}
@@ -259,10 +259,9 @@ feed(10000);
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">store e, not n</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">n ≈ 2ᵉ − 1</text></svg><figcaption>Count to a billion in a few bits by storing roughly log n.</figcaption></figure>
-<figure class="cue" data-section="probabilistic-increments"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="4.0" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="34.7" y="27.0" font-size="12" text-anchor="middle">e</text><line x1="66.3" y1="23.0" x2="78.3" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="79.3" y="8.0" width="61.3" height="30.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1" rx="4"/><text x="110.0" y="27.0" font-size="12" text-anchor="middle" fill="darkorange">coin 2⁻ᵉ</text><line x1="141.7" y1="23.0" x2="153.7" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="154.7" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="185.3" y="27.0" font-size="12" text-anchor="middle">e + 1</text></svg><figcaption>Increment the exponent only with probability 2^(−e).</figcaption></figure>
-<figure class="cue" data-section="why-its-unbiased"><svg class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">E[2ᵉ⁺¹ − 2ᵉ] · 2⁻ᵉ = 1</text></svg><figcaption>Each event adds exactly 1 to the expected value of 2^e.</figcaption></figure>
-<figure class="cue" data-section="a-smaller-base"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">increment w.p. aᵉ</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">a closer to 1: less spread</text></svg><figcaption>A base closer to 1 trades bits for a smaller spread.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">store e, not n</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">n ≈ 2ᵉ − 1</text></svg><figcaption>Count to a billion in a few bits by storing roughly log n.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="why-its-unbiased"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">E[2ᵉ⁺¹ − 2ᵉ] · 2⁻ᵉ = 1</text></svg><figcaption>Each event adds exactly 1 to the expected value of 2^e.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="a-smaller-base"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">increment w.p. aᵉ</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">a closer to 1: less spread</text></svg><figcaption>A base closer to 1 trades bits for a smaller spread.</figcaption></figure>
 </aside>
 </article>
       </div>

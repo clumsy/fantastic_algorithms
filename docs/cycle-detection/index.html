@@ -44,7 +44,7 @@ question about an unbounded sequence with two variables.</p>
 <p>Send two walkers along the sequence, one twice as fast as the other. If the sequence loops, the fast one eventually laps the slow one inside the loop, like runners on a circular track. One more walk from where they meet finds where the loop begins. Brent's version needs fewer steps by moving the slow walker up to the fast one at powers of two.</p>
 
 <h3 id="the-rho">The Rho</h3>
-<p>If $f$ maps a finite set to itself, the sequence must eventually
+<p data-cue="0">If $f$ maps a finite set to itself, the sequence must eventually
 revisit a value, and from then on it repeats forever. Its picture is
 a tail leading into a loop, shaped like the Greek letter $\rho$. Two
 numbers describe it: the tail length $\mu$, and the cycle length
@@ -58,7 +58,7 @@ matters when the sequence is long, or when $f$ is part of a
 cryptographic attack and the set would be enormous.</p>
 
 <h3 id="floyd">Floyd: Tortoise and Hare</h3>
-<p>Run two pointers: the tortoise takes one step at a time, the hare
+<p data-cue="1">Run two pointers: the tortoise takes one step at a time, the hare
 two. Once both are on the cycle, the gap between them changes by one
 each step, so the hare catches up with the tortoise within $\lambda$
 steps:</p>
@@ -81,7 +81,7 @@ $n + 1$ values in $1 \ldots n$, treat the array as a function $i \to
 \text{nums}[i]$; the entry point of its cycle is the duplicate.</p>
 
 <h3 id="brent">Brent: Teleporting Tortoise</h3>
-<p>Floyd evaluates $f$ three times per step: once for the tortoise and
+<p data-cue="2">Floyd evaluates $f$ three times per step: once for the tortoise and
 twice for the hare. Brent's variant moves only the hare. The
 tortoise stays put while the hare runs ahead $1$, then $2$, then $4$,
 then $8$ steps. After each stretch, if the hare hasn't landed on the
@@ -133,7 +133,7 @@ brent(f, x0) {
 </code></pre>
 
 <h3 id="pollard-rho">Pollard's Rho</h3>
-<p>The best-known application is factoring. To find a factor of $N$,
+<p data-cue="3">The best-known application is factoring. To find a factor of $N$,
 iterate $x \to x^2 + c \bmod N$. If $p$ is an unknown prime factor of
 $N$, the same sequence taken mod $p$ is a random-looking walk on only
 $p$ values, so it falls into a cycle after about $\sqrt{p}$ steps.
@@ -242,11 +242,10 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="26.0" y1="48.0" x2="52.5" y2="48.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="72.5" y1="48.0" x2="99.0" y2="48.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="117.5" y1="43.0" x2="147.3" y2="23.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="164.0" y1="22.0" x2="193.8" y2="41.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="195.5" y1="53.0" x2="165.7" y2="72.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="149.0" y1="74.0" x2="119.2" y2="54.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><circle cx="17.0" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="17.0" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x0</text><circle cx="63.5" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="63.5" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x1</text><circle cx="110.0" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x2</text><circle cx="156.5" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="156.5" y="21.0" font-size="11" text-anchor="middle" font-style="italic">x3</text><circle cx="203.0" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="203.0" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x4</text><circle cx="156.5" cy="79.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="156.5" y="83.0" font-size="11" text-anchor="middle" font-style="italic">x5</text></svg><figcaption>Iterating a function on a finite set: a tail, then a cycle, shaped like ρ.</figcaption></figure>
-<figure class="cue" data-section="the-rho"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">μ = tail, λ = cycle</text></svg><figcaption>Two numbers describe the walk: tail length μ and cycle length λ.</figcaption></figure>
-<figure class="cue" data-section="floyd"><img src="img/floyd.svg" alt="tortoise and hare positions until they meet" style="display: block; width: 100%;"/><figcaption>Tortoise and hare: the hare moves twice as fast and catches it in the cycle.</figcaption></figure>
-<figure class="cue" data-section="brent"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">teleport at 1, 2, 4, 8, …</text></svg><figcaption>Brent: the tortoise jumps to the hare at powers of two; λ falls out directly.</figcaption></figure>
-<figure class="cue" data-section="pollard-rho"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">gcd(x − y, n) &gt; 1</text></svg><figcaption>Pollard's rho: the walk modulo a hidden factor cycles first.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-rho"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">μ = tail, λ = cycle</text></svg><figcaption>Two numbers describe the walk: tail length μ and cycle length λ.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="floyd"><img src="img/floyd.svg" alt="tortoise and hare positions until they meet" style="display: block; width: 100%;"/><figcaption>Tortoise and hare: the hare moves twice as fast and catches it in the cycle.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="brent"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">teleport at 1, 2, 4, 8, …</text></svg><figcaption>Brent: the tortoise jumps to the hare at powers of two; λ falls out directly.</figcaption></figure>
+<figure class="cue" data-anchor="3" data-section="pollard-rho"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">gcd(x − y, n) &gt; 1</text></svg><figcaption>Pollard's rho: the walk modulo a hidden factor cycles first.</figcaption></figure>
 </aside>
 </article>
       </div>

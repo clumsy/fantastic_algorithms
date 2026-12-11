@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Pollard's rho algorithm, which finds a factor
+<p data-cue="0">This post describes Pollard's rho algorithm, which finds a factor
 $p$ of a composite number $n$ in about $\sqrt{p}$ steps, using almost no
 memory. Trial division needs about $p$ steps to reach the same factor.
 For a $64$-bit number whose smallest factor has $31$ bits, that is
@@ -59,7 +59,7 @@ showing each $x_i$ reduced modulo $83$:</p>
 \equiv x_4 \pmod{83}$, although $x_9 \neq x_4$ as numbers modulo $n$.</p>
 
 <h3 id="seeing-the-collision">Seeing the Collision</h3>
-<p>We cannot reduce modulo $p$ without knowing it. But when $x_i
+<p data-cue="1">We cannot reduce modulo $p$ without knowing it. But when $x_i
 \equiv x_j \pmod p$, the difference $x_i - x_j$ is a multiple of $p$,
 so $\gcd(|x_i - x_j|, n)$ is divisible by $p$. Usually the gcd is then
 exactly $p$, a factor of $n$.</p>
@@ -207,9 +207,8 @@ prRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">x ↦ x² + 1 mod n</text></svg><figcaption>Factor n in about √p steps, where p is its smallest prime factor.</figcaption></figure>
-<figure class="cue" data-section="a-walk-modulo-a-hidden-factor"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="26.0" y1="48.0" x2="52.5" y2="48.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="72.5" y1="48.0" x2="99.0" y2="48.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="117.5" y1="43.0" x2="147.3" y2="23.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="164.0" y1="22.0" x2="193.8" y2="41.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="195.5" y1="53.0" x2="165.7" y2="72.9" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><line x1="149.0" y1="74.0" x2="119.2" y2="54.1" stroke="red" stroke-width="2" marker-end="url(#cue-ar-red)"/><circle cx="17.0" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="17.0" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x0</text><circle cx="63.5" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="63.5" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x1</text><circle cx="110.0" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x2</text><circle cx="156.5" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="156.5" y="21.0" font-size="11" text-anchor="middle" font-style="italic">x3</text><circle cx="203.0" cy="48.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="203.0" y="52.0" font-size="11" text-anchor="middle" font-style="italic">x4</text><circle cx="156.5" cy="79.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="156.5" y="83.0" font-size="11" text-anchor="middle" font-style="italic">x5</text></svg><figcaption>Modulo the hidden factor p the walk repeats after about √p steps.</figcaption></figure>
-<figure class="cue" data-section="seeing-the-collision"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">gcd(|x − y|, n) = p</text></svg><figcaption>When x ≡ y mod p but not mod n, a gcd pulls p out.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">x ↦ x² + 1 mod n</text></svg><figcaption>Factor n in about √p steps, where p is its smallest prime factor.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="seeing-the-collision"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">gcd(|x − y|, n) = p</text></svg><figcaption>When x ≡ y mod p but not mod n, a gcd pulls p out.</figcaption></figure>
 </aside>
 </article>
       </div>

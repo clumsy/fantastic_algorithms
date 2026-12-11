@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Chinese remainder theorem and the two ways to
+<p data-cue="0">This post describes the Chinese remainder theorem and the two ways to
 use it as an algorithm: Gauss's formula, and Garner's algorithm, which
 rebuilds a large number from its remainders using only small-number
 arithmetic. The theorem says that for pairwise coprime moduli
@@ -86,7 +86,7 @@ large as $M$, so it needs big-number arithmetic throughout, and the
 weights $e_i$ change whenever a modulus is added.</p>
 
 <h3 id="garners-algorithm">Garner's Algorithm</h3>
-<p>Garner writes $x$ in a mixed radix instead:
+<p data-cue="1">Garner writes $x$ in a mixed radix instead:
 $$x = v_1 + v_2 m_1 + v_3 m_1 m_2 + \dots + v_k m_1 \cdots m_{k-1}, \qquad 0 \le v_i < m_i.$$
 Reducing modulo $m_1$ leaves $v_1 = r_1$. Reducing modulo $m_2$ leaves
 $r_2 \equiv v_1 + v_2 m_1$, so $v_2 = (r_2 - v_1)\, m_1^{-1} \bmod m_2$.
@@ -244,9 +244,8 @@ crSolve(); crMultiply();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">x ≡ 2 mod 3</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">x ≡ 3 mod 5 → x = 8</text></svg><figcaption>Remainders modulo coprime numbers determine x modulo their product.</figcaption></figure>
-<figure class="cue" data-section="counting-in-two-clocks"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="14.0" font-size="11" text-anchor="middle" fill="gray">rows: x mod 3, columns: x mod 5</text><rect x="80.0" y="20.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><text x="86.0" y="30.0" font-size="7.199999999999999" text-anchor="middle" font-family="Menlo, monospace">0</text><rect x="92.0" y="20.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="20.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="20.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="20.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="32.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.0" y="32.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="32.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="32.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="32.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="44.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.0" y="44.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="44.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="44.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><text x="122.0" y="54.0" font-size="7.199999999999999" text-anchor="middle" font-family="Menlo, monospace">8</text><rect x="128.0" y="44.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>x mod 3 and x mod 5 are two clocks; every pair of readings happens once in 15.</figcaption></figure>
-<figure class="cue" data-section="garners-algorithm"><svg class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">x = a₁ + m₁(c₂ + m₂(c₃ + …))</text></svg><figcaption>Garner builds x digit by digit, never handling the full product.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">x ≡ 2 mod 3</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">x ≡ 3 mod 5 → x = 8</text></svg><figcaption>Remainders modulo coprime numbers determine x modulo their product.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="garners-algorithm"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">x = a₁ + m₁(c₂ + m₂(c₃ + …))</text></svg><figcaption>Garner builds x digit by digit, never handling the full product.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -1,10 +1,12 @@
-"""Margin cues for every post: for some of its sections, a small drawing and a one-line caption that cue.js
-shows in the right margin while that section is being read. Written into the pages by margin.py.
+"""Margin cues for every post: small drawings, each with a one-line caption, that cue.js shows in the right
+margin level with the paragraph they belong to. Written into the pages by margin.py.
 
-Each entry is (section id, drawing, caption). A drawing is an SVG string from cuelib.py, or
-"move:img/<file>.svg" for one of the post's own small figures in that section, which then moves into the
-margin when there is room for it and stays in the text when there is not. Sections without a cue keep the
-previous cue on screen. The parts are split by the order of posts.py only to keep the files short.
+Each entry is (section id, drawing, caption) or (section id, drawing, caption, anchor). A drawing is an SVG
+string from cuelib.py, or "move:img/<file>.svg" for one of the post's own small figures in that section,
+which then moves into the margin when there is room for it and stays in the text when there is not. A drawn
+cue must not repeat a figure of the post: margin.py rejects one in a section whose figure stays in the text.
+Without an anchor, a cue sits beside the first paragraph of its section, a moved figure beside the paragraph
+that introduces it. The parts are split by the order of posts.py only to keep the files short.
 """
 from cues_a import CUES as A
 from cues_b import CUES as B

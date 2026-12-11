@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the inclusion-exclusion principle. The size of a union of sets
+<p data-cue="0">This post describes the inclusion-exclusion principle. The size of a union of sets
 is the sum of their sizes, minus the sizes of all pairwise intersections, plus all
 triple intersections, and so on with alternating signs:
 $$|A_1 \cup \cdots \cup A_k| = \sum_i |A_i| - \sum_{i &lt; j} |A_i \cap A_j| + \sum_{i &lt; j &lt; l} |A_i \cap A_j \cap A_l| - \cdots$$
@@ -50,7 +50,7 @@ the proof is one line about counting a single element.</p>
 <p>Adding up the sizes of overlapping sets counts the overlaps too often, so subtract the pairwise overlaps; that removes the triple overlaps too often, so add them back, and so on. An element in j of the sets ends up counted j − C(j,2) + C(j,3) − … times, which is always exactly once.</p>
 
 <h3 id="each-element-once">Each Element Counted Once</h3>
-<p>Take an element that lies in exactly $j \ge 1$ of the sets. The singles count it
+<p data-cue="1">Take an element that lies in exactly $j \ge 1$ of the sets. The singles count it
 $j$ times, the pairs $\binom j2$ times, the triples $\binom j3$ times. The alternating
 sum is
 $$\binom j1 - \binom j2 + \binom j3 - \cdots = 1 - (1 - 1)^j = 1$$
@@ -67,7 +67,7 @@ and after an even number undercounts it (the Bonferroni inequalities). The first
 $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>
 
 <h3 id="classic-counts">Four Counts</h3>
-<ul>
+<ul data-cue="2">
 <li><em>Derangements</em>: permutations of $n$ items with no item left in place. Let property $i$ be
 "$i$ stays put". Fixing any $j$ chosen items leaves $(n - j)!$ permutations, so
 $$D_n = \sum_{j=0}^n (-1)^j \binom nj (n-j)! = n! \sum_{j=0}^n \frac{(-1)^j}{j!},$$
@@ -93,7 +93,7 @@ $6/\pi^2$ to $7$ digits.</li>
 </ul>
 
 <h3 id="colouring">Colouring a Graph in 2^n Steps</h3>
-<p>Can the vertices of a graph be coloured with $k$ colours so that no edge joins two of
+<p data-cue="3">Can the vertices of a graph be coloured with $k$ colours so that no edge joins two of
 the same colour? Each colour class is an independent set, and the graph is
 $k$-colourable exactly when $k$ independent sets cover all of $V$. Counting ordered
 $k$-tuples of independent sets with no vertex left uncovered, by inclusion-exclusion
@@ -312,10 +312,10 @@ ieCoprime(); ieColour();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">|A ∪ B ∪ C| = Σ|A|</text><text x="110.0" y="48.0" font-size="11" text-anchor="middle">− Σ|A ∩ B| + |A ∩ B ∩ C|</text></svg><figcaption>Count a union by adding sizes and subtracting overlaps, alternately.</figcaption></figure>
-<figure class="cue" data-section="each-element-once"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">C(j,1) − C(j,2) + … = 1</text></svg><figcaption>An element in j sets is counted exactly once.</figcaption></figure>
-<figure class="cue" data-section="classic-counts"><svg class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">Dₙ ≈ n!/e</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">derangements</text></svg><figcaption>Derangements, onto functions, coprime counts.</figcaption></figure>
-<figure class="cue" data-section="colouring"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">Σ (−1)^(n−|S|) i(S)ᵏ</text></svg><figcaption>k-colourability in O(2ⁿ n) by counting covers with independent sets.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">|A ∪ B ∪ C| = Σ|A|</text><text x="110.0" y="48.0" font-size="11" text-anchor="middle">− Σ|A ∩ B| + |A ∩ B ∩ C|</text></svg><figcaption>Count a union by adding sizes and subtracting overlaps, alternately.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="each-element-once"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">C(j,1) − C(j,2) + … = 1</text></svg><figcaption>An element in j sets is counted exactly once.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="classic-counts"><svg data-kind="formula" class="fig" viewBox="0 0 220 72" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">Dₙ ≈ n!/e</text><text x="110.0" y="52.0" font-size="15" text-anchor="middle">derangements</text></svg><figcaption>Derangements, onto functions, coprime counts.</figcaption></figure>
+<figure class="cue" data-anchor="3" data-section="colouring"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">Σ (−1)^(n−|S|) i(S)ᵏ</text></svg><figcaption>k-colourability in O(2ⁿ n) by counting covers with independent sets.</figcaption></figure>
 </aside>
 </article>
       </div>

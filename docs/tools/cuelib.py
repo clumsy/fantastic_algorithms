@@ -350,7 +350,7 @@ def formula(*lines, size=17, colors=None, mono=False):
         col = (colors or [None] * len(lines))[k] if colors else None
         out.append(T(W / 2, y, ln, size=size if k == 0 else size - 2, color=col, mono=mono, italic=not mono and k == 0))
         y += size + 9
-    return svg("".join(out), y - 6)
+    return svg("".join(out), y - 6).replace("<svg ", '<svg data-kind="formula" ', 1)
 
 
 def bars(values, hi=None, labels=None, h=100, color="#999999", line=None):
@@ -388,7 +388,7 @@ def flow(steps, colors=None, vertical=False, sizes=None):
     for i, s in enumerate(steps):
         x = 4 + i * (bw + gap); col = (colors or {}).get(i)
         out.append(R(x, 8, bw, 30, fill=LIGHT.get(col, "white") if col else "white", stroke=col or "black", rx=4))
-        out.append(T(x + bw / 2, 27, s, size=(sizes or {}).get(i, max(9.5, min(12, bw / max(1, len(s)) * 1.75))), color=col))
+        out.append(T(x + bw / 2, 27, s, size=(sizes or {}).get(i, max(7.5, min(12, bw / max(1, len(s)) * 1.75))), color=col))
         if i + 1 < n:
             out.append(L(x + bw + 1, 23, x + bw + gap - 1, 23, color="gray", arrow=True))
     return svg(ARROWS + "".join(out), 46)

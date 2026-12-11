@@ -61,7 +61,7 @@ a root and returns that root.</p>
 <p>$\text{union}(a, b)$ finds both roots and, if they differ, makes one
 point at the other. The trees are merged by changing a single
 pointer.</p>
-<p>Consider $\text{union}(0, 1)$, $\text{union}(2, 3)$,
+<p data-cue="0">Consider $\text{union}(0, 1)$, $\text{union}(2, 3)$,
 $\text{union}(1, 3)$ and $\text{union}(4, 5)$, each time making $a$'s
 root a child of $b$'s root. Roots are drawn in bold:</p>
 <div class="cue-moved" data-section="find-and-union"><img src="img/forest.svg" alt="forest after four unions" style="display: block; width: 35%; margin: 2em auto;"/></div><!-- /cue-moved -->
@@ -84,7 +84,7 @@ walked.</p>
 <p>When joining two trees, attach the shorter one beneath the root of
 the taller one. Its height doesn't change, unless both trees were
 equally tall, in which case it grows by one.</p>
-<p>Each root stores a <em>rank</em>, an upper bound on its tree's
+<p data-cue="1">Each root stores a <em>rank</em>, an upper bound on its tree's
 height, so nothing needs to be measured. Below, the tree rooted at
 $4$ (rank $1$) is attached under $0$ (rank $2$), and $0$ keeps rank
 $2$:</p>
@@ -321,10 +321,8 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 105" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="127.0" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="93.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="127.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="93.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="93.0" y="48.0" font-size="11" text-anchor="middle">b</text><circle cx="127.0" cy="74.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="127.0" y="78.0" font-size="11" text-anchor="middle">d</text><circle cx="127.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="127.0" y="48.0" font-size="11" text-anchor="middle">c</text><circle cx="110.0" cy="14.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="18.0" font-size="11" text-anchor="middle">a</text><text x="110.0" y="97.0" font-size="11" text-anchor="middle" fill="gray">each set is a tree; the root names it</text></svg><figcaption>Merge sets and ask which set an element is in, in near-constant time.</figcaption></figure>
-<figure class="cue" data-section="find-and-union"><img src="img/forest.svg" alt="forest after four unions" style="display: block; width: 100%;"/><figcaption>find walks to the root; union links one root under the other.</figcaption></figure>
-<figure class="cue" data-section="union-by-rank"><img src="img/rank.svg" alt="union by rank attaching a shorter tree under a taller one" style="display: block; width: 100%;"/><figcaption>Attach the shorter tree under the taller: height stays O(log n).</figcaption></figure>
-<figure class="cue" data-section="path-compression"><svg class="fig" viewBox="0 0 220 75" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="23.0" x2="59.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="93.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="127.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="161.0" y2="35.0" stroke="red" stroke-width="1.2"/><circle cx="59.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="59.0" y="48.0" font-size="11" text-anchor="middle">a</text><circle cx="93.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="93.0" y="48.0" font-size="11" text-anchor="middle">b</text><circle cx="127.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="127.0" y="48.0" font-size="11" text-anchor="middle">c</text><circle cx="161.0" cy="44.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><text x="161.0" y="48.0" font-size="11" text-anchor="middle" fill="red">d</text><circle cx="110.0" cy="14.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="18.0" font-size="11" text-anchor="middle">r</text><text x="110.0" y="67.0" font-size="11" text-anchor="middle" fill="gray">every node on the path now points at r</text></svg><figcaption>Path compression points every visited node straight at the root.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="find-and-union"><img src="img/forest.svg" alt="forest after four unions" style="display: block; width: 100%;"/><figcaption>find walks to the root; union links one root under the other.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="union-by-rank"><img src="img/rank.svg" alt="union by rank attaching a shorter tree under a taller one" style="display: block; width: 100%;"/><figcaption>Attach the shorter tree under the taller: height stays O(log n).</figcaption></figure>
 </aside>
 </article>
       </div>

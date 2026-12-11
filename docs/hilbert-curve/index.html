@@ -48,7 +48,7 @@ like it because a fractal turns out to be a practical sort order.</p>
 <p>Split the square into four quarters and visit them one after another along a U shape, then do the same inside each quarter, turned so that each quarter's path ends right next to where the next one starts. Repeating this at every scale gives a single path that never jumps, so cells that are close along it are close in the plane, and most cells that are close in the plane are close along it. Reading the path position two bits at a time says which quarter, then which quarter of that, and so on.</p>
 
 <h3 id="four-copies">Four Copies</h3>
-<p>The order-$k$ curve is four copies of the order-$(k - 1)$ curve, one
+<p data-cue="0">The order-$k$ curve is four copies of the order-$(k - 1)$ curve, one
 per quadrant: the two upper copies unchanged, the lower-left one
 reflected across its diagonal and the lower-right one across the other
 diagonal, so that the end of each copy meets the start of the next:</p>
@@ -62,7 +62,7 @@ $x$ and one of $y$ per level. Both take $O(k)$ bit operations; Skilling
 (2004) gives versions for any number of dimensions.</p>
 
 <h3 id="locality">Locality</h3>
-<p>The simpler <em>Morton</em> or Z-order key just interleaves the bits
+<p data-cue="1">The simpler <em>Morton</em> or Z-order key just interleaves the bits
 of $x$ and $y$. It is cheaper but makes long jumps, as in the right-hand
 panel, so a small region of the plane can fall into many separate key
 ranges. A database query for a rectangle needs one range scan per
@@ -193,9 +193,8 @@ hcRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="70.1,104.9 70.1,76.4 98.6,76.4 98.6,104.9 127.1,104.9 155.6,104.9 155.6,76.4 127.1,76.4 127.1,47.9 155.6,47.9 155.6,19.4 127.1,19.4 98.6,19.4 98.6,47.9 70.1,47.9 70.1,19.4" fill="none" stroke="red" stroke-width="1.8"/><circle cx="70.1" cy="104.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="70.1" cy="76.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="98.6" cy="76.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="98.6" cy="104.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="127.1" cy="104.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="155.6" cy="104.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="155.6" cy="76.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="127.1" cy="76.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="127.1" cy="47.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="155.6" cy="47.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="155.6" cy="19.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="127.1" cy="19.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="98.6" cy="19.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="98.6" cy="47.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="70.1" cy="47.9" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="70.1" cy="19.4" r="2.0" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A path through every cell of a grid that keeps neighbours close.</figcaption></figure>
-<figure class="cue" data-section="four-copies"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">4 rotated copies</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">of the order n − 1 curve</text></svg><figcaption>Each order is four copies of the previous one, rotated and joined.</figcaption></figure>
-<figure class="cue" data-section="locality"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">close on the curve ⇒</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">close in the plane</text></svg><figcaption>Ordering by Hilbert index keeps data with nearby keys near in space.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="four-copies"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">4 rotated copies</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">of the order n − 1 curve</text></svg><figcaption>Each order is four copies of the previous one, rotated and joined.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="locality"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">close on the curve ⇒</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">close in the plane</text></svg><figcaption>Ordering by Hilbert index keeps data with nearby keys near in space.</figcaption></figure>
 </aside>
 </article>
       </div>

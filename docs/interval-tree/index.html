@@ -48,7 +48,7 @@ fast.</p>
 <p>Pick a point in the middle. Intervals entirely to its left or right can be sorted out recursively, and the rest all cross the middle point. For a query left of the middle, one of those crossing intervals contains the query exactly when it starts early enough, so listing them by their starts and stopping at the first that starts too late finds them all, and the right half can be ignored entirely.</p>
 
 <h3 id="centres">Centres</h3>
-<p>Pick a centre point, the median of all the endpoints. Each interval
+<p data-cue="0">Pick a centre point, the median of all the endpoints. Each interval
 lies entirely to the left of the centre, entirely to the right, or
 contains it. The ones that contain it stay at the root; the others go to
 a left and a right subtree, built the same way. Because the centre is
@@ -57,7 +57,7 @@ the tree has depth $O(\log n)$, and each interval is stored once.</p>
 <img src="img/stab.svg" alt="ten intervals on a line with the centres of five tree nodes as dashed lines; a red query line at 6.5 crosses two intervals" style="display: block; width: 95%; margin: 2em auto;"/>
 
 <h3 id="stabbing">Stabbing</h3>
-<p>To find the intervals that contain $x$, start at the root. If $x$
+<p data-cue="1">To find the intervals that contain $x$, start at the root. If $x$
 lies left of the centre, an interval stored here contains $x$ exactly
 when it starts at or before $x$, since it reaches past the centre
 anyway. So each node keeps its intervals sorted by their left ends, and
@@ -191,9 +191,8 @@ itRandom(40); itGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="70.0" x2="208.0" y2="70.0" stroke="#999999" stroke-width="1"/><line x1="100.2" y1="8.0" x2="100.2" y2="70.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="31.6,55.0 110.0,55.0" fill="none" stroke="black" stroke-width="1.8"/><polyline points="70.8,40.0 168.8,40.0" fill="none" stroke="red" stroke-width="1.8"/><polyline points="129.6,25.0 188.4,25.0" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>Report every interval that contains a point.</figcaption></figure>
-<figure class="cue" data-section="centres"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">intervals through the centre</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">sorted by both ends</text></svg><figcaption>Each node keeps the intervals crossing its centre, sorted by left and by right end.</figcaption></figure>
-<figure class="cue" data-section="stabbing"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">O(log n + k)</text></svg><figcaption>A stabbing query walks one path and reports from sorted lists.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="centres"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">intervals through the centre</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">sorted by both ends</text></svg><figcaption>Each node keeps the intervals crossing its centre, sorted by left and by right end.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="stabbing"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">O(log n + k)</text></svg><figcaption>A stabbing query walks one path and reports from sorted lists.</figcaption></figure>
 </aside>
 </article>
       </div>

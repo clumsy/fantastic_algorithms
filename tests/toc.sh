@@ -2,9 +2,9 @@
 # Check the margins that docs/toc.js and docs/cue.js add to a post, in headless Chrome. The contents list: it is shown only when the margin
 # is wide enough, the highlighted entry follows the section being read as the page scrolls, a link picked
 # from the list stays highlighted even when its section is too near the end of the page to reach the top,
-# and scrolling afterwards hands the highlight back to the scroll position. The cue card: it sits in the right
-# margin, shows the cue of the section being read (or the last one before it), and figures moved into it leave
-# the text only while the card is shown.
+# and scrolling afterwards hands the highlight back to the scroll position. The margin cues: each sits in the right
+# margin level with its paragraph, without overlapping the one above, and a figure moved there leaves the text
+# while the margin is shown and stays in it when the window is narrow.
 # usage: tests/toc.sh [post]      CHROME=/path/to/chrome to override
 set -e
 cd "$(dirname "$0")/.."
@@ -62,39 +62,33 @@ wide=$(run 1400,2000 "
   location.hash = '#' + heads[3].id; await wait(400); window.dispatchEvent(new Event('scroll')); await wait(50);
   check(cur() === 3, 'following a heading link highlights its section');
   check(heads.every(h => h.querySelector('a.heading-link[href=\"#' + h.id + '\"]')), 'every heading links to itself');
-  // the margin cue on the right follows the same sections
-  const card = document.querySelector('aside.cue-card'), cued = [...document.querySelectorAll('aside.cues figure.cue')].map(f => f.dataset.section);
-  check(card && cued.length > 0, 'the post has margin cues (' + cued.length + ')');
-  if (card && cued.length) {
+  // the margin cues on the right: each level with its paragraph, never overlapping, never repeating a figure
+  const column = document.querySelector('.cue-column'), cues = column ? [...column.querySelectorAll('figure.cue')] : [];
+  check(cues.length > 0 && column.classList.contains('shown'), 'the post has margin cues, shown beside a wide text column (' + cues.length + ')');
+  if (cues.length) {
     await scrollTo(0);
-    check(card.classList.contains('shown') && card.dataset.section === 'introduction' && card.querySelector('figcaption'), 'the introduction cue is shown at the top');
-    const r = card.getBoundingClientRect(), w = document.getElementById('wrapper').getBoundingClientRect();
-    check(r.left >= w.right && r.right <= innerWidth && Math.abs(r.width - nav.getBoundingClientRect().width) < 2, 'the card sits in the right margin, as wide as the contents list');
-    const later = cued.filter(id => id !== 'introduction' && reach.includes(heads.findIndex(h => h.id === id)));
-    if (later.length) {
-      const id = later[later.length - 1];
-      await scrollTo(document.getElementById(id).getBoundingClientRect().top + scrollY - 40);
-      check(card.dataset.section === id, 'scrolling to ' + id + ' shows its cue (got ' + card.dataset.section + ')');
-      const next = heads.findIndex(h => h.id === id) + 1;
-      if (next < heads.length && !cued.includes(heads[next].id) && reach.includes(next)) {
-        await scrollTo(heads[next].getBoundingClientRect().top + scrollY - 40);
-        check(card.dataset.section === id, 'a section without a cue keeps the previous one');
-      }
+    const w = document.getElementById('wrapper').getBoundingClientRect(), nw = nav.getBoundingClientRect().width;
+    let prev = -Infinity, levelled = 0; const bad = [];
+    for (const c of cues) {
+      const r = c.getBoundingClientRect(), a = document.querySelector('[data-cue=\"' + c.dataset.anchor + '\"]').getBoundingClientRect();
+      if (r.left < w.right || r.right > innerWidth || Math.abs(r.width - nw) > 2) bad.push(c.dataset.section + ' outside the margin');
+      if (r.top < prev - 0.5) bad.push(c.dataset.section + ' overlaps the cue above');
+      if (r.top < a.top - 1) bad.push(c.dataset.section + ' above its paragraph');
+      if (Math.abs(r.top - a.top) < 1) levelled++;
+      else if (Math.abs(r.top - prev - 14) > 1) bad.push(c.dataset.section + ' lower than its paragraph without being pushed');
+      prev = r.bottom;
     }
-    const moved = [...document.querySelectorAll('.cue-moved')];
-    for (const m of moved) {
-      check(getComputedStyle(m.firstElementChild).display === 'none', 'the moved figure in ' + m.dataset.section + ' leaves the text while the margin is shown');
-      await scrollTo(document.getElementById(m.dataset.section).getBoundingClientRect().top + scrollY - 40);
-      check(card.dataset.section === m.dataset.section && card.querySelector('svg, img'), '... and appears in the card');
-    }
+    check(!bad.length, 'every cue is in the right margin, level with its paragraph or just below the cue above (' + levelled + ' of ' + cues.length + ' level)' + (bad.length ? ': ' + bad.join(', ') : ''));
+    for (const m of document.querySelectorAll('.cue-moved'))
+      check(getComputedStyle(m.firstElementChild).display === 'none' && column.querySelector('img[src=\"' + m.firstElementChild.getAttribute('src') + '\"], svg.fig'), 'the figure moved beside ' + m.dataset.section + ' is not also shown in the text');
   }
 ")
 # a narrow window: no room in the margin, so the list stays hidden
 narrow=$(run 700,900 "
   const nav = document.querySelector('nav.toc');
   R.push((nav && !nav.classList.contains('shown') && getComputedStyle(nav).display === 'none' ? 'ok   ' : 'FAIL ') + 'hidden in a narrow window (' + (nav ? nav.className + ', display ' + getComputedStyle(nav).display : 'no list') + ', margin ' + Math.round(document.getElementById('wrapper').getBoundingClientRect().left) + 'px, window ' + innerWidth + 'px)');
-  const card = document.querySelector('aside.cue-card');
-  R.push((!card || getComputedStyle(card).display === 'none' ? 'ok   ' : 'FAIL ') + 'the margin cue is hidden in a narrow window');
+  const column = document.querySelector('.cue-column');
+  R.push((!column || getComputedStyle(column).display === 'none' ? 'ok   ' : 'FAIL ') + 'the margin cues are hidden in a narrow window');
   for (const m of document.querySelectorAll('.cue-moved')) R.push((getComputedStyle(m.firstElementChild).display !== 'none' ? 'ok   ' : 'FAIL ') + 'the moved figure in ' + m.dataset.section + ' stays in the text');
 ")
 printf '%s\n%s\n' "$wide" "$narrow"

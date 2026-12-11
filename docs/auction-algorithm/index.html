@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Bertsekas' auction algorithm for the assignment
+<p data-cue="0">This post describes Bertsekas' auction algorithm for the assignment
 problem: $n$ people, $n$ objects, a benefit $a_{ij}$ for giving object $j$
 to person $i$, and the task of choosing a one-to-one assignment with the
 largest total benefit. The <a href="../hungarian/index.html">Hungarian
@@ -52,7 +52,7 @@ optimisation algorithm.</p>
 <p>Put a price on every object and let each unassigned person go after the object that is the best deal for them. They bid just enough to stay ahead of their second-best deal, plus a tiny step, and whoever held the object before is out and bids again. Prices only go up, so the bidding stops, and when it does everyone holds something within that tiny step of their best deal, which, with benefits on a fine enough scale, makes the whole assignment the best possible.</p>
 
 <h3 id="bidding">Bidding</h3>
-<p>Every object $j$ has a price $p_j$, starting at $0$. An unassigned
+<p data-cue="1">Every object $j$ has a price $p_j$, starting at $0$. An unassigned
 person $i$ finds the object with the best <em>value</em> $a_{ij} - p_j$, and
 also the second-best value. They bid for the best object, raising its
 price by the gap between the two values plus a small $\varepsilon$: just
@@ -63,7 +63,7 @@ $\varepsilon$ per bid, so the auction ends.</p>
 <img src="img/auction.svg" alt="a 4 by 4 benefit matrix for bidders A to D with the optimal assignment boxed in blue, total 30, final prices under each object, and the list of nine bids in order, including bidders being outbid and bidding again" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="why-it-is-optimal">Why It Is Optimal</h3>
-<p>When the auction stops, every person holds an object whose value is
+<p data-cue="2">When the auction stops, every person holds an object whose value is
 within $\varepsilon$ of the best value available to them; this is
 <em>$\varepsilon$-complementary slackness</em>. Summing over everyone, the
 total benefit is within $n\varepsilon$ of the best possible, by linear
@@ -192,9 +192,9 @@ auRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="39.2" width="62.7" height="46.8" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="43.3" y="97.0" font-size="9" text-anchor="middle" fill="gray">x</text><rect x="78.7" y="8.0" width="62.7" height="78.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><text x="110.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">y</text><rect x="145.3" y="23.6" width="62.7" height="62.4" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="176.7" y="97.0" font-size="9" text-anchor="middle" fill="gray">z</text><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Assignment by bidding: each buyer bids for the object worth most to them.</figcaption></figure>
-<figure class="cue" data-section="bidding"><svg class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">bid = best − second best + ε</text></svg><figcaption>Raise the price by the margin over the second-best object, plus ε.</figcaption></figure>
-<figure class="cue" data-section="why-it-is-optimal"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">within nε of optimal</text></svg><figcaption>ε-complementary slackness: integer values and ε &lt; 1/n give the optimum.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="39.2" width="62.7" height="46.8" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="43.3" y="97.0" font-size="9" text-anchor="middle" fill="gray">x</text><rect x="78.7" y="8.0" width="62.7" height="78.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><text x="110.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">y</text><rect x="145.3" y="23.6" width="62.7" height="62.4" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="176.7" y="97.0" font-size="9" text-anchor="middle" fill="gray">z</text><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Assignment by bidding: each buyer bids for the object worth most to them.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="bidding"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">bid = best − second best + ε</text></svg><figcaption>Raise the price by the margin over the second-best object, plus ε.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="why-it-is-optimal"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">within nε of optimal</text></svg><figcaption>ε-complementary slackness: integer values and ε &lt; 1/n give the optimum.</figcaption></figure>
 </aside>
 </article>
       </div>

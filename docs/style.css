@@ -483,77 +483,55 @@ nav.toc a.current {
     font-weight: 600;
 }
 
-/* Margin cues (cue.js, tools/margin.py): a sticky card in the right margin with a small drawing and a
-   caption for the section being read, the same width as the contents list on the left */
-aside.cue-card {
+/* Margin cues (cue.js, tools/margin.py): small drawings in the right margin, each level with the paragraph
+   it belongs to, the same width as the contents list on the left; shown only when the margin is wide enough */
+.cue-column {
     display: none;
-    position: fixed;
-    top: 6.5em;
-    max-height: calc(100vh - 8em);
-    overflow-y: auto;
+    position: absolute;
+    top: 0;
     font: 12.5px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     letter-spacing: normal;
     color: var(--muted);
 }
 
-aside.cue-card.shown {
+.cue-column.shown {
     display: block;
 }
 
-aside.cue-card figure {
+.cue-column figure {
+    position: absolute;
+    left: 0;
+    right: 0;
     margin: 0;
     padding: 0 0 0 12px;
     border-left: 1px solid var(--rule);
 }
 
-aside.cue-card svg, aside.cue-card img {
+.cue-column svg, .cue-column img {
     display: block;
     width: 100%;
     height: auto;
-    max-height: min(320px, 45vh);   /* tall figures shrink to fit, centred */
+    max-height: 320px;          /* tall figures shrink to fit, centred */
     object-fit: contain;
     margin: 0 auto;
 }
 
-aside.cue-card img {
+.cue-column img {
     filter: var(--fig-filter);
 }
 
-aside.cue-card figcaption {
+.cue-column figcaption {
     margin-top: 0.5em;
 }
 
-aside.cue-card.visible figure {
-    animation: cue-in 0.25s ease-out;
-}
-
-@keyframes cue-in {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    aside.cue-card.visible figure { animation: none; }
-}
-
-/* a figure moved to the margin leaves the text only while the margin is shown, with a pointer to it */
+/* a figure moved to the margin leaves the text only while the margin is shown */
 :root.cues-on .cue-moved > * {
     display: none !important;
 }
 
-:root.cues-on .cue-moved::after {
-    content: "drawn in the margin \2192";
-    display: block;
-    margin: 0.6em 0 1.2em;
-    text-align: right;
-    font: 12.5px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    color: var(--muted);
-}
-
 @media print {
-    aside.cue-card { display: none !important; }
+    .cue-column { display: none !important; }
     :root.cues-on .cue-moved > * { display: block !important; }
-    :root.cues-on .cue-moved::after { content: none; }
 }
 
 /* headings reached from the contents list stop a little below the top edge */

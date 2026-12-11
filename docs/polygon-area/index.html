@@ -47,7 +47,7 @@ bookkeeping.</p>
 <p>Walk around the polygon and add up the signed areas of thin triangles from a fixed point to each edge: the parts outside cancel and the area remains. On a grid, the area also counts the grid points inside plus half those on the edges. And a point is inside exactly when a ray from it crosses the boundary an odd number of times.</p>
 
 <h3 id="the-shoelace-formula">The Shoelace Formula</h3>
-<p>For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
+<p data-cue="0">For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
 $$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i), $$
 with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Each term is twice the signed
 area of the triangle from the origin to one edge. Triangles over the
@@ -57,7 +57,7 @@ cross products written out in a column look like the lacing of a shoe,
 hence the name.</p>
 
 <h3 id="picks-theorem">Pick's Theorem</h3>
-<p>If every vertex has integer coordinates, the area is determined by
+<p data-cue="1">If every vertex has integer coordinates, the area is determined by
 counting grid points: with $I$ points strictly inside and $B$ on the
 boundary,
 $$ A = I + \frac{B}{2} - 1. $$
@@ -72,7 +72,7 @@ when subtracted. Drag the corners, click to add one, double-click to
 remove one.</p>
 
 <h3 id="inside-or-outside">Inside or Outside</h3>
-<p>To test a point, cast a ray from it to the right and count how many
+<p data-cue="2">To test a point, cast a ray from it to the right and count how many
 edges cross it: odd means inside, even means outside. Counting an edge
 only when one end is strictly above the ray and the other is not makes
 the count right when the ray passes exactly through a vertex. Points on
@@ -243,10 +243,9 @@ pgDraw(); pgFigInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.4,91.2 120.4,101.6 151.6,49.6 99.6,18.4 78.8,49.6" fill="none" stroke="red" stroke-width="1.8"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="78.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Area, lattice points and inside-or-outside for any simple polygon.</figcaption></figure>
-<figure class="cue" data-section="the-shoelace-formula"><svg class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">A = ½ |Σ xᵢyᵢ₊₁ − xᵢ₊₁yᵢ|</text></svg><figcaption>The shoelace formula: half the sum of cross products of neighbours.</figcaption></figure>
-<figure class="cue" data-section="picks-theorem"><svg class="fig" viewBox="0 0 220 47" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="18" text-anchor="middle" font-style="italic">A = I + B/2 − 1</text></svg><figcaption>Pick: on a grid, the area follows from the points inside and on the boundary.</figcaption></figure>
-<figure class="cue" data-section="inside-or-outside"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.4,91.2 120.4,101.6 151.6,49.6 99.6,18.4 78.8,49.6" fill="none" stroke="red" stroke-width="1.8"/><line x1="110.0" y1="60.0" x2="162.0" y2="60.0" stroke="blue" stroke-width="1.6"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="78.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="60.0" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A ray from the point crosses the boundary an odd number of times if inside.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-shoelace-formula"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">A = ½ |Σ xᵢyᵢ₊₁ − xᵢ₊₁yᵢ|</text></svg><figcaption>The shoelace formula: half the sum of cross products of neighbours.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="picks-theorem"><svg data-kind="formula" class="fig" viewBox="0 0 220 47" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="18" text-anchor="middle" font-style="italic">A = I + B/2 − 1</text></svg><figcaption>Pick: on a grid, the area follows from the points inside and on the boundary.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="inside-or-outside"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.4,91.2 120.4,101.6 151.6,49.6 99.6,18.4 78.8,49.6" fill="none" stroke="red" stroke-width="1.8"/><line x1="110.0" y1="60.0" x2="162.0" y2="60.0" stroke="blue" stroke-width="1.6"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="78.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="60.0" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A ray from the point crosses the boundary an odd number of times if inside.</figcaption></figure>
 </aside>
 </article>
       </div>

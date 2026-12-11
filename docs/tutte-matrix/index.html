@@ -50,7 +50,7 @@ cycles, simply does not appear: algebra takes care of it.</p>
 <p>Write a matrix with a placeholder for every edge of the graph, positive above the diagonal and negative below. Its determinant, expanded in full, has one term for every way to pair up all the vertices along edges, and those terms cannot cancel. So asking whether a perfect pairing exists is asking whether that expression is zero, and plugging in random numbers almost never makes a nonzero expression vanish by accident.</p>
 
 <h3 id="the-tutte-matrix">The Tutte Matrix</h3>
-<p>For a graph on $n$ vertices give each edge $uv$ a variable
+<p data-cue="0">For a graph on $n$ vertices give each edge $uv$ a variable
 $x_{uv}$, and let $T_{uv} = x_{uv}$, $T_{vu} = -x_{uv}$ for $u < v$, and $0$
 where there is no edge. $T$ is skew-symmetric, and the determinant of a
 skew-symmetric matrix is the square of a polynomial, its
@@ -63,7 +63,7 @@ one term for each of the two perfect matchings.</p>
 <img src="img/matrix.svg" alt="a four-vertex graph, a square with one diagonal, with variables on its edges, and its 4 by 4 Tutte matrix with x above the diagonal and minus x below; the determinant is the square of x01 x23 plus x03 x12" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="random-substitution">Random Substitution</h3>
-<p>Expanding the determinant symbolically is hopeless; evaluating it at a
+<p data-cue="1">Expanding the determinant symbolically is hopeless; evaluating it at a
 point is easy. By the Schwartz-Zippel lemma, a nonzero polynomial of
 degree $d$ is zero at a random point of $\mathbb{F}_p^m$ with probability at
 most $d/p$, and here $d = n$. With $p = 2^{31} - 1$ and $n$ in the
@@ -217,9 +217,8 @@ tuRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="80.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="100.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><text x="110.0" y="20.0" font-size="12" text-anchor="middle" font-family="Menlo, monospace">x</text><rect x="120.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><text x="90.0" y="40.0" font-size="12" text-anchor="middle" font-family="Menlo, monospace">−</text><rect x="100.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="120.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><text x="130.0" y="40.0" font-size="12" text-anchor="middle" font-family="Menlo, monospace">y</text><rect x="80.0" y="46.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="100.0" y="46.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><text x="110.0" y="60.0" font-size="12" text-anchor="middle" font-family="Menlo, monospace">−</text><rect x="120.0" y="46.0" width="20.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Does a graph have a perfect matching? Ask a random determinant.</figcaption></figure>
-<figure class="cue" data-section="the-tutte-matrix"><svg class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">det T ≠ 0 ⇔ perfect matching</text></svg><figcaption>Skew-symmetric variables per edge: the determinant is nonzero exactly when one exists.</figcaption></figure>
-<figure class="cue" data-section="random-substitution"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">random values mod p</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Schwartz-Zippel</text></svg><figcaption>Substituting random numbers keeps it nonzero with high probability.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-tutte-matrix"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">det T ≠ 0 ⇔ perfect matching</text></svg><figcaption>Skew-symmetric variables per edge: the determinant is nonzero exactly when one exists.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="random-substitution"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">random values mod p</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Schwartz-Zippel</text></svg><figcaption>Substituting random numbers keeps it nonzero with high probability.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -49,7 +49,7 @@ too simple to work, yet the guesses behave like charges that repel each other in
 <p>Put one guess per root on a big circle around them all. Move each guess as Newton's method would if the other guesses were already right: divide its value by its distances to the others. Guesses that crowd towards the same root get small distances and big steps that throw them apart, so they spread out until each settles on its own root.</p>
 
 <h3 id="all-roots-at-once">All Roots at Once</h3>
-<p>Make the polynomial monic, so $p(z) = \prod_j (z - r_j)$. If every guess but $z_i$ were already exact,
+<p data-cue="0">Make the polynomial monic, so $p(z) = \prod_j (z - r_j)$. If every guess but $z_i$ were already exact,
 then dividing $p(z_i)$ by $\prod_{j \ne i}(z_i - z_j)$ would leave exactly $z_i - r_i$, the error of $z_i$.
 So update every guess with
 $$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$
@@ -64,7 +64,7 @@ circle they converged at once. For a degree-7 example:</p>
 <img src="img/paths.svg" alt="seven coloured paths in the complex plane, each starting on a dashed circle of radius 2.61 and ending on one of seven roots marked with crosses, after 14 iterations; some paths swing past other roots before settling" style="display: block; width: 95%; margin: 2em auto;"/>
 
 <h3 id="aberth">Aberth's Method</h3>
-<p>Aberth's iteration takes Newton's step $w_i = p(z_i)/p'(z_i)$ and corrects it for the other guesses:
+<p data-cue="1">Aberth's iteration takes Newton's step $w_i = p(z_i)/p'(z_i)$ and corrects it for the other guesses:
 $$z_i \leftarrow z_i - \frac{w_i}{1 - w_i \sum_{j \ne i} \frac{1}{z_i - z_j}}.$$
 This is Newton's method applied to $p(z) / \prod_{j \ne i} (z - z_j)$, a function with the other
 guesses' roots divided out. It converges cubically near simple roots, and in place, using each new
@@ -72,7 +72,7 @@ guess as soon as it is computed. On $400$ random polynomials of degree $1$ to $2
 took $30.1$ iterations on average and Aberth $15.0$, and both found every root to within $2 \times 10^{-10}$.</p>
 
 <h3 id="when-to-stop">When to Stop</h3>
-<p>A guess cannot be closer to a root than the rounding error of evaluating $p$ allows. The demo's code stops
+<p data-cue="2">A guess cannot be closer to a root than the rounding error of evaluating $p$ allows. The demo's code stops
 moving a guess once $|p(z)|$ falls below about $4 n \varepsilon \sum |a_k| |z|^{n-k}$, the error
 Horner's rule can make, and gives it one more step. A tolerance on the step size instead stalled
 on $13\%$ of the random polynomials, which then ran to the iteration limit.</p>
@@ -260,10 +260,9 @@ dkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="110.0" cy="55.0" r="37.6" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="144.6" cy="40.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.1" cy="18.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="88.0" cy="24.5" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="72.4" cy="53.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="85.2" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="116.6" cy="92.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="143.0" cy="72.9" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>All roots of a polynomial at once, from guesses on a circle.</figcaption></figure>
-<figure class="cue" data-section="all-roots-at-once"><svg class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">zᵢ ← zᵢ − p(zᵢ) / Π(zᵢ − zⱼ)</text></svg><figcaption>Each guess moves by p over its distances to the others.</figcaption></figure>
-<figure class="cue" data-section="aberth"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">cubic convergence</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Newton + repulsion</text></svg><figcaption>Aberth's step converges cubically near simple roots.</figcaption></figure>
-<figure class="cue" data-section="when-to-stop"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">|p(z)| ≤ rounding error</text></svg><figcaption>Stop when |p(z)| reaches the rounding level of evaluating p.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="all-roots-at-once"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">zᵢ ← zᵢ − p(zᵢ) / Π(zᵢ − zⱼ)</text></svg><figcaption>Each guess moves by p over its distances to the others.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="aberth"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">cubic convergence</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Newton + repulsion</text></svg><figcaption>Aberth's step converges cubically near simple roots.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="when-to-stop"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">|p(z)| ≤ rounding error</text></svg><figcaption>Stop when |p(z)| reaches the rounding level of evaluating p.</figcaption></figure>
 </aside>
 </article>
       </div>

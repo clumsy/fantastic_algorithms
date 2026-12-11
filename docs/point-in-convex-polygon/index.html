@@ -64,7 +64,7 @@ on the inner side of the edge $P_i P_{i+1}$.</p>
 <img src="img/fan.svg" alt="an eleven-sided convex polygon cut into a fan of triangles from corner P0; three rays tried by the binary search are drawn red and numbered, and the wedge containing the query point q is shaded, with its far edge in blue" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="the-boundary">The Boundary</h3>
-<p>With integer coordinates every test is an exact cross product, and
+<p data-cue="0">With integer coordinates every test is an exact cross product, and
 points on the boundary need care: on the far edge of the wedge the final
 cross product is zero, and on the two edges at $P_0$ the first and last
 rays' products are zero. The code returns $1$ inside, $0$ on the boundary
@@ -205,8 +205,7 @@ pcInit(); pcGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="78.8,96.4 141.2,91.2 156.8,49.6 120.4,18.4 73.6,39.2" fill="none" stroke="red" stroke-width="1.8"/><circle cx="78.8" cy="96.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="141.2" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="156.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="115.2" cy="60.0" r="2.6" fill="red" stroke="red" stroke-width="1"/></svg><figcaption>Is a point in a convex polygon? O(log n) by binary search.</figcaption></figure>
-<figure class="cue" data-section="a-fan-of-wedges"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="78.8,96.4 141.2,91.2 156.8,49.6 120.4,18.4 73.6,39.2" fill="none" stroke="red" stroke-width="1.8"/><line x1="78.8" y1="96.4" x2="156.8" y2="49.6" stroke="blue" stroke-width="1.6"/><line x1="78.8" y1="96.4" x2="120.4" y2="18.4" stroke="blue" stroke-width="1.6"/><circle cx="78.8" cy="96.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="141.2" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="156.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A fan from one vertex; binary search for the wedge, then one cross product.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-boundary"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">on an edge counts as inside</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">test with cross = 0</text></svg><figcaption>Points on the boundary need the zero cross products handled on purpose.</figcaption></figure>
 </aside>
 </article>
       </div>

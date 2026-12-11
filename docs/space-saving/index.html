@@ -46,7 +46,7 @@ own error bars, item by item.</p>
 <p>Keep a fixed number of counters. A new item without a counter takes over the smallest one and adds one to it, inheriting that count as a possible overestimate. An item that appears often soon outgrows the smallest counter and keeps its place, and every estimate is too high by at most what it inherited.</p>
 
 <h3 id="the-rule">The Rule</h3>
-<p>Keep at most $k$ (item, count, error) triples. For each arriving
+<p data-cue="0">Keep at most $k$ (item, count, error) triples. For each arriving
 item:</p>
 <ul>
 <li>If it has a counter, increment it.</li>
@@ -61,7 +61,7 @@ and b's $3$ might include up to $2$ inherited counts. Its true count is
 $3$, within the bounds.</p>
 
 <h3 id="guarantees">Guarantees</h3>
-<p>The counts always add up to $n$, the number of items seen, because
+<p data-cue="1">The counts always add up to $n$, the number of items seen, because
 every arrival adds exactly one. So the smallest of the $k$ counts is at
 most $n / k$, which gives:</p>
 <ul>
@@ -172,9 +172,8 @@ run();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="35.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">a</text><rect x="62.0" y="34.0" width="46.0" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="85.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">b</text><rect x="112.0" y="51.3" width="46.0" height="34.7" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><text x="135.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">c</text><rect x="162.0" y="60.0" width="46.0" height="26.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><text x="185.0" y="97.0" font-size="9" text-anchor="middle" fill="gray">d</text><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>The top-k items of a stream with k counters.</figcaption></figure>
-<figure class="cue" data-section="the-rule"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">new item: replace the min</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">count = min + 1</text></svg><figcaption>An unseen item replaces the smallest counter and inherits its count.</figcaption></figure>
-<figure class="cue" data-section="guarantees"><svg class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">true ≤ count ≤ true + min</text></svg><figcaption>Each count overestimates by at most the smallest counter.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-rule"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">new item: replace the min</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">count = min + 1</text></svg><figcaption>An unseen item replaces the smallest counter and inherits its count.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="guarantees"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">true ≤ count ≤ true + min</text></svg><figcaption>Each count overestimates by at most the smallest counter.</figcaption></figure>
 </aside>
 </article>
       </div>

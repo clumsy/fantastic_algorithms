@@ -47,7 +47,7 @@ paths, plus one pointer.</p>
 <p>Split the tree into vertical paths and keep each path in a splay tree. A question about the path from the root to a node becomes a question about a single path, once the right pieces are spliced together. Splicing touches few pieces on average, so linking, cutting and path queries all stay fast as the forest changes.</p>
 
 <h3 id="preferred-paths">Preferred Paths</h3>
-<p>Root each tree and let every vertex choose at most one
+<p data-cue="0">Root each tree and let every vertex choose at most one
 <em>preferred</em> child: the one through which it was last accessed.
 Following preferred children splits the tree into vertex-disjoint
 paths. Here the last access was to $8$, so the path from the root to
@@ -61,7 +61,7 @@ above the path's top (the dashed edges): $3$'s path points to $1$,
 $5$'s to $2$ and $7$'s to $3$.</p>
 
 <h3 id="access">Access</h3>
-<p>Every operation starts with <em>access(v)</em>, which makes the
+<p data-cue="1">Every operation starts with <em>access(v)</em>, which makes the
 path from the root to $v$ preferred and puts $v$ at the root of that
 path's splay tree. Splay $v$ within its path and drop everything below
 $v$ (its right subtree) into a separate path. Then follow the
@@ -267,9 +267,8 @@ lcReset();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 135" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="83.0" x2="59.0" y2="95.0" stroke="red" stroke-width="1.2"/><line x1="76.0" y1="83.0" x2="93.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="101.5" y1="53.0" x2="76.0" y2="65.0" stroke="red" stroke-width="1.2"/><line x1="101.5" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="131.2" y1="23.0" x2="101.5" y2="35.0" stroke="red" stroke-width="1.2"/><line x1="131.2" y1="23.0" x2="161.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="104.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><text x="59.0" y="108.0" font-size="11" text-anchor="middle" fill="red">c</text><circle cx="93.0" cy="104.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="93.0" y="108.0" font-size="11" text-anchor="middle">d</text><circle cx="76.0" cy="74.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><text x="76.0" y="78.0" font-size="11" text-anchor="middle" fill="red">b</text><circle cx="127.0" cy="74.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="127.0" y="78.0" font-size="11" text-anchor="middle">e</text><circle cx="101.5" cy="44.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><text x="101.5" y="48.0" font-size="11" text-anchor="middle" fill="red">a</text><circle cx="161.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="161.0" y="48.0" font-size="11" text-anchor="middle">f</text><circle cx="131.2" cy="14.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="131.2" y="18.0" font-size="11" text-anchor="middle">r</text><text x="110.0" y="127.0" font-size="11" text-anchor="middle" fill="gray">preferred path in red</text></svg><figcaption>Dynamic trees: link, cut and path queries in O(log n) amortised.</figcaption></figure>
-<figure class="cue" data-section="preferred-paths"><img src="img/paths.svg" alt="a tree of 10 vertices split into preferred paths" style="display: block; width: 100%;"/><figcaption>The tree splits into preferred paths, each kept in a splay tree.</figcaption></figure>
-<figure class="cue" data-section="access"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">access(v): make the path</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">root → v preferred</text></svg><figcaption>Access rewires preferred paths so that v's path to the root is one splay tree.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="preferred-paths"><img src="img/paths.svg" alt="a tree of 10 vertices split into preferred paths" style="display: block; width: 100%;"/><figcaption>The tree splits into preferred paths, each kept in a splay tree.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="access"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">access(v): make the path</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">root → v preferred</text></svg><figcaption>Access rewires preferred paths so that v's path to the root is one splay tree.</figcaption></figure>
 </aside>
 </article>
       </div>

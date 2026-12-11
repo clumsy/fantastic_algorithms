@@ -55,7 +55,7 @@ battery life than the one before:</p>
 <img src="img/front.svg" alt="twenty laptops plotted by speed and battery life; four on a red staircase form the Pareto front, and one of them dominates a shaded rectangle below and to its left" style="display: block; width: 55%; margin: 2em auto;"/>
 
 <h3 id="one-sweep">One Sweep</h3>
-<p>Sort the points by decreasing $x$. Every point that comes before $p$
+<p data-cue="0">Sort the points by decreasing $x$. Every point that comes before $p$
 in this order is at least as far right, so it dominates $p$ exactly when
 its $y$ is also at least $p$'s (ties aside). Keeping the best $y$ seen so
 far answers that in $O(1)$, and $p$ is on the front when its $y$ beats
@@ -74,7 +74,7 @@ $O(n \log n)$ bound in 1975, and for $d \ge 4$ their divide and conquer
 takes $O(n \log^{d - 2} n)$.</p>
 
 <h3 id="how-big-is-the-front">How Big Is the Front</h3>
-<p>For $n$ points with independent random coordinates, the expected size
+<p data-cue="1">For $n$ points with independent random coordinates, the expected size
 of the front is the harmonic number $H_n \approx \ln n + 0.58$ in two
 dimensions and $\sum_{i \le n} H_i / i \approx (\ln n)^2 / 2$ in three.
 Over $20$ runs of $100{,}000$ points, the demo's code averaged $11.5$
@@ -238,9 +238,8 @@ pfInit(); pfGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="68.4,18.4 89.2,18.4 89.2,39.2 110.0,39.2 110.0,49.6 130.8,49.6 130.8,80.8 151.6,80.8 151.6,101.6" fill="none" stroke="red" stroke-width="1.8"/><circle cx="68.4" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="89.2" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="130.8" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="70.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="78.8" cy="60.0" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The points no other point beats in every coordinate.</figcaption></figure>
-<figure class="cue" data-section="one-sweep"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">sort by x desc</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">keep record highs of y</text></svg><figcaption>In two dimensions: sort, then sweep keeping the best y so far.</figcaption></figure>
-<figure class="cue" data-section="how-big-is-the-front"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">E[size] = Hₙ ≈ ln n</text></svg><figcaption>For random points the front has about ln n points in two dimensions.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="one-sweep"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">sort by x desc</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">keep record highs of y</text></svg><figcaption>In two dimensions: sort, then sweep keeping the best y so far.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="how-big-is-the-front"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">E[size] = Hₙ ≈ ln n</text></svg><figcaption>For random points the front has about ln n points in two dimensions.</figcaption></figure>
 </aside>
 </article>
       </div>

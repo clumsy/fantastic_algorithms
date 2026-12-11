@@ -1,63 +1,55 @@
-// Visual cues for a post: a sticky card in the right margin, mirroring the contents list on the left, with a
-// small drawing and a one-line caption for the section being read. The cues are written into the page by
-// tools/cues.py as a hidden <aside class="cues"> of <figure data-section="id">; toc.js announces the current
-// section with a "sectionchange" event. A section without a cue keeps the last one shown; before the first cued
-// section nothing is shown. Like the contents list, the card appears only when the margin is wide enough.
-// Some cues are the post's own small figures, moved: tools/margin.py wraps them in <div class="cue-moved">
-// in the text, and they are hidden there only while the margin card is shown, so narrow screens keep them.
+// Margin cues for a post: small drawings with a one-line caption in the right margin, each one level with the
+// paragraph it belongs to, like sidenotes, and scrolling with the text. tools/margin.py writes them into the
+// page as a hidden <aside class="cues"> of <figure class="cue" data-anchor="k">, and marks the paragraph with
+// data-cue="k". A cue never overlaps the one above it: it moves down just far enough.
+// Some cues are the post's own small figures, moved: margin.py wraps each in <div class="cue-moved"> where it
+// stood, and it leaves the text only while the margin column is shown, so narrow screens and print keep it.
+// The column appears only when the margin beside the text is wide enough, as for the contents list.
 (function () {
     var MIN_GAP = 210;          // margin width (px) needed beside the text column, as for the contents list
+    var GAP = 14;               // the least vertical space between two cues
 
     document.addEventListener('DOMContentLoaded', function () {
         var store = document.querySelector('aside.cues');
         var wrapper = document.getElementById('wrapper');
         if (!store || !wrapper) return;
-        var cues = Array.prototype.slice.call(store.querySelectorAll('figure.cue[data-section]'));
+        var cues = Array.prototype.slice.call(store.querySelectorAll('figure.cue[data-anchor]'));
         if (!cues.length) return;
-        var order = Array.prototype.slice.call(document.querySelectorAll('article h3[id]')).map(function (h) { return h.id; });
 
-        var card = document.createElement('aside');
-        card.className = 'cue-card';
-        card.setAttribute('aria-hidden', 'true');      // a visual echo of the text beside it, not new content
-        document.body.appendChild(card);
+        var column = document.createElement('div');
+        column.className = 'cue-column';
+        column.setAttribute('aria-hidden', 'true');    // a visual echo of the text beside it, not new content
+        cues.forEach(function (c) { column.appendChild(c); });
+        document.body.appendChild(column);
+        var anchors = cues.map(function (c) { return document.querySelector('[data-cue="' + c.dataset.anchor + '"]'); });
 
+        var busy = false;
         function place() {
-            var right = window.innerWidth - wrapper.getBoundingClientRect().right;
+            if (busy) return;
+            busy = true;
+            var box = wrapper.getBoundingClientRect(), right = window.innerWidth - box.right;
             var fits = right >= MIN_GAP;
-            card.classList.toggle('shown', fits && card.firstChild !== null);
-            card.dataset.fits = fits ? '1' : '';
-            // figures moved to the margin leave the text only while the margin is shown
             document.documentElement.classList.toggle('cues-on', fits);
-            if (!fits) return;
-            var width = Math.min(220, right - 50);
-            card.style.width = width + 'px';
-            card.style.left = (window.innerWidth - right + 30) + 'px';
+            column.classList.toggle('shown', fits);
+            if (fits) {
+                var width = Math.min(220, right - 50), left = box.right + window.scrollX + 30, bottom = -Infinity;
+                column.style.left = left + 'px';
+                column.style.width = width + 'px';
+                cues.forEach(function (c, i) {
+                    var a = anchors[i];
+                    if (!a) { c.style.display = 'none'; return; }
+                    c.style.display = '';
+                    var top = Math.max(a.getBoundingClientRect().top + window.scrollY, bottom + GAP);
+                    c.style.top = top + 'px';
+                    bottom = top + c.offsetHeight;
+                });
+            }
+            busy = false;
         }
-
-        var showing = null;
-        function show(sectionId) {
-            // the cue of this section, or else of the nearest earlier section that has one
-            var at = order.indexOf(sectionId), pick = null;
-            for (var i = at; i >= 0 && !pick; i--) pick = cues.filter(function (c) { return c.dataset.section === order[i]; })[0] || null;
-            if (pick === showing) return;
-            showing = pick;
-            card.classList.remove('visible');
-            while (card.firstChild) card.removeChild(card.firstChild);
-            if (pick) {
-                var copy = pick.cloneNode(true);
-                card.appendChild(copy);
-                card.dataset.section = pick.dataset.section;
-                void card.offsetWidth;                   // restart the fade
-                card.classList.add('visible');
-            } else delete card.dataset.section;
-            place();
-        }
-
-        document.addEventListener('sectionchange', function (e) { show(e.detail); });
         window.addEventListener('resize', place);
+        window.addEventListener('load', place);
         document.addEventListener('readerchange', place);
-        if (window.ResizeObserver) new ResizeObserver(place).observe(wrapper);
-        if (window.__currentSection) show(window.__currentSection);    // toc.js may have run first
+        if (window.ResizeObserver) new ResizeObserver(place).observe(document.querySelector('article') || wrapper);   // MathJax and inlined figures change heights
         place();
     });
 })();

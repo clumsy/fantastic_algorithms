@@ -32,7 +32,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Horn-SAT, satisfiability for formulas whose
+<p data-cue="0">This post describes Horn-SAT, satisfiability for formulas whose
 clauses each contain at most one positive literal. Such a clause reads
 as a rule, "if $a$ and $b$ and $c$, then $h$", or as a constraint "not
 all of $a$, $b$, $c$". General satisfiability is NP-complete, but Horn
@@ -60,7 +60,7 @@ the facts force a contradiction. Drop that rule and the same run
 returns the model {rain, wet, slippery, cold, ice, closed}.</p>
 
 <h3 id="the-least-model">The Least Model</h3>
-<p>Every variable made true was forced: by induction on the firing
+<p data-cue="1">Every variable made true was forced: by induction on the firing
 order, it is true in <em>every</em> model of the formula. So if the
 process ends without reaching false, its result is a model, and it is
 contained in every other model, the least model. If it reaches false,
@@ -168,9 +168,8 @@ hsRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">a ∧ b → c</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">at most one positive literal</text></svg><figcaption>Horn formulas: rules and facts, solved by forward chaining.</figcaption></figure>
-<figure class="cue" data-section="rules-and-facts"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="4.0" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="34.7" y="27.0" font-size="12" text-anchor="middle">facts</text><line x1="66.3" y1="23.0" x2="78.3" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="79.3" y="8.0" width="61.3" height="30.0" fill="white" stroke="black" stroke-width="1" rx="4"/><text x="110.0" y="27.0" font-size="10.733333333333334" text-anchor="middle">fire rules</text><line x1="141.7" y1="23.0" x2="153.7" y2="23.0" stroke="gray" stroke-width="1.2" marker-end="url(#cue-ar-gray)"/><rect x="154.7" y="8.0" width="61.3" height="30.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="4"/><text x="185.3" y="27.0" font-size="11.925925925925926" text-anchor="middle" fill="blue">new facts</text></svg><figcaption>Start from the facts; a rule fires when all its premises are true.</figcaption></figure>
-<figure class="cue" data-section="the-least-model"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">set only what is forced</text></svg><figcaption>Forward chaining finds the smallest model; a fired goal clause means no model.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">a ∧ b → c</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">at most one positive literal</text></svg><figcaption>Horn formulas: rules and facts, solved by forward chaining.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-least-model"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">set only what is forced</text></svg><figcaption>Forward chaining finds the smallest model; a fired goal clause means no model.</figcaption></figure>
 </aside>
 </article>
       </div>

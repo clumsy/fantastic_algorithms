@@ -50,7 +50,7 @@ shapes turns out to be the same as merging two sorted lists.</p>
 <p>Slide one shape all the way around the other and look at the region it covers. Going round a convex shape its edges keep turning the same way, and the covered region's edges are simply both shapes' edges, each used once, in the order they point. So building the sum is like merging two sorted lists. Two shapes touch exactly when some point of one minus some point of the other is zero, so testing a collision is asking whether one such sum contains the origin.</p>
 
 <h3 id="merging-edges">Merging Edges</h3>
-<p>Walk around a convex polygon counter-clockwise and its edge directions
+<p data-cue="0">Walk around a convex polygon counter-clockwise and its edge directions
 turn steadily, once round the circle. The boundary of $P \oplus Q$ is made
 of exactly the edges of $P$ and of $Q$, each once, in order of their
 direction: where an edge of $P$ points in some direction, the sum's
@@ -63,7 +63,7 @@ Every step is $O(1)$.</p>
 <img src="img/sum.svg" alt="a triangle P and a square Q, and their Minkowski sum, a seven-sided convex polygon whose edges are the three edges of P in blue and the four edges of Q in red, in order of direction; copies of Q at the corners of P are dashed" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="collisions">Collisions</h3>
-<p>$P$ and $Q$ share a point exactly when some $p - q = 0$, that is when
+<p data-cue="1">$P$ and $Q$ share a point exactly when some $p - q = 0$, that is when
 the origin lies in $P \oplus (-Q)$, where $-Q$ is $Q$ turned half a turn
 about the origin (still convex and counter-clockwise). One sum and one
 point-in-polygon test answer the question, and the distance from the
@@ -191,9 +191,8 @@ mkInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="104.8,75.6 141.2,80.8 156.8,44.4 130.8,18.4 110.0,34.0" fill="none" stroke="red" stroke-width="1.8"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="89.2" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="115.2" cy="65.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="141.2" cy="70.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="23.6" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A ⊕ B = { a + b }: the sum of two convex polygons in O(n + m).</figcaption></figure>
-<figure class="cue" data-section="merging-edges"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">merge edge directions</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">by angle</text></svg><figcaption>Merge the two polygons' edges sorted by angle, like merging sorted lists.</figcaption></figure>
-<figure class="cue" data-section="collisions"><svg class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">A ∩ B ≠ ∅ ⇔ 0 ∈ A ⊕ (−B)</text></svg><figcaption>Two shapes collide exactly when the origin is inside A ⊕ (−B).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="merging-edges"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">merge edge directions</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">by angle</text></svg><figcaption>Merge the two polygons' edges sorted by angle, like merging sorted lists.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="collisions"><svg data-kind="formula" class="fig" viewBox="0 0 220 42" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="13" text-anchor="middle" font-style="italic">A ∩ B ≠ ∅ ⇔ 0 ∈ A ⊕ (−B)</text></svg><figcaption>Two shapes collide exactly when the origin is inside A ⊕ (−B).</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Catalan numbers
+<p data-cue="0">This post describes the Catalan numbers
 $$C_n = \frac{1}{n+1}\binom{2n}{n}: \quad 1, 1, 2, 5, 14, 42, 132, 429, \ldots$$
 They count a long list of different-looking things. Examples are balanced strings of $n$ pairs of
 parentheses, binary trees with $n$ nodes, ways to cut an $(n+2)$-sided polygon into
@@ -70,7 +70,7 @@ The same flip counts prefixes that stay ahead, the ballot numbers: strings with 
 $b \le a$ downs in which ups never fall behind number $\binom{a+b}{b} - \binom{a+b}{b-1}$.</p>
 
 <h3 id="computing">Computing, Ranking and Sampling</h3>
-<ul>
+<ul data-cue="1">
 <li><em>Exact values</em>: $C_{k+1} = C_k \cdot \frac{2(2k+1)}{k+2}$, which always divides
 exactly. $C_{1000}$ has $598$ digits. They grow like $4^n / (n^{3/2}\sqrt\pi)$.</li>
 <li><em>Modulo a prime</em> $p &gt; 2n$: factorials and one
@@ -257,10 +257,8 @@ caRank();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">1, 1, 2, 5, 14, 42, 132</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Cₙ = C(2n, n) / (n + 1)</text></svg><figcaption>Catalan numbers count everything that splits at its first return.</figcaption></figure>
-<figure class="cue" data-section="one-object-three-ways"><svg class="fig" viewBox="0 0 220 105" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="93.0" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="93.0" y1="53.0" x2="110.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="93.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="76.0" cy="74.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="74.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="78.0" font-size="11" text-anchor="middle">c</text><circle cx="93.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="93.0" y="48.0" font-size="11" text-anchor="middle">b</text><circle cx="144.0" cy="44.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="144.0" y="48.0" font-size="11" text-anchor="middle">d</text><circle cx="118.5" cy="14.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="118.5" y="18.0" font-size="11" text-anchor="middle">a</text><text x="110.0" y="97.0" font-size="11" text-anchor="middle" fill="gray">( A ) B</text></svg><figcaption>A balanced string ( A ) B is a binary tree: A on the left, B on the right.</figcaption></figure>
-<figure class="cue" data-section="the-reflection"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="36.7" x2="208.0" y2="36.7" stroke="#999999" stroke-width="1"/><polyline points="12.0,36.7 44.7,10.0 77.3,36.7 110.0,63.3 142.7,36.7 175.3,10.0 208.0,36.7" fill="none" stroke="black" stroke-width="1.8"/><polyline points="110.0,63.3 142.7,90.0 175.3,63.3 208.0,90.0" fill="none" stroke="blue" stroke-width="1.8" stroke-dasharray="4 3"/></svg><figcaption>Reflect a bad path after its first touch of −1: it ends at −2.</figcaption></figure>
-<figure class="cue" data-section="computing"><svg class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">Cₖ₊₁ = Cₖ · 2(2k+1)/(k+2)</text></svg><figcaption>One exact product per term; ballot numbers rank and unrank.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 68" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">1, 1, 2, 5, 14, 42, 132</text><text x="110.0" y="50.0" font-size="13" text-anchor="middle">Cₙ = C(2n, n) / (n + 1)</text></svg><figcaption>Catalan numbers count everything that splits at its first return.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="computing"><svg data-kind="formula" class="fig" viewBox="0 0 220 43" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">Cₖ₊₁ = Cₖ · 2(2k+1)/(k+2)</text></svg><figcaption>One exact product per term; ballot numbers rank and unrank.</figcaption></figure>
 </aside>
 </article>
       </div>

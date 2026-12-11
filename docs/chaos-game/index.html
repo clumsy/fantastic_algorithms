@@ -49,7 +49,7 @@ or chance, though the method is nothing but chance.</p>
 <p>Each map takes the whole picture and shrinks it into one part of itself: the fern's main map makes the slightly smaller fern above the bottom leaflets, two others make those leaflets, and one squashes everything into the stem. The only picture that survives being replaced by its shrunken copies is the fern itself. To draw it, take any point and keep applying a randomly chosen map: every map pulls the point closer to the fern, so after a few steps it is on the fern for good, hopping around it and painting every part in turn.</p>
 
 <h3 id="the-attractor">The Attractor</h3>
-<p>Take maps $w_1, \dots, w_k$, each $w_i(x, y) = (ax + by + e,\ cx + dy + f)$
+<p data-cue="0">Take maps $w_1, \dots, w_k$, each $w_i(x, y) = (ax + by + e,\ cx + dy + f)$
 with a matrix that shrinks distances by some factor below $1$. The
 <em>Hutchinson operator</em> sends a set $S$ to
 $W(S) = w_1(S) \cup \dots \cup w_k(S)$. It shrinks the Hausdorff distance
@@ -200,8 +200,7 @@ cgRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="58.0" cy="112.0" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="162.0" cy="112.0" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="21.5" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="84.0" cy="67.3" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="136.0" cy="67.3" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="112.0" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="96.5" cy="44.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="122.5" cy="44.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="70.5" cy="89.1" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="148.5" cy="89.1" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="89.1" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="84.0" cy="112.0" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="136.0" cy="112.0" r="2.0" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Jump halfway to a random corner, again and again: Sierpiński's triangle.</figcaption></figure>
-<figure class="cue" data-section="the-attractor"><svg class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">x ← fᵢ(x), i random</text></svg><figcaption>Random contractions pull every point onto the attractor.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-attractor"><svg data-kind="formula" class="fig" viewBox="0 0 220 46" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="17" text-anchor="middle" font-style="italic">x ← fᵢ(x), i random</text></svg><figcaption>Random contractions pull every point onto the attractor.</figcaption></figure>
 </aside>
 </article>
       </div>

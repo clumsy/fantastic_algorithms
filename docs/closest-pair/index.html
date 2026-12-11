@@ -58,7 +58,7 @@ check finds. Drag the points to move the line and the strip, click to
 add a point, double-click to remove one.</p>
 
 <h3 id="the-strip">The Strip</h3>
-<p>The strip can still hold every point, so comparing all pairs in it
+<p data-cue="0">The strip can still hold every point, so comparing all pairs in it
 would be quadratic again. Sort the strip by $y$ and compare each point
 only with the points above it that are less than $d$ higher. Those lie
 in a $2d \times d$ rectangle, and within each half of the rectangle,
@@ -220,9 +220,7 @@ cpRun(); cpFigInit(); cpGrowth();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="112.1" y1="54.8" x2="118.3" y2="49.6" stroke="red" stroke-width="1.6"/><circle cx="68.4" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="84.0" cy="28.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="112.1" cy="54.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="118.3" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="136.0" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="23.6" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The two nearest of n points in O(n log n).</figcaption></figure>
-<figure class="cue" data-section="divide"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="112.0" x2="110.0" y2="8.0" stroke="gray" stroke-width="1.6"/><circle cx="68.4" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="84.0" cy="28.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="112.1" cy="54.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="118.3" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="136.0" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="23.6" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Split by x, solve each half, then look across the middle.</figcaption></figure>
-<figure class="cue" data-section="the-strip"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">≤ 7 neighbours</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">in the strip</text></svg><figcaption>Inside the strip each point needs only its next few neighbours by y.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="the-strip"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">≤ 7 neighbours</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">in the strip</text></svg><figcaption>Inside the strip each point needs only its next few neighbours by y.</figcaption></figure>
 </aside>
 </article>
       </div>

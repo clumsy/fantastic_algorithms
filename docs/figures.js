@@ -21,7 +21,7 @@
         }).catch(function () { /* keep the image */ });
     }
     document.addEventListener('DOMContentLoaded', function () {
-        var imgs = document.querySelectorAll('article img[src$=".svg"]');
+        var imgs = document.querySelectorAll('article img[src$=".svg"], .cue-column img[src$=".svg"]');   // margin cues too
         for (var i = 0; i < imgs.length; i++) inline(imgs[i]);
     });
 })();

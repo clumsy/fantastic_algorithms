@@ -51,7 +51,7 @@ checking corners at the two ends of a list.</p>
 <p>Each rule cuts the plane in two and keeps one side. Walk around the rules in order of the direction they face, the same order in which they would appear around the edge of the answer. Keep a list of the rules that still form part of the edge; when a new rule cuts off the corner where the last two meet, the last one no longer matters, so drop it, and check the other end of the list the same way.</p>
 
 <h3 id="sorting-by-angle">Sorting by Angle</h3>
-<p>Represent each half-plane by a directed line, with the allowed side on
+<p data-cue="0">Represent each half-plane by a directed line, with the allowed side on
 its left, and sort the lines by the angle of their direction. Around the
 boundary of the final convex region the edges appear in exactly this
 angular order, so the region can be built by scanning the sorted lines
@@ -207,8 +207,7 @@ hpInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="78.8,91.2 141.2,86.0 146.4,39.2 99.6,23.6 73.6,54.8" fill="none" stroke="red" stroke-width="1.8"/><circle cx="78.8" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="141.2" cy="86.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="146.4" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="23.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="54.8" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The region satisfying many linear inequalities, in O(n log n).</figcaption></figure>
-<figure class="cue" data-section="sorting-by-angle"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">sort by angle</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">a deque of edges</text></svg><figcaption>Sort the half-planes by angle and keep a deque of the useful ones.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="sorting-by-angle"><svg data-kind="formula" class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">sort by angle</text><text x="110.0" y="51.0" font-size="14" text-anchor="middle">a deque of edges</text></svg><figcaption>Sort the half-planes by angle and keep a deque of the useful ones.</figcaption></figure>
 </aside>
 </article>
       </div>

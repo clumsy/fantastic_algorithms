@@ -32,7 +32,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Kahan's compensated summation, which adds a long
+<p data-cue="0">This post describes Kahan's compensated summation, which adds a long
 list of floating-point numbers with an error that does not grow with
 the length of the list. It costs four floating-point operations per
 term instead of one, and fits in five lines. I'm fond of it because it
@@ -55,7 +55,7 @@ proportion to the number of terms:</p>
 because each step's rounding error is fed back into the next.</p>
 
 <h3 id="the-compensation">The Compensation</h3>
-<p>Keep a second variable $c$ holding the part of the sum that was lost
+<p data-cue="1">Keep a second variable $c$ holding the part of the sum that was lost
 so far, negated. For each term $x$:</p>
 <pre><code>y = x - c          # the term, plus what was lost last time
 t = s + y          # the low bits of y are lost here...
@@ -75,7 +75,7 @@ relative to $\sum |x_i|$ was $7 \times 10^{-18}$, against $2 \times
 10^{-16}$ for the naive loop.</p>
 
 <h3 id="neumaier">Neumaier's Variant</h3>
-<p>Kahan's version assumes the running sum is larger than each term. It
+<p data-cue="2">Kahan's version assumes the running sum is larger than each term. It
 fails when a term is bigger than the sum, for example on $1, 10^{100},
 1, -10^{100}$, where it returns $0$ instead of $2$. Neumaier's variant
 checks which operand is larger and computes the lost part accordingly,
@@ -218,9 +218,9 @@ repeat();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" fill="red" font-style="italic">1e16 + 1 − 1e16 = 0</text></svg><figcaption>Adding many floats loses the small ones; a second variable keeps them.</figcaption></figure>
-<figure class="cue" data-section="the-compensation"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">c = (t − s) − y</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">the part of y that was lost</text></svg><figcaption>Recover the rounding error of each addition and feed it into the next.</figcaption></figure>
-<figure class="cue" data-section="neumaier"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">|s| ≥ |x| ? … : …</text></svg><figcaption>Neumaier's variant also handles terms larger than the running sum.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" fill="red" font-style="italic">1e16 + 1 − 1e16 = 0</text></svg><figcaption>Adding many floats loses the small ones; a second variable keeps them.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-compensation"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">c = (t − s) − y</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">the part of y that was lost</text></svg><figcaption>Recover the rounding error of each addition and feed it into the next.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="neumaier"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">|s| ≥ |x| ? … : …</text></svg><figcaption>Neumaier's variant also handles terms larger than the running sum.</figcaption></figure>
 </aside>
 </article>
       </div>

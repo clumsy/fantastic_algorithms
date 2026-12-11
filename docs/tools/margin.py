@@ -1,12 +1,15 @@
 """Write each post's margin cues (from cues.py) into its page, for cue.js to show beside the text.
 
-A cue belongs to a section heading: a small drawing (an SVG string from cuelib.py) or one of the post's own
-small figures ("move:img/name.svg"), and a one-line caption. The cues go into a hidden <aside class="cues">
-at the end of the article. A moved figure is also wrapped in <div class="cue-moved"> where it stands, so
-that when the margin is shown the figure appears there instead, and when it is not (narrow screens, print)
-it stays in the text.
+A cue belongs to a paragraph: cue.js draws it in the right margin level with that paragraph. A cue is
+(section, drawing, caption) or (section, drawing, caption, anchor). The drawing is an SVG string from
+cuelib.py, or "move:img/name.svg" for one of the post's own small figures in that section, which then leaves
+the text while the margin is shown (it is wrapped in <div class="cue-moved"> where it stands) instead of being
+shown twice. A drawn cue may not share a section with a figure that stays in the text; a formula may. The anchor is a piece of the paragraph's text; without one, a cue goes beside the first paragraph
+of its section, and a moved figure beside the paragraph just before it, the one that introduces it.
 
-Idempotent: the aside and the wrappers are rebuilt on every run, so cues.py is the source.
+The paragraph gets data-cue="k" and the cue data-anchor="k"; the cues go into a hidden <aside class="cues"> at
+the end of the article. Idempotent: the aside, the wrappers and the marks are rebuilt on every run, so cues.py
+is the source.
 """
 import html
 import os
@@ -18,6 +21,8 @@ DOCS = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 from cues import CUES   # noqa: E402
 
+BLOCK = re.compile(r'<(p|ul|ol|pre)(\s[^>]*)?>', re.S)
+
 index = open(os.path.join(DOCS, "index.html")).read()
 slugs = re.findall(r'<li><a href="([^"/]+)/index.html">', index)
 missing = [s for s in slugs if s not in CUES]
@@ -27,33 +32,74 @@ if unknown:
 if missing:
     sys.exit(f"cues.py: no cues for {len(missing)} posts: {', '.join(missing[:12])}{' ...' if len(missing) > 12 else ''}")
 
+
+def plain(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
 done = 0
 for slug in slugs:
     path = os.path.join(DOCS, slug, "index.html")
     h = open(path).read()
     h2 = re.sub(r'\n?<aside class="cues" hidden>.*?</aside>\n?', "\n", h, flags=re.S)
     h2 = re.sub(r'<div class="cue-moved" data-section="[^"]*">(.*?)</div><!-- /cue-moved -->', r"\1", h2, flags=re.S)
-    ids = re.findall(r'<h3 id="([^"]+)"', h2)
+    h2 = re.sub(r' data-cue="\d+"', "", h2)
     items = []
-    for section, drawing, caption in CUES[slug]:
-        if section not in ids:
+    for k, cue in enumerate(CUES[slug]):
+        section, drawing, caption = cue[:3]
+        anchor = cue[3] if len(cue) > 3 else None
+        hs = h2.find(f'<h3 id="{section}"')
+        if hs < 0:
             sys.exit(f"{slug}: cues.py names a section that is not in the post: {section}")
+        he = h2.find("<h3 id=", hs + 10)
+        he = he if he >= 0 else h2.rindex("</article>")
         if drawing.startswith("move:"):
             src = drawing[5:]
             m = re.search(r'<img src="' + re.escape(src) + r'"[^>]*>', h2)
-            if not m:
-                sys.exit(f"{slug}: no figure {src} to move into the margin")
+            if not m or not hs < m.start() < he:
+                sys.exit(f"{slug}: no figure {src} in section {section} to move into the margin")
             img = m.group(0)
-            at = h2.rfind('<h3 id="', 0, m.start())
-            home = h2[at + 8:h2.index('"', at + 8)] if at >= 0 else None
-            if home != section:
-                sys.exit(f"{slug}: {src} is in section {home}, so it can only move into that section's cue, not {section}")
-            h2 = h2[:m.start()] + f'<div class="cue-moved" data-section="{section}">{img}</div><!-- /cue-moved -->' + h2[m.end():]
+            wrapped = f'<div class="cue-moved" data-section="{section}">{img}</div><!-- /cue-moved -->'
+            h2 = h2[:m.start()] + wrapped + h2[m.end():]
+            he += len(wrapped) - len(img)
             alt = re.search(r'alt="([^"]*)"', img)
             drawing = f'<img src="{src}" alt="{alt.group(1) if alt else ""}" style="display: block; width: 100%;"/>'
+            blocks = [b for b in BLOCK.finditer(h2, hs, m.start())]
+            if anchor is None:
+                if not blocks:
+                    sys.exit(f"{slug}: nothing before {src} in its section to put it beside")
+                target = blocks[-1]
+            else:
+                target = None
         elif not drawing.startswith("<svg"):
             sys.exit(f"{slug}: a cue must be an SVG or move:img/...")
-        items.append(f'<figure class="cue" data-section="{section}">{drawing}<figcaption>{html.escape(caption, quote=False)}</figcaption></figure>')
+        else:
+            # a drawing must not repeat a figure that stays in the text: only formulas may sit beside one
+            if 'data-kind="formula"' not in drawing.split(">", 1)[0] and re.search(r'<img src="img/', h2[hs:he]):
+                stays = [m.group(1) for m in re.finditer(r'<img src="(img/[^"]+)"', h2[hs:he])
+                         if f'<div class="cue-moved" data-section="{section}"><img src="{m.group(1)}"' not in h2[hs:he]]
+                if stays:
+                    sys.exit(f"{slug}: a drawn cue in {section}, beside its figure {stays[0]}, would show the idea twice")
+            target = None
+        if target is None:
+            blocks = list(BLOCK.finditer(h2, hs, he))
+            if anchor is not None:
+                ends = [h2.find(f"</{b.group(1)}>", b.end()) for b in blocks]
+                hits = [b for b, e in zip(blocks, ends) if anchor in plain(h2[b.end():e])]
+                if len(hits) != 1:
+                    sys.exit(f"{slug}: cue anchor {anchor!r} matches {len(hits)} paragraphs in {section}")
+                target = hits[0]
+            elif blocks:
+                target = blocks[0]
+            else:
+                sys.exit(f"{slug}: section {section} has no paragraph for its cue")
+        tag = target.group(0)
+        if "data-cue=" in tag:
+            sys.exit(f"{slug}: two cues for the same paragraph in {section}; give one an anchor")
+        h2 = h2[:target.start()] + tag[:-1].rstrip("/") + f' data-cue="{k}">' + h2[target.end():]
+        items.append((target.start(), f'<figure class="cue" data-anchor="{k}" data-section="{section}">{drawing}'
+                      f'<figcaption>{html.escape(caption, quote=False)}</figcaption></figure>'))
+    items = [f for _, f in sorted(items)]          # in page order, so cue.js stacks them top to bottom
     aside = '<aside class="cues" hidden>\n' + "\n".join(items) + "\n</aside>\n"
     k = h2.rindex("</article>")
     h2 = h2[:k].rstrip("\n") + "\n" + aside + h2[k:]

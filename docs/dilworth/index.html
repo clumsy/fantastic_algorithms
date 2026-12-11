@@ -49,7 +49,7 @@ elements.</p>
 <p>Covering elements with chains is the same as choosing, for some elements, which element comes next in their chain. Each such choice merges two chains into one, so the fewest chains come from making as many choices as possible, which is a maximum matching. The leftover structure of the matching points at an equally large set of mutually incomparable elements, proving that no fewer chains could work.</p>
 
 <h3 id="chains-and-antichains">Chains and Antichains</h3>
-<p>Order points in the plane by dominance: $(x_1, y_1) \leq (x_2, y_2)$
+<p data-cue="0">Order points in the plane by dominance: $(x_1, y_1) \leq (x_2, y_2)$
 when $x_1 \leq x_2$ and $y_1 \leq y_2$. A chain is then a staircase
 going up and to the right, and an antichain is a set of points none of
 which is above and to the right of another. These ten points need three
@@ -61,7 +61,7 @@ always exists: some antichain is as large as the minimum number of
 chains.</p>
 
 <h3 id="matching">Matching</h3>
-<p>Make a bipartite graph with a left and a right copy of every element,
+<p data-cue="1">Make a bipartite graph with a left and a right copy of every element,
 and an edge from $u$ on the left to $v$ on the right whenever $u < v$.
 A matching chooses, for some elements, a successor, with no element
 used as a successor twice: exactly a set of chains, stitched by the
@@ -174,9 +174,8 @@ dwRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="68.4" y1="91.2" x2="89.2" y2="60.0" stroke="red" stroke-width="1.6"/><line x1="89.2" y1="60.0" x2="99.6" y2="18.4" stroke="red" stroke-width="1.6"/><line x1="110.0" y1="80.8" x2="130.8" y2="39.2" stroke="blue" stroke-width="1.6"/><line x1="130.8" y1="39.2" x2="151.6" y2="60.0" stroke="#dddddd" stroke-width="1.6"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="89.2" cy="60.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="130.8" cy="39.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="60.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The fewest chains that cover a partial order = the largest antichain.</figcaption></figure>
-<figure class="cue" data-section="chains-and-antichains"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">min chains = max antichain</text></svg><figcaption>Elements that cannot be compared need separate chains.</figcaption></figure>
-<figure class="cue" data-section="matching"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">chains = n − max matching</text></svg><figcaption>Split each element into two copies; a matching links chain neighbours.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="chains-and-antichains"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">min chains = max antichain</text></svg><figcaption>Elements that cannot be compared need separate chains.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="matching"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">chains = n − max matching</text></svg><figcaption>Split each element into two copies; a matching links chain neighbours.</figcaption></figure>
 </aside>
 </article>
       </div>

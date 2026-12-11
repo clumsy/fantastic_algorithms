@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to solve the recurrences that divide and
+<p data-cue="0">This post describes how to solve the recurrences that divide and
 conquer produces. An algorithm splits a problem of size $n$ into $a$
 subproblems of size $n/b$ and spends $f(n)$ on splitting and combining,
 so its time is $T(n) = a\,T(n/b) + f(n)$. The <em>master theorem</em>
@@ -62,7 +62,7 @@ term. So only three things can happen:</p>
 <img src="img/levels.svg" alt="the cost of each level of the recursion tree for n = 64, drawn as bars: for 3T(n/2) + n the bars grow from 64 to 729 at the leaves, total 2059; for 2T(n/2) + n all seven are 64, total 448; for 2T(n/2) + n squared they shrink from 4096 at the root to 64, total 8128" style="display: block; width: 95%; margin: 2em auto;"/>
 
 <h3 id="the-three-cases">The Three Cases</h3>
-<p>Let $c = \log_b a$, the exponent of the number of leaves.</p>
+<p data-cue="1">Let $c = \log_b a$, the exponent of the number of leaves.</p>
 <ul>
 <li><em>Leaves dominate</em>: if $f(n) = O(n^{c - \epsilon})$ for some
 $\epsilon &gt; 0$, the level costs grow towards the bottom and
@@ -222,9 +222,8 @@ mtRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">T(n) = a T(n/b) + f(n)</text></svg><figcaption>Solve divide-and-conquer recurrences by comparing levels.</figcaption></figure>
-<figure class="cue" data-section="the-recursion-tree"><svg class="fig" viewBox="0 0 220 105" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="53.0" x2="59.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="53.0" x2="161.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="76.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><rect x="47.5" y="65.0" width="23.0" height="18.0" fill="white" stroke="black" stroke-width="1.2" rx="9"/><text x="59.0" y="77.6" font-size="10" text-anchor="middle">n/4</text><rect x="81.5" y="65.0" width="23.0" height="18.0" fill="white" stroke="black" stroke-width="1.2" rx="9"/><text x="93.0" y="77.6" font-size="10" text-anchor="middle">n/4</text><rect x="64.5" y="35.0" width="23.0" height="18.0" fill="white" stroke="black" stroke-width="1.2" rx="9"/><text x="76.0" y="47.6" font-size="10" text-anchor="middle">n/2</text><rect x="115.5" y="65.0" width="23.0" height="18.0" fill="white" stroke="black" stroke-width="1.2" rx="9"/><text x="127.0" y="77.6" font-size="10" text-anchor="middle">n/4</text><rect x="149.5" y="65.0" width="23.0" height="18.0" fill="white" stroke="black" stroke-width="1.2" rx="9"/><text x="161.0" y="77.6" font-size="10" text-anchor="middle">n/4</text><rect x="132.5" y="35.0" width="23.0" height="18.0" fill="white" stroke="black" stroke-width="1.2" rx="9"/><text x="144.0" y="47.6" font-size="10" text-anchor="middle">n/2</text><circle cx="110.0" cy="14.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><text x="110.0" y="18.0" font-size="11" text-anchor="middle">n</text><text x="110.0" y="97.0" font-size="11" text-anchor="middle" fill="gray">each level costs n</text></svg><figcaption>Each level of the recursion tree costs the same: n log n in total.</figcaption></figure>
-<figure class="cue" data-section="the-three-cases"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">leaves win, tie, root wins</text></svg><figcaption>Compare f(n) with n^(log_b a): the leaves, every level, or the root dominates.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="introduction"><svg data-kind="formula" class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="16" text-anchor="middle" font-style="italic">T(n) = a T(n/b) + f(n)</text></svg><figcaption>Solve divide-and-conquer recurrences by comparing levels.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-three-cases"><svg data-kind="formula" class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="15" text-anchor="middle" font-style="italic">leaves win, tie, root wins</text></svg><figcaption>Compare f(n) with n^(log_b a): the leaves, every level, or the root dominates.</figcaption></figure>
 </aside>
 </article>
       </div>

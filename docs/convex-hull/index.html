@@ -46,7 +46,7 @@ because the whole test is the sign of one cross product.</p>
 <p>Sort the points from left to right and walk along them, keeping a chain that must always turn the same way. When a new point would make the chain bend inwards, the previous point cannot be on the hull, so drop it. One pass builds the bottom of the hull and a pass back builds the top.</p>
 
 <h3 id="turning-left">Turning Left</h3>
-<p>For three points $o$, $a$, $b$, the cross product $(a - o) \times (b
+<p data-cue="0">For three points $o$, $a$, $b$, the cross product $(a - o) \times (b
 - o) = (a_x - o_x)(b_y - o_y) - (a_y - o_y)(b_x - o_x)$ is positive when
 the path $o \to a \to b$ turns left, negative when it turns right, and
 zero when the points are collinear. Sort the points by $x$, breaking
@@ -63,7 +63,7 @@ zero" as the popping test drops collinear points from the hull, keeping
 only its corners.</p>
 
 <h3 id="rotating-calipers">Rotating Calipers</h3>
-<p>The farthest pair of points is a pair of hull vertices. Rotate a pair
+<p data-cue="1">The farthest pair of points is a pair of hull vertices. Rotate a pair
 of parallel lines around the hull, one touching each side: for each
 hull edge in turn, advance a second pointer to the vertex farthest from
 that edge, which only ever moves forward. Each such antipodal pair is a
@@ -235,9 +235,8 @@ chRandom(30, true); hullInit();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-section="introduction"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.4,80.8 89.2,18.4 130.8,13.2 151.6,70.4 120.4,101.6" fill="none" stroke="red" stroke-width="1.8"/><circle cx="68.4" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="89.2" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="60.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="130.8" cy="13.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="70.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The convex hull of n points in O(n log n).</figcaption></figure>
-<figure class="cue" data-section="turning-left"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">cross(b − a, c − b) &gt; 0</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">keep turning left</text></svg><figcaption>Sort by x and pop every point that makes a right turn.</figcaption></figure>
-<figure class="cue" data-section="rotating-calipers"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.4,80.8 89.2,18.4 130.8,13.2 151.6,70.4 120.4,101.6" fill="none" stroke="red" stroke-width="1.8"/><line x1="68.4" y1="80.8" x2="130.8" y2="13.2" stroke="blue" stroke-width="1.6"/><circle cx="68.4" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="89.2" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="130.8" cy="13.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="70.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Rotating calipers walk the hull once to find its diameter or width.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="turning-left"><svg data-kind="formula" class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><text x="110.0" y="26.0" font-size="14" text-anchor="middle" font-style="italic">cross(b − a, c − b) &gt; 0</text><text x="110.0" y="49.0" font-size="12" text-anchor="middle">keep turning left</text></svg><figcaption>Sort by x and pop every point that makes a right turn.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="rotating-calipers"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.4,80.8 89.2,18.4 130.8,13.2 151.6,70.4 120.4,101.6" fill="none" stroke="red" stroke-width="1.8"/><line x1="68.4" y1="80.8" x2="130.8" y2="13.2" stroke="blue" stroke-width="1.6"/><circle cx="68.4" cy="80.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="89.2" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="130.8" cy="13.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="70.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Rotating calipers walk the hull once to find its diameter or width.</figcaption></figure>
 </aside>
 </article>
       </div>
