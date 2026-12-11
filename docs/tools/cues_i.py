@@ -391,4 +391,6 @@ CUES = {
     'Keep the corners on one side, add the points where edges cross the line.'),
 "walsh-hadamard": I(cells([[B, B, B, B], [B, Rd, B, Rd], [B, B, Rd, Rd], [B, Rd, Rd, B]], size=20),
     'The Hadamard matrix: every row a pattern of plus and minus signs, all at right angles.'),
+"paillier": I(cells([[B, B, Rd, Rd], [G, G, None, None], [Pu, Pu, Rd, Rd]], size=18),
+    'Multiply the masked ciphertexts: the hidden numbers add.'),
 }

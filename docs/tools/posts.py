@@ -677,4 +677,7 @@ POSTS = [
     ('walsh-hadamard', 'The Walsh-Hadamard Transform',
      'The Fourier transform on bit vectors in n 2^n additions: one (a + b, a − b) butterfly per bit, XOR convolution and XOR powers for counting, the AND and OR variants, and the Walsh spectrum that measures how linear an S-box is.',
      ['transforms', 'numeric']),
+    ('paillier', 'Paillier: Adding Encrypted Numbers',
+     'Public-key encryption where multiplying two ciphertexts adds the numbers inside: the scheme modulo n², why the r^n mask hides and λ removes it, encrypted tallies and dot products, and how it compares with RSA, ElGamal and secret sharing.',
+     ['cryptography', 'numeric']),
 ]

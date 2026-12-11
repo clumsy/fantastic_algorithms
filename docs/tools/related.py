@@ -358,4 +358,6 @@ PAIRS = [
     ('walsh-hadamard', 'subset-convolution', 'the zeta transform, the same butterfly for OR convolution', 'the XOR convolution, the same butterfly with a minus sign'),
     ('walsh-hadamard', 'johnson-lindenstrauss', 'the fast JL transform, which uses a Hadamard transform to spread a vector out', 'the Hadamard transform behind the fast JL transform'),
     ('walsh-hadamard', 'sprague-grundy', 'Nim, whose losing positions have XOR 0', 'counting Nim positions with a given XOR in one transform'),
+    ('paillier', 'shamir-secret-sharing', 'adding numbers no one sees by sharing them instead of encrypting them', 'adding encrypted numbers with a single key holder'),
+    ('paillier', 'diffie-hellman', 'the group where ElGamal, the multiplicative homomorphic cousin, lives', None),
 ]

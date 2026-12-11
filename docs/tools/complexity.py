@@ -672,6 +672,9 @@ TEXT = {
 "walsh-hadamard": (
  "$O(N \\log N)$ additions for $N = 2^n$ entries, with no multiplications; $O(N \\log N)$ for an XOR or AND convolution and $O(N \\log N + N \\log k)$ for a $k$-th XOR power.",
  "$O(N)$: the transform runs in place."),
+"paillier": (
+ "One modular exponentiation modulo $n^2$ to encrypt or decrypt, $O(k^3)$ for a $k$-bit key with schoolbook multiplication; one multiplication modulo $n^2$ to add two ciphertexts.",
+ "$O(k)$ bits per key and per ciphertext: a ciphertext is twice as long as the key."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -900,4 +903,5 @@ SHORT = {
 "planar-faces": ("$O(E \\log E)$; $O(\\log n)$ per query", "$O(n^2)$, or $O(n)$ persistent"),
 "polygon-operations": ("$O(n)$; $O(N^2 \\log N)$ union", "$O(n)$"),
 "walsh-hadamard": ("$O(N \\log N)$", "$O(N)$"),
+"paillier": ("$O(k^3)$ per encryption", "$O(k)$"),
 }

@@ -216,4 +216,5 @@ PREREQS = [
     ('planar-faces', 'dot-and-cross', 'the exact angle sort and the orientation test'),
     ('polygon-operations', 'polygon-area', 'the shoelace sum over the edges'),
     ('walsh-hadamard', 'fft', 'transform, multiply pointwise, transform back'),
+    ('paillier', 'rsa', "a modulus n = p q, Carmichael's λ, and modular inverses"),
 ]

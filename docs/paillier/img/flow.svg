@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="640pt" height="230pt" viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect x="10" y="20" width="150" height="56" fill="#e8eeff" stroke="blue" stroke-width="1.5"/>
+<text x="85.0" y="44.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">Alice: a = 17</text>
+<text x="85.0" y="64.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">E(a) = c₁</text>
+<rect x="10" y="150" width="150" height="56" fill="#e8eeff" stroke="blue" stroke-width="1.5"/>
+<text x="85.0" y="174.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">Bob: b = 25</text>
+<text x="85.0" y="194.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">E(b) = c₂</text>
+<rect x="240" y="85" width="170" height="60" fill="#f2f2f2" stroke="#555555" stroke-width="1.5"/>
+<text x="325.0" y="111.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="#555555">server: c₁ · c₂ mod n²</text>
+<text x="325.0" y="131.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="#555555">reads neither</text>
+<rect x="490" y="85" width="140" height="60" fill="#e6f4e6" stroke="darkgreen" stroke-width="1.5"/>
+<text x="560.0" y="111.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="darkgreen">key holder:</text>
+<text x="560.0" y="131.0" text-anchor="middle" font-family="Times,serif" font-size="16" fill="darkgreen">D(c₁ c₂) = 42</text>
+<path d="M160,48 L240,100" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+<path d="M160,178 L240,130" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+<path d="M410,115 L490,115" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+<text x="200" y="60" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">c₁</text>
+<text x="200" y="176" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">c₂</text>
+<text x="450" y="106" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">E(a + b)</text>
+</svg>
