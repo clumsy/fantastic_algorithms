@@ -46,6 +46,14 @@ the Koch curve at $1.257$, the Sierpiński triangle, sampled by the chaos
 game, at $1.61$ against $\log 3/\log 2 \approx 1.585$, and the trace of a
 long random walk at $1.78$, on its way to the plane-filling $2$ of
 Brownian motion.</p>
+<p>Fractal terrain can be checked the same way. A height profile made by
+midpoint displacement, the one-dimensional form of the
+<a href="../diamond-square/index.html">diamond-square</a> algorithm, has
+roughness $H$ and a graph of dimension $2 - H$. Averaged over four profiles
+of $4{,}097$ heights, box counting measured $1.61$, $1.43$ and $1.22$ for
+$H = 0.2$, $0.5$ and $0.8$, against $1.8$, $1.5$ and $1.2$. The rough
+profiles come out low, because the finest boxes are close to the spacing
+of the heights, where every curve looks straight.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>box_dimension(points, sizes) {
@@ -73,10 +81,10 @@ function bcRun() {
     if (b <= a) { document.getElementById('bcnote').textContent = 'The smallest box must be smaller than the largest.'; return; }
     if (kind !== bcKind) {
         bcKind = kind;
-        bcPts = kind === 'koch' ? kochCurve(7) : kind === 'sierpinski' ? sierpinski(200000) : kind === 'cantor' ? cantorDust(6) : kind === 'walk' ? brownianPath(300000) : sierpinski(2000);
+        bcPts = kind === 'koch' ? kochCurve(7) : kind === 'sierpinski' ? sierpinski(200000) : kind === 'cantor' ? cantorDust(6) : kind === 'walk' ? brownianPath(300000) : kind === 'rough' ? midpointProfile(12, 0.3, 7) : kind === 'smooth' ? midpointProfile(12, 0.7, 7) : sierpinski(2000);
     }
     const base = kind === 'cantor' && document.getElementById('bc3').checked ? 3 : 2, sizes = dyadic(a, b, base), counts = boxCounts(bcPts, sizes), D = fitDimension(counts);
-    const exact = { koch: Math.log(4) / Math.log(3), sierpinski: Math.log(3) / Math.log(2), cantor: 2 * Math.log(2) / Math.log(3), walk: 2, few: Math.log(3) / Math.log(2) }[kind];
+    const exact = { koch: Math.log(4) / Math.log(3), sierpinski: Math.log(3) / Math.log(2), cantor: 2 * Math.log(2) / Math.log(3), walk: 2, few: Math.log(3) / Math.log(2), rough: 1.7, smooth: 1.3 }[kind];
     const mid = sizes[Math.floor(sizes.length / 2)], k = Math.round(1 / mid), seen = new Set(), S = 240;
     let svg = '<svg viewBox="0 0 490 260" width="490" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
     for (const [x, y] of bcPts) { const i = Math.min(k - 1, Math.floor(x * k)), j = Math.min(k - 1, Math.floor(y * k)), key = i * k + j; if (!seen.has(key)) { seen.add(key); if (k <= 256) svg += '<rect x="' + (5 + i * S / k).toFixed(2) + '" y="' + (5 + S - (j + 1) * S / k).toFixed(2) + '" width="' + (S / k).toFixed(2) + '" height="' + (S / k).toFixed(2) + '" fill="blue" fill-opacity="0.18"/>'; } }
@@ -94,7 +102,7 @@ function bcRun() {
 '''
 demo_html = r'''
 <div id="demo">
-  <label>set <select id="bck" onchange="bcRun()"><option value="koch">Koch curve</option><option value="sierpinski">Sierpiński triangle (chaos game)</option><option value="cantor">Cantor dust</option><option value="walk">random walk</option><option value="few">Sierpiński, only 2,000 points</option></select></label><br/>
+  <label>set <select id="bck" onchange="bcRun()"><option value="koch">Koch curve</option><option value="sierpinski">Sierpiński triangle (chaos game)</option><option value="cantor">Cantor dust</option><option value="walk">random walk</option><option value="rough">terrain profile, H = 0.3</option><option value="smooth">terrain profile, H = 0.7</option><option value="few">Sierpiński, only 2,000 points</option></select></label><br/>
   <label>largest box 1/2<sup>k</sup>, k = <select id="bca" onchange="bcRun()"><option>1</option><option selected>2</option><option>3</option></select></label>
   <label>smallest box, k = <select id="bcb" onchange="bcRun()"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>10</option><option>12</option></select></label>
   <label><input type="checkbox" id="bc3" onchange="bcRun()"/> powers of 3 instead (for the Cantor dust)</label>

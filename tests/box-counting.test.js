@@ -19,5 +19,9 @@ module.exports = C => {
     // a random walk's trace fills more of the plane than a line
     const bw = D(C.brownianPath(400000), 3, 8);
     ok(bw > 1.4, 'Brownian ' + bw);
-    return 'fitted dimensions: line ' + r.line.toFixed(3) + ', filled square ' + r.square.toFixed(3) + ', Koch curve ' + r.koch.toFixed(3) + ' (1.262), Sierpinski triangle ' + r.sierpinski.toFixed(3) + ' (1.585), Cantor dust ' + r.cantor.toFixed(3) + ' (1.262) with boxes in powers of 1/3, but ' + r.cantor2.toFixed(3) + ' with powers of 1/2, random-walk trace ' + bw.toFixed(2) + '; with too few points the count saturates at the number of points';
+    // midpoint-displacement profiles, the 1D form of diamond-square: rougher H gives a higher dimension, near 2 - H
+    const prof = [0.2, 0.5, 0.8].map(H => [1, 2, 3, 4].reduce((a, seed) => a + D(C.midpointProfile(12, H, seed), 2, 9), 0) / 4);
+    ok(prof[0] > prof[1] && prof[1] > prof[2], 'dimension falls as H rises ' + prof);
+    prof.forEach((d, i) => ok(Math.abs(d - (2 - [0.2, 0.5, 0.8][i])) < 0.2, 'near 2 - H ' + d));
+    return 'fitted dimensions: line ' + r.line.toFixed(3) + ', filled square ' + r.square.toFixed(3) + ', Koch curve ' + r.koch.toFixed(3) + ' (1.262), Sierpinski triangle ' + r.sierpinski.toFixed(3) + ' (1.585), Cantor dust ' + r.cantor.toFixed(3) + ' (1.262) with boxes in powers of 1/3, but ' + r.cantor2.toFixed(3) + ' with powers of 1/2, random-walk trace ' + bw.toFixed(2) + '; midpoint-displacement profiles with H = 0.2, 0.5, 0.8 measured ' + prof.map(d => d.toFixed(2)).join(', ') + ' (2 - H: 1.8, 1.5, 1.2); with too few points the count saturates at the number of points';
 };
