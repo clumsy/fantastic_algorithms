@@ -341,4 +341,6 @@ PAIRS = [
     ('random-number-generators', 'berlekamp-massey', 'the linear complexity test that catches xorshift', 'the linear generators whose output it exposes'),
     ('montgomery-multiplication', 'modular-inverse', 'inverses modulo a prime; n′ is an inverse modulo a power of two', "Montgomery's other trick, multiplication without division"),
     ('montgomery-multiplication', 'x25519', 'field arithmetic modulo 2²⁵⁵ − 19, where a special prime replaces REDC', None),
+    ('durand-kerner', 'gaussian-quadrature', 'the roots of Legendre polynomials, found one at a time by Newton', 'finding all roots of a polynomial at once'),
+    ('durand-kerner', 'fft', 'the roots of unity, the roots of z^n − 1', None),
 ]

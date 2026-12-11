@@ -648,6 +648,9 @@ TEXT = {
 "montgomery-multiplication": (
  "$O(s^2)$ word operations per product for an $s$-word modulus ($2s^2 + s$ multiplications), with no division; $O(\\log k)$ steps once to find $n'$ for a $k$-bit modulus.",
  "$O(s)$ words: the running sum is never more than two words longer than $n$."),
+"durand-kerner": (
+ "$O(n^2)$ per iteration for degree $n$; usually a few dozen iterations, converging quadratically (Aberth: cubically) near simple roots.",
+ "$O(n)$ for the guesses."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -868,4 +871,5 @@ SHORT = {
 "catalan-numbers": ("$O(n)$", "$O(n)$"),
 "random-number-generators": ("$O(1)$", "$O(1)$"),
 "montgomery-multiplication": ("$O(s^2)$", "$O(s)$"),
+"durand-kerner": ("$O(n^2)$ per iteration", "$O(n)$"),
 }

@@ -653,4 +653,7 @@ POSTS = [
     ('montgomery-multiplication', 'Montgomery Multiplication',
      "Multiply modulo an odd n without dividing by n: Montgomery form, REDC's shift instead of a division, n′ by Newton's method on bits, the word-by-word loop that crypto libraries use, and Barrett reduction for comparison.",
      ['numeric', 'cryptography']),
+    ('durand-kerner', 'Durand-Kerner: All Roots of a Polynomial',
+     "Find every complex root of a polynomial at once: guesses on a circle that move by p(z) over their distances to each other, Aberth's cubic refinement, when to stop, and why double roots and Wilkinson's polynomial are hard.",
+     ['numeric']),
 ]
