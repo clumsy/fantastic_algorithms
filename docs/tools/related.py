@@ -351,4 +351,6 @@ PAIRS = [
     ('circles', 'polygon-area', 'the shoelace sum that the circle-polygon area follows', 'the same edge-by-edge sum for the area a circle shares with a polygon'),
     ('manhattan-distance', 'closest-pair', 'the closest pair under ordinary distance', 'farthest pairs and spanning trees under street-grid distance'),
     ('manhattan-distance', 'delaunay', 'the Euclidean spanning tree, which lies inside the Delaunay triangulation', 'the spanning tree under Manhattan distance from an octant sweep'),
+    ('planar-faces', 'point-in-convex-polygon', 'the O(log n) test for a single convex face', 'locating a point among all the faces of a planar graph'),
+    ('planar-faces', 'delaunay', 'a triangulation, the planar graph whose faces are all triangles', 'the faces of any planar graph, and locating a point among them'),
 ]

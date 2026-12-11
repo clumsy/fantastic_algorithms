@@ -385,4 +385,6 @@ CUES = {
     'A tangent meets the radius at a right angle; everything else is Pythagoras.'),
 "manhattan-distance": I(points([(0.5, 0.5)], poly=[(0.5, 0.15), (0.85, 0.5), (0.5, 0.85), (0.15, 0.5)], hull_color=B, h=90),
     'The points at one street-grid step from a centre form a diamond.'),
+"planar-faces": I(graph("a:0,2 b:2,0 c:4,1 d:3,3 e:1,3 | a-b b-c c-d d-e e-a b-d b=red d=red", labels=False, h=90),
+    'Walk with a face on your left: each side of each edge borders exactly one face.'),
 }

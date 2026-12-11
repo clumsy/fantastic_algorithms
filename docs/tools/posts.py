@@ -668,4 +668,7 @@ POSTS = [
     ('manhattan-distance', 'Manhattan Distance: Farthest Pairs and Spanning Trees',
      'Street-grid distance |dx| + |dy|: the farthest pair in O(n) from four signs, the 45° rotation that turns it into max(|dx|, |dy|), and the minimum spanning tree in O(n log n) from at most 4n edges, one per octant.',
      ['geometry', 'graphs']),
+    ('planar-faces', 'Faces of a Planar Graph and Point Location',
+     "The regions a straight-line planar graph cuts the plane into, by sorting each vertex's edges by angle and walking with the face on the left, and which face a point is in, by two binary searches over vertical slabs.",
+     ['geometry', 'graphs']),
 ]

@@ -663,6 +663,9 @@ TEXT = {
 "manhattan-distance": (
  "$O(n)$ for the farthest pair; $O(n \\log n)$ for the spanning tree with a balanced tree as the sweep map (the demo's sorted array makes each sweep $O(n^2)$ in the worst case), plus Kruskal on at most $4n$ edges.",
  "$O(n)$ for the candidate edges and the union-find."),
+"planar-faces": (
+ "$O(E \\log E)$ to find the faces, dominated by sorting each vertex's neighbours by angle; $O(n^2)$ to build the slabs and $O(\\log n)$ per point location (a persistent search tree builds them in $O(n \\log n)$).",
+ "$O(E)$ for the faces; $O(n^2)$ for the slabs in the worst case, $O(n)$ with a persistent search tree."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -888,4 +891,5 @@ SHORT = {
 "dot-and-cross": ("$O(1)$ per test", "$O(1)$"),
 "circles": ("$O(1)$; $O(n)$ for a polygon", "$O(1)$"),
 "manhattan-distance": ("$O(n \\log n)$", "$O(n)$"),
+"planar-faces": ("$O(E \\log E)$; $O(\\log n)$ per query", "$O(n^2)$, or $O(n)$ persistent"),
 }

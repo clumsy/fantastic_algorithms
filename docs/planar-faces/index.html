@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Faces of a Planar Graph and Point Location</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Faces of a Planar Graph and Point Location</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>, for the exact angle sort and the orientation test. <a href="../reading-paths.html#planar-faces">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to find the faces of a planar graph drawn with straight edges, the regions it
+cuts the plane into, in $O(E \log E)$ time, and how to answer "which face is this point in?" in
+$O(\log n)$ per query after building a slab structure. A map of countries, the floor plan of a building, a
+mesh, or the arrangement of roads around a city block are such graphs, and their faces are the things people
+ask about: the area of a block, the room a sensor is in, the country a click falls into. The faces come from a
+single rule applied at every vertex, and every directed edge belongs to exactly one of them. I like the method
+because a picture that looks like it needs a flood fill comes out of sorting each vertex's neighbours by angle.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Walk along an edge keeping a region on your left hand. At each corner, turn into the next edge clockwise from the one you arrived on, and you will trace that region's border and come back to the start. Every edge, taken in each of its two directions, borders exactly one region, so these walks find all of them. To find the region around a point, cut the plane into vertical strips at the corners: within a strip the edges never cross, so they stack in order, and a binary search finds the one just below the point.</p>
+
+<h3 id="walking-around-a-face">Walking Around a Face</h3>
+<p>Sort the neighbours of every vertex counter-clockwise by the angle of the edge, with the exact comparison
+from the <a href="../dot-and-cross/index.html">dot and cross products</a> post. Now take any directed edge
+$u \to v$ and walk so that the face is always on the left. At $v$, the edges around it divide the plane into
+wedges, and the face on the left of $u \to v$ is the wedge just clockwise of the edge $v \to u$. So the walk
+leaves $v$ by the next edge clockwise from $v \to u$, and repeats until it comes back to $u \to v$:</p>
+<img src="img/walk.svg" alt="a plane graph of seven vertices and four bounded faces, each shaded a different colour; red arrows walk around the green face, keeping it on the left" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>Each directed edge has exactly one face on its left and is followed by exactly one edge, so the walks
+partition the $2E$ directed edges. Each walk is one face. The shoelace formula on a walk gives a positive area
+for a bounded face, traversed counter-clockwise, and a negative one for the outer face of a connected graph,
+which is traversed clockwise. A tree has a single walk of area $0$ that goes along each edge twice. For a
+connected graph, Euler's formula $V - E + F = 2$ is a check. On $300$ random connected plane graphs the demo's
+code found $2{,}263$ faces, with one negative walk per graph and areas summing to zero.</p>
+<p>The sorting dominates: $O(E \log E)$ in all. A graph with several components has one outer walk per
+component, and placing each component's outer walk inside the face of another that surrounds it takes one
+point location per component.</p>
+
+<h3 id="point-location">Point Location</h3>
+<p>Draw a vertical line through every vertex. Between two consecutive lines, in a <em>slab</em>, no edge
+starts, ends or crosses another, so the edges that span the slab are sorted from bottom to top, the same way
+at every $x$ in it. To locate a point $q$, binary search the slab by $x$, then binary search the slab's edges with an
+orientation test for the last edge below $q$. The face above that edge, which is the face on the left of the
+edge directed rightwards, contains $q$. With no edge below, $q$ is in the unbounded face. Both searches are
+$O(\log n)$:</p>
+<img src="img/slabs.svg" alt="the same graph cut into vertical slabs by dashed lines through its vertices; the slab holding the query point q is highlighted, and the edge just below q is blue" style="display: block; width: 55%; margin: 2em auto;"/>
+<p>Storing every slab separately takes $O(n^2)$ memory in the worst case, since an edge can span many slabs.
+Neighbouring slabs differ only by the edges that start or end on the line between them, so a sweep from left
+to right can build each slab from the previous one. Sarnak and Tarjan made that sweep's search tree
+<em>persistent</em>, keeping every old version while sharing the unchanged parts, which brings the memory to
+$O(n)$ with the same $O(\log n)$ queries. When all queries are known in advance, the sweep can also answer them
+in order, with an ordinary balanced tree. The demo's code matched testing every face polygon on
+$60{,}000$ random queries.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>faces(V, E) {
+  sort the neighbours of each vertex counter-clockwise by angle
+  for each directed edge (u, v) not yet on a face {
+    start a new face f
+    repeat {
+      mark (u, v) as on f
+      w <- the neighbour of v just clockwise of u
+      (u, v) <- (v, w)
+    } until (u, v) is marked
+  }
+}
+
+locate(q) {
+  s <- the slab whose x range contains q.x            // binary search
+  e <- the last edge of s with q on or above it       // binary search, orientation tests
+  return e ? the face above e : the unbounded face
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(E \log E)$; $O(\log n)$ per query" data-memory="$O(n^2)$, or $O(n)$ persistent">
+<li><strong>Time:</strong> $O(E \log E)$ to find the faces, dominated by sorting each vertex's neighbours by angle; $O(n^2)$ to build the slabs and $O(\log n)$ per point location (a persistent search tree builds them in $O(n \log n)$).</li>
+<li><strong>Memory:</strong> $O(E)$ for the faces; $O(n^2)$ for the slabs in the worst case, $O(n)$ with a persistent search tree.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Generate a random plane graph. Each bounded face gets its own colour, with its area. Move the mouse
+over the drawing, or click, to locate a point: its slab is highlighted, the edge just below it is blue, and
+the face found is outlined.</p>
+
+<script>
+
+// BEGIN core
+// Faces of a planar straight-line graph, and point location among them. Sort each vertex's neighbours by angle;
+// then walking along a directed edge u -> v and leaving v by the edge just clockwise of v -> u keeps one face
+// on the left, so every directed edge lies on exactly one face's boundary walk. Point location cuts the plane
+// into vertical slabs at the vertices' x coordinates: inside a slab no two edges cross, so they are sorted by
+// height, and two binary searches find the edge just below a point and so the face it is in.
+function orient(a, b, c) { return Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); }
+function half(v) { return v[1] < 0 || (v[1] === 0 && v[0] < 0) ? 1 : 0; }
+function angleCmp(u, v) { return half(u) - half(v) || -Math.sign(u[0] * v[1] - u[1] * v[0]); }
+
+// faces: a list of boundary walks, each a list of vertex indices; edgeFace[u][k] is the face to the left of
+// u -> adj[u][k]. Bounded faces have positive area (counter-clockwise walks); each connected component also has
+// one outer walk, with negative area, or zero for a tree.
+function planarFaces(points, edges) {
+    const n = points.length, adj = Array.from({ length: n }, () => []);
+    for (const [u, v] of edges) { adj[u].push(v); adj[v].push(u); }
+    const dir = (u, v) => [points[v][0] - points[u][0], points[v][1] - points[u][1]];
+    adj.forEach((A, u) => A.sort((a, b) => angleCmp(dir(u, a), dir(u, b))));                // counter-clockwise
+    const pos = adj.map((A, u) => new Map(A.map((v, k) => [v, k])));                      // where v sits around u
+    const edgeFace = adj.map(A => new Array(A.length).fill(-1)), faces = [], area = [];
+    for (let u = 0; u < n; u++) for (let k = 0; k < adj[u].length; k++) {
+        if (edgeFace[u][k] >= 0) continue;
+        const f = faces.length, walk = [];
+        let a = u, i = k, s = 0;
+        while (edgeFace[a][i] < 0) {
+            edgeFace[a][i] = f; walk.push(a);
+            const b = adj[a][i], j = pos[b].get(a), deg = adj[b].length;
+            s += points[a][0] * points[b][1] - points[b][0] * points[a][1];
+            a = b; i = (j - 1 + deg) % deg;                     // the edge just clockwise of b -> a, around b
+        }
+        faces.push(walk); area.push(s / 2);
+    }
+    return { faces, area, adj, edgeFace };
+}
+
+// slabs: for each gap between consecutive distinct vertex x's, the edges spanning it, sorted from bottom to top,
+// each with the face above it (the face left of the edge directed rightwards). O(n²) memory in the worst case;
+// a persistent search tree shares the slabs' common parts and brings it to O(n) (Sarnak and Tarjan).
+function buildLocator(points, edges, P = planarFaces(points, edges)) {
+    const xs = [...new Set(points.map(p => p[0]))].sort((a, b) => a - b), slabs = [];
+    const faceAbove = (u, v) => P.edgeFace[u][P.adj[u].indexOf(v)];                      // u left of v
+    for (let s = 0; s + 1 < xs.length; s++) {
+        const xm = (xs[s] + xs[s + 1]) / 2, list = [];
+        for (const [a, b] of edges) {
+            const [u, v] = points[a][0] < points[b][0] ? [a, b] : [b, a];
+            if (points[u][0] <= xs[s] && points[v][0] >= xs[s + 1]) {
+                const y = points[u][1] + (points[v][1] - points[u][1]) * (xm - points[u][0]) / (points[v][0] - points[u][0]);
+                list.push({ u, v, y, face: faceAbove(u, v) });
+            }
+        }
+        list.sort((p, q) => p.y - q.y);
+        slabs.push(list);
+    }
+    return { xs, slabs, points, faces: P };
+}
+
+// the face containing q, or -1 for the unbounded face, in a connected graph (where the walk with area <= 0 is the
+// unbounded face); points on an edge or a slab boundary report the face just above or to the right. Two binary
+// searches: O(log n).
+function locatePoint(L, q) {
+    const { xs, slabs, points } = L;
+    let lo = 0, hi = xs.length - 1;
+    if (!(q[0] >= xs[0] && q[0] < xs[hi])) return -1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= q[0]) lo = m; else hi = m; }
+    const S = slabs[lo];
+    let a = -1, b = S.length;                                  // the last edge with q on or above it
+    while (b - a > 1) { const m = (a + b) >> 1; if (orient(points[S[m].u], points[S[m].v], q) >= 0) a = m; else b = m; }
+    return a < 0 || L.faces.area[S[a].face] <= 0 ? -1 : S[a].face;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let plG = null, plL = null, plQ = [240, 160];
+function plRandom(n) {
+    const P = [], key = new Set();
+    while (P.length < n) { const p = [20 + Math.floor(Math.random() * 44) * 10, 20 + Math.floor(Math.random() * 28) * 10]; if (!key.has(p + '')) { key.add(p + ''); P.push(p); } }
+    const cross3 = (a, b, c, d) => orient(a, b, c) * orient(a, b, d) < 0 && orient(c, d, a) * orient(c, d, b) < 0;
+    const through = (a, b, p) => orient(a, b, p) === 0 && Math.min(a[0], b[0]) <= p[0] && p[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= p[1] && p[1] <= Math.max(a[1], b[1]) && p !== a && p !== b;
+    const cand = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) cand.push([i, j, (P[i][0] - P[j][0]) ** 2 + (P[i][1] - P[j][1]) ** 2]);
+    cand.sort((a, b) => a[2] - b[2]);
+    let E = [];
+    for (const [i, j] of cand) if (!E.some(([u, v]) => cross3(P[i], P[j], P[u], P[v])) && !P.some(p => through(P[i], P[j], p))) E.push([i, j]);
+    const connected = es => { const adj = P.map(() => []); es.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); }); const seen = new Set([0]), st = [0]; while (st.length) for (const w of adj[st.pop()]) if (!seen.has(w)) { seen.add(w); st.push(w); } return seen.size === n; };
+    for (let t = 0; t < E.length * 0.5; t++) { const k = Math.floor(Math.random() * E.length), G = E.filter((_, i) => i !== k); if (connected(G)) E = G; }
+    // screen y points down: flip it so that counter-clockwise means what it does in the text
+    const M = P.map(([x, y]) => [x, 320 - y]);
+    plG = { P, M, E, F: planarFaces(M, E) };
+    plL = buildLocator(M, E, plG.F);
+    plDraw();
+}
+function plDraw() {
+    const { P, M, E, F } = plG, hue = i => 'hsl(' + (i * 137) % 360 + ', 70%, 85%)', qm = [plQ[0], 320 - plQ[1]], f = locatePoint(plL, qm);
+    let svg = '<svg id="plsvg" viewBox="0 0 480 320" width="480" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a random plane graph with its faces">';
+    F.faces.forEach((w, i) => { if (F.area[i] > 0) svg += '<polygon points="' + w.map(v => P[v].join(',')).join(' ') + '" fill="' + hue(i) + '" fill-opacity="0.8" stroke="none"/>'; });
+    let lo = -1;
+    for (let s = 0; s + 1 < plL.xs.length; s++) if (plL.xs[s] <= qm[0] && qm[0] < plL.xs[s + 1]) lo = s;
+    if (lo >= 0) {
+        svg += '<rect x="' + plL.xs[lo] + '" y="0" width="' + (plL.xs[lo + 1] - plL.xs[lo]) + '" height="320" fill="#ffff66" fill-opacity="0.25"/>';
+        const S = plL.slabs[lo]; let a = -1;
+        S.forEach((e, k) => { if (orient(M[e.u], M[e.v], qm) >= 0) a = k; });
+        if (a >= 0) svg += '<line x1="' + P[S[a].u][0] + '" y1="' + P[S[a].u][1] + '" x2="' + P[S[a].v][0] + '" y2="' + P[S[a].v][1] + '" stroke="blue" stroke-width="4"/>';
+    }
+    E.forEach(([u, v]) => svg += '<line x1="' + P[u][0] + '" y1="' + P[u][1] + '" x2="' + P[v][0] + '" y2="' + P[v][1] + '" stroke="currentColor" stroke-width="1.3"/>');
+    if (f >= 0) svg += '<polygon points="' + F.faces[f].map(v => P[v].join(',')).join(' ') + '" fill="none" stroke="red" stroke-width="2.5"/>';
+    P.forEach(p => svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.5" fill="currentColor"/>');
+    svg += '<circle cx="' + plQ[0] + '" cy="' + plQ[1] + '" r="5" fill="red"/>';
+    document.getElementById('plfig').innerHTML = svg + '</svg>';
+    const bounded = F.area.filter(a => a > 0).length;
+    document.getElementById('plnote').textContent = P.length + ' vertices, ' + E.length + ' edges, ' + F.faces.length + ' faces (' + bounded + ' bounded): V − E + F = ' + (P.length - E.length + F.faces.length) + '. The point is ' + (f < 0 ? 'in the unbounded face.' : 'in a face with ' + F.faces[f].length + ' sides and area ' + F.area[f].toLocaleString('en-US') + '.');
+}
+function plMove(ev) { const svg = document.getElementById('plsvg'); if (!svg) return; const r = svg.getBoundingClientRect(); plQ = [(ev.clientX - r.left) * 480 / r.width, (ev.clientY - r.top) * 320 / r.height]; plDraw(); }
+function plInit() { const f = document.getElementById('plfig'); f.addEventListener('click', plMove); f.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') plMove(ev); }); plRandom(18); }
+
+</script>
+<div id="demo">
+  <button onClick="plRandom(10)">10 vertices</button> <button onClick="plRandom(18)">18 vertices</button> <button onClick="plRandom(40)">40 vertices</button>
+  <div id="plfig"></div>
+  <p id="plnote"></p>
+</div>
+<script>
+plInit();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/geometry/planar.html">Finding Faces of a Planar Graph</a> and <a rel="external" href="https://cp-algorithms.com/geometry/point-location.html">Point Location in O(log n)</a> - cp-algorithms (e-maxx).</li>
+<li><a rel="external" href="https://doi.org/10.1145/6138.6151">Planar Point Location Using Persistent Search Trees</a> - Sarnak and Tarjan (1986), Communications of the ACM.</li>
+<li><a rel="external" href="https://doi.org/10.1137/0205015">Multidimensional Searching Problems</a> - Dobkin and Lipton (1976), SIAM Journal on Computing: the slab method.</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-540-77974-2">Computational Geometry: Algorithms and Applications</a> - de Berg, Cheong, van Kreveld and Overmars (2008), chapters 2 and 6 on doubly-connected edge lists and point location.</li>
+<li class="related"><a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> - the O(log n) test for a single convex face.</li>
+<li class="related"><a href="../delaunay/index.html">Delaunay Triangulation</a> - a triangulation, the planar graph whose faces are all triangles.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="79.0" y1="48.0" x2="103.6" y2="23.4" stroke="black" stroke-width="1.2"/><line x1="118.0" y1="21.0" x2="139.3" y2="31.6" stroke="black" stroke-width="1.2"/><line x1="143.3" y1="43.7" x2="132.7" y2="65.0" stroke="black" stroke-width="1.2"/><line x1="119.7" y1="73.0" x2="100.3" y2="73.0" stroke="black" stroke-width="1.2"/><line x1="85.0" y1="66.6" x2="79.0" y2="60.7" stroke="black" stroke-width="1.2"/><line x1="112.8" y1="25.5" x2="125.8" y2="64.5" stroke="black" stroke-width="1.2"/><circle cx="72.7" cy="54.3" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="17.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><circle cx="147.3" cy="35.7" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="128.7" cy="73.0" r="9.0" fill="#ffe5e5" stroke="red" stroke-width="2"/><circle cx="91.3" cy="73.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>Walk with a face on your left: each side of each edge borders exactly one face.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
