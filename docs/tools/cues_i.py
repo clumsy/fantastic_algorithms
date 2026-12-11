@@ -389,4 +389,6 @@ CUES = {
     'Walk with a face on your left: each side of each edge borders exactly one face.'),
 "polygon-operations": I(points([(0.15, 0.2), (0.85, 0.2), (0.85, 0.8), (0.15, 0.8)], poly=[0, 1, 2, 3], segs=[((0.0, 0.5), (1.0, 0.5), Rd)], h=80),
     'Keep the corners on one side, add the points where edges cross the line.'),
+"walsh-hadamard": I(cells([[B, B, B, B], [B, Rd, B, Rd], [B, B, Rd, Rd], [B, Rd, Rd, B]], size=20),
+    'The Hadamard matrix: every row a pattern of plus and minus signs, all at right angles.'),
 }

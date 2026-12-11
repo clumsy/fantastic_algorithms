@@ -355,4 +355,7 @@ PAIRS = [
     ('planar-faces', 'delaunay', 'a triangulation, the planar graph whose faces are all triangles', 'the faces of any planar graph, and locating a point among them'),
     ('polygon-operations', 'half-plane-intersection', 'intersecting many half-planes in O(n log n)', 'cutting a polygon by one line at a time, the O(n²) way'),
     ('polygon-operations', 'rectangle-union', 'the union area when every polygon is an axis-parallel rectangle', 'the union area of any polygons'),
+    ('walsh-hadamard', 'subset-convolution', 'the zeta transform, the same butterfly for OR convolution', 'the XOR convolution, the same butterfly with a minus sign'),
+    ('walsh-hadamard', 'johnson-lindenstrauss', 'the fast JL transform, which uses a Hadamard transform to spread a vector out', 'the Hadamard transform behind the fast JL transform'),
+    ('walsh-hadamard', 'sprague-grundy', 'Nim, whose losing positions have XOR 0', 'counting Nim positions with a given XOR in one transform'),
 ]
