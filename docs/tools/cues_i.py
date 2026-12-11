@@ -393,4 +393,6 @@ CUES = {
     'The Hadamard matrix: every row a pattern of plus and minus signs, all at right angles.'),
 "paillier": I(cells([[B, B, Rd, Rd], [G, G, None, None], [Pu, Pu, Rd, Rd]], size=18),
     'Multiply the masked ciphertexts: the hidden numbers add.'),
+"learning-with-errors": I(plot([lambda x: math.exp(-((x - 3.5) / 0.12) ** 2 / 2), lambda x: math.exp(-((x - 5.5) / 0.35) ** 2 / 2)], 0, 8, h=60, colors=(B, O), vlines=[1, 2, 3, 4, 5, 6, 7]),
+    'Each sum widens the error around its slot; past half a slot it decodes wrong.'),
 }

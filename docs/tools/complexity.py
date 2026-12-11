@@ -675,6 +675,9 @@ TEXT = {
 "paillier": (
  "One modular exponentiation modulo $n^2$ to encrypt or decrypt, $O(k^3)$ for a $k$-bit key with schoolbook multiplication; one multiplication modulo $n^2$ to add two ciphertexts.",
  "$O(k)$ bits per key and per ciphertext: a ciphertext is twice as long as the key."),
+"learning-with-errors": (
+ "$O(mn)$ to encrypt with $m$ public samples of dimension $n$, $O(n)$ to decrypt, and $O(n)$ to add two ciphertexts.",
+ "$O(mn)$ numbers for the public key and $O(n)$ for a ciphertext, against one number for the message."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -904,4 +907,5 @@ SHORT = {
 "polygon-operations": ("$O(n)$; $O(N^2 \\log N)$ union", "$O(n)$"),
 "walsh-hadamard": ("$O(N \\log N)$", "$O(N)$"),
 "paillier": ("$O(k^3)$ per encryption", "$O(k)$"),
+"learning-with-errors": ("$O(mn)$ encrypt, $O(n)$ add", "$O(mn)$ key, $O(n)$ ciphertext"),
 }

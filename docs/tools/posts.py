@@ -680,4 +680,7 @@ POSTS = [
     ('paillier', 'Paillier: Adding Encrypted Numbers',
      'Public-key encryption where multiplying two ciphertexts adds the numbers inside: the scheme modulo n², why the r^n mask hides and λ removes it, encrypted tallies and dot products, and how it compares with RSA, ElGamal and secret sharing.',
      ['cryptography', 'numeric']),
+    ('learning-with-errors', 'Learning with Errors and Homomorphic Encryption',
+     'Lattice encryption from noisy linear equations, the basis of post-quantum ML-KEM and of fully homomorphic encryption: why a little error defeats Gaussian elimination, messages in the high bits, adding ciphertexts, the noise budget, and bootstrapping.',
+     ['cryptography', 'randomized']),
 ]

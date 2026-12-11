@@ -217,4 +217,6 @@ PREREQS = [
     ('polygon-operations', 'polygon-area', 'the shoelace sum over the edges'),
     ('walsh-hadamard', 'fft', 'transform, multiply pointwise, transform back'),
     ('paillier', 'rsa', "a modulus n = p q, Carmichael's λ, and modular inverses"),
+    ('learning-with-errors', 'paillier', 'additively homomorphic encryption, the property it shares'),
+    ('learning-with-errors', 'gauss-jordan', 'Gaussian elimination, which the errors defeat'),
 ]

@@ -360,4 +360,5 @@ PAIRS = [
     ('walsh-hadamard', 'sprague-grundy', 'Nim, whose losing positions have XOR 0', 'counting Nim positions with a given XOR in one transform'),
     ('paillier', 'shamir-secret-sharing', 'adding numbers no one sees by sharing them instead of encrypting them', 'adding encrypted numbers with a single key holder'),
     ('paillier', 'diffie-hellman', 'the group where ElGamal, the multiplicative homomorphic cousin, lives', None),
+    ('learning-with-errors', 'diffie-hellman', 'the key exchange that ML-KEM, built on this problem, replaces', 'lattice cryptography, which resists the quantum attacks that break it'),
 ]

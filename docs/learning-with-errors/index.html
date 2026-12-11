@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Learning with Errors and Homomorphic Encryption</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Learning with Errors and Homomorphic Encryption</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a>, for Gaussian elimination, which the errors defeat; <a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a>, for additively homomorphic encryption, the property it shares. <a href="../reading-paths.html#learning-with-errors">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes encryption from the <em>learning with errors</em> problem, the lattice-based kind that
+fully homomorphic encryption is built on. As with <a href="../paillier/index.html">Paillier</a>, anyone with
+the public key can add ciphertexts and get an encryption of the sum without seeing any of the numbers. Here
+every ciphertext carries a small random error, every addition makes it larger, and decryption works while the
+error stays below a threshold. That error is what makes the scheme hard to break, for quantum computers too,
+and the budget it leaves is what the fully homomorphic schemes spend on additions and multiplications. Oded
+Regev introduced the problem in 2005. ML-KEM, the key exchange NIST standardised in 2024 to replace
+Diffie-Hellman against quantum attacks, is a structured version of it, and the BFV, BGV and CKKS schemes that
+compute on encrypted data in practice all rest on it. I like it because the security comes from something every
+engineer knows, a little noise in a linear equation, which ruins Gaussian elimination.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">A set of linear equations gives up its unknowns to Gaussian elimination. Add a little random error to each right-hand side and elimination amplifies the errors into nonsense, and no fast method is known even for quantum computers. Hide a message by shifting such an equation far up by a multiple of the message: the key holder subtracts the exact part and rounds the small error away. Adding two ciphertexts adds the messages and the errors, so sums work until the error grows too large to round.</p>
+
+<h3 id="noisy-linear-equations">Noisy Linear Equations</h3>
+<p>Fix a secret vector $s$ of $n$ small numbers and a modulus $q$. A sample is a uniformly random vector $a$ and
+$b = \langle a, s \rangle + e \bmod q$, where $e$ is a small random error, a few units either way. Without the
+errors, $n$ samples would be $n$ linear equations in $n$ unknowns and Gaussian elimination would find $s$ at once;
+the demo's code does exactly that for a $24$-entry secret. With errors of $\pm 2$, elimination returns garbage,
+because every row operation mixes the errors into large ones. The best known attacks, which search for short vectors
+in a lattice, take time exponential in $n$, and Regev showed that solving random instances is as hard as the
+worst cases of lattice problems believed hard even for quantum algorithms.</p>
+
+<h3 id="hiding-a-message-in-the-high-bits">Hiding a Message in the High Bits</h3>
+<p>The public key is a list of $m$ samples $(A_j, b_j)$. To encrypt a message $\mu$ modulo a small $t$, combine
+the samples with random coefficients $x_j \in \{-1, 0, 1\}$, which gives another sample
+$(a, b) = (\sum x_j A_j, \sum x_j b_j)$ with error $\sum x_j e_j$, and add $\mu \Delta$ to $b$, where
+$\Delta = \lfloor q / t \rfloor$. Whoever knows $s$ computes the <em>phase</em> $b - \langle a, s \rangle
+= \mu \Delta + \text{error}$ and rounds it to the nearest multiple of $\Delta$. To everyone else $(a, b)$ looks
+like a random sample, so it hides $\mu$. With the demo's parameters, $n = 256$, $q = 2^{26}$ and $t = 256$, a
+slot is $\Delta = 262{,}144$ wide and a fresh ciphertext's error has standard deviation about $60$.</p>
+<img src="img/phase.svg" alt="the residues modulo q split into eight slots, one per message; a fresh ciphertext's phase is a narrow bell in the middle of its slot, a sum of many is a wider bell, and too much noise spreads across slot boundaries so that rounding decodes the wrong message" style="display: block; width: 85%; margin: 2em auto;"/>
+
+<h3 id="adding-and-the-noise-budget">Adding and the Noise Budget</h3>
+<p>Ciphertexts add componentwise: $(a_1 + a_2, b_1 + b_2)$ has phase $(\mu_1 + \mu_2) \Delta + e_1 + e_2$, an
+encryption of $\mu_1 + \mu_2 \bmod t$. Multiplying a ciphertext by a small integer $k$ multiplies its message and its
+error by $k$. So the scheme computes the same linear functions as Paillier. The difference is the error. Independent
+errors add like a random walk, so a sum of $k$ fresh ciphertexts has an error about $\sqrt k$ times larger, and
+decryption fails once the error passes half a slot. In the demo's tests, sums of $1$, $16$ and $256$ ciphertexts
+had errors of root mean square $62$, $262$ and $914$, against a limit of $131{,}072$: room for a few hundred
+thousand additions. Scaling multiplies the error at once: by $1{,}001$, $2\%$ of the test's ciphertexts decrypted wrongly,
+and by $5{,}001$, $67\%$.</p>
+<p>Multiplying two ciphertexts is possible in the schemes built on this one, at the cost of multiplying their errors
+together, so a computation can only go a few multiplications deep. Gentry's 2009 breakthrough, <em>bootstrapping</em>,
+evaluates the decryption circuit itself homomorphically, on an encryption of the secret key, which produces a fresh
+ciphertext of the same message with a small error again. With it any computation can continue indefinitely, which made
+encryption <em>fully</em> homomorphic. It is slow, and practical systems pick parameters for the depth they need
+and bootstrap as rarely as possible.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>keygen(n, q, m) {
+  s <- n random entries in {-1, 0, 1}
+  for j in 1..m: A_j <- uniform in Z_q^n; b_j <- &lt;A_j, s&gt; + small error mod q
+  return secret s, public (A, b)
+}
+encrypt((A, b), mu) {                // mu modulo t, Delta = floor(q / t)
+  x_j <- random in {-1, 0, 1} for each j
+  return (sum x_j A_j, sum x_j b_j + mu Delta) mod q
+}
+decrypt(s, (a, b)) = round((b - &lt;a, s&gt; mod q) / Delta) mod t
+add((a1, b1), (a2, b2)) = (a1 + a2, b1 + b2) mod q
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(mn)$ encrypt, $O(n)$ add" data-memory="$O(mn)$ key, $O(n)$ ciphertext">
+<li><strong>Time:</strong> $O(mn)$ to encrypt with $m$ public samples of dimension $n$, $O(n)$ to decrypt, and $O(n)$ to add two ciphertexts.</li>
+<li><strong>Memory:</strong> $O(mn)$ numbers for the public key and $O(n)$ for a ciphertext, against one number for the message.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Each button encrypts numbers modulo $256$ under a fresh key with $n = 256$ and $q = 2^{26}$, adds the
+ciphertexts, and decrypts the sum. The bar shows how much of the noise budget, half a slot, the sum's error uses.
+Scaling by a large constant uses it up, and the scale buttons count how often that breaks decryption.</p>
+
+<script>
+
+// BEGIN core
+// Learning with errors (Regev, 2005): a secret vector s of length n, and samples (a, <a, s> + e mod q) with a
+// uniform and e a small random error. Without the errors, Gaussian elimination would find s from n samples; with
+// them, the best known attacks take time exponential in n, for quantum computers too. A message m modulo t is
+// hidden as b = <a, s> + e + m * floor(q / t): whoever knows s subtracts <a, s>, and the error is small enough to
+// round away. Ciphertexts add componentwise, so plaintexts add, and errors add too: the error is the budget.
+// Toy parameters, for learning only: not constant-time, and the sampler is not a true discrete Gaussian.
+function seeded(seed) { let x = seed >>> 0; return () => { x = (x + 0x6D2B79F5) >>> 0; let t = x; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const mod = (x, q) => ((x % q) + q) % q;
+// a rounded normal of standard deviation sigma: close enough to a discrete Gaussian for a demonstration
+function smallError(rnd, sigma) { let u = 0; while (u === 0) u = rnd(); return Math.round(sigma * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd())); }
+// parameters: dimension n, modulus q (a power of two below 2^30, so every inner product stays exact in doubles),
+// plaintext modulus t, error width sigma, and m public samples
+function lweParams(n = 256, logq = 26, t = 256, sigma = 3.2, m = 512) { const q = 2 ** logq; return { n, q, t, sigma, m, delta: Math.floor(q / t) }; }
+function dotMod(a, s, q) { let x = 0; for (let i = 0; i < a.length; i++) x += a[i] * s[i]; return mod(x, q); }
+
+// secret key: a ternary vector; public key: m samples (A_j, b_j = <A_j, s> + e_j)
+function lweKeygen(P, rnd) {
+    const s = Array.from({ length: P.n }, () => Math.floor(rnd() * 3) - 1);
+    const A = Array.from({ length: P.m }, () => Array.from({ length: P.n }, () => Math.floor(rnd() * P.q)));
+    const b = A.map(a => mod(dotMod(a, s, P.q) + smallError(rnd, P.sigma), P.q));
+    return { s, pub: { A, b } };
+}
+// public-key encryption: combine the public samples with random coefficients x_j in {-1, 0, 1}, which gives
+// another sample with a larger error, sum x_j e_j, and put the message in the high bits:
+// (sum x_j A_j, sum x_j b_j + m delta). Coefficients of mean 0 keep the error centred, so errors of many
+// ciphertexts add like a random walk; a plain subset sum would give each one the same offset, sum e_j / 2.
+function lweEncrypt(P, pub, m, rnd) {
+    const a = new Array(P.n).fill(0); let b = 0;
+    for (let j = 0; j < P.m; j++) {
+        const x = Math.floor(rnd() * 3) - 1;
+        if (x) { const Aj = pub.A[j]; for (let i = 0; i < P.n; i++) a[i] += x * Aj[i]; b += x * pub.b[j]; }
+    }
+    return { a: a.map(v => mod(v, P.q)), b: mod(b + mod(m, P.t) * P.delta, P.q) };
+}
+// the standard deviation of a fresh ciphertext's error: sqrt(2m/3) sigma, since 2/3 of the coefficients are +-1
+const freshSigma = P => P.sigma * Math.sqrt(2 * P.m / 3);
+// the noisy value b - <a, s> = m delta + error, rounded to the nearest multiple of delta
+function lwePhase(P, s, c) { return mod(c.b - dotMod(c.a, s, P.q), P.q); }
+function lweDecrypt(P, s, c) { return mod(Math.round(lwePhase(P, s, c) / P.delta), P.t); }
+// the error left in a ciphertext whose plaintext is known; decryption is right while |error| < delta / 2
+function lweNoise(P, s, c, m) { const e = mod(lwePhase(P, s, c) - mod(m, P.t) * P.delta, P.q); return e > P.q / 2 ? e - P.q : e; }
+
+// homomorphic operations with the public key only: componentwise addition, and multiplication by a small integer,
+// which multiplies the error by the same integer
+const lweAdd = (P, c1, c2) => ({ a: c1.a.map((x, i) => mod(x + c2.a[i], P.q)), b: mod(c1.b + c2.b, P.q) });
+const lweScale = (P, c, k) => ({ a: c.a.map(x => mod(x * k, P.q)), b: mod(c.b * k, P.q) });
+const lweAddPlain = (P, c, k) => ({ a: c.a, b: mod(c.b + mod(k, P.t) * P.delta, P.q) });
+
+// how many fresh ciphertexts can be summed while the error stays within 4 standard deviations of delta / 2:
+// errors add like a random walk, so the standard deviation of a sum of k grows like sqrt(k)
+function additionBudget(P) { return Math.floor((P.delta / 2 / (4 * freshSigma(P))) ** 2); }
+
+// without the error the secret falls to linear algebra: n samples of <a, s> mod q, solved by Gaussian elimination
+// modulo the prime q. This is why the errors are what make the problem hard.
+function solveWithoutErrors(samples, n, q) {
+    const inv = a => { let [r0, r1, s0, s1] = [mod(a, q), q, 1n, 0n].map(BigInt); while (r1) { const k = r0 / r1; [r0, r1] = [r1, r0 - k * r1]; [s0, s1] = [s1, s0 - k * s1]; } return Number(((s0 % BigInt(q)) + BigInt(q)) % BigInt(q)); };
+    const mul = (x, y) => Number(BigInt(x) * BigInt(y) % BigInt(q));
+    const M = samples.map(([a, b]) => [...a, b]);
+    for (let col = 0, row = 0; col < n; col++) {
+        const piv = M.findIndex((r, i) => i >= row && r[col] !== 0);
+        if (piv < 0) return null;
+        [M[row], M[piv]] = [M[piv], M[row]];
+        const iv = inv(M[row][col]); M[row] = M[row].map(x => mul(x, iv));
+        for (let i = 0; i < M.length; i++) if (i !== row && M[i][col]) { const f = M[i][col]; M[i] = M[i].map((x, j) => mod(x - mul(f, M[row][j]), q)); }
+        row++;
+    }
+    return M.slice(0, n).map(r => r[n]);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let lwP = null, lwK = null, lwR = null;
+function lwInit() { lwP = lweParams(); lwR = seeded(Math.floor(Math.random() * 4294967296)); lwK = lweKeygen(lwP, lwR); }
+function lwShow(label, c, want) {
+    const e = Math.abs(lweNoise(lwP, lwK.s, c, want)), frac = e / (lwP.delta / 2), got = lweDecrypt(lwP, lwK.s, c);
+    const W = 400, bar = Math.min(1, frac) * W;
+    document.getElementById('lwout').innerHTML = '<svg viewBox="0 0 ' + (W + 2) + ' 24" width="' + (W + 2) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="4" width="' + W + '" height="16" fill="none" stroke="gray"/><rect x="1" y="4" width="' + Math.max(1, bar).toFixed(1) + '" height="16" fill="' + (frac < 0.5 ? '#2962ff' : frac < 1 ? '#e67e22' : '#d63031') + '"/></svg><p>' +
+        escapeHtml(label + ' Decrypts to ' + got + (got === want ? ', correct.' : ', but the true answer is ' + want + ': the error passed half a slot.') + ' Error ' + e.toLocaleString('en-US') + ', ' + (100 * frac).toFixed(frac < 0.01 ? 3 : 1) + '% of the budget of ' + (lwP.delta / 2).toLocaleString('en-US') + '.') + '</p>';
+}
+function lwSum(k) {
+    if (!lwK) lwInit();
+    const t0 = performance.now(); let c = lweEncrypt(lwP, lwK.pub, 0, lwR), total = 0;
+    const ms = [];
+    for (let i = 0; i < k; i++) { const m = Math.floor(lwR() * lwP.t); ms.push(m); total = (total + m) % lwP.t; c = lweAdd(lwP, c, lweEncrypt(lwP, lwK.pub, m, lwR)); }
+    lwShow('Encrypted ' + k + ' numbers (' + ms.slice(0, 5).join(', ') + (k > 5 ? ', …' : '') + ') and added the ciphertexts in ' + (performance.now() - t0).toFixed(0) + ' ms; their sum modulo 256 is ' + total + '.', c, total);
+}
+function lwScale(f) {
+    if (!lwK) lwInit();
+    const m = 1 + Math.floor(lwR() * 9), c = lweScale(lwP, lweEncrypt(lwP, lwK.pub, m, lwR), f), want = (m * f) % lwP.t;
+    let good = 0;
+    for (let i = 0; i < 100; i++) { const x = 1 + Math.floor(lwR() * 9); if (lweDecrypt(lwP, lwK.s, lweScale(lwP, lweEncrypt(lwP, lwK.pub, x, lwR), f)) === (x * f) % lwP.t) good++; }
+    lwShow('Encrypted ' + m + ' and multiplied the ciphertext by ' + f.toLocaleString('en-US') + '; the product modulo 256 is ' + want + '. Of 100 more ciphertexts scaled the same way, ' + good + ' decrypted correctly.', c, want);
+}
+
+</script>
+<div id="demo">
+  Add <button onClick="lwSum(2)">2</button> <button onClick="lwSum(100)">100</button> <button onClick="lwSum(1000)">1,000</button> encrypted numbers;
+  scale one by <button onClick="lwScale(3)">3</button> <button onClick="lwScale(1001)">1,001</button> <button onClick="lwScale(5001)">5,001</button> <button onClick="lwScale(20001)">20,001</button>
+  <button onClick="lwInit(); lwSum(100)">New key</button>
+  <div id="lwout"></div>
+</div>
+<script>
+lwInit(); lwSum(100);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/1568318.1568324">On Lattices, Learning with Errors, Random Linear Codes, and Cryptography</a> - Regev (2009), Journal of the ACM; first presented at STOC 2005.</li>
+<li><a rel="external" href="https://doi.org/10.1145/1536414.1536440">Fully Homomorphic Encryption Using Ideal Lattices</a> - Gentry (2009), STOC: bootstrapping.</li>
+<li><a rel="external" href="https://doi.org/10.1145/2090236.2090262">(Leveled) Fully Homomorphic Encryption without Bootstrapping</a> - Brakerski, Gentry and Vaikuntanathan (2012), ITCS: the BGV scheme.</li>
+<li><a rel="external" href="https://doi.org/10.6028/NIST.FIPS.203">FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard</a> - NIST (2024), ML-KEM.</li>
+<li class="related"><a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> - the key exchange that ML-KEM, built on this problem, replaces.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="50.0" x2="208.0" y2="50.0" stroke="#999999" stroke-width="1"/><line x1="36.5" y1="8.0" x2="36.5" y2="50.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="61.0" y1="8.0" x2="61.0" y2="50.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="85.5" y1="8.0" x2="85.5" y2="50.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="110.0" y1="8.0" x2="110.0" y2="50.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="134.5" y1="8.0" x2="134.5" y2="50.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="159.0" y1="8.0" x2="159.0" y2="50.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><line x1="183.5" y1="8.0" x2="183.5" y2="50.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="12.0,50.0 13.6,50.0 15.3,50.0 16.9,50.0 18.5,50.0 20.2,50.0 21.8,50.0 23.4,50.0 25.1,50.0 26.7,50.0 28.3,50.0 30.0,50.0 31.6,50.0 33.2,50.0 34.9,50.0 36.5,50.0 38.1,50.0 39.8,50.0 41.4,50.0 43.0,50.0 44.7,50.0 46.3,50.0 47.9,50.0 49.6,50.0 51.2,50.0 52.8,50.0 54.5,50.0 56.1,50.0 57.7,50.0 59.4,50.0 61.0,50.0 62.6,50.0 64.3,50.0 65.9,50.0 67.5,50.0 69.2,50.0 70.8,50.0 72.4,50.0 74.1,50.0 75.7,50.0 77.3,50.0 79.0,50.0 80.6,50.0 82.2,50.0 83.9,50.0 85.5,50.0 87.1,49.9 88.8,49.6 90.4,48.2 92.0,43.9 93.7,34.7 95.3,21.6 96.9,11.3 98.6,11.3 100.2,21.6 101.8,34.7 103.5,43.9 105.1,48.2 106.7,49.6 108.4,49.9 110.0,50.0 111.6,50.0 113.3,50.0 114.9,50.0 116.5,50.0 118.2,50.0 119.8,50.0 121.4,50.0 123.1,50.0 124.7,50.0 126.3,50.0 128.0,50.0 129.6,50.0 131.2,50.0 132.9,50.0 134.5,50.0 136.1,50.0 137.8,50.0 139.4,50.0 141.0,50.0 142.7,50.0 144.3,50.0 145.9,50.0 147.6,50.0 149.2,50.0 150.8,50.0 152.5,50.0 154.1,50.0 155.7,50.0 157.4,50.0 159.0,50.0 160.6,50.0 162.3,50.0 163.9,50.0 165.5,50.0 167.2,50.0 168.8,50.0 170.4,50.0 172.1,50.0 173.7,50.0 175.3,50.0 177.0,50.0 178.6,50.0 180.2,50.0 181.9,50.0 183.5,50.0 185.1,50.0 186.8,50.0 188.4,50.0 190.0,50.0 191.7,50.0 193.3,50.0 194.9,50.0 196.6,50.0 198.2,50.0 199.8,50.0 201.5,50.0 203.1,50.0 204.7,50.0 206.4,50.0 208.0,50.0" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="12.0,50.0 13.6,50.0 15.3,50.0 16.9,50.0 18.5,50.0 20.2,50.0 21.8,50.0 23.4,50.0 25.1,50.0 26.7,50.0 28.3,50.0 30.0,50.0 31.6,50.0 33.2,50.0 34.9,50.0 36.5,50.0 38.1,50.0 39.8,50.0 41.4,50.0 43.0,50.0 44.7,50.0 46.3,50.0 47.9,50.0 49.6,50.0 51.2,50.0 52.8,50.0 54.5,50.0 56.1,50.0 57.7,50.0 59.4,50.0 61.0,50.0 62.6,50.0 64.3,50.0 65.9,50.0 67.5,50.0 69.2,50.0 70.8,50.0 72.4,50.0 74.1,50.0 75.7,50.0 77.3,50.0 79.0,50.0 80.6,50.0 82.2,50.0 83.9,50.0 85.5,50.0 87.1,50.0 88.8,50.0 90.4,50.0 92.0,50.0 93.7,50.0 95.3,50.0 96.9,50.0 98.6,50.0 100.2,50.0 101.8,50.0 103.5,50.0 105.1,50.0 106.7,50.0 108.4,50.0 110.0,50.0 111.6,50.0 113.3,50.0 114.9,50.0 116.5,49.9 118.2,49.8 119.8,49.7 121.4,49.5 123.1,49.1 124.7,48.5 126.3,47.6 128.0,46.4 129.6,44.6 131.2,42.2 132.9,39.2 134.5,35.5 136.1,31.3 137.8,26.8 139.4,22.2 141.0,17.8 142.7,14.1 144.3,11.4 145.9,10.0 147.6,10.0 149.2,11.4 150.8,14.1 152.5,17.8 154.1,22.2 155.7,26.8 157.4,31.3 159.0,35.5 160.6,39.2 162.3,42.2 163.9,44.6 165.5,46.4 167.2,47.6 168.8,48.5 170.4,49.1 172.1,49.5 173.7,49.7 175.3,49.8 177.0,49.9 178.6,50.0 180.2,50.0 181.9,50.0 183.5,50.0 185.1,50.0 186.8,50.0 188.4,50.0 190.0,50.0 191.7,50.0 193.3,50.0 194.9,50.0 196.6,50.0 198.2,50.0 199.8,50.0 201.5,50.0 203.1,50.0 204.7,50.0 206.4,50.0 208.0,50.0" fill="none" stroke="darkorange" stroke-width="1.8"/></svg><figcaption>Each sum widens the error around its slot; past half a slot it decodes wrong.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
