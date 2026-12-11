@@ -651,6 +651,9 @@ TEXT = {
 "durand-kerner": (
  "$O(n^2)$ per iteration for degree $n$; usually a few dozen iterations, converging quadratically (Aberth: cubically) near simple roots.",
  "$O(n)$ for the guesses."),
+"johnson-lindenstrauss": (
+ "$O(nkd)$ to project $n$ points from $d$ to $k$ dimensions with a dense matrix; a third of that with sparse signs; $O(nd \\log d)$ with the fast JL transform.",
+ "$O(kd)$ for the matrix, or a seed to regenerate it; $O(nk)$ for the projected points."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -872,4 +875,5 @@ SHORT = {
 "random-number-generators": ("$O(1)$", "$O(1)$"),
 "montgomery-multiplication": ("$O(s^2)$", "$O(s)$"),
 "durand-kerner": ("$O(n^2)$ per iteration", "$O(n)$"),
+"johnson-lindenstrauss": ("$O(nkd)$", "$O(kd)$"),
 }

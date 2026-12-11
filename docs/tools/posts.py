@@ -656,4 +656,7 @@ POSTS = [
     ('durand-kerner', 'Durand-Kerner: All Roots of a Polynomial',
      "Find every complex root of a polynomial at once: guesses on a circle that move by p(z) over their distances to each other, Aberth's cubic refinement, when to stop, and why double roots and Wilkinson's polynomial are hard.",
      ['numeric']),
+    ('johnson-lindenstrauss', 'Johnson-Lindenstrauss Random Projections',
+     'Any n points fit into O(log n / ε²) dimensions with every distance kept within 1 ± ε, by multiplying with a random matrix: one length by Chernoff, all pairs by the union bound, sparse and fast matrices, and what the projection keeps.',
+     ['randomized']),
 ]

@@ -207,4 +207,5 @@ PREREQS = [
     ('miller-rabin', 'montgomery-multiplication', 'the multiplications modulo n that every round is made of'),
     ('montgomery-multiplication', 'binary-exponentiation', 'the exponentiations whose thousands of products it speeds up'),
     ('durand-kerner', 'newtons-method', "Newton's step, which it takes for every root at once"),
+    ('johnson-lindenstrauss', 'tail-bounds', 'the Chernoff bound for one length and the union bound for all pairs'),
 ]

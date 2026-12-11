@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Johnson-Lindenstrauss Random Projections</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Johnson-Lindenstrauss Random Projections</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../tail-bounds/index.html">Tail Bounds and Amplification</a>, for the Chernoff bound for one length and the union bound for all pairs. <a href="../reading-paths.html#johnson-lindenstrauss">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Johnson-Lindenstrauss lemma. Any $n$ points, in however many dimensions, can be
+mapped into $k = O(\log n / \varepsilon^2)$ dimensions so that every distance between two of them changes
+by at most a factor $1 \pm \varepsilon$. The surprise is that $k$ does not depend on the original dimension
+at all. A thousand points in a million dimensions and a thousand points in ten thousand need the same $k$.
+And the map is simple: multiply by a random matrix. Johnson and Lindenstrauss proved it in 1984 as a step in
+a question about Lipschitz maps. Since then it has become the standard first step for high-dimensional data. It
+speeds up nearest-neighbour search, clustering and least-squares regression, compresses embeddings before
+indexing them, and underlies compressed sensing and the sketches of numerical linear algebra. I like it because
+a random matrix, which knows nothing about the points, preserves their geometry anyway.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Project a long vector onto one random direction and its squared length comes out right on average but noisy. Project onto k random directions and average, and the noise shrinks like 1/√k, exponentially rarely straying far. With n points there are only about n² distances to protect, so a few times log n directions are enough to keep them all, however many dimensions the points started in.</p>
+
+<h3 id="one-length">One Length</h3>
+<p>Let $A$ be a $k \times d$ matrix of independent normal entries with variance $1/k$. For any fixed vector
+$x$, each coordinate of $Ax$ is a sum of normals, so it is itself normal with variance $|x|^2/k$. Then
+$|Ax|^2 / |x|^2$ is the average of $k$ independent squared standard normals. Its mean is $1$ and its
+standard deviation $\sqrt{2/k}$. The <a href="../tail-bounds/index.html">Chernoff method</a>, applied to
+this average, bounds the chance of a relative error beyond $\varepsilon$ by
+$$P\big(\,\big|\,|Ax|^2 - |x|^2\big| &gt; \varepsilon |x|^2\big) \le 2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2}.$$
+The bound falls exponentially in $k$. The demo's code measured the spread directly. Over all pairs of $100$
+random points, the squared distance ratio had standard deviation $0.297$, $0.163$ and $0.083$ for
+$k = 20$, $80$ and $320$, against $\sqrt{2/k} = 0.316$, $0.158$ and $0.079$.</p>
+
+<h3 id="all-pairs">All Pairs at Once</h3>
+<p>The map is linear, so the distance between $Ax$ and $Ay$ is the length of $A(x - y)$. Each of the
+$\binom n2$ difference vectors fails with the probability above. By the union bound, choosing $k$ so that
+$2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2} \cdot \binom n2 &lt; 1$ leaves a positive chance that
+none fails. Dasgupta and Gupta's proof needs
+$$k \ge \frac{4 \ln n}{\varepsilon^2/2 - \varepsilon^3/3}.$$
+That is $222$ dimensions for $100$ points at $\varepsilon = 0.5$, and $512$ at $\varepsilon = 0.3$. In
+practice, the union bound is generous. At those $k$ the worst of the $4{,}950$ pairs moved by $0.18$ and
+$0.12$, and $k = 120$ already kept every pair within $0.3$ for $5$ of $5$ random matrices. Larsen and Nelson
+(2017) proved that $\log n / \varepsilon^2$ cannot be improved in general, by any map, linear or not.</p>
+<img src="img/ratios.svg" alt="three histograms of projected over original distance for 1770 pairs of points in 500 dimensions: red for k = 20, wide, from 0.51 to 1.71 with 159 pairs outside 0.7 to 1.3; orange for k = 80, from 0.74 to 1.19; blue for k = 320, a narrow peak from 0.86 to 1.14" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="cheaper-matrices">Cheaper Matrices</h3>
+<p>Computing $Ax$ costs $O(kd)$. The proof only needs the coordinates of $Ax$ to have the right variance and
+light tails, so cheaper matrices work too:</p>
+<ul>
+<li><em>Random signs</em> (Achlioptas, 2003): entries $\pm 1/\sqrt k$ with equal probability. Or entries
+$\sqrt{3/k}$ times $+1$, $0$, $-1$ with probabilities $1/6$, $2/3$, $1/6$, which skips two thirds of the work. The
+demo's sparse matrices matched the Gaussian ones' spread at every $k$ tested, and at the proof's $k$ the
+worst pair moved by $0.18$ and $0.12$.</li>
+<li><em>The fast JL transform</em> (Ailon and Chazelle, 2009): flip signs randomly, apply a Hadamard
+transform, which spreads every vector's mass over all coordinates in $O(d \log d)$ like an
+<a href="../fft/index.html">FFT</a>, and then sample a few coordinates.</li>
+<li><em>Sparse and streaming</em>: the <a href="../count-sketch/index.html">AMS sketch</a> is a projection
+by random signs onto a few coordinates, kept up to date as a stream goes by. Its estimate of the sum of
+squared frequencies is the squared length of the projected vector.</li>
+</ul>
+
+<h3 id="what-it-keeps">What It Keeps</h3>
+<p>Distances within $1 \pm \varepsilon$ also keep inner products to within $\varepsilon$ times the
+product of the lengths, angles approximately, and any structure stated through distances: clusters, the
+minimum spanning tree's weight, the cost of $k$-means. Nearest neighbours survive if they are clearly nearer
+than the rest. In $10$ clusters of $1{,}000$-dimensional points, each point's nearest neighbour after projection was
+in its own cluster for $32\%$, $72\%$, $99\%$ and $100\%$ of the points at $k = 2$, $5$, $20$ and $80$. The
+lemma does not keep exact nearest neighbours among points that are all about equally far apart, as random
+high-dimensional points are. A $1 \pm \varepsilon$ error is then larger than the gaps between them.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>jl_project(points x_1..x_n in R^d, eps) {
+  k <- ceil(4 ln n / (eps^2/2 - eps^3/3))
+  A <- k x d matrix of independent N(0, 1/k) entries     // or random signs / sqrt(k)
+  return A x_1, ..., A x_n                               // O(n k d)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(nkd)$" data-memory="$O(kd)$">
+<li><strong>Time:</strong> $O(nkd)$ to project $n$ points from $d$ to $k$ dimensions with a dense matrix; a third of that with sparse signs; $O(nd \log d)$ with the fast JL transform.</li>
+<li><strong>Memory:</strong> $O(kd)$ for the matrix, or a seed to regenerate it; $O(nk)$ for the projected points.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can choose the number of points, their dimension and the target $k$, and see the distribution
+of distance ratios over all pairs, for Gaussian or sparse sign matrices.</p>
+
+<script>
+
+// BEGIN core
+// Johnson-Lindenstrauss: n points in any number of dimensions can be mapped to k = O(log n / eps^2) dimensions so
+// that every pairwise distance changes by a factor within [1 - eps, 1 + eps]. A random linear map does it: multiply
+// by a k x d matrix of independent N(0, 1/k) entries (or random signs), and each squared length becomes an average
+// of k independent squares, which concentrates around the original.
+function seeded(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function gaussian(rnd) { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+// the k given by Dasgupta and Gupta's proof: k >= 4 ln n / (eps^2 / 2 - eps^3 / 3)
+function jlDimension(n, eps) { return Math.ceil(4 * Math.log(n) / (eps * eps / 2 - eps ** 3 / 3)); }
+// projection matrices as arrays of rows (Float64Array), scaled so E |A x|^2 = |x|^2
+function gaussianMatrix(k, d, seed) { const rnd = seeded(seed), s = 1 / Math.sqrt(k); return Array.from({ length: k }, () => Float64Array.from({ length: d }, () => gaussian(rnd) * s)); }
+// Achlioptas: entries sqrt(3/k) * (+1 with prob 1/6, 0 with prob 2/3, -1 with prob 1/6); two thirds of the work is skipped
+function sparseMatrix(k, d, seed) {
+    const rnd = seeded(seed), s = Math.sqrt(3 / k);
+    return Array.from({ length: k }, () => { const idx = [], val = []; for (let j = 0; j < d; j++) { const u = rnd(); if (u < 1 / 6) { idx.push(j); val.push(s); } else if (u < 1 / 3) { idx.push(j); val.push(-s); } } return { idx: Int32Array.from(idx), val: Float64Array.from(val) }; });
+}
+function project(A, x) {
+    return Float64Array.from(A, row => {
+        let s = 0;
+        if (row.idx) { for (let t = 0; t < row.idx.length; t++) s += row.val[t] * x[row.idx[t]]; }
+        else for (let j = 0; j < x.length; j++) s += row[j] * x[j];
+        return s;
+    });
+}
+function dist(a, b) { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); }
+// ratios projected / original distance over all pairs, and the worst one
+function distortion(X, Y) {
+    const ratios = []; let lo = Infinity, hi = 0;
+    for (let i = 0; i < X.length; i++) for (let j = i + 1; j < X.length; j++) { const r = dist(Y[i], Y[j]) / dist(X[i], X[j]); ratios.push(r); lo = Math.min(lo, r); hi = Math.max(hi, r); }
+    return { ratios, lo, hi, eps: Math.max(1 - lo, hi - 1) };
+}
+// the share of points whose nearest neighbour, among the projected points, carries the same label
+function nearestSameLabel(Y, labels) {
+    let good = 0;
+    Y.forEach((p, i) => { let b = -1, bd = Infinity; Y.forEach((q, j) => { if (j !== i) { const d = dist(p, q); if (d < bd) { bd = d; b = j; } } }); if (labels[b] === labels[i]) good++; });
+    return good / Y.length;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let jlX = null, jlKey = '';
+function jlRun() {
+    const n = Math.floor(Number(document.getElementById('jln').value)), d = Math.floor(Number(document.getElementById('jld').value)), k = Math.floor(Number(document.getElementById('jlk').value)), kind = document.getElementById('jlm').value, out = document.getElementById('jlout');
+    if (!(n >= 2 && n <= 300 && d >= 1 && d <= 20000 && k >= 1 && k <= 4000 && n * d <= 2e6 && n * d * k <= 3e8)) { out.textContent = 'Use 2 to 300 points, up to 20,000 dimensions and k up to 4,000, with points × dimensions × k at most 300 million.'; return; }
+    if (jlKey !== n + ',' + d) { const rnd = seeded(n * 7919 + d); jlX = Array.from({ length: n }, () => Float64Array.from({ length: d }, () => gaussian(rnd))); jlKey = n + ',' + d; }
+    const t0 = performance.now(), A = kind === 'sparse' ? sparseMatrix(k, d, k) : gaussianMatrix(k, d, k), Y = jlX.map(x => project(A, x)), ms = performance.now() - t0;
+    const r = distortion(jlX, Y), lo = Math.min(0.4, r.lo), hi = Math.max(1.6, r.hi), B = 60, h = new Array(B).fill(0);
+    r.ratios.forEach(v => { const b = Math.min(B - 1, Math.floor((v - lo) / (hi - lo) * B)); h[b]++; });
+    const W = 440, H = 180, top = Math.max(...h), X = v => 10 + (v - lo) / (hi - lo) * (W - 20);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 30) + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
+    h.forEach((v, b) => { const x = 10 + b * (W - 20) / B, y = H - v / top * (H - 10); svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ((W - 20) / B - 0.5).toFixed(1) + '" height="' + (H - y).toFixed(1) + '" fill="#2962ff" fill-opacity="0.6"/>'; });
+    [1 - 0.3, 1, 1 + 0.3].forEach(v => svg += '<line x1="' + X(v) + '" y1="0" x2="' + X(v) + '" y2="' + H + '" stroke="gray" stroke-dasharray="4 3"/><text x="' + X(v) + '" y="' + (H + 16) + '" text-anchor="middle" font-size="11" fill="gray">' + v + '</text>');
+    svg += '</svg>';
+    const need = [0.5, 0.3, 0.1].map(e => 'ε = ' + e + ': k = ' + jlDimension(n, e).toLocaleString('en-US')).join(', ');
+    out.innerHTML = svg + '<p>' + r.ratios.length.toLocaleString('en-US') + (r.ratios.length === 1 ? ' pair' : ' pairs') + ', from ' + d.toLocaleString('en-US') + ' to ' + k.toLocaleString('en-US') + ' dimensions (' + (kind === 'sparse' ? 'sparse signs' : 'Gaussian') + ', ' + ms.toFixed(0) + ' ms). Distance ratios from ' + r.lo.toFixed(3) + ' to ' + r.hi.toFixed(3) + ': every pair within ε = ' + r.eps.toFixed(3) + '. The proof asks for ' + need + '.</p>';
+}
+
+</script>
+<div id="demo">
+  points <input id="jln" value="100" size="4"/> dimension <input id="jld" value="2000" size="6"/> k <input id="jlk" value="100" size="5"/>
+  <select id="jlm" onchange="jlRun()"><option value="gauss">Gaussian</option><option value="sparse">sparse signs</option></select>
+  <button onClick="jlRun()">Project</button>
+  <div id="jlout"></div>
+</div>
+<script>
+jlRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1090/conm/026/737400">Extensions of Lipschitz Mappings into a Hilbert Space</a> - Johnson and Lindenstrauss (1984), Contemporary Mathematics 26.</li>
+<li><a rel="external" href="https://doi.org/10.1002/rsa.10073">An Elementary Proof of a Theorem of Johnson and Lindenstrauss</a> - Dasgupta and Gupta (2003), Random Structures and Algorithms.</li>
+<li><a rel="external" href="https://doi.org/10.1016/S0022-0000(03)00025-4">Database-Friendly Random Projections: Johnson-Lindenstrauss with Binary Coins</a> - Achlioptas (2003).</li>
+<li><a rel="external" href="https://doi.org/10.1137/060673096">The Fast Johnson-Lindenstrauss Transform and Approximate Nearest Neighbors</a> - Ailon and Chazelle (2009).</li>
+<li><a rel="external" href="https://doi.org/10.1109/FOCS.2017.64">Optimality of the Johnson-Lindenstrauss Lemma</a> - Larsen and Nelson (2017).</li>
+<li class="related"><a href="../minhash/index.html">MinHash and LSH</a> - similarity sketches for sets instead of Euclidean distances.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

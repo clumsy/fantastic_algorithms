@@ -343,4 +343,6 @@ PAIRS = [
     ('montgomery-multiplication', 'x25519', 'field arithmetic modulo 2²⁵⁵ − 19, where a special prime replaces REDC', None),
     ('durand-kerner', 'gaussian-quadrature', 'the roots of Legendre polynomials, found one at a time by Newton', 'finding all roots of a polynomial at once'),
     ('durand-kerner', 'fft', 'the roots of unity, the roots of z^n − 1', None),
+    ('johnson-lindenstrauss', 'count-sketch', 'the AMS sketch, a random-sign projection kept up to date over a stream', 'the random projection it is a streaming form of'),
+    ('johnson-lindenstrauss', 'minhash', 'similarity sketches for sets instead of Euclidean distances', 'random projections for Euclidean distances'),
 ]
