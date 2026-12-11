@@ -337,4 +337,6 @@ PAIRS = [
     ('catalan-numbers', 'optimal-bst', 'choosing the best of the Cₙ search trees on n keys', 'the Cₙ binary search trees it chooses between'),
     ('catalan-numbers', 'permutation-rank', 'ranking permutations in the same digit-by-digit way', 'ranking balanced strings in the same way'),
     ('catalan-numbers', 'lucas-theorem', 'binomials modulo a small prime', None),
+    ('random-number-generators', 'chacha20', 'a generator that is safe for secrets', 'a cryptographic generator, unlike the fast statistical ones'),
+    ('random-number-generators', 'berlekamp-massey', 'the linear complexity test that catches xorshift', 'the linear generators whose output it exposes'),
 ]

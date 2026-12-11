@@ -647,4 +647,7 @@ POSTS = [
     ('catalan-numbers', 'Catalan Numbers',
      '1, 2, 5, 14, 42: balanced parentheses, binary trees and polygon triangulations as one object, the reflection that proves C(2n, n)/(n + 1), ranking by ballot numbers, and uniform sampling by the cycle lemma.',
      ['combinatorics']),
+    ('random-number-generators', 'Pseudorandom Number Generators',
+     "Where random numbers come from: linear congruential generators and RANDU's 15 planes, xorshift, xoshiro and PCG, jumping ahead, testing, unbiased integers and floats, and why four xoshiro outputs reveal the rest.",
+     ['randomized']),
 ]

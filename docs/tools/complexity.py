@@ -642,6 +642,9 @@ TEXT = {
 "catalan-numbers": (
  "$O(n)$ big-number steps for $C_n$, for ranking and unranking with a ballot table, and for a uniform random sample.",
  "$O(n)$."),
+"random-number-generators": (
+ "$O(1)$ per output; $O(\\log n)$ to jump an LCG $n$ steps ahead; $O(128^3 / w)$ bit operations to recover xoshiro128**'s state from four outputs.",
+ "$O(1)$: one to four words of state."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -860,4 +863,5 @@ SHORT = {
 "inclusion-exclusion": ("$O(2^k)$", "$O(k)$"),
 "simulated-annealing": ("$O(\\text{moves})$", "$O(n)$"),
 "catalan-numbers": ("$O(n)$", "$O(n)$"),
+"random-number-generators": ("$O(1)$", "$O(1)$"),
 }

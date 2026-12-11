@@ -201,4 +201,7 @@ PREREQS = [
     ('subset-convolution', 'inclusion-exclusion', 'inclusion-exclusion, which the Möbius transform does for every set at once'),
     ('simulated-annealing', 'metropolis-hastings', 'the acceptance rule it runs at each temperature'),
     ('catalan-numbers', 'modular-inverse', 'Cₙ modulo a prime by factorials and one Fermat inverse'),
+    ('knuth-yao', 'random-number-generators', 'the generator behind rand(), and why rand() % n is biased'),
+    ('ziggurat', 'random-number-generators', 'the 32-bit random integers whose bits it must not share'),
+    ('random-number-generators', 'binary-exponentiation', 'jumping a generator ahead by squaring its step'),
 ]
