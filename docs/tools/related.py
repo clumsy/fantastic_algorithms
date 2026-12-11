@@ -339,4 +339,6 @@ PAIRS = [
     ('catalan-numbers', 'lucas-theorem', 'binomials modulo a small prime', None),
     ('random-number-generators', 'chacha20', 'a generator that is safe for secrets', 'a cryptographic generator, unlike the fast statistical ones'),
     ('random-number-generators', 'berlekamp-massey', 'the linear complexity test that catches xorshift', 'the linear generators whose output it exposes'),
+    ('montgomery-multiplication', 'modular-inverse', 'inverses modulo a prime; n′ is an inverse modulo a power of two', "Montgomery's other trick, multiplication without division"),
+    ('montgomery-multiplication', 'x25519', 'field arithmetic modulo 2²⁵⁵ − 19, where a special prime replaces REDC', None),
 ]

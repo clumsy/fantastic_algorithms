@@ -204,4 +204,6 @@ PREREQS = [
     ('knuth-yao', 'random-number-generators', 'the generator behind rand(), and why rand() % n is biased'),
     ('ziggurat', 'random-number-generators', 'the 32-bit random integers whose bits it must not share'),
     ('random-number-generators', 'binary-exponentiation', 'jumping a generator ahead by squaring its step'),
+    ('miller-rabin', 'montgomery-multiplication', 'the multiplications modulo n that every round is made of'),
+    ('montgomery-multiplication', 'binary-exponentiation', 'the exponentiations whose thousands of products it speeds up'),
 ]

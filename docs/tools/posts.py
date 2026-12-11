@@ -650,4 +650,7 @@ POSTS = [
     ('random-number-generators', 'Pseudorandom Number Generators',
      "Where random numbers come from: linear congruential generators and RANDU's 15 planes, xorshift, xoshiro and PCG, jumping ahead, testing, unbiased integers and floats, and why four xoshiro outputs reveal the rest.",
      ['randomized']),
+    ('montgomery-multiplication', 'Montgomery Multiplication',
+     "Multiply modulo an odd n without dividing by n: Montgomery form, REDC's shift instead of a division, n′ by Newton's method on bits, the word-by-word loop that crypto libraries use, and Barrett reduction for comparison.",
+     ['numeric', 'cryptography']),
 ]

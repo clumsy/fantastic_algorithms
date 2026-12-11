@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Montgomery Multiplication</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Montgomery Multiplication</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../binary-exponentiation/index.html">Binary Exponentiation</a>, for the exponentiations whose thousands of products it speeds up. Leads to: <a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>. <a href="../reading-paths.html#montgomery-multiplication">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Montgomery multiplication, which computes $a b \bmod n$ without dividing by $n$.
+Public-key cryptography is mostly modular multiplication. A 2048-bit
+<a href="../rsa/index.html">RSA</a> signature or a
+<a href="../diffie-hellman/index.html">Diffie-Hellman</a> exchange is about $3{,}000$ of them, and each
+<a href="../miller-rabin/index.html">Miller-Rabin</a> round is a full exponentiation. The multiplication
+itself is cheap. Reducing the double-length product modulo $n$ is the slow part, because it needs a
+division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.
+Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
+shift. It is how OpenSSL, GMP and hardware crypto engines do modular arithmetic, and how
+elliptic-curve code multiplies in a prime field. I like it because it changes the question: instead of
+computing $ab \bmod n$, it computes something slightly different that is easy, and arranges for the
+difference to cancel.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p>Dividing by n is slow, but dividing by a power of two is just dropping bits. Adding a multiple of n does not change a number modulo n, so add the one multiple that makes the low bits zero, then drop them. That divides by the power of two instead of by n, and keeping every number pre-multiplied by that power of two makes the extra factor cancel.</p>
+
+<h3 id="montgomery-form">Montgomery Form</h3>
+<p>Pick $R = 2^k &gt; n$, with $n$ odd so that $R$ has an inverse modulo $n$. Represent each number $a$ by
+$\tilde a = aR \bmod n$, its Montgomery form. The product of two such numbers is
+$\tilde a \tilde b = abR^2$, one factor of $R$ too many. So the basic operation, REDC, takes $t &lt; nR$ and
+returns $tR^{-1} \bmod n$:
+$$\text{REDC}(\tilde a \tilde b) = abR \bmod n = \widetilde{ab}.$$
+Products stay in Montgomery form, as do sums and differences. Converting in costs one REDC of
+$a \cdot (R^2 \bmod n)$, and converting out costs one REDC of $\tilde a$. For an exponentiation, which multiplies
+thousands of times between one conversion in and one out, those two conversions are negligible.</p>
+
+<h3 id="redc">Dividing by R Instead</h3>
+<p>Dividing $t$ by $R$ is a shift, but only if the low $k$ bits of $t$ are zero. Adding a multiple of $n$
+does not change $t$ modulo $n$, so add the multiple that clears them. With
+$n' = -n^{-1} \bmod R$, computed once, take $m = (t \bmod R) \cdot n' \bmod R$. Then
+$t + mn \equiv t - t \equiv 0 \pmod R$, and
+$$u = \frac{t + mn}{R} \equiv tR^{-1} \pmod n.$$
+Both "mod $R$" steps are masks of the low $k$ bits. Since $t &lt; nR$ and $m &lt; R$, $u &lt; 2n$, so one
+conditional subtraction finishes the job. For $n = 97$ and $R = 128$:</p>
+<img src="img/redc.svg" alt="a worked Montgomery product for n = 97, R = 128 and n prime = 95: 45 and 78 have Montgomery forms 37 and 90; their product t = 3330; m = 62; m n = 6014; t + m n = 9344, whose low 7 bits are zero; shifted right by 7 it is 73, which is 45 times 78 times 128 mod 97, and 73 times the inverse of R is 18 = 45 times 78 mod 97" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>$n'$ needs no division either. If $x n \equiv 1 \pmod{2^j}$, then $x(2 - nx)$ satisfies the same modulo
+$2^{2j}$. This is <a href="../newtons-method/index.html">Newton's method</a> for $1/n$ run on the 2-adic integers, and
+the number of correct bits doubles each step. Any odd $n$ is its own inverse modulo $8$, so $3$ correct
+bits double to $6$, $12$, $24$, and $2{,}048$ bits take $10$ steps.</p>
+
+<h3 id="word-by-word">Word by Word</h3>
+<p>Real implementations do not form the whole $2k$-bit product first. They process the multiplier one
+machine word at a time. Add $a \cdot b_i$ to the running sum, then add the multiple of $n$ that zeroes its
+lowest word, then drop that word. The running sum never grows beyond $n$ plus two words, so the whole
+product needs $s$ extra words of memory for an $s$-word modulus and $2s^2 + s$ word multiplications. Koç,
+Acar and Kaliski compared five arrangements of these loops, and the CIOS order used in the demo's code is the
+usual choice. The demo's version uses 16-bit words, so every product fits exactly in a JavaScript number. It
+matched the BigInt REDC on $400$ random moduli up to $640$ bits.</p>
+<p>The other division-free method is Barrett's (1986). Precompute $\mu = \lfloor 4^k / n\rfloor$ once, and
+estimate the quotient of $t$ by $n$ with two multiplications and shifts. The estimate is never more than two
+too small, so at most two subtractions correct it. That held on all $2{,}000$ tests. Barrett needs no change
+of representation, which suits a single reduction. Montgomery is a little cheaper per product, which suits
+long chains.</p>
+
+<h3 id="in-practice">In Practice</h3>
+<ul>
+<li><em>Speed</em>: in C with machine words, REDC avoids a division instruction that costs tens of
+cycles per word. In JavaScript BigInt, whose division is native code, the gain is smaller. A 2048-bit
+exponentiation took $5.5$ ms with REDC and $10.5$ ms with <code>%</code> in the tests, but over repeated
+runs on $1{,}024$ to $4{,}096$ bits REDC was anywhere from $0.6$ to $1.7$ times as fast.</li>
+<li><em>Constant time</em>: the final conditional subtraction leaks timing. Constant-time code
+subtracts always and selects the result with a mask, or keeps values below $2n$ and skips it.</li>
+<li><em>Odd moduli only</em>: RSA moduli and the primes of Diffie-Hellman and elliptic curves are all
+odd. Even moduli are split into a power of two and an odd part, combined with the
+<a href="../chinese-remainder/index.html">Chinese remainder theorem</a>.</li>
+</ul>
+<p>The demo's code was checked on $4{,}800$ products with random moduli of $3$ to $2{,}048$ bits, on $300$
+exponentiations, and on every product modulo each odd number below $200$. Miller-Rabin rebuilt
+on it matched trial division below $20{,}000$, rejected the Carmichael numbers and confirmed the Mersenne
+primes $2^{127} - 1$ and $2^{521} - 1$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>setup(n) {                            // n odd, R = 2^k > n
+  n' <- -n^-1 mod R                   // Newton: x <- x (2 - n x) mod R
+  R2 <- R^2 mod n                     // the one real division
+}
+redc(t) {                             // t < n R
+  m <- ((t mod R) * n') mod R         // masks, no division
+  u <- (t + m n) / R                  // exact: a shift by k
+  return u >= n ? u - n : u
+}
+mul(aR, bR) = redc(aR * bR)           // = abR mod n
+to(a) = redc(a * R2);  from(aR) = redc(aR)
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(s^2)$" data-memory="$O(s)$">
+<li><strong>Time:</strong> $O(s^2)$ word operations per product for an $s$-word modulus ($2s^2 + s$ multiplications), with no division; $O(\log k)$ steps once to find $n'$ for a $k$-bit modulus.</li>
+<li><strong>Memory:</strong> $O(s)$ words: the running sum is never more than two words longer than $n$.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can enter an odd modulus and two numbers and follow one Montgomery product step by step, or
+time an exponentiation with REDC against BigInt <code>%</code>.</p>
+
+<script>
+
+// BEGIN core
+// Montgomery multiplication: for an odd modulus n and R = 2^k > n, keep every number a as aR mod n ("Montgomery
+// form"). The product of two such numbers, (aR)(bR) = abR^2, is brought back to abR by REDC, which divides by R
+// instead of reducing mod n: add the multiple of n that clears the low k bits, then shift right by k.
+// No division by n anywhere: only multiplications, masks and shifts.
+function bitLength(x) { return x === 0n ? 0 : x.toString(2).length; }
+// -n^-1 mod 2^k by Newton's iteration on integers (Hensel lifting): if x n = 1 mod 2^j, then x (2 - n x) makes it
+// hold mod 2^(2j). n x = 1 mod 8 already for x = n when n is odd, so 3, 6, 12, 24, ... bits: about log2(k) steps.
+function negInvPow2(n, k) {
+    const mask = (1n << BigInt(k)) - 1n; let x = n & mask, steps = 0;
+    for (let bits = 3; bits < k; bits *= 2, steps++) x = (x * (2n - n * x)) & mask;
+    return { nPrime: (-x) & mask, steps };
+}
+function montgomery(n) {
+    if (n <= 1n || (n & 1n) === 0n) throw new Error('the modulus must be odd and greater than 1');
+    const k = bitLength(n), K = BigInt(k), R = 1n << K, mask = R - 1n, { nPrime } = negInvPow2(n, k);
+    const R2 = (R * R) % n;                       // computed once, with one ordinary division
+    const redc = t => {                           // t < n R; returns t R^-1 mod n
+        const m = ((t & mask) * nPrime) & mask;   // m n = -t mod R, so t + m n is a multiple of R
+        const u = (t + m * n) >> K;               // u < 2n
+        return u >= n ? u - n : u;
+    };
+    const ctx = {
+        n, k, R, nPrime, redc,
+        to: a => redc((a % n) * R2),              // a R mod n
+        from: a => redc(a),                       // a
+        mul: (a, b) => redc(a * b),               // (aR)(bR) -> abR
+        one: null,
+    };
+    ctx.one = ctx.to(1n);
+    ctx.pow = (a, e) => {                         // a^e mod n, square-and-multiply in Montgomery form
+        let r = ctx.one, x = ctx.to(a);
+        for (let i = bitLength(e) - 1; i >= 0; i--) { r = ctx.mul(r, r); if ((e >> BigInt(i)) & 1n) r = ctx.mul(r, x); }
+        return ctx.from(r);
+    };
+    return ctx;
+}
+function powModPlain(a, e, n) {                  // the same exponentiation with % after every product
+    let r = 1n, x = a % n;
+    for (let i = bitLength(e) - 1; i >= 0; i--) { r = r * r % n; if ((e >> BigInt(i)) & 1n) r = r * x % n; }
+    return r;
+}
+// the word-by-word form that hardware and bignum libraries use (CIOS): process the multiplier one w-bit word at a
+// time, clearing the lowest word of the running sum with a multiple of n after each, so the sum never exceeds
+// about two words more than n. Here with 16-bit words held in ordinary numbers, every product exact in a double.
+function toWords(x, s) { const w = new Array(s).fill(0); for (let i = 0; i < s; i++) { w[i] = Number(x & 0xffffn); x >>= 16n; } return w; }
+function fromWords(w) { let x = 0n; for (let i = w.length - 1; i >= 0; i--) x = (x << 16n) | BigInt(w[i]); return x; }
+function montMulWords(a, b, n, n0, s) {          // a, b < n as s words; n0 = -n^-1 mod 2^16; returns a b 2^(-16 s) mod n
+    const t = new Array(s + 2).fill(0);
+    for (let i = 0; i < s; i++) {
+        let c = 0;                                // t += a * b[i]
+        for (let j = 0; j < s; j++) { const v = t[j] + a[j] * b[i] + c; t[j] = v % 65536; c = Math.floor(v / 65536); }
+        let v = t[s] + c; t[s] = v % 65536; t[s + 1] = Math.floor(v / 65536);
+        const m = (t[0] * n0) % 65536;            // makes the lowest word of t + m n zero
+        v = t[0] + m * n[0]; c = Math.floor(v / 65536);
+        for (let j = 1; j < s; j++) { v = t[j] + m * n[j] + c; t[j - 1] = v % 65536; c = Math.floor(v / 65536); }
+        v = t[s] + c; t[s - 1] = v % 65536; t[s] = t[s + 1] + Math.floor(v / 65536); t[s + 1] = 0;   // shift down a word
+    }
+    let ge = t[s] > 0;                            // t < 2n: subtract n once if needed
+    if (!ge) { ge = true; for (let j = s - 1; j >= 0; j--) if (t[j] !== n[j]) { ge = t[j] > n[j]; break; } }
+    const out = t.slice(0, s);
+    if (ge) { let br = 0; for (let j = 0; j < s; j++) { let v = out[j] - n[j] - br; br = v < 0 ? 1 : 0; out[j] = v + br * 65536; } }
+    return out;
+}
+// Barrett reduction, the other division-free method: precompute mu = floor(4^k / n) and estimate the quotient of
+// t by n as ((t >> (k - 1)) mu) >> (k + 1); it is at most two too small, so at most two subtractions fix it
+function barrett(n) {
+    const k = BigInt(bitLength(n)), mu = (1n << (2n * k)) / n;
+    return { reduce: t => { let r = t - (((t >> (k - 1n)) * mu) >> (k + 1n)) * n, fixes = 0; while (r >= n) { r -= n; fixes++; } return { r, fixes }; } };
+}
+// Miller-Rabin with every multiplication in Montgomery form
+function isProbablePrimeMont(n, bases = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) {
+    if (n < 2n) return false;
+    for (const p of bases) { if (n === p) return true; if (n % p === 0n) return false; }
+    const M = montgomery(n), minus1 = M.to(n - 1n);
+    let d = n - 1n, s = 0; while ((d & 1n) === 0n) { d >>= 1n; s++; }
+    outer: for (const a of bases) {
+        let x = M.to(M.pow(a, d));
+        if (x === M.one || x === minus1) continue;
+        for (let r = 1; r < s; r++) { x = M.mul(x, x); if (x === minus1) continue outer; if (x === M.one) return false; }
+        return false;
+    }
+    return true;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function mmParse(id) { const s = document.getElementById(id).value.trim().replace(/[_,\s]/g, ''); if (!/^(0x[0-9a-f]+|[0-9]+)$/i.test(s)) return null; return BigInt(s); }
+function mmRun() {
+    const n = mmParse('mmn'), a = mmParse('mma'), b = mmParse('mmb'), out = document.getElementById('mmout');
+    if (n === null || a === null || b === null) { out.textContent = 'Enter whole numbers, decimal or 0x hex.'; return; }
+    if (n <= 1n || (n & 1n) === 0n) { out.textContent = 'The modulus must be odd and greater than 1.'; return; }
+    if (bitLength(n) > 4096) { out.textContent = 'Up to 4,096 bits here.'; return; }
+    const M = montgomery(n), A = M.to(a), B = M.to(b), t = A * B, mask = M.R - 1n, m = ((t & mask) * M.nPrime) & mask, s = t + m * n, u = s >> BigInt(M.k), r = u >= n ? u - n : u, ab = M.from(r);
+    const show = x => { const d = x.toString(); return d.length > 60 ? d.slice(0, 28) + '…' + d.slice(-28) + ' (' + d.length + ' digits)' : d; };
+    const low = x => { const z = (x & mask).toString(2).padStart(Math.min(M.k, 32), '0'); return M.k > 32 ? '…' + z.slice(-32) : z; };
+    out.innerHTML = '<pre style="font-size: 0.8em; white-space: pre-wrap; overflow-wrap: anywhere;">' + escapeHtml([
+        'n  = ' + show(n) + '   (' + M.k + ' bits, R = 2^' + M.k + ')',
+        "n' = -n^-1 mod R = " + show(M.nPrime),
+        'aR mod n = ' + show(A) + ',  bR mod n = ' + show(B),
+        't = (aR)(bR)       = ' + show(t),
+        'm = (t mod R) n\' mod R = ' + show(m),
+        't + m n            = ' + show(s) + '   low ' + Math.min(M.k, 32) + ' bits: ' + low(s),
+        '(t + m n) >> ' + M.k + '   = ' + show(u) + (u >= n ? '   >= n, subtract n' : '   < n'),
+        'result abR mod n  = ' + show(r),
+        'from Montgomery form: ' + show(ab) + (ab === a * b % n ? '  = a b mod n, checked' : '  MISMATCH'),
+    ].join('\n')) + '</pre>';
+}
+function mmTime() {
+    const n = mmParse('mmn'), out = document.getElementById('mmtime');
+    if (n === null || n <= 1n || (n & 1n) === 0n) { out.textContent = 'Enter an odd modulus first.'; return; }
+    const M = montgomery(n), a = (n * 3n) / 7n, e = n - 2n;
+    let t0 = performance.now(); const x = M.pow(a, e); const tm = performance.now() - t0;
+    t0 = performance.now(); const y = powModPlain(a, e, n); const tp = performance.now() - t0;
+    out.textContent = 'a^(n-2) mod n for a ' + M.k + '-bit n: REDC ' + tm.toFixed(2) + ' ms, BigInt % ' + tp.toFixed(2) + ' ms' + (x === y ? ', same result.' : ', DIFFERENT results.');
+}
+function mmBig() { let x = 1n; for (let i = 0; i < 2048; i += 30) x = (x << 30n) | BigInt(Math.floor(Math.random() * 2 ** 30)); x = (x & ((1n << 2048n) - 1n)) | (1n << 2047n) | 1n; document.getElementById('mmn').value = x.toString(); document.getElementById('mma').value = (x / 3n).toString(); document.getElementById('mmb').value = (x / 5n).toString(); mmRun(); }
+
+</script>
+<div id="demo">
+  n <input id="mmn" value="97" size="24"/> a <input id="mma" value="45" size="12"/> b <input id="mmb" value="78" size="12"/>
+  <button onClick="mmRun()">Multiply</button>
+  <button onClick="mmBig()">Random 2048-bit n</button>
+  <button onClick="mmTime()">Time a^(n-2) mod n</button>
+  <div id="mmout"></div>
+  <p id="mmtime"></p>
+</div>
+<script>
+mmRun(); mmTime();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1090/S0025-5718-1985-0777282-X">Modular Multiplication Without Trial Division</a> - Montgomery (1985), Mathematics of Computation.</li>
+<li><a rel="external" href="https://doi.org/10.1007/3-540-47721-7_24">Implementing the Rivest Shamir and Adleman Public Key Encryption Algorithm on a Standard Digital Signal Processor</a> - Barrett (1986), Crypto 86, Barrett reduction.</li>
+<li><a rel="external" href="https://doi.org/10.1109/40.502403">Analyzing and Comparing Montgomery Multiplication Algorithms</a> - Koç, Acar and Kaliski (1996), IEEE Micro, the word-by-word orders.</li>
+<li class="related"><a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> - inverses modulo a prime; n′ is an inverse modulo a power of two.</li>
+<li class="related"><a href="../x25519/index.html">X25519: Elliptic-Curve Diffie-Hellman</a> - field arithmetic modulo 2²⁵⁵ − 19, where a special prime replaces REDC.</li>
+</ul>
+
+    </div>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
