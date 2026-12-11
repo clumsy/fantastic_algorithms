@@ -387,4 +387,6 @@ CUES = {
     'The points at one street-grid step from a centre form a diamond.'),
 "planar-faces": I(graph("a:0,2 b:2,0 c:4,1 d:3,3 e:1,3 | a-b b-c c-d d-e e-a b-d b=red d=red", labels=False, h=90),
     'Walk with a face on your left: each side of each edge borders exactly one face.'),
+"polygon-operations": I(points([(0.15, 0.2), (0.85, 0.2), (0.85, 0.8), (0.15, 0.8)], poly=[0, 1, 2, 3], segs=[((0.0, 0.5), (1.0, 0.5), Rd)], h=80),
+    'Keep the corners on one side, add the points where edges cross the line.'),
 }

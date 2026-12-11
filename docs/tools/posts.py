@@ -671,4 +671,7 @@ POSTS = [
     ('planar-faces', 'Faces of a Planar Graph and Point Location',
      "The regions a straight-line planar graph cuts the plane into, by sorting each vertex's edges by angle and walking with the face on the left, and which face a point is in, by two binary searches over vertical slabs.",
      ['geometry', 'graphs']),
+    ('polygon-operations', 'Polygon Cuts, Centroids and Unions',
+     'Three one-pass polygon operations from contest notebooks: cutting a polygon by a line, the centroid as an area-weighted average of triangles, and the area of a union of overlapping polygons from the edge stretches nothing covers.',
+     ['geometry']),
 ]

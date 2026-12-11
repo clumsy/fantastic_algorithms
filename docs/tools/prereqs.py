@@ -214,4 +214,5 @@ PREREQS = [
     ('circles', 'dot-and-cross', 'projections, perpendiculars and the line equations'),
     ('manhattan-distance', 'minimum-spanning-tree', "the cycle property and Kruskal's algorithm"),
     ('planar-faces', 'dot-and-cross', 'the exact angle sort and the orientation test'),
+    ('polygon-operations', 'polygon-area', 'the shoelace sum over the edges'),
 ]

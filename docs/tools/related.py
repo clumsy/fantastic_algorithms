@@ -353,4 +353,6 @@ PAIRS = [
     ('manhattan-distance', 'delaunay', 'the Euclidean spanning tree, which lies inside the Delaunay triangulation', 'the spanning tree under Manhattan distance from an octant sweep'),
     ('planar-faces', 'point-in-convex-polygon', 'the O(log n) test for a single convex face', 'locating a point among all the faces of a planar graph'),
     ('planar-faces', 'delaunay', 'a triangulation, the planar graph whose faces are all triangles', 'the faces of any planar graph, and locating a point among them'),
+    ('polygon-operations', 'half-plane-intersection', 'intersecting many half-planes in O(n log n)', 'cutting a polygon by one line at a time, the O(n²) way'),
+    ('polygon-operations', 'rectangle-union', 'the union area when every polygon is an axis-parallel rectangle', 'the union area of any polygons'),
 ]

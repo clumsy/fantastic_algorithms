@@ -666,6 +666,9 @@ TEXT = {
 "planar-faces": (
  "$O(E \\log E)$ to find the faces, dominated by sorting each vertex's neighbours by angle; $O(n^2)$ to build the slabs and $O(\\log n)$ per point location (a persistent search tree builds them in $O(n \\log n)$).",
  "$O(E)$ for the faces; $O(n^2)$ for the slabs in the worst case, $O(n)$ with a persistent search tree."),
+"polygon-operations": (
+ "$O(n)$ to cut a polygon of $n$ corners by a line or find its centroid; $O(N^2 \\log N)$ for the area of a union of polygons with $N$ edges in all.",
+ "$O(n)$ for the cut polygon; $O(N)$ for one edge's crossings in the union."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -892,4 +895,5 @@ SHORT = {
 "circles": ("$O(1)$; $O(n)$ for a polygon", "$O(1)$"),
 "manhattan-distance": ("$O(n \\log n)$", "$O(n)$"),
 "planar-faces": ("$O(E \\log E)$; $O(\\log n)$ per query", "$O(n^2)$, or $O(n)$ persistent"),
+"polygon-operations": ("$O(n)$; $O(N^2 \\log N)$ union", "$O(n)$"),
 }
