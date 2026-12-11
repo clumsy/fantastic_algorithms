@@ -61,7 +61,7 @@ and b's $3$ might include up to $2$ inherited counts. Its true count is
 $3$, within the bounds.</p>
 
 <h3 id="guarantees">Guarantees</h3>
-<p>The counts always add up to $n$, the number of items seen, because
+<p data-cue="1">The counts always add up to $n$, the number of items seen, because
 every arrival adds exactly one. So the smallest of the $k$ counts is at
 most $n / k$, which gives:</p>
 <ul>
@@ -173,6 +173,7 @@ run();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="62.0" y="34.0" width="46.0" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="68.7" width="46.0" height="17.3" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="162.0" y="60.0" width="46.0" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>A newcomer takes over the smallest counter and inherits its count.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="guarantees"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="62.0" y="34.0" width="46.0" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="60.0" width="46.0" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="68.7" width="46.0" height="17.3" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><line x1="8.0" y1="68.7" x2="212.0" y2="68.7" stroke="red" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Each count is too high by at most the smallest counter.</figcaption></figure>
 </aside>
 </article>
       </div>

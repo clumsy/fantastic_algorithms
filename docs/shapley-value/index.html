@@ -51,7 +51,7 @@ definition built only from fairness rules turns out to have one formula.</p>
 <p data-cue="0">Let the members of a group arrive one at a time and pay each of them what the group gains when they walk in. That depends on who came first, so average over every order of arrival. A member who never changes anything gets nothing, interchangeable members get the same, and the payments add up to exactly what the whole group makes. In a vote, what a member adds is either nothing or everything, so its share is how often it is the one that tips a losing group into a winning one.</p>
 
 <h3 id="the-definition">The Definition</h3>
-<p>A cooperative game gives each coalition $S$ of the $n$ players a
+<p data-cue="1">A cooperative game gives each coalition $S$ of the $n$ players a
 worth $v(S)$, with $v(\emptyset) = 0$. Imagine the players arriving one
 at a time in a uniformly random order, each receiving what they add to
 those already there. Player $i$'s expected receipt is
@@ -89,7 +89,7 @@ stretch of runway equally among the planes that need it (Littlechild and
 Owen, 1973).</p>
 
 <h3 id="sampling">Sampling</h3>
-<p>When nothing is known about $v$, sample: draw random orders, add each
+<p data-cue="2">When nothing is known about $v$, sample: draw random orders, add each
 player's marginal contribution, and average. Each order gives one
 unbiased sample for every player at a cost of $n$ evaluations of $v$,
 and the error shrinks like $1/\sqrt{M}$ for $M$ orders (Castro, Gómez
@@ -239,6 +239,8 @@ shRun();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="46.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="62.0" y="27.5" width="46.0" height="58.5" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="112.0" y="47.0" width="46.0" height="39.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="162.0" y="66.5" width="46.0" height="19.5" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Average each player's added value over every order of arrival.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-definition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="74.0" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="33.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="124.0" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="74.0" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="60.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="124.0" y="60.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/></svg><figcaption>Players join one by one; each gets what it adds on arrival.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="sampling"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="50.0" x2="208.0" y2="50.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,10.0 13.6,21.5 15.3,27.1 16.9,30.6 18.5,33.0 20.2,34.8 21.8,36.2 23.4,37.4 25.1,38.3 26.7,39.1 28.3,39.8 30.0,40.4 31.6,41.0 33.2,41.5 34.9,41.9 36.5,42.3 38.1,42.7 39.8,43.0 41.4,43.3 43.0,43.6 44.7,43.8 46.3,44.1 47.9,44.3 49.6,44.5 51.2,44.7 52.8,44.9 54.5,45.1 56.1,45.2 57.7,45.4 59.4,45.5 61.0,45.7 62.6,45.8 64.3,46.0 65.9,46.1 67.5,46.2 69.2,46.3 70.8,46.4 72.4,46.5 74.1,46.6 75.7,46.7 77.3,46.8 79.0,46.9 80.6,47.0 82.2,47.1 83.9,47.2 85.5,47.2 87.1,47.3 88.8,47.4 90.4,47.5 92.0,47.5 93.7,47.6 95.3,47.7 96.9,47.7 98.6,47.8 100.2,47.9 101.8,47.9 103.5,48.0 105.1,48.0 106.7,48.1 108.4,48.1 110.0,48.2 111.6,48.2 113.3,48.3 114.9,48.3 116.5,48.4 118.2,48.4 119.8,48.5 121.4,48.5 123.1,48.6 124.7,48.6 126.3,48.6 128.0,48.7 129.6,48.7 131.2,48.8 132.9,48.8 134.5,48.8 136.1,48.9 137.8,48.9 139.4,48.9 141.0,49.0 142.7,49.0 144.3,49.0 145.9,49.1 147.6,49.1 149.2,49.1 150.8,49.2 152.5,49.2 154.1,49.2 155.7,49.3 157.4,49.3 159.0,49.3 160.6,49.3 162.3,49.4 163.9,49.4 165.5,49.4 167.2,49.5 168.8,49.5 170.4,49.5 172.1,49.5 173.7,49.6 175.3,49.6 177.0,49.6 178.6,49.6 180.2,49.7 181.9,49.7 183.5,49.7 185.1,49.7 186.8,49.7 188.4,49.8 190.0,49.8 191.7,49.8 193.3,49.8 194.9,49.8 196.6,49.9 198.2,49.9 199.8,49.9 201.5,49.9 203.1,49.9 204.7,50.0 206.4,50.0 208.0,50.0" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>Random orders, averaged: the error shrinks like one over the square root of the samples.</figcaption></figure>
 </aside>
 </article>
       </div>

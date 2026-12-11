@@ -48,7 +48,7 @@ you see the picture it's obvious why it works.</p>
 draw from them many times: picking the next token from a language
 model's output, choosing a weighted random neighbour in a graph walk,
 generating test data from a measured distribution.</p>
-<p>The usual approach builds the cumulative sums $p_1, p_1 + p_2,
+<p data-cue="1">The usual approach builds the cumulative sums $p_1, p_1 + p_2,
 \ldots$, draws $u$ uniformly from $[0, 1)$, and binary searches for
 the interval containing $u$. That is $O(\log n)$ per sample. For a
 fair die it would be $O(1)$: pick $\lfloor u n \rfloor$ and you're
@@ -277,6 +277,7 @@ draw(100000);
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="97.5" y="6.0" width="12.5" height="12.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="12.5" height="12.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="97.5" y="18.5" width="12.5" height="12.5" fill="#dff2dd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="18.5" width="12.5" height="12.5" fill="#ffe2d9" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="97.5" y="31.0" width="12.5" height="12.5" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="31.0" width="12.5" height="12.5" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="97.5" y="43.5" width="12.5" height="12.5" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="43.5" width="12.5" height="12.5" fill="#ffe5e5" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Equal columns, each holding at most two outcomes.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-problem"><svg class="fig" viewBox="0 0 220 41" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="26.3" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="47.6" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="68.9" y="6.0" width="18.3" height="18.3" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="90.2" y="6.0" width="18.3" height="18.3" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="18.3" height="18.3" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="132.8" y="6.0" width="18.3" height="18.3" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="154.1" y="6.0" width="18.3" height="18.3" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="175.4" y="6.0" width="18.3" height="18.3" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="196.7" y="6.0" width="18.3" height="18.3" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><polygon points="116.7,35.3 120.7,29.3 124.7,35.3" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Cumulative sums: one random point, then a binary search for its interval.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -16,6 +16,11 @@ from cues_c import CUES as C
 from cues_d import CUES as D
 from cues_e import CUES as E
 from cues_i import CUES as INTUITION
+from cues_p1 import CUES as P1
+from cues_p2 import CUES as P2
+from cues_p3 import CUES as P3
+from cues_p4 import CUES as P4
+from cues_p5 import CUES as P5
 
 CUES = {}
 for part in (A, B, C, D, E):
@@ -24,3 +29,7 @@ for part in (A, B, C, D, E):
         CUES[slug] = list(cues)
 for slug, cues in INTUITION.items():           # the Intuition cue comes first: it is the highest on the page
     CUES[slug] = list(cues) + CUES.get(slug, [])
+for part in (P1, P2, P3, P4, P5):                              # more cues, beside the paragraphs where a picture helps
+    for slug, cues in part.items():
+        assert slug in CUES, slug
+        CUES[slug] = CUES[slug] + list(cues)

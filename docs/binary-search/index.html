@@ -68,7 +68,7 @@ range removes the usual off-by-one choices: there is no "$hi - 1$", no
 case.</p>
 
 <h3 id="lower-and-upper-bounds">Lower and Upper Bounds</h3>
-<p>With $p(i) = a[i] \ge x$ the loop is <em>lower bound</em>, the first
+<p data-cue="1">With $p(i) = a[i] \ge x$ the loop is <em>lower bound</em>, the first
 position not less than $x$: where $x$ is, or where it would be inserted.
 With $p(i) = a[i] &gt; x$ it is <em>upper bound</em>, one past the last
 copy of $x$, and the difference of the two counts the copies. Both work
@@ -81,7 +81,7 @@ pattern's occurrences as a range of sorted suffixes, and
 searches the wedges of a fan by angle.</p>
 
 <h3 id="searching-on-the-answer">Searching on the Answer</h3>
-<p>The predicate need not come from an array. "A truck of capacity $c$
+<p data-cue="2">The predicate need not come from an array. "A truck of capacity $c$
 can ship these packages, in order, within $d$ days" is false for small
 $c$ and true for large $c$, and is easy to test greedily for any one $c$.
 So the least sufficient capacity is a binary search over $c$ from the
@@ -227,6 +227,8 @@ bsRun(); bsCap();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="28.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="52.3" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="76.0" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="99.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="123.3" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="147.0" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="170.7" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="194.3" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><polygon points="129.7,37.7 133.7,31.7 137.7,37.7" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Where does the answer flip from no to yes? Halve the gap each step.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="lower-and-upper-bounds"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="24.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="174.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="81.0,39.0 85.0,33.0 89.0,39.0" fill="red" stroke="red" stroke-width="1.5"/><polygon points="156.0,39.0 160.0,33.0 164.0,39.0" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Lower bound: the first equal element. Upper bound: just past the last.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="searching-on-the-answer"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="28.7" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="52.3" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="76.0" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="99.7" y="6.0" width="20.7" height="20.7" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="123.3" y="6.0" width="20.7" height="20.7" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="147.0" y="6.0" width="20.7" height="20.7" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="170.7" y="6.0" width="20.7" height="20.7" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="194.3" y="6.0" width="20.7" height="20.7" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><polygon points="106.0,37.7 110.0,31.7 114.0,37.7" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Any condition that switches once from no to yes can be searched.</figcaption></figure>
 </aside>
 </article>
       </div>

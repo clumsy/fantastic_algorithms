@@ -71,7 +71,7 @@ weight $8$ in the graph but $17$ in the tree, the minimum cut between
 $1$ and $4$.</p>
 
 <h3 id="gusfield">Gusfield's Construction</h3>
-<p>Start with every vertex hanging off vertex $0$. Then for $s = 1, 2,
+<p data-cue="1">Start with every vertex hanging off vertex $0$. Then for $s = 1, 2,
 \ldots, n - 1$, let $t$ be $s$'s current parent:</p>
 <ul>
 <li>Compute a minimum $s$-$t$ cut in the original graph and give the
@@ -241,6 +241,7 @@ ghBuild();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="the-tree"><img src="img/tree.svg" alt="the Gomory-Hu tree of the graph" style="display: block; width: 100%;"/><figcaption>n − 1 maximum flows build the tree; each edge weight is one cut.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="gusfield"><svg class="fig" viewBox="0 0 220 61" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="110.0" y1="23.0" x2="59.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="93.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="127.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="110.0" y1="23.0" x2="161.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="110.0" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Start as a star around one vertex; each cut re-hangs some neighbours.</figcaption></figure>
 </aside>
 </article>
       </div>

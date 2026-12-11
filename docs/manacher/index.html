@@ -47,7 +47,7 @@ the left.</p>
 <p data-cue="0">A palindrome is its own mirror image. Inside a long palindrome already found, the palindromes on its right half mirror ones already measured on its left half, so their lengths are known for free up to the long palindrome's edge. Only growing past that edge costs comparisons, and the edge only moves right.</p>
 
 <h3 id="radii">Radii</h3>
-<p>For each position $i$, let $d_1[i]$ be the number of odd-length
+<p data-cue="1">For each position $i$, let $d_1[i]$ be the number of odd-length
 palindromes centred at $i$: the palindrome $s[i - d_1[i] + 1 \ldots i +
 d_1[i] - 1]$ is the longest, of length $2 d_1[i] - 1$. Even-length
 palindromes, centred between two characters, get a second array
@@ -234,6 +234,7 @@ run();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 31" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="24.4" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="43.7" y="6.0" width="16.4" height="16.4" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="63.1" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="82.5" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="101.8" y="6.0" width="16.4" height="16.4" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="121.2" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="140.5" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="159.9" y="6.0" width="16.4" height="16.4" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="179.3" y="6.0" width="16.4" height="16.4" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="198.6" y="6.0" width="16.4" height="16.4" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>A palindrome is its own mirror image: the right half repeats the left.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="radii"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="24.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="174.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>The radius at each centre: how far the palindrome reaches.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -72,7 +72,7 @@ same direction: Count-Min overestimates and never
 underestimates.</p>
 
 <h3 id="the-guarantee">The Guarantee</h3>
-<p>Take one row, and let $N$ be the total of all counts. The other
+<p data-cue="1">Take one row, and let $N$ be the total of all counts. The other
 items' counts are spread over $w$ columns, so the expected amount
 colliding with any one item in that row is at most $N / w$. By
 Markov's inequality, the collision exceeds $e \cdot N / w$ with
@@ -98,7 +98,7 @@ compared with $\varepsilon N$, and poor for rare items, whose
 estimates can be mostly noise.</p>
 
 <h3 id="conservative-update">Conservative Update</h3>
-<p>A cheap improvement, from Estan and Varghese: when adding $c$, raise
+<p data-cue="2">A cheap improvement, from Estan and Varghese: when adding $c$, raise
 each of the item's counters only as far as it needs to go,</p>
 <p>$$
 \text{counter} \leftarrow \max(\text{counter}, \; \text{estimate} + c)
@@ -265,6 +265,8 @@ run();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 91" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="33.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="33.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="60.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="60.0" width="22.0" height="22.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="111.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="136.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="60.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Shared counters only get pushed up, so the smallest is closest.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-guarantee"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="68.7" width="29.3" height="17.3" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="45.3" y="8.0" width="29.3" height="78.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="78.7" y="77.3" width="29.3" height="8.7" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="60.0" width="29.3" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="145.3" y="68.7" width="29.3" height="17.3" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="178.7" y="77.3" width="29.3" height="8.7" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Other items spread over w columns, so one counter collects little on average.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="conservative-update"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="30.3" width="62.7" height="55.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="78.7" y="8.0" width="62.7" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="145.3" y="30.3" width="62.7" height="55.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Raise only the counters that are below the new estimate.</figcaption></figure>
 </aside>
 </article>
       </div>

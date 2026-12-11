@@ -62,7 +62,7 @@ $x$ and one of $y$ per level. Both take $O(k)$ bit operations; Skilling
 (2004) gives versions for any number of dimensions.</p>
 
 <h3 id="locality">Locality</h3>
-<p>The simpler <em>Morton</em> or Z-order key just interleaves the bits
+<p data-cue="1">The simpler <em>Morton</em> or Z-order key just interleaves the bits
 of $x$ and $y$. It is cheaper but makes long jumps, as in the right-hand
 panel, so a small region of the plane can fall into many separate key
 ranges. A database query for a rectangle needs one range scan per
@@ -194,6 +194,7 @@ hcRun();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="73.6,96.4 73.6,70.4 99.6,70.4 99.6,96.4 125.6,96.4 151.6,96.4 151.6,70.4 125.6,70.4 125.6,44.4 151.6,44.4 151.6,18.4 125.6,18.4 99.6,18.4 99.6,44.4 73.6,44.4 73.6,18.4" fill="none" stroke="red" stroke-width="1.8"/><circle cx="73.6" cy="96.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="70.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="70.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="96.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="125.6" cy="96.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="96.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="70.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="125.6" cy="70.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="125.6" cy="44.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="44.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="18.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="125.6" cy="18.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="18.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="44.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="44.4" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="73.6" cy="18.4" r="2.0" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Close on the curve means close on the plane.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="locality"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="87.8,22.8 132.2,22.8 87.8,67.2 132.2,67.2" fill="none" stroke="red" stroke-width="1.8"/><circle cx="87.8" cy="22.8" r="3.5" fill="black" stroke="black" stroke-width="1"/><circle cx="132.2" cy="22.8" r="3.5" fill="black" stroke="black" stroke-width="1"/><circle cx="87.8" cy="67.2" r="3.5" fill="black" stroke="black" stroke-width="1"/><circle cx="132.2" cy="67.2" r="3.5" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Z-order jumps across the square between quarters.</figcaption></figure>
 </aside>
 </article>
       </div>

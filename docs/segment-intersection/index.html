@@ -58,7 +58,7 @@ just become neighbours:</p>
 <img src="img/sweep.svg" alt="six segments A to F with a dashed vertical sweep line at x = 6, the order of the five segments it crosses, and segments A and C crossing just to its right" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="why-neighbours-suffice">Why Neighbours Suffice</h3>
-<p>Take the intersection point with the smallest $x$, between two
+<p data-cue="1">Take the intersection point with the smallest $x$, between two
 segments $s$ and $t$. Just before it, $s$ and $t$ are adjacent in the
 status: anything between them would have to cross one of them earlier.
 They became adjacent at some event to the left of the point, either
@@ -231,6 +231,7 @@ sxRandom();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="72.4" y1="83.2" x2="147.6" y2="26.8" stroke="blue" stroke-width="1.6"/><line x1="72.4" y1="26.8" x2="147.6" y2="73.8" stroke="darkgreen" stroke-width="1.6"/><line x1="114.7" y1="97.3" x2="114.7" y2="12.7" stroke="red" stroke-width="1.6"/><circle cx="72.4" cy="83.2" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="26.8" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="72.4" cy="26.8" r="2.0" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="73.8" r="2.0" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Only segments next to each other on the sweep line can meet next.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="why-neighbours-suffice"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.4" y1="75.2" x2="143.6" y2="24.8" stroke="blue" stroke-width="1.6"/><line x1="76.4" y1="24.8" x2="143.6" y2="75.2" stroke="blue" stroke-width="1.6"/><line x1="76.4" y1="12.2" x2="143.6" y2="14.7" stroke="#999999" stroke-width="1.6"/><line x1="76.4" y1="87.8" x2="143.6" y2="83.6" stroke="#999999" stroke-width="1.6"/><line x1="103.3" y1="92.0" x2="103.3" y2="8.0" stroke="#bbbbbb" stroke-width="1.6"/><circle cx="110.0" cy="50.0" r="2.6" fill="red" stroke="red" stroke-width="1"/></svg><figcaption>Just before the first crossing, the two segments are neighbours on the sweep line.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -64,7 +64,7 @@ on the inner side of the edge $P_i P_{i+1}$.</p>
 <img src="img/fan.svg" alt="an eleven-sided convex polygon cut into a fan of triangles from corner P0; three rays tried by the binary search are drawn red and numbered, and the wedge containing the query point q is shaded, with its far edge in blue" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="the-boundary">The Boundary</h3>
-<p>With integer coordinates every test is an exact cross product, and
+<p data-cue="1">With integer coordinates every test is an exact cross product, and
 points on the boundary need care: on the far edge of the wedge the final
 cross product is zero, and on the two edges at $P_0$ the first and last
 rays' products are zero. The code returns $1$ inside, $0$ on the boundary
@@ -206,6 +206,7 @@ pcInit(); pcGrowth();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="81.8,87.9 138.2,83.2 152.3,45.6 119.4,17.4 77.1,36.2" fill="none" stroke="red" stroke-width="1.8"/><line x1="81.8" y1="87.9" x2="152.3" y2="45.6" stroke="blue" stroke-width="1.6"/><line x1="81.8" y1="87.9" x2="119.4" y2="17.4" stroke="blue" stroke-width="1.6"/><circle cx="81.8" cy="87.9" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="152.3" cy="45.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="119.4" cy="17.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="77.1" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A fan of wedges from one corner: binary search for the right wedge.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-boundary"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="84.8,75.2 135.2,79.4 147.8,41.6 110.0,12.2 76.4,33.2" fill="none" stroke="gray" stroke-width="1.8"/><line x1="84.8" y1="75.2" x2="135.2" y2="79.4" stroke="#bbbbbb" stroke-width="1.6"/><line x1="84.8" y1="75.2" x2="147.8" y2="41.6" stroke="#bbbbbb" stroke-width="1.6"/><circle cx="84.8" cy="75.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="135.2" cy="79.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.8" cy="41.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="12.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="76.4" cy="33.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="141.5" cy="60.5" r="2.6" fill="red" stroke="red" stroke-width="1"/></svg><figcaption>A point on the far edge of a wedge has cross product exactly zero.</figcaption></figure>
 </aside>
 </article>
       </div>

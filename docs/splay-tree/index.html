@@ -76,7 +76,7 @@ brings the maximum of the left subtree up with no right child, and
 attaches the right subtree there.</p>
 
 <h3 id="why-it-works">Why It Works</h3>
-<p>Sleator and Tarjan give each node a weight and define the potential
+<p data-cue="1">Sleator and Tarjan give each node a weight and define the potential
 as the sum of $\log_2$ of the subtree weights. A splay to the root
 costs at most $3(\log_2 W - \log_2 w_x) + 1$ amortised rotations,
 where $W$ is the total weight and $w_x$ is $x$'s weight. With unit
@@ -241,6 +241,7 @@ spReset();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 121" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="144.0" y1="83.0" x2="127.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="83.0" x2="161.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="53.0" x2="144.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="88.8" y1="23.0" x2="59.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="88.8" y1="23.0" x2="118.5" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="118.5" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="88.8" cy="14.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/></svg><figcaption>What you touch moves to the top, like papers on a desk.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="why-it-works"><svg class="fig" viewBox="0 0 220 121" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="83.0" x2="59.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="83.0" x2="93.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="101.5" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="101.5" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="131.2" y1="23.0" x2="101.5" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="131.2" y1="23.0" x2="161.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="101.5" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="131.2" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>A deep access pays for itself by halving the path it walked.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -103,7 +103,7 @@ to $1/n$ for smooth integrands in low dimensions.</li>
 </ul>
 
 <h3 id="when-it-fails">When It Fails</h3>
-<p>Everything above assumes a finite variance. For the Cauchy distribution
+<p data-cue="1">Everything above assumes a finite variance. For the Cauchy distribution
 the mean of $n$ samples has exactly the same distribution as one sample,
 so averaging does nothing. In the demo's code the middle half of the
 means was $2.4$ wide for $n = 10$ and still $1.9$ wide for $n = 1{,}000$.
@@ -249,6 +249,7 @@ mcPi(); mcReduce();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="introduction"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="63.0" cy="102.0" r="94.0" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="72.4" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="91.2" cy="26.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="119.4" cy="64.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="17.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="105.3" cy="40.9" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="81.8" cy="50.3" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="128.8" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Estimate by averaging random samples: error σ/√n.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="when-it-fails"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="60.0" x2="208.0" y2="60.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,10.0 15.3,56.1 18.5,56.5 21.8,56.8 25.1,57.1 28.3,57.4 31.6,57.6 34.9,57.8 38.1,57.9 41.4,34.0 44.7,58.2 47.9,58.3 51.2,58.4 54.5,58.5 57.7,58.6 61.0,58.7 64.3,58.8 67.5,58.9 70.8,42.6 74.1,59.0 77.3,59.0 80.6,59.1 83.9,59.1 87.1,59.2 90.4,59.2 93.7,59.3 96.9,59.3 100.2,47.0 103.5,59.4 106.7,59.4 110.0,59.5 113.3,59.5 116.5,59.5 119.8,59.6 123.1,59.6 126.3,59.6 129.6,49.7 132.9,59.7 136.1,59.7 139.4,59.7 142.7,59.7 145.9,59.7 149.2,59.8 152.5,59.8 155.7,59.8 159.0,51.5 162.3,59.8 165.5,59.8 168.8,59.9 172.1,59.9 175.3,59.9 178.6,59.9 181.9,59.9 185.1,59.9 188.4,52.8 191.7,60.0 194.9,60.0 198.2,60.0 201.5,60.0 204.7,60.0" fill="none" stroke="red" stroke-width="1.8"/></svg><figcaption>Heavy tails: one huge sample keeps resetting the average.</figcaption></figure>
 </aside>
 </article>
       </div>

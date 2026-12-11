@@ -75,7 +75,7 @@ Increasing Subsequence (LeetCode 300) and Russian Doll Envelopes (354)
 both reduce to this.</p>
 
 <h3 id="finishing-the-sort">Finishing the Sort</h3>
-<p>Each pile's top card is its smallest, so the piles are already
+<p data-cue="1">Each pile's top card is its smallest, so the piles are already
 sorted stacks. Merging them with a priority queue keyed by top card
 produces the sorted sequence in another $O(n \log p)$, where $p$ is the
 number of piles. Sorted input is the worst case, one pile per card,
@@ -194,6 +194,7 @@ run();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="29.3" height="78.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="45.3" y="27.5" width="29.3" height="58.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="78.7" y="47.0" width="29.3" height="39.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="112.0" y="27.5" width="29.3" height="58.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="145.3" y="66.5" width="29.3" height="19.5" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="178.7" y="47.0" width="29.3" height="39.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Each pile only goes down, so an increasing run takes one card per pile.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="finishing-the-sort"><svg class="fig" viewBox="0 0 220 119" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><g transform="translate(0,0.0)"><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></g><g transform="translate(0,41.0)"><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></g><g transform="translate(0,82.0)"><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/></g></svg><figcaption>The piles are already sorted: merge them.</figcaption></figure>
 </aside>
 </article>
       </div>

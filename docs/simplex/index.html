@@ -69,7 +69,7 @@ ones, which the equations determine, and $n$ <em>nonbasic</em> ones, held
 at zero. The tableau stores the equations solved for the basic variables,
 and a row of <em>reduced costs</em>: how much the objective gains per
 unit of each nonbasic variable raised from zero.</p>
-<p>A <em>pivot</em> picks an entering variable with a positive reduced
+<p data-cue="1">A <em>pivot</em> picks an entering variable with a positive reduced
 cost and raises it until the first basic variable hits zero. That one
 leaves the basis: the ratio test takes the row with the smallest
 $b_i / a_{ie}$ over rows with $a_{ie} > 0$. If no row limits it, the
@@ -90,7 +90,7 @@ the one with the lowest index, and break ties in the ratio test by the
 lowest index as well. The proof looks at the largest-index variable that
 enters and leaves during a supposed cycle and derives a contradiction
 from the reduced costs at those two moments.</p>
-<p>Neither rule is polynomial. On the Klee-Minty cube of 1972, a squashed
+<p data-cue="2">Neither rule is polynomial. On the Klee-Minty cube of 1972, a squashed
 $d$-dimensional cube, Dantzig's rule visits all $2^d$ vertices. Bland's
 rule does little better there, 177 pivots for $d = 10$, and similar
 constructions defeat every known deterministic rule. Spielman
@@ -329,6 +329,8 @@ sxTextbook();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="72.4,92.6 138.2,92.6 147.6,55.0 119.4,22.1 72.4,36.2" fill="none" stroke="red" stroke-width="1.8"/><circle cx="72.4" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="55.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="119.4" cy="22.1" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="72.4" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The best point is a corner; walk uphill along the edges.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-tableau"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.0,92.0 118.4,92.0 143.6,58.4 110.0,16.4 68.0,33.2" fill="none" stroke="gray" stroke-width="1.8"/><line x1="68.0" y1="92.0" x2="118.4" y2="92.0" stroke="red" stroke-width="1.6"/><line x1="118.4" y1="92.0" x2="143.6" y2="58.4" stroke="red" stroke-width="1.6"/><circle cx="68.0" cy="92.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="118.4" cy="92.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="143.6" cy="58.4" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="110.0" cy="16.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="68.0" cy="33.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Each pivot walks along an edge to a better corner.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="cycling-and-blands-rule"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="80.4,74.6 139.6,67.2 135.9,22.8 84.1,15.4" fill="none" stroke="red" stroke-width="1.8"/><circle cx="80.4" cy="74.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="139.6" cy="67.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="135.9" cy="22.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="84.1" cy="15.4" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>On a squashed cube the walk visits every corner.</figcaption></figure>
 </aside>
 </article>
       </div>

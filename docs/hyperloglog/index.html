@@ -86,13 +86,13 @@ $2^{M_j}$ distinct elements. HyperLogLog combines these with the
 <p>$$
 E = \alpha_m \, m^2 \left( \sum_{j=1}^{m} 2^{-M_j} \right)^{-1}
 $$</p>
-<p>Here $\alpha_m \approx 0.7213 / (1 + 1.079/m)$ corrects a
+<p data-cue="1">Here $\alpha_m \approx 0.7213 / (1 + 1.079/m)$ corrects a
 systematic bias. The harmonic mean matters because it is dominated by
 the small values, so a single register that got lucky cannot inflate
 the result. For the registers above, $E \approx 19.0$ against a true
 count of $16$. Using the arithmetic mean of $2^{M_j}$ instead gives $69.9$,
 almost entirely because register $7$ holds a $6$.</p>
-<p>The standard error is $1.04 / \sqrt{m}$. Quadrupling memory halves
+<p data-cue="2">The standard error is $1.04 / \sqrt{m}$. Quadrupling memory halves
 the error:</p>
 <ul>
 <li>$m = 1024$ registers ($768$ bytes at $6$ bits each): about $3.3\%$.</li>
@@ -102,7 +102,7 @@ the error:</p>
 registers are enough for cardinalities in the billions.</p>
 
 <h3 id="small-counts">Small Counts</h3>
-<p>When the count is small compared with $m$, many registers are still
+<p data-cue="3">When the count is small compared with $m$, many registers are still
 $0$ and the formula above overestimates. In that range HyperLogLog
 switches to <em>linear counting</em>: if $V$ registers are empty, the
 estimate is $m \ln(m / V)$. This is the expected number of balls that
@@ -299,6 +299,9 @@ addItems(10000);
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>A long run of leading zeros means many distinct items were seen.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-estimate"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="66.5" width="29.3" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="45.3" y="60.0" width="29.3" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="78.7" y="66.5" width="29.3" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="112.0" y="8.0" width="29.3" height="78.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="0"/><rect x="145.3" y="60.0" width="29.3" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="178.7" y="66.5" width="29.3" height="19.5" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>One unlucky large register barely moves a harmonic mean.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="the-estimate"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="60.0" x2="208.0" y2="60.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,10.0 13.6,20.9 15.3,27.2 16.9,31.5 18.5,34.7 20.2,37.1 21.8,39.1 23.4,40.7 25.1,42.1 26.7,43.3 28.3,44.3 30.0,45.2 31.6,46.0 33.2,46.7 34.9,47.4 36.5,48.0 38.1,48.5 39.8,49.0 41.4,49.5 43.0,49.9 44.7,50.3 46.3,50.7 47.9,51.0 49.6,51.3 51.2,51.6 52.8,51.9 54.5,52.2 56.1,52.5 57.7,52.7 59.4,53.0 61.0,53.2 62.6,53.4 64.3,53.6 65.9,53.8 67.5,54.0 69.2,54.2 70.8,54.3 72.4,54.5 74.1,54.7 75.7,54.8 77.3,55.0 79.0,55.1 80.6,55.2 82.2,55.4 83.9,55.5 85.5,55.6 87.1,55.7 88.8,55.9 90.4,56.0 92.0,56.1 93.7,56.2 95.3,56.3 96.9,56.4 98.6,56.5 100.2,56.6 101.8,56.7 103.5,56.8 105.1,56.9 106.7,57.0 108.4,57.0 110.0,57.1 111.6,57.2 113.3,57.3 114.9,57.4 116.5,57.4 118.2,57.5 119.8,57.6 121.4,57.6 123.1,57.7 124.7,57.8 126.3,57.8 128.0,57.9 129.6,58.0 131.2,58.0 132.9,58.1 134.5,58.1 136.1,58.2 137.8,58.3 139.4,58.3 141.0,58.4 142.7,58.4 144.3,58.5 145.9,58.5 147.6,58.6 149.2,58.6 150.8,58.7 152.5,58.7 154.1,58.8 155.7,58.8 157.4,58.9 159.0,58.9 160.6,59.0 162.3,59.0 163.9,59.0 165.5,59.1 167.2,59.1 168.8,59.2 170.4,59.2 172.1,59.3 173.7,59.3 175.3,59.3 177.0,59.4 178.6,59.4 180.2,59.4 181.9,59.5 183.5,59.5 185.1,59.6 186.8,59.6 188.4,59.6 190.0,59.7 191.7,59.7 193.3,59.7 194.9,59.8 196.6,59.8 198.2,59.8 199.8,59.8 201.5,59.9 203.1,59.9 204.7,59.9 206.4,60.0 208.0,60.0" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>Four times the registers, half the error.</figcaption></figure>
+<figure class="cue" data-anchor="3" data-section="small-counts"><svg class="fig" viewBox="0 0 220 30" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="22.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="40.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="58.2" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="76.0" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="93.8" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="129.2" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="147.0" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="164.8" y="6.0" width="14.8" height="14.8" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="182.5" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="200.2" y="6.0" width="14.8" height="14.8" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Most registers still empty: count the empty ones instead.</figcaption></figure>
 </aside>
 </article>
       </div>

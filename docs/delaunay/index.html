@@ -60,7 +60,7 @@ points and closer to them than to any other, since the circle is
 empty.</p>
 
 <h3 id="bowyer-watson">Bowyer-Watson</h3>
-<p>Start with one huge triangle around all the points and insert the
+<p data-cue="1">Start with one huge triangle around all the points and insert the
 points one at a time. A new point $p$ lies inside the circumcircle of
 some triangles. Those triangles are no longer Delaunay, and together
 they form a star-shaped hole around $p$. Remove them, and join $p$ to
@@ -233,6 +233,7 @@ dlInit(); dlGrowth();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="81.8,73.8 138.2,73.8 110.0,26.8" fill="none" stroke="red" stroke-width="1.8"/><circle cx="110.0" cy="61.6" r="31.0" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="81.8" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="26.8" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>No point inside any triangle's circle: fat triangles, no slivers.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="bowyer-watson"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="81.8,73.8 138.2,73.8 110.0,26.8" fill="none" stroke="gray" stroke-width="1.8"/><circle cx="110.0" cy="58.8" r="32.0" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="81.8" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="26.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="114.7" cy="55.0" r="2.6" fill="red" stroke="red" stroke-width="1"/></svg><figcaption>A new point inside a circumcircle removes that triangle; the hole is filled from the point.</figcaption></figure>
 </aside>
 </article>
       </div>

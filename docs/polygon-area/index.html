@@ -47,7 +47,7 @@ bookkeeping.</p>
 <p>Walk around the polygon and add up the signed areas of thin triangles from a fixed point to each edge: the parts outside cancel and the area remains. On a grid, the area also counts the grid points inside plus half those on the edges. And a point is inside exactly when a ray from it crosses the boundary an odd number of times.</p>
 
 <h3 id="the-shoelace-formula">The Shoelace Formula</h3>
-<p>For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
+<p data-cue="1">For vertices $(x_1, y_1), \ldots, (x_n, y_n)$ in order,
 $$ A = \frac{1}{2} \sum_{i=1}^{n} (x_i\, y_{i+1} - x_{i+1}\, y_i), $$
 with $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Each term is twice the signed
 area of the triangle from the origin to one edge. Triangles over the
@@ -243,6 +243,7 @@ pgDraw(); pgFigInit();
 
     </div>
 <aside class="cues" hidden>
+<figure class="cue" data-anchor="1" data-section="the-shoelace-formula"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="72.4,83.2 128.8,92.6 147.6,36.2 91.2,17.4" fill="none" stroke="red" stroke-width="1.8"/><line x1="110.0" y1="55.0" x2="72.4" y2="83.2" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="55.0" x2="128.8" y2="92.6" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="55.0" x2="147.6" y2="36.2" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="55.0" x2="91.2" y2="17.4" stroke="#999999" stroke-width="1.6"/><circle cx="72.4" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="128.8" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="91.2" cy="17.4" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Triangles from a centre point to each edge add up to the area.</figcaption></figure>
 <figure class="cue" data-anchor="0" data-section="inside-or-outside"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="68.4,91.2 120.4,101.6 151.6,49.6 99.6,18.4 78.8,49.6" fill="none" stroke="red" stroke-width="1.8"/><line x1="110.0" y1="60.0" x2="162.0" y2="60.0" stroke="blue" stroke-width="1.6"/><circle cx="68.4" cy="91.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="120.4" cy="101.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="151.6" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="99.6" cy="18.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="78.8" cy="49.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="60.0" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>A ray from the point crosses the boundary an odd number of times if inside.</figcaption></figure>
 </aside>
 </article>

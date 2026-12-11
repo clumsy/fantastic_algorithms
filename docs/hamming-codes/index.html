@@ -48,7 +48,7 @@ positions of the $1$ bits is the position of the error.</p>
 <p data-cue="0">Number the bits of a block and put parity checks at the positions 1, 2, 4, 8 and so on, each covering the positions whose number has that bit set. A clean block passes every check. If one bit flips, exactly the checks that cover it fail, and reading the failed checks as a binary number spells out the flipped bit's position. One more overall parity bit tells a single error, which it fixes, from a double one, which it only reports.</p>
 
 <h3 id="distance">Distance</h3>
-<p>The <em>Hamming distance</em> between two bit strings is the number of
+<p data-cue="1">The <em>Hamming distance</em> between two bit strings is the number of
 positions where they differ. If every two codewords differ in at least $d$
 places, a received word with at most $\lfloor (d-1)/2 \rfloor$ errors is
 still closer to the codeword that was sent than to any other, so decoding
@@ -82,7 +82,7 @@ locates it (a zero syndrome means the parity bit itself flipped). Two
 errors leave the overall parity even but the syndrome nonzero, so the
 decoder reports them instead of guessing. ECC memory uses exactly this:
 $8$ check bits on each $64$-bit word, a $(72, 64)$ code.</p>
-<p>When errors come in bursts, or whole bytes are lost, one error per block
+<p data-cue="2">When errors come in bursts, or whole bytes are lost, one error per block
 is not enough. <a href="../reed-solomon/index.html">Reed-Solomon codes</a>
 work on bytes instead of bits and correct as many as half their check
 symbols, and modern links use LDPC codes, whose decoding graphs need long
@@ -219,6 +219,8 @@ hmEncode(); hmFlip(4);
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 45" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="24.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="49.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="74.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="99.0" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="124.0" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="149.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="174.0" y="6.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="131.0,39.0 135.0,33.0 139.0,39.0" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Parity bits at powers of two spell out where the error is.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="distance"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><circle cx="83.3" cy="40.0" r="26.7" fill="none" stroke="blue" stroke-width="1.5"/><circle cx="78.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1"/><circle cx="142.0" cy="40.0" r="4.0" fill="blue" stroke="blue" stroke-width="1"/></svg><figcaption>Codewords far apart: a received word near one is closer to it than to any other.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="one-more-parity-bit"><svg class="fig" viewBox="0 0 220 36" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="28.7" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="52.3" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="76.0" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="99.7" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="123.3" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="147.0" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="170.7" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="194.3" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></svg><figcaption>A burst ruins one block, so interleave or use byte codes.</figcaption></figure>
 </aside>
 </article>
       </div>

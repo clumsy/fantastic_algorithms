@@ -111,7 +111,7 @@ strings.</p>
 </code></pre>
 
 <h3 id="pattern-search">Pattern Search</h3>
-<p>To find a pattern $p$ of length $m$ in a text $t$, compute the Z
+<p data-cue="1">To find a pattern $p$ of length $m$ in a text $t$, compute the Z
 array of $p \mathbin{\$} t$, where $\$$ is a character in neither
 string. Any position in the text part with $Z[i] = m$ is an
 occurrence. The separator stops every match at $m$, so the Z values
@@ -254,6 +254,7 @@ search();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 41" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="26.3" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="47.6" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="68.9" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="90.2" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.8" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="154.1" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="175.4" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="196.7" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><polygon points="138.0,35.3 142.0,29.3 146.0,35.3" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>Inside an earlier match, the answer was computed at the mirrored spot.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="pattern-search"><svg class="fig" viewBox="0 0 220 33" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="26.3" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="47.6" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="68.9" y="6.0" width="18.3" height="18.3" fill="gray" stroke="#999999" stroke-width="1.4" rx="2"/><rect x="90.2" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="111.5" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.8" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="154.1" y="6.0" width="18.3" height="18.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="175.4" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="196.7" y="6.0" width="18.3" height="18.3" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Pattern, separator, text: a match is a Z value as long as the pattern.</figcaption></figure>
 </aside>
 </article>
       </div>

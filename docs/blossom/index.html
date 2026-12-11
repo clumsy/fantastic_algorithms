@@ -78,7 +78,7 @@ gives a perfect matching of $4$ edges:</p>
 <img src="img/augmented.svg" alt="the perfect matching after flipping the lifted path" style="display: block; width: 45%; margin: 2em auto;"/>
 
 <h3 id="implementation">Implementation</h3>
-<p>The demo's code does not build contracted graphs. It gives every
+<p data-cue="1">The demo's code does not build contracted graphs. It gives every
 vertex a <em>base</em>, and contracting a blossom sets the base of all
 its vertices to the blossom's base. The search treats vertices with
 the same base as one. When the search finds an edge between two even
@@ -240,6 +240,7 @@ blRun();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="shrinking-blossoms"><img src="img/contracted.svg" alt="the blossom contracted to one vertex B, with path r, a, B, g" style="display: block; width: 100%;"/><figcaption>Shrink the blossom to one vertex, search, then expand the path.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="implementation"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="77.2" y1="35.0" x2="96.8" y2="22.0" stroke="black" stroke-width="1.2"/><line x1="113.2" y1="17.0" x2="129.8" y2="17.0" stroke="black" stroke-width="1.2"/><line x1="141.6" y1="25.5" x2="147.4" y2="43.0" stroke="black" stroke-width="1.2"/><line x1="141.5" y1="53.7" x2="113.0" y2="60.8" stroke="black" stroke-width="1.2"/><line x1="104.2" y1="54.0" x2="104.2" y2="26.0" stroke="black" stroke-width="1.2"/><circle cx="69.8" cy="40.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="104.2" cy="17.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="138.8" cy="17.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="150.2" cy="51.5" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="104.2" cy="63.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/></svg><figcaption>Contracting a blossom: every vertex in it gets the same base.</figcaption></figure>
 </aside>
 </article>
       </div>

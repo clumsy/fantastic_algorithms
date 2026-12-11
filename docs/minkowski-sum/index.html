@@ -63,7 +63,7 @@ Every step is $O(1)$.</p>
 <img src="img/sum.svg" alt="a triangle P and a square Q, and their Minkowski sum, a seven-sided convex polygon whose edges are the three edges of P in blue and the four edges of Q in red, in order of direction; copies of Q at the corners of P are dashed" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="collisions">Collisions</h3>
-<p>$P$ and $Q$ share a point exactly when some $p - q = 0$, that is when
+<p data-cue="1">$P$ and $Q$ share a point exactly when some $p - q = 0$, that is when
 the origin lies in $P \oplus (-Q)$, where $-Q$ is $Q$ turned half a turn
 about the origin (still convex and counter-clockwise). One sum and one
 point-in-polygon test answer the question, and the distance from the
@@ -192,6 +192,7 @@ mkInit();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="105.3,69.1 138.2,73.8 152.3,40.9 128.8,17.4 110.0,31.5" fill="none" stroke="red" stroke-width="1.8"/><circle cx="72.4" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="91.2" cy="92.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="100.6" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Slide one shape around the other: the sum's edges are both sets of edges, merged.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="collisions"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="80.4,70.9 135.9,67.2 139.6,19.1 84.1,22.8" fill="none" stroke="blue" stroke-width="1.8"/><circle cx="110.0" cy="45.0" r="2.6" fill="red" stroke="red" stroke-width="1"/></svg><figcaption>The shapes touch exactly when the origin lies in P minus Q.</figcaption></figure>
 </aside>
 </article>
       </div>

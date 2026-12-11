@@ -45,7 +45,7 @@ can tell which home slot its contents belong to.</p>
 <p data-cue="0">Split each key's fingerprint in two: the first part chooses a slot, and only the second part is stored there. The slot's position remembers the first part, so no information is lost. Keys that want the same slot are kept in sorted runs close by, and three flag bits per slot are enough to tell which run belongs to which slot.</p>
 
 <h3 id="quotient-and-remainder">Quotient and Remainder</h3>
-<p>Hash each key to a $p$-bit fingerprint and split it into the top $q$
+<p data-cue="1">Hash each key to a $p$-bit fingerprint and split it into the top $q$
 bits, the <em>quotient</em>, and the remaining $r$ bits, the
 <em>remainder</em>. The table has $2^q$ slots; the quotient names the
 key's <em>home slot</em>, and only the remainder is stored, since the
@@ -311,6 +311,7 @@ act('insert');
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="5.0" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="28.7" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="52.3" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="76.0" y="6.0" width="20.7" height="20.7" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="99.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="123.3" y="6.0" width="20.7" height="20.7" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="147.0" y="6.0" width="20.7" height="20.7" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="170.7" y="6.0" width="20.7" height="20.7" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="194.3" y="6.0" width="20.7" height="20.7" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><polygon points="35.0,37.7 39.0,31.7 43.0,37.7" fill="red" stroke="red" stroke-width="1.5"/></svg><figcaption>The slot's position remembers half of the fingerprint.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="quotient-and-remainder"><svg class="fig" viewBox="0 0 220 37" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="11.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="36.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="61.5" y="6.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="86.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="161.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="186.5" y="6.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></svg><figcaption>The top bits pick a slot; only the rest is stored there.</figcaption></figure>
 </aside>
 </article>
       </div>

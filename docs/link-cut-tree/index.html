@@ -74,7 +74,7 @@ from the root to $v$, so a subtree sum stored in each splay node gives
 the path sum directly.</p>
 
 <h3 id="link-cut-evert">Link, Cut and Evert</h3>
-<p>To answer about an arbitrary path $u$ to $v$, first make $u$ the
+<p data-cue="1">To answer about an arbitrary path $u$ to $v$, first make $u$ the
 root of its tree (<em>evert</em>): access $u$ and reverse its splay
 tree, so the path from the old root to $u$ now reads from $u$ down.
 The reversal is a lazy flag pushed down during later splays. Then
@@ -268,6 +268,7 @@ lcReset();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="preferred-paths"><img src="img/paths.svg" alt="a tree of 10 vertices split into preferred paths" style="display: block; width: 100%;"/><figcaption>The tree splits into preferred paths, each kept in a splay tree.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="link-cut-evert"><svg class="fig" viewBox="0 0 220 121" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="83.0" x2="76.0" y2="95.0" stroke="red" stroke-width="1.2"/><line x1="93.0" y1="53.0" x2="76.0" y2="65.0" stroke="red" stroke-width="1.2"/><line x1="93.0" y1="53.0" x2="110.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="93.0" y2="35.0" stroke="red" stroke-width="1.2"/><line x1="118.5" y1="23.0" x2="144.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="76.0" cy="104.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/><circle cx="76.0" cy="74.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/><circle cx="110.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="44.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/><circle cx="144.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="118.5" cy="14.0" r="6.3" fill="red" stroke="red" stroke-width="1.4"/></svg><figcaption>Make u the root; the path to v is then the root path.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -51,7 +51,7 @@ from a notebook of past mistakes ends at optimal play.</p>
 <p data-cue="0">Keep a tally, for each choice, of how much better you would have done by always making it. Next time, favour the choices with the biggest positive tallies, in proportion. Against any opponent your average regret fades away, and when two players in a zero-sum game both do this, neither can be exploited by much in the long run, so the mix of what they played on average is close to optimal play. In a card game, keep a separate tally for each situation you can tell apart, crediting it by how likely the cards and the opponent were to lead there.</p>
 
 <h3 id="regret-matching">Regret Matching</h3>
-<p>In round $t$ a player uses a mixed strategy $\sigma^t$ and gets
+<p data-cue="1">In round $t$ a player uses a mixed strategy $\sigma^t$ and gets
 expected payoff $u(\sigma^t)$ against what the opponent did. The
 <em>regret</em> of action $a$ is how much more it would have earned,
 summed over the rounds so far:
@@ -260,6 +260,7 @@ rmRun();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="62.7" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="78.7" y="86.0" width="62.7" height="0.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="145.3" y="60.0" width="62.7" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Play each action in proportion to how much you regret not playing it.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="regret-matching"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="62.7" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="78.7" y="86.0" width="62.7" height="0.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="145.3" y="60.0" width="62.7" height="26.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Play each action in proportion to its positive regret.</figcaption></figure>
 </aside>
 </article>
       </div>

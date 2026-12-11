@@ -63,7 +63,7 @@ they cost $34$ and $33$, and the best of the six orders costs $32$:</p>
 <img src="img/orders.svg" alt="three jobs A (p 1, w 1), B (p 2, w 3), C (p 3, w 4) as Gantt bars in three orders: shortest first A B C costs 34, heaviest first C B A costs 33, and Smith's rule B C A, by smallest p over w, costs 32" style="display: block; width: 90%; margin: 2em auto;"/>
 
 <h3 id="the-exchange-argument">The Exchange Argument</h3>
-<p>Take any order and two neighbours in it, $i$ then $j$. Swapping them
+<p data-cue="1">Take any order and two neighbours in it, $i$ then $j$. Swapping them
 changes nothing for the jobs before them, which start at the same time,
 or after them, which still start once both are done. Only $i$ and $j$
 change: $j$ finishes $p_i$ earlier and $i$ finishes $p_j$ later, so the
@@ -94,7 +94,7 @@ less than $C - d_j$. So the worse of the two latenesses does not grow,
 and an order sorted by due date is optimal.</p>
 
 <h3 id="when-greedy-fails">When Greedy Fails</h3>
-<p>The exchange argument is the test: if no swap or replacement fixes a
+<p data-cue="2">The exchange argument is the test: if no swap or replacement fixes a
 greedy choice, the rule is probably wrong. Making change with the
 largest coin first is optimal for euro and US coins, but with coins
 $1$, $3$ and $4$ it pays $6$ as $4 + 1 + 1$ instead of $3 + 3$. A
@@ -259,6 +259,8 @@ grRun();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="8.0" width="62.7" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="78.7" y="34.0" width="62.7" height="52.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="145.3" y="60.0" width="62.7" height="26.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Swap two neighbours out of order: the cost never gets worse.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-exchange-argument"><svg class="fig" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><g transform="translate(0,0.0)"><rect x="64.0" y="6.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="83.0" y="6.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="102.0" y="6.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="121.0" y="6.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="140.0" y="6.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></g><g transform="translate(0,35.0)"><rect x="64.0" y="6.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="83.0" y="6.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="102.0" y="6.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="121.0" y="6.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="140.0" y="6.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></g></svg><figcaption>Swap two neighbours: only their own costs change.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="when-greedy-fails"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><g transform="translate(0,0.0)"><rect x="69.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="90.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/></g><g transform="translate(0,37.0)"><rect x="69.5" y="6.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="90.5" y="6.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></g></svg><figcaption>Largest coin first can need more coins than the best change.</figcaption></figure>
 </aside>
 </article>
       </div>

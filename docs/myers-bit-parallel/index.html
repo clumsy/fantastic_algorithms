@@ -72,7 +72,7 @@ $P_v$ all ones, $M_v$ zero. The real work is getting from one column's
 $(P_v, M_v)$ to the next's in $O(1)$ word operations.</p>
 
 <h3 id="the-step">The Step</h3>
-<p>Each cell's new difference depends on its neighbour above, its old
+<p data-cue="1">Each cell's new difference depends on its neighbour above, its old
 difference, and whether $P_i = T_j$. Myers showed that the dependence
 running down the column, which looks inherently sequential, is a
 carry-propagation problem. It's exactly what an integer addition does
@@ -232,6 +232,7 @@ compare();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 125" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="101.0" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="101.0" y="29.0" width="18.0" height="18.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="101.0" y="52.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="101.0" y="75.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="101.0" y="98.0" width="18.0" height="18.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>A whole column of −1, 0, +1 differences fits in one word.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-step"><svg class="fig" viewBox="0 0 220 136" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="102.0" y="6.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="102.0" y="27.0" width="16.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="102.0" y="48.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="102.0" y="69.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="102.0" y="90.0" width="16.0" height="16.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="102.0" y="111.0" width="16.0" height="16.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>An addition's carry runs down the column, doing the work of a loop.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -58,7 +58,7 @@ check finds. Drag the points to move the line and the strip, click to
 add a point, double-click to remove one.</p>
 
 <h3 id="the-strip">The Strip</h3>
-<p>The strip can still hold every point, so comparing all pairs in it
+<p data-cue="1">The strip can still hold every point, so comparing all pairs in it
 would be quadratic again. Sort the strip by $y$ and compare each point
 only with the points above it that are less than $d$ higher. Those lie
 in a $2d \times d$ rectangle, and within each half of the rectangle,
@@ -221,6 +221,7 @@ cpRun(); cpFigInit(); cpGrowth();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="111.9" y1="50.3" x2="117.5" y2="45.6" stroke="red" stroke-width="1.6"/><circle cx="72.4" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="86.5" cy="26.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="100.6" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="111.9" cy="50.3" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="117.5" cy="45.6" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="133.5" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.6" cy="22.1" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>In the strip around the middle, each point has only a few neighbours.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="the-strip"><svg class="fig" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="96.0" y="6.0" width="14.0" height="14.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="6.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="96.0" y="20.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="20.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="96.0" y="34.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="34.0" width="14.0" height="14.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="96.0" y="48.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="48.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="96.0" y="62.0" width="14.0" height="14.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="110.0" y="62.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Each strip cell holds at most one point, so only a few neighbours count.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -120,7 +120,7 @@ delete(x) {
 pushed out of.</p>
 
 <h3 id="buckets-and-filters">Buckets and Filters</h3>
-<p>The $50\%$ limit is the main weakness, and a small change removes
+<p data-cue="1">The $50\%$ limit is the main weakness, and a small change removes
 most of it: let each slot hold a bucket of $b$ keys. A lookup still
 reads two buckets, each a single cache line for small keys, and an
 insert evicts only when both buckets are full. With $b = 4$, tables
@@ -299,6 +299,7 @@ doInsert();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="the-cuckoo-graph"><img src="img/graph.svg" alt="slots as vertices and keys as edges" style="display: block; width: 100%;"/><figcaption>Cells are vertices, keys are edges: inserts fail only on two cycles.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="buckets-and-filters"><svg class="fig" viewBox="0 0 220 79" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="69.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="90.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.5" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="69.5" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="90.5" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="132.5" y="29.0" width="18.0" height="18.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="69.5" y="52.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="90.5" y="52.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="111.5" y="52.0" width="18.0" height="18.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="132.5" y="52.0" width="18.0" height="18.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Buckets of four slots push the load from 50% to about 95%.</figcaption></figure>
 </aside>
 </article>
       </div>

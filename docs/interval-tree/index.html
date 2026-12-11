@@ -57,7 +57,7 @@ the tree has depth $O(\log n)$, and each interval is stored once.</p>
 <img src="img/stab.svg" alt="ten intervals on a line with the centres of five tree nodes as dashed lines; a red query line at 6.5 crosses two intervals" style="display: block; width: 95%; margin: 2em auto;"/>
 
 <h3 id="stabbing">Stabbing</h3>
-<p>To find the intervals that contain $x$, start at the root. If $x$
+<p data-cue="1">To find the intervals that contain $x$, start at the root. If $x$
 lies left of the centre, an interval stored here contains $x$ exactly
 when it starts at or before $x$, since it reaches past the centre
 anyway. So each node keeps its intervals sorted by their left ends, and
@@ -192,6 +192,7 @@ itRandom(40); itGrowth();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="60.0" x2="208.0" y2="60.0" stroke="#999999" stroke-width="1"/><line x1="90.4" y1="8.0" x2="90.4" y2="60.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="31.6,47.5 100.2,47.5" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="70.8,35.0 168.8,35.0" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="129.6,22.5 198.2,22.5" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>Report every interval that a point stabs.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="stabbing"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="100.2" y1="8.0" x2="100.2" y2="60.0" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="31.6,50.0 129.6,50.0" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="70.8,40.0 149.2,40.0" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="110.0,30.0 188.4,30.0" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="21.8,20.0 80.6,20.0" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>Sorted by left end, the scan stops at the first interval that starts past the point.</figcaption></figure>
 </aside>
 </article>
       </div>

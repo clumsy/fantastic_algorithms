@@ -58,7 +58,7 @@ left side:</p>
 melds its two children. There is nothing else to the structure.</p>
 
 <h3 id="why-it-works">Why It Works</h3>
-<p>Meld costs the length of the two right spines. A leftist heap keeps
+<p data-cue="1">Meld costs the length of the two right spines. A leftist heap keeps
 those short by storing each node's distance to a missing child and
 swapping only when needed. The skew heap swaps unconditionally, which
 can make a right spine long, and a single meld can take $O(n)$ time.
@@ -189,6 +189,7 @@ shReset();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 121" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="144.0" y1="83.0" x2="127.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="144.0" y1="83.0" x2="161.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="53.0" x2="93.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="118.5" y1="53.0" x2="144.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="88.8" y1="23.0" x2="59.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="88.8" y1="23.0" x2="118.5" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="144.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="118.5" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="88.8" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Merge down the right edges, then swap every child you passed.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="why-it-works"><svg class="fig" viewBox="0 0 220 121" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="76.0" y1="83.0" x2="59.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="76.0" y1="83.0" x2="93.0" y2="95.0" stroke="#999999" stroke-width="1.2"/><line x1="101.5" y1="53.0" x2="76.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="101.5" y1="53.0" x2="127.0" y2="65.0" stroke="#999999" stroke-width="1.2"/><line x1="131.2" y1="23.0" x2="101.5" y2="35.0" stroke="#999999" stroke-width="1.2"/><line x1="131.2" y1="23.0" x2="161.0" y2="35.0" stroke="#999999" stroke-width="1.2"/><circle cx="59.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="93.0" cy="104.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="76.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="127.0" cy="74.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="101.5" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="161.0" cy="44.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/><circle cx="131.2" cy="14.0" r="6.3" fill="white" stroke="black" stroke-width="1.4"/></svg><figcaption>Swapping moves long right spines to the left.</figcaption></figure>
 </aside>
 </article>
       </div>

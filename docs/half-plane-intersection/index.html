@@ -70,7 +70,7 @@ $O(n)$ after the $O(n \log n)$ sort.</p>
 <img src="img/regions.svg" alt="left: seven lines with ticks on their excluded sides and the convex seven-sided region inside all of them; right: a six-pointed star polygon with its kernel, the twelve-sided convex region at its centre from which every wall is visible" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="unbounded-and-empty">Unbounded and Empty Regions</h3>
-<p>If the region is unbounded, the deque does not close up; the simplest
+<p data-cue="1">If the region is unbounded, the deque does not close up; the simplest
 fix, used here, is to add the four sides of a large bounding box. If the
 region is empty, the deque shrinks to fewer than three lines, or two
 opposite lines face away from each other, and the result is reported
@@ -208,6 +208,7 @@ hpInit();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="81.8,83.2 138.2,78.5 142.9,36.2 100.6,22.1 77.1,50.3" fill="none" stroke="red" stroke-width="1.8"/><circle cx="81.8" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="138.2" cy="78.5" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="142.9" cy="36.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="100.6" cy="22.1" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="77.1" cy="50.3" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Every inequality cuts the plane; what survives is convex.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="unbounded-and-empty"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="72.2,87.8 147.8,87.8 147.8,12.2 72.2,12.2" fill="none" stroke="gray" stroke-width="1.8"/><line x1="93.2" y1="87.8" x2="114.2" y2="12.2" stroke="blue" stroke-width="1.6"/><line x1="72.2" y1="66.8" x2="147.8" y2="54.2" stroke="blue" stroke-width="1.6"/><circle cx="72.2" cy="87.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.8" cy="87.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="147.8" cy="12.2" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="72.2" cy="12.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Four sides of a large box make every region bounded.</figcaption></figure>
 </aside>
 </article>
       </div>

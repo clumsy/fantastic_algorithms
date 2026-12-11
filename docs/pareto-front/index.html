@@ -55,7 +55,7 @@ battery life than the one before:</p>
 <img src="img/front.svg" alt="twenty laptops plotted by speed and battery life; four on a red staircase form the Pareto front, and one of them dominates a shaded rectangle below and to its left" style="display: block; width: 55%; margin: 2em auto;"/>
 
 <h3 id="one-sweep">One Sweep</h3>
-<p>Sort the points by decreasing $x$. Every point that comes before $p$
+<p data-cue="1">Sort the points by decreasing $x$. Every point that comes before $p$
 in this order is at least as far right, so it dominates $p$ exactly when
 its $y$ is also at least $p$'s (ties aside). Keeping the best $y$ seen so
 far answers that in $O(1)$, and $p$ is on the front when its $y$ beats
@@ -74,7 +74,7 @@ $O(n \log n)$ bound in 1975, and for $d \ge 4$ their divide and conquer
 takes $O(n \log^{d - 2} n)$.</p>
 
 <h3 id="how-big-is-the-front">How Big Is the Front</h3>
-<p>For $n$ points with independent random coordinates, the expected size
+<p data-cue="2">For $n$ points with independent random coordinates, the expected size
 of the front is the harmonic number $H_n \approx \ln n + 0.58$ in two
 dimensions and $\sum_{i \le n} H_i / i \approx (\ln n)^2 / 2$ in three.
 Over $20$ runs of $100{,}000$ points, the demo's code averaged $11.5$
@@ -239,6 +239,8 @@ pfInit(); pfGrowth();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="77.1,22.1 95.9,22.1 95.9,36.2 119.4,36.2 119.4,50.3 142.9,50.3 142.9,83.2" fill="none" stroke="red" stroke-width="1.8"/><circle cx="77.1" cy="22.1" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="95.9" cy="36.2" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="119.4" cy="50.3" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="142.9" cy="83.2" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="91.2" cy="64.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="114.7" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="81.8" cy="83.2" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Keep only the points that nothing beats in both directions.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="one-sweep"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="63.0,17.4 72.4,17.4 72.4,31.5 100.6,31.5 100.6,55.0 119.4,55.0 119.4,83.2 147.6,83.2 147.6,102.0" fill="none" stroke="blue" stroke-width="1.8"/><circle cx="72.4" cy="17.4" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="100.6" cy="31.5" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="119.4" cy="55.0" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="147.6" cy="83.2" r="2.6" fill="red" stroke="red" stroke-width="1"/><circle cx="81.8" cy="73.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="64.4" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="91.2" cy="45.6" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="128.8" cy="87.9" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Sweeping from the right, a point joins the front when it is higher than all before it.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="how-big-is-the-front"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="60.0" x2="208.0" y2="60.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,60.0 13.6,53.5 15.3,49.4 16.9,46.5 18.5,44.2 20.2,42.3 21.8,40.6 23.4,39.2 25.1,38.0 26.7,36.9 28.3,35.8 30.0,34.9 31.6,34.1 33.2,33.3 34.9,32.5 36.5,31.8 38.1,31.2 39.8,30.6 41.4,30.0 43.0,29.4 44.7,28.9 46.3,28.4 47.9,27.9 49.6,27.5 51.2,27.0 52.8,26.6 54.5,26.2 56.1,25.8 57.7,25.4 59.4,25.1 61.0,24.7 62.6,24.4 64.3,24.1 65.9,23.7 67.5,23.4 69.2,23.1 70.8,22.8 72.4,22.5 74.1,22.3 75.7,22.0 77.3,21.7 79.0,21.5 80.6,21.2 82.2,21.0 83.9,20.7 85.5,20.5 87.1,20.2 88.8,20.0 90.4,19.8 92.0,19.6 93.7,19.4 95.3,19.1 96.9,18.9 98.6,18.7 100.2,18.5 101.8,18.3 103.5,18.2 105.1,18.0 106.7,17.8 108.4,17.6 110.0,17.4 111.6,17.2 113.3,17.1 114.9,16.9 116.5,16.7 118.2,16.6 119.8,16.4 121.4,16.2 123.1,16.1 124.7,15.9 126.3,15.8 128.0,15.6 129.6,15.5 131.2,15.3 132.9,15.2 134.5,15.0 136.1,14.9 137.8,14.8 139.4,14.6 141.0,14.5 142.7,14.3 144.3,14.2 145.9,14.1 147.6,14.0 149.2,13.8 150.8,13.7 152.5,13.6 154.1,13.5 155.7,13.3 157.4,13.2 159.0,13.1 160.6,13.0 162.3,12.9 163.9,12.7 165.5,12.6 167.2,12.5 168.8,12.4 170.4,12.3 172.1,12.2 173.7,12.1 175.3,12.0 177.0,11.9 178.6,11.7 180.2,11.6 181.9,11.5 183.5,11.4 185.1,11.3 186.8,11.2 188.4,11.1 190.0,11.0 191.7,10.9 193.3,10.8 194.9,10.7 196.6,10.6 198.2,10.6 199.8,10.5 201.5,10.4 203.1,10.3 204.7,10.2 206.4,10.1 208.0,10.0" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>The front of random points grows only like ln n.</figcaption></figure>
 </aside>
 </article>
       </div>
