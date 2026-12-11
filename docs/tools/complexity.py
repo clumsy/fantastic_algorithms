@@ -654,6 +654,9 @@ TEXT = {
 "johnson-lindenstrauss": (
  "$O(nkd)$ to project $n$ points from $d$ to $k$ dimensions with a dense matrix; a third of that with sparse signs; $O(nd \\log d)$ with the fast JL transform.",
  "$O(kd)$ for the matrix, or a seed to regenerate it; $O(nk)$ for the projected points."),
+"dot-and-cross": (
+ "$O(1)$ per test: orientation, line intersection, segment intersection and point-to-segment distance each take a few multiplications; sorting $n$ directions by angle is $O(n \\log n)$ comparisons.",
+ "$O(1)$ per test."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -876,4 +879,5 @@ SHORT = {
 "montgomery-multiplication": ("$O(s^2)$", "$O(s)$"),
 "durand-kerner": ("$O(n^2)$ per iteration", "$O(n)$"),
 "johnson-lindenstrauss": ("$O(nkd)$", "$O(kd)$"),
+"dot-and-cross": ("$O(1)$ per test", "$O(1)$"),
 }

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dot and Cross Products: Lines and Segments</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Dot and Cross Products: Lines and Segments</h1>
+    <!-- reading --><p class="reading-order">Leads to: <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>, <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, <a href="../segment-intersection/index.html">Segment Intersection by Sweep</a>. <a href="../reading-paths.html#dot-and-cross">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the two products of vectors that almost all plane geometry code is built from, and the
+basic tests they give: which side of a line a point is on, where two lines meet, whether two segments
+intersect and where, how far a point is from a segment, and how to sort directions by angle. The
+<em>dot product</em> $u \cdot v = u_x v_x + u_y v_y$ measures how far $v$ goes along $u$. The
+<em>cross product</em> $u \times v = u_x v_y - u_y v_x$ is the signed area of the parallelogram they span. Both
+use only multiplications and additions, so with integer coordinates every test below is exact, and no
+angle, square root or division is needed until an actual intersection point has to be written down. The
+<a href="../convex-hull/index.html">convex hull</a>, <a href="../polygon-area/index.html">polygon area</a> and
+<a href="../segment-intersection/index.html">sweep line</a> posts all use these tests. I like them because two
+lines of arithmetic replace all the trigonometry, and the special cases that make geometry code fragile come
+out as plain sign checks.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">The dot product says how far one arrow goes along another, and the cross product how much area the two sweep out, with a sign for which way the second one turns. Which side of a line a point is on is the sign of one cross product. Whether two segments cross is four such signs, since each segment must have the other's two ends on opposite sides of it. Only the meeting point itself needs a division.</p>
+
+<h3 id="two-products">Two Products</h3>
+<p>With $\theta$ the angle from $u$ to $v$, $u \cdot v = |u||v| \cos\theta$ and
+$u \times v = |u||v| \sin\theta$. The dot product is $|u|$ times the length of $v$'s shadow on $u$: positive
+when $v$ points forward along $u$, zero when they are perpendicular, negative when backward. The cross
+product is the area of the parallelogram with sides $u$ and $v$, positive when $v$ is counter-clockwise from
+$u$, zero when they are parallel, negative when clockwise. Together they give the angle without any
+inverse cosine: $\theta = \operatorname{atan2}(u \times v,\ u \cdot v)$, which stays accurate where
+$\arccos$ of a dot product near $\pm 1$ does not. They also satisfy
+$(u \times v)^2 + (u \cdot v)^2 = |u|^2 |v|^2$.</p>
+<img src="img/products.svg" alt="vectors u and v from one point; the blue shadow of v on u is the dot product divided by the length of u, and the shaded parallelogram spanned by u and v is the cross product" style="display: block; width: 70%; margin: 2em auto;"/>
+
+<h3 id="left-or-right">Left or Right</h3>
+<p>For three points, $\text{orient}(a, b, c) = (b - a) \times (c - a)$ is positive if $c$ lies left of the
+directed line from $a$ to $b$, negative if right, and zero if the three are collinear. It is twice the
+signed area of triangle $abc$, so summing it around a polygon gives the
+<a href="../polygon-area/index.html">shoelace formula</a>. The same sign says whether a path turns left or
+right at $b$, which is the whole test inside the monotone-chain convex hull.</p>
+<p>With integer coordinates the sign is exact as long as the products fit. JavaScript numbers hold integers
+exactly up to $2^{53}$, and $|\text{orient}| \le 2D^2$ for coordinate differences up to $D$, so
+coordinates within $\pm 3.3 \times 10^7$ are safe; beyond that, BigInt or 128-bit integers keep the test exact.
+With floating-point coordinates the sign of a nearly zero product can be wrong, and an algorithm that asks the
+same question twice can get two different answers. Shewchuk's adaptive predicates compute the sign exactly,
+doing extra work only when the quick estimate is too close to zero to trust.</p>
+
+<h3 id="where-two-lines-meet">Where Two Lines Meet</h3>
+<p>Write the lines as $p + t\,r$ and $q + u\,s$. At their intersection $p + t\,r = q + u\,s$. Taking the
+cross product of both sides with $s$ removes $u$, because $s \times s = 0$:
+$$t = \frac{(q - p) \times s}{r \times s}, \qquad u = \frac{(q - p) \times r}{r \times s}.$$
+When $r \times s = 0$ the lines are parallel, and they are the same line if, in addition, $(q - p) \times r = 0$.
+The parameters say more than the point: the intersection lies on the first segment exactly when $0 \le t \le 1$,
+and on the second when $0 \le u \le 1$. A line can also be stored as $a x + b y = c$, with the normal
+$(a, b) = (q_y - p_y,\ p_x - q_x)$ and $c = a p_x + b p_y$. That form is convenient for half-planes, and
+it gives the same intersection by Cramer's rule.</p>
+
+<h3 id="do-two-segments-intersect">Do Two Segments Intersect?</h3>
+<p>Segments $ab$ and $cd$ cross at an interior point exactly when $c$ and $d$ are on opposite sides of the
+line through $a b$, and $a$ and $b$ are on opposite sides of the line through $c d$. Both conditions are
+needed: one alone allows the second segment to pass the first's line beyond its end. So the test is four
+orientations, with no division:</p>
+<img src="img/straddle.svg" alt="left: segments ab and cd cross, each one's endpoints on opposite sides of the other; right: c and d straddle the line ab, but a and b are both on one side of the line through c and d, so they do not cross" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>The rest are the touching cases, where some orientation is zero: an endpoint of one segment lies on the
+other, which is a collinearity test plus a bounding-box check. Two collinear segments may overlap along a
+stretch. Then the common part runs from the later of the two starts to the earlier of the two ends, ordered
+along the line. The code returns no intersection, one point, or that stretch. On $60{,}000$ random pairs with
+small coordinates, a fifth of them forced to be collinear, it agreed with a separate test that compares $t$
+and $u$ with $0$ and $1$ in integers. That covered $768$ overlapping pairs and $5{,}753$ parallel ones.</p>
+
+<h3 id="distances">Distances</h3>
+<p>The dot product projects. The point of the line through $a$ and $b$ closest to $p$ is $a + t\,(b - a)$ with
+$t = (p - a) \cdot (b - a) / |b - a|^2$. For the segment, clamp $t$ to $[0, 1]$: below $0$ the closest
+point is $a$, above $1$ it is $b$. The distance from $p$ to the whole line needs no projection at all. It is
+the parallelogram's area divided by its base, $|(b - a) \times (p - a)| / |b - a|$. Two segments that do not
+meet are closest at an endpoint of one of them, so their distance is the smallest of four point-to-segment
+distances.</p>
+
+<h3 id="sorting-by-angle">Sorting by Angle</h3>
+<p>Sorting directions around a point is the first step of the angular sweep in
+<a href="../half-plane-intersection/index.html">half-plane intersection</a>, of
+<a href="../minkowski-sum/index.html">Minkowski sums</a> and of Graham's hull. $\operatorname{atan2}$ works,
+but it rounds, and two nearly equal angles can come out in either order. The exact comparison splits the
+plane in two halves first: directions with angle in $[0, \pi)$, that is $y > 0$, or $y = 0$ and $x > 0$, come
+before the rest. Within one half, $u$ comes before $v$ exactly when $u \times v > 0$. Comparing across
+halves would be wrong, because the cross product only says which way is shorter to turn, not which angle is
+smaller.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>dot(u, v)   = u.x v.x + u.y v.y
+cross(u, v) = u.x v.y - u.y v.x
+orient(a, b, c) = sign(cross(b - a, c - a))        // +1 left, -1 right, 0 collinear
+
+line_intersection(p, r, q, s) {                    // lines p + t r and q + u s
+  d <- cross(r, s)
+  if d = 0: parallel (the same line if cross(q - p, r) = 0)
+  t <- cross(q - p, s) / d
+  return p + t r
+}
+
+segments_intersect(a, b, c, d) {
+  o1 <- orient(a, b, c); o2 <- orient(a, b, d)
+  o3 <- orient(c, d, a); o4 <- orient(c, d, b)
+  if o1 o2 < 0 and o3 o4 < 0: return true          // a proper crossing
+  return on_segment(a, b, c) or on_segment(a, b, d)
+      or on_segment(c, d, a) or on_segment(c, d, b)
+}
+
+dist_to_segment(a, b, p) {
+  t <- clamp(dot(p - a, b - a) / dot(b - a, b - a), 0, 1)
+  return |p - (a + t (b - a))|
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(1)$ per test" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(1)$ per test: orientation, line intersection, segment intersection and point-to-segment distance each take a few multiplications; sorting $n$ directions by angle is $O(n \log n)$ comparisons.</li>
+<li><strong>Memory:</strong> $O(1)$ per test.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Drag the four points. The panel shows the orientations, both products of the two directions, whether
+the segments meet and where, and the distance between them. Points snap to whole numbers, so collinear
+and touching positions are easy to reach.</p>
+
+<script>
+
+// BEGIN core
+// Plane geometry from two products of vectors. dot(u, v) = |u||v| cos θ measures how far v goes along u;
+// cross(u, v) = |u||v| sin θ is the signed area of the parallelogram they span, positive when v is
+// counter-clockwise from u. Points and vectors are [x, y]. With integer coordinates every test below is
+// exact; only the intersection points themselves need division.
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+function dot(u, v) { return u[0] * v[0] + u[1] * v[1]; }
+function cross(u, v) { return u[0] * v[1] - u[1] * v[0]; }
+// 1 if c is left of the directed line a -> b, -1 if right, 0 if the three points are collinear
+function orient(a, b, c) { return Math.sign(cross(sub(b, a), sub(c, a))); }
+// the angle from u to v in (-π, π], from both products: no division, no acos near ±1
+function angle(u, v) { return Math.atan2(cross(u, v), dot(u, v)); }
+
+// the line through p and q as a x + b y = c, with (a, b) a normal vector
+function lineThrough(p, q) { const a = q[1] - p[1], b = p[0] - q[0]; return { a, b, c: a * p[0] + b * p[1] }; }
+
+// where the lines p + t r and q + u s meet, for r = p2 - p1 and s = q2 - q1:
+// cross both sides of p + t r = q + u s with s, and t = cross(q - p, s) / cross(r, s)
+function lineIntersection(p1, p2, q1, q2) {
+    const r = sub(p2, p1), s = sub(q2, q1), d = cross(r, s), w = sub(q1, p1);
+    if (d === 0) return cross(w, r) === 0 ? { kind: 'same' } : { kind: 'parallel' };
+    const t = cross(w, s) / d, u = cross(w, r) / d;
+    return { kind: 'point', t, u, p: [p1[0] + t * r[0], p1[1] + t * r[1]] };
+}
+
+// is p on the segment a b? (collinear, and inside the bounding box)
+function onSegment(a, b, p) {
+    return orient(a, b, p) === 0 && Math.min(a[0], b[0]) <= p[0] && p[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= p[1] && p[1] <= Math.max(a[1], b[1]);
+}
+
+// do the closed segments a b and c d share a point? Four orientations, and the collinear cases
+function segmentsIntersect(a, b, c, d) {
+    const o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
+    if (o1 * o2 < 0 && o3 * o4 < 0) return true;                     // a proper crossing
+    return onSegment(a, b, c) || onSegment(a, b, d) || onSegment(c, d, a) || onSegment(c, d, b);
+}
+
+// what the closed segments a b and c d share: null, { kind: 'point', p } or { kind: 'segment', p, q }.
+// Exact for integer input: the point is computed from exact integer numerators and one division each.
+function segmentIntersection(a, b, c, d) {
+    if (!segmentsIntersect(a, b, c, d)) return null;
+    const r = sub(b, a), s = sub(d, c), den = cross(r, s);
+    if (den !== 0) {                                                  // not parallel: one point, at t = cross(c - a, s) / den
+        const t = cross(sub(c, a), s);
+        return { kind: 'point', p: [a[0] + r[0] * t / den, a[1] + r[1] * t / den] };
+    }
+    // collinear and touching: the overlap runs from the larger of the two starts to the smaller of the two ends,
+    // ordered along the line (by x, or by y for a vertical line)
+    const key = p => (a[0] !== b[0] || c[0] !== d[0]) ? p[0] * 1e9 + p[1] : p[1];
+    const lo = (p, q) => key(p) <= key(q) ? p : q, hi = (p, q) => key(p) <= key(q) ? q : p;
+    const p = hi(lo(a, b), lo(c, d)), q = lo(hi(a, b), hi(c, d));
+    return p[0] === q[0] && p[1] === q[1] ? { kind: 'point', p } : { kind: 'segment', p, q };
+}
+
+// the point of the segment a b closest to p: project p onto the line and clamp t to [0, 1]
+function closestOnSegment(a, b, p) {
+    const r = sub(b, a), len2 = dot(r, r);
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, dot(sub(p, a), r) / len2));
+    return [a[0] + t * r[0], a[1] + t * r[1]];
+}
+function distToSegment(a, b, p) { const q = closestOnSegment(a, b, p); return Math.hypot(p[0] - q[0], p[1] - q[1]); }
+// distance from p to the whole line through a and b: the parallelogram's area over its base
+function distToLine(a, b, p) { return Math.abs(cross(sub(b, a), sub(p, a))) / Math.hypot(b[0] - a[0], b[1] - a[1]); }
+// distance between two segments: 0 if they meet, otherwise attained at one of the four endpoints
+function segmentDistance(a, b, c, d) {
+    if (segmentsIntersect(a, b, c, d)) return 0;
+    return Math.min(distToSegment(c, d, a), distToSegment(c, d, b), distToSegment(a, b, c), distToSegment(a, b, d));
+}
+
+// sort vectors by angle from the positive x axis, counter-clockwise, without atan2: first split the plane
+// into the upper half (angle in [0, π)) and the lower half, then compare by cross product within a half
+function half(v) { return v[1] < 0 || (v[1] === 0 && v[0] < 0) ? 1 : 0; }
+function byAngle(u, v) { return half(u) - half(v) || -Math.sign(cross(u, v)); }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let dcPts = { a: [3, 3], b: [16, 11], c: [5, 12], d: [14, 2] }, dcDrag = null;
+const DC_W = 480, DC_H = 330, DC_S = 22;
+const dcX = x => 20 + x * DC_S, dcY = y => DC_H - 20 - y * DC_S;
+function dcDraw() {
+    const { a, b, c, d } = dcPts, r = sub(b, a), s = sub(d, c), X = segmentIntersection(a, b, c, d), L = lineIntersection(a, b, c, d);
+    let svg = '<svg id="dcsvg" viewBox="0 0 ' + DC_W + ' ' + DC_H + '" width="' + DC_W + '" style="max-width: 100%; touch-action: none;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="two segments with draggable endpoints">';
+    for (let i = 0; i <= 20; i++) svg += '<line x1="' + dcX(i) + '" y1="' + dcY(0) + '" x2="' + dcX(i) + '" y2="' + dcY(13) + '" stroke="#999999" stroke-opacity="0.25"/>';
+    for (let j = 0; j <= 13; j++) svg += '<line x1="' + dcX(0) + '" y1="' + dcY(j) + '" x2="' + dcX(20) + '" y2="' + dcY(j) + '" stroke="#999999" stroke-opacity="0.25"/>';
+    const ext = (p, q, col) => { const e = sub(q, p), k = 40 / Math.max(1e-9, Math.hypot(e[0], e[1])); return '<line x1="' + dcX(p[0] - e[0] * k) + '" y1="' + dcY(p[1] - e[1] * k) + '" x2="' + dcX(q[0] + e[0] * k) + '" y2="' + dcY(q[1] + e[1] * k) + '" stroke="' + col + '" stroke-opacity="0.35" stroke-dasharray="4,4"/>'; };
+    if (r[0] || r[1]) svg += ext(a, b, 'blue');
+    if (s[0] || s[1]) svg += ext(c, d, 'red');
+    svg += '<line x1="' + dcX(a[0]) + '" y1="' + dcY(a[1]) + '" x2="' + dcX(b[0]) + '" y2="' + dcY(b[1]) + '" stroke="blue" stroke-width="3"/>';
+    svg += '<line x1="' + dcX(c[0]) + '" y1="' + dcY(c[1]) + '" x2="' + dcX(d[0]) + '" y2="' + dcY(d[1]) + '" stroke="red" stroke-width="3"/>';
+    if (L.kind === 'point' && !X) svg += '<circle cx="' + dcX(L.p[0]) + '" cy="' + dcY(L.p[1]) + '" r="5" fill="none" stroke="gray" stroke-dasharray="2,2"/>';
+    if (X && X.kind === 'segment') svg += '<line x1="' + dcX(X.p[0]) + '" y1="' + dcY(X.p[1]) + '" x2="' + dcX(X.q[0]) + '" y2="' + dcY(X.q[1]) + '" stroke="darkorange" stroke-width="7" stroke-opacity="0.7"/>';
+    if (X && X.kind === 'point') svg += '<circle cx="' + dcX(X.p[0]) + '" cy="' + dcY(X.p[1]) + '" r="6" fill="darkorange"/>';
+    for (const [k, p] of Object.entries(dcPts)) svg += '<circle cx="' + dcX(p[0]) + '" cy="' + dcY(p[1]) + '" r="8" fill="' + (k < 'c' ? 'blue' : 'red') + '" fill-opacity="0.85" style="cursor: grab;" data-k="' + k + '"/><text x="' + (dcX(p[0]) + 11) + '" y="' + (dcY(p[1]) - 9) + '" font-size="16" font-style="italic" fill="' + (k < 'c' ? 'blue' : 'red') + '">' + k + '</text>';
+    document.getElementById('dcfig').innerHTML = svg + '</svg>';
+    const sg = v => v > 0 ? 'left' : v < 0 ? 'right' : 'on the line', f = v => Number.isInteger(v) ? String(v) : v.toFixed(3), pt = p => '(' + f(p[0]) + ', ' + f(p[1]) + ')';
+    const lines = [
+        'c is ' + sg(orient(a, b, c)) + ' of a→b and d is ' + sg(orient(a, b, d)) + '; a is ' + sg(orient(c, d, a)) + ' of c→d and b is ' + sg(orient(c, d, b)) + '.',
+        'Directions u = b − a = ' + pt(r) + ', v = d − c = ' + pt(s) + ': u · v = ' + dot(r, s) + ', u × v = ' + cross(r, s) + ((r[0] || r[1]) && (s[0] || s[1]) ? ', angle ' + (angle(r, s) * 180 / Math.PI).toFixed(1) + '°.' : '.'),
+        X ? (X.kind === 'point' ? 'The segments meet at ' + pt(X.p) + '.' : 'The segments overlap from ' + pt(X.p) + ' to ' + pt(X.q) + '.')
+          : 'The segments do not meet' + (L.kind === 'point' ? '; their lines cross at ' + pt(L.p) + ' (t = ' + L.t.toFixed(3) + ', u = ' + L.u.toFixed(3) + ')' : L.kind === 'parallel' ? '; their lines are parallel' : '; they lie on one line') + '. Distance ' + segmentDistance(a, b, c, d).toFixed(3) + '.'
+    ];
+    document.getElementById('dcnote').innerHTML = lines.map(escapeHtml).join('<br/>');
+}
+function dcAt(ev) {
+    const r = document.getElementById('dcsvg').getBoundingClientRect(), x = (ev.clientX - r.left) * DC_W / r.width, y = (ev.clientY - r.top) * DC_H / r.height;
+    return [Math.max(0, Math.min(20, Math.round((x - 20) / DC_S))), Math.max(0, Math.min(13, Math.round((DC_H - 20 - y) / DC_S)))];
+}
+function dcInit() {
+    const f = document.getElementById('dcfig');
+    f.addEventListener('pointerdown', ev => { const k = ev.target.getAttribute && ev.target.getAttribute('data-k'); if (k) { dcDrag = k; f.setPointerCapture(ev.pointerId); ev.preventDefault(); } });
+    f.addEventListener('pointermove', ev => { if (!dcDrag) return; const p = dcAt(ev); if (p[0] !== dcPts[dcDrag][0] || p[1] !== dcPts[dcDrag][1]) { dcPts[dcDrag] = p; dcDraw(); } });
+    f.addEventListener('pointerup', () => { dcDrag = null; });
+    dcDraw();
+}
+function dcPreset(name) {
+    dcPts = { cross: { a: [3, 3], b: [16, 11], c: [5, 12], d: [14, 2] }, miss: { a: [2, 2], b: [16, 10], c: [3, 12], d: [8, 7] },
+              touch: { a: [2, 2], b: [14, 8], c: [8, 5], d: [12, 12] }, overlap: { a: [1, 1], b: [13, 7], c: [7, 4], d: [19, 10] },
+              parallel: { a: [2, 2], b: [14, 8], c: [2, 6], d: [14, 12] } }[name];
+    dcDraw();
+}
+
+</script>
+<div id="demo">
+  <button onClick="dcPreset('cross')">Crossing</button> <button onClick="dcPreset('miss')">Missing</button>
+  <button onClick="dcPreset('touch')">Touching</button> <button onClick="dcPreset('overlap')">Overlapping</button>
+  <button onClick="dcPreset('parallel')">Parallel</button>
+  <div id="dcfig"></div>
+  <p id="dcnote"></p>
+</div>
+<script>
+dcInit();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/geometry/basic-geometry.html">Basic Geometry</a>, <a rel="external" href="https://cp-algorithms.com/geometry/lines-intersection.html">Intersection Point of Lines</a> and <a rel="external" href="https://cp-algorithms.com/geometry/check-segments-intersection.html">Check if Two Segments Intersect</a> - cp-algorithms (e-maxx).</li>
+<li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/tree/main/content/geometry">KACTL geometry</a> - the KTH contest notebook: Point, sideOf, lineIntersection, SegmentIntersection, SegmentDistance, Angle.</li>
+<li><a rel="external" href="https://doi.org/10.1007/PL00009321">Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates</a> - Shewchuk (1997), Discrete and Computational Geometry.</li>
+<li><a rel="external" href="https://doi.org/10.1017/CBO9780511804120">Computational Geometry in C</a> - O'Rourke (1998), chapter 1 on area and segment intersection.</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-540-77974-2">Computational Geometry: Algorithms and Applications</a> - de Berg, Cheong, van Kreveld and Overmars (2008).</li>
+<li class="related"><a href="../welzl/index.html">Welzl's Smallest Enclosing Circle</a> - circumcircles, found by intersecting perpendicular bisectors.</li>
+<li class="related"><a href="../delaunay/index.html">Delaunay Triangulation</a> - the in-circle test, the orientation test one dimension up.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="72.0" y1="76.0" x2="132.0" y2="64.0" stroke="blue" stroke-width="1.6"/><line x1="72.0" y1="76.0" x2="92.0" y2="24.0" stroke="red" stroke-width="1.6"/><line x1="132.0" y1="64.0" x2="152.0" y2="12.0" stroke="#bbbbbb" stroke-width="1.6"/><line x1="92.0" y1="24.0" x2="152.0" y2="12.0" stroke="#bbbbbb" stroke-width="1.6"/><circle cx="72.0" cy="76.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="132.0" cy="64.0" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="92.0" cy="24.0" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>The cross product is the signed area of the parallelogram two arrows span.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

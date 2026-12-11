@@ -345,4 +345,6 @@ PAIRS = [
     ('durand-kerner', 'fft', 'the roots of unity, the roots of z^n − 1', None),
     ('johnson-lindenstrauss', 'count-sketch', 'the AMS sketch, a random-sign projection kept up to date over a stream', 'the random projection it is a streaming form of'),
     ('johnson-lindenstrauss', 'minhash', 'similarity sketches for sets instead of Euclidean distances', 'random projections for Euclidean distances'),
+    ('dot-and-cross', 'welzl', 'circumcircles, found by intersecting perpendicular bisectors', 'the line intersections behind a circle through three points'),
+    ('dot-and-cross', 'delaunay', 'the in-circle test, the orientation test one dimension up', 'the orientation test it builds on'),
 ]

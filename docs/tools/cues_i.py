@@ -379,4 +379,6 @@ CUES = {
     "Guesses that crowd the same root push each other apart."),
 "johnson-lindenstrauss": I(plot([lambda x: math.exp(-((x - 1) ** 2) / (2 * 0.03))], 0.4, 1.6, h=70, fill=B),
     "An average of many random squares: it clusters tightly around 1."),
+"dot-and-cross": I(points([(0.1, 0.2), (0.85, 0.35), (0.35, 0.85)], segs=[((0.1, 0.2), (0.85, 0.35), B), ((0.1, 0.2), (0.35, 0.85), Rd), ((0.85, 0.35), (1.1, 1.0), "#bbbbbb"), ((0.35, 0.85), (1.1, 1.0), "#bbbbbb")], h=100, box=(0, 1.15, 0, 1.05)),
+    'The cross product is the signed area of the parallelogram two arrows span.'),
 }

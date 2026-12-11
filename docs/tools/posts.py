@@ -659,4 +659,7 @@ POSTS = [
     ('johnson-lindenstrauss', 'Johnson-Lindenstrauss Random Projections',
      'Any n points fit into O(log n / ε²) dimensions with every distance kept within 1 ± ε, by multiplying with a random matrix: one length by Chernoff, all pairs by the union bound, sparse and fast matrices, and what the projection keeps.',
      ['randomized']),
+    ('dot-and-cross', 'Dot and Cross Products: Lines and Segments',
+     'The two products behind plane geometry code: left or right of a line, where two lines meet, whether two segments intersect and where, distances to segments, and sorting directions by angle, all exact with integer coordinates.',
+     ['geometry']),
 ]

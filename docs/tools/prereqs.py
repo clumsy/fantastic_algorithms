@@ -208,4 +208,7 @@ PREREQS = [
     ('montgomery-multiplication', 'binary-exponentiation', 'the exponentiations whose thousands of products it speeds up'),
     ('durand-kerner', 'newtons-method', "Newton's step, which it takes for every root at once"),
     ('johnson-lindenstrauss', 'tail-bounds', 'the Chernoff bound for one length and the union bound for all pairs'),
+    ('polygon-area', 'dot-and-cross', "the cross product as twice a triangle's signed area"),
+    ('convex-hull', 'dot-and-cross', 'the cross product as a left-or-right turn test'),
+    ('segment-intersection', 'dot-and-cross', 'the four-orientation test for one pair of segments'),
 ]
