@@ -681,6 +681,9 @@ TEXT = {
 "bk-tree": (
  "One distance per node visited: insertion follows one path, $O(\\text{depth})$ distances; a range query visits a share of the nodes that depends on the radius, from a handful for exact matches to most of the tree for a radius near the typical distance.",
  "$O(n)$ nodes, one per stored item."),
+"maximum-subarray": (
+ "$O(n)$ for Kadane's scan and the circular and minimum-length variants; $O(n \\log n)$ for the divide and conquer; $O(n^2 m)$ for the best rectangle of an $n \\times m$ matrix.",
+ "$O(1)$ beyond the array for the scan; $O(m)$ for the column sums of the 2D version."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -912,4 +915,5 @@ SHORT = {
 "paillier": ("$O(k^3)$ per encryption", "$O(k)$"),
 "learning-with-errors": ("$O(mn)$ encrypt, $O(n)$ add", "$O(mn)$ key, $O(n)$ ciphertext"),
 "bk-tree": ("$O(\\text{depth})$ insert", "$O(n)$"),
+"maximum-subarray": ("$O(n)$", "$O(1)$"),
 }

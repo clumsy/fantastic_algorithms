@@ -686,4 +686,7 @@ POSTS = [
     ('bk-tree', 'BK-Trees: Searching by Edit Distance',
      'Find every word within edit distance k of a query, in any integer metric: children hang on edges labelled by their distance, and the triangle inequality rules out every edge outside d ± k.',
      ['data structures', 'strings']),
+    ('maximum-subarray', 'Maximum Subarray Sum',
+     "The contiguous stretch with the largest sum in one pass: Kadane's scan, the O(n log n) divide and conquer from Programming Pearls, circular arrays, minimum lengths, and the best rectangle of a matrix.",
+     ['dynamic programming', 'sorting and searching']),
 ]

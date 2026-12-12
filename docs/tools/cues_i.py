@@ -397,4 +397,6 @@ CUES = {
     'Each sum widens the error around its slot; past half a slot it decodes wrong.'),
 "bk-tree": I(tree("a(b(c,d),e!,f(g))", labels=False),
     'Children grouped by their distance to the parent; only nearby labels can hold answers.'),
+"maximum-subarray": I(bars([2, 1, 4, 1, 2, 1, 1, 3, 1, 4], hi={2: G, 3: G, 4: G, 5: G}),
+    'Keep the run ending here; drop it once it goes negative.'),
 }

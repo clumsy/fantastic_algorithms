@@ -363,4 +363,6 @@ PAIRS = [
     ('learning-with-errors', 'diffie-hellman', 'the key exchange that ML-KEM, built on this problem, replaces', 'lattice cryptography, which resists the quantum attacks that break it'),
     ('bk-tree', 'myers-bit-parallel', 'a faster edit distance to use inside the tree', 'searching a whole dictionary by edit distance'),
     ('bk-tree', 'minhash', 'similarity search by hashing instead of a metric tree', 'similarity search in any metric with a tree'),
+    ('maximum-subarray', 'histogram-method', 'the largest rectangle of ones, another best-rectangle problem', 'the best-sum rectangle of a matrix of numbers'),
+    ('maximum-subarray', 'segment-tree', 'answering the best run of any range under updates', 'the best-run query its nodes can store'),
 ]

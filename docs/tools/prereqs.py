@@ -220,4 +220,5 @@ PREREQS = [
     ('learning-with-errors', 'paillier', 'additively homomorphic encryption, the property it shares'),
     ('learning-with-errors', 'gauss-jordan', 'Gaussian elimination, which the errors defeat'),
     ('bk-tree', 'dynamic-programming', 'the edit distance table'),
+    ('maximum-subarray', 'prefix-sums', 'prefix sums for the minimum-length variant'),
 ]
