@@ -1,10 +1,8 @@
-import os, sys, re, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import os, sys, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import posts, intuition
-# the demo's dictionary: every word of three or more letters in the posts' descriptions and intuition paragraphs
-_text = " ".join(t + " " + d for _, t, d, _ in posts.POSTS) + " " + " ".join(intuition.TEXT.values())
-WORDS = sorted(set(re.findall(r"[a-z]{3,}", _text.lower())))
+# the demo's dictionary: the words of three or more letters in the site's post descriptions and intuition
+# paragraphs when this post was written, kept in a file so that new posts do not change this page
+WORDS = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'bk-tree', 'words.txt')).read().split()
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the BK-tree of Burkhard and Keller (1973), a tree for finding every stored item within a
@@ -56,7 +54,7 @@ within(node, q, k) {
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>The dictionary is every word of three or more letters in this site's post descriptions and intuition
+<p>The dictionary is the $2{,}775$ words of three or more letters in this site's post descriptions and intuition
 paragraphs. Type a word and a radius: the demo lists the words within that edit distance, and how many distances
 the tree computed against the dictionary's size.</p>
 '''
