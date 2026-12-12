@@ -365,4 +365,6 @@ PAIRS = [
     ('bk-tree', 'minhash', 'similarity search by hashing instead of a metric tree', 'similarity search in any metric with a tree'),
     ('maximum-subarray', 'histogram-method', 'the largest rectangle of ones, another best-rectangle problem', 'the best-sum rectangle of a matrix of numbers'),
     ('maximum-subarray', 'segment-tree', 'answering the best run of any range under updates', 'the best-run query its nodes can store'),
+    ('pairwise-sums', 'fft', 'the autocorrelation, which turns a set of points into its multiset of distances', None),
+    ('pairwise-sums', 'meet-in-the-middle', 'another search over sums of pairs', None),
 ]

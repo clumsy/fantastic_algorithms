@@ -689,4 +689,7 @@ POSTS = [
     ('maximum-subarray', 'Maximum Subarray Sum',
      "The contiguous stretch with the largest sum in one pass: Kadane's scan, the O(n log n) divide and conquer from Programming Pearls, circular arrays, minimum lengths, and the best rectangle of a matrix.",
      ['dynamic programming', 'sorting and searching']),
+    ('pairwise-sums', 'Rebuilding a Set from Its Pairwise Sums',
+     'Recover n numbers from the unlabelled multiset of their pairwise sums, and points on a line from their pairwise distances (the turnpike problem): guess one value, then the smallest or largest leftover always names the next.',
+     ['combinatorics', 'sorting and searching']),
 ]

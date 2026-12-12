@@ -399,4 +399,6 @@ CUES = {
     'Children grouped by their distance to the parent; only nearby labels can hold answers.'),
 "maximum-subarray": I(bars([2, 1, 4, 1, 2, 1, 1, 3, 1, 4], hi={2: G, 3: G, 4: G, 5: G}),
     'Keep the run ending here; drop it once it goes negative.'),
+"pairwise-sums": I(points([(0.05, 0.3), (0.25, 0.3), (0.7, 0.3), (0.95, 0.3)], segs=[((0.05, 0.3), (0.95, 0.3), "#bbbbbb")], colors={1: Rd}, r=5, h=50, box=(0, 1, 0.1, 0.5)),
+    'The largest distance left always reaches from a new point to an end.'),
 }
