@@ -683,4 +683,7 @@ POSTS = [
     ('learning-with-errors', 'Learning with Errors and Homomorphic Encryption',
      'Lattice encryption from noisy linear equations, the basis of post-quantum ML-KEM and of fully homomorphic encryption: why a little error defeats Gaussian elimination, messages in the high bits, adding ciphertexts, the noise budget, and bootstrapping.',
      ['cryptography', 'randomized']),
+    ('bk-tree', 'BK-Trees: Searching by Edit Distance',
+     'Find every word within edit distance k of a query, in any integer metric: children hang on edges labelled by their distance, and the triangle inequality rules out every edge outside d ± k.',
+     ['data structures', 'strings']),
 ]

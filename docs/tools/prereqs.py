@@ -219,4 +219,5 @@ PREREQS = [
     ('paillier', 'rsa', "a modulus n = p q, Carmichael's λ, and modular inverses"),
     ('learning-with-errors', 'paillier', 'additively homomorphic encryption, the property it shares'),
     ('learning-with-errors', 'gauss-jordan', 'Gaussian elimination, which the errors defeat'),
+    ('bk-tree', 'dynamic-programming', 'the edit distance table'),
 ]

@@ -361,4 +361,6 @@ PAIRS = [
     ('paillier', 'shamir-secret-sharing', 'adding numbers no one sees by sharing them instead of encrypting them', 'adding encrypted numbers with a single key holder'),
     ('paillier', 'diffie-hellman', 'the group where ElGamal, the multiplicative homomorphic cousin, lives', None),
     ('learning-with-errors', 'diffie-hellman', 'the key exchange that ML-KEM, built on this problem, replaces', 'lattice cryptography, which resists the quantum attacks that break it'),
+    ('bk-tree', 'myers-bit-parallel', 'a faster edit distance to use inside the tree', 'searching a whole dictionary by edit distance'),
+    ('bk-tree', 'minhash', 'similarity search by hashing instead of a metric tree', 'similarity search in any metric with a tree'),
 ]

@@ -678,6 +678,9 @@ TEXT = {
 "learning-with-errors": (
  "$O(mn)$ to encrypt with $m$ public samples of dimension $n$, $O(n)$ to decrypt, and $O(n)$ to add two ciphertexts.",
  "$O(mn)$ numbers for the public key and $O(n)$ for a ciphertext, against one number for the message."),
+"bk-tree": (
+ "One distance per node visited: insertion follows one path, $O(\\text{depth})$ distances; a range query visits a share of the nodes that depends on the radius, from a handful for exact matches to most of the tree for a radius near the typical distance.",
+ "$O(n)$ nodes, one per stored item."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -908,4 +911,5 @@ SHORT = {
 "walsh-hadamard": ("$O(N \\log N)$", "$O(N)$"),
 "paillier": ("$O(k^3)$ per encryption", "$O(k)$"),
 "learning-with-errors": ("$O(mn)$ encrypt, $O(n)$ add", "$O(mn)$ key, $O(n)$ ciphertext"),
+"bk-tree": ("$O(\\text{depth})$ insert", "$O(n)$"),
 }
