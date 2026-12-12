@@ -401,4 +401,6 @@ CUES = {
     'Keep the run ending here; drop it once it goes negative.'),
 "pairwise-sums": I(points([(0.05, 0.3), (0.25, 0.3), (0.7, 0.3), (0.95, 0.3)], segs=[((0.05, 0.3), (0.95, 0.3), "#bbbbbb")], colors={1: Rd}, r=5, h=50, box=(0, 1, 0.1, 0.5)),
     'The largest distance left always reaches from a new point to an end.'),
+"line-graphs": I(graph("a:0,1 b:2,0 c:2,2 d:4,1 | a-b a-c b-c b-d c-d a=red b=red c=red", labels=False, h=70),
+    'The edges at one vertex become a clique in the line graph.'),
 }

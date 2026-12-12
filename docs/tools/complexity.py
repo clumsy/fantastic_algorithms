@@ -687,6 +687,9 @@ TEXT = {
 "pairwise-sums": (
  "$O(n^3)$ for pairwise sums: at most $n - 2$ guesses, each removing $n(n-1)/2$ sums from a hash map. Turnpike: usually $O(n^2 \\log n)$, exponential in the worst case.",
  "$O(n^2)$ for the multiset of sums or distances."),
+"line-graphs": (
+ "$O(n^4)$ for van Rooij and Wilf's test as written, on $n$ vertices; the clique cover by backtracking is exponential in the worst case. Roussopoulos's and Lehot's algorithms recognise a line graph and rebuild its root in linear time.",
+ "$O(n^2)$ for the adjacency matrix."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -920,4 +923,5 @@ SHORT = {
 "bk-tree": ("$O(\\text{depth})$ insert", "$O(n)$"),
 "maximum-subarray": ("$O(n)$", "$O(1)$"),
 "pairwise-sums": ("$O(n^3)$", "$O(n^2)$"),
+"line-graphs": ("$O(n^4)$ test", "$O(n^2)$"),
 }

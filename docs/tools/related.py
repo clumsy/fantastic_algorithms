@@ -367,4 +367,6 @@ PAIRS = [
     ('maximum-subarray', 'segment-tree', 'answering the best run of any range under updates', 'the best-run query its nodes can store'),
     ('pairwise-sums', 'fft', 'the autocorrelation, which turns a set of points into its multiset of distances', None),
     ('pairwise-sums', 'meet-in-the-middle', 'another search over sums of pairs', None),
+    ('line-graphs', 'blossom', 'maximum matching, which is a maximum independent set of the line graph', 'the line graph, where matchings become independent sets'),
+    ('line-graphs', 'eulerian-tour', 'Eulerian tours, which become Hamiltonian cycles of the line graph', None),
 ]

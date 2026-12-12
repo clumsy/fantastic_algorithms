@@ -692,4 +692,7 @@ POSTS = [
     ('pairwise-sums', 'Rebuilding a Set from Its Pairwise Sums',
      'Recover n numbers from the unlabelled multiset of their pairwise sums, and points on a line from their pairwise distances (the turnpike problem): guess one value, then the smallest or largest leftover always names the next.',
      ['combinatorics', 'sorting and searching']),
+    ('line-graphs', 'Line Graphs and How to Recognise Them',
+     "The graph of a graph's edges: why matchings become independent sets, Krausz's clique cover, the claw and van Rooij and Wilf's odd triangles, Whitney's uniqueness, and rebuilding the root graph.",
+     ['graphs']),
 ]
