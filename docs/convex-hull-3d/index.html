@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Convex Hulls in Three Dimensions</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Convex Hulls in Three Dimensions</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>, for the convex hull in the plane and the orientation test. <a href="../reading-paths.html#convex-hull-3d">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the convex hull in three dimensions, the smallest convex polyhedron around a set of points, built incrementally:
+start with a tetrahedron, and add the points one by one, each time cutting away the faces the new point can see and joining it to the edge of
+the hole. The <a href="../convex-hull/index.html">two-dimensional hull</a> has a simple sweep; in three dimensions the incremental method is the
+standard, and with the points in random order it takes $O(n \log n)$ expected time. Collision detection wraps objects in hulls, meshing tools
+use them, and the 3D hull of points lifted onto a paraboloid is the <a href="../delaunay/index.html">Delaunay triangulation</a> of the originals.
+I like the method because one orientation test, the sign of a $3 \times 3$ determinant, decides everything, and the structure stays a closed
+surface at every step.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Wrap a few points in a tetrahedron, then bring the other points in one at a time. A point outside the current shape can see some of its faces, the ones it is in front of; cut those faces away, and the hole has a single rim. Stretch a fan of triangles from the rim to the new point and the shape is closed and convex again. Points inside see nothing and change nothing.</p>
+
+<h3 id="which-faces-a-point-sees">Which Faces a Point Sees</h3>
+<p>Store each face as a triangle $a, b, c$ ordered counter-clockwise as seen from outside, so that its normal $(b - a) \times (c - a)$ points outwards.
+The point $p$ sees the face exactly when it is on the outer side of its plane, when
+$$\big((b - a) \times (c - a)\big) \cdot (p - a) > 0,$$
+six times the signed volume of the tetrahedron $a b c p$, which is exact with integer coordinates. A point that sees no face is inside the hull and
+changes nothing. Otherwise the faces it sees form one connected patch, because the hull is convex, and the patch's boundary is a closed loop of
+edges, the <em>horizon</em>:</p>
+<img src="img/horizon.svg" alt="a convex polyhedron seen in perspective with a new red point outside it; the faces the point sees are shaded red, their boundary, the horizon, is drawn thick in blue, and dashed lines join the new point to the horizon's vertices" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Delete the visible faces and add one triangle from each horizon edge to $p$, keeping the edge's direction so the new triangle is also counter-clockwise
+from outside. A horizon edge is one that a visible face uses and whose reverse no visible face uses, which finds the loop without any geometry. The
+surface stays closed: every edge appears once in each direction, and $V - E + F = 2$ throughout.</p>
+
+<h3 id="cost-and-degeneracies">Cost and Degeneracies</h3>
+<p>Checking every face for every point, as the demo's code does, takes $O(n^2)$ time, since the hull has at most $2n - 4$ faces. Clarkson and Shor's
+randomised version keeps, for every face, the points that can still see it and for every point one face it sees, a <em>conflict graph</em>, and
+updates it as faces are replaced; with the points in random order the expected total work is $O(n \log n)$. Quickhull, by Barber, Dobkin and Huhdanpaa,
+adds the farthest point of a face first, which works well in practice.</p>
+<p>The demo's code assumes that no four points are coplanar. With coplanar points a face is not a triangle, a point on a face's plane sees it neither
+in front nor behind, and robust implementations either merge coplanar triangles or perturb the points symbolically. The tests compare the faces with
+a brute-force search over all triples, on $300$ random sets without coplanar quadruples, and compute volumes as a sum of signed tetrahedra from the
+origin, the three-dimensional shoelace formula.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>hull3d(P) {
+  F <- the four faces of a tetrahedron of four non-coplanar points, oriented outwards
+  for each other point p {
+    V <- the faces f of F with orient(f, p) > 0         // visible from p
+    if V is empty: continue                             // p is inside
+    E <- the directed edges of the faces in V
+    remove V from F
+    for each edge (u, v) in E whose reverse (v, u) is not in E:
+      add the face (u, v, p) to F                        // the horizon, joined to p
+  }
+  return F
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$ expected" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n^2)$ as written, testing every face for every point; $O(n \log n)$ expected with a conflict graph and the points in random order.</li>
+<li><strong>Memory:</strong> $O(n)$: at most $2n - 4$ triangular faces.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Drag to rotate. The hull of random points in a ball, a cube, or on a sphere; the line below gives its numbers of vertices, edges and faces,
+and its volume against the ball's or the cube's.</p>
+
+<script>
+
+// BEGIN core
+// The convex hull in three dimensions, incrementally: start with a tetrahedron, then add the points one by one. A new
+// point outside the hull sees some faces (it is on their outer side); those are removed, and the boundary of the
+// removed patch, its horizon, is joined to the new point by new triangles. O(n^2) as written, O(n log n) expected with
+// a conflict graph in random order (Clarkson and Shor, 1989). Points are integer [x, y, z]; no four are assumed coplanar,
+// as in KACTL's version. Faces are triangles [a, b, c] of point indices, counter-clockwise seen from outside.
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross3 = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+const dot3 = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+// six times the signed volume of the tetrahedron a b c d: positive when d is on the side the normal of a b c points to
+const orient3 = (a, b, c, d) => dot3(cross3(sub3(b, a), sub3(c, a)), sub3(d, a));
+function hull3d(P) {
+    const n = P.length;
+    if (n < 4) return null;
+    // a first tetrahedron from four points that are not coplanar
+    let i0 = 0, i1 = 1, i2 = -1, i3 = -1;
+    for (let k = 2; k < n && i2 < 0; k++) { const c = cross3(sub3(P[i1], P[i0]), sub3(P[k], P[i0])); if (c[0] || c[1] || c[2]) i2 = k; }
+    for (let k = 2; k < n && i3 < 0 && i2 >= 0; k++) if (orient3(P[i0], P[i1], P[i2], P[k]) !== 0) i3 = k;
+    if (i3 < 0) return null;
+    const faces = new Map(); let nextId = 0;
+    const addFace = (a, b, c) => faces.set(nextId++, [a, b, c]);
+    if (orient3(P[i0], P[i1], P[i2], P[i3]) > 0) [i1, i2] = [i2, i1];     // make i3 lie below face i0 i1 i2
+    addFace(i0, i1, i2); addFace(i0, i3, i1); addFace(i1, i3, i2); addFace(i2, i3, i0);
+    for (let p = 0; p < n; p++) {
+        if (p === i0 || p === i1 || p === i2 || p === i3) continue;
+        const visible = [...faces].filter(([, [a, b, c]]) => orient3(P[a], P[b], P[c], P[p]) > 0);
+        if (!visible.length) continue;                                 // inside the hull
+        // the horizon: edges of visible faces whose reverse is not an edge of another visible face
+        const edges = new Set(); visible.forEach(([, [a, b, c]]) => [[a, b], [b, c], [c, a]].forEach(([u, v]) => edges.add(u + ',' + v)));
+        visible.forEach(([id]) => faces.delete(id));
+        for (const e of edges) { const [u, v] = e.split(',').map(Number); if (!edges.has(v + ',' + u)) addFace(u, v, p); }
+    }
+    return [...faces.values()];
+}
+// volume and surface area: the signed volumes of the tetrahedra from the origin to every face add up to the volume
+function polyhedronVolume(P, faces) { return faces.reduce((s, [a, b, c]) => s + dot3(P[a], cross3(P[b], P[c])), 0) / 6; }
+function polyhedronArea(P, faces) { return faces.reduce((s, [a, b, c]) => { const v = cross3(sub3(P[b], P[a]), sub3(P[c], P[a])); return s + Math.hypot(...v) / 2; }, 0); }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let h3P = [], h3F = [], h3Yaw = 0.6, h3Pitch = 0.3, h3Drag = null, h3Kind = 'ball';
+function h3New(kind, n = 60) {
+    h3Kind = kind; h3P = [];
+    while (h3P.length < n) {
+        const v = [0, 1, 2].map(() => Math.round((Math.random() * 2 - 1) * 1000));
+        if (kind === 'ball' && Math.hypot(...v) > 1000) continue;
+        if (kind === 'sphere') { const r = Math.hypot(...v); if (r < 100) continue; for (let i = 0; i < 3; i++) v[i] = Math.round(v[i] * 1000 / r); }
+        h3P.push(v);
+    }
+    h3F = hull3d(h3P) || []; h3Draw();
+}
+function h3Draw() {
+    const W = 420, H = 320, cy = Math.cos(h3Yaw), sy = Math.sin(h3Yaw), cp = Math.cos(h3Pitch), sp = Math.sin(h3Pitch);
+    const proj = ([x, y, z]) => { const x1 = x * cy - z * sy, z1 = x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, d = 5000 / (5000 + z2); return [W / 2 + x1 * d * 0.13, H / 2 - y1 * d * 0.13, z2]; };
+    const Q = h3P.map(proj), inHull = new Set(h3F.flat());
+    let svg = '<svg id="h3svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%; touch-action: none; cursor: grab;" xmlns="http://www.w3.org/2000/svg" aria-label="a rotating convex hull">';
+    h3F.map(f => [f, f.reduce((s, i) => s + Q[i][2], 0)]).sort((a, b) => b[1] - a[1]).forEach(([[a, b, c]]) => {
+        const n = (Q[b][0] - Q[a][0]) * (Q[c][1] - Q[a][1]) - (Q[b][1] - Q[a][1]) * (Q[c][0] - Q[a][0]), front = n < 0;
+        svg += '<polygon points="' + [a, b, c].map(i => Q[i][0].toFixed(1) + ',' + Q[i][1].toFixed(1)).join(' ') + '" fill="#2962ff" fill-opacity="' + (front ? 0.18 : 0.05) + '" stroke="#2962ff" stroke-opacity="' + (front ? 0.9 : 0.25) + '"/>';
+    });
+    Q.forEach((q, i) => svg += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.5" fill="' + (inHull.has(i) ? '#d63031' : 'gray') + '"/>');
+    document.getElementById('h3fig').innerHTML = svg + '</svg>';
+    const V = inHull.size, F = h3F.length, E = 3 * F / 2, vol = polyhedronVolume(h3P, h3F) / 1e9, ref = h3Kind === 'cube' ? 8 : 4 / 3 * Math.PI;
+    document.getElementById('h3note').textContent = h3P.length + ' points: ' + V + ' on the hull (red), ' + E + ' edges, ' + F + ' faces, V − E + F = ' + (V - E + F) + '. Volume ' + vol.toFixed(3) + ' of ' + ref.toFixed(3) + '.';
+}
+function h3Init() {
+    const f = document.getElementById('h3fig');
+    f.addEventListener('pointerdown', ev => { h3Drag = [ev.clientX, ev.clientY, h3Yaw, h3Pitch]; f.setPointerCapture(ev.pointerId); });
+    f.addEventListener('pointermove', ev => { if (!h3Drag) return; h3Yaw = h3Drag[2] + (ev.clientX - h3Drag[0]) / 100; h3Pitch = Math.max(-1.5, Math.min(1.5, h3Drag[3] + (ev.clientY - h3Drag[1]) / 100)); h3Draw(); });
+    f.addEventListener('pointerup', () => { h3Drag = null; });
+    h3New('ball');
+}
+
+</script>
+<div id="demo">
+  <button onClick="h3New('ball')">Ball</button> <button onClick="h3New('cube')">Cube</button> <button onClick="h3New('sphere', 150)">Sphere</button> <button onClick="h3New(h3Kind, 1000)">1,000 points</button>
+  <div id="h3fig"></div>
+  <p id="h3note"></p>
+</div>
+<script>
+h3Init();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/BF02187740">Applications of Random Sampling in Computational Geometry, II</a> - Clarkson and Shor (1989), Discrete and Computational Geometry.</li>
+<li><a rel="external" href="https://doi.org/10.1145/235815.235821">The Quickhull Algorithm for Convex Hulls</a> - Barber, Dobkin and Huhdanpaa (1996), ACM Transactions on Mathematical Software.</li>
+<li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/blob/main/content/geometry/3dHull.h">3dHull.h</a> - the KTH contest notebook's O(n²) incremental hull, with the same assumption about coplanar points.</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-540-77974-2">Computational Geometry: Algorithms and Applications</a> - de Berg, Cheong, van Kreveld and Overmars (2008), chapter 11.</li>
+<li class="related"><a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a> - the cross product and orientation tests in the plane.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="87.8,59.8 113.7,70.9 132.2,48.7 110.0,19.1" fill="none" stroke="blue" stroke-width="1.8"/><line x1="113.7" y1="70.9" x2="143.3" y2="26.5" stroke="#999999" stroke-width="1.6"/><line x1="110.0" y1="19.1" x2="143.3" y2="26.5" stroke="#999999" stroke-width="1.6"/><circle cx="87.8" cy="59.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="113.7" cy="70.9" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="132.2" cy="48.7" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="19.1" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="143.3" cy="26.5" r="2.6" fill="red" stroke="red" stroke-width="1"/></svg><figcaption>Cut away the faces a new point sees, then fan out from the rim to it.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -747,6 +747,9 @@ TEXT = {
 "asymmetric-numeral-systems": (
  "$O(1)$ per symbol to encode and decode: a division or multiplication, a table lookup and amortised $O(1)$ byte moves; $O(M)$ to build the slot table.",
  "$O(M)$ for the slot table, with $M = 4096$ here, and one 32-bit state."),
+"convex-hull-3d": (
+ "$O(n^2)$ as written, testing every face for every point; $O(n \\log n)$ expected with a conflict graph and the points in random order.",
+ "$O(n)$: at most $2n - 4$ triangular faces."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1000,4 +1003,5 @@ SHORT = {
 "seam-carving": ("$O(WH)$ per seam", "$O(WH)$"),
 "flood-fill": ("$O(A)$", "$O(A)$"),
 "asymmetric-numeral-systems": ("$O(1)$ per symbol", "$O(M)$"),
+"convex-hull-3d": ("$O(n \\log n)$ expected", "$O(n)$"),
 }

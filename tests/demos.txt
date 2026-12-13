@@ -225,3 +225,4 @@ dithering|R.push(document.getElementById('dinote').textContent);diRun('threshold
 seam-carving|R.push(document.getElementById('scnote').textContent);document.getElementById('sck').value='100';scRun();R.push(document.getElementById('scnote').textContent)
 flood-fill|R.push(document.getElementById('ffnote').textContent.replace(/[0-9,]+/g,'N'));ffClickAt(5,5);R.push(document.getElementById('ffnote').textContent.replace(/[0-9,]+/g,'N'))
 asymmetric-numeral-systems|R.push(document.getElementById('anout').innerText.replace(/[0-9.]+ ms/g,'T ms'));document.getElementById('anin').value='the quick brown fox jumps over the lazy dog';anRun();R.push(document.getElementById('anout').innerText.replace(/[0-9.]+ ms/g,'T ms'))
+convex-hull-3d|R.push(document.getElementById('h3note').textContent.replace(/[0-9.]+/g,'N'));h3New('sphere',150);R.push(document.getElementById('h3note').textContent.replace(/Volume [0-9.]+/,'Volume N'))

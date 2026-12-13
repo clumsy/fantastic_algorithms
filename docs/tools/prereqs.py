@@ -236,4 +236,5 @@ PREREQS = [
     ('seam-carving', 'dynamic-programming', 'filling a table from the cells above and tracing back'),
     ('flood-fill', 'bfs-dfs', 'graph search with an explicit stack or queue'),
     ('asymmetric-numeral-systems', 'arithmetic-coding', 'coding with fractional bits per symbol'),
+    ('convex-hull-3d', 'convex-hull', 'the convex hull in the plane and the orientation test'),
 ]

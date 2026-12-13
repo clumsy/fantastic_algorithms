@@ -403,4 +403,6 @@ PAIRS = [
     ('flood-fill', 'seam-carving', 'another image algorithm on the grid of pixels', None),
     ('asymmetric-numeral-systems', 'huffman-coding', 'the whole-bit codes it improves on for skewed sources', None),
     ('asymmetric-numeral-systems', 'lz77-deflate', 'the match finding that Zstandard pairs it with', None),
+    ('convex-hull-3d', 'delaunay', 'the Delaunay triangulation, the lower hull of points lifted onto a paraboloid', 'the 3D hull that the Delaunay triangulation is a shadow of'),
+    ('convex-hull-3d', 'dot-and-cross', 'the cross product and orientation tests in the plane', None),
 ]

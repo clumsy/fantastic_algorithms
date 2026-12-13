@@ -441,4 +441,6 @@ CUES = {
     'Spread to every touching pixel of the same colour, up to the walls.'),
 "asymmetric-numeral-systems": I(cells([B, B, B, B, B, B, B, B, B, O, O, O, O, O, G, G], size=12, gap=1),
     'Slots in proportion to probability: frequent symbols barely grow the state.'),
+"convex-hull-3d": I(points([(0.2, 0.3), (0.55, 0.15), (0.8, 0.45), (0.5, 0.85), (0.95, 0.75)], poly=[0, 1, 2, 3], hull_color=B, segs=[((0.55, 0.15), (0.95, 0.75), "#999999"), ((0.5, 0.85), (0.95, 0.75), "#999999")], colors={4: Rd}, h=90),
+    'Cut away the faces a new point sees, then fan out from the rim to it.'),
 }
