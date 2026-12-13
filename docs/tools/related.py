@@ -382,4 +382,5 @@ PAIRS = [
     ('discrete-cosine-transform', 'number-theoretic-transform', 'another transform built from the FFT', None),
     ('discrete-cosine-transform', 'lz77-deflate', 'lossless compression, which JPEG does not attempt', None),
     ('haar-wavelet', 'walsh-hadamard', 'the same sums and differences, applied to every pair at every level', None),
+    ('vector-clocks', 'bfs-dfs', 'reachability in a directed graph, which happened-before is', None),
 ]

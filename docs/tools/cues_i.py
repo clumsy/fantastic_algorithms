@@ -417,4 +417,6 @@ CUES = {
     'Mirrored instead of repeated: no jump at the edges.'),
 "haar-wavelet": I(bars([6, 6, 2, 7, 1, 1, 1, 3], hi={0: B, 1: B, 2: B, 3: B, 7: O}),
     'Averages at half resolution, and differences that vanish where nothing changes.'),
+"vector-clocks": I(graph("a:0,0 b:2,0 c:4,0 d:1,2 e:3,2 f:5,2 | a>b b>c d>e e>f a>e e>c", labels=False, h=70),
+    'Happened before: a path forward in time, along processes and messages.'),
 }

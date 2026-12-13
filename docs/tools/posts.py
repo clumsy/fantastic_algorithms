@@ -716,4 +716,7 @@ POSTS = [
     ('haar-wavelet', 'The Haar Wavelet Transform',
      'Averages and differences, repeated on the averages: an orthonormal transform in fewer than 2N operations whose coefficients are local in time and scale, so jumps cost a few coefficients, and thresholding removes noise while keeping edges sharp.',
      ['transforms', 'numeric']),
+    ('vector-clocks', 'Lamport Clocks and Vector Clocks',
+     "Ordering events without a shared clock: Lamport's happened-before, counters that respect it, vectors of counters that capture it exactly and so detect concurrent updates, and causal delivery of messages.",
+     ['distributed systems']),
 ]

@@ -711,6 +711,9 @@ TEXT = {
 "haar-wavelet": (
  "$O(N)$: rounds of $N$, $N/2$, $N/4$, ... pairs, fewer than $2N$ additions and subtractions; $O(n^2)$ for an $n \\times n$ image.",
  "$O(N)$ for the coefficients and one scratch array."),
+"vector-clocks": (
+ "$O(1)$ per event for a Lamport clock; $O(n)$ per receive and per comparison for vector clocks on $n$ processes.",
+ "One counter per process for Lamport clocks; $n$ counters per process and per message for vector clocks."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -952,4 +955,5 @@ SHORT = {
 "number-theoretic-transform": ("$O(n \\log n)$", "$O(n)$"),
 "discrete-cosine-transform": ("$O(N \\log N)$", "$O(N)$"),
 "haar-wavelet": ("$O(N)$", "$O(N)$"),
+"vector-clocks": ("$O(n)$ per message", "$O(n)$ per message"),
 }
