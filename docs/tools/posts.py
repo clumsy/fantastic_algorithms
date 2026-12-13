@@ -695,4 +695,7 @@ POSTS = [
     ('line-graphs', 'Line Graphs and How to Recognise Them',
      "The graph of a graph's edges: why matchings become independent sets, Krausz's clique cover, the claw and van Rooij and Wilf's odd triangles, Whitney's uniqueness, and rebuilding the root graph.",
      ['graphs']),
+    ('zero-knowledge', 'Zero-Knowledge Proofs and Schnorr Signatures',
+     "Prove you know a private key without revealing it: Schnorr's commit, challenge and answer, why two answers would give away the key, why transcripts can be faked and so reveal nothing, and Fiat-Shamir's hash that turns the proof into a signature.",
+     ['cryptography']),
 ]

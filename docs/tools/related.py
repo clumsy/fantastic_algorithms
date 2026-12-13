@@ -369,4 +369,6 @@ PAIRS = [
     ('pairwise-sums', 'meet-in-the-middle', 'another search over sums of pairs', None),
     ('line-graphs', 'blossom', 'maximum matching, which is a maximum independent set of the line graph', 'the line graph, where matchings become independent sets'),
     ('line-graphs', 'eulerian-tour', 'Eulerian tours, which become Hamiltonian cycles of the line graph', None),
+    ('zero-knowledge', 'lamport-signatures', 'signatures from a hash function alone', 'signatures from a proof of knowledge'),
+    ('zero-knowledge', 'paillier', 'computing on encrypted numbers', 'proving facts about secrets without revealing them'),
 ]

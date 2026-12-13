@@ -221,4 +221,5 @@ PREREQS = [
     ('learning-with-errors', 'gauss-jordan', 'Gaussian elimination, which the errors defeat'),
     ('bk-tree', 'dynamic-programming', 'the edit distance table'),
     ('maximum-subarray', 'prefix-sums', 'prefix sums for the minimum-length variant'),
+    ('zero-knowledge', 'diffie-hellman', 'the group modulo a safe prime and discrete logarithms'),
 ]

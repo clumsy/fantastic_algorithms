@@ -690,6 +690,9 @@ TEXT = {
 "line-graphs": (
  "$O(n^4)$ for van Rooij and Wilf's test as written, on $n$ vertices; the clique cover by backtracking is exponential in the worst case. Roussopoulos's and Lehot's algorithms recognise a line graph and rebuild its root in linear time.",
  "$O(n^2)$ for the adjacency matrix."),
+"zero-knowledge": (
+ "Two modular exponentiations for the prover and two for the verifier per round, $O(k^3)$ each for a $k$-bit modulus; the same for a signature and its check.",
+ "$O(k)$ bits: a commitment, a challenge and an answer."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -924,4 +927,5 @@ SHORT = {
 "maximum-subarray": ("$O(n)$", "$O(1)$"),
 "pairwise-sums": ("$O(n^3)$", "$O(n^2)$"),
 "line-graphs": ("$O(n^4)$ test", "$O(n^2)$"),
+"zero-knowledge": ("$O(k^3)$ per proof", "$O(k)$"),
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="620pt" height="250pt" viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect x="20" y="20" width="170" height="210" fill="#e8eeff" stroke="blue" stroke-width="1.5"/>
+<rect x="430" y="20" width="170" height="210" fill="#e6f4e6" stroke="darkgreen" stroke-width="1.5"/>
+<text x="105" y="46" text-anchor="middle" font-family="Times,serif" font-size="18" fill="blue">prover</text>
+<text x="105" y="70" text-anchor="middle" font-family="Times,serif" font-size="15" fill="blue">knows x, y = gˣ</text>
+<text x="515" y="46" text-anchor="middle" font-family="Times,serif" font-size="18" fill="darkgreen">verifier</text>
+<text x="515" y="70" text-anchor="middle" font-family="Times,serif" font-size="15" fill="darkgreen">knows y</text>
+<text x="105" y="113" text-anchor="middle" font-family="Times,serif" font-size="15" fill="blue">random r, t = gʳ</text>
+<path d="M195,108 L425,108" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+<text x="310" y="101" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">t</text>
+<text x="515" y="161" text-anchor="middle" font-family="Times,serif" font-size="15" fill="darkgreen">random c</text>
+<path d="M425,156 L195,156" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+<text x="310" y="149" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">c</text>
+<text x="105" y="209" text-anchor="middle" font-family="Times,serif" font-size="15" fill="blue">s = r + c·x mod q</text>
+<text x="515" y="209" text-anchor="middle" font-family="Times,serif" font-size="15" fill="darkgreen">check gˢ = t·yᶜ</text>
+<path d="M195,204 L425,204" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+<text x="310" y="197" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">s</text>
+</svg>

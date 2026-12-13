@@ -403,4 +403,6 @@ CUES = {
     'The largest distance left always reaches from a new point to an end.'),
 "line-graphs": I(graph("a:0,1 b:2,0 c:2,2 d:4,1 | a-b a-c b-c b-d c-d a=red b=red c=red", labels=False, h=70),
     'The edges at one vertex become a clique in the line graph.'),
+"zero-knowledge": I(graph("a:0,0 b:5,0 c:0,1 d:5,1 e:0,2 f:5,2 | a>b d>c e>f a=blue c=blue e=blue b=darkgreen d=darkgreen f=darkgreen", labels=False, h=80),
+    'Commit, take a challenge, answer: convinced, but taught nothing.'),
 }
