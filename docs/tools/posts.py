@@ -728,4 +728,7 @@ POSTS = [
     ('k-means', 'k-means and k-means++',
      "Clustering by k centres: Lloyd's assign-and-average steps that always lower the cost, the local minima where they get stuck, and k-means++ seeding by squared distance, which is O(log k)-competitive before any iteration.",
      ['randomized', 'geometry']),
+    ('pagerank', 'PageRank',
+     'Rank pages by where a random surfer spends its time: rank passed along links, the jump that handles dangling pages and traps, power iteration that converges at rate d whatever the graph size, and personalised PageRank for proximity.',
+     ['graphs', 'numeric']),
 ]

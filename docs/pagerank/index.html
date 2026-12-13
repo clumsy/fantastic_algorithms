@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>PageRank</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>PageRank</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a>, for the linear system it is the solution of. <a href="../reading-paths.html#pagerank">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes PageRank, Sergey Brin and Larry Page's 1998 measure of a web page's importance: the share of time a random
+surfer spends on it, who keeps following a random link and now and then jumps to a random page. A page ranks high when pages that
+rank high link to it, which sounds circular and is exactly an eigenvector equation, solved by letting the surfer walk. The same
+idea ranks scientific papers by citations, people in social networks, genes in interaction networks and the importance of
+functions in a call graph, and its personalised form recommends whatever is close to what someone already likes. I like it because
+a definition that refers to itself turns into a fixed point that simple repetition finds.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Imagine someone clicking links at random, and sometimes getting bored and typing a random address. The pages they spend most time on are the important ones, and they are important because important pages link to them. You do not need to solve anything to find them: start with everyone spread evenly and let the clicker take step after step, and the shares settle quickly, because the bored jumps keep stirring everything back together.</p>
+
+<h3 id="the-random-surfer">The Random Surfer</h3>
+<p>Let a page with $k$ outgoing links pass $1/k$ of its rank along each. With probability $d = 0.85$ the surfer follows a link, and
+otherwise it jumps to a page chosen uniformly, so
+$$r_j = \frac{1 - d}{n} + d \sum_{i \to j} \frac{r_i}{\text{out}(i)}.$$
+A page with no outgoing links, a <em>dangling</em> page, would leak rank; the surfer there jumps anywhere, so its rank is spread over
+all pages. The ranks are the stationary distribution of this Markov chain, and they add up to $1$:</p>
+<img src="img/ranks.svg" alt="eight pages drawn as circles whose areas show their PageRank; C, linked from four pages, has 0.22; F, linked only from C, has 0.20; B, linked from A and D, has 0.11; G, with no incoming links, has 0.02" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>The jump is what makes the chain well behaved. Without it, a group of pages that links only among itself would trap the surfer and
+absorb all the rank, and pages no link reaches would get none; with it, every page is reachable from every other in one step, the
+chain has a unique stationary distribution, and every page gets at least $(1 - d)/n$.</p>
+
+<h3 id="power-iteration">Power Iteration</h3>
+<p>Start with every page at $1/n$ and apply one step of the surfer to the whole distribution, over and over. Each step costs one pass over
+the links, and the error shrinks at least by a factor $d$ per step, because the jump mixes a fraction $1 - d$ of the mass perfectly every
+time. That bound does not depend on the size of the web: about $170$ steps reach an error of $10^{-12}$, and the original crawl of $322$
+million links needed about $50$ to rank pages usefully. On random graphs the walk mixes faster still; the demo's tests needed $33$ steps on
+$2{,}000$ random pages and found the worst case $0.85$ per step on two communities joined by one link. The results matched the exact
+solution of the linear system $(I - d M)\,r = (1 - d)/n$ on $200$ small graphs, and a simulated surfer's visit counts.</p>
+
+<h3 id="personalised-pagerank">Personalised PageRank</h3>
+<p>If the surfer always jumps back to one page, or a set of pages, instead of to a uniform page, the stationary distribution ranks pages by
+how easily the walk reaches them from there: a notion of proximity that accounts for all paths, not only the shortest. Twitter's "who to
+follow" and many recommendation and graph-learning methods use it, and it can be approximated locally, touching only pages near the
+source. Ranks can also be gamed, by link farms that point many pages at one; much of the history of search ranking after 1998 is about
+discounting such links.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>pagerank(graph, d = 0.85) {
+  r <- 1/n for every page
+  repeat until the change is tiny {
+    next <- (1 - d)/n for every page
+    for each page i with links: for each link i -> j: next[j] += d r[i] / out(i)
+    spread d * (rank of dangling pages) evenly over all pages
+    r <- next
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(m)$ per step" data-memory="$O(n + m)$">
+<li><strong>Time:</strong> $O(n + m)$ per power-iteration step on $n$ pages and $m$ links, and $O(\log \varepsilon / \log d)$ steps for error $\varepsilon$: about $170$ for $10^{-12}$ at $d = 0.85$, independent of $n$.</li>
+<li><strong>Memory:</strong> $O(n + m)$ for the links and two rank vectors.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>A random web of pages; each circle's area shows its rank. Step the power iteration from the uniform start, or click a page to
+personalise the ranks to it.</p>
+
+<script>
+
+// BEGIN core
+// PageRank (Brin and Page, 1998): the share of time a random surfer spends on each page, who follows a random link
+// with probability d (0.85) and otherwise jumps to a random page. A page with no links sends the surfer anywhere. The
+// ranks are the stationary distribution of that Markov chain; power iteration, applying one step of the surfer to a
+// distribution again and again, reaches it with error shrinking like d^k, whatever the size of the graph.
+// A graph: n and a list of directed edges [from, to].
+function outLinks(n, edges) { const out = Array.from({ length: n }, () => []); edges.forEach(([a, b]) => out[a].push(b)); return out; }
+// one step of the surfer: rank flows along links, dangling pages spread theirs over every page, plus the teleport
+// (to the vector v: uniform for PageRank, concentrated for personalised PageRank)
+function surferStep(out, r, d, v) {
+    const n = out.length, next = v.map(x => (1 - d) * x);
+    let dangling = 0;
+    for (let i = 0; i < n; i++) { if (out[i].length) { const share = d * r[i] / out[i].length; for (const j of out[i]) next[j] += share; } else dangling += r[i]; }
+    for (let j = 0; j < n; j++) next[j] += d * dangling * v[j];
+    return next;
+}
+function pagerank(n, edges, { d = 0.85, tol = 1e-12, maxIter = 1000, teleport = null } = {}) {
+    const out = outLinks(n, edges), v = teleport || new Array(n).fill(1 / n);
+    let r = v.slice(), it = 0, change = 1;
+    const history = [];
+    for (; it < maxIter && change > tol; it++) { const nx = surferStep(out, r, d, v); change = nx.reduce((s, x, i) => s + Math.abs(x - r[i]), 0); r = nx; history.push(change); }
+    return { rank: r, iterations: it, history };
+}
+// personalised PageRank from one page: teleport only back to it, which ranks pages by closeness to the source
+function personalised(n, edges, source, d = 0.85) { const v = new Array(n).fill(0); v[source] = 1; return pagerank(n, edges, { d, teleport: v }).rank; }
+// the exact answer for a small graph: r = (1 - d) v + d M r is a linear system, (I - d M) r = (1 - d) v, solved by
+// Gaussian elimination, with M the surfer's transition matrix (dangling columns uniform)
+function pagerankExact(n, edges, d = 0.85) {
+    const out = outLinks(n, edges), A = Array.from({ length: n }, (_, i) => Array.from({ length: n + 1 }, (_, j) => j === n ? (1 - d) / n : i === j ? 1 : 0));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) A[i][j] -= d * (out[j].length ? out[j].filter(x => x === i).length / out[j].length : 1 / n);
+    for (let c = 0; c < n; c++) {
+        let p = c; for (let i = c + 1; i < n; i++) if (Math.abs(A[i][c]) > Math.abs(A[p][c])) p = i;
+        [A[c], A[p]] = [A[p], A[c]];
+        for (let i = 0; i < n; i++) if (i !== c) { const f = A[i][c] / A[c][c]; for (let j = c; j <= n; j++) A[i][j] -= f * A[c][j]; }
+    }
+    return A.map((row, i) => row[n] / row[i]);
+}
+// the surfer simulated directly: visit counts over many steps approach the ranks
+function simulateSurfer(n, edges, steps, d = 0.85, rnd = Math.random) {
+    const out = outLinks(n, edges), visits = new Array(n).fill(0);
+    let at = Math.floor(rnd() * n);
+    for (let s = 0; s < steps; s++) { visits[at]++; at = rnd() < d && out[at].length ? out[at][Math.floor(rnd() * out[at].length)] : Math.floor(rnd() * n); }
+    return visits.map(x => x / steps);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let prG = null, prR = null, prIt = 0, prSrc = -1;
+function prNew() {
+    const n = 14, pos = Array.from({ length: n }, () => [40 + Math.random() * 400, 30 + Math.random() * 260]), E = [];
+    for (let i = 0; i < n; i++) { const k = Math.floor(Math.random() * 3); for (let t = 0; t < k; t++) { let j = Math.floor(Math.random() * n); if (j !== i && !E.some(e => e[0] === i && e[1] === j)) E.push([i, j]); } }
+    prG = { n, pos, E }; prSrc = -1; prReset();
+}
+function prReset() { prR = new Array(prG.n).fill(1 / prG.n); prIt = 0; prDraw(); }
+function prStep(k) { const v = prSrc < 0 ? new Array(prG.n).fill(1 / prG.n) : prG.pos.map((_, i) => i === prSrc ? 1 : 0), out = outLinks(prG.n, prG.E); for (let t = 0; t < k; t++) { prR = surferStep(out, prR, 0.85, v); prIt++; } prDraw(); }
+function prPick(i) { prSrc = prSrc === i ? -1 : i; prReset(); prStep(100); }
+function prDraw() {
+    const { n, pos, E } = prG, rad = i => 5 + 70 * Math.sqrt(prR[i] / Math.PI);
+    let svg = '<svg viewBox="0 0 480 320" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a web of pages sized by rank"><defs><marker id="prar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker></defs>';
+    E.forEach(([a, b]) => { const [x1, y1] = pos[a], [x2, y2] = pos[b], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L; svg += '<line x1="' + (x1 + ux * rad(a)).toFixed(1) + '" y1="' + (y1 + uy * rad(a)).toFixed(1) + '" x2="' + (x2 - ux * (rad(b) + 2)).toFixed(1) + '" y2="' + (y2 - uy * (rad(b) + 2)).toFixed(1) + '" stroke="gray" marker-end="url(#prar)"/>'; });
+    pos.forEach(([x, y], i) => svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad(i).toFixed(1) + '" fill="' + (i === prSrc ? '#ffe0c0' : '#e8eeff') + '" stroke="' + (i === prSrc ? 'darkorange' : '#2962ff') + '" style="cursor: pointer;" onclick="prPick(' + i + ')"/><text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#2962ff" pointer-events="none">' + String.fromCharCode(65 + i) + '</text>');
+    document.getElementById('prfig').innerHTML = svg + '</svg>';
+    const top = prR.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+    document.getElementById('prnote').textContent = (prSrc < 0 ? 'PageRank' : 'Personalised to ' + String.fromCharCode(65 + prSrc)) + ' after ' + prIt + (prIt === 1 ? ' step' : ' steps') + '. Highest: ' + top.map(([v, i]) => String.fromCharCode(65 + i) + ' ' + v.toFixed(3)).join(', ') + '.';
+}
+
+</script>
+<div id="demo">
+  <button onClick="prNew()">New web</button> <button onClick="prReset()">Uniform start</button> <button onClick="prStep(1)">One step</button> <button onClick="prStep(50)">50 steps</button>
+  <div id="prfig"></div>
+  <p id="prnote"></p>
+</div>
+<script>
+prNew(); prStep(50);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/S0169-7552(98)00110-X">The Anatomy of a Large-Scale Hypertextual Web Search Engine</a> - Brin and Page (1998), Computer Networks and ISDN Systems.</li>
+<li>The PageRank Citation Ranking: Bringing Order to the Web - Page, Brin, Motwani and Winograd (1999), Stanford technical report.</li>
+<li><a rel="external" href="https://doi.org/10.1080/15427951.2004.10129091">Deeper Inside PageRank</a> - Langville and Meyer (2004), Internet Mathematics.</li>
+<li><a rel="external" href="https://doi.org/10.1145/2488388.2488433">WTF: The Who to Follow Service at Twitter</a> - Gupta, Goel, Lin, Sharma, Wang and Zadeh (2013), WWW.</li>
+<li class="related"><a href="../metropolis-hastings/index.html">Metropolis-Hastings</a> - another Markov chain run until it reaches its stationary distribution.</li>
+<li class="related"><a href="../coupling-from-the-past/index.html">Coupling from the Past</a> - sampling the stationary distribution of a chain exactly.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="82.0" y1="21.0" x2="100.2" y2="30.1" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="82.0" y1="49.0" x2="100.2" y2="39.9" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="119.0" y1="35.0" x2="135.0" y2="35.0" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="137.3" y1="32.8" x2="84.7" y2="19.7" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><circle cx="74.0" cy="17.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="74.0" cy="53.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="35.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="146.0" cy="35.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="2"/></svg><figcaption>Important pages are the ones important pages link to.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -723,6 +723,9 @@ TEXT = {
 "k-means": (
  "$O(nkd)$ per Lloyd iteration for $n$ points in $d$ dimensions; $O(nkd)$ for the $k$-means++ seeding, which updates each point's distance once per new centre.",
  "$O(n + kd)$: an assignment per point and the centres."),
+"pagerank": (
+ "$O(n + m)$ per power-iteration step on $n$ pages and $m$ links, and $O(\\log \\varepsilon / \\log d)$ steps for error $\\varepsilon$: about $170$ for $10^{-12}$ at $d = 0.85$, independent of $n$.",
+ "$O(n + m)$ for the links and two rank vectors."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -968,4 +971,5 @@ SHORT = {
 "crdts": ("$O(r)$ merge", "$O(r)$, or $O(n)$ for text"),
 "raft": ("one round trip per commit", "the log, on every server"),
 "k-means": ("$O(nkd)$ per iteration", "$O(n + kd)$"),
+"pagerank": ("$O(m)$ per step", "$O(n + m)$"),
 }

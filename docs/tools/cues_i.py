@@ -425,4 +425,6 @@ CUES = {
     'One leader per term; an entry counts once a majority holds it.'),
 "k-means": I(points([(0.2, 0.25), (0.25, 0.3), (0.18, 0.32), (0.75, 0.3), (0.8, 0.25), (0.78, 0.35), (0.5, 0.8), (0.45, 0.75), (0.55, 0.78)], colors={0: Rd, 4: Rd, 7: Rd}, r=4, h=90),
     'Far from the chosen centres means likely to be chosen next.'),
+"pagerank": I(graph("a:0,0 b:0,2 c:2,1 d:4,1 | a>c b>c c>d d>a c=blue d=blue", labels=False, h=70),
+    'Important pages are the ones important pages link to.'),
 }

@@ -387,4 +387,6 @@ PAIRS = [
     ('raft', 'crdts', 'replicas that never need to agree on an order', 'a log that all replicas agree on, through a leader'),
     ('k-means', 'reservoir-sampling', 'drawing with given probabilities from a stream', None),
     ('k-means', 'johnson-lindenstrauss', 'projecting points to fewer dimensions before clustering them', None),
+    ('pagerank', 'metropolis-hastings', 'another Markov chain run until it reaches its stationary distribution', None),
+    ('pagerank', 'coupling-from-the-past', 'sampling the stationary distribution of a chain exactly', None),
 ]
