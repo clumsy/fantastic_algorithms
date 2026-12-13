@@ -421,4 +421,6 @@ CUES = {
     'Happened before: a path forward in time, along processes and messages.'),
 "crdts": I(cells([[B, B, None], [None, Rd, Rd], [G, G, G]], size=18),
     'Each replica fills its own entries; a merge takes the larger of every entry.'),
+"raft": I(graph("a:2,0 b:4,1.5 c:3.2,3.5 d:0.8,3.5 e:0,1.5 | a>b a>c a>d a>e a=darkgreen", labels=False, h=90),
+    'One leader per term; an entry counts once a majority holds it.'),
 }

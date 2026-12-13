@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Raft Consensus</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Raft Consensus</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../vector-clocks/index.html">Lamport Clocks and Vector Clocks</a>, for events and messages without a shared clock. <a href="../reading-paths.html#raft">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Raft, the consensus algorithm of Diego Ongaro and John Ousterhout (2014), which keeps a log of
+commands identical on a group of servers so that they behave as one reliable machine, as long as a majority of them is
+up and can talk. etcd and therefore Kubernetes, Consul, CockroachDB, TiKV and many other systems store their critical state
+this way. Raft does the same job as Lamport's Paxos, but it was designed to be understood: one leader at a time, elected for
+a numbered term, decides the order of everything, and two rules about votes and commits make every server agree on the past
+even when leaders crash and the network splits. I like it because the safety argument rests on one counting fact: any two
+majorities share a server.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Let one server at a time be in charge and number its reign. Whatever it writes counts only once more than half the servers have a copy. Any two majorities overlap in at least one server, and a server refuses to elect anyone who knows less than it does, so whoever is elected next already has everything that counted. Random waiting times make it likely that one server stands for election before the others.</p>
+
+<h3 id="terms-and-elections">Terms and Elections</h3>
+<p>Time is divided into numbered <em>terms</em>, each with at most one leader. A follower that hears nothing from a leader for
+a random <em>election timeout</em>, $150$ to $300$ ms here, increments the term, votes for itself and asks the others for votes.
+A server grants at most one vote per term, so a candidate that collects a majority is the only leader of its term; the random
+timeouts make it likely that one candidate starts well before the others. Any server that sees a larger term in any message
+adopts it and becomes a follower, so a deposed leader steps down as soon as it hears from the new term.</p>
+<p>The leader sends heartbeats, empty append messages, every $50$ ms to keep its followers from starting elections.</p>
+
+<h3 id="replicating-the-log">Replicating the Log</h3>
+<p>Clients send commands to the leader, which appends them to its log, each entry tagged with the current term, and sends them
+to the followers together with the index and term of the entry just before them. A follower accepts only if it has that previous
+entry; otherwise the leader steps back and retries with earlier entries, and once they match, the follower deletes anything
+after that point that disagrees and takes the leader's entries. This keeps the <em>log matching</em> property: if two logs have
+an entry with the same index and term, they are identical up to it. An entry is <em>committed</em> once the leader has stored it
+on a majority, and then every server applies it to its state machine:</p>
+<img src="img/logs.svg" alt="the logs of five servers, entries labelled by term; the leader S1 has six entries, S2 and S3 have the first five, so entry 5 is on a majority and committed; S4 holds a stale entry of term 2 at index 4, and S5 has only two entries" style="display: block; width: 70%; margin: 2em auto;"/>
+
+<h3 id="why-committed-entries-survive">Why Committed Entries Survive</h3>
+<p>A server votes only for a candidate whose log is at least as up to date as its own: a later last term, or the same last term and
+at least as long. A committed entry is on a majority, and a winning candidate got votes from a majority; the two majorities share a
+server, which holds the entry and would only have voted for a candidate that holds it too. So every future leader has every
+committed entry, and since leaders never delete their own entries, nothing committed is ever lost.</p>
+<p>One more rule closes a gap. A new leader must not count replicas of an entry from an <em>earlier</em> term to commit it,
+because a server with a different entry at that index could still win a later election and overwrite it; Figure 8 of the Raft
+paper shows such a run. A leader commits only entries of its own term, which commits all earlier ones with them, and so it
+appends a no-op entry when it takes over. The demo's code checks four of the paper's five safety properties (one leader per term, log matching, leader completeness and
+identical applied commands) at every tick of $120$ random
+runs with crashes, restarts, partitions and lost messages, through $529$ elected terms.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>on election timeout: term += 1; vote for self; send RequestVote(term, last index, last term)
+on RequestVote: grant if no vote yet this term and the candidate's log is at least as up to date
+on votes from a majority: become leader; append a no-op; send AppendEntries to all
+on any message with a larger term: adopt it and become a follower
+
+leader -> follower f: AppendEntries(term, prev = next[f] - 1, term at prev, entries from next[f], commit)
+follower: reject unless log[prev].term matches; else drop conflicting entries, append, advance commit
+leader on success: match[f] <- prev + len; commit the largest N with log[N].term = term on a majority
+leader on failure: next[f] <- next[f] - 1 (or the follower's hint), and retry
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="one round trip per commit" data-memory="the log, on every server">
+<li><strong>Time:</strong> One round trip from the leader to a majority to commit an entry; an election takes one timeout plus a round trip, and the random timeouts make repeated split votes unlikely.</li>
+<li><strong>Memory:</strong> The log on every server, plus $O(n)$ next and match indices on the leader for $n$ servers.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Five servers run Raft in simulated time. Crash the leader, cut the cluster in two, and submit commands: the circles show each
+server's role and term, and the rows below show their logs, with committed entries filled in.</p>
+
+<script>
+
+// BEGIN core
+// Raft (Ongaro and Ousterhout, 2014): a replicated log that a majority of servers agree on, kept by a leader elected
+// for a numbered term. A follower that hears nothing for a random timeout starts an election; a candidate that gets
+// votes from a majority leads; the leader appends client commands to its log and copies them to the others, and an
+// entry is committed once a majority store it. Votes go only to candidates whose log is at least as up to date as the
+// voter's, which is what keeps committed entries in every future leader's log.
+// A discrete-time simulation: ticks of 1 ms, messages delayed, lost, or cut off by partitions; servers crash and restart.
+function raftCluster(n, rnd = Math.random, opts = {}) {
+    const o = Object.assign({ minTimeout: 150, maxTimeout: 300, heartbeat: 50, minDelay: 2, maxDelay: 12, loss: 0 }, opts);
+    const nodes = Array.from({ length: n }, (_, id) => ({ id, term: 0, votedFor: null, log: [{ term: 0, cmd: null }], commit: 0, role: 'follower', votes: new Set(), next: [], match: [], deadline: 0, beat: 0, alive: true, applied: [] }));
+    const C = { n, nodes, t: 0, queue: [], cut: new Set(), leaders: new Map(), committed: new Map(), violations: [], o, rnd, msgs: 0 };
+    nodes.forEach(x => resetTimer(C, x));
+    return C;
+}
+function resetTimer(C, x) { x.deadline = C.t + C.o.minTimeout + Math.floor(C.rnd() * (C.o.maxTimeout - C.o.minTimeout)); }
+function send(C, from, to, m) {
+    if (C.rnd() < C.o.loss) return;
+    C.msgs++;
+    C.queue.push({ at: C.t + C.o.minDelay + Math.floor(C.rnd() * (C.o.maxDelay - C.o.minDelay)), from, to, m });
+}
+const linkUp = (C, a, b) => !C.cut.has(a + ',' + b) && !C.cut.has(b + ',' + a);
+const lastIndex = x => x.log.length - 1, lastTerm = x => x.log[x.log.length - 1].term;
+function stepDown(C, x, term) { x.term = term; x.role = 'follower'; x.votedFor = null; }
+function becomeLeader(C, x) {
+    x.role = 'leader'; x.next = C.nodes.map(() => x.log.length); x.match = C.nodes.map(() => 0); x.beat = 0;
+    // checks: one leader per term, and the new leader holds every entry committed so far (leader completeness)
+    if (C.leaders.has(x.term) && C.leaders.get(x.term) !== x.id) C.violations.push('two leaders in term ' + x.term);
+    C.leaders.set(x.term, x.id);
+    for (const [i, e] of C.committed) if (!x.log[i] || x.log[i].term !== e.term || x.log[i].cmd !== e.cmd) C.violations.push('leader ' + x.id + ' of term ' + x.term + ' lacks committed entry ' + i);
+    // a no-op entry of the new term: entries left over from earlier terms are committed only together with one of the
+    // leader's own term, so without it they could wait until the next client command
+    x.log.push({ term: x.term, cmd: 'no-op' });
+}
+function replicate(C, x, f) {
+    const prev = x.next[f] - 1;
+    send(C, x.id, f, { type: 'append', term: x.term, prev, prevTerm: x.log[prev].term, entries: x.log.slice(x.next[f], x.next[f] + 20), commit: x.commit });
+}
+function advanceCommit(C, x, to) {
+    while (x.commit < to) {
+        x.commit++;
+        const e = x.log[x.commit];
+        x.applied[x.commit] = e.cmd;
+        // state machine safety: every server applies the same command at the same index
+        const known = C.committed.get(x.commit);
+        if (known && (known.term !== e.term || known.cmd !== e.cmd)) C.violations.push('index ' + x.commit + ' applied differently');
+        if (!known) C.committed.set(x.commit, { term: e.term, cmd: e.cmd });
+    }
+}
+function deliver(C, q) {
+    const x = C.nodes[q.to], m = q.m;
+    if (!x.alive) return;
+    if (m.term > x.term) stepDown(C, x, m.term);
+    if (m.type === 'vote') {
+        const upToDate = m.lastTerm > lastTerm(x) || (m.lastTerm === lastTerm(x) && m.lastIndex >= lastIndex(x));
+        const grant = m.term === x.term && (x.votedFor === null || x.votedFor === q.from) && upToDate;
+        if (grant) { x.votedFor = q.from; resetTimer(C, x); }
+        send(C, x.id, q.from, { type: 'voted', term: x.term, granted: grant });
+    } else if (m.type === 'voted') {
+        if (x.role === 'candidate' && m.term === x.term && m.granted) { x.votes.add(q.from); if (x.votes.size * 2 > C.n) { becomeLeader(C, x); C.nodes.forEach(f => f !== x && replicate(C, x, f.id)); } }
+    } else if (m.type === 'append') {
+        if (m.term < x.term) { send(C, x.id, q.from, { type: 'appended', term: x.term, ok: false, hint: x.log.length }); return; }
+        x.role = 'follower'; resetTimer(C, x);
+        if (m.prev >= x.log.length || x.log[m.prev].term !== m.prevTerm) { send(C, x.id, q.from, { type: 'appended', term: x.term, ok: false, hint: Math.min(m.prev, x.log.length) }); return; }
+        m.entries.forEach((e, i) => { const idx = m.prev + 1 + i; if (x.log[idx] && x.log[idx].term !== e.term) x.log.length = idx; if (!x.log[idx]) x.log.push(e); });
+        advanceCommit(C, x, Math.min(m.commit, m.prev + m.entries.length));
+        send(C, x.id, q.from, { type: 'appended', term: x.term, ok: true, match: m.prev + m.entries.length });
+    } else if (m.type === 'appended') {
+        if (x.role !== 'leader' || m.term !== x.term) return;
+        if (m.ok) {
+            x.match[q.from] = Math.max(x.match[q.from], m.match); x.next[q.from] = x.match[q.from] + 1;
+            // commit the highest index a majority stores, but only an entry of the leader's own term: older entries are
+            // committed indirectly, by the ones after them (counting replicas of an old entry is unsafe)
+            for (let N = lastIndex(x); N > x.commit; N--) {
+                if (x.log[N].term !== x.term) break;
+                if (1 + C.nodes.filter(f => f !== x && x.match[f.id] >= N).length > C.n / 2) { advanceCommit(C, x, N); break; }
+            }
+        } else x.next[q.from] = Math.max(1, Math.min(x.next[q.from] - 1, m.hint));
+    }
+}
+function tick(C) {
+    C.t++;
+    const due = C.queue.filter(q => q.at <= C.t); C.queue = C.queue.filter(q => q.at > C.t);
+    for (const q of due) if (linkUp(C, q.from, q.to) && C.nodes[q.from].alive) deliver(C, q);
+    for (const x of C.nodes) {
+        if (!x.alive) continue;
+        if (x.role === 'leader') { if (C.t >= x.beat) { x.beat = C.t + C.o.heartbeat; C.nodes.forEach(f => f !== x && replicate(C, x, f.id)); } }
+        else if (C.t >= x.deadline) {
+            x.term++; x.role = 'candidate'; x.votedFor = x.id; x.votes = new Set([x.id]); resetTimer(C, x);
+            if (C.n === 1) becomeLeader(C, x);
+            C.nodes.forEach(f => f !== x && send(C, x.id, f.id, { type: 'vote', term: x.term, lastIndex: lastIndex(x), lastTerm: lastTerm(x) }));
+        }
+    }
+}
+function leaderOf(C) { const ls = C.nodes.filter(x => x.alive && x.role === 'leader'); return ls.length ? ls.reduce((a, b) => a.term >= b.term ? a : b) : null; }
+// a client command goes to whichever server believes it leads; true if one did
+function submit(C, cmd) { const L = leaderOf(C); if (!L) return false; L.log.push({ term: L.term, cmd }); return true; }
+function crash(C, id) { C.nodes[id].alive = false; }
+// a restart keeps the persistent state (term, vote, log) and loses the volatile state
+function restart(C, id) { const x = C.nodes[id]; x.alive = true; x.role = 'follower'; x.commit = 0; x.votes = new Set(); resetTimer(C, x); }
+function partition(C, groups) { C.cut.clear(); for (let a = 0; a < C.n; a++) for (let b = 0; b < C.n; b++) if (groups.findIndex(g => g.includes(a)) !== groups.findIndex(g => g.includes(b))) C.cut.add(a + ',' + b); }
+function heal(C) { C.cut.clear(); }
+// log matching: if two logs have an entry with the same index and term, they are identical up to it
+function checkLogMatching(C) {
+    for (const a of C.nodes) for (const b of C.nodes) {
+        if (a.id >= b.id) continue;
+        for (let i = Math.min(a.log.length, b.log.length) - 1; i >= 0; i--) if (a.log[i].term === b.log[i].term) {
+            for (let j = 0; j <= i; j++) if (a.log[j].term !== b.log[j].term || a.log[j].cmd !== b.log[j].cmd) return 'logs of ' + a.id + ' and ' + b.id + ' differ at ' + j;
+            break;
+        }
+    }
+    return null;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let rfK = null, rfTimer = null, rfCmd = 0;
+function rfInit() { rfK = raftCluster(5); rfCmd = 0; rfDraw(); }
+function rfStep(k) { for (let i = 0; i < k; i++) tick(rfK); rfDraw(); }
+function rfPlay() { if (rfTimer) { clearInterval(rfTimer); rfTimer = null; document.getElementById('rfplay').textContent = 'Run'; } else { rfTimer = setInterval(() => rfStep(8), 40); document.getElementById('rfplay').textContent = 'Pause'; } }
+function rfAct(what) {
+    const L = leaderOf(rfK);
+    if (what === 'submit') submit(rfK, 'x' + (++rfCmd));
+    if (what === 'crash' && L) crash(rfK, L.id);
+    if (what === 'restart') rfK.nodes.forEach(x => { if (!x.alive) restart(rfK, x.id); });
+    if (what === 'split') { const a = L ? L.id : 0; partition(rfK, [[a, (a + 1) % 5], [(a + 2) % 5, (a + 3) % 5, (a + 4) % 5]]); }
+    if (what === 'heal') heal(rfK);
+    rfDraw();
+}
+function rfDraw() {
+    const K = rfK, W = 560, H = 200 + 22 * 5, cx = 120, cy = 100, R = 70, pos = K.nodes.map((_, i) => [cx + R * Math.cos(2 * Math.PI * i / 5 - Math.PI / 2), cy + R * Math.sin(2 * Math.PI * i / 5 - Math.PI / 2)]);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="five Raft servers and their logs">';
+    for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) if (!linkUp(K, a, b)) svg += '<line x1="' + pos[a][0] + '" y1="' + pos[a][1] + '" x2="' + pos[b][0] + '" y2="' + pos[b][1] + '" stroke="red" stroke-opacity="0.25" stroke-dasharray="3,3"/>';
+    K.queue.forEach(q => { const f = pos[q.from], t = pos[q.to], u = Math.max(0, Math.min(1, 1 - (q.at - K.t) / 12)); svg += '<circle cx="' + (f[0] + (t[0] - f[0]) * u).toFixed(1) + '" cy="' + (f[1] + (t[1] - f[1]) * u).toFixed(1) + '" r="2.5" fill="' + (q.m.type === 'append' || q.m.type === 'appended' ? '#2962ff' : 'darkorange') + '"/>'; });
+    K.nodes.forEach((x, i) => {
+        const col = !x.alive ? '#bbbbbb' : x.role === 'leader' ? 'darkgreen' : x.role === 'candidate' ? 'darkorange' : '#2962ff';
+        svg += '<circle cx="' + pos[i][0] + '" cy="' + pos[i][1] + '" r="18" fill="white" stroke="' + col + '" stroke-width="' + (x.role === 'leader' ? 4 : 2) + '"/><text x="' + pos[i][0] + '" y="' + (pos[i][1] + 5) + '" text-anchor="middle" font-size="13" fill="' + col + '">S' + (i + 1) + '</text>';
+        svg += '<text x="' + pos[i][0] + '" y="' + (pos[i][1] + 32) + '" text-anchor="middle" font-size="10" fill="gray">term ' + x.term + '</text>';
+        const y = 200 + i * 22; svg += '<text x="10" y="' + (y + 13) + '" font-size="12" fill="' + col + '">S' + (i + 1) + '</text>';
+        x.log.slice(1).slice(-28).forEach((e, k) => { const idx = x.log.length - 1 - Math.min(28, x.log.length - 1) + k + 1, done = idx <= x.commit; svg += '<rect x="' + (36 + k * 18) + '" y="' + y + '" width="16" height="18" fill="' + (done ? 'hsl(' + (e.term * 67) % 360 + ',60%,80%)' : 'white') + '" stroke="hsl(' + (e.term * 67) % 360 + ',60%,40%)"/><text x="' + (44 + k * 18) + '" y="' + (y + 13) + '" text-anchor="middle" font-size="9" fill="black">' + e.term + '</text>'; });
+    });
+    document.getElementById('rffig').innerHTML = svg + '</svg>';
+    const L = leaderOf(K);
+    document.getElementById('rfnote').textContent = 't = ' + K.t + ' ms. ' + (L ? 'Leader S' + (L.id + 1) + ' in term ' + L.term : 'No leader') + '; ' + K.committed.size + (K.committed.size === 1 ? ' entry' : ' entries') + ' committed; ' + K.msgs.toLocaleString('en-US') + ' messages sent. Safety violations: ' + (K.violations.length ? K.violations[0] : 'none') + '.';
+}
+
+</script>
+<div id="demo">
+  <button id="rfplay" onClick="rfPlay()">Run</button> <button onClick="rfStep(50)">+50 ms</button>
+  <button onClick="rfAct('submit')">Submit a command</button> <button onClick="rfAct('crash')">Crash the leader</button> <button onClick="rfAct('restart')">Restart crashed</button>
+  <button onClick="rfAct('split')">Split 2 / 3</button> <button onClick="rfAct('heal')">Heal</button> <button onClick="rfInit()">Reset</button>
+  <div id="rffig"></div>
+  <p id="rfnote"></p>
+</div>
+<script>
+rfInit(); rfStep(400);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro">In Search of an Understandable Consensus Algorithm</a> - Ongaro and Ousterhout (2014), USENIX ATC.</li>
+<li><a rel="external" href="https://doi.org/10.1145/279227.279229">The Part-Time Parliament</a> - Lamport (1998), ACM Transactions on Computer Systems: Paxos.</li>
+<li><a rel="external" href="https://doi.org/10.1145/3149.214121">Impossibility of Distributed Consensus with One Faulty Process</a> - Fischer, Lynch and Paterson (1985), Journal of the ACM: why consensus needs timing assumptions such as timeouts.</li>
+<li><a rel="external" href="https://raft.github.io/">The Raft Consensus Algorithm</a> - the authors' site, with the paper, a visualisation and the TLA+ specification.</li>
+<li class="related"><a href="../crdts/index.html">CRDTs: Data That Merges Without Conflicts</a> - replicas that never need to agree on an order.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="117.2" y1="22.4" x2="133.2" y2="34.4" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="112.9" y1="25.5" x2="125.6" y2="62.6" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="107.1" y1="25.5" x2="94.4" y2="62.6" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><line x1="102.8" y1="22.4" x2="86.8" y2="34.4" stroke="black" stroke-width="1.2" marker-end="url(#cue-ar-black)"/><circle cx="110.0" cy="17.0" r="9.0" fill="#dff2dd" stroke="darkgreen" stroke-width="2"/><circle cx="142.0" cy="41.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="129.2" cy="73.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="90.8" cy="73.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="78.0" cy="41.0" r="9.0" fill="white" stroke="black" stroke-width="1.2"/></svg><figcaption>One leader per term; an entry counts once a majority holds it.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

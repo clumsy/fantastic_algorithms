@@ -717,6 +717,9 @@ TEXT = {
 "crdts": (
  "$O(r)$ to merge two counters over $r$ replicas; $O(n)$ per text operation for a document of $n$ characters with tombstones, as written (indexed versions are $O(\\log n)$).",
  "$O(r)$ per counter; for texts, one entry per character ever inserted, deleted ones included, until tombstones are compacted."),
+"raft": (
+ "One round trip from the leader to a majority to commit an entry; an election takes one timeout plus a round trip, and the random timeouts make repeated split votes unlikely.",
+ "The log on every server, plus $O(n)$ next and match indices on the leader for $n$ servers."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -960,4 +963,5 @@ SHORT = {
 "haar-wavelet": ("$O(N)$", "$O(N)$"),
 "vector-clocks": ("$O(n)$ per message", "$O(n)$ per message"),
 "crdts": ("$O(r)$ merge", "$O(r)$, or $O(n)$ for text"),
+"raft": ("one round trip per commit", "the log, on every server"),
 }

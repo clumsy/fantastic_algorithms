@@ -229,4 +229,5 @@ PREREQS = [
     ('discrete-cosine-transform', 'fft', 'the FFT it is computed with, and the spectrum of a block'),
     ('haar-wavelet', 'discrete-cosine-transform', 'an orthonormal transform for compression, and what it does at edges'),
     ('crdts', 'vector-clocks', 'concurrent updates, and per-replica counters merged by their maximum'),
+    ('raft', 'vector-clocks', 'events and messages without a shared clock'),
 ]

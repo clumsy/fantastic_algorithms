@@ -384,4 +384,5 @@ PAIRS = [
     ('haar-wavelet', 'walsh-hadamard', 'the same sums and differences, applied to every pair at every level', None),
     ('vector-clocks', 'bfs-dfs', 'reachability in a directed graph, which happened-before is', None),
     ('crdts', 'merkle-tree', 'comparing large replicated states cheaply, to find what to send', None),
+    ('raft', 'crdts', 'replicas that never need to agree on an order', 'a log that all replicas agree on, through a leader'),
 ]

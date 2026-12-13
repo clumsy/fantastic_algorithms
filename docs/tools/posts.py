@@ -722,4 +722,7 @@ POSTS = [
     ('crdts', 'CRDTs: Data That Merges Without Conflicts',
      'Replicas that update independently and always converge: merges that are commutative, associative and idempotent, grow-only and up-down counters, last-writer-wins registers, observed-remove sets where adds win, and the RGA text type for collaborative editing.',
      ['distributed systems', 'data structures']),
+    ('raft', 'Raft Consensus',
+     'Keeping a log identical on a majority of servers through crashes and partitions: terms and randomised elections, log replication with a consistency check, why the up-to-date vote rule keeps committed entries, and why a leader commits only entries of its own term.',
+     ['distributed systems']),
 ]
