@@ -439,4 +439,6 @@ CUES = {
     'One pixel per row, each next to the one above, through the least detail.'),
 "flood-fill": I(grid(["#######", "#XXX#.#", "#X#XX.#", "#XXX#.#", "#######"], {"#": "#37474f", "X": B}, h=70),
     'Spread to every touching pixel of the same colour, up to the walls.'),
+"asymmetric-numeral-systems": I(cells([B, B, B, B, B, B, B, B, B, O, O, O, O, O, G, G], size=12, gap=1),
+    'Slots in proportion to probability: frequent symbols barely grow the state.'),
 }

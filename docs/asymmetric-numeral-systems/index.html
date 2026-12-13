@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Asymmetric Numeral Systems</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Asymmetric Numeral Systems</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../arithmetic-coding/index.html">Arithmetic Coding</a>, for coding with fractional bits per symbol. <a href="../reading-paths.html#asymmetric-numeral-systems">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes asymmetric numeral systems (ANS), Jarek Duda's entropy coder of 2009, in its range form, rANS. Like
+<a href="../arithmetic-coding/index.html">arithmetic coding</a>, it spends $\log_2(1/p)$ bits on a symbol of probability $p$, fractions of a bit
+included, so a symbol that is right $99\%$ of the time costs $0.015$ bits instead of the whole bit <a href="../huffman-coding/index.html">Huffman</a>
+needs. Unlike arithmetic coding, it keeps a single integer of state and decodes a symbol with one table lookup, one multiplication and a shift,
+as fast as Huffman decoding. That combination is why Facebook's Zstandard, Apple's LZFSE, JPEG XL and many game and video codecs switched to it
+within a few years. I like it because it is positional notation, the way digits pack a number, generalised so that each digit can take a
+different amount of room.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Writing a digit at the end of a number multiplies it by ten and the last digit can be read back with a remainder. Do the same with digits of different sizes: a likely symbol multiplies the number by a little, an unlikely one by a lot, and a remainder still tells which symbol was written last. The number then grows by exactly the information in each symbol, fractions of a bit included, and only its top bytes ever need to leave for the output.</p>
+
+<h3 id="a-number-that-holds-the-message">A Number That Holds the Message</h3>
+<p>Appending a decimal digit $d$ to a number $x$ gives $10x + d$: the number grows by a factor $10$, about $3.3$ bits, and $x \bmod 10$ reads the
+digit back. ANS does this with digits of different widths. Split the range $0 \dots M - 1$ into slots, giving symbol $s$ a block of $f_s$ of them
+starting at $c_s$, in proportion to its probability $f_s / M$. To encode $s$,
+$$x \leftarrow M \lfloor x / f_s \rfloor + (x \bmod f_s) + c_s,$$
+which multiplies $x$ by about $M / f_s$, adding $\log_2(M / f_s)$ bits: few for a frequent symbol, many for a rare one. To decode, $x \bmod M$ falls
+in the slot block of the last symbol encoded, which identifies it, and the formula runs backwards:
+$x \leftarrow f_s \lfloor x / M \rfloor + (x \bmod M) - c_s$:</p>
+<img src="img/slots.svg" alt="sixteen slots shared by three symbols, a with 9, b with 5 and c with 2; encoding c into the state 1000 gives 8014, adding 3 bits, and its remainder modulo 16 is 14, a slot of c; encoding a instead gives 1777, adding 0.83 bits, with remainder 1, a slot of a" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>The decoder recovers symbols in the opposite order from the encoder, a stack, so the encoder runs over the message backwards and the decoder
+forwards.</p>
+
+<h3 id="keeping-the-state-small">Keeping the State Small</h3>
+<p>The state cannot grow forever. rANS keeps it in the interval $[L, 256L)$ with $L = 2^{23}$: before encoding a symbol, the encoder moves the
+low byte of $x$ to the output while $x$ is too large for the step to stay below $256L$; after decoding one, the decoder shifts input bytes into $x$
+while it is below $L$. The two are exact mirrors, so the decoder reads back exactly the bytes the encoder wrote, in reverse, and all arithmetic fits
+in 32 bits. Probabilities are quantised to $M = 4096$ slots, which costs a little for very skewed sources.</p>
+<p>In the demo's tests, binary sources with $p = 0.5$, $0.9$ and $0.99$ took $1.0001$, $0.4716$ and $0.0822$ bits per symbol against entropies
+of $1.0000$, $0.4715$ and $0.0821$, where Huffman needs a whole bit each; English-like letters took $4.169$ bits against an entropy of $4.169$ and
+Huffman's $4.199$. A million letters encoded in about $25$ ms and decoded in about $15$.</p>
+<p>The table variant, tANS, folds the state transitions into a lookup table of size $M$ for even faster decoding, at the cost of building
+the table; Zstandard's FSE is tANS. Both interleave several states in practice, so that consecutive symbols' arithmetic can run in parallel.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>encode(symbols, f, c) {                  // sum of f = M, c = cumulative f
+  x <- L
+  for s in reversed(symbols) {
+    while x >= (L / M) * 256 * f[s]: output x mod 256; x <- x div 256
+    x <- M (x div f[s]) + x mod f[s] + c[s]
+  }
+  output the 4 bytes of x
+}
+
+decode(bytes, n) {
+  x <- the first 4 bytes
+  repeat n times {
+    s <- the symbol whose slots contain x mod M
+    x <- f[s] (x div M) + x mod M - c[s]
+    while x < L: x <- 256 x + next byte
+    output s
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(1)$ per symbol" data-memory="$O(M)$">
+<li><strong>Time:</strong> $O(1)$ per symbol to encode and decode: a division or multiplication, a table lookup and amortised $O(1)$ byte moves; $O(M)$ to build the slot table.</li>
+<li><strong>Memory:</strong> $O(M)$ for the slot table, with $M = 4096$ here, and one 32-bit state.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Type a text. The demo counts its characters, encodes it with rANS, decodes it back, and compares the size with the entropy of the character
+counts and with a Huffman code.</p>
+
+<script>
+
+// BEGIN core
+// Asymmetric numeral systems (Duda, 2009): an entropy coder that keeps the whole message in one number x. Coding a
+// symbol s of probability f_s / M maps x to about x M / f_s, which adds log2(M / f_s) bits, the symbol's information,
+// and decoding inverts it exactly. This is the range variant, rANS: the state stays in [L, 256 L) by moving bytes
+// out while encoding and in while decoding. It codes as tightly as arithmetic coding with the speed of Huffman
+// decoding, and Zstandard, LZFSE and JPEG XL use it. Symbols are coded in reverse, so decoding comes out forwards.
+const PROB_BITS = 12;
+const M = 1 << PROB_BITS;
+const RANS_L = 1 << 23;
+// quantise counts to frequencies summing to M, every symbol that occurs getting at least 1
+function quantise(counts) {
+    const total = counts.reduce((a, b) => a + b, 0), f = counts.map(c => c ? Math.max(1, Math.round(c * M / total)) : 0);
+    let diff = M - f.reduce((a, b) => a + b, 0);
+    const order = f.map((v, i) => i).filter(i => f[i]).sort((a, b) => f[b] - f[a]);
+    for (let k = 0; diff !== 0; k = (k + 1) % order.length) { const i = order[k]; if (diff > 0) { f[i]++; diff--; } else if (f[i] > 1) { f[i]--; diff++; } }
+    const cum = [0]; f.forEach(v => cum.push(cum[cum.length - 1] + v));
+    return { f, cum };
+}
+function ransEncode(symbols, model) {
+    const { f, cum } = model, out = [];
+    let x = RANS_L;
+    for (let k = symbols.length - 1; k >= 0; k--) {
+        const s = symbols[k], fs = f[s], xmax = ((RANS_L >>> PROB_BITS) << 8) * fs;
+        while (x >= xmax) { out.push(x & 255); x = Math.floor(x / 256); }      // renormalise: emit low bytes
+        x = Math.floor(x / fs) * M + (x % fs) + cum[s];
+    }
+    for (let i = 0; i < 4; i++) { out.push(x & 255); x = Math.floor(x / 256); }  // flush the state
+    return Uint8Array.from(out.reverse());
+}
+function ransDecode(bytes, n, model) {
+    const { f, cum } = model, slot = new Uint16Array(M);
+    f.forEach((v, s) => { for (let k = cum[s]; k < cum[s] + v; k++) slot[k] = s; });   // which symbol owns each slot
+    let pos = 0, x = 0;
+    for (let i = 0; i < 4; i++) x = x * 256 + bytes[pos++];
+    const out = new Array(n);
+    for (let k = 0; k < n; k++) {
+        const m = x % M, s = slot[m];
+        out[k] = s;
+        x = f[s] * Math.floor(x / M) + m - cum[s];
+        while (x < RANS_L) x = x * 256 + bytes[pos++];                         // renormalise: read bytes back in
+    }
+    return out;
+}
+// entropy of the symbols' empirical distribution, in bits per symbol, and Huffman's average code length, for comparison
+function entropyBits(counts) { const t = counts.reduce((a, b) => a + b, 0); return counts.reduce((s, c) => c ? s - c / t * Math.log2(c / t) : s, 0); }
+function huffmanBits(counts) {
+    const nodes = counts.map(c => c).filter(c => c > 0), t = nodes.reduce((a, b) => a + b, 0);
+    if (nodes.length === 1) return 1;
+    let cost = 0; const h = nodes.slice().sort((a, b) => a - b);
+    while (h.length > 1) { const a = h.shift(), b = h.shift(), c = a + b; cost += c; let i = 0; while (i < h.length && h[i] < c) i++; h.splice(i, 0, c); }
+    return cost / t;                                                         // sum over merges = sum of count * depth
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function anRun() {
+    const txt = document.getElementById('anin').value, out = document.getElementById('anout');
+    if (!txt.length || txt.length > 200000) { out.textContent = 'Type between 1 and 200,000 characters.'; return; }
+    const chars = [...new Set(txt)], idx = new Map(chars.map((ch, i) => [ch, i])), xs = [...txt].map(ch => idx.get(ch));
+    if (chars.length > M) { out.textContent = 'Too many different characters.'; return; }
+    const counts = chars.map(() => 0); xs.forEach(i => counts[i]++);
+    const model = quantise(counts), t0 = performance.now(), enc = ransEncode(xs, model), t1 = performance.now(), dec = ransDecode(enc, xs.length, model), t2 = performance.now();
+    const okDec = dec.every((v, i) => v === xs[i]), n = xs.length, H = entropyBits(counts), hb = huffmanBits(counts);
+    out.innerHTML = escapeHtml(n.toLocaleString('en-US') + ' characters, ' + chars.length + ' different. rANS: ' + enc.length.toLocaleString('en-US') + ' bytes, ' + (enc.length * 8 / n).toFixed(3) + ' bits per character (encoded in ' + (t1 - t0).toFixed(1) + ' ms, decoded in ' + (t2 - t1).toFixed(1) + ' ms, ' + (okDec ? 'decoded exactly' : 'decoding FAILED') + ').') + '<br/>' +
+        escapeHtml('Entropy of the counts: ' + H.toFixed(3) + ' bits per character, ' + Math.ceil(H * n / 8).toLocaleString('en-US') + ' bytes; Huffman: ' + hb.toFixed(3) + ' bits per character. (The 4 bytes of the final state are included, which dominates short texts; the frequency table, which a real format would store, is not.)');
+}
+
+</script>
+<div id="demo">
+  <textarea id="anin" rows="4" cols="60" oninput="anRun()">aaaaaaaaaaaaaaaabaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaabaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</textarea>
+  <p id="anout"></p>
+</div>
+<script>
+anRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://arxiv.org/abs/0902.0271">Asymmetric Numeral Systems</a> - Duda (2009), arXiv:0902.0271.</li>
+<li><a rel="external" href="https://arxiv.org/abs/1311.2540">Asymmetric Numeral Systems: Entropy Coding Combining Speed of Huffman Coding with Compression Rate of Arithmetic Coding</a> - Duda (2013), arXiv:1311.2540.</li>
+<li><a rel="external" href="https://doi.org/10.17487/RFC8878">RFC 8878: Zstandard Compression and the application/zstd Media Type</a> - Collet and Kucherawy (2021): FSE, a tabled ANS.</li>
+<li class="related"><a href="../lz77-deflate/index.html">LZ77 and DEFLATE</a> - the match finding that Zstandard pairs it with.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 25" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="6.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="19.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="32.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="45.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="58.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="71.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="84.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="97.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="110.5" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="123.5" y="6.0" width="12.0" height="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="136.5" y="6.0" width="12.0" height="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="149.5" y="6.0" width="12.0" height="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="162.5" y="6.0" width="12.0" height="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="175.5" y="6.0" width="12.0" height="12.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="2"/><rect x="188.5" y="6.0" width="12.0" height="12.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/><rect x="201.5" y="6.0" width="12.0" height="12.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.4" rx="2"/></svg><figcaption>Slots in proportion to probability: frequent symbols barely grow the state.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

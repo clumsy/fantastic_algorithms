@@ -401,4 +401,6 @@ PAIRS = [
     ('seam-carving', 'dithering', 'another image algorithm that works pixel by pixel in a fixed order', None),
     ('flood-fill', 'union-find', 'merging labels into regions', 'counting the regions of an image'),
     ('flood-fill', 'seam-carving', 'another image algorithm on the grid of pixels', None),
+    ('asymmetric-numeral-systems', 'huffman-coding', 'the whole-bit codes it improves on for skewed sources', None),
+    ('asymmetric-numeral-systems', 'lz77-deflate', 'the match finding that Zstandard pairs it with', None),
 ]

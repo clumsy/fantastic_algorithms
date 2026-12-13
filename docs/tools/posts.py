@@ -749,4 +749,7 @@ POSTS = [
     ('flood-fill', 'Flood Fill',
      "The paint bucket: recolouring a connected region with a stack or a queue of pixels instead of deep recursion, 4- and 8-connectivity, Heckbert's scanline fill that pushes whole runs, and labelling every region in two passes with union-find.",
      ['graphs']),
+    ('asymmetric-numeral-systems', 'Asymmetric Numeral Systems',
+     "Duda's entropy coder behind Zstandard and JPEG XL: one integer of state that grows by log2(1/p) bits per symbol, slots in proportion to probabilities, byte-wise renormalisation in rANS, and coding as tightly as arithmetic coding at Huffman's speed.",
+     ['strings', 'numeric']),
 ]

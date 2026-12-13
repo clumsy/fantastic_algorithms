@@ -744,6 +744,9 @@ TEXT = {
 "flood-fill": (
  "$O(A)$ for a region of $A$ pixels with a stack, a queue or scanlines; $O(WH \\, \\alpha(WH))$ to label every region of a $W \\times H$ image in two passes.",
  "$O(A)$ for the stack in the worst case, much less for the scanline fill's runs; $O(WH)$ labels for labelling."),
+"asymmetric-numeral-systems": (
+ "$O(1)$ per symbol to encode and decode: a division or multiplication, a table lookup and amortised $O(1)$ byte moves; $O(M)$ to build the slot table.",
+ "$O(M)$ for the slot table, with $M = 4096$ here, and one 32-bit state."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -996,4 +999,5 @@ SHORT = {
 "dithering": ("$O(1)$ per pixel", "a row of errors"),
 "seam-carving": ("$O(WH)$ per seam", "$O(WH)$"),
 "flood-fill": ("$O(A)$", "$O(A)$"),
+"asymmetric-numeral-systems": ("$O(1)$ per symbol", "$O(M)$"),
 }
