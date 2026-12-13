@@ -435,4 +435,6 @@ CUES = {
     'Flip the worst corner through the others, downhill.'),
 "dithering": I(cells([["black", None, "black", None, "black", None], [None, "black", None, "black", None, "black"], ["black", None, "black", None, "black", None]], size=14, gap=0),
     'Half the pixels white: grey from a distance.'),
+"seam-carving": I(grid(["..X...", "...X..", "..X...", ".X....", "..X..."], {"X": Rd}, h=70),
+    'One pixel per row, each next to the one above, through the least detail.'),
 }

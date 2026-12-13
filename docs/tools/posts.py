@@ -743,4 +743,7 @@ POSTS = [
     ('dithering', 'Dithering',
      'Grey images in pure black and white: why a threshold loses every grey, ordered dithering with recursive Bayer matrices, Floyd-Steinberg error diffusion that hands each rounding error to the next pixels, and measuring the result as the eye sees it.',
      ['numeric']),
+    ('seam-carving', 'Seam Carving',
+     'Resizing an image by removing the connected top-to-bottom path of least detail, again and again: gradient energy, the O(WH) dynamic program for the cheapest seam, carving and enlarging, and where it breaks.',
+     ['dynamic programming', 'graphs']),
 ]

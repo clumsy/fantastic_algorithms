@@ -397,4 +397,6 @@ PAIRS = [
     ('nelder-mead', 'newtons-method', 'the fast method when derivatives are available', None),
     ('dithering', 'discrete-cosine-transform', 'another way of throwing away what the eye does not see', None),
     ('dithering', 'low-discrepancy', 'evenly spread points, the goal of a good dither pattern', None),
+    ('seam-carving', 'dijkstra', 'a cheapest path in a general graph, which a seam is in a very simple one', None),
+    ('seam-carving', 'dithering', 'another image algorithm that works pixel by pixel in a fixed order', None),
 ]

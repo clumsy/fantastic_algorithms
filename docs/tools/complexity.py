@@ -738,6 +738,9 @@ TEXT = {
 "dithering": (
  "$O(1)$ per pixel for ordered dithering, independently of the others; $O(k)$ per pixel for error diffusion with a kernel of $k$ weights, in a fixed order.",
  "$O(1)$ beyond the image for ordered dithering; one or two rows of accumulated error for error diffusion."),
+"seam-carving": (
+ "$O(WH)$ for the energy and for the cheapest seam of a $W \\times H$ image; $O(kWH)$ to remove $k$ seams, recomputing after each.",
+ "$O(WH)$ for the table of cumulative costs and the back pointers."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -988,4 +991,5 @@ SHORT = {
 "runge-kutta": ("$s$ slopes per step", "$O(s d)$"),
 "nelder-mead": ("1 or 2 evaluations per step", "$O(n^2)$"),
 "dithering": ("$O(1)$ per pixel", "a row of errors"),
+"seam-carving": ("$O(WH)$ per seam", "$O(WH)$"),
 }
