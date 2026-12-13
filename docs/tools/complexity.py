@@ -750,6 +750,9 @@ TEXT = {
 "convex-hull-3d": (
  "$O(n^2)$ as written, testing every face for every point; $O(n \\log n)$ expected with a conflict graph and the points in random order.",
  "$O(n)$: at most $2n - 4$ triangular faces."),
+"line-convex-polygon": (
+ "$O(\\log n)$ per query for a convex polygon of $n$ corners, with no preprocessing: two searches for the extreme vertices and two for the crossed edges.",
+ "$O(1)$ besides the polygon."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1004,4 +1007,5 @@ SHORT = {
 "flood-fill": ("$O(A)$", "$O(A)$"),
 "asymmetric-numeral-systems": ("$O(1)$ per symbol", "$O(M)$"),
 "convex-hull-3d": ("$O(n \\log n)$ expected", "$O(n)$"),
+"line-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
 }

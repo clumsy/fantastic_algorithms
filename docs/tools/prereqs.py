@@ -237,4 +237,5 @@ PREREQS = [
     ('flood-fill', 'bfs-dfs', 'graph search with an explicit stack or queue'),
     ('asymmetric-numeral-systems', 'arithmetic-coding', 'coding with fractional bits per symbol'),
     ('convex-hull-3d', 'convex-hull', 'the convex hull in the plane and the orientation test'),
+    ('line-convex-polygon', 'point-in-convex-polygon', 'binary search over the corners of a convex polygon'),
 ]

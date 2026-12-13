@@ -755,4 +755,7 @@ POSTS = [
     ('convex-hull-3d', 'Convex Hulls in Three Dimensions',
      'The incremental 3D hull: one exact orientation test per face, deleting the faces a new point sees, joining the horizon to it, a surface that stays closed with V − E + F = 2, conflict graphs for O(n log n), and volumes from signed tetrahedra.',
      ['geometry']),
+    ('line-convex-polygon', 'A Line Through a Convex Polygon in O(log n)',
+     'Where a line meets a convex polygon, by three binary searches: the farthest vertex in a direction on a cyclic sequence with one peak, then the crossed edge on each of the two chains between the extremes, all exact with integer cross products.',
+     ['geometry', 'sorting and searching']),
 ]
