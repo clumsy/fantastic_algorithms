@@ -431,4 +431,6 @@ CUES = {
     "Go to the query's cell; look next door only if the wall is closer than the best so far."),
 "runge-kutta": I(plot([lambda x: math.exp(math.sin(x)), lambda x: 1 + 0.6 * x], 0, 2, h=70, colors=(B, Rd)),
     'Following only the first slope drifts off; peeking ahead stays on the curve.'),
+"nelder-mead": I(points([(0.2, 0.3), (0.5, 0.75), (0.75, 0.25)], poly=[0, 1, 2], hull_color=B, segs=[((0.5, 0.75), (0.5, -0.05), Rd)], h=90, box=(0, 1, -0.1, 0.85)),
+    'Flip the worst corner through the others, downhill.'),
 }

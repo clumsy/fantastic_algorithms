@@ -393,4 +393,6 @@ PAIRS = [
     ('kd-tree', 'bk-tree', 'nearest neighbours under edit distance, with no coordinates to split on', 'nearest neighbours by splitting coordinates'),
     ('kd-tree', 'johnson-lindenstrauss', 'reducing the dimension before searching', None),
     ('runge-kutta', 'newtons-method', 'the other basic tool of numerical analysis, for equations instead of differential equations', None),
+    ('nelder-mead', 'simulated-annealing', 'derivative-free search that also accepts uphill moves, for rugged functions', 'derivative-free descent for smooth functions of a few variables'),
+    ('nelder-mead', 'newtons-method', 'the fast method when derivatives are available', None),
 ]

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Nelder-Mead Method</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Nelder-Mead Method</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Nelder-Mead method (1965), which minimises a function of a few variables using only its values, with no
+derivatives. It keeps a simplex, a triangle in two dimensions and in general $n + 1$ points in $n$, and moves it downhill by flipping its
+worst corner through the others, stretching when that works and shrinking when it does not. It is the default of SciPy's
+<code>minimize</code> without gradients and of MATLAB's <code>fminsearch</code>, and it is the usual first try for fitting a model to data
+when the model is a simulation, for tuning a few parameters of a noisy experiment, or for any function that can be evaluated but not
+differentiated. I like it because it is simple enough to do by hand on graph paper, and because it comes with a famous warning: a clean
+example on which it converges to a point that is not a minimum.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Stand a triangle on the landscape and keep flipping its highest corner over the other two, downhill. When a flip goes well, stretch it further; when it overshoots, pull back halfway; when nothing works, shrink the triangle around its lowest corner. The triangle tumbles down slopes, stretches along valleys and closes in on the bottom, using nothing but heights.</p>
+
+<h3 id="the-moves">The Moves</h3>
+<p>Sort the corners by value: best $B$, second worst $G$, worst $W$, and let $c$ be the centre of all corners but $W$. Try the
+<em>reflection</em> $r = c + (c - W)$. If $r$ beats the best, try the <em>expansion</em> $c + 2(c - W)$ and keep the better of the two. If $r$ is
+merely better than the second worst, keep it. Otherwise <em>contract</em>, halfway from $c$ towards $r$ if $r$ beat $W$, or towards $W$ if
+not; and if even that fails, <em>shrink</em> the whole simplex halfway towards $B$:</p>
+<img src="img/moves.svg" alt="five triangles with best point B, second G and worst W: reflect W through the centre of B and G, expand twice as far, contract outside or inside, or shrink every corner halfway towards B" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>A step costs one or two evaluations, or $n$ more for a shrink, so the method is frugal. The simplex lengthens along valleys, narrows across
+them, and slides along: on Rosenbrock's curved valley, $100(y - x^2)^2 + (1 - x)^2$, it reaches the minimum at $(1, 1)$ from the classic
+start $(-1.2, 1)$ in $232$ evaluations in the demo's tests.</p>
+
+<h3 id="when-it-fails">When It Fails</h3>
+<p>Nelder-Mead has no convergence guarantee. Ken McKinnon published in 1998 a strictly convex, continuously differentiable function of two variables,
+with its minimum at $(0, -0.5)$, and a starting triangle from which the method makes nothing but inside contractions: the triangle keeps one corner at the
+origin and shrinks onto it, and the method stops there, where the gradient is not zero. The demo's code reproduces it: the triangle shrinks to a
+width of $4 \times 10^{-6}$ around the origin, where the function is $0$, while it is $-0.25$ at $(0, -0.5)$. In higher dimensions the method
+also slows down sharply; the tests needed $138$ evaluations on a quadratic in $2$ dimensions and $1{,}051$ in $8$.</p>
+<p>The practical answers are restarts, from a fresh simplex around the point found, which escape McKinnon's trap; convergent variants that
+check the simplex's shape; or, when gradients exist, gradient methods such as BFGS, which converge much faster. For noisy functions in a few
+dimensions, Nelder-Mead's tolerance of rough values is still hard to beat.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>nelder_mead(f, simplex of n + 1 points) {
+  repeat until the points and their values have come together {
+    sort: x0 best ... xn worst; c <- mean of x0 .. x(n-1)
+    r <- c + (c - xn)
+    if f(r) < f(x0):          e <- c + 2 (c - xn); replace xn by the better of e and r
+    else if f(r) < f(x(n-1)): replace xn by r
+    else {
+      k <- f(r) < f(xn) ? c + (r - c)/2 : c + (xn - c)/2      // outside or inside
+      if f(k) < min(f(r), f(xn)): replace xn by k
+      else: move every xi halfway towards x0                    // shrink
+    }
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="1 or 2 evaluations per step" data-memory="$O(n^2)$">
+<li><strong>Time:</strong> One or two function evaluations per step, plus $n$ for a shrink, and $O(n)$ arithmetic per step in $n$ dimensions; the number of steps has no general bound and grows quickly with $n$.</li>
+<li><strong>Memory:</strong> $O(n^2)$ for the $n + 1$ points of the simplex.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>The background shows Rosenbrock's function, dark where it is low. Step the simplex, or run it, from the classic start or from a random one.</p>
+
+<script>
+
+// BEGIN core
+// The Nelder-Mead method (1965): minimise a function of n variables without derivatives, by moving a simplex of n + 1
+// points. Each step replaces the worst point by its reflection through the centre of the others, stretched further if
+// that went well (expansion) or pulled back if not (contraction); if nothing helps, the whole simplex shrinks towards
+// the best point. Standard coefficients: reflection 1, expansion 2, contraction 1/2, shrink 1/2.
+function nelderMead(f, x0, { step = 1, tol = 1e-10, maxIter = 10000, trace = null, simplex = null } = {}) {
+    const n = x0.length;
+    // the starting simplex: x0 and x0 plus step along each axis, unless one is given
+    let S = (simplex || [x0.slice(), ...x0.map((_, i) => x0.map((v, j) => i === j ? v + step : v))]).map(x => ({ x: x.slice(), f: f(x) }));
+    let evals = n + 1, it = 0;
+    const lerp = (a, b, t) => a.map((v, i) => v + t * (b[i] - v));        // a + t (b - a)
+    for (; it < maxIter; it++) {
+        S.sort((a, b) => a.f - b.f);
+        if (trace) trace.push(S.map(p => p.x.slice()));
+        // stop when the values and the points of the simplex have all come together
+        if (S[n].f - S[0].f <= tol * (1 + Math.abs(S[0].f)) && S.every(p => p.x.every((v, i) => Math.abs(v - S[0].x[i]) <= Math.sqrt(tol) * (1 + Math.abs(v))))) break;
+        const c = S[0].x.map((_, i) => S.slice(0, n).reduce((s, p) => s + p.x[i], 0) / n), worst = S[n];
+        const xr = lerp(c, worst.x, -1), fr = f(xr); evals++;
+        if (fr < S[0].f) {                                                    // better than the best: try going further
+            const xe = lerp(c, worst.x, -2), fe = f(xe); evals++;
+            S[n] = fe < fr ? { x: xe, f: fe, op: 'expand' } : { x: xr, f: fr, op: 'reflect' };
+        } else if (fr < S[n - 1].f) S[n] = { x: xr, f: fr, op: 'reflect' };
+        else {
+            const outside = fr < worst.f, xc = outside ? lerp(c, xr, 0.5) : lerp(c, worst.x, 0.5), fc = f(xc); evals++;
+            if (fc < (outside ? fr : worst.f)) S[n] = { x: xc, f: fc, op: 'contract' };
+            else { for (let i = 1; i <= n; i++) { const x = lerp(S[0].x, S[i].x, 0.5); S[i] = { x, f: f(x), op: 'shrink' }; } evals += n; }
+        }
+    }
+    S.sort((a, b) => a.f - b.f);
+    return { x: S[0].x, f: S[0].f, evals, iterations: it };
+}
+const rosenbrock = x => { let s = 0; for (let i = 0; i + 1 < x.length; i++) s += 100 * (x[i + 1] - x[i] * x[i]) ** 2 + (1 - x[i]) ** 2; return s; };
+// McKinnon's function (1998): with his starting simplex, Nelder-Mead contracts inside again and again and converges to
+// (0, 0), which is not a minimum (the gradient there is not zero), while the minimum is at (0, -0.5)
+function mckinnon(x, tau = 2, theta = 6, phi = 60) { return (x[0] <= 0 ? theta * phi * Math.abs(x[0]) ** tau : theta * x[0] ** tau) + x[1] + x[1] * x[1]; }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let nmTrace = [], nmK = 0, nmRes = null;
+const NM_X0 = -2, NM_X1 = 2, NM_Y0 = -1, NM_Y1 = 3, NM_W = 480, NM_H = 360;
+const nmX = x => (x - NM_X0) / (NM_X1 - NM_X0) * NM_W, nmY = y => NM_H - (y - NM_Y0) / (NM_Y1 - NM_Y0) * NM_H;
+let nmBg = '';
+function nmBackground() {
+    const n = 48, m = 36; let s = '';
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+        const x = NM_X0 + (i + 0.5) * (NM_X1 - NM_X0) / n, y = NM_Y1 - (j + 0.5) * (NM_Y1 - NM_Y0) / m, v = Math.log10(1 + rosenbrock([x, y])), g = Math.max(0, Math.min(255, Math.round(255 - v * 70)));
+        s += '<rect x="' + (i * NM_W / n).toFixed(1) + '" y="' + (j * NM_H / m).toFixed(1) + '" width="' + (NM_W / n + 0.5).toFixed(1) + '" height="' + (NM_H / m + 0.5).toFixed(1) + '" fill="rgb(' + Math.round(255 - (255 - g) * 0.6) + ',' + Math.round(255 - (255 - g) * 0.5) + ',255)"/>';
+    }
+    nmBg = s + '<circle cx="' + nmX(1) + '" cy="' + nmY(1) + '" r="4" fill="darkgreen"/>';
+}
+function nmStart(x0) { nmTrace = []; nmRes = nelderMead(rosenbrock, x0, { step: 0.5, tol: 1e-14, trace: nmTrace }); nmK = 0; nmDraw(); }
+function nmStep(k) { nmK = Math.min(nmTrace.length - 1, nmK + k); nmDraw(); }
+function nmDraw() {
+    if (!nmBg) nmBackground();
+    const S = nmTrace[nmK];
+    let svg = '<svg viewBox="0 0 ' + NM_W + ' ' + NM_H + '" width="' + NM_W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="the simplex on the Rosenbrock function">' + nmBg;
+    nmTrace.slice(0, nmK + 1).forEach((T, k) => { const b = T[0]; svg += '<circle cx="' + nmX(b[0]).toFixed(1) + '" cy="' + nmY(b[1]).toFixed(1) + '" r="1.5" fill="#d63031"/>'; });
+    svg += '<polygon points="' + S.map(p => nmX(p[0]).toFixed(1) + ',' + nmY(p[1]).toFixed(1)).join(' ') + '" fill="#2962ff" fill-opacity="0.25" stroke="#2962ff" stroke-width="2"/>';
+    document.getElementById('nmfig').innerHTML = svg + '</svg>';
+    const b = S[0];
+    document.getElementById('nmnote').textContent = 'Step ' + nmK + ' of ' + (nmTrace.length - 1) + ': best (' + b[0].toFixed(4) + ', ' + b[1].toFixed(4) + '), f = ' + rosenbrock(b).toExponential(2) + '. The whole run took ' + nmRes.evals + ' evaluations.';
+}
+
+</script>
+<div id="demo">
+  <button onClick="nmStart([-1.2, 1])">Classic start</button> <button onClick="nmStart([Math.random() * 4 - 2, Math.random() * 4 - 1])">Random start</button>
+  <button onClick="nmStep(1)">One step</button> <button onClick="nmStep(10)">10 steps</button> <button onClick="nmStep(1000)">To the end</button>
+  <div id="nmfig"></div>
+  <p id="nmnote"></p>
+</div>
+<script>
+nmStart([-1.2, 1]); nmStep(25);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1093/comjnl/7.4.308">A Simplex Method for Function Minimization</a> - Nelder and Mead (1965), The Computer Journal.</li>
+<li><a rel="external" href="https://doi.org/10.1137/S1052623496303482">Convergence of the Nelder-Mead Simplex Method to a Nonstationary Point</a> - McKinnon (1998), SIAM Journal on Optimization.</li>
+<li><a rel="external" href="https://doi.org/10.1137/S1052623496303470">Convergence Properties of the Nelder-Mead Simplex Method in Low Dimensions</a> - Lagarias, Reeds, Wright and Wright (1998), SIAM Journal on Optimization.</li>
+<li class="related"><a href="../simulated-annealing/index.html">Simulated Annealing</a> - derivative-free search that also accepts uphill moves, for rugged functions.</li>
+<li class="related"><a href="../newtons-method/index.html">Newton's Method</a> - the fast method when derivatives are available.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polygon points="86.6,50.8 110.0,15.8 129.5,54.7" fill="none" stroke="blue" stroke-width="1.8"/><line x1="110.0" y1="15.8" x2="110.0" y2="78.1" stroke="red" stroke-width="1.6"/><circle cx="86.6" cy="50.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="110.0" cy="15.8" r="2.6" fill="black" stroke="black" stroke-width="1"/><circle cx="129.5" cy="54.7" r="2.6" fill="black" stroke="black" stroke-width="1"/></svg><figcaption>Flip the worst corner through the others, downhill.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

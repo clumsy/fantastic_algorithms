@@ -737,4 +737,7 @@ POSTS = [
     ('runge-kutta', 'Runge-Kutta Methods',
      "Solving y' = f(t, y) step by step: Euler, midpoint and classical RK4 with errors of order 1, 2 and 4, the Dormand-Prince pair that chooses its own steps, stiff problems, and why a symplectic method keeps an orbit's energy when RK4 does not.",
      ['numeric']),
+    ('nelder-mead', 'The Nelder-Mead Method',
+     "Minimising without derivatives by moving a simplex: reflection, expansion, outside and inside contraction and shrinking, its walk along Rosenbrock's valley, and McKinnon's convex function on which it converges to a point that is not a minimum.",
+     ['numeric']),
 ]

@@ -732,6 +732,9 @@ TEXT = {
 "runge-kutta": (
  "$s$ evaluations of $f$ per step for an $s$-stage method (4 for RK4, 7 for Dormand-Prince, with the last reused); for error $\\varepsilon$ a method of order $p$ needs about $\\varepsilon^{-1/p}$ steps.",
  "$O(s d)$ for the slopes of a $d$-dimensional system."),
+"nelder-mead": (
+ "One or two function evaluations per step, plus $n$ for a shrink, and $O(n)$ arithmetic per step in $n$ dimensions; the number of steps has no general bound and grows quickly with $n$.",
+ "$O(n^2)$ for the $n + 1$ points of the simplex."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -980,4 +983,5 @@ SHORT = {
 "pagerank": ("$O(m)$ per step", "$O(n + m)$"),
 "kd-tree": ("$O(\\log n)$ per query, low dimensions", "$O(n)$"),
 "runge-kutta": ("$s$ slopes per step", "$O(s d)$"),
+"nelder-mead": ("1 or 2 evaluations per step", "$O(n^2)$"),
 }
