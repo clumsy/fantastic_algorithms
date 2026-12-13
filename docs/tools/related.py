@@ -407,4 +407,7 @@ PAIRS = [
     ('convex-hull-3d', 'dot-and-cross', 'the cross product and orientation tests in the plane', None),
     ('line-convex-polygon', 'dot-and-cross', 'where a line meets one segment', None),
     ('line-convex-polygon', 'minkowski-sum', 'collision tests between convex shapes', None),
+    ('union-of-intervals', 'rectangle-union', 'the same sweep for rectangles, with a segment tree for the count', 'the one-dimensional sweep it extends'),
+    ('union-of-intervals', 'greedy-exchange', 'the exchange argument behind the stabbing points', None),
+    ('union-of-intervals', 'interval-tree', 'answering which intervals contain a point, many times', None),
 ]

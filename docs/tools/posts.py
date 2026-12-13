@@ -758,4 +758,7 @@ POSTS = [
     ('line-convex-polygon', 'A Line Through a Convex Polygon in O(log n)',
      'Where a line meets a convex polygon, by three binary searches: the farthest vertex in a direction on a cyclic sequence with one peak, then the crossed edge on each of the two chains between the extremes, all exact with integer cross products.',
      ['geometry', 'sorting and searching']),
+    ('union-of-intervals', 'Unions of Intervals',
+     "One sweep over sorted endpoints with a counter: the length of a union of intervals (Klee's measure problem in one dimension), merging overlaps, the most intervals sharing a point, and the fewest points that stab them all, by a greedy rule.",
+     ['geometry', 'sorting and searching']),
 ]

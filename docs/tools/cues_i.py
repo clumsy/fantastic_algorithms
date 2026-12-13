@@ -445,4 +445,6 @@ CUES = {
     'Cut away the faces a new point sees, then fan out from the rim to it.'),
 "line-convex-polygon": I(points([(0.2, 0.2), (0.7, 0.1), (0.95, 0.5), (0.6, 0.9), (0.1, 0.7)], poly=[0, 1, 2, 3, 4], hull_color=Gy, segs=[((0.0, 0.35), (1.0, 0.75), Rd)], colors={1: G, 3: G}, h=90),
     'The extremes on either side split the outline into two chains, each crossed once.'),
+"union-of-intervals": I(plot([[(0, 0), (1, 0), (1, 1), (2, 1), (2, 2), (3, 2), (3, 1), (4, 1), (4, 0), (5, 0), (5, 1), (6, 1), (6, 0), (7, 0)]], 0, 7, h=60, colors=(B,), axis=False),
+    'Up one at every start, down one at every end.'),
 }

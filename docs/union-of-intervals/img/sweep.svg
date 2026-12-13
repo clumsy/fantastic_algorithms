@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="720pt" height="280pt" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M58,20 L170,20" fill="none" stroke="black" stroke-width="3"/>
+<path d="M86,36 L142,36" fill="none" stroke="black" stroke-width="3"/>
+<path d="M114,52 L254,52" fill="none" stroke="black" stroke-width="3"/>
+<path d="M310,68 L394,68" fill="none" stroke="black" stroke-width="3"/>
+<path d="M338,84 L450,84" fill="none" stroke="black" stroke-width="3"/>
+<path d="M366,100 L422,100" fill="none" stroke="black" stroke-width="3"/>
+<path d="M506,116 L590,116" fill="none" stroke="black" stroke-width="3"/>
+<polyline points="30.0,250.0 58.0,250.0 58.0,220.0 86.0,220.0 86.0,190.0 114.0,190.0 114.0,160.0 142.0,160.0 142.0,190.0 170.0,190.0 170.0,220.0 254.0,220.0 254.0,250.0 310.0,250.0 310.0,220.0 338.0,220.0 338.0,190.0 366.0,190.0 366.0,160.0 394.0,160.0 394.0,190.0 422.0,190.0 422.0,220.0 450.0,220.0 450.0,250.0 506.0,250.0 506.0,220.0 590.0,220.0 590.0,250.0 618.0,250.0" fill="#dde6ff" stroke="#2962ff" stroke-width="2"/>
+<path d="M30,250 L618,250" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M30,160 L618,160" fill="none" stroke="#d63031" stroke-width="1" stroke-dasharray="5,2"/>
+<text x="614" y="154" text-anchor="end" font-family="Times,serif" font-size="14" fill="#d63031">most at once: 3</text>
+<path d="M58,268 L254,268" fill="none" stroke="#2962ff" stroke-width="4"/>
+<path d="M310,268 L450,268" fill="none" stroke="#2962ff" stroke-width="4"/>
+<path d="M506,268 L590,268" fill="none" stroke="#2962ff" stroke-width="4"/>
+<text x="628" y="273" text-anchor="start" font-family="Times,serif" font-size="14" fill="#2962ff">union 15</text>
+</svg>

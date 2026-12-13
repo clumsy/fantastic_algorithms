@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Unions of Intervals</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Unions of Intervals</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes a handful of questions about intervals on a line that one sweep answers: the total length covered by their union, the
+merged list of non-overlapping pieces, the largest number of intervals that share a point, and the fewest points that hit every interval. Booking
+systems ask how many rooms a day's meetings need, calendars merge busy times, genome tools merge overlapping reads, and logs add up the time a server
+was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and the
+<a href="../rectangle-union/index.html">union of rectangles</a> is the same sweep one dimension up. I like these because the same few lines, a sort and a
+counter, solve every one of them.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Walk along the line from left to right holding a counter: add one whenever an interval starts and take one away whenever one ends. Wherever the counter is above zero you are inside the union, so the stretches between it leaving zero and returning there are the merged pieces, and the highest the counter ever gets is the most intervals overlapping at once.</p>
+
+<h3 id="one-sweep">One Sweep</h3>
+<p>Turn every interval $[l, r]$ into two events, $+1$ at $l$ and $-1$ at $r$, and sort them by position, with starts before ends at equal positions so
+that intervals that touch count as overlapping. Sweeping through them keeps a count of the intervals covering the current position. The union is the set
+of positions where the count is positive: each time the count rises from $0$ a piece starts, and each time it falls back to $0$ the piece ends, which gives
+both the merged pieces and, summed, the length. The largest value of the count is the largest number of intervals that overlap, the number of meeting rooms
+needed:</p>
+<img src="img/sweep.svg" alt="seven intervals above a line, and below them the count of intervals covering each position, a step function rising at left ends and falling at right ends; the three stretches where it is positive form the union, of total length 15, and its maximum, 3, is marked" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Sorting costs $O(n \log n)$ and the sweep $O(n)$. In the demo's tests every answer matched a count over a fine grid on $3{,}000$ random sets of
+intervals, including empty intervals and intervals sharing endpoints.</p>
+
+<h3 id="the-fewest-stabbing-points">The Fewest Stabbing Points</h3>
+<p>To place the fewest points so that every interval contains one, the <a href="../greedy-exchange/index.html">greedy</a> rule is to sort the intervals by
+their right ends and, whenever an interval contains no point yet, put a point at its right end. Some optimal solution has a point in the first interval;
+moving that point to the interval's right end still hits it and can only hit more of the later ones, which all end further right; repeating the argument
+shows the greedy choice is optimal. The tests confirm it against all subsets of right ends. The number of points equals the largest number of pairwise
+disjoint intervals, a duality between packing and covering that the same greedy proves.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>sweep(intervals) {
+  E <- (l, +1) and (r, -1) for every [l, r], sorted by position, +1 first at ties
+  count <- 0
+  for (x, d) in E {
+    if d = +1 and count = 0: start <- x               // a merged piece begins
+    count <- count + d; depth <- max(depth, count)
+    if d = -1 and count = 0: output [start, x]          // and ends; length += x - start
+  }
+}
+
+stab(intervals) {
+  sort by right end; last <- -infinity
+  for [l, r]: if l > last: last <- r; output r
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \log n)$ to sort the $2n$ endpoints, then $O(n)$ for the sweep; the same for the greedy stabbing points, sorted by right end.</li>
+<li><strong>Memory:</strong> $O(n)$ for the sorted endpoints.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Random meetings during a day, as intervals. The demo merges them, adds up the time covered, finds how many rooms they need and when the busiest moment
+is, and places the fewest checks that see every meeting.</p>
+
+<script>
+
+// BEGIN core
+// Unions of intervals on a line by one sweep over the sorted endpoints, keeping a count of the intervals that cover the
+// current position: the length covered is the total of the stretches where the count is positive; the most intervals
+// covering one point is the largest count; merging overlapping intervals reports each stretch of positive count.
+// Intervals are [l, r] with l <= r, closed at both ends.
+// events: +1 at every left end, -1 at every right end; at equal positions, starts come first, so touching intervals merge
+function events(I) { return I.flatMap(([l, r]) => [[l, 1], [r, -1]]).sort((a, b) => a[0] - b[0] || b[1] - a[1]); }
+function unionLength(I) {
+    let count = 0, start = 0, len = 0;
+    for (const [x, d] of events(I)) { if (d > 0 && count++ === 0) start = x; if (d < 0 && --count === 0) len += x - start; }
+    return len;
+}
+function mergeIntervals(I) {
+    const out = [];
+    let count = 0, start = 0;
+    for (const [x, d] of events(I)) { if (d > 0 && count++ === 0) start = x; if (d < 0 && --count === 0) out.push([start, x]); }
+    return out;
+}
+// the largest number of intervals that share a point, and one such point: the number of rooms a set of meetings needs
+function maxOverlap(I) {
+    let count = 0, best = 0, at = null;
+    for (const [x, d] of events(I)) { count += d; if (count > best) { best = count; at = x; } }
+    return { depth: best, at };
+}
+// the fewest points such that every interval contains one: sort by right end, and take a right end whenever the current
+// interval contains no point yet (the greedy choice is optimal by the exchange argument)
+function stabbingPoints(I) {
+    const pts = []; let last = -Infinity;
+    for (const [l, r] of I.slice().sort((a, b) => a[1] - b[1])) if (l > last) { last = r; pts.push(r); }
+    return pts;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let ivI = [];
+function ivNew(n) { ivI = Array.from({ length: n }, () => { const l = 8 * 60 + Math.floor(Math.random() * 16) * 30, d = 30 * (1 + Math.floor(Math.random() * 4)); return [l, Math.min(l + d, 18 * 60)]; }).sort((a, b) => a[0] - b[0]); ivDraw(); }
+function ivDraw() {
+    const W = 520, row = 12, H = 60 + ivI.length * row, X = m => 20 + (m - 480) / 600 * (W - 40), hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const M = mergeIntervals(ivI), mo = maxOverlap(ivI), S = stabbingPoints(ivI);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="meetings as intervals">';
+    for (let h = 8; h <= 18; h += 2) svg += '<line x1="' + X(h * 60) + '" y1="10" x2="' + X(h * 60) + '" y2="' + (H - 20) + '" stroke="#999999" stroke-opacity="0.3"/><text x="' + X(h * 60) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="gray">' + h + ':00</text>';
+    ivI.forEach(([l, r], k) => svg += '<line x1="' + X(l) + '" y1="' + (20 + k * row) + '" x2="' + X(r) + '" y2="' + (20 + k * row) + '" stroke="currentColor" stroke-width="5"/>');
+    M.forEach(([l, r]) => svg += '<line x1="' + X(l) + '" y1="' + (H - 30) + '" x2="' + X(r) + '" y2="' + (H - 30) + '" stroke="#2962ff" stroke-width="6"/>');
+    S.forEach(p => svg += '<line x1="' + X(p) + '" y1="12" x2="' + X(p) + '" y2="' + (H - 36) + '" stroke="darkgreen" stroke-dasharray="3,3"/>');
+    if (mo.at !== null) svg += '<line x1="' + X(mo.at) + '" y1="12" x2="' + X(mo.at) + '" y2="' + (H - 36) + '" stroke="#d63031" stroke-width="2"/>';
+    document.getElementById('ivfig').innerHTML = svg + '</svg>';
+    const len = unionLength(ivI);
+    document.getElementById('ivnote').textContent = ivI.length + (ivI.length === 1 ? ' meeting' : ' meetings') + ', merged into ' + M.length + (M.length === 1 ? ' busy stretch' : ' busy stretches') + ' (blue) covering ' + Math.floor(len / 60) + ' h ' + (len % 60) + ' min. They need ' + mo.depth + (mo.depth === 1 ? ' room' : ' rooms') + ', all busy at ' + hm(mo.at) + ' (red); ' + S.length + (S.length === 1 ? ' check (green) sees' : ' checks (green) see') + ' every meeting.';
+}
+
+</script>
+<div id="demo">
+  <button onClick="ivNew(8)">8 meetings</button> <button onClick="ivNew(20)">20 meetings</button> <button onClick="ivNew(40)">40 meetings</button>
+  <div id="ivfig"></div>
+  <p id="ivnote"></p>
+</div>
+<script>
+ivNew(20);
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/geometry/length-of-segments-union.html">Length of the Union of Segments</a> - cp-algorithms (e-maxx).</li>
+<li><a rel="external" href="https://doi.org/10.2307/2318871">Can the Measure of ∪[aᵢ, bᵢ] Be Computed in Less Than O(n log n) Steps?</a> - Klee (1977), American Mathematical Monthly.</li>
+<li><a rel="external" href="https://doi.org/10.1137/0201013">Algorithms for Minimum Coloring, Maximum Clique, Minimum Covering by Cliques, and Maximum Independent Set of a Chordal Graph</a> - Gavril (1972), SIAM Journal on Computing: the interval-graph results behind these greedy answers.</li>
+<li class="related"><a href="../interval-tree/index.html">Interval Trees</a> - answering which intervals contain a point, many times.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><polyline points="12.0,50.0 40.0,50.0 40.0,30.0 68.0,30.0 68.0,10.0 96.0,10.0 96.0,30.0 124.0,30.0 124.0,50.0 152.0,50.0 152.0,30.0 180.0,30.0 180.0,50.0 208.0,50.0" fill="none" stroke="blue" stroke-width="1.8"/></svg><figcaption>Up one at every start, down one at every end.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -753,6 +753,9 @@ TEXT = {
 "line-convex-polygon": (
  "$O(\\log n)$ per query for a convex polygon of $n$ corners, with no preprocessing: two searches for the extreme vertices and two for the crossed edges.",
  "$O(1)$ besides the polygon."),
+"union-of-intervals": (
+ "$O(n \\log n)$ to sort the $2n$ endpoints, then $O(n)$ for the sweep; the same for the greedy stabbing points, sorted by right end.",
+ "$O(n)$ for the sorted endpoints."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1008,4 +1011,5 @@ SHORT = {
 "asymmetric-numeral-systems": ("$O(1)$ per symbol", "$O(M)$"),
 "convex-hull-3d": ("$O(n \\log n)$ expected", "$O(n)$"),
 "line-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
+"union-of-intervals": ("$O(n \\log n)$", "$O(n)$"),
 }
