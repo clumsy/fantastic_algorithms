@@ -395,4 +395,6 @@ PAIRS = [
     ('runge-kutta', 'newtons-method', 'the other basic tool of numerical analysis, for equations instead of differential equations', None),
     ('nelder-mead', 'simulated-annealing', 'derivative-free search that also accepts uphill moves, for rugged functions', 'derivative-free descent for smooth functions of a few variables'),
     ('nelder-mead', 'newtons-method', 'the fast method when derivatives are available', None),
+    ('dithering', 'discrete-cosine-transform', 'another way of throwing away what the eye does not see', None),
+    ('dithering', 'low-discrepancy', 'evenly spread points, the goal of a good dither pattern', None),
 ]

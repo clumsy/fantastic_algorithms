@@ -735,6 +735,9 @@ TEXT = {
 "nelder-mead": (
  "One or two function evaluations per step, plus $n$ for a shrink, and $O(n)$ arithmetic per step in $n$ dimensions; the number of steps has no general bound and grows quickly with $n$.",
  "$O(n^2)$ for the $n + 1$ points of the simplex."),
+"dithering": (
+ "$O(1)$ per pixel for ordered dithering, independently of the others; $O(k)$ per pixel for error diffusion with a kernel of $k$ weights, in a fixed order.",
+ "$O(1)$ beyond the image for ordered dithering; one or two rows of accumulated error for error diffusion."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -984,4 +987,5 @@ SHORT = {
 "kd-tree": ("$O(\\log n)$ per query, low dimensions", "$O(n)$"),
 "runge-kutta": ("$s$ slopes per step", "$O(s d)$"),
 "nelder-mead": ("1 or 2 evaluations per step", "$O(n^2)$"),
+"dithering": ("$O(1)$ per pixel", "a row of errors"),
 }

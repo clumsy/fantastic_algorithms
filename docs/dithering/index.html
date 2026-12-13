@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dithering</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Dithering</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes dithering: showing an image with fewer levels than it has, in the extreme only black and white pixels, so that it
+still looks right from a distance. Printers do it with ink that is either there or not, newspapers did it with halftone dots, e-ink
+readers and thermal receipt printers do it with their few grey levels, and GIFs did it with their 256 colours. The eye averages over
+small areas, so what matters is that the share of white pixels in every region matches the grey it stands for. I like dithering because
+the best simple method is one loop that rounds each pixel and hands the rounding error to its neighbours, and the result looks better
+than methods that think much harder.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Seen from a distance, a patch of black and white pixels looks grey, as grey as the share of white in it. So round each pixel to black or white, note how much brightness the rounding added or removed, and give that difference to the pixels just ahead, to be made up there. Nothing is lost and every region keeps its average brightness, which is all the eye needs.</p>
+
+<h3 id="ordered-dithering">Ordered Dithering</h3>
+<p>Rounding every pixel to the nearest of black and white, a plain threshold, turns every grey below one half into black and every grey
+above into white. Ordered dithering instead compares each pixel with its own threshold, from a matrix tiled over the image. Bayer's
+matrices of 1973, built recursively from $\begin{pmatrix} 0 & 2 \\ 3 & 1 \end{pmatrix}$, spread the thresholds of an $n \times n$ tile as evenly
+as possible, so a grey of level $k / n^2$ turns into exactly $k$ white pixels per tile, scattered rather than clumped:</p>
+<img src="img/strips.svg" alt="a gradient from black to white shown three ways with black and white pixels: a plain threshold is half black and half white; ordered dithering with a Bayer matrix gives regular cross-hatched patterns that thin out from left to right; Floyd-Steinberg error diffusion gives irregular dots whose density follows the gradient" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Each pixel is decided on its own, so ordered dithering is trivially parallel and stable from frame to frame, which suits video and
+graphics hardware. Its price is the visible grid of the pattern.</p>
+
+<h3 id="error-diffusion">Error Diffusion</h3>
+<p>Floyd and Steinberg's 1976 method visits the pixels row by row. Each is rounded to black or white, and the error, the original value minus the
+rounded one, is added to the neighbours not yet visited: $7/16$ to the right, and $3/16$, $5/16$ and $1/16$ to the three below. Nothing is
+lost, so the total brightness of the output equals that of the input up to the error left at the edges, and every region gets about the
+right density of white. The weights were chosen so that a flat grey of one half turns into a checkerboard. Variants change the kernel:
+Atkinson's, from the original Macintosh, passes on only $6/8$ of the error, which keeps contrast but loses detail in highlights and shadows,
+and serpentine order, alternating the direction of the rows, removes some diagonal artefacts.</p>
+<p>To compare methods, the demo's tests blur both the original and the dithered image with a Gaussian of a pixel and a half, as the eye does
+at a distance, and measure the difference: on a photo-like test image the error was $0.311$ for a threshold, $0.022$ for ordered dithering,
+$0.011$ for Floyd-Steinberg, and $0.046$ for Atkinson's kernel.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>ordered(img, B)                         // B: n x n Bayer matrix
+  out[i][j] <- img[i][j] > (B[i mod n][j mod n] + 1/2) / n^2
+
+floyd_steinberg(img) {
+  for each row i, for each column j {
+    q <- img[i][j] >= 1/2 ? 1 : 0
+    err <- img[i][j] - q; out[i][j] <- q
+    img[i][j+1]   += err * 7/16
+    img[i+1][j-1] += err * 3/16
+    img[i+1][j]   += err * 5/16
+    img[i+1][j+1] += err * 1/16
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(1)$ per pixel" data-memory="a row of errors">
+<li><strong>Time:</strong> $O(1)$ per pixel for ordered dithering, independently of the others; $O(k)$ per pixel for error diffusion with a kernel of $k$ weights, in a fixed order.</li>
+<li><strong>Memory:</strong> $O(1)$ beyond the image for ordered dithering; one or two rows of accumulated error for error diffusion.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Pick a method to dither the image on the left to pure black and white. The number below is the error after blurring both, as in the tests;
+look at the result from a distance, or squint.</p>
+
+<script>
+
+// BEGIN core
+// Dithering: show a grey image with only black and white pixels, so that from a distance the average brightness of
+// every region is right. A plain threshold loses every grey level. Ordered dithering compares each pixel with a tiled
+// matrix of thresholds (Bayer, 1973), which turns a level into a fixed pattern; error diffusion (Floyd and Steinberg,
+// 1976) rounds pixels one by one and pushes the rounding error onto the neighbours not yet visited.
+// Images are arrays of rows of values in [0, 1]; outputs are rows of 0 and 1.
+function threshold(img, t = 0.5) { return img.map(row => row.map(v => v >= t ? 1 : 0)); }
+// the n x n Bayer matrix for n a power of two, with entries 0 .. n^2 - 1, built recursively from the 2 x 2 one
+function bayer(n) {
+    if (n === 1) return [[0]];
+    const m = bayer(n / 2), h = n / 2;
+    return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 4 * m[i % h][j % h] + [[0, 2], [3, 1]][Math.floor(i / h)][Math.floor(j / h)]));
+}
+function ordered(img, n = 8) { const B = bayer(n); return img.map((row, i) => row.map((v, j) => v > (B[i % n][j % n] + 0.5) / (n * n) ? 1 : 0)); }
+// error diffusion with a weight kernel: [dy, dx, weight] entries, weights summing to the share of the error passed on.
+// Floyd-Steinberg passes all of it, 7/16 right, 3/16 below left, 5/16 below, 1/16 below right; Atkinson passes 6/8,
+// which keeps more contrast and clips highlights
+const FLOYD_STEINBERG = [[0, 1, 7 / 16], [1, -1, 3 / 16], [1, 0, 5 / 16], [1, 1, 1 / 16]];
+const ATKINSON = [[0, 1, 1 / 8], [0, 2, 1 / 8], [1, -1, 1 / 8], [1, 0, 1 / 8], [1, 1, 1 / 8], [2, 0, 1 / 8]];
+function diffuse(img, kernel = FLOYD_STEINBERG, serpentine = false) {
+    const H = img.length, W = img[0].length, e = img.map(r => Float64Array.from(r)), out = img.map(r => new Array(W).fill(0));
+    for (let i = 0; i < H; i++) {
+        const back = serpentine && i % 2 === 1;                     // alternate the direction on every row
+        for (let k = 0; k < W; k++) {
+            const j = back ? W - 1 - k : k, v = e[i][j], q = v >= 0.5 ? 1 : 0, err = v - q;
+            out[i][j] = q;
+            for (const [dy, dx, w] of kernel) { const y = i + dy, x = j + (back ? -dx : dx); if (y < H && x >= 0 && x < W) e[y][x] += err * w; }
+        }
+    }
+    return out;
+}
+// how far a dithered image is from the original as the eye sees it: blur both with a Gaussian of width sigma, then the
+// root mean square difference
+function perceivedError(img, out, sigma = 1.5) {
+    const r = Math.ceil(3 * sigma), w = Array.from({ length: 2 * r + 1 }, (_, k) => Math.exp(-((k - r) ** 2) / (2 * sigma * sigma))), H = img.length, W = img[0].length;
+    const blur = a => { const t = a.map(row => row.map((_, j) => { let s = 0, z = 0; for (let k = -r; k <= r; k++) { const x = j + k; if (x >= 0 && x < W) { s += w[k + r] * row[x]; z += w[k + r]; } } return s / z; })); return t.map((row, i) => row.map((_, j) => { let s = 0, z = 0; for (let k = -r; k <= r; k++) { const y = i + k; if (y >= 0 && y < H) { s += w[k + r] * t[y][j]; z += w[k + r]; } } return s / z; })); };
+    const A = blur(img), B = blur(out);
+    let s = 0; for (let i = r; i < H - r; i++) for (let j = r; j < W - r; j++) s += (A[i][j] - B[i][j]) ** 2;
+    return Math.sqrt(s / ((H - 2 * r) * (W - 2 * r)));
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let diImg = null;
+function diMake() {
+    const W = 192, H = 144;
+    diImg = Array.from({ length: H }, (_, i) => Array.from({ length: W }, (_, j) => {
+        let v = j / (W - 1) * 0.6 + 0.2 + 0.15 * Math.sin(i / 11) * Math.cos(j / 17);
+        const d = Math.hypot(i - 70, j - 120); if (d < 40) v = 0.95 - d / 40 * 0.8;
+        if (i > 100 && j < 70) v = ((Math.floor(j / 10) % 2) ? 0.3 : 0.7);
+        return Math.max(0, Math.min(1, v));
+    }));
+}
+function diPaint(id, img) {
+    const c = document.getElementById(id), ctx = c.getContext('2d'), H = img.length, W = img[0].length, d = ctx.createImageData(W, H);
+    img.forEach((row, i) => row.forEach((v, j) => { const k = 4 * (i * W + j), g = Math.round(255 * v); d.data[k] = d.data[k + 1] = d.data[k + 2] = g; d.data[k + 3] = 255; }));
+    ctx.putImageData(d, 0, 0);
+}
+function diRun(m) {
+    if (!diImg) diMake();
+    const out = m === 'threshold' ? threshold(diImg) : m === 'ordered' ? ordered(diImg) : m === 'atkinson' ? diffuse(diImg, ATKINSON) : diffuse(diImg, FLOYD_STEINBERG, m === 'serpentine');
+    diPaint('dio', diImg); diPaint('did', out);
+    document.getElementById('dinote').textContent = ({ threshold: 'Threshold', ordered: 'Ordered, 8 x 8 Bayer', floyd: 'Floyd-Steinberg', serpentine: 'Floyd-Steinberg, serpentine', atkinson: 'Atkinson' })[m] + ': ' + out.flat().filter(v => v).length.toLocaleString('en-US') + ' white pixels for a total brightness of ' + Math.round(diImg.flat().reduce((a, b) => a + b, 0)).toLocaleString('en-US') + '; error after blurring ' + perceivedError(diImg, out).toFixed(3) + '.';
+}
+
+</script>
+<div id="demo">
+  <button onClick="diRun('threshold')">Threshold</button> <button onClick="diRun('ordered')">Ordered</button> <button onClick="diRun('floyd')">Floyd-Steinberg</button>
+  <button onClick="diRun('serpentine')">Serpentine</button> <button onClick="diRun('atkinson')">Atkinson</button>
+  <div style="display: flex; gap: 1em; flex-wrap: wrap;"><canvas id="dio" width="192" height="144" style="width: 288px; image-rendering: pixelated;"></canvas><canvas id="did" width="192" height="144" style="width: 288px; image-rendering: pixelated;"></canvas></div>
+  <p id="dinote"></p>
+</div>
+<script>
+diRun("floyd");
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li>An Optimum Method for Two-Level Rendition of Continuous-Tone Pictures - Bayer (1973), IEEE International Conference on Communications.</li>
+<li>An Adaptive Algorithm for Spatial Greyscale - Floyd and Steinberg (1976), Proceedings of the Society for Information Display 17(2).</li>
+<li><a rel="external" href="https://doi.org/10.7551/mitpress/2421.001.0001">Digital Halftoning</a> - Ulichney (1987), MIT Press.</li>
+<li class="related"><a href="../discrete-cosine-transform/index.html">The Discrete Cosine Transform</a> - another way of throwing away what the eye does not see.</li>
+<li class="related"><a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a> - evenly spread points, the goal of a good dither pattern.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 58" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="68.0" y="6.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="82.0" y="6.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="96.0" y="6.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="110.0" y="6.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="124.0" y="6.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="138.0" y="6.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="68.0" y="22.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="82.0" y="22.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="96.0" y="22.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="110.0" y="22.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="124.0" y="22.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="138.0" y="22.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="68.0" y="38.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="82.0" y="38.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="96.0" y="38.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="110.0" y="38.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/><rect x="124.0" y="38.0" width="14.0" height="14.0" fill="black" stroke="black" stroke-width="1.4" rx="2"/><rect x="138.0" y="38.0" width="14.0" height="14.0" fill="white" stroke="#999999" stroke-width="1" rx="2"/></svg><figcaption>Half the pixels white: grey from a distance.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

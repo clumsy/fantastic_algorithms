@@ -221,3 +221,4 @@ pagerank|R.push(document.getElementById('prnote').textContent.replace(/[A-N] [0-
 kd-tree|R.push(document.getElementById('kdnote').textContent.replace(/visited [0-9]+/,'visited N').replace(/depth [0-9]+/,'depth D'));kdNew(3000);R.push(document.getElementById('kdnote').textContent.replace(/visited [0-9]+/,'visited N'))
 runge-kutta|R.push(document.getElementById('rkout').innerText.replace(/[0-9.]+e[-+][0-9]+/g,'E'));document.getElementById('rkh').value='0.2';document.getElementById('rkn').value='100';rkRun();R.push(document.getElementById('rkout').innerText.replace(/[0-9.]+e[-+][0-9]+/g,'E'))
 nelder-mead|R.push(document.getElementById('nmnote').textContent);nmStep(1000);R.push(document.getElementById('nmnote').textContent)
+dithering|R.push(document.getElementById('dinote').textContent);diRun('threshold');R.push(document.getElementById('dinote').textContent);diRun('ordered');R.push(document.getElementById('dinote').textContent)

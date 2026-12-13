@@ -433,4 +433,6 @@ CUES = {
     'Following only the first slope drifts off; peeking ahead stays on the curve.'),
 "nelder-mead": I(points([(0.2, 0.3), (0.5, 0.75), (0.75, 0.25)], poly=[0, 1, 2], hull_color=B, segs=[((0.5, 0.75), (0.5, -0.05), Rd)], h=90, box=(0, 1, -0.1, 0.85)),
     'Flip the worst corner through the others, downhill.'),
+"dithering": I(cells([["black", None, "black", None, "black", None], [None, "black", None, "black", None, "black"], ["black", None, "black", None, "black", None]], size=14, gap=0),
+    'Half the pixels white: grey from a distance.'),
 }

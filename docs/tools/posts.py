@@ -740,4 +740,7 @@ POSTS = [
     ('nelder-mead', 'The Nelder-Mead Method',
      "Minimising without derivatives by moving a simplex: reflection, expansion, outside and inside contraction and shrinking, its walk along Rosenbrock's valley, and McKinnon's convex function on which it converges to a point that is not a minimum.",
      ['numeric']),
+    ('dithering', 'Dithering',
+     'Grey images in pure black and white: why a threshold loses every grey, ordered dithering with recursive Bayer matrices, Floyd-Steinberg error diffusion that hands each rounding error to the next pixels, and measuring the result as the eye sees it.',
+     ['numeric']),
 ]
