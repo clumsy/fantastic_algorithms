@@ -223,4 +223,5 @@ PREREQS = [
     ('maximum-subarray', 'prefix-sums', 'prefix sums for the minimum-length variant'),
     ('zero-knowledge', 'diffie-hellman', 'the group modulo a safe prime and discrete logarithms'),
     ('garbled-circuits', 'diffie-hellman', 'the exchange that oblivious transfer is built from'),
+    ('private-set-intersection', 'diffie-hellman', 'commutative exponentiation and the hardness it relies on'),
 ]

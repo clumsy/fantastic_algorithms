@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="640pt" height="250pt" viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<text x="110" y="22" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">Alice&#x27;s items</text>
+<text x="530" y="22" text-anchor="middle" font-family="Times,serif" font-size="16" fill="darkred">Bob&#x27;s items</text>
+<text x="240" y="22" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">H(x)ᵃ</text>
+<text x="400" y="22" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">H(y)ᵇ</text>
+<text x="320" y="244" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">both exponents: H(·)ᵃᵇ, compared by Alice</text>
+<text x="110" y="60" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">carol</text>
+<path d="M150,55 L205,55" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<rect x="205" y="42" width="70" height="26" fill="#e8eeff" stroke="blue" stroke-width="1"/>
+<text x="240" y="60" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">a·c</text>
+<path d="M275,55 L300,55" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<text x="110" y="110" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">dave</text>
+<path d="M150,105 L205,105" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<rect x="205" y="92" width="70" height="26" fill="#e8eeff" stroke="blue" stroke-width="1"/>
+<text x="240" y="110" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">a·d</text>
+<path d="M275,105 L306,82" fill="none" stroke="darkgreen" stroke-width="2"/>
+<text x="110" y="160" text-anchor="middle" font-family="Times,serif" font-size="16" fill="blue">erin</text>
+<path d="M150,155 L205,155" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<rect x="205" y="142" width="70" height="26" fill="#e8eeff" stroke="blue" stroke-width="1"/>
+<text x="240" y="160" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">a·e</text>
+<path d="M275,155 L306,150" fill="none" stroke="darkgreen" stroke-width="2"/>
+<text x="530" y="60" text-anchor="middle" font-family="Times,serif" font-size="16" fill="darkred">dave</text>
+<path d="M490,55 L435,55" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<rect x="365" y="42" width="70" height="26" fill="#ffeaea" stroke="darkred" stroke-width="1"/>
+<text x="400" y="60" text-anchor="middle" font-family="Times,serif" font-size="13" fill="darkred">b·d</text>
+<path d="M365,55 L334,82" fill="none" stroke="darkgreen" stroke-width="2"/>
+<text x="530" y="102" text-anchor="middle" font-family="Times,serif" font-size="16" fill="darkred">frank</text>
+<path d="M490,97 L435,97" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<rect x="365" y="84" width="70" height="26" fill="#ffeaea" stroke="darkred" stroke-width="1"/>
+<text x="400" y="102" text-anchor="middle" font-family="Times,serif" font-size="13" fill="darkred">b·f</text>
+<path d="M365,97 L340,97" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<text x="530" y="144" text-anchor="middle" font-family="Times,serif" font-size="16" fill="darkred">erin</text>
+<path d="M490,139 L435,139" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<rect x="365" y="126" width="70" height="26" fill="#ffeaea" stroke="darkred" stroke-width="1"/>
+<text x="400" y="144" text-anchor="middle" font-family="Times,serif" font-size="13" fill="darkred">b·e</text>
+<path d="M365,139 L334,150" fill="none" stroke="darkgreen" stroke-width="2"/>
+<text x="530" y="186" text-anchor="middle" font-family="Times,serif" font-size="16" fill="darkred">gus</text>
+<path d="M490,181 L435,181" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<rect x="365" y="168" width="70" height="26" fill="#ffeaea" stroke="darkred" stroke-width="1"/>
+<text x="400" y="186" text-anchor="middle" font-family="Times,serif" font-size="13" fill="darkred">b·g</text>
+<path d="M365,181 L340,181" fill="none" stroke="#bbbbbb" stroke-width="1"/>
+<circle cx="320" cy="82" r="14" fill="#e6f4e6" stroke="darkgreen" stroke-width="2"/>
+<text x="320" y="87" text-anchor="middle" font-family="Times,serif" font-size="14" fill="darkgreen">d</text>
+<circle cx="320" cy="150" r="14" fill="#e6f4e6" stroke="darkgreen" stroke-width="2"/>
+<text x="320" y="155" text-anchor="middle" font-family="Times,serif" font-size="14" fill="darkgreen">e</text>
+</svg>

@@ -407,4 +407,6 @@ CUES = {
     'Commit, take a challenge, answer: convinced, but taught nothing.'),
 "garbled-circuits": I(cells([[B, B, Rd], [B, Rd, B], [Rd, B, B], [Rd, Rd, Rd]], size=18),
     'Four locked rows per gate; one pair of passwords opens exactly one.'),
+"private-set-intersection": I(graph("a:0,0 b:0,2 c:3,1 d:6,0 e:6,2 | a-c b-c d-c e-c c=darkgreen", labels=False, h=70),
+    'Locks that commute: a common item ends up in the same double-locked box.'),
 }

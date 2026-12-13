@@ -696,6 +696,9 @@ TEXT = {
 "garbled-circuits": (
  "$4G$ hashes to garble a circuit of $G$ gates and $G$ to evaluate it; one oblivious transfer, a few modular exponentiations, per input bit of the evaluator.",
  "$4G$ encrypted rows of $128$ bits sent from the garbler to the evaluator."),
+"private-set-intersection": (
+ "Two exponentiations per item on each side, $O(n + m)$ exponentiations for sets of $n$ and $m$ items, and a hash table to compare.",
+ "One group element per item in each direction: $O(n + m)$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -932,4 +935,5 @@ SHORT = {
 "line-graphs": ("$O(n^4)$ test", "$O(n^2)$"),
 "zero-knowledge": ("$O(k^3)$ per proof", "$O(k)$"),
 "garbled-circuits": ("$O(G)$ hashes", "$O(G)$"),
+"private-set-intersection": ("$O(n + m)$ exponentiations", "$O(n + m)$"),
 }

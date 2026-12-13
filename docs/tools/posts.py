@@ -701,4 +701,7 @@ POSTS = [
     ('garbled-circuits', 'Garbled Circuits and Oblivious Transfer',
      "Yao's millionaires: compute any function of two private inputs so that each side learns only the result, by encrypting a Boolean circuit gate by gate, point-and-permute rows, and oblivious transfer for the evaluator's inputs.",
      ['cryptography']),
+    ('private-set-intersection', 'Private Set Intersection',
+     'Find the items two parties have in common and nothing else: why exchanging hashes leaks every guessable item, blinding with commutative exponents H(x)^ab, learning only the size of the overlap, and what faster protocols use.',
+     ['cryptography', 'hashing']),
 ]
