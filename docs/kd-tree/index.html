@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>k-d Trees</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>k-d Trees</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the $k$-d tree of Jon Bentley (1975), a binary tree over points in $k$ dimensions that answers nearest-neighbour and
+box queries by skipping most of the points. Each level splits space at the median of one coordinate, cycling through the coordinates, so
+the tree cuts space into cells that each hold one point. Finding the nearest restaurant on a map, matching colours to a palette, looking up
+the closest stars, and the neighbour searches inside point-cloud registration and many machine-learning methods all ask this. I like it
+because the search is ordinary recursion plus one inequality, and that inequality also explains exactly why it stops working in high
+dimensions.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Cut the map in half by a vertical line through the middle point, then cut each half by a horizontal line, and keep alternating until every cell holds one point. To find the nearest point to a spot, go straight to the spot's cell, then look in neighbouring cells only if the line separating them is closer than the best point found so far. On a map that rules out almost everything; with many dimensions, every wall is close and nothing is ruled out.</p>
+
+<h3 id="splitting-at-medians">Splitting at Medians</h3>
+<p>Sort the points by $x$, put the median at the root, and build the left subtree from the points to its left and the right subtree from the
+points to its right, this time splitting by $y$, then by $z$, and around again. Every split halves the points, so the tree has depth
+$\lceil \log_2 (n + 1) \rceil$, and building it takes $O(n \log^2 n)$ with sorting at every level, or $O(n \log n)$ with a linear-time
+median.</p>
+
+<h3 id="the-search">The Search</h3>
+<p>To find the nearest point to $q$, go down the tree as for an insertion, to the side of each split that contains $q$, and remember the
+closest point seen. Then, coming back up, consider the other side of each split: it can only hold a closer point if the splitting line is
+closer to $q$ than the best distance so far, and otherwise the whole subtree is skipped. The $k$ nearest points work the same way, with
+the $k$-th best distance as the bound, and a box query visits a subtree only if the box reaches its side of the split:</p>
+<img src="img/splits.svg" alt="a k-d tree of 150 points in a square, with vertical and horizontal splitting lines at the medians of the cells; the search for the red query point visits 10 nodes, ends with the blue point as the nearest, and the circle through it crosses only a couple of cells" style="display: block; width: 45%; margin: 2em auto;"/>
+<p>For random points in the plane a query visits a few dozen nodes, about $22$ on $20{,}000$ points in the demo's tests, and Friedman,
+Bentley and Finkel showed in 1977 that the expected cost is logarithmic in $n$ for any fixed dimension. A point inserted after the tree is
+built goes down to a leaf, which keeps the tree correct but unbalances it; trees that change a lot are rebuilt now and then.</p>
+
+<h3 id="the-curse-of-dimensionality">The Curse of Dimensionality</h3>
+<p>The pruning test compares the distance to a splitting plane with the distance to the best point. In high dimensions, random points are all
+at nearly the same distance from each other, and almost every plane is closer than the nearest neighbour, so almost no subtree is skipped.
+On $20{,}000$ uniform points the demo's query visited $22$ nodes in $2$ dimensions, $72$ in $4$, $903$ in $8$, and $19{,}371$ in $16$, which
+is nearly all of them. A rule of thumb is that a $k$-d tree helps when $n$ is much larger than $2^k$. Beyond about $20$ dimensions,
+embeddings and image descriptors are searched approximately instead, with graphs of near neighbours, quantised cells from
+<a href="../k-means/index.html">$k$-means</a>, or locality-sensitive hashing, after reducing the dimension where possible.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>build(points, depth) {
+  axis <- depth mod k
+  m <- the median of points by coordinate axis
+  return node(m, build(points before m, depth + 1), build(points after m, depth + 1))
+}
+
+nearest(node, q) {                       // best: the closest point so far
+  if node is empty: return
+  update best with node.point
+  d <- q[axis] - node.point[axis]
+  nearest(d < 0 ? node.left : node.right, q)
+  if d^2 < |best - q|^2: nearest(d < 0 ? node.right : node.left, q)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(\log n)$ per query, low dimensions" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n \log^2 n)$ to build by sorting at every level; a nearest-neighbour query visits $O(\log n)$ nodes in expectation for random points in a fixed low dimension, approaching $O(n)$ as the dimension grows.</li>
+<li><strong>Memory:</strong> $O(n)$: one node per point.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Move the mouse over the points, or click, to search for the nearest one. The tree's splitting lines are grey, the nodes the search visits
+are blue, and the line below counts them against the number of points.</p>
+
+<script>
+
+// BEGIN core
+// The k-d tree (Bentley, 1975): a binary tree that splits space at the median of one coordinate, cycling through the
+// coordinates level by level. A nearest-neighbour search walks down to the query's cell, then backs up and visits the
+// other side of a split only when the splitting plane is closer than the best point found so far. In low dimensions
+// that leaves a handful of nodes per query; in high dimensions almost every plane is close and it decays to a scan.
+// Points are arrays of numbers; the tree stores indices into them.
+const sqd = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return s; };
+function kdBuild(P, idx = P.map((_, i) => i), depth = 0) {
+    if (!idx.length) return null;
+    const axis = depth % P[0].length;
+    idx.sort((a, b) => P[a][axis] - P[b][axis]);
+    const m = idx.length >> 1;
+    return { i: idx[m], axis, left: kdBuild(P, idx.slice(0, m), depth + 1), right: kdBuild(P, idx.slice(m + 1), depth + 1) };
+}
+// the k nearest points to q, as [index, squared distance] sorted by distance; stats.visited counts nodes examined
+function kdNearest(P, root, q, k = 1, stats = null) {
+    const best = [];                                  // kept sorted, at most k long
+    const consider = i => { const d = sqd(P[i], q); if (best.length < k || d < best[best.length - 1][1]) { best.push([i, d]); best.sort((a, b) => a[1] - b[1]); if (best.length > k) best.pop(); } };
+    const go = node => {
+        if (!node) return;
+        if (stats) stats.visited++;
+        consider(node.i);
+        const diff = q[node.axis] - P[node.i][node.axis], near = diff < 0 ? node.left : node.right, far = diff < 0 ? node.right : node.left;
+        go(near);
+        if (best.length < k || diff * diff < best[best.length - 1][1]) go(far);   // the other side can hold something closer
+    };
+    go(root);
+    return best;
+}
+// every point inside the box lo <= x <= hi
+function kdRange(P, root, lo, hi, stats = null) {
+    const out = [];
+    const go = node => {
+        if (!node) return;
+        if (stats) stats.visited++;
+        const p = P[node.i], a = node.axis;
+        if (p.every((v, t) => v >= lo[t] && v <= hi[t])) out.push(node.i);
+        if (lo[a] <= p[a]) go(node.left);
+        if (hi[a] >= p[a]) go(node.right);
+    };
+    go(root);
+    return out.sort((a, b) => a - b);
+}
+function kdDepth(node) { return node ? 1 + Math.max(kdDepth(node.left), kdDepth(node.right)) : 0; }
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let kdP = [], kdT = null, kdQ = [240, 160];
+function kdNew(n) { kdP = Array.from({ length: n }, () => [10 + Math.random() * 460, 10 + Math.random() * 300]); kdT = kdBuild(kdP); kdDraw(); }
+function kdDraw() {
+    const visited = new Set(), res = kdNearestTrace(kdP, kdT, kdQ, visited);
+    let svg = '<svg id="kdsvg" viewBox="0 0 480 320" width="480" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" aria-label="points with their k-d tree">';
+    const lines = (node, x0, x1, y0, y1) => { if (!node) return; const p = kdP[node.i]; if (node.axis === 0) { svg += '<line x1="' + p[0] + '" y1="' + y0 + '" x2="' + p[0] + '" y2="' + y1 + '" stroke="#bbbbbb"/>'; lines(node.left, x0, p[0], y0, y1); lines(node.right, p[0], x1, y0, y1); } else { svg += '<line x1="' + x0 + '" y1="' + p[1] + '" x2="' + x1 + '" y2="' + p[1] + '" stroke="#bbbbbb"/>'; lines(node.left, x0, x1, y0, p[1]); lines(node.right, x0, x1, p[1], y1); } };
+    lines(kdT, 0, 480, 0, 320);
+    kdP.forEach((p, i) => svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === res[0] ? 5 : 2.5) + '" fill="' + (i === res[0] ? 'red' : visited.has(i) ? '#2962ff' : 'currentColor') + '"/>');
+    svg += '<circle cx="' + kdQ[0] + '" cy="' + kdQ[1] + '" r="' + Math.sqrt(res[1]).toFixed(1) + '" fill="none" stroke="red" stroke-dasharray="3,3"/><circle cx="' + kdQ[0] + '" cy="' + kdQ[1] + '" r="4" fill="darkorange"/>';
+    document.getElementById('kdfig').innerHTML = svg + '</svg>';
+    document.getElementById('kdnote').textContent = 'The search visited ' + visited.size + ' of ' + kdP.length + ' points; the tree has depth ' + kdDepth(kdT) + '.';
+}
+// the same search as kdNearest, also recording which nodes it visits
+function kdNearestTrace(P, root, q, visited) {
+    let best = -1, bd = Infinity;
+    const go = node => { if (!node) return; visited.add(node.i); const d = sqd(P[node.i], q); if (d < bd) { bd = d; best = node.i; } const diff = q[node.axis] - P[node.i][node.axis]; go(diff < 0 ? node.left : node.right); if (diff * diff < bd) go(diff < 0 ? node.right : node.left); };
+    go(root); return [best, bd];
+}
+function kdMove(ev) { const svg = document.getElementById('kdsvg'); if (!svg) return; const r = svg.getBoundingClientRect(); kdQ = [(ev.clientX - r.left) * 480 / r.width, (ev.clientY - r.top) * 320 / r.height]; kdDraw(); }
+function kdInit() { const f = document.getElementById('kdfig'); f.addEventListener('click', kdMove); f.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') kdMove(ev); }); kdNew(300); }
+
+</script>
+<div id="demo">
+  <button onClick="kdNew(50)">50 points</button> <button onClick="kdNew(300)">300 points</button> <button onClick="kdNew(3000)">3,000 points</button>
+  <div id="kdfig"></div>
+  <p id="kdnote"></p>
+</div>
+<script>
+kdInit();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1145/361002.361007">Multidimensional Binary Search Trees Used for Associative Searching</a> - Bentley (1975), Communications of the ACM.</li>
+<li><a rel="external" href="https://doi.org/10.1145/355744.355745">An Algorithm for Finding Best Matches in Logarithmic Expected Time</a> - Friedman, Bentley and Finkel (1977), ACM Transactions on Mathematical Software.</li>
+<li><a rel="external" href="https://doi.org/10.1007/3-540-49257-7_15">When Is "Nearest Neighbor" Meaningful?</a> - Beyer, Goldstein, Ramakrishnan and Shaft (1999), ICDT.</li>
+<li class="related"><a href="../closest-pair/index.html">Closest Pair of Points</a> - the closest pair, another nearest-neighbour question in the plane.</li>
+<li class="related"><a href="../bk-tree/index.html">BK-Trees: Searching by Edit Distance</a> - nearest neighbours under edit distance, with no coordinates to split on.</li>
+<li class="related"><a href="../johnson-lindenstrauss/index.html">Johnson-Lindenstrauss Random Projections</a> - reducing the dimension before searching.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="68.0" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="6.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.0" y="6.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="6.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="6.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="6.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="140.0" y="6.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="68.0" y="18.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="18.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.0" y="18.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="18.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="18.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="18.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="140.0" y="18.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="68.0" y="30.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="30.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.0" y="30.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="30.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="30.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="30.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="140.0" y="30.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="68.0" y="42.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="42.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.0" y="42.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="42.0" width="12.0" height="12.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="42.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="42.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="140.0" y="42.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="68.0" y="54.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="80.0" y="54.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="92.0" y="54.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="104.0" y="54.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="116.0" y="54.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="54.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="140.0" y="54.0" width="12.0" height="12.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/></svg><figcaption>Go to the query's cell; look next door only if the wall is closer than the best so far.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

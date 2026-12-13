@@ -427,4 +427,6 @@ CUES = {
     'Far from the chosen centres means likely to be chosen next.'),
 "pagerank": I(graph("a:0,0 b:0,2 c:2,1 d:4,1 | a>c b>c c>d d>a c=blue d=blue", labels=False, h=70),
     'Important pages are the ones important pages link to.'),
+"kd-tree": I(grid(["XX.....", "XX.....", "XXXX...", "..XX...", "......."], {"X": B}, h=70),
+    "Go to the query's cell; look next door only if the wall is closer than the best so far."),
 }

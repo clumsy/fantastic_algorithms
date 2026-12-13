@@ -389,4 +389,7 @@ PAIRS = [
     ('k-means', 'johnson-lindenstrauss', 'projecting points to fewer dimensions before clustering them', None),
     ('pagerank', 'metropolis-hastings', 'another Markov chain run until it reaches its stationary distribution', None),
     ('pagerank', 'coupling-from-the-past', 'sampling the stationary distribution of a chain exactly', None),
+    ('kd-tree', 'closest-pair', 'the closest pair, another nearest-neighbour question in the plane', 'nearest neighbours of arbitrary queries'),
+    ('kd-tree', 'bk-tree', 'nearest neighbours under edit distance, with no coordinates to split on', 'nearest neighbours by splitting coordinates'),
+    ('kd-tree', 'johnson-lindenstrauss', 'reducing the dimension before searching', None),
 ]

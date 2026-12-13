@@ -731,4 +731,7 @@ POSTS = [
     ('pagerank', 'PageRank',
      'Rank pages by where a random surfer spends its time: rank passed along links, the jump that handles dangling pages and traps, power iteration that converges at rate d whatever the graph size, and personalised PageRank for proximity.',
      ['graphs', 'numeric']),
+    ('kd-tree', 'k-d Trees',
+     'Nearest-neighbour and box queries in a few dimensions: median splits that cycle through the coordinates, a search that skips every subtree beyond a splitting plane farther than the best point, and why it decays to a scan in high dimensions.',
+     ['data structures', 'geometry']),
 ]

@@ -726,6 +726,9 @@ TEXT = {
 "pagerank": (
  "$O(n + m)$ per power-iteration step on $n$ pages and $m$ links, and $O(\\log \\varepsilon / \\log d)$ steps for error $\\varepsilon$: about $170$ for $10^{-12}$ at $d = 0.85$, independent of $n$.",
  "$O(n + m)$ for the links and two rank vectors."),
+"kd-tree": (
+ "$O(n \\log^2 n)$ to build by sorting at every level; a nearest-neighbour query visits $O(\\log n)$ nodes in expectation for random points in a fixed low dimension, approaching $O(n)$ as the dimension grows.",
+ "$O(n)$: one node per point."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -972,4 +975,5 @@ SHORT = {
 "raft": ("one round trip per commit", "the log, on every server"),
 "k-means": ("$O(nkd)$ per iteration", "$O(n + kd)$"),
 "pagerank": ("$O(m)$ per step", "$O(n + m)$"),
+"kd-tree": ("$O(\\log n)$ per query, low dimensions", "$O(n)$"),
 }
