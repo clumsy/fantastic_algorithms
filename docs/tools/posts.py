@@ -704,4 +704,7 @@ POSTS = [
     ('private-set-intersection', 'Private Set Intersection',
      'Find the items two parties have in common and nothing else: why exchanging hashes leaks every guessable item, blinding with commutative exponents H(x)^ab, learning only the size of the overlap, and what faster protocols use.',
      ['cryptography', 'hashing']),
+    ('gsw-homomorphic', 'Multiplying Encrypted Bits: the GSW Scheme',
+     'Fully homomorphic encryption with matrices: a ciphertext C with C v = μ G v + e, multiplication as G⁻¹(C₁) C₂, NAND gates that compute anything, why errors multiply in a tree but only add in a chain, and how that makes bootstrapping possible.',
+     ['cryptography']),
 ]

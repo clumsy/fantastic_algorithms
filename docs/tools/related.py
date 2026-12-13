@@ -375,4 +375,5 @@ PAIRS = [
     ('garbled-circuits', 'zero-knowledge', 'proving a fact about a secret', 'computing a function of two secrets'),
     ('private-set-intersection', 'garbled-circuits', 'oblivious transfer, which faster set intersection protocols build on', 'set intersection, a special two-party computation with its own faster protocol'),
     ('private-set-intersection', 'bloom-filter', 'a compact way to publish a large set of blinded items', None),
+    ('gsw-homomorphic', 'garbled-circuits', 'computing a circuit on hidden inputs between two parties', 'computing a circuit on encrypted inputs by one party'),
 ]

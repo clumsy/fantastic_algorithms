@@ -224,4 +224,5 @@ PREREQS = [
     ('zero-knowledge', 'diffie-hellman', 'the group modulo a safe prime and discrete logarithms'),
     ('garbled-circuits', 'diffie-hellman', 'the exchange that oblivious transfer is built from'),
     ('private-set-intersection', 'diffie-hellman', 'commutative exponentiation and the hardness it relies on'),
+    ('gsw-homomorphic', 'learning-with-errors', 'LWE samples, ciphertext noise and its budget'),
 ]

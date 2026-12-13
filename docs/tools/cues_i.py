@@ -409,4 +409,6 @@ CUES = {
     'Four locked rows per gate; one pair of passwords opens exactly one.'),
 "private-set-intersection": I(graph("a:0,0 b:0,2 c:3,1 d:6,0 e:6,2 | a-c b-c d-c e-c c=darkgreen", labels=False, h=70),
     'Locks that commute: a common item ends up in the same double-locked box.'),
+"gsw-homomorphic": I(plot([lambda x: 2 + 0.3 * x, lambda x: 2 + 2.2 * x], 0, 3, h=70, colors=(B, Rd), hlines=[7.5]),
+    'Each multiplication grows the noise; past the line, the bit is lost.'),
 }

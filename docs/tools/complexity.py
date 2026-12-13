@@ -699,6 +699,9 @@ TEXT = {
 "private-set-intersection": (
  "Two exponentiations per item on each side, $O(n + m)$ exponentiations for sets of $n$ and $m$ items, and a hash table to compare.",
  "One group element per item in each direction: $O(n + m)$."),
+"gsw-homomorphic": (
+ "$O(N^2 n)$ per multiplication for ciphertexts of $N \\times (n + 1)$ entries, $N = (n + 1) \\log q$; $O(N m n)$ to encrypt one bit.",
+ "$O(N n)$ numbers per encrypted bit: $750 \\times 25$ with the demo's toy parameters, megabytes with secure ones."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -936,4 +939,5 @@ SHORT = {
 "zero-knowledge": ("$O(k^3)$ per proof", "$O(k)$"),
 "garbled-circuits": ("$O(G)$ hashes", "$O(G)$"),
 "private-set-intersection": ("$O(n + m)$ exponentiations", "$O(n + m)$"),
+"gsw-homomorphic": ("$O(N^2 n)$ per multiplication", "$O(N n)$ per bit"),
 }
