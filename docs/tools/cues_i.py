@@ -423,4 +423,6 @@ CUES = {
     'Each replica fills its own entries; a merge takes the larger of every entry.'),
 "raft": I(graph("a:2,0 b:4,1.5 c:3.2,3.5 d:0.8,3.5 e:0,1.5 | a>b a>c a>d a>e a=darkgreen", labels=False, h=90),
     'One leader per term; an entry counts once a majority holds it.'),
+"k-means": I(points([(0.2, 0.25), (0.25, 0.3), (0.18, 0.32), (0.75, 0.3), (0.8, 0.25), (0.78, 0.35), (0.5, 0.8), (0.45, 0.75), (0.55, 0.78)], colors={0: Rd, 4: Rd, 7: Rd}, r=4, h=90),
+    'Far from the chosen centres means likely to be chosen next.'),
 }

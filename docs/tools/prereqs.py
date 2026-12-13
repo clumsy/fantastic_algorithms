@@ -230,4 +230,5 @@ PREREQS = [
     ('haar-wavelet', 'discrete-cosine-transform', 'an orthonormal transform for compression, and what it does at edges'),
     ('crdts', 'vector-clocks', 'concurrent updates, and per-replica counters merged by their maximum'),
     ('raft', 'vector-clocks', 'events and messages without a shared clock'),
+    ('k-means', 'divide-and-conquer-dp', 'the exact one-dimensional k-means, used to check Lloyd'),
 ]

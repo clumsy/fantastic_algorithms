@@ -720,6 +720,9 @@ TEXT = {
 "raft": (
  "One round trip from the leader to a majority to commit an entry; an election takes one timeout plus a round trip, and the random timeouts make repeated split votes unlikely.",
  "The log on every server, plus $O(n)$ next and match indices on the leader for $n$ servers."),
+"k-means": (
+ "$O(nkd)$ per Lloyd iteration for $n$ points in $d$ dimensions; $O(nkd)$ for the $k$-means++ seeding, which updates each point's distance once per new centre.",
+ "$O(n + kd)$: an assignment per point and the centres."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -964,4 +967,5 @@ SHORT = {
 "vector-clocks": ("$O(n)$ per message", "$O(n)$ per message"),
 "crdts": ("$O(r)$ merge", "$O(r)$, or $O(n)$ for text"),
 "raft": ("one round trip per commit", "the log, on every server"),
+"k-means": ("$O(nkd)$ per iteration", "$O(n + kd)$"),
 }

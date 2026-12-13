@@ -725,4 +725,7 @@ POSTS = [
     ('raft', 'Raft Consensus',
      'Keeping a log identical on a majority of servers through crashes and partitions: terms and randomised elections, log replication with a consistency check, why the up-to-date vote rule keeps committed entries, and why a leader commits only entries of its own term.',
      ['distributed systems']),
+    ('k-means', 'k-means and k-means++',
+     "Clustering by k centres: Lloyd's assign-and-average steps that always lower the cost, the local minima where they get stuck, and k-means++ seeding by squared distance, which is O(log k)-competitive before any iteration.",
+     ['randomized', 'geometry']),
 ]
