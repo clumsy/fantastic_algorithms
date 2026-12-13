@@ -222,4 +222,5 @@ PREREQS = [
     ('bk-tree', 'dynamic-programming', 'the edit distance table'),
     ('maximum-subarray', 'prefix-sums', 'prefix sums for the minimum-length variant'),
     ('zero-knowledge', 'diffie-hellman', 'the group modulo a safe prime and discrete logarithms'),
+    ('garbled-circuits', 'diffie-hellman', 'the exchange that oblivious transfer is built from'),
 ]

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Garbled Circuits and Oblivious Transfer</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Garbled Circuits and Oblivious Transfer</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>, for the exchange that oblivious transfer is built from. <a href="../reading-paths.html#garbled-circuits">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how two parties can compute a function of their private inputs so that each learns the
+result and nothing else: Andrew Yao's garbled circuits, with oblivious transfer to hand over the inputs. Yao's
+own example, from 1982, is two millionaires who want to know who is richer without saying how rich they are.
+The same method compares bids, matches records, or evaluates a model on someone's data without either side
+showing its half. One party turns the function into a Boolean circuit and encrypts it gate by gate; the other
+runs the encrypted circuit on encrypted inputs and reads only the final output. I like it because it computes
+any function at all on hidden inputs with nothing more than a hash function and one public-key exchange per input
+bit.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Write the function as a circuit of AND and OR gates. Replace every 0 and 1 on every wire by a random password, a different pair for each wire, and replace each gate's table by four locked boxes: the box for two input passwords holds the right output password. Whoever holds one password per input can open exactly one box per gate, all the way to the end, without ever learning what any password means. The only trick needed is to hand over the passwords for your own inputs without the other side seeing which ones you took.</p>
+
+<h3 id="garbling-a-gate">Garbling a Gate</h3>
+<p>The garbler picks, for every wire of the circuit, two random 128-bit <em>labels</em>, one standing for $0$ and
+one for $1$. A gate's truth table is replaced by four encrypted rows: for each pair of input values $(a, b)$, the
+row encrypts the label of the output value $g(a, b)$ under the labels for $a$ and $b$, here by XOR with
+$H(L_a, L_b, \text{gate})$. The evaluator, holding one label for each input wire, can open exactly one row and so
+learns one label for the output wire, without knowing whether it means $0$ or $1$:</p>
+<img src="img/gate.svg" alt="left: the truth table of an AND gate; right: the garbled table, four rows each holding an output label encrypted under two input labels, such as E of A1, B0 giving C0, in shuffled order" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>The rows must not reveal their meaning by their position, so they are shuffled. To let the evaluator find its
+row without trying all four, each label's last bit is a random <em>pointer</em>, opposite for the two labels of a
+wire, and the rows are stored in the order of the pointers: the pointers of the labels it holds name the row to open.
+Gate by gate the evaluator walks through the circuit holding one label per wire. For the outputs, the garbler
+publishes which pointer means $0$, so only the final values become readable.</p>
+
+<h3 id="oblivious-transfer">Oblivious Transfer</h3>
+<p>The garbler sends the labels for its own input bits directly; they are random strings, so they reveal nothing.
+The evaluator's input bits are the problem. It needs the label for each of its bits, the garbler must not learn the
+bit, and the evaluator must not get the other label, which would let it compute the function on other inputs.
+A 1-out-of-2 <em>oblivious transfer</em> does exactly this. In Chou and Orlandi's version the garbler sends
+$A = g^a$; the evaluator with bit $b$ answers $B = g^k$ for $b = 0$ or $B = A g^k$ for $b = 1$, which look the same;
+the garbler encrypts the two labels under $H(B^a)$ and $H((B/A)^a)$, and the evaluator can compute only $H(A^k)$,
+the key for its choice. It is a <a href="../diffie-hellman/index.html">Diffie-Hellman</a> exchange in which the
+receiver secretly decides which of two keys it shares.</p>
+
+<h3 id="what-it-costs">What It Costs</h3>
+<p>A circuit of $G$ gates needs $4G$ encrypted rows and one hash per gate for the evaluator. The demo's comparator
+has $29$ gates for 8 bits and $61$ for 16; the 16-bit adder has $77$. Real systems shrink this a great deal: Free-XOR makes XOR gates
+cost nothing by giving every wire's two labels the same secret difference, and the half-gates technique brings
+AND gates to two rows. Oblivious transfer extension produces millions of transfers from about $128$ public-key ones,
+so the per-bit cost is a few hashes. This is enough to compare two genomes or evaluate AES on secret keys in
+seconds. The version here protects against parties who follow the protocol but try to learn more from what they
+see; against a garbler who might build the wrong circuit, protocols check several garbled copies or add
+authentication.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>garble(circuit) {
+  for each wire w: L[w][0], L[w][1] <- random labels with opposite pointer bits
+  for each gate g with inputs a, b and output o, for va, vb in {0, 1} {
+    row <- pointer(L[a][va]), pointer(L[b][vb])
+    T[g][row] <- L[o][g(va, vb)] XOR H(L[a][va], L[b][vb], g)
+  }
+  publish T and the pointer bit of L[out][0] for every output
+}
+
+evaluate(T, input labels) {
+  for each gate g: L[o] <- T[g][pointer(L[a]), pointer(L[b])] XOR H(L[a], L[b], g)
+  return pointer(L[out]) XOR published bit, for every output
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(G)$ hashes" data-memory="$O(G)$">
+<li><strong>Time:</strong> $4G$ hashes to garble a circuit of $G$ gates and $G$ to evaluate it; one oblivious transfer, a few modular exponentiations, per input bit of the evaluator.</li>
+<li><strong>Memory:</strong> $4G$ encrypted rows of $128$ bits sent from the garbler to the evaluator.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Alice garbles a 16-bit comparator or adder and Bob evaluates it. Type their two numbers: the demo runs the
+whole protocol, one oblivious transfer per bit of Bob's number, and shows what each side sends and the result
+Bob reads.</p>
+
+<script>
+
+// BEGIN core
+// Two parties compute a function of their inputs while each learns only the result (Yao's garbled circuits). The
+// garbler gives every wire of a Boolean circuit two random labels, one meaning 0 and one meaning 1, and replaces
+// each gate's truth table by four encrypted rows: the row for inputs (a, b) encrypts the output label under the two
+// input labels. The evaluator, holding one label per input wire, can open exactly one row per gate. It gets the
+// labels for its own inputs by oblivious transfer: the garbler offers both and cannot tell which one it took.
+// SHA-256 serves as the key derivation; the OT is the Chou-Orlandi protocol in the RFC 3526 group.
+// For learning only: not constant-time, honest-but-curious parties.
+const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+const SHA256_H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+function sha256Compress(H, block, trace) {        // H: 8 words, updated in place; block: 16 words
+    const W = new Uint32Array(64);
+    for (let t = 0; t < 16; t++) W[t] = block[t];
+    for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3), s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + SHA256_K[t] + W[t]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        if (trace) trace.push([a, b, c, d, e, f, g, h]);
+    }
+    const out = [a, b, c, d, e, f, g, h];
+    for (let i = 0; i < 8; i++) H[i] = (H[i] + out[i]) >>> 0;
+}
+function sha256Pad(bytes) {                       // Uint8Array -> 16-word blocks
+    const n = bytes.length, total = Math.ceil((n + 9) / 64) * 64, buf = new Uint8Array(total);
+    buf.set(bytes); buf[n] = 0x80;
+    const bits = n * 8;                           // the length in bits, big-endian, in the last 8 bytes
+    for (let i = 0; i < 8; i++) buf[total - 1 - i] = Math.floor(bits / 2 ** (8 * i)) & 0xff;
+    const blocks = [];
+    for (let o = 0; o < total; o += 64) { const w = new Uint32Array(16); for (let t = 0; t < 16; t++) w[t] = (buf[o + 4 * t] << 24 | buf[o + 4 * t + 1] << 16 | buf[o + 4 * t + 2] << 8 | buf[o + 4 * t + 3]) >>> 0; blocks.push(w); }
+    return blocks;
+}
+function sha256(bytes) {                          // Uint8Array -> Uint8Array(32)
+    const H = SHA256_H0.slice();
+    for (const blk of sha256Pad(bytes)) sha256Compress(H, blk);
+    const out = new Uint8Array(32);
+    H.forEach((w, i) => { out[4 * i] = w >>> 24; out[4 * i + 1] = w >>> 16 & 255; out[4 * i + 2] = w >>> 8 & 255; out[4 * i + 3] = w & 255; });
+    return out;
+}
+const utf8 = s => new TextEncoder().encode(s);
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+function modPow(b, e, m) { let r = 1n; b %= m; if (b < 0n) b += m; for (; e > 0n; e >>= 1n) { if (e & 1n) r = r * b % m; b = b * b % m; } return r; }
+function secureBytes(n) { const a = new Uint8Array(n); globalThis.crypto.getRandomValues(a); return a; }
+function randBelow(n, bytes = secureBytes) {     // uniform in [0, n) by rejection
+    const len = (n.toString(2).length + 7) >> 3;
+    for (;;) { let x = 0n; for (const v of bytes(len)) x = x << 8n | BigInt(v); x &= (1n << BigInt(n.toString(2).length)) - 1n; if (x < n) return x; }
+}
+const concatBytes = (...a) => { const out = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of a) { out.set(x, o); o += x.length; } return out; };
+const MODP2048 = BigInt('0x' + 'FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA63B139B22514A08798E3404DD' +
+    'EF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7ED' +
+    'EE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3DC2007CB8A163BF0598DA48361C55D39A69163FA8FD24CF5F' +
+    '83655D23DCA3AD961C62F356208552BB9ED529077096966D670C354E4ABC9804F1746C08CA18217C32905E462E36CE3B' +
+    'E39E772C180E86039B2783A2EC07A28FB5C55DF06F4C52C9DE2BCBF6955817183995497CEA956AE515D2261898FA0510' +
+    '15728E5A8AACAA68FFFFFFFFFFFFFFFF');
+const OT = { p: MODP2048, q: (MODP2048 - 1n) / 2n, g: 4n };
+const bigToBytes = (x, len = 256) => { const out = new Uint8Array(len); for (let i = len - 1; i >= 0; i--) { out[i] = Number(x & 255n); x >>= 8n; } return out; };
+const xorBytes = (a, b) => a.map((v, i) => v ^ b[i]);
+const LABEL = 16;                                  // bytes per wire label
+
+// 1-out-of-2 oblivious transfer. Sender: A = g^a. Receiver with choice bit b: B = g^k, or A g^k for b = 1.
+// Sender's keys: H(B^a) and H((B / A)^a); the receiver can compute only H(A^k), which is the one for its choice.
+function otSenderSetup(G = OT, bytes = secureBytes) { const a = 1n + randBelow(G.q - 1n, bytes); return { a, A: modPow(G.g, a, G.p) }; }
+function otReceiverChoose(G, A, bit, bytes = secureBytes) { const k = 1n + randBelow(G.q - 1n, bytes), gk = modPow(G.g, k, G.p); return { k, B: bit ? A * gk % G.p : gk }; }
+function otSenderSend(G, a, A, B, m0, m1) {
+    const k0 = sha256(bigToBytes(modPow(B, a, G.p))).slice(0, m0.length), k1 = sha256(bigToBytes(modPow(B * modPow(A, G.p - 2n, G.p) % G.p, a, G.p))).slice(0, m1.length);
+    return [xorBytes(m0, k0), xorBytes(m1, k1)];
+}
+function otReceiverOpen(G, k, A, bit, e) { const key = sha256(bigToBytes(modPow(A, k, G.p))).slice(0, e[bit].length); return xorBytes(e[bit], key); }
+
+// circuits: wires 0..n-1, inputs first; gates { a, b, out, table: [f(0,0), f(0,1), f(1,0), f(1,1)] }
+const G2 = { AND: [0, 0, 0, 1], OR: [0, 1, 1, 1], XOR: [0, 1, 1, 0], NAND: [1, 1, 1, 0], XNOR: [1, 0, 0, 1], ANDNOT: [0, 0, 1, 0] };
+function evalPlain(circuit, inputs) {
+    const v = inputs.slice();
+    for (const g of circuit.gates) v[g.out] = g.table[2 * v[g.a] + v[g.b]];
+    return circuit.outputs.map(w => v[w]);
+}
+// a > b for two n-bit numbers, a from the garbler (wires 0..n-1) and b from the evaluator (n..2n-1), lowest bit first:
+// going up from the lowest bit, gt = (a_i AND NOT b_i) OR (a_i XNOR b_i AND gt)
+function greaterThan(n) {
+    const gates = []; let w = 2 * n, gt = -1;
+    for (let i = 0; i < n; i++) {
+        const lt = w++; gates.push({ a: i, b: n + i, out: lt, table: G2.ANDNOT });
+        if (gt < 0) { gt = lt; continue; }
+        const eq = w++, keep = w++, nx = w++;
+        gates.push({ a: i, b: n + i, out: eq, table: G2.XNOR }, { a: eq, b: gt, out: keep, table: G2.AND }, { a: lt, b: keep, out: nx, table: G2.OR });
+        gt = nx;
+    }
+    return { wires: w, inputs: 2 * n, gates, outputs: [gt] };
+}
+// a + b for two n-bit numbers, a ripple-carry adder with n + 1 output bits
+function adder(n) {
+    const gates = []; let w = 2 * n, carry = -1; const outputs = [];
+    for (let i = 0; i < n; i++) {
+        const x = w++; gates.push({ a: i, b: n + i, out: x, table: G2.XOR });
+        if (carry < 0) { const c = w++; gates.push({ a: i, b: n + i, out: c, table: G2.AND }); outputs.push(x); carry = c; continue; }
+        const s = w++, c1 = w++, c2 = w++, c = w++;
+        gates.push({ a: x, b: carry, out: s, table: G2.XOR }, { a: i, b: n + i, out: c1, table: G2.AND }, { a: x, b: carry, out: c2, table: G2.AND }, { a: c1, b: c2, out: c, table: G2.OR });
+        outputs.push(s); carry = c;
+    }
+    outputs.push(carry);
+    return { wires: w, inputs: 2 * n, gates, outputs };
+}
+
+// garbling. Each label's last bit is its "pointer": the two labels of a wire get opposite pointers, chosen at random,
+// so the evaluator knows which of the four rows to open without learning what its labels mean (point and permute).
+function garble(circuit, bytes = secureBytes) {
+    const labels = [];
+    for (let w = 0; w < circuit.wires; w++) {
+        const l0 = bytes(LABEL), l1 = bytes(LABEL), p = l0[LABEL - 1] & 1;
+        l1[LABEL - 1] = (l1[LABEL - 1] & 254) | (p ^ 1);
+        labels.push([l0, l1]);
+    }
+    const ptr = l => l[LABEL - 1] & 1;
+    const tables = circuit.gates.map((g, gi) => {
+        const rows = new Array(4);
+        for (const va of [0, 1]) for (const vb of [0, 1]) {
+            const La = labels[g.a][va], Lb = labels[g.b][vb], key = sha256(concatBytes(La, Lb, Uint8Array.of(gi >> 8, gi & 255))).slice(0, LABEL);
+            rows[2 * ptr(La) + ptr(Lb)] = xorBytes(labels[g.out][g.table[2 * va + vb]], key);
+        }
+        return rows;
+    });
+    // the output decoding: the pointer bit of each output's 0-label, so the evaluator can read the result
+    const decode = circuit.outputs.map(w => ptr(labels[w][0]));
+    return { labels, tables, decode };
+}
+function evalGarbled(circuit, tables, decode, inputLabels, stats = null) {
+    const L = inputLabels.slice(), ptr = l => l[LABEL - 1] & 1;
+    circuit.gates.forEach((g, gi) => {
+        const La = L[g.a], Lb = L[g.b], key = sha256(concatBytes(La, Lb, Uint8Array.of(gi >> 8, gi & 255))).slice(0, LABEL);
+        L[g.out] = xorBytes(tables[gi][2 * ptr(La) + ptr(Lb)], key);
+        if (stats) stats.rows++;
+    });
+    return circuit.outputs.map((w, i) => ptr(L[w]) ^ decode[i]);
+}
+
+// the whole two-party run: the garbler's input a, the evaluator's input b, n bits each; returns what each side sends
+function yao(circuit, aBits, bBits, bytes = secureBytes) {
+    const n = aBits.length, gc = garble(circuit, bytes), inputLabels = [];
+    aBits.forEach((v, i) => inputLabels[i] = gc.labels[i][v]);                               // sent in the clear: random-looking
+    let otMessages = 0;
+    bBits.forEach((v, i) => {                                                                // one OT per evaluator input bit
+        const S = otSenderSetup(OT, bytes), Rc = otReceiverChoose(OT, S.A, v, bytes), e = otSenderSend(OT, S.a, S.A, Rc.B, gc.labels[n + i][0], gc.labels[n + i][1]);
+        inputLabels[n + i] = otReceiverOpen(OT, Rc.k, S.A, v, e); otMessages += 3;
+    });
+    const stats = { rows: 0 }, out = evalGarbled(circuit, gc.tables, gc.decode, inputLabels, stats);
+    return { out, rowsOpened: stats.rows, tableBytes: gc.tables.length * 4 * LABEL, otMessages, garbled: gc, inputLabels };
+}
+const toBits = (x, n) => Array.from({ length: n }, (_, i) => x >> i & 1);
+const fromBits = b => b.reduce((s, v, i) => s + (v << i), 0);
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function yaRun() {
+    const a = Number(document.getElementById('yaa').value), b = Number(document.getElementById('yab').value), kind = document.getElementById('yak').value, out = document.getElementById('yaout');
+    if (![a, b].every(x => Number.isInteger(x) && x >= 0 && x < 65536)) { out.textContent = 'Use whole numbers from 0 to 65,535.'; return; }
+    const c = kind === 'gt' ? greaterThan(16) : adder(16), t0 = performance.now(), run = yao(c, toBits(a, 16), toBits(b, 16)), ms = performance.now() - t0;
+    const hx = l => [...l].map(v => v.toString(16).padStart(2, '0')).join('').slice(0, 12) + '…';
+    out.innerHTML = [
+        'Alice garbles ' + c.gates.length + ' gates into ' + run.tableBytes.toLocaleString('en-US') + ' bytes of encrypted rows and sends her 16 input labels, e.g. ' + hx(run.inputLabels[0]) + ', ' + hx(run.inputLabels[1]) + '.',
+        'Bob gets the labels for his 16 bits by ' + 16 + ' oblivious transfers (' + run.otMessages + ' messages); Alice cannot tell which label he took.',
+        'Bob opens one row per gate, ' + run.rowsOpened + ' rows, and reads ' + (kind === 'gt' ? (run.out[0] ? 'Alice\'s number is larger' : 'Alice\'s number is not larger') : 'the sum ' + fromBits(run.out)) + '. (' + ms.toFixed(0) + ' ms)'
+    ].map(escapeHtml).join('<br/>');
+}
+
+</script>
+<div id="demo">
+  Alice <input id="yaa" value="52000" size="8"/> Bob <input id="yab" value="48500" size="8"/>
+  <select id="yak" onchange="yaRun()"><option value="gt">is Alice's larger?</option><option value="add">their sum</option></select>
+  <button onClick="yaRun()">Run the protocol</button>
+  <p id="yaout" style="overflow-wrap: anywhere;"></p>
+</div>
+<script>
+yaRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1109/SFCS.1982.38">Protocols for Secure Computations</a> - Yao (1982), FOCS: the millionaires' problem.</li>
+<li><a rel="external" href="https://doi.org/10.1109/SFCS.1986.25">How to Generate and Exchange Secrets</a> - Yao (1986), FOCS: garbled circuits.</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-319-22174-8_3">The Simplest Protocol for Oblivious Transfer</a> - Chou and Orlandi (2015), LATINCRYPT.</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-662-46803-6_8">Two Halves Make a Whole: Reducing Data Transfer in Garbled Circuits Using Half Gates</a> - Zahur, Rosulek and Evans (2015), EUROCRYPT.</li>
+<li class="related"><a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a> - adding encrypted numbers with one key holder.</li>
+<li class="related"><a href="../zero-knowledge/index.html">Zero-Knowledge Proofs and Schnorr Signatures</a> - proving a fact about a secret.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="80.0" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="101.0" y="6.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="122.0" y="6.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="80.0" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="101.0" y="29.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="122.0" y="29.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="80.0" y="52.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="101.0" y="52.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="122.0" y="52.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="2"/><rect x="80.0" y="75.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="101.0" y="75.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/><rect x="122.0" y="75.0" width="18.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.4" rx="2"/></svg><figcaption>Four locked rows per gate; one pair of passwords opens exactly one.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

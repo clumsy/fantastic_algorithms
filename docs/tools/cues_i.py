@@ -405,4 +405,6 @@ CUES = {
     'The edges at one vertex become a clique in the line graph.'),
 "zero-knowledge": I(graph("a:0,0 b:5,0 c:0,1 d:5,1 e:0,2 f:5,2 | a>b d>c e>f a=blue c=blue e=blue b=darkgreen d=darkgreen f=darkgreen", labels=False, h=80),
     'Commit, take a challenge, answer: convinced, but taught nothing.'),
+"garbled-circuits": I(cells([[B, B, Rd], [B, Rd, B], [Rd, B, B], [Rd, Rd, Rd]], size=18),
+    'Four locked rows per gate; one pair of passwords opens exactly one.'),
 }

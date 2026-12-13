@@ -698,4 +698,7 @@ POSTS = [
     ('zero-knowledge', 'Zero-Knowledge Proofs and Schnorr Signatures',
      "Prove you know a private key without revealing it: Schnorr's commit, challenge and answer, why two answers would give away the key, why transcripts can be faked and so reveal nothing, and Fiat-Shamir's hash that turns the proof into a signature.",
      ['cryptography']),
+    ('garbled-circuits', 'Garbled Circuits and Oblivious Transfer',
+     "Yao's millionaires: compute any function of two private inputs so that each side learns only the result, by encrypting a Boolean circuit gate by gate, point-and-permute rows, and oblivious transfer for the evaluator's inputs.",
+     ['cryptography']),
 ]

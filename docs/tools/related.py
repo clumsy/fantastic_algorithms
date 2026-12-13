@@ -371,4 +371,6 @@ PAIRS = [
     ('line-graphs', 'eulerian-tour', 'Eulerian tours, which become Hamiltonian cycles of the line graph', None),
     ('zero-knowledge', 'lamport-signatures', 'signatures from a hash function alone', 'signatures from a proof of knowledge'),
     ('zero-knowledge', 'paillier', 'computing on encrypted numbers', 'proving facts about secrets without revealing them'),
+    ('garbled-circuits', 'paillier', 'adding encrypted numbers with one key holder', 'computing any function between two parties'),
+    ('garbled-circuits', 'zero-knowledge', 'proving a fact about a secret', 'computing a function of two secrets'),
 ]

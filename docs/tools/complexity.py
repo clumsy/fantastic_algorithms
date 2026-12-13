@@ -693,6 +693,9 @@ TEXT = {
 "zero-knowledge": (
  "Two modular exponentiations for the prover and two for the verifier per round, $O(k^3)$ each for a $k$-bit modulus; the same for a signature and its check.",
  "$O(k)$ bits: a commitment, a challenge and an answer."),
+"garbled-circuits": (
+ "$4G$ hashes to garble a circuit of $G$ gates and $G$ to evaluate it; one oblivious transfer, a few modular exponentiations, per input bit of the evaluator.",
+ "$4G$ encrypted rows of $128$ bits sent from the garbler to the evaluator."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -928,4 +931,5 @@ SHORT = {
 "pairwise-sums": ("$O(n^3)$", "$O(n^2)$"),
 "line-graphs": ("$O(n^4)$ test", "$O(n^2)$"),
 "zero-knowledge": ("$O(k^3)$ per proof", "$O(k)$"),
+"garbled-circuits": ("$O(G)$ hashes", "$O(G)$"),
 }
