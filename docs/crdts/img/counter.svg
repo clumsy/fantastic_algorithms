@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="620pt" height="230pt" viewBox="0 0 620 230" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<rect x="20" y="40" width="120" height="50" fill="white" stroke="#2962ff" stroke-width="1.5"/>
+<text x="50" y="71" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#2962ff">2</text>
+<text x="110" y="71" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#2962ff">0</text>
+<path d="M80,46 L80,84" fill="none" stroke="#cccccc" stroke-width="1"/>
+<text x="80" y="32" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">replica A: entries a, b</text>
+<rect x="20" y="150" width="120" height="50" fill="white" stroke="#d63031" stroke-width="1.5"/>
+<text x="50" y="181" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#d63031">2</text>
+<text x="110" y="181" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#d63031">0</text>
+<path d="M80,156 L80,194" fill="none" stroke="#cccccc" stroke-width="1"/>
+<text x="80" y="142" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">replica B: entries a, b</text>
+<rect x="240" y="40" width="120" height="50" fill="white" stroke="#2962ff" stroke-width="1.5"/>
+<text x="270" y="71" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#2962ff">5</text>
+<text x="330" y="71" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#2962ff">0</text>
+<path d="M300,46 L300,84" fill="none" stroke="#cccccc" stroke-width="1"/>
+<text x="300" y="32" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">A counts 3</text>
+<rect x="240" y="150" width="120" height="50" fill="white" stroke="#d63031" stroke-width="1.5"/>
+<text x="270" y="181" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#d63031">2</text>
+<text x="330" y="181" text-anchor="middle" font-family="Times,serif" font-size="18" fill="#d63031">4</text>
+<path d="M300,156 L300,194" fill="none" stroke="#cccccc" stroke-width="1"/>
+<text x="300" y="142" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">B counts 4</text>
+<rect x="470" y="95" width="120" height="50" fill="white" stroke="darkgreen" stroke-width="1.5"/>
+<text x="500" y="126" text-anchor="middle" font-family="Times,serif" font-size="18" fill="darkgreen">5</text>
+<text x="560" y="126" text-anchor="middle" font-family="Times,serif" font-size="18" fill="darkgreen">4</text>
+<path d="M530,101 L530,139" fill="none" stroke="#cccccc" stroke-width="1"/>
+<text x="530" y="87" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">both after merging</text>
+<path d="M140,65 L240,65" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<path d="M140,175 L240,175" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<path d="M360,65 L470,110" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<path d="M360,175 L470,130" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
+<text x="530" y="175" text-anchor="middle" font-family="Times,serif" font-size="15" fill="darkgreen">value 9 = 5 + 4</text>
+<text x="415" y="215" text-anchor="middle" font-family="Times,serif" font-size="14" fill="#999999">max of each entry</text>
+</svg>

@@ -383,4 +383,5 @@ PAIRS = [
     ('discrete-cosine-transform', 'lz77-deflate', 'lossless compression, which JPEG does not attempt', None),
     ('haar-wavelet', 'walsh-hadamard', 'the same sums and differences, applied to every pair at every level', None),
     ('vector-clocks', 'bfs-dfs', 'reachability in a directed graph, which happened-before is', None),
+    ('crdts', 'merkle-tree', 'comparing large replicated states cheaply, to find what to send', None),
 ]

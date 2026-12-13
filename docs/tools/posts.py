@@ -719,4 +719,7 @@ POSTS = [
     ('vector-clocks', 'Lamport Clocks and Vector Clocks',
      "Ordering events without a shared clock: Lamport's happened-before, counters that respect it, vectors of counters that capture it exactly and so detect concurrent updates, and causal delivery of messages.",
      ['distributed systems']),
+    ('crdts', 'CRDTs: Data That Merges Without Conflicts',
+     'Replicas that update independently and always converge: merges that are commutative, associative and idempotent, grow-only and up-down counters, last-writer-wins registers, observed-remove sets where adds win, and the RGA text type for collaborative editing.',
+     ['distributed systems', 'data structures']),
 ]

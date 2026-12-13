@@ -714,6 +714,9 @@ TEXT = {
 "vector-clocks": (
  "$O(1)$ per event for a Lamport clock; $O(n)$ per receive and per comparison for vector clocks on $n$ processes.",
  "One counter per process for Lamport clocks; $n$ counters per process and per message for vector clocks."),
+"crdts": (
+ "$O(r)$ to merge two counters over $r$ replicas; $O(n)$ per text operation for a document of $n$ characters with tombstones, as written (indexed versions are $O(\\log n)$).",
+ "$O(r)$ per counter; for texts, one entry per character ever inserted, deleted ones included, until tombstones are compacted."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -956,4 +959,5 @@ SHORT = {
 "discrete-cosine-transform": ("$O(N \\log N)$", "$O(N)$"),
 "haar-wavelet": ("$O(N)$", "$O(N)$"),
 "vector-clocks": ("$O(n)$ per message", "$O(n)$ per message"),
+"crdts": ("$O(r)$ merge", "$O(r)$, or $O(n)$ for text"),
 }
