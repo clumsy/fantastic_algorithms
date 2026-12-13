@@ -705,6 +705,9 @@ TEXT = {
 "number-theoretic-transform": (
  "$O(n \\log n)$ for a transform and for a product of two polynomials of $n$ terms; $O(n \\log n)$ for an inverse series or a division, a constant number of products; three times that for exact products with three primes.",
  "$O(n)$: the transform runs in place."),
+"discrete-cosine-transform": (
+ "$O(N \\log N)$ with one complex FFT of length $N$, against $O(N^2)$ from the definition; $O(n^2 \\log n)$ for an $n \\times n$ image by rows and columns, linear in the pixels for JPEG's fixed $8 \\times 8$ blocks.",
+ "$O(N)$ for the FFT's arrays."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -944,4 +947,5 @@ SHORT = {
 "private-set-intersection": ("$O(n + m)$ exponentiations", "$O(n + m)$"),
 "gsw-homomorphic": ("$O(N^2 n)$ per multiplication", "$O(N n)$ per bit"),
 "number-theoretic-transform": ("$O(n \\log n)$", "$O(n)$"),
+"discrete-cosine-transform": ("$O(N \\log N)$", "$O(N)$"),
 }

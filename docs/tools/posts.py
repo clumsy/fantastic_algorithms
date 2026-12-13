@@ -710,4 +710,7 @@ POSTS = [
     ('number-theoretic-transform', 'The Number-Theoretic Transform',
      'The FFT modulo a prime c·2^k + 1, where exact roots of unity exist: exact polynomial products, power-series inverses by Newton doubling, division with remainder, and three primes with the Chinese remainder theorem for any modulus.',
      ['transforms', 'numeric']),
+    ('discrete-cosine-transform', 'The Discrete Cosine Transform',
+     "The transform inside JPEG and MP3: cosines symmetric at both ends, why mirroring instead of repeating puts a smooth block's energy into a few coefficients, one FFT to compute it, and quantising 8 × 8 blocks.",
+     ['transforms', 'numeric']),
 ]

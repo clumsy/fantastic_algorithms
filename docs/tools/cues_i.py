@@ -413,4 +413,6 @@ CUES = {
     'Each multiplication grows the noise; past the line, the bit is lost.'),
 "number-theoretic-transform": I(points([(0.5 + 0.4 * math.cos(2 * math.pi * k / 8), 0.5 + 0.4 * math.sin(2 * math.pi * k / 8)) for k in range(8)], circle=((0.5, 0.5), 0.4), colors={0: Rd, 2: B, 4: Rd, 6: B}, r=4, h=100),
     'Roots of unity modulo a prime: exact, and they square down to half as many.'),
+"discrete-cosine-transform": I(plot([lambda x: x if x < 1 else 2 - x if x < 2 else x - 2], 0, 3, h=60, colors=(B,), vlines=[1, 2]),
+    'Mirrored instead of repeated: no jump at the edges.'),
 }

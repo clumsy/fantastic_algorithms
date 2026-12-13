@@ -379,4 +379,6 @@ PAIRS = [
     ('number-theoretic-transform', 'chinese-remainder', 'rebuilding exact coefficients from three primes', 'the primes an exact polynomial product runs in'),
     ('number-theoretic-transform', 'newtons-method', 'the iteration behind power-series inverses', 'Newton on power series, doubling the correct terms'),
     ('number-theoretic-transform', 'walsh-hadamard', 'the same butterfly with plus and minus signs', None),
+    ('discrete-cosine-transform', 'number-theoretic-transform', 'another transform built from the FFT', None),
+    ('discrete-cosine-transform', 'lz77-deflate', 'lossless compression, which JPEG does not attempt', None),
 ]
