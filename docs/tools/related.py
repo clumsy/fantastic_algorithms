@@ -376,4 +376,7 @@ PAIRS = [
     ('private-set-intersection', 'garbled-circuits', 'oblivious transfer, which faster set intersection protocols build on', 'set intersection, a special two-party computation with its own faster protocol'),
     ('private-set-intersection', 'bloom-filter', 'a compact way to publish a large set of blinded items', None),
     ('gsw-homomorphic', 'garbled-circuits', 'computing a circuit on hidden inputs between two parties', 'computing a circuit on encrypted inputs by one party'),
+    ('number-theoretic-transform', 'chinese-remainder', 'rebuilding exact coefficients from three primes', 'the primes an exact polynomial product runs in'),
+    ('number-theoretic-transform', 'newtons-method', 'the iteration behind power-series inverses', 'Newton on power series, doubling the correct terms'),
+    ('number-theoretic-transform', 'walsh-hadamard', 'the same butterfly with plus and minus signs', None),
 ]

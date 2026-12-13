@@ -225,4 +225,5 @@ PREREQS = [
     ('garbled-circuits', 'diffie-hellman', 'the exchange that oblivious transfer is built from'),
     ('private-set-intersection', 'diffie-hellman', 'commutative exponentiation and the hardness it relies on'),
     ('gsw-homomorphic', 'learning-with-errors', 'LWE samples, ciphertext noise and its budget'),
+    ('number-theoretic-transform', 'fft', 'the butterflies and the evaluate-multiply-interpolate scheme'),
 ]

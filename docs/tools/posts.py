@@ -707,4 +707,7 @@ POSTS = [
     ('gsw-homomorphic', 'Multiplying Encrypted Bits: the GSW Scheme',
      'Fully homomorphic encryption with matrices: a ciphertext C with C v = μ G v + e, multiplication as G⁻¹(C₁) C₂, NAND gates that compute anything, why errors multiply in a tree but only add in a chain, and how that makes bootstrapping possible.',
      ['cryptography']),
+    ('number-theoretic-transform', 'The Number-Theoretic Transform',
+     'The FFT modulo a prime c·2^k + 1, where exact roots of unity exist: exact polynomial products, power-series inverses by Newton doubling, division with remainder, and three primes with the Chinese remainder theorem for any modulus.',
+     ['transforms', 'numeric']),
 ]

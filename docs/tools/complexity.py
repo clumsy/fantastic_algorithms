@@ -702,6 +702,9 @@ TEXT = {
 "gsw-homomorphic": (
  "$O(N^2 n)$ per multiplication for ciphertexts of $N \\times (n + 1)$ entries, $N = (n + 1) \\log q$; $O(N m n)$ to encrypt one bit.",
  "$O(N n)$ numbers per encrypted bit: $750 \\times 25$ with the demo's toy parameters, megabytes with secure ones."),
+"number-theoretic-transform": (
+ "$O(n \\log n)$ for a transform and for a product of two polynomials of $n$ terms; $O(n \\log n)$ for an inverse series or a division, a constant number of products; three times that for exact products with three primes.",
+ "$O(n)$: the transform runs in place."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -940,4 +943,5 @@ SHORT = {
 "garbled-circuits": ("$O(G)$ hashes", "$O(G)$"),
 "private-set-intersection": ("$O(n + m)$ exponentiations", "$O(n + m)$"),
 "gsw-homomorphic": ("$O(N^2 n)$ per multiplication", "$O(N n)$ per bit"),
+"number-theoretic-transform": ("$O(n \\log n)$", "$O(n)$"),
 }

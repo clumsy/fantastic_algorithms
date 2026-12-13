@@ -411,4 +411,6 @@ CUES = {
     'Locks that commute: a common item ends up in the same double-locked box.'),
 "gsw-homomorphic": I(plot([lambda x: 2 + 0.3 * x, lambda x: 2 + 2.2 * x], 0, 3, h=70, colors=(B, Rd), hlines=[7.5]),
     'Each multiplication grows the noise; past the line, the bit is lost.'),
+"number-theoretic-transform": I(points([(0.5 + 0.4 * math.cos(2 * math.pi * k / 8), 0.5 + 0.4 * math.sin(2 * math.pi * k / 8)) for k in range(8)], circle=((0.5, 0.5), 0.4), colors={0: Rd, 2: B, 4: Rd, 6: B}, r=4, h=100),
+    'Roots of unity modulo a prime: exact, and they square down to half as many.'),
 }
