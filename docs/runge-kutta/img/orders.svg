@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="560pt" height="315pt" viewBox="0 0 560 315" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M60,270 L530,270" fill="none" stroke="#999999" stroke-width="1"/>
+<path d="M60,15 L60,270" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="60.0" y="290" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">10</text>
+<text x="278.298131949741" y="290" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">100</text>
+<text x="496.5962638994819" y="290" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">1000</text>
+<text x="54" y="25.0" text-anchor="end" font-family="Times,serif" font-size="12" fill="#999999">1</text>
+<text x="54" y="96.42857142857143" text-anchor="end" font-family="Times,serif" font-size="12" fill="#999999">1e-4</text>
+<text x="54" y="167.85714285714286" text-anchor="end" font-family="Times,serif" font-size="12" fill="#999999">1e-8</text>
+<text x="54" y="239.28571428571428" text-anchor="end" font-family="Times,serif" font-size="12" fill="#999999">1e-12</text>
+<text x="300" y="310" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">steps</text>
+<polyline points="60.0,37.4 125.7,43.2 191.4,48.7 257.1,54.2 322.9,59.6 388.6,65.0 454.3,70.4 520.0,75.7" fill="none" stroke="#d63031" stroke-width="2.2"/>
+<circle cx="60.0" cy="37.37159045545053" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<circle cx="125.71428571428572" cy="43.16549298466392" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<circle cx="191.4285714285714" cy="48.71471281630804" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<circle cx="257.1428571428571" cy="54.16936598269174" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<circle cx="322.8571428571428" cy="59.58262311665044" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<circle cx="388.57142857142856" cy="64.97656919672977" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<circle cx="454.2857142857143" cy="70.36119844191026" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<circle cx="520.0" cy="75.74125308991486" r="3.5" fill="#d63031" stroke="#d63031" stroke-width="1"/>
+<text x="388.57142857142856" y="50.97656919672977" text-anchor="end" font-family="Times,serif" font-size="14" fill="#d63031">Euler, slope −1</text>
+<polyline points="60.0,60.3 125.7,74.6 191.4,87.9 257.1,100.3 322.9,112.0 388.6,123.3 454.3,134.4 520.0,145.3" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="60.0" cy="60.284089663751224" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<circle cx="125.71428571428572" cy="74.61620466870576" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<circle cx="191.4285714285714" cy="87.91135243242961" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<circle cx="257.1428571428571" cy="100.31342203193476" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<circle cx="322.8571428571428" cy="112.04065175492174" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<circle cx="388.57142857142856" cy="123.32974259944416" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<circle cx="454.2857142857143" cy="134.36446440211614" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<circle cx="520.0" cy="145.26134715569134" r="3.5" fill="#e67e22" stroke="#e67e22" stroke-width="1"/>
+<text x="388.57142857142856" y="109.32974259944416" text-anchor="end" font-family="Times,serif" font-size="14" fill="#e67e22">midpoint, −2</text>
+<polyline points="60.0,104.1 125.7,127.8 191.4,150.5 257.1,172.7 322.9,194.6 388.6,216.3 454.3,237.9 520.0,259.7" fill="none" stroke="#2962ff" stroke-width="2.2"/>
+<circle cx="60.0" cy="104.10066705881981" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<circle cx="125.71428571428572" cy="127.78583827352081" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<circle cx="191.4285714285714" cy="150.54523597650606" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<circle cx="257.1428571428571" cy="172.74692564005906" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<circle cx="322.8571428571428" cy="194.62236536728983" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<circle cx="388.57142857142856" cy="216.31879811339405" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<circle cx="454.2857142857143" cy="237.94933341195096" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<circle cx="520.0" cy="259.7441619627383" r="3.5" fill="#2962ff" stroke="#2962ff" stroke-width="1"/>
+<text x="388.57142857142856" y="202.31879811339405" text-anchor="end" font-family="Times,serif" font-size="14" fill="#2962ff">RK4, −4</text>
+</svg>

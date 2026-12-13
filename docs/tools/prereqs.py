@@ -232,4 +232,5 @@ PREREQS = [
     ('raft', 'vector-clocks', 'events and messages without a shared clock'),
     ('k-means', 'divide-and-conquer-dp', 'the exact one-dimensional k-means, used to check Lloyd'),
     ('pagerank', 'gauss-jordan', 'the linear system it is the solution of'),
+    ('runge-kutta', 'gaussian-quadrature', 'weighted samples inside an interval, the idea RK4 applies to differential equations'),
 ]

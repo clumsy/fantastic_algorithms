@@ -729,6 +729,9 @@ TEXT = {
 "kd-tree": (
  "$O(n \\log^2 n)$ to build by sorting at every level; a nearest-neighbour query visits $O(\\log n)$ nodes in expectation for random points in a fixed low dimension, approaching $O(n)$ as the dimension grows.",
  "$O(n)$: one node per point."),
+"runge-kutta": (
+ "$s$ evaluations of $f$ per step for an $s$-stage method (4 for RK4, 7 for Dormand-Prince, with the last reused); for error $\\varepsilon$ a method of order $p$ needs about $\\varepsilon^{-1/p}$ steps.",
+ "$O(s d)$ for the slopes of a $d$-dimensional system."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -976,4 +979,5 @@ SHORT = {
 "k-means": ("$O(nkd)$ per iteration", "$O(n + kd)$"),
 "pagerank": ("$O(m)$ per step", "$O(n + m)$"),
 "kd-tree": ("$O(\\log n)$ per query, low dimensions", "$O(n)$"),
+"runge-kutta": ("$s$ slopes per step", "$O(s d)$"),
 }

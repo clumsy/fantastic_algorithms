@@ -734,4 +734,7 @@ POSTS = [
     ('kd-tree', 'k-d Trees',
      'Nearest-neighbour and box queries in a few dimensions: median splits that cycle through the coordinates, a search that skips every subtree beyond a splitting plane farther than the best point, and why it decays to a scan in high dimensions.',
      ['data structures', 'geometry']),
+    ('runge-kutta', 'Runge-Kutta Methods',
+     "Solving y' = f(t, y) step by step: Euler, midpoint and classical RK4 with errors of order 1, 2 and 4, the Dormand-Prince pair that chooses its own steps, stiff problems, and why a symplectic method keeps an orbit's energy when RK4 does not.",
+     ['numeric']),
 ]

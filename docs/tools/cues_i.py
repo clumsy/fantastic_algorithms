@@ -429,4 +429,6 @@ CUES = {
     'Important pages are the ones important pages link to.'),
 "kd-tree": I(grid(["XX.....", "XX.....", "XXXX...", "..XX...", "......."], {"X": B}, h=70),
     "Go to the query's cell; look next door only if the wall is closer than the best so far."),
+"runge-kutta": I(plot([lambda x: math.exp(math.sin(x)), lambda x: 1 + 0.6 * x], 0, 2, h=70, colors=(B, Rd)),
+    'Following only the first slope drifts off; peeking ahead stays on the curve.'),
 }

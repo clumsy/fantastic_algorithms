@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Runge-Kutta Methods</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Runge-Kutta Methods</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../gaussian-quadrature/index.html">Gaussian Quadrature</a>, for weighted samples inside an interval, the idea RK4 applies to differential equations. <a href="../reading-paths.html#runge-kutta">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes Runge-Kutta methods, the standard way to solve an ordinary differential equation $y' = f(t, y)$ numerically: the
+motion of a pendulum or a planet, a chemical reaction, a population, the state of a circuit. Euler's method follows the slope at the start of
+each step and drifts off; Carl Runge (1895) and Wilhelm Kutta (1901) sampled the slope at a few points inside the step and combined them so
+that the errors cancel to high order. The classical fourth-order method, RK4, is a few lines and is accurate enough for most problems, and
+the embedded pairs of Dormand and Prince, behind MATLAB's ode45 and SciPy's default solver, choose their own step sizes. I like these
+methods because a weighted average of four slopes is as accurate as a fourth-order Taylor expansion, without computing a single
+derivative of $f$.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Following the slope at the start of a step is like steering by looking at your feet: the path curves away and you drift. Peek ahead instead: take a trial half step, look at the slope there, try again from the start with that slope, and look at the end too. A weighted average of these few looks cancels the errors of each one, so a step of RK4 is as good as a much smaller step of the naive method.</p>
+
+<h3 id="sampling-the-slope">Sampling the Slope</h3>
+<p>Euler's step is $y_{n+1} = y_n + h f(t_n, y_n)$, which follows the tangent line. Its error per step is $O(h^2)$, so over a fixed interval of
+$1/h$ steps it is $O(h)$: a method of order $1$. The midpoint method takes a half step with Euler, measures the slope there, and uses that
+slope for the whole step, which cancels the $h^2$ term: order $2$. RK4 measures four slopes,
+$$k_1 = f(t, y),\quad k_2 = f(t + \tfrac h2, y + \tfrac h2 k_1),\quad k_3 = f(t + \tfrac h2, y + \tfrac h2 k_2),\quad k_4 = f(t + h, y + h k_3),$$
+and steps by $\tfrac h6 (k_1 + 2k_2 + 2k_3 + k_4)$, which matches the Taylor series of the solution through $h^4$: order $4$. For $f$ that
+does not depend on $y$ this is exactly Simpson's rule. Halving the step divides the error by $2$, $4$ and $16$:</p>
+<img src="img/orders.svg" alt="the error at t = 3 of y' = y cos t against the number of steps from 10 to 1,280 on log scales: Euler's line has slope minus 1, the midpoint method's minus 2 and RK4's minus 4, reaching about 1e-14" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>Each RK4 step costs four evaluations of $f$, but for a given accuracy it needs so many fewer steps that it wins by orders of magnitude.
+The demo's tests measured the ratios $2^{1.00}$, $2^{2.05}$ and $2^{4.02}$.</p>
+
+<h3 id="choosing-the-step">Choosing the Step</h3>
+<p>A fixed step is wasteful when the solution is calm most of the time and fast now and then. An <em>embedded pair</em> computes two answers
+of different orders from the same slopes; their difference estimates the error of the step. If it is above the tolerance, the step is
+rejected and retried with a smaller $h$; either way the next $h$ is scaled by $(\text{tol}/\text{err})^{1/5}$, the factor that would make the
+error just right for a method whose error grows like $h^5$. Dormand and Prince's pair of 1980 uses seven slopes, the last of which is the first
+of the next step, for a fifth-order answer and a fourth-order check. In the tests it met tolerances of $10^{-4}$, $10^{-7}$ and $10^{-10}$ with
+$49$, $147$ and $441$ evaluations of $f$.</p>
+<p>Two kinds of problem need other methods. <em>Stiff</em> equations, with some components decaying much faster than the solution changes,
+force any explicit method to take tiny steps for stability, and implicit methods such as backward differentiation formulas are used instead.
+And long orbits drift: RK4 does not conserve energy, and its error in the energy grows steadily, by a factor of five over five times as many
+steps in the tests. The velocity Verlet method, only of order $2$, is <em>symplectic</em>: it exactly conserves a slightly perturbed energy,
+so its energy error stays bounded forever, which is why molecular dynamics and orbit simulations use it.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>rk4_step(f, t, y, h) {
+  k1 <- f(t, y)
+  k2 <- f(t + h/2, y + h/2 k1)
+  k3 <- f(t + h/2, y + h/2 k2)
+  k4 <- f(t + h, y + h k3)
+  return y + h/6 (k1 + 2 k2 + 2 k3 + k4)
+}
+
+adaptive(f, t0, y0, t1, tol) {
+  while t < t1 {
+    y5, y4 <- the two answers of an embedded pair for step h
+    err <- |y5 - y4| / tol
+    if err <= 1: t <- t + h; y <- y5               // accept
+    h <- h * clamp(0.9 err^(-1/5), 0.2, 5)
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$s$ slopes per step" data-memory="$O(s d)$">
+<li><strong>Time:</strong> $s$ evaluations of $f$ per step for an $s$-stage method (4 for RK4, 7 for Dormand-Prince, with the last reused); for error $\varepsilon$ a method of order $p$ needs about $\varepsilon^{-1/p}$ steps.</li>
+<li><strong>Memory:</strong> $O(s d)$ for the slopes of a $d$-dimensional system.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>A planet on an elliptic orbit, integrated with a fixed step by each method. Pick a step size and a number of orbits: Euler spirals outwards,
+RK4 stays close for a long time, and Verlet keeps its energy over any number of orbits.</p>
+
+<script>
+
+// BEGIN core
+// Runge-Kutta methods for y' = f(t, y): a step samples the slope at a few points inside the step and combines them
+// so that the error per step is O(h^(p+1)), and over a fixed interval O(h^p). Euler is order 1, the midpoint method 2,
+// the classical RK4 of Runge (1895) and Kutta (1901) order 4. An embedded pair (Dormand and Prince, 1980) computes a
+// 5th- and a 4th-order answer from the same slopes; their difference estimates the error and sets the next step size.
+// Vectors are arrays; f returns an array.
+const axpy = (y, h, k) => y.map((v, i) => v + h * k[i]);
+function eulerStep(f, t, y, h) { return axpy(y, h, f(t, y)); }
+function midpointStep(f, t, y, h) { const k1 = f(t, y); return axpy(y, h, f(t + h / 2, axpy(y, h / 2, k1))); }
+function rk4Step(f, t, y, h) {
+    const k1 = f(t, y), k2 = f(t + h / 2, axpy(y, h / 2, k1)), k3 = f(t + h / 2, axpy(y, h / 2, k2)), k4 = f(t + h, axpy(y, h, k3));
+    return y.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+}
+// a fixed-step integration from t0 to t1 in n steps; returns the end value and the number of slope evaluations
+function integrate(step, evals, f, t0, y0, t1, n) { let y = y0.slice(); const h = (t1 - t0) / n; for (let k = 0; k < n; k++) y = step(f, t0 + k * h, y, h); return { y, evals: evals * n }; }
+// the Dormand-Prince 5(4) pair, the default of MATLAB's ode45 and SciPy's RK45
+const DP_A = [[], [1 / 5], [3 / 40, 9 / 40], [44 / 45, -56 / 15, 32 / 9], [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729], [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656], [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84]];
+const DP_C = [0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1];
+const DP_B5 = [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84, 0];
+const DP_B4 = [5179 / 57600, 0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40];
+function rk45(f, t0, y0, t1, tol = 1e-8, h = (t1 - t0) / 100) {
+    let t = t0, y = y0.slice(), evals = 0, accepted = 0, rejected = 0;
+    const path = [[t, y.slice()]];
+    while (t < t1) {
+        if (t + h > t1) h = t1 - t;
+        const k = [];
+        for (let s = 0; s < 7; s++) { let ys = y.slice(); for (let j = 0; j < s; j++) ys = axpy(ys, h * DP_A[s][j], k[j]); k.push(f(t + DP_C[s] * h, ys)); }
+        evals += 7;
+        const y5 = y.map((v, i) => v + h * DP_B5.reduce((a, b, s) => a + b * k[s][i], 0)), y4 = y.map((v, i) => v + h * DP_B4.reduce((a, b, s) => a + b * k[s][i], 0));
+        const err = Math.sqrt(y5.reduce((a, v, i) => a + ((v - y4[i]) / (tol * (1 + Math.abs(v)))) ** 2, 0) / y.length);
+        if (err <= 1) { t += h; y = y5; accepted++; path.push([t, y.slice()]); } else rejected++;
+        h *= Math.min(5, Math.max(0.2, 0.9 * Math.pow(err || 1e-10, -1 / 5)));   // the step that would make err about 1
+    }
+    return { y, evals, accepted, rejected, path };
+}
+// velocity Verlet for x'' = a(x): not more accurate per step than RK4, but symplectic, so the energy of an orbit
+// oscillates instead of drifting
+function verlet(a, x0, v0, h, n) {
+    let x = x0.slice(), v = v0.slice(), acc = a(x);
+    for (let k = 0; k < n; k++) { const vh = axpy(v, h / 2, acc); x = axpy(x, h, vh); acc = a(x); v = axpy(vh, h / 2, acc); }
+    return { x, v };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function rkRun() {
+    const h = Number(document.getElementById('rkh').value), orbits = Number(document.getElementById('rkn').value), out = document.getElementById('rkout');
+    const acc = x => { const r3 = Math.pow(x[0] * x[0] + x[1] * x[1], 1.5); return [-x[0] / r3, -x[1] / r3]; }, energy = s => (s[2] * s[2] + s[3] * s[3]) / 2 - 1 / Math.hypot(s[0], s[1]);
+    const rkf = (t, s) => { const a = acc([s[0], s[1]]); return [s[2], s[3], a[0], a[1]]; };
+    const s0 = [1, 0, 0, 1.2], E0 = energy(s0), a = 1 / (2 / 1 - 1.44), period = 2 * Math.PI * Math.pow(a, 1.5), n = Math.round(orbits * period / h);
+    const W = 480, H = 300, sc = 34, X = x => 300 + x * sc, Y = y => 150 - y * sc;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="orbits"><circle cx="' + X(0) + '" cy="' + Y(0) + '" r="5" fill="darkorange"/>';
+    const notes = [];
+    for (const [name, col] of [['Euler', '#d63031'], ['RK4', '#2962ff'], ['Verlet', '#2e7d32']]) {
+        let s = s0.slice(), pts = [], every = Math.max(1, Math.floor(n / 1500));
+        for (let k = 0; k < n; k++) {
+            if (name === 'Verlet') { const v = verlet(acc, [s[0], s[1]], [s[2], s[3]], h, 1); s = [...v.x, ...v.v]; }
+            else s = (name === 'Euler' ? eulerStep : rk4Step)(rkf, k * h, s, h);
+            if (k % every === 0) pts.push(X(s[0]).toFixed(1) + ',' + Y(s[1]).toFixed(1));
+            if (!Number.isFinite(s[0]) || Math.hypot(s[0], s[1]) > 20) break;
+        }
+        svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="1" stroke-opacity="0.8"/>';
+        notes.push(name + ': energy error ' + (Number.isFinite(energy(s)) ? Math.abs(energy(s) - E0).toExponential(1) : 'unbounded'));
+    }
+    out.innerHTML = svg + '</svg><p>' + escapeHtml(n.toLocaleString('en-US') + ' steps of ' + h + ' for ' + orbits + (orbits === 1 ? ' orbit' : ' orbits') + '. ' + notes.join('; ') + '.') + '</p>';
+}
+
+</script>
+<div id="demo">
+  step <select id="rkh" onchange="rkRun()"><option>0.01</option><option selected>0.05</option><option>0.2</option></select>
+  orbits <select id="rkn" onchange="rkRun()"><option>1</option><option selected>10</option><option>100</option></select>
+  <button onClick="rkRun()">Integrate</button>
+  <div id="rkout"></div>
+</div>
+<script>
+rkRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/BF01446807">Über die numerische Auflösung von Differentialgleichungen</a> - Runge (1895), Mathematische Annalen.</li>
+<li><a rel="external" href="https://doi.org/10.1016/0771-050X(80)90013-3">A Family of Embedded Runge-Kutta Formulae</a> - Dormand and Prince (1980), Journal of Computational and Applied Mathematics.</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-3-540-78862-1">Solving Ordinary Differential Equations I: Nonstiff Problems</a> - Hairer, Nørsett and Wanner (second edition, 1993).</li>
+<li><a rel="external" href="https://doi.org/10.1017/S0962492902000144">Geometric Numerical Integration Illustrated by the Störmer-Verlet Method</a> - Hairer, Lubich and Wanner (2003), Acta Numerica.</li>
+<li class="related"><a href="../newtons-method/index.html">Newton's Method</a> - the other basic tool of numerical analysis, for equations instead of differential equations.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><line x1="12.0" y1="60.0" x2="208.0" y2="60.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,60.0 13.6,59.5 15.3,59.0 16.9,58.5 18.5,58.0 20.2,57.5 21.8,56.9 23.4,56.4 25.1,55.9 26.7,55.3 28.3,54.7 30.0,54.2 31.6,53.6 33.2,53.0 34.9,52.4 36.5,51.8 38.1,51.2 39.8,50.6 41.4,50.0 43.0,49.4 44.7,48.7 46.3,48.1 47.9,47.5 49.6,46.8 51.2,46.1 52.8,45.5 54.5,44.8 56.1,44.1 57.7,43.5 59.4,42.8 61.0,42.1 62.6,41.4 64.3,40.7 65.9,40.0 67.5,39.3 69.2,38.6 70.8,37.9 72.4,37.2 74.1,36.5 75.7,35.8 77.3,35.1 79.0,34.4 80.6,33.7 82.2,33.0 83.9,32.3 85.5,31.6 87.1,30.9 88.8,30.2 90.4,29.5 92.0,28.8 93.7,28.1 95.3,27.4 96.9,26.7 98.6,26.1 100.2,25.4 101.8,24.8 103.5,24.1 105.1,23.5 106.7,22.8 108.4,22.2 110.0,21.6 111.6,21.0 113.3,20.4 114.9,19.8 116.5,19.3 118.2,18.7 119.8,18.2 121.4,17.6 123.1,17.1 124.7,16.6 126.3,16.1 128.0,15.7 129.6,15.2 131.2,14.8 132.9,14.3 134.5,13.9 136.1,13.5 137.8,13.2 139.4,12.8 141.0,12.5 142.7,12.2 144.3,11.9 145.9,11.6 147.6,11.4 149.2,11.1 150.8,10.9 152.5,10.7 154.1,10.6 155.7,10.4 157.4,10.3 159.0,10.2 160.6,10.1 162.3,10.1 163.9,10.0 165.5,10.0 167.2,10.0 168.8,10.0 170.4,10.1 172.1,10.2 173.7,10.2 175.3,10.4 177.0,10.5 178.6,10.7 180.2,10.8 181.9,11.0 183.5,11.3 185.1,11.5 186.8,11.8 188.4,12.0 190.0,12.3 191.7,12.7 193.3,13.0 194.9,13.4 196.6,13.7 198.2,14.1 199.8,14.5 201.5,15.0 203.1,15.4 204.7,15.9 206.4,16.4 208.0,16.9" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="12.0,60.0 13.6,59.7 15.3,59.4 16.9,59.1 18.5,58.8 20.2,58.5 21.8,58.3 23.4,58.0 25.1,57.7 26.7,57.4 28.3,57.1 30.0,56.8 31.6,56.5 33.2,56.2 34.9,55.9 36.5,55.6 38.1,55.3 39.8,55.1 41.4,54.8 43.0,54.5 44.7,54.2 46.3,53.9 47.9,53.6 49.6,53.3 51.2,53.0 52.8,52.7 54.5,52.4 56.1,52.1 57.7,51.9 59.4,51.6 61.0,51.3 62.6,51.0 64.3,50.7 65.9,50.4 67.5,50.1 69.2,49.8 70.8,49.5 72.4,49.2 74.1,48.9 75.7,48.7 77.3,48.4 79.0,48.1 80.6,47.8 82.2,47.5 83.9,47.2 85.5,46.9 87.1,46.6 88.8,46.3 90.4,46.0 92.0,45.7 93.7,45.5 95.3,45.2 96.9,44.9 98.6,44.6 100.2,44.3 101.8,44.0 103.5,43.7 105.1,43.4 106.7,43.1 108.4,42.8 110.0,42.5 111.6,42.2 113.3,42.0 114.9,41.7 116.5,41.4 118.2,41.1 119.8,40.8 121.4,40.5 123.1,40.2 124.7,39.9 126.3,39.6 128.0,39.3 129.6,39.0 131.2,38.8 132.9,38.5 134.5,38.2 136.1,37.9 137.8,37.6 139.4,37.3 141.0,37.0 142.7,36.7 144.3,36.4 145.9,36.1 147.6,35.8 149.2,35.6 150.8,35.3 152.5,35.0 154.1,34.7 155.7,34.4 157.4,34.1 159.0,33.8 160.6,33.5 162.3,33.2 163.9,32.9 165.5,32.6 167.2,32.4 168.8,32.1 170.4,31.8 172.1,31.5 173.7,31.2 175.3,30.9 177.0,30.6 178.6,30.3 180.2,30.0 181.9,29.7 183.5,29.4 185.1,29.2 186.8,28.9 188.4,28.6 190.0,28.3 191.7,28.0 193.3,27.7 194.9,27.4 196.6,27.1 198.2,26.8 199.8,26.5 201.5,26.2 203.1,26.0 204.7,25.7 206.4,25.4 208.0,25.1" fill="none" stroke="red" stroke-width="1.8"/></svg><figcaption>Following only the first slope drifts off; peeking ahead stays on the curve.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

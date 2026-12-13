@@ -392,4 +392,5 @@ PAIRS = [
     ('kd-tree', 'closest-pair', 'the closest pair, another nearest-neighbour question in the plane', 'nearest neighbours of arbitrary queries'),
     ('kd-tree', 'bk-tree', 'nearest neighbours under edit distance, with no coordinates to split on', 'nearest neighbours by splitting coordinates'),
     ('kd-tree', 'johnson-lindenstrauss', 'reducing the dimension before searching', None),
+    ('runge-kutta', 'newtons-method', 'the other basic tool of numerical analysis, for equations instead of differential equations', None),
 ]
