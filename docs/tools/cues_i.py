@@ -415,4 +415,6 @@ CUES = {
     'Roots of unity modulo a prime: exact, and they square down to half as many.'),
 "discrete-cosine-transform": I(plot([lambda x: x if x < 1 else 2 - x if x < 2 else x - 2], 0, 3, h=60, colors=(B,), vlines=[1, 2]),
     'Mirrored instead of repeated: no jump at the edges.'),
+"haar-wavelet": I(bars([6, 6, 2, 7, 1, 1, 1, 3], hi={0: B, 1: B, 2: B, 3: B, 7: O}),
+    'Averages at half resolution, and differences that vanish where nothing changes.'),
 }

@@ -713,4 +713,7 @@ POSTS = [
     ('discrete-cosine-transform', 'The Discrete Cosine Transform',
      "The transform inside JPEG and MP3: cosines symmetric at both ends, why mirroring instead of repeating puts a smooth block's energy into a few coefficients, one FFT to compute it, and quantising 8 × 8 blocks.",
      ['transforms', 'numeric']),
+    ('haar-wavelet', 'The Haar Wavelet Transform',
+     'Averages and differences, repeated on the averages: an orthonormal transform in fewer than 2N operations whose coefficients are local in time and scale, so jumps cost a few coefficients, and thresholding removes noise while keeping edges sharp.',
+     ['transforms', 'numeric']),
 ]

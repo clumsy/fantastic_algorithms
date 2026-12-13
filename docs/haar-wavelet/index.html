@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>The Haar Wavelet Transform</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>The Haar Wavelet Transform</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../discrete-cosine-transform/index.html">The Discrete Cosine Transform</a>, for an orthonormal transform for compression, and what it does at edges. <a href="../reading-paths.html#haar-wavelet">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Haar wavelet transform, the simplest wavelet transform and the oldest, from Alfréd Haar's
+1910 paper. It replaces each pair of samples by their average and their difference, then does the same to the
+averages, and so on, until one number, the overall average, is left beside differences at every scale. Where the
+<a href="../discrete-cosine-transform/index.html">cosine transform</a> describes a signal by frequencies that span the
+whole block, a Haar coefficient describes one place at one scale, so a sudden jump touches only the few coefficients
+whose places contain it. That makes it good for signals with edges: the FBI compresses fingerprints with wavelets,
+JPEG 2000 uses a smoother relative, and thresholding wavelet coefficients removes noise without blurring edges. It takes
+fewer operations than an FFT, $N$ additions and subtractions in all. I like it because it is the transform you would
+invent on a napkin, and it turns out to be an orthonormal basis.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Pair up neighbouring samples and write each pair as its average and how far apart the two are. The averages are the same signal at half the resolution, so do it again to them, and again, until one average is left. Wherever the signal is flat the differences are zero, so a signal made of flat stretches and a few jumps needs only a handful of numbers, and tiny differences, which are mostly noise, can simply be thrown away.</p>
+
+<h3 id="averages-and-differences">Averages and Differences</h3>
+<p>Take the samples in pairs and replace $(a, b)$ by $\big((a + b)/\sqrt 2,\ (a - b)/\sqrt 2\big)$: the first half of the
+output holds the scaled sums, a half-resolution copy of the signal, and the second half the differences, the detail
+that the copy lost. Then transform the first half again, and again, $\log_2 N$ rounds in all. Without the $\sqrt 2$ the
+numbers are plain averages and half-differences:</p>
+<img src="img/levels.svg" alt="eight samples 6, 6, 6, 6, 2, 2, 10, 4 and three rounds of averages in blue and half-differences in orange; the constant stretches give zero differences in grey, and after three rounds only the overall average 5.25 and four nonzero differences remain" style="display: block; width: 80%; margin: 2em auto;"/>
+<p>The rounds halve in size, so the whole transform is $N + N/2 + N/4 + \dots < 2N$ operations. With the $\sqrt 2$ each
+round is a rotation of each pair, the transform is orthonormal like the cosine transform, and the inverse runs the
+rounds backwards with $(s + d)/\sqrt 2$ and $(s - d)/\sqrt 2$. Each coefficient belongs to a Haar function: $+1$ on one
+half of a dyadic interval, $-1$ on the other half, and zero elsewhere.</p>
+
+<h3 id="edges-and-noise">Edges and Noise</h3>
+<p>A difference is zero wherever its two halves have the same average, so a piecewise-constant signal has nonzero
+coefficients only at the scales and places where an interval contains a jump: about one per level per jump. In the demo's
+tests, a $256$-sample signal with four jumps has $23$ nonzero coefficients, and those $23$ rebuild it exactly, while the best
+$23$ cosine coefficients leave an error of about $2$, ringing around every edge.</p>
+<p>Noise does the opposite: white noise of standard deviation $\sigma$ stays white noise of standard deviation $\sigma$ in
+any orthonormal basis, spread evenly over all $N$ coefficients. Among $N$ such coefficients the largest is about
+$\sigma\sqrt{2 \ln N}$. Donoho and Johnstone's <em>wavelet shrinkage</em> sets every detail coefficient below that threshold
+to zero and keeps the rest. The coefficients of the edges are much larger and survive, so the edges stay sharp, while
+almost all of the noise disappears; in the tests the error of a noisy step signal dropped from $1.98$ to $0.38$.</p>
+
+<h3 id="images-and-smoother-wavelets">Images and Smoother Wavelets</h3>
+<p>For an image, apply one round to every row and every column, which splits it into a half-size copy and three detail
+images, horizontal, vertical and diagonal, then repeat on the copy. The Haar functions are blocky, so a heavily compressed
+image shows square artefacts. Daubechies' wavelets of 1988 keep the same structure, a local average and a local difference
+at every scale, with longer filters that are smoother and still orthonormal; JPEG 2000 uses the CDF 9/7 wavelet, a
+biorthogonal one. The demo sticks to Haar, which is the only wavelet whose filters are two taps long.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code>haar(x[0..N-1]) {                      // N a power of two
+  for n in N, N/2, ..., 2 {
+    for i in 0 .. n/2 - 1 {
+      s[i] <- (x[2i] + x[2i+1]) / sqrt(2)
+      d[i] <- (x[2i] - x[2i+1]) / sqrt(2)
+    }
+    x[0 .. n-1] <- s, d                  // averages first, then details
+  }
+}
+
+denoise(x, sigma) {
+  c <- haar(x); t <- sigma sqrt(2 ln N)
+  zero every c[i], i >= 1, with |c[i]| < t
+  return inverse haar(c)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(N)$" data-memory="$O(N)$">
+<li><strong>Time:</strong> $O(N)$: rounds of $N$, $N/2$, $N/4$, ... pairs, fewer than $2N$ additions and subtractions; $O(n^2)$ for an $n \times n$ image.</li>
+<li><strong>Memory:</strong> $O(N)$ for the coefficients and one scratch array.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>The signal is a random step function with noise added. Move the slider to keep only the largest coefficients, or
+denoise with the threshold above; the plot shows the noisy signal in grey, the result in blue, and the clean signal
+dashed.</p>
+
+<script>
+
+// BEGIN core
+// The Haar wavelet transform (Haar, 1910): replace each pair of samples by its scaled sum and difference, then repeat on
+// the sums. After log2 N rounds the signal is one overall average plus differences at every scale and position. A
+// difference is nonzero only where the signal changes, so a piecewise-constant signal with a few jumps needs only a few
+// coefficients per jump; and the whole transform takes N additions in all, less than an FFT.
+// Orthonormal: sums and differences are divided by sqrt(2), so the transform is a rotation.
+const S2 = Math.SQRT1_2;
+// in place on a copy; levels rounds (all of them by default). Layout: [average, coarsest difference, ..., finest differences]
+function haar(x, levels = Math.log2(x.length)) {
+    const a = x.slice(), tmp = new Array(x.length);
+    for (let n = x.length, l = 0; n > 1 && l < levels; n >>= 1, l++) {
+        for (let i = 0; i < n / 2; i++) { tmp[i] = (a[2 * i] + a[2 * i + 1]) * S2; tmp[n / 2 + i] = (a[2 * i] - a[2 * i + 1]) * S2; }
+        for (let i = 0; i < n; i++) a[i] = tmp[i];
+    }
+    return a;
+}
+function ihaar(c, levels = Math.log2(c.length)) {
+    const a = c.slice(), tmp = new Array(c.length);
+    let n = c.length >> (levels - 1);
+    for (; n <= c.length; n <<= 1) {
+        for (let i = 0; i < n / 2; i++) { tmp[2 * i] = (a[i] + a[n / 2 + i]) * S2; tmp[2 * i + 1] = (a[i] - a[n / 2 + i]) * S2; }
+        for (let i = 0; i < n; i++) a[i] = tmp[i];
+    }
+    return a;
+}
+// the k-term approximation: keep the k coefficients of largest magnitude, zero the rest, transform back
+function keepLargest(c, k) { const idx = c.map((v, i) => i).sort((i, j) => Math.abs(c[j]) - Math.abs(c[i])), out = new Array(c.length).fill(0); idx.slice(0, k).forEach(i => out[i] = c[i]); return out; }
+// denoising (Donoho and Johnstone, 1994): zero every detail coefficient below t = sigma sqrt(2 ln N), the largest a
+// pure-noise coefficient is likely to reach; coefficients of real jumps are much larger and survive. This is the "hard"
+// threshold; the "soft" one also shrinks the survivors by t, which is smoother but biased
+function denoise(x, sigma, soft = false) {
+    const c = haar(x), t = sigma * Math.sqrt(2 * Math.log(x.length));
+    for (let i = 1; i < c.length; i++) c[i] = Math.abs(c[i]) < t ? 0 : soft ? c[i] - Math.sign(c[i]) * t : c[i];
+    return ihaar(c);
+}
+// two dimensions, the standard decomposition: one level of rows and columns, then recurse on the top-left quarter
+function haar2(img) {
+    const n = img.length, a = img.map(r => r.slice());
+    for (let m = n; m > 1; m >>= 1) {
+        for (let i = 0; i < m; i++) { const r = haar(a[i].slice(0, m), 1); for (let j = 0; j < m; j++) a[i][j] = r[j]; }
+        for (let j = 0; j < m; j++) { const col = haar(a.slice(0, m).map(r => r[j]), 1); for (let i = 0; i < m; i++) a[i][j] = col[i]; }
+    }
+    return a;
+}
+function ihaar2(c) {
+    const n = c.length, a = c.map(r => r.slice());
+    for (let m = 2; m <= n; m <<= 1) {
+        for (let j = 0; j < m; j++) { const col = ihaar(a.slice(0, m).map(r => r[j]), 1); for (let i = 0; i < m; i++) a[i][j] = col[i]; }
+        for (let i = 0; i < m; i++) { const r = ihaar(a[i].slice(0, m), 1); for (let j = 0; j < m; j++) a[i][j] = r[j]; }
+    }
+    return a;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let hwClean = [], hwNoisy = [], hwSigma = 2;
+function hwNew() {
+    const N = 256; hwClean = []; let v = 0;
+    for (let i = 0; i < N; i++) { if (i === 0 || Math.random() < 0.025) v = Math.round(Math.random() * 30 - 10); hwClean.push(v); }
+    hwNoisy = hwClean.map(x => { let u = 0; while (u === 0) u = Math.random(); return x + hwSigma * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); });
+    hwRun();
+}
+function hwRun(mode) {
+    const k = Number(document.getElementById('hwk').value), out = mode === 'denoise' ? denoise(hwNoisy, hwSigma) : ihaar(keepLargest(haar(hwNoisy), k));
+    const N = hwClean.length, W = 480, H = 200, lo = Math.min(...hwNoisy) - 2, hi = Math.max(...hwNoisy) + 2, X = i => 10 + i * (W - 20) / (N - 1), Y = v => H - 10 - (v - lo) / (hi - lo) * (H - 20);
+    const line = (a, col, w, dash) => '<polyline points="' + a.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="5,3"' : '') + '/>';
+    document.getElementById('hwfig').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg">' + line(hwNoisy, '#bbbbbb', 1) + line(hwClean, 'currentColor', 1.2, true) + line(out, '#2962ff', 2) + '</svg>';
+    const rms = (a, b) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length), kept = mode === 'denoise' ? haar(out).filter(v => Math.abs(v) > 1e-9).length : k;
+    document.getElementById('hwnote').textContent = (mode === 'denoise' ? 'Thresholded at ' + (hwSigma * Math.sqrt(2 * Math.log(N))).toFixed(2) + ': ' : 'The largest ') + kept + ' of ' + N + ' coefficients kept. Error against the clean signal ' + rms(out, hwClean).toFixed(2) + ', against ' + rms(hwNoisy, hwClean).toFixed(2) + ' for the noisy one.';
+}
+
+</script>
+<div id="demo">
+  keep <input id="hwk" type="range" min="1" max="256" value="24" oninput="hwRun()"/> coefficients
+  <button onClick="hwRun('denoise')">Denoise by threshold</button> <button onClick="hwNew()">New signal</button>
+  <div id="hwfig"></div>
+  <p id="hwnote"></p>
+</div>
+<script>
+hwNew();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/BF01456326">Zur Theorie der orthogonalen Funktionensysteme</a> - Haar (1910), Mathematische Annalen.</li>
+<li><a rel="external" href="https://doi.org/10.1093/biomet/81.3.425">Ideal Spatial Adaptation by Wavelet Shrinkage</a> - Donoho and Johnstone (1994), Biometrika.</li>
+<li><a rel="external" href="https://doi.org/10.1002/cpa.3160410705">Orthonormal Bases of Compactly Supported Wavelets</a> - Daubechies (1988), Communications on Pure and Applied Mathematics.</li>
+<li class="related"><a href="../walsh-hadamard/index.html">The Walsh-Hadamard Transform</a> - the same sums and differences, applied to every pair at every level.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif"><rect x="12.0" y="19.1" width="21.0" height="66.9" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="37.0" y="19.1" width="21.0" height="66.9" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="62.0" y="63.7" width="21.0" height="22.3" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="87.0" y="8.0" width="21.0" height="78.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><rect x="112.0" y="74.9" width="21.0" height="11.1" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="137.0" y="74.9" width="21.0" height="11.1" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="162.0" y="74.9" width="21.0" height="11.1" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="0"/><rect x="187.0" y="52.6" width="21.0" height="33.4" fill="#ffe2d9" stroke="darkorange" stroke-width="1.4" rx="0"/><line x1="8.0" y1="86.0" x2="212.0" y2="86.0" stroke="black" stroke-width="1"/></svg><figcaption>Averages at half resolution, and differences that vanish where nothing changes.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -708,6 +708,9 @@ TEXT = {
 "discrete-cosine-transform": (
  "$O(N \\log N)$ with one complex FFT of length $N$, against $O(N^2)$ from the definition; $O(n^2 \\log n)$ for an $n \\times n$ image by rows and columns, linear in the pixels for JPEG's fixed $8 \\times 8$ blocks.",
  "$O(N)$ for the FFT's arrays."),
+"haar-wavelet": (
+ "$O(N)$: rounds of $N$, $N/2$, $N/4$, ... pairs, fewer than $2N$ additions and subtractions; $O(n^2)$ for an $n \\times n$ image.",
+ "$O(N)$ for the coefficients and one scratch array."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -948,4 +951,5 @@ SHORT = {
 "gsw-homomorphic": ("$O(N^2 n)$ per multiplication", "$O(N n)$ per bit"),
 "number-theoretic-transform": ("$O(n \\log n)$", "$O(n)$"),
 "discrete-cosine-transform": ("$O(N \\log N)$", "$O(N)$"),
+"haar-wavelet": ("$O(N)$", "$O(N)$"),
 }
