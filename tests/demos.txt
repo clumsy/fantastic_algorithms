@@ -223,3 +223,4 @@ runge-kutta|R.push(document.getElementById('rkout').innerText.replace(/[0-9.]+e[
 nelder-mead|R.push(document.getElementById('nmnote').textContent);nmStep(1000);R.push(document.getElementById('nmnote').textContent)
 dithering|R.push(document.getElementById('dinote').textContent);diRun('threshold');R.push(document.getElementById('dinote').textContent);diRun('ordered');R.push(document.getElementById('dinote').textContent)
 seam-carving|R.push(document.getElementById('scnote').textContent);document.getElementById('sck').value='100';scRun();R.push(document.getElementById('scnote').textContent)
+flood-fill|R.push(document.getElementById('ffnote').textContent.replace(/[0-9,]+/g,'N'));ffClickAt(5,5);R.push(document.getElementById('ffnote').textContent.replace(/[0-9,]+/g,'N'))

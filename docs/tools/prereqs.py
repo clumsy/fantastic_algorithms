@@ -234,4 +234,5 @@ PREREQS = [
     ('pagerank', 'gauss-jordan', 'the linear system it is the solution of'),
     ('runge-kutta', 'gaussian-quadrature', 'weighted samples inside an interval, the idea RK4 applies to differential equations'),
     ('seam-carving', 'dynamic-programming', 'filling a table from the cells above and tracing back'),
+    ('flood-fill', 'bfs-dfs', 'graph search with an explicit stack or queue'),
 ]

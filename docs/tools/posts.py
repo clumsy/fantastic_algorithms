@@ -746,4 +746,7 @@ POSTS = [
     ('seam-carving', 'Seam Carving',
      'Resizing an image by removing the connected top-to-bottom path of least detail, again and again: gradient energy, the O(WH) dynamic program for the cheapest seam, carving and enlarging, and where it breaks.',
      ['dynamic programming', 'graphs']),
+    ('flood-fill', 'Flood Fill',
+     "The paint bucket: recolouring a connected region with a stack or a queue of pixels instead of deep recursion, 4- and 8-connectivity, Heckbert's scanline fill that pushes whole runs, and labelling every region in two passes with union-find.",
+     ['graphs']),
 ]

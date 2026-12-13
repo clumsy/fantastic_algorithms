@@ -399,4 +399,6 @@ PAIRS = [
     ('dithering', 'low-discrepancy', 'evenly spread points, the goal of a good dither pattern', None),
     ('seam-carving', 'dijkstra', 'a cheapest path in a general graph, which a seam is in a very simple one', None),
     ('seam-carving', 'dithering', 'another image algorithm that works pixel by pixel in a fixed order', None),
+    ('flood-fill', 'union-find', 'merging labels into regions', 'counting the regions of an image'),
+    ('flood-fill', 'seam-carving', 'another image algorithm on the grid of pixels', None),
 ]

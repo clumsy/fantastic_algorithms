@@ -437,4 +437,6 @@ CUES = {
     'Half the pixels white: grey from a distance.'),
 "seam-carving": I(grid(["..X...", "...X..", "..X...", ".X....", "..X..."], {"X": Rd}, h=70),
     'One pixel per row, each next to the one above, through the least detail.'),
+"flood-fill": I(grid(["#######", "#XXX#.#", "#X#XX.#", "#XXX#.#", "#######"], {"#": "#37474f", "X": B}, h=70),
+    'Spread to every touching pixel of the same colour, up to the walls.'),
 }

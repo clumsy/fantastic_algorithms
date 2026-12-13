@@ -741,6 +741,9 @@ TEXT = {
 "seam-carving": (
  "$O(WH)$ for the energy and for the cheapest seam of a $W \\times H$ image; $O(kWH)$ to remove $k$ seams, recomputing after each.",
  "$O(WH)$ for the table of cumulative costs and the back pointers."),
+"flood-fill": (
+ "$O(A)$ for a region of $A$ pixels with a stack, a queue or scanlines; $O(WH \\, \\alpha(WH))$ to label every region of a $W \\times H$ image in two passes.",
+ "$O(A)$ for the stack in the worst case, much less for the scanline fill's runs; $O(WH)$ labels for labelling."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -992,4 +995,5 @@ SHORT = {
 "nelder-mead": ("1 or 2 evaluations per step", "$O(n^2)$"),
 "dithering": ("$O(1)$ per pixel", "a row of errors"),
 "seam-carving": ("$O(WH)$ per seam", "$O(WH)$"),
+"flood-fill": ("$O(A)$", "$O(A)$"),
 }
