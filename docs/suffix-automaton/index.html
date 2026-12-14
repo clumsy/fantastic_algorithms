@@ -45,7 +45,7 @@ because states are not substrings but classes of them, grouped by where
 they end, and that one idea is what keeps the automaton small.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Substrings that always end in the same places behave alike: whatever can follow one can follow the others. So group them, and let each group be one state of an automaton that reads a word one character at a time. A string of length n has about n²/2 substrings but only about 2n such groups, so the automaton stays small, and reading a word through it answers whether and how often it occurs.</p>
+<p data-cue="0">Substrings that always end in the same places behave alike: whatever can follow one can follow the others. So group them, and let each group be one state of an automaton that reads a word one character at a time. A string of length <span class="maths"><var>n</var></span> has about <span class="maths"><var>n</var>²/2</span> substrings but only about <span class="maths">2<var>n</var></span> such groups, so the automaton stays small, and reading a word through it answers whether and how often it occurs.</p>
 
 <h3 id="end-positions">End Positions</h3>
 <p>Every substring of $s$ ends at some set of positions. In

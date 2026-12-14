@@ -10,7 +10,8 @@ a drawing in a section whose figure stays in the text. Without an anchor, a cue 
 of its section, a moved figure beside the paragraph that introduces it.
 
 The cues live in cues_rich.py and cues_r1.py, cues_r2.py, ..., split by the order of posts.py only to keep the
-files short; every post appears in exactly one of them.
+files short; every post appears in exactly one of them. cues_x1.py, cues_x2.py, ... add more cues to posts already
+listed, for sections the first files left without a picture.
 """
 import glob
 import importlib
@@ -22,3 +23,8 @@ for _f in ["cues_rich"] + sorted((os.path.basename(f)[:-3] for f in glob.glob(os
     for _slug, _cues in importlib.import_module(_f).CUES.items():
         assert _slug not in CUES, _slug
         CUES[_slug] = list(_cues)
+for _f in sorted((os.path.basename(f)[:-3] for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cues_x[0-9]*.py"))),
+                 key=lambda m: int(m[6:])):
+    for _slug, _cues in importlib.import_module(_f).CUES.items():
+        assert _slug in CUES, _slug
+        CUES[_slug] = CUES[_slug] + list(_cues)

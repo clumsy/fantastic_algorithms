@@ -49,7 +49,7 @@ as the "master method". Several posts here end with such a recurrence:
 because one picture of the recursion tree explains all three cases.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Draw the recursive calls as a tree and add up the work level by level. Each level has a times more calls, each on a problem b times smaller, so the level totals form a geometric series. Either they grow towards the leaves, and the number of leaves sets the answer; or they stay level, and the answer is one level's work times the number of levels; or they shrink, and the top call's own work is the answer.</p>
+<p data-cue="0">Draw the recursive calls as a tree and add up the work level by level. Each level has <span class="maths"><var>a</var></span> times more calls, each on a problem <span class="maths"><var>b</var></span> times smaller, so the level totals form a geometric series. Either they grow towards the leaves, and the number of leaves sets the answer; or they stay level, and the answer is one level's work times the number of levels; or they shrink, and the top call's own work is the answer.</p>
 
 <h3 id="the-recursion-tree">The Recursion Tree</h3>
 <p>Draw the calls as a tree. The root costs $f(n)$. Level $i$ has $a^i$

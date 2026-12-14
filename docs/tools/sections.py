@@ -24,6 +24,13 @@ for name, texts in [("intuition.py", INTUITION), ("complexity.py TEXT", COMPLEXI
         sys.exit(f"{name} and index.html disagree on: {sorted(set(slugs) ^ set(texts))}")
 
 
+def maths(m):
+    """`n - k` in intuition.py: a small expression in plain prose, coloured like inline maths, its letters bold
+    italic as variables (<var>) and a hyphen turned into a minus sign; log stays upright."""
+    inner = re.sub(r"(?<![A-Za-z])(log2|log|C)(?![A-Za-z])|([A-Za-z])", lambda v: v.group(0) if v.group(1) else f"<var>{v.group(2)}</var>", m.group(1))
+    return '<span class="maths">' + inner.replace(" - ", " \u2212 ") + "</span>"
+
+
 def cap(t):
     return t[0].upper() + t[1:] if t[0].isalpha() else t
 
@@ -32,7 +39,8 @@ for slug in slugs:
     path = os.path.join(DOCS, slug, "index.html")
     h = open(path).read()
 
-    block = '<h3 id="intuition">Intuition</h3>\n<p>' + html.escape(INTUITION[slug], quote=False) + '</p>\n\n'
+    text = re.sub(r"`([^`]+)`", maths, html.escape(INTUITION[slug], quote=False))
+    block = '<h3 id="intuition">Intuition</h3>\n<p>' + text + '</p>\n\n'
     h = re.sub(r'<h3 id="intuition">Intuition</h3>\n<p[^>]*>.*?</p>\n\n', '', h, flags=re.S)   # the paragraph may carry a margin-cue mark
     i = h.index('<h3 id="introduction">')
     j = h.index('<h3 id=', i + 10)

@@ -10,6 +10,8 @@
     --fg: #111;
     --muted: #333;
     --link: #341f97;
+    --var: var(--link);         /* variables in the text (inline maths), told apart from words such as "a" */
+    --heading: #9a3412;         /* headings: a warm accent, apart from the blue of links and variables */
     --rule: #ddd;
     --input-bg: #fff;
     --input-border: #999;
@@ -22,6 +24,7 @@
     --fg: #e2e2e2;
     --muted: #b8b8b8;
     --link: #a9b8ff;
+    --heading: #f0a878;
     --rule: #3a3a40;
     --input-bg: #2a2a30;
     --input-border: #555;
@@ -35,6 +38,7 @@
     --fg: #d8dee9;
     --muted: #b6bfcd;
     --link: #88c0d0;
+    --heading: #d08770;
     --rule: #434c5e;
     --input-bg: #3b4252;
     --input-border: #4c566a;
@@ -66,6 +70,35 @@ a, a:visited {
     color: var(--link);
 }
 
+a:hover, a:focus-visible {
+    text-decoration: underline;
+}
+
+/* Maths in the text, so that "two integers a and b" reads as two names, not an article: an inline formula is
+   coloured as a whole, O(log min(a, b)) included, and its variables (MathJax's italic identifiers, mjx-mi.mjx-i)
+   are drawn bold. MathJax's own fonts have no bold italic, so the weight comes from a thin stroke of the glyph's own
+   colour. Displayed equations are left as they are. Plain-prose maths (<span class="maths">, from `n - k` in
+   intuition.py, its letters as <var>) matches. */
+article p mjx-container:not([display="true"]),
+article li mjx-container:not([display="true"]),
+details.cue-inline summary mjx-container,
+.cue-column figcaption mjx-container,
+article .maths {
+    color: var(--var);
+}
+
+article p mjx-container:not([display="true"]) mjx-mi.mjx-i mjx-c,
+article li mjx-container:not([display="true"]) mjx-mi.mjx-i mjx-c,
+details.cue-inline summary mjx-mi.mjx-i mjx-c,
+.cue-column figcaption mjx-mi.mjx-i mjx-c {
+    -webkit-text-stroke: 0.035em currentColor;
+}
+
+article var {
+    font-style: italic;
+    font-weight: bold;
+}
+
 #wrapper {
     /* a share of the window, but never narrower than 480px (or the whole screen) */
     max-width: max(calc(var(--line-width) * 1vw), min(100%, 480px));
@@ -79,6 +112,7 @@ a, a:visited {
 
 #content h1, #content h2, #content h3, #content h4 {
     font-weight: lighter;
+    color: var(--heading);
 }
 
 #content h3 {
@@ -524,13 +558,46 @@ nav.toc a.current {
     margin-top: 0.5em;
 }
 
+/* on narrow screens a drawn cue sits under its paragraph, collapsed to its caption (cue.js) */
+details.cue-inline {
+    margin: -0.4em 0 1.1em;
+    font: 13.5px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: normal;
+    color: var(--muted);
+    border-left: 1px solid var(--rule);
+    padding-left: 10px;
+}
+
+details.cue-inline summary {
+    cursor: pointer;
+}
+
+details.cue-inline figure {
+    margin: 0.5em 0 0.2em;
+    max-width: 300px;
+}
+
+details.cue-inline figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+details.cue-inline figcaption {
+    display: none;                  /* the summary already shows it */
+}
+
+:root.cues-on details.cue-inline {
+    display: none;
+}
+
 /* a figure moved to the margin leaves the text only while the margin is shown */
 :root.cues-on .cue-moved > * {
     display: none !important;
 }
 
 @media print {
-    .cue-column { display: none !important; }
+    .cue-column, details.cue-inline { display: none !important; }
     :root.cues-on .cue-moved > * { display: block !important; }
 }
 
@@ -560,8 +627,9 @@ article img {
 }
 
 /* section headings link to themselves (toc.js); a # appears on hover */
-a.heading-link, a.heading-link:visited {
+a.heading-link, a.heading-link:visited, a.heading-link:hover {
     color: inherit;
+    text-decoration: none;      /* a heading is not a link to elsewhere; the " #" shows it can be copied */
 }
 
 a.heading-link:hover::after, a.heading-link:focus-visible::after {

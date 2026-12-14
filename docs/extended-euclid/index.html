@@ -47,7 +47,7 @@ already written as a combination of $a$ and $b$; the algorithm only has
 to remember how.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Euclid's algorithm keeps subtracting multiples of the smaller number from the larger. Every number it produces is therefore some multiple of a plus some multiple of b, and if you carry those two multipliers along, the gcd at the end comes with them. When the gcd is 1, the multiplier of a is its inverse modulo b, and inverses are exactly what is needed to glue two congruences into one.</p>
+<p data-cue="0">Euclid's algorithm keeps subtracting multiples of the smaller number from the larger. Every number it produces is therefore some multiple of <span class="maths"><var>a</var></span> plus some multiple of <span class="maths"><var>b</var></span>, and if you carry those two multipliers along, the gcd at the end comes with them. When the gcd is 1, the multiplier of <span class="maths"><var>a</var></span> is its inverse modulo <span class="maths"><var>b</var></span>, and inverses are exactly what is needed to glue two congruences into one.</p>
 
 <h3 id="bezout-coefficients">Bézout Coefficients</h3>
 <p>Euclid's algorithm replaces the pair $(a, b)$ with $(b, a \bmod b)$

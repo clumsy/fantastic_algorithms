@@ -220,7 +220,7 @@ def bf_arb():
            edge(*p["£"], *p["$"], r=13, color=B, label="1.3", arrow=True)]
     for k, (x, y) in p.items():
         out.append(node(x, y, k, r=13))
-    out.append(lab(110, 64, "1.053 > 1", Rd))
+    out.append(lab(110, 96, "1.053 > 1", Rd))
     return pic(*out, h=100)
 
 

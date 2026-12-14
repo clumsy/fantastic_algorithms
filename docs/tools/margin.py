@@ -48,6 +48,7 @@ for slug in slugs:
     items = []
     for k, cue in enumerate(CUES[slug]):
         section, drawing, caption = cue[:3]
+        moved = drawing.startswith("move:")
         anchor = cue[3] if len(cue) > 3 else None
         hs = h2.find(f'<h3 id="{section}"')
         if hs < 0:
@@ -119,7 +120,7 @@ for slug in slugs:
         if "data-cue=" in tag:
             sys.exit(f"{slug}: two cues for the same paragraph in {section}; give one an anchor")
         h2 = h2[:target.start()] + tag[:-1].rstrip("/") + f' data-cue="{k}">' + h2[target.end():]
-        items.append((target.start(), f'<figure class="cue" data-anchor="{k}" data-section="{section}">{drawing}'
+        items.append((target.start(), f'<figure class="cue" data-anchor="{k}" data-section="{section}"{' data-moved="1"' if moved else ''}>{drawing}'
                       f'<figcaption>{html.escape(caption, quote=False)}</figcaption></figure>'))
     items = [f for _, f in sorted(items)]          # in page order, so cue.js stacks them top to bottom
     aside = '<aside class="cues" hidden>\n' + "\n".join(items) + "\n</aside>\n"

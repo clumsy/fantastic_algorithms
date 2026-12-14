@@ -44,7 +44,7 @@ its variance is close to the best any $k$-item sample can achieve. I'm
 fond of it because the whole estimator is one threshold.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Rank the items by weight divided by a random number, and keep the top k. Heavy items almost always make the cut, and light ones occasionally do. The first item that did not make the cut sets a threshold, and each kept light item is scaled up to that threshold. That scaling exactly makes up, on average, for the light items that were left out.</p>
+<p data-cue="0">Rank the items by weight divided by a random number, and keep the top <span class="maths"><var>k</var></span>. Heavy items almost always make the cut, and light ones occasionally do. The first item that did not make the cut sets a threshold, and each kept light item is scaled up to that threshold. That scaling exactly makes up, on average, for the light items that were left out.</p>
 
 <h3 id="priorities">Priorities</h3>
 <p>Give item $i$ with weight $w_i$ the priority $q_i = w_i / u_i$,

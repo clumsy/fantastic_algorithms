@@ -47,7 +47,7 @@ because the speed-up comes from one fact about where the answers lie,
 not from any data structure.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">When the best place to start the last group only moves right as the sequence grows, finding it for the middle position tells every position to its left where to stop looking and every position to its right where to start. Do the middle first, then the middles of the two halves, and so on. Each level of this recursion looks at about n candidates in all, and there are only log n levels.</p>
+<p data-cue="0">When the best place to start the last group only moves right as the sequence grows, finding it for the middle position tells every position to its left where to stop looking and every position to its right where to start. Do the middle first, then the middles of the two halves, and so on. Each level of this recursion looks at about <span class="maths"><var>n</var></span> candidates in all, and there are only <span class="maths">log <var>n</var></span> levels.</p>
 
 <h3 id="k-means-on-a-line">$k$-Means on a Line</h3>
 <p data-cue="1">In general $k$-means clustering is NP-hard, but for numbers on a line

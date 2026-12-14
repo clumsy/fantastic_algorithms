@@ -181,7 +181,8 @@ def hbars(items, h=None, unit=None, x0=None, fmt=None, line=None, linecol=Gy):
     names = max(len(n) for n, _, _ in items)
     x0 = x0 or min(110, 12 + names * 7.2)
     vmax = max([v for _, v, _ in items] + [line or 0])
-    unit = unit or (W - x0 - 46) / vmax
+    tw = max(len(fmt(v) if fmt else _fmt(v)) for _, v, _ in items) * 12 * 0.58 + 8
+    unit = unit or (W - x0 - tw) / vmax
     out = []
     for k, (n, v, col) in enumerate(items):
         y = 8 + k * 28

@@ -4,7 +4,9 @@
 // data-cue="k". A cue never overlaps the one above it: it moves down just far enough.
 // Some cues are the post's own small figures, moved: margin.py wraps each in <div class="cue-moved"> where it
 // stood, and it leaves the text only while the margin column is shown, so narrow screens and print keep it.
-// The column appears only when the margin beside the text is wide enough, as for the contents list.
+// The column appears only when the margin beside the text is wide enough, as for the contents list. When it is
+// not, each drawn cue moves into the text instead, as a collapsed <details> just after its paragraph: the caption
+// is the summary line, and the drawing opens on demand. Moved figures need no such copy, they stay in the text.
 (function () {
     var MIN_GAP = 210;          // margin width (px) needed beside the text column, as for the contents list
     var GAP = 14;               // the least vertical space between two cues
@@ -22,6 +24,32 @@
         cues.forEach(function (c) { column.appendChild(c); });
         document.body.appendChild(column);
         var anchors = cues.map(function (c) { return document.querySelector('[data-cue="' + c.dataset.anchor + '"]'); });
+        // the inline places, one per drawn cue, filled only while the margin is hidden
+        var inline = cues.map(function (c, i) {
+            if (c.dataset.moved || !anchors[i]) return null;
+            var d = document.createElement('details');
+            d.className = 'cue-inline';
+            d.appendChild(document.createElement('summary'));
+            anchors[i].insertAdjacentElement('afterend', d);
+            return d;
+        });
+        var mode = null;
+        function summarise() {          // the summary repeats the caption, after MathJax has typeset it
+            inline.forEach(function (d, i) {
+                if (!d) return;
+                var cap = cues[i].querySelector('figcaption');
+                var html = cap ? cap.innerHTML : '';
+                if (d.firstChild.dataset.html !== html) { d.firstChild.innerHTML = html; d.firstChild.dataset.html = html; }
+            });
+        }
+        function setMode(margin) {
+            if (mode === margin) return;
+            mode = margin;
+            cues.forEach(function (c, i) {
+                if (margin) column.appendChild(c);
+                else if (inline[i]) inline[i].appendChild(c);
+            });
+        }
 
         var busy = false;
         function place() {
@@ -31,6 +59,8 @@
             var fits = right >= MIN_GAP;
             document.documentElement.classList.toggle('cues-on', fits);
             column.classList.toggle('shown', fits);
+            setMode(fits);
+            if (!fits) summarise();
             if (fits) {
                 var width = Math.min(220, right - 50), left = box.right + window.scrollX + 30, bottom = -Infinity;
                 column.style.left = left + 'px';
@@ -51,10 +81,14 @@
         document.addEventListener('readerchange', place);
         // captions may hold $...$ maths: typeset them once the column is in the page, then place the cues again
         (function typeset(tries) {
-            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([column]).then(place).catch(function () {});
+            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise(cues).then(function () { summarise(); place(); }).catch(function () {});
             else if (tries > 0) setTimeout(function () { typeset(tries - 1); }, 200);
         })(25);
-        if (window.ResizeObserver) new ResizeObserver(place).observe(document.querySelector('article') || wrapper);   // MathJax and inlined figures change heights
+        // MathJax and inlined figures change heights. Re-place outside the observer's callback: placing can move cues
+        // into the article and change its size, which inside the callback would be a resize loop.
+        var pending = null;
+        function later() { if (pending === null) pending = setTimeout(function () { pending = null; place(); }, 0); }
+        if (window.ResizeObserver) new ResizeObserver(later).observe(document.querySelector('article') || wrapper);
         place();
     });
 })();
