@@ -1,0 +1,379 @@
+"""Detailed margin cues, part R12: the posts' own small examples, labelled (see richlib.py). See cues.py."""
+import math, random
+from math import comb
+from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
+                     B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
+from cuelib import C, L, R, P, T, W, plot
+
+
+def inner(s):
+    return s[s.index(">") + 1:s.rindex("</svg>")]
+
+
+def bip(left, right, edges, h=None, dy=28, x1=40, x2=180, r=10, lsub=None):
+    """a bipartite graph: edges [(i, j, colour, width, dashed)]"""
+    out = []
+    Lp = [(x1, 14 + k * dy) for k in range(len(left))]; Rp = [(x2, 14 + k * dy) for k in range(len(right))]
+    for e in edges:
+        i, j, col = e[:3]; wd = e[3] if len(e) > 3 else 1.2; dash = e[4] if len(e) > 4 else False
+        out.append(edge(*Lp[i], *Rp[j], r=r, color=col, w=wd, dash=dash))
+    for k, t in enumerate(left):
+        out.append(node(*Lp[k], t, r=r, size=12))
+    for k, t in enumerate(right):
+        out.append(node(*Rp[k], t, r=r, size=12))
+    return out, (h or 14 + max(len(left), len(right)) * dy - 6)
+
+
+# ---------------------------------------------------------------- online matching
+def om_greedy():
+    out, h = bip(["1", "2"], ["a", "b"], [(0, 0, Rd, 2.4), (0, 1, "#bbbbbb"), (1, 0, "#bbbbbb", 1.2, True)])
+    out.append(lab(110, h + 14, "2 finds a taken", Rd))
+    return pic(*out, h=h + 18)
+
+
+def om_half():
+    out, h = bip(["1", "2", "3"], ["a", "b", "c"], [(0, 1, Rd, 2.4), (1, 2, Rd, 2.4), (0, 0, B, 1.6, True), (1, 1, B, 1.6, True), (2, 2, B, 1.6, True)])
+    out.append(lab(110, h + 14, "greedy 2, best 3", Gy))
+    return pic(*out, h=h + 18)
+
+
+# ---------------------------------------------------------------- weighted matching
+def wm_greedy():
+    p = {"a": (20, 50), "b": (80, 50), "c": (140, 50), "d": (200, 50)}
+    out = [edge(*p["a"], *p["b"], r=11, color=B, w=2.4, label="2"), edge(*p["b"], *p["c"], r=11, color=Rd, w=2.4, label="3"),
+           edge(*p["c"], *p["d"], r=11, color=B, w=2.4, label="2")]
+    for k, (x, y) in p.items():
+        out.append(node(x, y, k, r=11))
+    out.append(lab(110, 86, "greedy 3", Rd)); out.append(lab(110, 104, "best 2 + 2 = 4", B))
+    return pic(*out, h=110)
+
+
+def wm_duals():
+    p = {"a": (20, 46), "b": (80, 46), "c": (140, 46), "d": (200, 46)}
+    y = {"a": "1", "b": "1", "c": "1", "d": "1"}
+    out = [edge(*p["a"], *p["b"], r=11, color=B, w=2.4, label="2"), edge(*p["b"], *p["c"], r=11, color="#999999", label="3"),
+           edge(*p["c"], *p["d"], r=11, color=B, w=2.4, label="2")]
+    for k, (x, yy) in p.items():
+        out.append(node(x, yy, y[k], r=11, stroke=G))
+    out.append(lab(110, 84, "prices sum 4", G)); out.append(lab(110, 100, "1 + 1 < 3 ✗", Rd))
+    return pic(*out, h=106)
+
+
+# ---------------------------------------------------------------- Micali-Vazirani
+def mv_bridge():
+    p = {"f1": (30, 104), "a": (60, 66), "s": (90, 28), "t": (130, 28), "b": (160, 66), "f2": (190, 104)}
+    out = [edge(*p["f1"], *p["a"], r=10, color=G, w=1.6), edge(*p["a"], *p["s"], r=10, color=G, w=2.6),
+           edge(*p["s"], *p["t"], r=10, color=O, w=2.4, label="bridge"), edge(*p["t"], *p["b"], r=10, color=Rd, w=2.6), edge(*p["b"], *p["f2"], r=10, color=Rd, w=1.6)]
+    for k, (x, y) in p.items():
+        out.append(node(x, y, k[0] if k[0] != "f" else "", r=10, stroke=B if k.startswith("f") else "black"))
+    out.append(lab(30, 124, "free", B)); out.append(lab(190, 124, "free", B))
+    return pic(*out, h=128)
+
+
+def mv_flip():
+    w = 30; x0 = rowx(6, w)
+    out = []
+    for k, (y, matched) in enumerate(((20, {1, 3}), (70, {0, 2, 4}))):
+        for i in range(6):
+            out.append(C(x0 + i * w + w / 2, y, 5, fill="white", stroke="black", sw=1.2))
+        for i in range(5):
+            m = i in matched
+            out.append(L(x0 + i * w + w / 2 + 5, y, x0 + (i + 1) * w + w / 2 - 5, y, color=B if m else "#999999", w=2.6 if m else 1, dash=not m))
+    out.append(lab(110, 44, "2 matched"))
+    out.append(lab(110, 94, "3 matched", B))
+    return pic(*out, h=100)
+
+
+def mv_ddfs():
+    return mv_bridge().replace(">bridge<", ">(s, t)<")
+
+
+# ---------------------------------------------------------------- b-matching
+def bm_intro():
+    p = {"u": (40, 56, "u", B, "b=2"), "a": (160, 20, "a"), "b": (160, 56, "b"), "c": (160, 92, "c")}
+    out = []
+    for k, col in (("a", B), ("b", B), ("c", "#999999")):
+        out.append(edge(40, 56, *p[k][:2], r=12, color=col, w=2.4 if col == B else 1))
+    for k, v in p.items():
+        out.append(node(*v[:2], v[2], r=12, stroke=v[3] if len(v) > 3 else "black"))
+    out.append(lab(40, 86, "b(u) = 2", B))
+    return pic(*out, h=112)
+
+
+def bm_gadget():
+    out = []
+    for k, y in enumerate((30, 70)):
+        out.append(node(30, y, f"u{'₁₂'[k]}", r=12, size=12, stroke=B))
+    out.append(node(110, 30, "e", r=10, size=12, stroke=O)); out.append(node(110, 70, "e'", r=10, size=12, stroke=O))
+    out.append(node(190, 50, "v", r=12, size=12))
+    for y in (30, 70):
+        out.append(edge(30, y, 110, 30, r=12, r2=10, color="#999999"))
+    out.append(edge(110, 30, 110, 70, r=10, color=O)); out.append(edge(110, 70, 190, 50, r=10, r2=12, color="#999999"))
+    out.append(lab(8, 104, "b(u) copies", B, anchor="start"))
+    return pic(*out, h=110)
+
+
+# ---------------------------------------------------------------- Chinese postman
+def cp_odd():
+    p = {"a": (24, 24), "b": (110, 24), "c": (196, 24), "d": (24, 96), "e": (110, 96), "f": (196, 96)}
+    e = [("a", "b", "3"), ("b", "c", "2"), ("a", "d", "4"), ("b", "e", "1"), ("c", "f", "5"), ("d", "e", "2"), ("e", "f", "3")]
+    deg = {k: sum(k in (x, y) for x, y, _ in e) for k in p}
+    out = []
+    for x, y, w in e:
+        out.append(edge(*p[x], *p[y], r=11, color=Rd if (x, y) == ("b", "e") else "#999999", w=2.4 if (x, y) == ("b", "e") else 1.2, label=w))
+    for k, (x, y) in p.items():
+        out.append(node(x, y, str(deg[k]), r=11, stroke=Rd if deg[k] % 2 else "black"))
+    return pic(*out, h=112)
+
+
+# ---------------------------------------------------------------- Berlekamp-Massey
+def bm_fib():
+    s = [1, 1, 2, 3, 5, 8, 13]
+    w = 28; x0 = rowx(7, w)
+    out = [boxes(x0, 24, [str(v) for v in s], w=w, hi={4: Rd}, fills={2: LB, 3: LB})]
+    out.append(arc(x0 + 2.5 * w, x0 + 4.5 * w, 24, h=16, color=B, arrow=True)); out.append(arc(x0 + 3.5 * w, x0 + 4.5 * w, 24, h=8, color=B, arrow=True))
+    out.append(lab(110, 72, "aₙ = aₙ₋₁ + aₙ₋₂", B))
+    return pic(*out, h=78)
+
+
+# ---------------------------------------------------------------- subset convolution / SOS
+def sos():
+    f = [1, 2, 3, 4]       # sets 00, 01, 10, 11
+    g = [1, 3, 4, 10]
+    w = 34; x0 = 70
+    out = [lab(x0 + 0.5 * w + 3 * 0, 12, "")]
+    for i, nm in enumerate(["∅", "{0}", "{1}", "{0,1}"]):
+        out.append(lab(x0 + i * w + w / 2, 14, nm, Gy))
+    out.append(lab(x0 - 6, 37, "f", anchor="end")); out.append(boxes(x0, 22, [str(v) for v in f], w=w))
+    out.append(lab(x0 - 6, 79, "sum", anchor="end")); out.append(boxes(x0, 64, [str(v) for v in g], w=w, hi={3: B}))
+    out.append(lab(110, 106, "1+2+3+4 = 10", B))
+    return pic(*out, h=112)
+
+
+def sc_sizes():
+    out = [lab(110, 14, "S = {0, 1, 2}")]
+    rows_ = [("{0} ∪ {1, 2}", "1 + 2 = 3", B), ("{0, 1} ∪ {1, 2}", "2 + 2 ≠ 3", Rd)]
+    for k, (a, b, c) in enumerate(rows_):
+        out.append(lab(108, 40 + k * 22, a, c, anchor="end")); out.append(lab(116, 40 + k * 22, b, c, anchor="start"))
+    return pic(*out, h=74)
+
+
+# ---------------------------------------------------------------- matrix-tree
+def mt_lap():
+    p = {1: (24, 20), 2: (84, 20), 3: (84, 80), 4: (24, 80)}
+    e = [(1, 2), (2, 3), (3, 4), (4, 1), (1, 3)]
+    out = [edge(*p[a], *p[b], r=10, color="#999999") for a, b in e]
+    for k, (x, y) in p.items():
+        out.append(node(x, y, str(k), r=10))
+    Lm = [["2", "−1", "0"], ["−1", "3", "−1"], ["0", "−1", "2"]]
+    w = 28; x0 = 116
+    for i, r_ in enumerate(Lm):
+        out.append(boxes(x0, 18 + i * 22, r_, w=w, h=22, size=12, mono=False, hi={i: B}))
+    out.append(lab(x0 + 1.5 * w, 100, "det = 8", Rd))
+    return pic(*out, h=106)
+
+
+# ---------------------------------------------------------------- de Bruijn
+def db_cycle():
+    seq = "00010111"
+    n = 8; cx, cy, r = 70, 58, 40
+    out = []
+    for k, ch in enumerate(seq):
+        t = 2 * math.pi * k / n - math.pi / 2
+        out.append(node(cx + r * math.cos(t), cy + r * math.sin(t), ch, r=10, stroke=B if k < 3 else "black"))
+    words = [seq[i:] + seq[:i] for i in range(n)]
+    words = [w_[:3] for w_ in words]
+    for k, wd in enumerate(sorted(words)):
+        out.append(lab(150 + (k // 4) * 36, 22 + (k % 4) * 20, wd, B if wd == "000" else Gy, mono=True))
+    return pic(*out, h=110)
+
+
+def db_lyndon():
+    lw = ["0", "001", "011", "1"]
+    out = []
+    x = 14
+    cols = [B, G, O, Pu]
+    for wd, c in zip(lw, cols):
+        wdt = len(wd) * 18
+        out.append(boxes(x, 14, list(wd), w=18, h=22, size=12, hi={i: c for i in range(len(wd))}))
+        x += wdt + 10
+    out.append(lab(110, 62, "0·001·011·1", Gy))
+    return pic(*out, h=68)
+
+
+# ---------------------------------------------------------------- Lucas
+def lucas_tri():
+    n = 16; s = 6.2; out = []
+    for r_ in range(n):
+        for k in range(r_ + 1):
+            if comb(r_, k) % 2:
+                out.append(R(110 - r_ * s / 2 + k * s - s / 2, 4 + r_ * s, s - 0.6, s - 0.6, fill=B, stroke="none", sw=0))
+    return pic(*out, h=4 + n * s + 4)
+
+
+def lucas_kummer():
+    w = 22; x0 = 64
+    out = [lab(x0 - 6, 21, "k = 3", anchor="end"), boxes(x0, 6, list("011"), w=w, h=22, size=12),
+           lab(x0 - 6, 47, "n−k = 3", anchor="end"), boxes(x0, 32, list("011"), w=w, h=22, size=12),
+           lab(x0 - 6, 81, "n = 6", anchor="end"), boxes(x0, 66, list("110"), w=w, h=22, size=12)]
+    out.append(L(x0, 60, x0 + 3 * w, 60, color=Gy, w=1))
+    out.append(lab(x0 + 3 * w + 8, 50, "2 carries", Rd, anchor="start"))
+    out.append(lab(x0 + 3 * w + 8, 68, "4 | C(6,3)", Rd, anchor="start"))
+    return pic(*out, h=94)
+
+
+# ---------------------------------------------------------------- partition numbers
+def pn_ferrers():
+    parts = [4, 2, 1]
+    s = 16; out = []
+    for i, p_ in enumerate(parts):
+        for j in range(p_):
+            out.append(R(30 + j * s, 10 + i * s, s - 2, s - 2, fill=LB, stroke=B, sw=1))
+    out.append(lab(30, 10 + 3 * s + 16, "7 = 4 + 2 + 1", B, anchor="start"))
+    out.append(lab(206, 22, "p(7) = 15", Rd, anchor="end"))
+    return pic(*out, h=10 + 3 * s + 22)
+
+
+def pn_recur():
+    p = [1, 1, 2, 3, 5, 7, 11, 15]
+    w = 22; x0 = rowx(8, w)
+    out = [boxes(x0, 30, [str(v) for v in p], w=w, hi={7: Rd, 6: B, 5: B, 2: Rd, 0: Rd}, sub=[str(i) for i in range(8)])]
+    out.append(lab(110, 14, "11+7−2−1 = 15", Rd))
+    return pic(*out, h=74)
+
+
+# ---------------------------------------------------------------- Knuth-Yao
+def ky_vn():
+    out = []
+    pairs = [("H", "H", Gy, "again"), ("H", "T", B, "out H"), ("T", "H", B, "out T"), ("T", "T", Gy, "again")]
+    for k, (a, b, c, t) in enumerate(pairs):
+        y = 8 + k * 24
+        out.append(boxes(40, y, [a, b], w=22, h=20, size=12, hi={0: c, 1: c} if c == B else {}))
+        out.append(lab(100, y + 15, t, c, anchor="start"))
+    out.append(lab(206, 56, "q(1−q)", B, anchor="end"))
+    return pic(*out, h=8 + 4 * 24 + 2)
+
+
+def ky_uniform():
+    n = 3
+    out = []
+    steps = [(1, 0), (2, 1), (4, 3)]
+    for k, (v, c) in enumerate(steps):
+        y = 8 + k * 26
+        out.append(lab(40, y + 15, f"v={v}", anchor="end"))
+        out.append(boxes(46, y, [str(i) for i in range(v)], w=22, h=20, size=12, hi={c: B} if c < v else {}, fills={i: (LB if i < n else LR) for i in range(v)} if v >= n else {}))
+    out.append(lab(46 + 4 * 22 + 8, 8 + 2 * 26 + 15, "c = 3 ≥ n", Rd, anchor="start"))
+    return pic(*out, h=8 + 3 * 26 + 2)
+
+
+# ---------------------------------------------------------------- particle filter
+def pf_degeneracy():
+    rnd = random.Random(2)
+    w = [rnd.random() ** 8 for _ in range(12)]
+    s = sum(w); w = [v / s for v in w]
+    ess = 1 / sum(v * v for v in w)
+    top = max(range(12), key=lambda i: w[i])
+    return pic(inner(vbars([round(v, 2) for v in w], hi={top: Rd}, h=96, show=False)), lab(212, 14, f"ESS ≈ {ess:.1f}", Rd, anchor="end"), h=96)
+
+
+# ---------------------------------------------------------------- coupling from the past
+def cftp():
+    rnd = random.Random(4)
+    T_ = 12; hi, lo = 5, 0; tops, bots = [hi], [lo]
+    for t in range(T_):
+        u = rnd.random()
+        step = 1 if u < 0.5 else -1
+        hi = min(5, max(0, hi + step)); lo = min(5, max(0, lo + step))
+        tops.append(hi); bots.append(lo)
+    X = lambda t: 14 + t * 16; Y = lambda v: 96 - v * 16
+    out = [P([(X(t), Y(v)) for t, v in enumerate(tops)], color=Rd, w=1.8), P([(X(t), Y(v)) for t, v in enumerate(bots)], color=B, w=1.8)]
+    meet = next(t for t in range(T_ + 1) if tops[t] == bots[t])
+    out.append(C(X(meet), Y(tops[meet]), 4.5, fill="black", stroke="black"))
+    out.append(lab(X(meet), Y(tops[meet]) + 18, "meet", None))
+    out.append(lab(X(0) + 2, 12, "top", Rd, anchor="start")); out.append(lab(X(0) + 2, 112, "bottom", B, anchor="start"))
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- Moser-Tardos
+def mt_resample():
+    out = []
+    clauses = [("x₁ ∨ x₂ ∨ ¬x₃", Gy), ("¬x₂ ∨ x₄ ∨ x₅", Rd), ("x₃ ∨ ¬x₅ ∨ x₆", Gy)]
+    for k, (c, col) in enumerate(clauses):
+        y = 10 + k * 24
+        out.append(R(20, y, 130, 20, fill=LR if col == Rd else "white", stroke=col, sw=1.2))
+        out.append(T(85, y + 14, c, size=12, color=col if col == Rd else None))
+    out.append(lab(160, 39, "false", Rd, anchor="start"))
+    out.append(lab(110, 96, "redraw x₂ x₄ x₅", B))
+    return pic(*out, h=102)
+
+
+def mt_lll():
+    p = {"C": (110, 56)}
+    out = []
+    nb = [(40, 24), (180, 24), (40, 90), (180, 90)]
+    for x, y in nb:
+        out.append(edge(110, 56, x, y, r=14, r2=10, color="#999999"))
+        out.append(node(x, y, "", r=10))
+    out.append(node(110, 56, "C", r=14, stroke=B))
+    out.append(lab(110, 112, "d = 4, p = 2⁻ᵏ", Gy))
+    return pic(*out, h=116)
+
+
+CUES = {
+"online-matching": [
+    ("intuition", om_greedy(), "Vertex $1$ arrives and takes $a$; then $2$, whose only neighbour is $a$, finds it gone. Shuffling the seats first limits that loss."),
+    ("greedy-gets-half", om_half(), "Greedy's edges (red) touch every edge of the best matching (blue dashed); each red edge touches at most two, so greedy gets at least half.", "Greedy never leaves an arriving vertex"),
+],
+"weighted-matching": [
+    ("intuition", wm_greedy(), "On the path $a, b, c, d$ greedy grabs the $3$ in the middle; the best matching takes the two $2$s, total $4$."),
+    ("duals-and-blossoms", wm_duals(), "Prices of $1$ on each vertex sum to $4$, matching the best weight, but leave $b$-$c$ uncovered ($1 + 1 < 3$): they must rise.", "The dual program gives every vertex a price"),
+],
+"micali-vazirani": [
+    ("intuition", mv_bridge(), "Two searches climb from the free vertices and meet at the bridge $s$-$t$; the path through it is a shortest augmenting path."),
+    ("phases", mv_flip(), "Flipping an augmenting path swaps matched and unmatched edges: $2$ matched edges become $3$.", "An augmenting path runs between two unmatched"),
+    ("double-depth-first-search", mv_ddfs(), "From the bridge $(s, t)$, a green search from $s$ and a red one from $t$ step down towards two different free vertices.", "For a bridge"),
+],
+"b-matching": [
+    ("introduction", bm_intro(), "With $b(u) = 2$, vertex $u$ may take two of its three edges (blue)."),
+    ("size-and-alternatives", bm_gadget(), "The gadget: $b(u)$ copies of $u$, and each edge becomes a path through two new vertices, so ordinary matching solves it.", "The gadget graph has"),
+],
+"chinese-postman": [
+    ("intuition", cp_odd(), "Degrees at each corner: $b$ and $e$ are odd, so a closed walk must repeat a path between them; here the edge $b$-$e$ of length $1$."),
+],
+"berlekamp-massey": [
+    ("intuition", bm_fib(), "From $1, 1, 2, 3, 5, 8, 13$ the shortest rule is $a_n = a_{n-1} + a_{n-2}$, of length $2$; later terms only confirm it."),
+],
+"subset-convolution": [
+    ("intuition", sos(), "Sums over subsets of $f = 1, 2, 3, 4$ on the sets of $\\{0, 1\\}$: the full set gathers all four, $10$."),
+    ("fast-subset-convolution", sc_sizes(), "$A \\cup B = S$ with $|A| + |B| = |S|$ exactly when $A$ and $B$ are disjoint; sizes tell them apart.", "The subset convolution needs"),
+],
+"matrix-tree": [
+    ("intuition", mt_lap(), "A $4$-cycle with one diagonal: its Laplacian with row and column $1$ struck out has determinant $8$, its number of spanning trees."),
+],
+"de-bruijn": [
+    ("intuition", db_cycle(), "The cycle $00010111$: reading three bits at each position gives all eight words $000..111$, each once."),
+    ("lyndon-words", db_lyndon(), "The Lyndon words whose length divides $3$, in order: $0, 001, 011, 1$; joined, they make the de Bruijn sequence.", "A Lyndon word is a nonempty word"),
+],
+"lucas-theorem": [
+    ("intuition", lucas_tri(), "The odd entries of the first $16$ rows of Pascal's triangle: the pattern repeats at every power of $2$."),
+    ("kummer-and-prime-powers", lucas_kummer(), "$3 + 3$ in binary carries twice, so $2^2$ divides $\\binom{6}{3} = 20$.", "the exponent of"),
+],
+"partition-numbers": [
+    ("intuition", pn_ferrers(), "The partition $7 = 4 + 2 + 1$ as rows that never get longer; $7$ has $15$ such shapes."),
+    ("the-recurrence", pn_recur(), "$p(7) = p(6) + p(5) - p(2) - p(0) = 11 + 7 - 2 - 1 = 15$, stepping back by the pentagonal numbers $1, 2, 5, 7$.", "The two series multiply"),
+],
+"knuth-yao": [
+    ("a-fair-bit-from-a-biased-coin", ky_vn(), "Von Neumann: $HT$ and $TH$ both have chance $q(1 - q)$, so output the first flip; on $HH$ or $TT$ flip again."),
+    ("uniform-integers", ky_uniform(), "For $n = 3$: bits $1, 1$ double $v$ to $4$ and $c$ to $3$; $c \\ge n$, so the leftover $c - n = 0$ in $[0, 1)$ is kept and the bits continue.", "To get a uniform integer below"),
+],
+"particle-filter": [
+    ("resampling-and-degeneracy", pf_degeneracy(), "Twelve particles after a few steps without resampling: two carry almost all the weight, and the effective sample size $1/\\sum w_i^2$ is about $3$ of $12$."),
+],
+"coupling-from-the-past": [
+    ("intuition", cftp(), "A walk on $0..5$ from the top and from the bottom with the same coin flips: once they meet, every start between them has met too."),
+],
+"moser-tardos": [
+    ("intuition", mt_resample(), "The middle clause is false, so its three variables $x_2, x_4, x_5$ are drawn again at random."),
+    ("the-local-lemma", mt_lll(), "Each clause fails with chance $p = 2^{-k}$ and shares variables with at most $d$ others; if $ep(d + 1) \\le 1$, resampling ends quickly.", "Take a formula in conjunctive normal form"),
+],
+}

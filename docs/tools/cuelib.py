@@ -1,6 +1,5 @@
 """Small drawings for the margin cues (tools/margin.py): each function returns an SVG string 220 units wide.
-The margin is too narrow for text, so cues use the pictures only: cells, graph and tree with labels=False,
-plot, points, grid, bars. margin.py rejects a drawing with text in it.
+The detailed cues build on these through richlib.py; labels are at least 12 units and short (margin.py checks).
 
 The colours are the figure palette's (style.css recolours them per theme): black, gray, #999999, #dddddd,
 #eeeeee, white, red, blue, darkgreen, darkorange, purple, teal, brown, and the light fills #dde6ff (blue),
@@ -33,7 +32,7 @@ def esc(s):
 
 def svg(body, h):
     return (f'<svg class="fig" viewBox="0 0 {W} {h:.0f}" xmlns="http://www.w3.org/2000/svg" '
-            f'font-family="Times, serif">{body}</svg>')
+            f'font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif">{body}</svg>')
 
 
 def T(x, y, s, size=13, color=None, anchor="middle", italic=False, mono=False, weight=None):
@@ -46,7 +45,8 @@ def T(x, y, s, size=13, color=None, anchor="middle", italic=False, mono=False, w
 
 def L(x1, y1, x2, y2, color="black", w=1.2, dash=False, arrow=False):
     d = ' stroke-dasharray="4 3"' if dash else ""
-    m = f' marker-end="url(#cue-ar-{color})"' if arrow else ""
+    mk = color if color in ("black", "red", "blue", "gray", "darkgreen", "darkorange", "purple") else "gray"
+    m = f' marker-end="url(#cue-ar-{mk})"' if arrow else ""
     return f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" stroke-width="{w}"{d}{m}/>'
 
 
@@ -92,7 +92,7 @@ def row(items, hi=None, mark=None, label=None, sub=None, size=None, mono=True, f
     total = sum(ws) + gap * (n - 1)
     if total > W - 10:                       # shrink boxes and text together
         k = (W - 10) / total
-        ws = [w * k for w in ws]; fs = max(7, fs * k); total = W - 10
+        ws = [w * k for w in ws]; fs = max(12, fs * k); total = W - 10
     if all(w == ws[0] for w in ws) and ws[0] < 26 and total < W - 10:   # equal short cells: make them square-ish
         ws = [min(26, (W - 10) / n - gap)] * n
         total = sum(ws) + gap * (n - 1)
@@ -101,7 +101,7 @@ def row(items, hi=None, mark=None, label=None, sub=None, size=None, mono=True, f
         xs.append(xs[-1] + w + gap)
     out = []
     if label:
-        out.append(T(W / 2, y0 + 10, label, size=11 if _tw(label, 11, False) < W - 8 else max(8, 11 * (W - 8) / _tw(label, 11, False)), color="gray"))
+        out.append(T(W / 2, y0 + 10, label, size=12, color="gray"))
         y0 += 16
     for i, s in enumerate(items):
         x, cw = xs[i], ws[i]
@@ -114,8 +114,8 @@ def row(items, hi=None, mark=None, label=None, sub=None, size=None, mono=True, f
         sub = sub.split() if isinstance(sub, str) else sub
         for i, t in enumerate(sub):
             if t != "_" and i < n:
-                out.append(T(xs[i] + ws[i] / 2, y0 + 36, t, size=9, color="gray"))
-        h += 10
+                out.append(T(xs[i] + ws[i] / 2, y0 + 38, t, size=12, color="gray"))
+        h += 14
     if mark is not None:
         for m in ([mark] if isinstance(mark, int) else mark):
             x = xs[m] + ws[m] / 2
@@ -179,13 +179,13 @@ def graph(spec, labels=True, r=9, h=None, wscale=None):
         L_ = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / L_, (y2 - y1) / L_
         out.append(L(x1 + ux * r, y1 + uy * r, x2 - ux * (r + (2 if d else 0)), y2 - uy * (r + (2 if d else 0)), color=col, w=2 if col in ("red", "blue") else 1.2, dash=dash, arrow=d))
         if lab:
-            out.append(T((x1 + x2) / 2 - uy * 8, (y1 + y2) / 2 + ux * 8 + 4, lab, size=10, color=col if col != "black" else "gray"))
+            out.append(T((x1 + x2) / 2 - uy * 8, (y1 + y2) / 2 + ux * 8 + 4, lab, size=12, color=col if col != "black" else "gray"))
     for n in pos:
         x, y = X(n)
         c = ncol.get(n)
         out.append(C(x, y, r, fill=LIGHT.get(c, "white") if c else "white", stroke=c or "black", sw=2 if c else 1.2))
         if labels:
-            out.append(T(x, y + 4, n.replace("_", " "), size=11 if len(n) < 3 else 9, italic=True, color=c))
+            out.append(T(x, y + 4, n.replace("_", " "), size=13 if len(n) < 3 else 12, italic=True, color=c))
     return svg(ARROWS + "".join(out), hh)
 
 
@@ -253,13 +253,13 @@ def tree(spec, r=9, dy=30, h=None, note=None, labels=True):
             out.append(C(x, y, r, fill=fill, stroke=col or "black", sw=2 if col else 1.2, dash="?" in n[1]))
         else:                               # a longer label gets a rounded box
             bw = min(step - 2, max(2 * r, _tw(n[0], 10, False) + 8))
-            fs = min(10, (bw - 4) / max(1, len(n[0])) / 0.5)
+            fs = 12
             out.append(R(x - bw / 2, y - r, bw, 2 * r, fill=fill, stroke=col or "black", sw=2 if col else 1.2, rx=r))
             out.append(T(x, y + fs * 0.36, n[0], size=fs, color=col)); continue
-        out.append(T(x, y + 4, n[0], size=11, color=col))
+        out.append(T(x, y + 4.5, n[0], size=12.5, color=col))
     hh = h or (14 + (dp - 1) * dy + r + 8)
     if note:
-        out.append(T(W / 2, hh + 6, note, size=11, color="gray")); hh += 14
+        out.append(T(W / 2, hh + 6, note, size=12, color="gray")); hh += 16
     return svg("".join(out), hh)
 
 
@@ -296,7 +296,7 @@ def plot(fs, x0, x1, y0=None, y1=None, colors=("black", "red", "blue", "darkgree
     for x, y, col in (dots or []):
         out.append(C(X(x), Y(y), 3.2, fill=col, stroke=col))
     for x, y, s, col in (labels or []):
-        out.append(T(X(x), Y(y), s, size=11, color=col))
+        out.append(T(X(x), Y(y), s, size=12, color=col))
     return svg("".join(out), h)
 
 
@@ -322,7 +322,7 @@ def points(pts, poly=None, circle=None, colors=None, h=140, hull_color="red", se
         out.append(C(x, y, r, fill=col, stroke=col, sw=1))
     for p, txt, col in (labels or []):
         x, y = X(p)
-        out.append(T(x + 6, y - 4, txt, size=10, color=col, anchor="start"))
+        out.append(T(x + 6, y - 4, txt, size=12, color=col, anchor="start"))
     return svg("".join(out), h)
 
 
@@ -333,7 +333,7 @@ def grid(cells, cmap=None, text=None, h=None, label=None, cell=None):
     cs = cell or min(22, (W - 20) / nc, ((h or 140) - 10 - (14 if label else 0)) / nr)
     ox = (W - nc * cs) / 2; oy = 6 + (14 if label else 0)
     out = []
-    if label: out.append(T(W / 2, 14, label, size=11, color="gray"))
+    if label: out.append(T(W / 2, 14, label, size=12, color="gray"))
     for i, r in enumerate(cells):
         for j, ch in enumerate(r):
             col = cmap.get(ch)
@@ -367,7 +367,7 @@ def bars(values, hi=None, labels=None, h=100, color="#999999", line=None):
         bh = (h - 22) * v / m
         out.append(R(10 + i * bw + 2, h - 14 - bh, bw - 4, bh, fill=LIGHT.get(col, col) if col else "#eeeeee", stroke=col or "#999999", sw=1.4 if col else 1))
         if labels:
-            out.append(T(10 + i * bw + bw / 2, h - 3, labels[i], size=9, color="gray"))
+            out.append(T(10 + i * bw + bw / 2, h - 3, labels[i], size=12, color="gray"))
     if line is not None:
         y = h - 14 - (h - 22) * line / m
         out.append(L(8, y, W - 8, y, color="red", w=1.2, dash=True))

@@ -49,6 +49,11 @@
         window.addEventListener('resize', place);
         window.addEventListener('load', place);
         document.addEventListener('readerchange', place);
+        // captions may hold $...$ maths: typeset them once the column is in the page, then place the cues again
+        (function typeset(tries) {
+            if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([column]).then(place).catch(function () {});
+            else if (tries > 0) setTimeout(function () { typeset(tries - 1); }, 200);
+        })(25);
         if (window.ResizeObserver) new ResizeObserver(place).observe(document.querySelector('article') || wrapper);   // MathJax and inlined figures change heights
         place();
     });

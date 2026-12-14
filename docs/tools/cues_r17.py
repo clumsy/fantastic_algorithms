@@ -1,0 +1,401 @@
+"""Detailed margin cues, part R17: the posts' own small examples, labelled (see richlib.py). See cues.py."""
+import math, random
+from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
+                     B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
+from cuelib import C, L, R, P, T, W, plot
+
+
+def inner(s):
+    return s[s.index(">") + 1:s.rindex("</svg>")]
+
+
+# ---------------------------------------------------------------- zero knowledge (Schnorr)
+def zk_moves():
+    out = [lab(30, 14, "prover", B), lab(190, 14, "verifier", G)]
+    msgs = [("t = gʳ", 34, B, True), ("c", 64, G, False), ("s = r + cx", 94, B, True)]
+    for t, y, col, right in msgs:
+        out.append(arrow(50 if right else 170, y, 170 if right else 50, y, col)); out.append(lab(110, y - 6, t, col))
+    out.append(lab(110, 124, "gˢ = t · yᶜ ?", Rd))
+    return pic(*out, h=130)
+
+
+# ---------------------------------------------------------------- garbled circuits
+def gc_gate():
+    rows_ = [("A₀ B₀", "C₀"), ("A₀ B₁", "C₀"), ("A₁ B₀", "C₀"), ("A₁ B₁", "C₁")]
+    out = [lab(110, 12, "AND, shuffled")]
+    order = [2, 0, 3, 1]
+    for k, i in enumerate(order):
+        y = 20 + k * 22; ins, o = rows_[i]
+        opens = i == 2
+        out.append(R(30, y, 160, 20, fill=LB if opens else "#f2f2f2", stroke=B if opens else "#999999", sw=1.2))
+        out.append(T(70, y + 14, ins, size=12, color=B if opens else Gy))
+        out.append(T(150, y + 14, f"Enc({o})", size=12, color=B if opens else Gy))
+    out.append(lab(110, 116, "A₁ B₀ opens 1", B))
+    return pic(*out, h=120)
+
+
+# ---------------------------------------------------------------- PSI
+def psi_locks():
+    out = [lab(50, 14, "Alice: x", B), lab(170, 14, "Bob: x", G)]
+    out.append(boxes(20, 24, ["H(x)ᵃ"], w=60, h=22, size=12, mono=False, hi={0: B})); out.append(boxes(140, 24, ["H(x)ᵇ"], w=60, h=22, size=12, mono=False, hi={0: G}))
+    out.append(arrow(84, 35, 136, 64, B)); out.append(arrow(136, 35, 84, 64, G))
+    out.append(boxes(20, 66, ["H(x)ᵇᵃ"], w=60, h=22, size=12, mono=False, hi={0: Rd})); out.append(boxes(140, 66, ["H(x)ᵃᵇ"], w=60, h=22, size=12, mono=False, hi={0: Rd}))
+    out.append(lab(110, 108, "equal", Rd))
+    return pic(*out, h=114)
+
+
+# ---------------------------------------------------------------- GSW
+def gsw_noise():
+    vals = [("fresh", 1, B), ("× 1", 8, B), ("× 2", 64, O), ("× 3", 512, Rd)]
+    out = []
+    for k, (n, v, c) in enumerate(vals):
+        y = 8 + k * 24
+        wd = math.log2(v + 1) * 18 + 4
+        out.append(lab(50, y + 15, n, anchor="end")); out.append(R(56, y, wd, 18, fill=FILL[c], stroke=c, sw=1))
+    lim = math.log2(300) * 18 + 60
+    out.append(L(lim, 2, lim, 104, color=Rd, w=1.4, dash=True)); out.append(lab(lim - 4, 114, "q/4", Rd, anchor="end"))
+    return pic(*out, h=118)
+
+
+# ---------------------------------------------------------------- NTT
+def ntt_roots():
+    p, w_ = 17, 9   # 9 has order 8 mod 17 (3^2)
+    pw = [pow(w_, k, p) for k in range(8)]
+    cx, cy, r = 64, 60, 42; out = []
+    for k, v in enumerate(pw):
+        t = 2 * math.pi * k / 8 - math.pi / 2
+        out.append(node(cx + r * math.cos(t), cy + r * math.sin(t), str(v), r=11, size=12, stroke=B if k % 2 == 0 else "black"))
+    sq = [pow(w_ * w_, k, p) for k in range(4)]
+    out.append(lab(170, 30, "ω = 9 mod 17", Gy)); out.append(lab(170, 54, "ω² = 13", B)); out.append(lab(170, 78, " ".join(map(str, sq)), B))
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- DCT
+def dct_edges():
+    a = [1, 2, 4, 7]
+    s = 13; out = []
+    def draw(vals, x0, col, title):
+        for i, v in enumerate(vals):
+            out.append(R(x0 + i * s, 70 - v * 8, s - 2, v * 8, fill=FILL.get(col, "#dddddd") if i < 4 else "white", stroke=col if i < 4 else "#bbbbbb", sw=0.8))
+        out.append(lab(x0 + len(vals) * s / 2, 88, title, col))
+    draw(a + a, 8, Rd, "repeat: jump")
+    draw(a + a[::-1], 116, B, "mirror: smooth")
+    out.append(L(8 + 4 * s - 1, 10, 8 + 4 * s - 1, 72, color=Rd, w=1, dash=True))
+    return pic(*out, h=94)
+
+
+# ---------------------------------------------------------------- Haar
+def haar_steps():
+    a = [9, 7, 3, 5]
+    avg1 = [8, 4]; d1 = [1, -1]; avg2 = [6]; d2 = [2]
+    w = 30; x0 = 70
+    out = [lab(x0 - 6, 21, "signal", anchor="end"), boxes(x0, 6, [str(v) for v in a], w=w),
+           lab(x0 - 6, 51, "round 1", anchor="end"), boxes(x0, 36, [str(v) for v in avg1 + d1], w=w, hi={0: B, 1: B, 2: Rd, 3: Rd}),
+           lab(x0 - 6, 81, "round 2", anchor="end"), boxes(x0, 66, [str(v) for v in avg2 + d2 + d1], w=w, hi={0: B, 1: Rd, 2: Rd, 3: Rd})]
+    out.append(lab(x0, 106, "average", B, anchor="start")); out.append(lab(x0 + 4 * w, 106, "details", Rd, anchor="end"))
+    return pic(*out, h=110)
+
+
+# ---------------------------------------------------------------- vector clocks
+def vc_diagram():
+    ys = [24, 64, 104]; X = lambda t: 34 + t * 34
+    out = []
+    for k, y in enumerate(ys):
+        out.append(L(24, y, 210, y, color="#cccccc", w=1)); out.append(lab(14, y + 4, "PQR"[k], Gy))
+    ev = {"a": (0, 1, "100"), "b": (1, 2, "110"), "c": (0, 3, "200"), "d": (2, 3, "111"), "e": (1, 4, "220")}
+    for a, b in (("a", "b"), ("b", "d"), ("c", "e")):
+        (pa, ta, _), (pb, tb, _) = ev[a], ev[b]
+        out.append(L(X(ta), ys[pa], X(tb), ys[pb], color=B, w=1.4, arrow=True))
+    for k, (p_, t, v) in ev.items():
+        out.append(C(X(t), ys[p_], 4, fill="black", stroke="black"))
+        out.append(lab(X(t), ys[p_] - 8 if p_ < 2 else ys[p_] + 18, v, Rd if k in "cd" else B))
+    out.append(lab(206, 88, "c, d: neither", Rd, anchor="end"))
+    return pic(*out, h=124)
+
+
+# ---------------------------------------------------------------- CRDTs
+def crdt_merge():
+    w = 30; x0 = 70
+    out = [lab(x0 - 6, 23, "replica 1", anchor="end"), boxes(x0, 8, ["3", "0", "1"], w=w, hi={0: B}),
+           lab(x0 - 6, 53, "replica 2", anchor="end"), boxes(x0, 38, ["2", "4", "1"], w=w, hi={1: G}),
+           lab(x0 - 6, 89, "merge", Rd, anchor="end"), boxes(x0, 74, ["3", "4", "1"], w=w, hi={0: Rd, 1: Rd, 2: Rd})]
+    for i, nm in enumerate("ABC"):
+        out.append(lab(x0 + i * w + w / 2, 112, nm, Gy))
+    out.append(lab(x0 + 3 * w + 8, 89, "sum 8", Rd, anchor="start"))
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- Raft
+def raft_log():
+    logs = [[1, 1, 2, 3, 3], [1, 1, 2, 3, 3], [1, 1, 2, 3], [1, 1, 2], [1, 1]]
+    w = 22; x0 = 60; out = []
+    for k, lg in enumerate(logs):
+        y = 6 + k * 22
+        out.append(lab(x0 - 6, y + 15, "leader" if k == 0 else f"s{k + 1}", B if k == 0 else Gy, anchor="end"))
+        out.append(boxes(x0, y, [str(t) for t in lg], w=w, h=20, size=12, fills={i: (LG if i < 4 else "white") for i in range(len(lg))}))
+    out.append(L(x0 + 4 * w, 2, x0 + 4 * w, 116, color=G, w=1.6, dash=True));     out.append(lab(212, 40, "3 of 5", G, anchor="end"))
+    return pic(*out, h=120)
+
+
+# ---------------------------------------------------------------- k-means
+def km_pp():
+    rnd = random.Random(4)
+    cl = [(0.2, 0.3), (0.75, 0.25), (0.5, 0.8)]
+    pts = [(cx + rnd.gauss(0, 0.06), cy + rnd.gauss(0, 0.06)) for cx, cy in cl for _ in range(10)]
+    X = lambda p: (14 + p[0] * 192, 8 + p[1] * 100)
+    c0 = pts[3]
+    out = []
+    for p_ in pts:
+        d = math.dist(p_, c0)
+        rr = 1.5 + d * 8
+        out.append(C(*X(p_), rr, fill=LB, stroke=B, sw=0.6))
+    out.append(C(*X(c0), 5, fill=Rd, stroke=Rd)); out.append(lab(X(c0)[0], X(c0)[1] + 18, "first", Rd))
+    out.append(lab(206, 112, "size ∝ D²", B, anchor="end"))
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- PageRank
+def pr_graph():
+    links = {"A": "BC", "B": "C", "C": "A", "D": "C"}
+    n = 4; d = 0.85
+    r = {k: 1 / n for k in links}
+    for _ in range(60):
+        nr = {k: (1 - d) / n for k in links}
+        for k, outs in links.items():
+            for o in outs:
+                nr[o] += d * r[k] / len(outs)
+        r = nr
+    p = {"A": (40, 26), "B": (180, 26), "C": (110, 96), "D": (196, 96)}
+    out = []
+    for k, outs in links.items():
+        for o in outs:
+            out.append(edge(*p[k], *p[o], r=14, color="#999999", arrow=True))
+    for k, (x, y) in p.items():
+        out.append(node(x, y, f"{r[k]:.2f}", r=14, size=12, stroke=B if r[k] > 0.3 else "black"))
+        out.append(lab(x, y - 18 if y < 60 else y + 26, k, Gy))
+    return pic(*out, h=128)
+
+
+# ---------------------------------------------------------------- k-d tree
+def kd_search():
+    pts = [(0.3, 0.4), (0.7, 0.3), (0.2, 0.8), (0.8, 0.75), (0.55, 0.62), (0.1, 0.2)]
+    X = lambda p: (14 + p[0] * 192, 8 + p[1] * 100)
+    out = [R(14, 8, 192, 100, fill="none", stroke="#999999", sw=1)]
+    out.append(L(X((0.55, 0))[0], 8, X((0.55, 0))[0], 108, color=B, w=1.4))
+    out.append(L(14, X((0, 0.4))[1], X((0.55, 0))[0], X((0, 0.4))[1], color=G, w=1.2))
+    out.append(L(X((0.55, 0))[0], X((0, 0.62))[1], 206, X((0, 0.62))[1], color=G, w=1.2))
+    q = (0.48, 0.58); best = (0.55, 0.62)
+    for p_ in pts:
+        out.append(C(*X(p_), 3, fill="black", stroke="black"))
+    out.append(C(*X(q), 4, fill=Rd, stroke=Rd)); out.append(C(*X(q), math.dist(q, best) * 192, fill="none", stroke=Rd, sw=1, dash=True))
+    out.append(lab(X(q)[0] - 8, X(q)[1] + 4, "q", Rd, anchor="end"))
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- Runge-Kutta
+def rk_drift():
+    f = lambda t, y: y
+    h = 0.5; exact = [(t / 20, math.exp(t / 20)) for t in range(0, 41)]
+    eu = [(0, 1)]; rk = [(0, 1)]
+    y = 1
+    for k in range(4):
+        y = y + h * y; eu.append(((k + 1) * h, y))
+    y = 1
+    for k in range(4):
+        k1 = y; k2 = y + h / 2 * k1; k3 = y + h / 2 * k2; k4 = y + h * k3
+        y = y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); rk.append(((k + 1) * h, y))
+    return plot([exact, eu, rk], 0, 2, y0=0.8, y1=7.6, h=100, colors=(Gy, Rd, B), dots=[(t, v, Rd) for t, v in eu] + [(t, v, B) for t, v in rk],
+                labels=[(1.75, 3.6, "Euler", Rd), (1.55, 6.5, "RK4", B)])
+
+
+# ---------------------------------------------------------------- Nelder-Mead
+def nm_flip():
+    tri = [(60, 90), (120, 96), (90, 40)]
+    worst = tri[2]
+    cen = ((tri[0][0] + tri[1][0]) / 2, (tri[0][1] + tri[1][1]) / 2)
+    refl = (2 * cen[0] - worst[0], 2 * cen[1] - worst[1])
+    out = []
+    for r_ in (20, 40, 60, 80):
+        out.append(C(150, 120, r_, fill="none", stroke="#e4e4e4", sw=1))
+    out.append(P(tri, color=Gy, w=1.4, close=True))
+    out.append(P([tri[0], tri[1], refl], color=B, w=1.6, close=True, fill=LB))
+    out.append(L(*worst, *refl, color=Rd, w=1.2, dash=True, arrow=True))
+    out.append(C(*worst, 4, fill=Rd, stroke=Rd)); out.append(lab(worst[0] - 6, worst[1] - 6, "worst", Rd, anchor="end"))
+    out.append(lab(206, 20, "valley ↘", Gy, anchor="end"))
+    return pic(*out, h=150)
+
+
+# ---------------------------------------------------------------- dithering
+def dith_fs():
+    s_ = 34; x0 = 59; y0 = 14
+    cells = {(0, 1): ("0.4", Rd), (0, 2): ("7/16", B), (1, 0): ("3/16", B), (1, 1): ("5/16", B), (1, 2): ("1/16", B)}
+    out = []
+    for r_ in range(2):
+        for c in range(3):
+            t, col = cells.get((r_, c), ("", None))
+            out.append(R(x0 + c * s_, y0 + r_ * s_, s_, s_, fill=FILL.get(col, "white") if col else "#f4f4f4", stroke=col or "#cccccc", sw=1.2 if col else 0.6))
+            if t:
+                out.append(T(x0 + c * s_ + s_ / 2, y0 + r_ * s_ + 21, t, size=12, color=col))
+    out.append(lab(110, y0 + 2 * s_ + 18, "0.4 → black", Rd))
+    return pic(*out, h=y0 + 2 * s_ + 24)
+
+
+# ---------------------------------------------------------------- seam carving
+def seam():
+    E = [[3, 1, 4, 1, 5], [9, 2, 6, 5, 3], [5, 8, 1, 7, 9], [3, 2, 3, 8, 4]]
+    M = [E[0][:]]
+    for i in range(1, 4):
+        M.append([E[i][j] + min(M[i - 1][max(0, j - 1):j + 2]) for j in range(5)])
+    j = min(range(5), key=lambda c: M[3][c]); path = [j]
+    for i in range(3, 0, -1):
+        j = min(range(max(0, j - 1), min(5, j + 2)), key=lambda c: M[i - 1][c]); path.append(j)
+    path = path[::-1]
+    s = 24; x0 = 30; out = []
+    for i in range(4):
+        out.append(boxes(x0, 8 + i * s, [str(v) for v in E[i]], w=s, h=s, size=12, hi={path[i]: Rd}))
+    out.append(lab(x0 + 5 * s + 8, 60, f"total {M[3][path[-1]]}", Rd, anchor="start"))
+    return pic(*out, h=8 + 4 * s + 6)
+
+
+# ---------------------------------------------------------------- flood fill
+def ff_grid():
+    g = ["#######", "#..#..#", "#..#..#", "#.....#", "###.###"]
+    s = 16; x0 = 50; out = []
+    order = {}
+    from collections import deque
+    q = deque([(1, 1)]); seen = {(1, 1)}; k = 0
+    while q:
+        r_, c = q.popleft(); order[(r_, c)] = k; k += 1
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (r_ + dr, c + dc)
+            if 0 <= n[0] < 5 and 0 <= n[1] < 7 and g[n[0]][n[1]] == "." and n not in seen:
+                seen.add(n); q.append(n)
+    for i, rw in enumerate(g):
+        for j, ch in enumerate(rw):
+            fill = "#555" if ch == "#" else (LB if (i, j) in order else "white")
+            out.append(R(x0 + j * s, 8 + i * s, s, s, fill=fill, stroke="#999999", sw=0.5))
+    out.append(C(x0 + 1.5 * s, 8 + 1.5 * s, 4, fill=Rd, stroke=Rd))
+    out.append(lab(x0 + 3.5 * s, 8 + 5 * s + 14, f"{len(order)} cells filled", B))
+    return pic(*out, h=8 + 5 * s + 18)
+
+
+# ---------------------------------------------------------------- ANS
+def ans_slots():
+    sym = "aaab"   # a with 3/4, b with 1/4
+    w = 22; x0 = rowx(8, w)
+    out = [boxes(x0, 24, [sym[i % 4] for i in range(8)], w=w, hi={i: (B if sym[i % 4] == "a" else Rd) for i in range(8)}, sub=[str(i) for i in range(8)])]
+    out.append(lab(110, 14, "slots"))
+    out.append(lab(110, 80, "a: ×4/3   b: ×4", Gy))
+    return pic(*out, h=86)
+
+
+# ---------------------------------------------------------------- 3D hull
+def h3_visible():
+    pts = {"a": (30, 96), "b": (110, 110), "c": (190, 90), "d": (100, 30), "e": (150, 50)}
+    out = [P([pts["a"], pts["b"], pts["d"]], color="#999999", w=1, close=True, fill="#eeeeee"), P([pts["b"], pts["c"], pts["e"]], color=Rd, w=1.2, close=True, fill=LR),
+           P([pts["b"], pts["e"], pts["d"]], color=Rd, w=1.2, close=True, fill=LR)]
+    p = (178, 22)
+    for k in ("b", "c", "d"):
+        out.append(L(*p, *pts[k], color=B, w=1.4, dash=True))
+    out.append(C(*p, 4.5, fill=B, stroke=B)); out.append(lab(p[0] + 8, p[1], "p", B, anchor="start"))
+    out.append(lab(130, 124, "visible faces", Rd))
+    return pic(*out, h=128)
+
+
+# ---------------------------------------------------------------- line vs convex polygon
+def lcp_chains():
+    poly = [(40, 90), (100, 104), (176, 80), (196, 40), (130, 12), (56, 28)]
+    out = [P(poly, color="black", w=1.4, close=True)]
+    out.append(L(14, 70, 210, 46, color=Rd, w=1.6))
+    out.append(C(*poly[1], 4.5, fill=B, stroke=B)); out.append(C(*poly[4], 4.5, fill=G, stroke=G))
+    out.append(lab(poly[1][0], poly[1][1] + 14, "lowest", B)); out.append(lab(poly[4][0] + 10, poly[4][1] + 2, "highest", G, anchor="start"))
+    return pic(*out, h=120)
+
+
+# ---------------------------------------------------------------- union of intervals
+def ui_sweep():
+    ivs = [(1, 4), (3, 6), (8, 10)]
+    X = lambda v: 14 + v * 18
+    out = []
+    for k, (a, b) in enumerate(ivs):
+        out.append(L(X(a), 12 + k * 12, X(b), 12 + k * 12, color=B, w=3))
+    ev = sorted([(a, 1) for a, _ in ivs] + [(b, -1) for _, b in ivs])
+    c = 0; pts = [(X(0), 96)]
+    for x, d in ev:
+        pts.append((X(x), 96 - c * 16)); c += d; pts.append((X(x), 96 - c * 16))
+    pts.append((X(11), 96))
+    out.append(P(pts, color=Rd, w=1.6))
+    out.append(L(X(0), 96, X(11), 96, color="#999999", w=1))
+    out.append(lab(X(3.5), 112, "1-6", B)); out.append(lab(X(9), 112, "8-10", B))
+    out.append(lab(206, 64, "count", Rd, anchor="end"))
+    return pic(*out, h=116)
+
+
+CUES = {
+"zero-knowledge": [
+    ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
+],
+"garbled-circuits": [
+    ("intuition", gc_gate(), "A garbled AND gate: four rows in shuffled order, each locked by two wire keys; holding $A_1$ and $B_0$ opens exactly one row and yields $C_0$."),
+],
+"private-set-intersection": [
+    ("intuition", psi_locks(), "Each side raises the hash to its own secret power and the other adds theirs: $H(x)^{ab} = H(x)^{ba}$, so common items match."),
+],
+"gsw-homomorphic": [
+    ("intuition", gsw_noise(), "The noise after each multiplication, on a log scale: it grows by a factor each time, and past $q/4$ (dashed) the bit can no longer be read."),
+],
+"number-theoretic-transform": [
+    ("intuition", ntt_roots(), "Modulo $17$, $\\omega = 9$ has order $8$: its powers are $1, 9, 13, 15, 16, 8, 4, 2$, and its square $13$ has order $4$ (blue)."),
+],
+"discrete-cosine-transform": [
+    ("intuition", dct_edges(), "The block $1, 2, 4, 7$ repeated jumps from $7$ back to $1$; mirrored, it continues smoothly, so fewer frequencies are needed."),
+],
+"haar-wavelet": [
+    ("intuition", haar_steps(), "$9, 7, 3, 5$: averages $8, 4$ and half-differences $1, -1$; then $6$ and $2$. Flat stretches give zero details."),
+],
+"vector-clocks": [
+    ("intuition", vc_diagram(), "Stamps $(P, Q, R)$: $a \\to b \\to d$ along messages, so $100 \\le 111$; $c = 200$ and $d = 111$ are each larger somewhere: concurrent."),
+],
+"crdts": [
+    ("intuition", crdt_merge(), "A grow-only counter, one entry per replica: merging takes the larger of each entry, $(3, 4, 1)$, whatever the order; the value is $8$."),
+],
+"raft": [
+    ("intuition", raft_log(), "Terms in each server's log: entry $4$ is on the leader and two others, $3$ of $5$, a majority, so it is committed (green)."),
+],
+"k-means": [
+    ("intuition", km_pp(), "$k$-means++: after the first centre (red), each point is picked next with chance $\\propto D^2$ (circle size), so another cluster is likely."),
+],
+"pagerank": [
+    ("intuition", pr_graph(), "Four pages with damping $0.85$: $C$, linked from three pages, ranks highest, and $A$, linked only by $C$, inherits much of it."),
+],
+"kd-tree": [
+    ("intuition", kd_search(), "Splits alternate vertical (blue) and horizontal (green); from $q$'s cell, the best so far (dashed circle) crosses the vertical wall, so the other side is checked too."),
+],
+"runge-kutta": [
+    ("intuition", rk_drift(), "$y' = y$ from $y(0) = 1$ with steps of $0.5$: Euler falls further below $e^t$ each step; RK4 stays on the curve."),
+],
+"nelder-mead": [
+    ("intuition", nm_flip(), "The worst corner flips through the midpoint of the other two, down into the valley (blue)."),
+],
+"dithering": [
+    ("intuition", dith_fs(), "Floyd-Steinberg: a $0.4$ grey becomes black, and its error $0.4$ is shared with the neighbours ahead, $\\frac7{16}, \\frac3{16}, \\frac5{16}, \\frac1{16}$."),
+],
+"seam-carving": [
+    ("intuition", seam(), "Pixel energies; the cheapest top-to-bottom path with each step to a neighbour below (red) is the seam to remove."),
+],
+"flood-fill": [
+    ("intuition", ff_grid(), "From the red pixel, the fill spreads through every touching empty pixel and stops at the walls."),
+],
+"asymmetric-numeral-systems": [
+    ("intuition", ans_slots(), "$a$ has $\\frac34$ of the slots and $b$ $\\frac14$: coding $a$ multiplies the state by about $\\frac43$, coding $b$ by $4$."),
+],
+"convex-hull-3d": [
+    ("intuition", h3_visible(), "The new point $p$ sees two faces (red); they are cut away and the rim $b, c, e, d$ is joined to $p$ by new faces."),
+],
+"line-convex-polygon": [
+    ("intuition", lcp_chains(), "The extreme vertices on either side of the line (blue and green), found by binary search, split the outline into two chains, each crossed once."),
+],
+"union-of-intervals": [
+    ("intuition", ui_sweep(), "$[1, 4]$, $[3, 6]$, $[8, 10]$: the counter (red) goes up at starts and down at ends; where it is above zero lies the union, $[1, 6]$ and $[8, 10]$."),
+],
+}
