@@ -42,7 +42,7 @@ reach.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>window_max(a, k) {
-  Q <- empty deque of indices        // values decrease from front to back
+  Q <- empty deque of indices        # values decrease from front to back
   for i in 0 .. n - 1 {
     while Q not empty and a[back(Q)] <= a[i]: pop_back(Q)
     push_back(Q, i)

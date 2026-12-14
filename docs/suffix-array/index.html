@@ -100,28 +100,28 @@ by at most one per suffix, and it never exceeds $n$, so there are at
 most $2n$ comparisons in total: $O(n)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>suffix_array(s) {
-  let sa = [0 .. n-1], rank[i] = s[i]
-  for k = 1, 2, 4, ... {
-    sort sa by (rank[i], rank[i + k] or -1 if i + k >= n)
-    recompute rank: equal pairs share a rank, ranks count up from 0
-    if all ranks are distinct then break
+<pre><code><span class="tk-fn">suffix_array</span>(s) {
+  <span class="tk-kw">let</span> sa = [<span class="tk-num">0</span> .. n-<span class="tk-num">1</span>], rank[i] = s[i]
+  <span class="tk-kw">for</span> k = <span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>, ... {
+    sort sa by (rank[i], rank[i + k] <span class="tk-kw">or</span> -<span class="tk-num">1</span> <span class="tk-kw">if</span> i + k <span class="tk-op">&gt;=</span> n)
+    recompute rank: equal pairs share a rank, ranks count up from <span class="tk-num">0</span>
+    <span class="tk-kw">if</span> all ranks are distinct <span class="tk-kw">then</span> <span class="tk-kw">break</span>
   }
-  return sa
+  <span class="tk-kw">return</span> sa
 }
 
-kasai(s, sa) {
-  for i in 0 .. n-1: rank[sa[i]] = i
-  let h = 0
-  for i in 0 .. n-1 {                    # text order
-    if rank[i] > 0 then {
-      let j = sa[rank[i] - 1]            # the suffix before i in sorted order
-      while s[i + h] == s[j + h]: h <- h + 1
-      lcp[rank[i]] <- h
-      if h > 0 then h <- h - 1           # the next suffix starts with at least h - 1
-    } else h <- 0
+<span class="tk-fn">kasai</span>(s, sa) {
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span>: rank[sa[i]] = i
+  <span class="tk-kw">let</span> h = <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {                    <span class="tk-com"># text order</span>
+    <span class="tk-kw">if</span> rank[i] &gt; <span class="tk-num">0</span> <span class="tk-kw">then</span> {
+      <span class="tk-kw">let</span> j = sa[rank[i] - <span class="tk-num">1</span>]            <span class="tk-com"># the suffix before i in sorted order</span>
+      <span class="tk-kw">while</span> s[i + h] <span class="tk-op">==</span> s[j + h]: h <span class="tk-op">&lt;-</span> h + <span class="tk-num">1</span>
+      lcp[rank[i]] <span class="tk-op">&lt;-</span> h
+      <span class="tk-kw">if</span> h &gt; <span class="tk-num">0</span> <span class="tk-kw">then</span> h <span class="tk-op">&lt;-</span> h - <span class="tk-num">1</span>           <span class="tk-com"># the next suffix starts with at least h - 1</span>
+    } <span class="tk-kw">else</span> h <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
   }
-  return lcp
+  <span class="tk-kw">return</span> lcp
 }
 </code></pre>
 

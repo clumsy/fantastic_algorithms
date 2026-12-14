@@ -79,20 +79,20 @@ perfect matching on $1500$ random instances of up to $10$ people: $108$ of
 them had no stable matching, and Irving reported exactly those.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>stable_roommates(lists) {
-  // phase 1
-  while someone p is free {
-    if p's list is empty: return none
-    q <- first on p's list; q drops whoever it held (who becomes free) and holds p
-    q strikes everyone after p (and is struck from their lists)
+<pre><code><span class="tk-fn">stable_roommates</span>(lists) {
+  <span class="tk-com"># phase 1</span>
+  <span class="tk-kw">while</span> someone p is free {
+    <span class="tk-kw">if</span> p's list is empty: <span class="tk-kw">return</span> none
+    q <span class="tk-op">&lt;-</span> first on p's list; q drops whoever it held (who becomes free) <span class="tk-kw">and</span> holds p
+    q strikes everyone after p (<span class="tk-kw">and</span> is struck from their lists)
   }
-  // phase 2
-  while some list has two or more names {
-    find a rotation p_0, q_0, p_1, q_1, ...: q_i = second(p_i), p_(i+1) = last(q_i)
-    for each i: q_i strikes everyone after p_i
-    if a list is empty: return none
+  <span class="tk-com"># phase 2</span>
+  <span class="tk-kw">while</span> some list has two <span class="tk-kw">or</span> more names {
+    find a rotation p_0, q_0, p_1, q_1, ...: q_i = <span class="tk-fn">second</span>(p_i), <span class="tk-fn">p_</span>(i+<span class="tk-num">1</span>) = <span class="tk-fn">last</span>(q_i)
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> i: q_i strikes everyone after p_i
+    <span class="tk-kw">if</span> a list is empty: <span class="tk-kw">return</span> none
   }
-  return each person's one remaining name
+  <span class="tk-kw">return</span> <span class="tk-kw">each</span> person's one remaining name
 }
 </code></pre>
 

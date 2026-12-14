@@ -59,8 +59,8 @@ never fully goes away.</p>
   x <- x0
   for t in 1 .. n {
     y <- a draw from q(. | x)
-    if uniform(0, 1) < p(y) q(x | y) / (p(x) q(y | x)): x <- y
-    output x                       // also when the proposal was rejected
+    if uniform(0, 1) < p(y) * q(x | y) / (p(x) * q(y | x)): x <- y
+    output x                       # also when the proposal was rejected
   }
 }
 </code></pre>

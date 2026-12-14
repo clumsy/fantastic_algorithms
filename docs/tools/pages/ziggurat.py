@@ -54,7 +54,7 @@ inside the $1\%$ Kolmogorov-Smirnov limit of $0.0036$.</p>
   loop {
     let i = random layer in 0 .. 127
     let x = uniform(-1, 1) * width(i)
-    if |x| < width(i + 1) then return x             // inside the safe part: ~97%
+    if |x| < width(i + 1) then return x             # inside the safe part: ~97%
     if i = 0 then return sample from the tail beyond r
     if uniform between f(i) and f(i + 1) < exp(-x^2 / 2) then return x
   }

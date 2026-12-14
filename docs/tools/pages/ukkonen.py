@@ -55,15 +55,15 @@ Node; the tests compare every query with brute force on $600$ random
 strings.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>for i in 0 .. n - 1 {                    // add s[i]
+<pre><code>for i in 0 .. n - 1 {                    # add s[i]
   leaf_end <- i + 1; remaining <- remaining + 1
   while remaining > 0 {
-    if the active point can be extended by s[i]: move it one step; break      // trick 2
+    if the active point can be extended by s[i]: move it one step; break      # trick 2
     add a leaf for s[i] at the active point, splitting its edge if inside one
-    link the previous new internal node to this one                            // suffix links
+    link the previous new internal node to this one                            # suffix links
     remaining <- remaining - 1
     move the active point to the next shorter suffix: follow the suffix link, or shorten from the root
-    skip down edges by length while the active length exceeds them              // trick 3
+    skip down edges by length while the active length exceeds them              # trick 3
   }
 }
 </code></pre>

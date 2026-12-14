@@ -76,21 +76,21 @@ be applied to a summary. On $65{,}536$ elements, the demo's code never
 visited more than $54$ nodes for a query.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(node, l, r, v) {                     // node covers [lo, hi]
-  if [lo, hi] and [l, r] are disjoint then return
-  if [lo, hi] lies inside [l, r] {
-    sum += v * (hi - lo + 1); min += v; lazy += v
-    return                               // the children can wait
+<pre><code><span class="tk-fn">add</span>(node, l, r, v) {                     <span class="tk-com"># node covers [lo, hi]</span>
+  <span class="tk-kw">if</span> [lo, hi] <span class="tk-kw">and</span> [l, r] are disjoint <span class="tk-kw">then</span> <span class="tk-kw">return</span>
+  <span class="tk-kw">if</span> [lo, hi] lies inside [l, r] {
+    sum += v * (hi - lo + <span class="tk-num">1</span>); min += v; lazy += v
+    <span class="tk-kw">return</span>                               <span class="tk-com"># the children can wait</span>
   }
-  push(node)                             // children take the note first
-  add(left, l, r, v); add(right, l, r, v)
-  sum <- left.sum + right.sum; min <- min(left.min, right.min)
+  <span class="tk-fn">push</span>(node)                             <span class="tk-com"># children take the note first</span>
+  <span class="tk-fn">add</span>(left, l, r, v); <span class="tk-fn">add</span>(right, l, r, v)
+  sum <span class="tk-op">&lt;-</span> left.sum + right.sum; min <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(left.min, right.min)
 }
 
-push(node) = apply node.lazy to both children; node.lazy <- 0
+<span class="tk-fn">push</span>(node) = apply node.lazy to both children; node.lazy <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
 
-query(node, l, r) = summary of the node if inside, nothing if disjoint,
-                    else push(node) and combine the children's answers
+<span class="tk-fn">query</span>(node, l, r) = summary of the node <span class="tk-kw">if</span> inside, nothing <span class="tk-kw">if</span> disjoint,
+                    <span class="tk-kw">else</span> <span class="tk-fn">push</span>(node) <span class="tk-kw">and</span> combine the children's answers
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

@@ -59,7 +59,7 @@ the codewords.</p>
     a <- pop lightest; b <- pop lightest
     push a new tree with children a, b and weight w(a) + w(b)
   }
-  return the last tree        // codeword = path from the root, 0 left, 1 right
+  return the last tree        # codeword = path from the root, 0 left, 1 right
 }
 </code></pre>
 

@@ -78,13 +78,13 @@ the triangle after $40$ steps, and every point lay next to the $6{,}561$
 points of $8$ rounds of the deterministic iteration.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>chaos_game(maps, probabilities, n) {
-  (x, y) <- any point
-  repeat 20 times:              // reach the attractor
-    (x, y) <- w(x, y), w random
-  repeat n times {
+<pre><code><span class="tk-fn">chaos_game</span>(maps, probabilities, n) {
+  (x, y) <span class="tk-op">&lt;-</span> any point
+  <span class="tk-kw">repeat</span> <span class="tk-num">20</span> times:              <span class="tk-com"># reach the attractor</span>
+    (x, y) <span class="tk-op">&lt;-</span> <span class="tk-fn">w</span>(x, y), w random
+  <span class="tk-kw">repeat</span> n times {
     pick map w with its probability
-    (x, y) <- w(x, y)
+    (x, y) <span class="tk-op">&lt;-</span> <span class="tk-fn">w</span>(x, y)
     plot (x, y)
   }
 }

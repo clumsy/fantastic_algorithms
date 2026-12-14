@@ -89,12 +89,12 @@ never fully goes away.</p>
 <img src="img/traces.svg" alt="a two-peaked target density drawn sideways, and two traces started at -4: with step 0.3 the chain stays near -4, accepting 92 percent of moves; with step 5 it jumps between -4 and 4, accepting 31 percent" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>metropolis_hastings(p, q, x0, n) {
-  x <- x0
-  for t in 1 .. n {
-    y <- a draw from q(. | x)
-    if uniform(0, 1) < p(y) q(x | y) / (p(x) q(y | x)): x <- y
-    output x                       // also when the proposal was rejected
+<pre><code><span class="tk-fn">metropolis_hastings</span>(p, q, x0, n) {
+  x <span class="tk-op">&lt;-</span> x0
+  <span class="tk-kw">for</span> t <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n {
+    y <span class="tk-op">&lt;-</span> a draw from <span class="tk-fn">q</span>(. | x)
+    <span class="tk-kw">if</span> <span class="tk-fn">uniform</span>(<span class="tk-num">0</span>, <span class="tk-num">1</span>) &lt; <span class="tk-fn">p</span>(y) * <span class="tk-fn">q</span>(x | y) / (<span class="tk-fn">p</span>(x) * <span class="tk-fn">q</span>(y | x)): x <span class="tk-op">&lt;-</span> y
+    output x                       <span class="tk-com"># also when the proposal was rejected</span>
   }
 }
 </code></pre>

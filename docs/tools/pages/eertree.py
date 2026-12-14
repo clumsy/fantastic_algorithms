@@ -60,12 +60,12 @@ to an older node, so each count is final before it is passed on. In
 "eertree", "e" occurs $4$ times and "ee" twice.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>climb(v, i) {                  // longest suffix palindrome of v's chain wrappable at i
+<pre><code>climb(v, i) {                  # longest suffix palindrome of v's chain wrappable at i
   while s[i - len(v) - 1] != s[i]: v <- link(v)
   return v
 }
 
-add(c) {                       // s[i] = c
+add(c) {                       # s[i] = c
   let cur = climb(last, i)
   if cur has edge c { last <- edge(cur, c); return }
   let w = new node with len(w) = len(cur) + 2

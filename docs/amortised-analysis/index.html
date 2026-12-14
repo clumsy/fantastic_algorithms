@@ -119,19 +119,19 @@ again can repeat an expensive operation as often as it likes, and the
 analysis no longer holds.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>push(x) {
-  if size = capacity: move the items to a new array of 2 capacity
-  a[size] <- x; size <- size + 1
+<pre><code><span class="tk-fn">push</span>(x) {
+  <span class="tk-kw">if</span> size = capacity: move the items to a new array of <span class="tk-num">2</span> capacity
+  a[size] <span class="tk-op">&lt;-</span> x; size <span class="tk-op">&lt;-</span> size + <span class="tk-num">1</span>
 }
-pop() {
-  size <- size - 1; x <- a[size]
-  if capacity > 1 and size <= capacity / 4: move the items to a new array of capacity / 2
-  return x
+<span class="tk-fn">pop</span>() {
+  size <span class="tk-op">&lt;-</span> size - <span class="tk-num">1</span>; x <span class="tk-op">&lt;-</span> a[size]
+  <span class="tk-kw">if</span> capacity &gt; <span class="tk-num">1</span> <span class="tk-kw">and</span> size <span class="tk-op">&lt;=</span> capacity / <span class="tk-num">4</span>: move the items to a new array of capacity / <span class="tk-num">2</span>
+  <span class="tk-kw">return</span> x
 }
-increment(bits) {
-  i <- 0
-  while bits[i] = 1: bits[i] <- 0; i <- i + 1     // paid by the credits on these bits
-  bits[i] <- 1                                   // charge 2: one now, one stored
+<span class="tk-fn">increment</span>(bits) {
+  i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> bits[i] = <span class="tk-num">1</span>: bits[i] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>     <span class="tk-com"># paid by the credits on these bits</span>
+  bits[i] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>                                   <span class="tk-com"># charge 2: one now, one stored</span>
 }
 </code></pre>
 

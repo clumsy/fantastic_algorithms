@@ -74,15 +74,18 @@ only $35$, since the hull of random points in a polygon grows only
 logarithmically.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>convex_hull(points) {
+<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
+<span class="tk-fn">cross</span>(a, b, c) = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)   <span class="tk-com"># &gt; 0: a, b, c turn left</span>
+
+<span class="tk-fn">convex_hull</span>(points) {
   sort points by (x, y)
-  lower <- []
-  for p in points {
-    while |lower| >= 2 and cross(lower[-2], lower[-1], p) <= 0: pop lower
+  lower <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">for</span> p <span class="tk-kw">in</span> points {
+    <span class="tk-kw">while</span> |lower| <span class="tk-op">&gt;=</span> <span class="tk-num">2</span> <span class="tk-kw">and</span> <span class="tk-fn">cross</span>(lower[-<span class="tk-num">2</span>], lower[-<span class="tk-num">1</span>], p) <span class="tk-op">&lt;=</span> <span class="tk-num">0</span>: pop lower
     push p onto lower
   }
-  upper <- the same over the points in reverse order
-  return lower without its last point, then upper without its last point
+  upper <span class="tk-op">&lt;-</span> the same over the points <span class="tk-kw">in</span> reverse order
+  <span class="tk-kw">return</span> lower without its last point, <span class="tk-kw">then</span> upper without its last point
 }
 </code></pre>
 

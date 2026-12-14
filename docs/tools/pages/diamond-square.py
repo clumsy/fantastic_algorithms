@@ -63,9 +63,9 @@ spectrum, avoid them at more cost.</p>
   step <- N - 1; a <- 1
   while step > 1 {
     half <- step / 2
-    for each square of side step:     // diamond
+    for each square of side step:     # diamond
       centre <- mean(4 corners) + noise(a)
-    for each edge midpoint:           // square
+    for each edge midpoint:           # square
       point <- mean(up to 4 neighbours
                     at distance half) + noise(a)
     step <- half; a <- a * 2^-H

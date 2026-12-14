@@ -70,17 +70,17 @@ very large dictionaries, a trie of the words with an automaton that tracks edit 
 method, which stores every word with each single character deleted, can be faster, at a cost in memory.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>insert(node, w) {
-  d <- dist(w, node.word)
-  if d = 0: return                        // already there
-  if node has a child on edge d: insert(that child, w)
-  else: add w as the child of node on edge d
+<pre><code><span class="tk-fn">insert</span>(node, w) {
+  d <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(w, node.word)
+  <span class="tk-kw">if</span> d = <span class="tk-num">0</span>: <span class="tk-kw">return</span>                        <span class="tk-com"># already there</span>
+  <span class="tk-kw">if</span> node has a child on edge d: <span class="tk-fn">insert</span>(that child, w)
+  <span class="tk-kw">else</span>: add w as the child of node on edge d
 }
 
-within(node, q, k) {
-  d <- dist(q, node.word)
-  if d <= k: report node.word
-  for each child c on edge j with d - k <= j <= d + k: within(c, q, k)
+<span class="tk-fn">within</span>(node, q, k) {
+  d <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(q, node.word)
+  <span class="tk-kw">if</span> d <span class="tk-op">&lt;=</span> k: report node.word
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> child c on edge j with d - k <span class="tk-op">&lt;=</span> j <span class="tk-op">&lt;=</span> d + k: <span class="tk-fn">within</span>(c, q, k)
 }
 </code></pre>
 

@@ -61,8 +61,8 @@ walking the path would cost up to $10^5$ steps per query.</p>
 <pre><code>access(v) {
   let last = none
   for (w = v; w is not none; w = path_parent_or_parent(w)) {
-    splay(w)                // within w's path
-    w.right <- last         // w's lower part becomes its own path
+    splay(w)                # within w's path
+    w.right <- last         # w's lower part becomes its own path
     update(w)
     last <- w
   }

@@ -40,7 +40,7 @@ discounting such links.</p>
   r <- 1/n for every page
   repeat until the change is tiny {
     next <- (1 - d)/n for every page
-    for each page i with links: for each link i -> j: next[j] += d r[i] / out(i)
+    for each page i with links: for each link i -> j: next[j] += d * r[i] / out(i)
     spread d * (rank of dangling pages) evenly over all pages
     r <- next
   }

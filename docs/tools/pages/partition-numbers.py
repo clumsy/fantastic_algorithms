@@ -54,11 +54,11 @@ and $11$ divides $p(11k + 6)$.</p>
   p[0] <- 1
   for n = 1 .. N {
     p[n] <- 0
-    for k = 1, 2, ... while k(3k-1)/2 <= n {
+    for k = 1, 2, ... while k * (3 * k - 1) / 2 <= n {
       s <- +1 if k odd else -1
-      p[n] += s p[n - k(3k-1)/2]
-      if k(3k+1)/2 <= n:
-        p[n] += s p[n - k(3k+1)/2]
+      p[n] += s * p[n - k * (3 * k - 1) / 2]
+      if k * (3 * k + 1) / 2 <= n:
+        p[n] += s * p[n - k * (3 * k + 1) / 2]
     }
   }
 }

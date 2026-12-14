@@ -75,16 +75,16 @@ $782$ at $44.6$ dB. Blocking, the visible seams between blocks at low quality, i
 MP3 and AAC avoid it with the modified DCT, whose windows overlap.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dct(x[0..N-1]) {                          // N a power of two
-  v[j] <- x[2j]; v[N-1-j] <- x[2j+1]   for j in 0 .. N/2 - 1
-  V <- fft(v)
-  X[k] <- Re(exp(-i pi k / 2N) V[k]) * sqrt((k == 0 ? 1 : 2) / N)
+<pre><code><span class="tk-fn">dct</span>(x[<span class="tk-num">0</span>..N-<span class="tk-num">1</span>]) {                          <span class="tk-com"># N a power of two</span>
+  v[j] <span class="tk-op">&lt;-</span> x[<span class="tk-num">2</span>j]; v[N-<span class="tk-num">1</span>-j] <span class="tk-op">&lt;-</span> x[<span class="tk-num">2</span>j+<span class="tk-num">1</span>]   <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. N/<span class="tk-num">2</span> - <span class="tk-num">1</span>
+  V <span class="tk-op">&lt;-</span> <a href="../fft/index.html">fft</a>(v)
+  X[k] <span class="tk-op">&lt;-</span> <span class="tk-fn">Re</span>(<span class="tk-fn">exp</span>(-i * pi * k / (<span class="tk-num">2</span> * N)) * V[k]) * <span class="tk-fn">sqrt</span>((k <span class="tk-op">==</span> <span class="tk-num">0</span> ? <span class="tk-num">1</span> : <span class="tk-num">2</span>) / N)
 }
 
-jpeg_block(B, Q) {                        // 8 x 8 pixels, quantisation table Q
-  D <- dct of every row of B - 128, then of every column
-  D[i][j] <- round(D[i][j] / Q[i][j])     // most become 0
-  decode: multiply back by Q, inverse DCT, add 128
+<span class="tk-fn">jpeg_block</span>(B, Q) {                        <span class="tk-com"># 8 x 8 pixels, quantisation table Q</span>
+  D <span class="tk-op">&lt;-</span> dct of every row of B - <span class="tk-num">128</span>, <span class="tk-kw">then</span> of every column
+  D[i][j] <span class="tk-op">&lt;-</span> <span class="tk-fn">round</span>(D[i][j] / Q[i][j])     <span class="tk-com"># most become 0</span>
+  decode: multiply back by Q, inverse DCT, add <span class="tk-num">128</span>
 }
 </code></pre>
 

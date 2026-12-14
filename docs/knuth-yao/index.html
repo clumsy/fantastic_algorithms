@@ -92,27 +92,27 @@ probability matched to within the mass of the strings that needed more
 than $16$ bits.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fast_dice_roller(n) {
-  v <- 1; c <- 0
-  loop {
-    v <- 2v; c <- 2c + bit()
-    if v >= n {
-      if c < n: return c
-      v <- v - n; c <- c - n
+<pre><code><span class="tk-fn">fast_dice_roller</span>(n) {
+  v <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; c <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">loop</span> {
+    v <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * v; c <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * c + <span class="tk-fn">bit</span>()
+    <span class="tk-kw">if</span> v <span class="tk-op">&gt;=</span> n {
+      <span class="tk-kw">if</span> c &lt; n: <span class="tk-kw">return</span> c
+      v <span class="tk-op">&lt;-</span> v - n; c <span class="tk-op">&lt;-</span> c - n
     }
   }
 }
 
-knuth_yao(w) {            // S = sum of w
-  r <- w; d <- 0
-  loop {
-    d <- 2d + bit()
-    for i = 1 .. m {
-      r[i] <- 2 r[i]       // next digit of w[i]/S
-      if r[i] >= S {
-        r[i] <- r[i] - S
-        if d = 0: return i
-        d <- d - 1
+<span class="tk-fn">knuth_yao</span>(w) {            <span class="tk-com"># S = sum of w</span>
+  r <span class="tk-op">&lt;-</span> w; d <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">loop</span> {
+    d <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * d + <span class="tk-fn">bit</span>()
+    <span class="tk-kw">for</span> i = <span class="tk-num">1</span> .. m {
+      r[i] <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * r[i]       <span class="tk-com"># next digit of w[i]/S</span>
+      <span class="tk-kw">if</span> r[i] <span class="tk-op">&gt;=</span> S {
+        r[i] <span class="tk-op">&lt;-</span> r[i] - S
+        <span class="tk-kw">if</span> d = <span class="tk-num">0</span>: <span class="tk-kw">return</span> i
+        d <span class="tk-op">&lt;-</span> d - <span class="tk-num">1</span>
       }
     }
   }

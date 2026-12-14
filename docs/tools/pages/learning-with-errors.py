@@ -54,9 +54,9 @@ and bootstrap as rarely as possible.</p>
   for j in 1..m: A_j <- uniform in Z_q^n; b_j <- &lt;A_j, s&gt; + small error mod q
   return secret s, public (A, b)
 }
-encrypt((A, b), mu) {                // mu modulo t, Delta = floor(q / t)
+encrypt((A, b), mu) {                # mu modulo t, Delta = floor(q / t)
   x_j <- random in {-1, 0, 1} for each j
-  return (sum x_j A_j, sum x_j b_j + mu Delta) mod q
+  return (sum x_j * A_j, sum x_j * b_j + mu * Delta) mod q
 }
 decrypt(s, (a, b)) = round((b - &lt;a, s&gt; mod q) / Delta) mod t
 add((a1, b1), (a2, b2)) = (a1 + a2, b1 + b2) mod q

@@ -85,12 +85,12 @@ against each window searches for many patterns of that length at
 once.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>rabin_karp(text, pat) {
+<pre><code><span class="tk-fn">rabin_karp</span>(text, pat) {
   pick a random base b; q is a large prime
-  hp <- hash(pat); ht <- hash(text[0 .. m)); top <- b^(m-1) mod q
-  for s in 0 .. n-m {
-    if ht = hp and text[s .. s+m) = pat then report s
-    ht <- ((ht - text[s] * top) * b + text[s + m]) mod q
+  hp <span class="tk-op">&lt;-</span> <span class="tk-fn">hash</span>(pat); ht <span class="tk-op">&lt;-</span> <span class="tk-fn">hash</span>(text[<span class="tk-num">0</span> .. m)); top <span class="tk-op">&lt;-</span> b^(m-<span class="tk-num">1</span>) mod q
+  <span class="tk-kw">for</span> s <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-m {
+    <span class="tk-kw">if</span> ht = hp <span class="tk-kw">and</span> text[s .. s+m) = pat <span class="tk-kw">then</span> report s
+    ht <span class="tk-op">&lt;-</span> ((ht - text[s] * top) * b + text[s + m]) mod q
   }
 }
 </code></pre>

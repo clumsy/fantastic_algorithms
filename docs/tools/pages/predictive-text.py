@@ -44,7 +44,7 @@ type it most of the time.</p>
   node <- root; offer(root)
   for c in word {
     node <- child(node, key(c)), created if missing
-    offer(node)                   // if freq beats node.best, node.best <- word
+    offer(node)                   # if freq beats node.best, node.best <- word
   }
 }
 

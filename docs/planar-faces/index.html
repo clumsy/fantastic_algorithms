@@ -78,22 +78,22 @@ in order, with an ordinary balanced tree. The demo's code matched testing every 
 $60{,}000$ random queries.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>faces(V, E) {
-  sort the neighbours of each vertex counter-clockwise by angle
-  for each directed edge (u, v) not yet on a face {
+<pre><code><span class="tk-fn">faces</span>(V, E) {
+  sort the neighbours of <span class="tk-kw">each</span> vertex counter-clockwise by angle
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> directed edge (u, v) <span class="tk-kw">not</span> yet on a face {
     start a new face f
-    repeat {
+    <span class="tk-kw">repeat</span> {
       mark (u, v) as on f
-      w <- the neighbour of v just clockwise of u
-      (u, v) <- (v, w)
-    } until (u, v) is marked
+      w <span class="tk-op">&lt;-</span> the neighbour of v just clockwise of u
+      (u, v) <span class="tk-op">&lt;-</span> (v, w)
+    } <span class="tk-kw">until</span> (u, v) is marked
   }
 }
 
-locate(q) {
-  s <- the slab whose x range contains q.x            // binary search
-  e <- the last edge of s with q on or above it       // binary search, orientation tests
-  return e ? the face above e : the unbounded face
+<span class="tk-fn">locate</span>(q) {
+  s <span class="tk-op">&lt;-</span> the slab whose x range contains q.x            <span class="tk-com"># binary search</span>
+  e <span class="tk-op">&lt;-</span> the last edge of s with q on <span class="tk-kw">or</span> above it       <span class="tk-com"># binary search, orientation tests</span>
+  <span class="tk-kw">return</span> e ? the face above e : the unbounded face
 }
 </code></pre>
 

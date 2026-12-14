@@ -42,13 +42,13 @@ The demo's code does this for polynomials of $2{,}000$ terms with coefficients u
 against exact sums.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>ntt(a[0..n-1], invert) {              // p = c 2^k + 1, n = 2^j <= 2^k
+<pre><code>ntt(a[0..n-1], invert) {              # p = c 2^k + 1, n = 2^j <= 2^k
   permute a by bit-reversed index
   for len in 2, 4, ..., n {
     w <- g^((p - 1) / len) mod p, or its inverse when inverting
     for each block of len entries, for k in 0 .. len/2 - 1 {
-      u <- a[i + k]; v <- a[i + k + len/2] w^k
-      a[i + k] <- u + v; a[i + k + len/2] <- u - v        // mod p
+      u <- a[i + k]; v <- a[i + k + len/2] * w^k
+      a[i + k] <- u + v; a[i + k + len/2] <- u - v        # mod p
     }
   }
   if invert: multiply every entry by n^-1 mod p
@@ -56,7 +56,7 @@ against exact sums.</p>
 
 inverse_series(f, n) {
   g <- [f[0]^-1]
-  for m in 1, 2, 4, ... while m < n: g <- g (2 - f g) mod x^(2m)
+  for m in 1, 2, 4, ... while m < n: g <- g * (2 - f * g) mod x^(2 * m)
   return g mod x^n
 }
 </code></pre>

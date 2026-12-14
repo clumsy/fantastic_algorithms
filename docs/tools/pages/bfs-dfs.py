@@ -107,15 +107,15 @@ without running out of stack.</p>
     }
   }
 }
-dfs(u) {                          // run from each undiscovered vertex
-  disc(u) <- time++               // on the stack from now
+dfs(u) {                          # run from each undiscovered vertex
+  disc(u) <- time++               # on the stack from now
   for each edge u -> v {
     if v undiscovered: tree edge; dfs(v)
     else if v unfinished: back edge (a cycle)
     else if disc(v) > disc(u): forward edge
     else: cross edge
   }
-  fin(u) <- time++                // reverse finish order = topological order
+  fin(u) <- time++                # reverse finish order = topological order
 }
 </code></pre>
 

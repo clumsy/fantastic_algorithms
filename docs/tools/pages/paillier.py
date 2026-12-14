@@ -59,19 +59,19 @@ Paillier needs one key holder who does not collude with the server.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>keygen(bits) {
   p, q <- random primes of bits/2 bits each
-  n <- p q; lambda <- lcm(p - 1, q - 1); mu <- lambda^-1 mod n
+  n <- p * q; lambda <- lcm(p - 1, q - 1); mu <- lambda^-1 mod n
   return public n, private (lambda, mu)
 }
 encrypt(n, m) {
   r <- random in [1, n) with gcd(r, n) = 1
-  return (1 + m n) r^n mod n^2
+  return (1 + m * n) * r^n mod n^2
 }
 decrypt(c) {
   x <- c^lambda mod n^2
-  return (x - 1) / n * mu mod n          // (x - 1) / n is exact
+  return (x - 1) / n * mu mod n          # (x - 1) / n is exact
 }
-add(c1, c2)     = c1 c2 mod n^2          // E(a + b)
-scale(c, k)     = c^k mod n^2            // E(k a)
+add(c1, c2)     = c1 * c2 mod n^2          # E(a + b)
+scale(c, k)     = c^k mod n^2            # E(k a)
 </code></pre>
 
 <h3 id="demo">Demo</h3>

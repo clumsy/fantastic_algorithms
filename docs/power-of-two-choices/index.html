@@ -78,13 +78,13 @@ hashing</a> client can use it too, by sending each request to the less
 loaded of its top two servers.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>place(ball) {
-  let best = random bin
-  repeat d - 1 times {
-    let other = random bin
-    if load(other) < load(best) then best <- other
+<pre><code><span class="tk-fn">place</span>(ball) {
+  <span class="tk-kw">let</span> best = random bin
+  <span class="tk-kw">repeat</span> d - <span class="tk-num">1</span> times {
+    <span class="tk-kw">let</span> other = random bin
+    <span class="tk-kw">if</span> <span class="tk-fn">load</span>(other) &lt; <span class="tk-fn">load</span>(best) <span class="tk-kw">then</span> best <span class="tk-op">&lt;-</span> other
   }
-  load(best) <- load(best) + 1
+  <span class="tk-fn">load</span>(best) <span class="tk-op">&lt;-</span> <span class="tk-fn">load</span>(best) + <span class="tk-num">1</span>
 }
 </code></pre>
 

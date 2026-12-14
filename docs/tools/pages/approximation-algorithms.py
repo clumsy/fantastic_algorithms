@@ -60,13 +60,13 @@ relaxation keeps the factor $2$ for vertex cover.</p>
     S <- the set with the most elements in uncovered
     append S to C; remove S's elements from uncovered
   }
-  return C                                 // at most H(d) * optimum
+  return C                                 # at most H(d) * optimum
 }
 
 matching_vertex_cover(edges) {
   C <- {}
   for each edge (u, v): if u and v are not in C then add both to C
-  return C                                 // at most 2 * optimum
+  return C                                 # at most 2 * optimum
 }
 </code></pre>
 

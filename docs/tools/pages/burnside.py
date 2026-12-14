@@ -52,13 +52,13 @@ $8$-bead necklaces with $m$ black beads the counts are
 $1, 1, 4, 7, 10, 7, 4, 1, 1$ for $m = 0, \dots, 8$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>burnside(G, k) {               // G: the symmetries, as permutations of the positions
+<pre><code>burnside(G, k) {               # G: the symmetries, as permutations of the positions
   total <- 0
   for g in G: total <- total + k ^ (number of cycles of g)
   return total / |G|
 }
 
-polya_two_colours(G) {          // counts by number of black positions
+polya_two_colours(G) {          # counts by number of black positions
   for g in G: add the polynomial  product over cycles of length l of (1 + x^l)
   return the sum of those polynomials divided by |G|
 }

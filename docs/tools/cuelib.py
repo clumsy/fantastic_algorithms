@@ -20,6 +20,7 @@ Specs are short strings, so a post's cues stay readable in cues*.py:
 """
 import html
 import math
+import re
 
 W = 220
 LIGHT = {"blue": "#dde6ff", "red": "#ffe5e5", "darkgreen": "#dff2dd", "green": "#dff2dd", "darkorange": "#ffe2d9",
@@ -35,12 +36,37 @@ def svg(body, h):
             f'font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif">{body}</svg>')
 
 
+def roots(s):
+    """escape s, and draw a square root's bar over what it covers: √(d² − r²) and √n become √ followed by an
+    overlined d² − r² or n (the brackets only marked the extent, the bar now shows it)"""
+    out, i = [], 0
+    s = str(s)
+    while i < len(s):
+        if s[i] == "√" and i + 1 < len(s):
+            if s[i + 1] == "(":
+                depth, j = 0, i + 1
+                while j < len(s):
+                    depth += s[j] == "("; depth -= s[j] == ")"
+                    if depth == 0:
+                        break
+                    j += 1
+                inner, i = s[i + 2:j], j + 1
+            else:
+                m = re.match(r"[\w²³ⁿπσ.]+", s[i + 1:])
+                inner = m.group(0) if m else s[i + 1]
+                i += 1 + len(inner)
+            out.append(esc("√") + f'<tspan text-decoration="overline">{esc(inner)}</tspan>')
+        else:
+            out.append(esc(s[i])); i += 1
+    return "".join(out)
+
+
 def T(x, y, s, size=13, color=None, anchor="middle", italic=False, mono=False, weight=None):
     a = f' fill="{color}"' if color else ""
     a += ' font-style="italic"' if italic else ""
     a += ' font-family="Menlo, monospace"' if mono else ""
     a += f' font-weight="{weight}"' if weight else ""
-    return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}"{a}>{esc(s)}</text>'
+    return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}"{a}>{roots(s)}</text>'
 
 
 def L(x1, y1, x2, y2, color="black", w=1.2, dash=False, arrow=False):

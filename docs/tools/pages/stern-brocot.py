@@ -63,14 +63,14 @@ $1 + \sum_{k \le n} \varphi(k) \approx 3n^2/\pi^2$ terms.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>continued_fraction(p, q) {
-  while q != 0: a <- floor(p / q); output a; (p, q) <- (q, p - a q)
+  while q != 0: a <- floor(p / q); output a; (p, q) <- (q, p - a * q)
 }
 convergents(a_0, a_1, ...) {
   (h, h') <- (1, 0); (k, k') <- (0, 1)
-  for each a: (h, h') <- (a h + h', h); (k, k') <- (a k + k', k); output h / k
+  for each a: (h, h') <- (a * h + h', h); (k, k') <- (a * k + k', k); output h / k
 }
 best_approximation(x, N): the last convergent with k <= N, or the semiconvergent
-  (t h + h') / (t k + k') with the largest t making t k + k' <= N, whichever is closer
+  (t * h + h') / (t * k + k') with the largest t making t * k + k' <= N, whichever is closer
 </code></pre>
 
 <h3 id="demo">Demo</h3>

@@ -42,7 +42,7 @@ middle or heuristics take over.</p>
     reach <- { (a, b), (a + x, b), (a, b + x) for (a, b) in reach }
              restricted to a <= S and b <= S
   }
-  return (S, S) in reach                  // group 3 then sums to S as well
+  return (S, S) in reach                  # group 3 then sums to S as well
 }
 </code></pre>
 

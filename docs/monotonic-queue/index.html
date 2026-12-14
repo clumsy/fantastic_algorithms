@@ -75,13 +75,13 @@ $O(n W)$ for $c$ copies of each item, and in jump games with limited
 reach.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>window_max(a, k) {
-  Q <- empty deque of indices        // values decrease from front to back
-  for i in 0 .. n - 1 {
-    while Q not empty and a[back(Q)] <= a[i]: pop_back(Q)
-    push_back(Q, i)
-    if front(Q) <= i - k: pop_front(Q)
-    if i >= k - 1: output a[front(Q)]
+<pre><code><span class="tk-fn">window_max</span>(a, k) {
+  Q <span class="tk-op">&lt;-</span> empty deque of indices        <span class="tk-com"># values decrease from front to back</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n - <span class="tk-num">1</span> {
+    <span class="tk-kw">while</span> Q <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> a[<span class="tk-fn">back</span>(Q)] <span class="tk-op">&lt;=</span> a[i]: <span class="tk-fn">pop_back</span>(Q)
+    <span class="tk-fn">push_back</span>(Q, i)
+    <span class="tk-kw">if</span> <span class="tk-fn">front</span>(Q) <span class="tk-op">&lt;=</span> i - k: <span class="tk-fn">pop_front</span>(Q)
+    <span class="tk-kw">if</span> i <span class="tk-op">&gt;=</span> k - <span class="tk-num">1</span>: output a[<span class="tk-fn">front</span>(Q)]
   }
 }
 </code></pre>

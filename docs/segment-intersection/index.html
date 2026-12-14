@@ -78,21 +78,21 @@ makes insertion $O(n)$; on $20{,}000$ stacked segments that all overlap
 in $x$ it made $59{,}920$ pair tests, about $3n$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>any_intersection(segments) {
-  E <- all endpoints, sorted by x (left ends before right ends at equal x)
-  T <- empty status, ordered by height at the sweep line
-  for each event p in E {
-    s <- the segment of p
-    if p is a left end {
+<pre><code><span class="tk-fn">any_intersection</span>(segments) {
+  E <span class="tk-op">&lt;-</span> all endpoints, sorted by x (left ends before right ends at equal x)
+  T <span class="tk-op">&lt;-</span> empty status, ordered by height at the sweep line
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> event p <span class="tk-kw">in</span> E {
+    s <span class="tk-op">&lt;-</span> the segment of p
+    <span class="tk-kw">if</span> p is a left <span class="tk-kw">end</span> {
       insert s into T
-      if s meets the segment above or below it in T then return yes
-    } else {
-      a, b <- the segments above and below s in T
+      <span class="tk-kw">if</span> s meets the segment above <span class="tk-kw">or</span> below it <span class="tk-kw">in</span> T <span class="tk-kw">then</span> <span class="tk-kw">return</span> yes
+    } <span class="tk-kw">else</span> {
+      a, b <span class="tk-op">&lt;-</span> the segments above <span class="tk-kw">and</span> below s <span class="tk-kw">in</span> T
       remove s from T
-      if a and b exist and meet then return yes
+      <span class="tk-kw">if</span> a <span class="tk-kw">and</span> b exist <span class="tk-kw">and</span> meet <span class="tk-kw">then</span> <span class="tk-kw">return</span> yes
     }
   }
-  return no
+  <span class="tk-kw">return</span> no
 }
 </code></pre>
 

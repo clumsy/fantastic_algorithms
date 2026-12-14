@@ -93,34 +93,34 @@ solves the Sudoku below with $82$ calls to the search function, most
 of them forced moves.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cover(c) {
-  c.right.left <- c.left;  c.left.right <- c.right       # unlink the header
-  for each row node i going down from c
-    for each node j going right from i
-      j.down.up <- j.up;  j.up.down <- j.down            # unlink from its column
-      size[j.column] -= 1
+<pre><code><span class="tk-fn">cover</span>(c) {
+  c.right.left <span class="tk-op">&lt;-</span> c.left;  c.left.right <span class="tk-op">&lt;-</span> c.right       <span class="tk-com"># unlink the header</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row node i going down from c
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going right from i
+      j.down.up <span class="tk-op">&lt;-</span> j.up;  j.up.down <span class="tk-op">&lt;-</span> j.down            <span class="tk-com"># unlink from its column</span>
+      size[j.column] -= <span class="tk-num">1</span>
 }
 
-uncover(c) {                                             # exactly the reverse order
-  for each row node i going up from c
-    for each node j going left from i
-      size[j.column] += 1
-      j.down.up <- j;  j.up.down <- j
-  c.right.left <- c;  c.left.right <- c
+<span class="tk-fn">uncover</span>(c) {                                             <span class="tk-com"># exactly the reverse order</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row node i going up from c
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going left from i
+      size[j.column] += <span class="tk-num">1</span>
+      j.down.up <span class="tk-op">&lt;-</span> j;  j.up.down <span class="tk-op">&lt;-</span> j
+  c.right.left <span class="tk-op">&lt;-</span> c;  c.left.right <span class="tk-op">&lt;-</span> c
 }
 
-search() {
-  if header.right == header then report solution; return
-  let c = column with the smallest size
-  cover(c)
-  for each row node r going down from c {
+<span class="tk-fn">search</span>() {
+  <span class="tk-kw">if</span> header.right <span class="tk-op">==</span> header <span class="tk-kw">then</span> report solution; <span class="tk-kw">return</span>
+  <span class="tk-kw">let</span> c = column with the smallest size
+  <span class="tk-fn">cover</span>(c)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row node r going down from c {
     push r onto the solution
-    for each node j going right from r: cover(j.column)
-    search()
-    for each node j going left from r: uncover(j.column)
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going right from r: <span class="tk-fn">cover</span>(j.column)
+    <span class="tk-fn">search</span>()
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going left from r: <span class="tk-fn">uncover</span>(j.column)
     pop r
   }
-  uncover(c)
+  <span class="tk-fn">uncover</span>(c)
 }
 </code></pre>
 <p>The same structure handles generalised exact cover, with "secondary"

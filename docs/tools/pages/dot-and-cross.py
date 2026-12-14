@@ -80,28 +80,32 @@ halves would be wrong, because the cross product only says which way is shorter 
 smaller.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dot(u, v)   = u.x v.x + u.y v.y
-cross(u, v) = u.x v.y - u.y v.x
-orient(a, b, c) = sign(cross(b - a, c - a))        // +1 left, -1 right, 0 collinear
+<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+dot(u, v)   = u.x * v.x + u.y * v.y
+cross(u, v) = u.x * v.y - u.y * v.x
+orient(a, b, c) = sign(cross(b - a, c - a))        # +1 left, -1 right, 0 collinear
+on_segment(a, b, p) = orient(a, b, p) = 0 and min(a.x, b.x) <= p.x <= max(a.x, b.x)
+                                         and min(a.y, b.y) <= p.y <= max(a.y, b.y)
+clamp(v, lo, hi) = min(max(v, lo), hi)
 
-line_intersection(p, r, q, s) {                    // lines p + t r and q + u s
+line_intersection(p, r, q, s) {                    # lines p + t * r and q + u * s
   d <- cross(r, s)
   if d = 0: parallel (the same line if cross(q - p, r) = 0)
   t <- cross(q - p, s) / d
-  return p + t r
+  return p + t * r
 }
 
 segments_intersect(a, b, c, d) {
   o1 <- orient(a, b, c); o2 <- orient(a, b, d)
   o3 <- orient(c, d, a); o4 <- orient(c, d, b)
-  if o1 o2 < 0 and o3 o4 < 0: return true          // a proper crossing
+  if o1 * o2 < 0 and o3 * o4 < 0: return true          # a proper crossing
   return on_segment(a, b, c) or on_segment(a, b, d)
       or on_segment(c, d, a) or on_segment(c, d, b)
 }
 
 dist_to_segment(a, b, p) {
   t <- clamp(dot(p - a, b - a) / dot(b - a, b - a), 0, 1)
-  return |p - (a + t (b - a))|
+  return |p - (a + t * (b - a))|
 }
 </code></pre>
 

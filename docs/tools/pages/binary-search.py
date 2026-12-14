@@ -65,13 +65,13 @@ predicate on arrays up to length $70$, and matched trying every capacity
 on $300$ shipping problems.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>partition_point(lo, hi, p) {    // p: false...false true...true
+<pre><code>partition_point(lo, hi, p) {    # p: false...false true...true
   while lo < hi {
     mid <- lo + (hi - lo) / 2
     if p(mid): hi <- mid
     else: lo <- mid + 1
   }
-  return lo                       // first true, or hi
+  return lo                       # first true, or hi
 }
 lower_bound(a, x) = partition_point(0, n, i -> a[i] >= x)
 upper_bound(a, x) = partition_point(0, n, i -> a[i] > x)

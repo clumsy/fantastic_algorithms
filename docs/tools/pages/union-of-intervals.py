@@ -31,9 +31,9 @@ disjoint intervals, a duality between packing and covering that the same greedy 
   E <- (l, +1) and (r, -1) for every [l, r], sorted by position, +1 first at ties
   count <- 0
   for (x, d) in E {
-    if d = +1 and count = 0: start <- x               // a merged piece begins
+    if d = +1 and count = 0: start <- x               # a merged piece begins
     count <- count + d; depth <- max(depth, count)
-    if d = -1 and count = 0: output [start, x]          // and ends; length += x - start
+    if d = -1 and count = 0: output [start, x]          # and ends; length += x - start
   }
 }
 

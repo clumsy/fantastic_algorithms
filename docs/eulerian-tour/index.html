@@ -79,14 +79,14 @@ an Eulerian circuit spells the sequence. For $k = 10$ the demo's code
 finds the circuit of $1{,}024$ edges directly.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>hierholzer(start) {
-  stack <- [start]; tour <- []
-  while stack not empty {
-    let v = top(stack)
-    if v has an unused edge (v, w) { mark it used; push w }
-    else { pop v; append v to tour }
+<pre><code><span class="tk-fn">hierholzer</span>(start) {
+  stack <span class="tk-op">&lt;-</span> [start]; tour <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">while</span> stack <span class="tk-kw">not</span> empty {
+    <span class="tk-kw">let</span> v = <span class="tk-fn">top</span>(stack)
+    <span class="tk-kw">if</span> v has an unused edge (v, w) { mark it used; push w }
+    <span class="tk-kw">else</span> { pop v; append v to tour }
   }
-  return reverse(tour)           // an Eulerian tour if it used every edge
+  <span class="tk-kw">return</span> <span class="tk-fn">reverse</span>(tour)           <span class="tk-com"># an Eulerian tour if it used every edge</span>
 }
 </code></pre>
 

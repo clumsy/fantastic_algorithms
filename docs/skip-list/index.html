@@ -125,38 +125,38 @@ the coin reduces that to $\frac{4}{3}n$ at the cost of a somewhat
 longer search, which is what Redis does.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>search(key) {
-  let x = head
-  for level from top down to 1 {
-    while x.next[level] != nil and x.next[level].key < key
-      x <- x.next[level]
+<pre><code><span class="tk-fn">search</span>(key) {
+  <span class="tk-kw">let</span> x = head
+  <span class="tk-kw">for</span> level from top down to <span class="tk-num">1</span> {
+    <span class="tk-kw">while</span> x.next[level] <span class="tk-op">!=</span> nil <span class="tk-kw">and</span> x.next[level].key &lt; key
+      x <span class="tk-op">&lt;-</span> x.next[level]
   }
-  x <- x.next[1]
-  return x if x != nil and x.key == key else nil
+  x <span class="tk-op">&lt;-</span> x.next[<span class="tk-num">1</span>]
+  <span class="tk-kw">return</span> x <span class="tk-kw">if</span> x <span class="tk-op">!=</span> nil <span class="tk-kw">and</span> x.key <span class="tk-op">==</span> key <span class="tk-kw">else</span> nil
 }
 
-insert(key) {
-  let update be an array of nodes
-  let x = head
-  for level from top down to 1 {
-    while x.next[level] != nil and x.next[level].key < key
-      x <- x.next[level]
-    update[level] <- x            # last node before key on this level
+<span class="tk-fn">insert</span>(key) {
+  <span class="tk-kw">let</span> update be an array of nodes
+  <span class="tk-kw">let</span> x = head
+  <span class="tk-kw">for</span> level from top down to <span class="tk-num">1</span> {
+    <span class="tk-kw">while</span> x.next[level] <span class="tk-op">!=</span> nil <span class="tk-kw">and</span> x.next[level].key &lt; key
+      x <span class="tk-op">&lt;-</span> x.next[level]
+    update[level] <span class="tk-op">&lt;-</span> x            <span class="tk-com"># last node before key on this level</span>
   }
 
-  let h = 1
-  while h < MAX and coin() is heads
-    h <- h + 1
-  if h > top then {
-    for level from top + 1 to h
-      update[level] <- head
-    top <- h
+  <span class="tk-kw">let</span> h = <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> h &lt; MAX <span class="tk-kw">and</span> <span class="tk-fn">coin</span>() is heads
+    h <span class="tk-op">&lt;-</span> h + <span class="tk-num">1</span>
+  <span class="tk-kw">if</span> h &gt; top <span class="tk-kw">then</span> {
+    <span class="tk-kw">for</span> level from top + <span class="tk-num">1</span> to h
+      update[level] <span class="tk-op">&lt;-</span> head
+    top <span class="tk-op">&lt;-</span> h
   }
 
-  let node = new tower of height h holding key
-  for level from 1 to h {
-    node.next[level] <- update[level].next[level]
-    update[level].next[level] <- node
+  <span class="tk-kw">let</span> node = new tower of height h holding key
+  <span class="tk-kw">for</span> level from <span class="tk-num">1</span> to h {
+    node.next[level] <span class="tk-op">&lt;-</span> update[level].next[level]
+    update[level].next[level] <span class="tk-op">&lt;-</span> node
   }
 }
 </code></pre>

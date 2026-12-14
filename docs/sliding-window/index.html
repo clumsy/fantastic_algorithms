@@ -77,18 +77,18 @@ values out of $50$, the demo's code counted $1{,}250{,}093$ windows with
 exactly $10$ distinct values, out of $5 \times 10^{11}$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>windows_k_distinct(x, k) {
-  i <- 0; j <- 0; count(v) <- 0 for every v; distinct <- 0
-  while j < n {
-    while distinct = k: drop x[i]; i <- i + 1        // until a value leaves
-    while j < n and (distinct < k or count(x[j]) > 0):
-      take x[j]; j <- j + 1                          // grow while at most k
-    if distinct = k then report [i, j)
+<pre><code><span class="tk-fn">windows_k_distinct</span>(x, k) {
+  i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; j <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; <span class="tk-fn">count</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> every v; distinct <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> j &lt; n {
+    <span class="tk-kw">while</span> distinct = k: drop x[i]; i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>        <span class="tk-com"># until a value leaves</span>
+    <span class="tk-kw">while</span> j &lt; n <span class="tk-kw">and</span> (distinct &lt; k <span class="tk-kw">or</span> <span class="tk-fn">count</span>(x[j]) &gt; <span class="tk-num">0</span>):
+      take x[j]; j <span class="tk-op">&lt;-</span> j + <span class="tk-num">1</span>                          <span class="tk-com"># grow while at most k</span>
+    <span class="tk-kw">if</span> distinct = k <span class="tk-kw">then</span> report [i, j)
   }
 }
 
-count_at_most(x, k) = sum over j of (j - smallest i keeping at most k values + 1)
-count_exactly(x, k) = count_at_most(x, k) - count_at_most(x, k - 1)
+<span class="tk-fn">count_at_most</span>(x, k) = sum over j of (j - smallest i keeping at most k values + <span class="tk-num">1</span>)
+<span class="tk-fn">count_exactly</span>(x, k) = <span class="tk-fn">count_at_most</span>(x, k) - <span class="tk-fn">count_at_most</span>(x, k - <span class="tk-num">1</span>)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

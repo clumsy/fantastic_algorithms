@@ -91,18 +91,18 @@ every term, and Gaussian elimination confirmed that no shorter
 recurrence fits. Its $n$-th terms matched direct iteration.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>berlekamp_massey(s) {
-  C <- 1; B <- 1; L <- 0; m <- 1; b <- 1
-  for i = 0 .. N - 1 {
-    d <- s[i] + sum_j C[j] s[i - j]   // C[0] = 1
-    if d = 0 { m <- m + 1; continue }
-    T <- C
-    C <- C - (d / b) x^m B
-    if 2L <= i {
-      L <- i + 1 - L; B <- T; b <- d; m <- 1
-    } else m <- m + 1
+<pre><code><span class="tk-fn">berlekamp_massey</span>(s) {
+  C <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; B <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; L <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; m <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; b <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> i = <span class="tk-num">0</span> .. N - <span class="tk-num">1</span> {
+    d <span class="tk-op">&lt;-</span> s[i] + sum_j C[j] * s[i - j]   <span class="tk-com"># C[0] = 1</span>
+    <span class="tk-kw">if</span> d = <span class="tk-num">0</span> { m <span class="tk-op">&lt;-</span> m + <span class="tk-num">1</span>; <span class="tk-kw">continue</span> }
+    T <span class="tk-op">&lt;-</span> C
+    C <span class="tk-op">&lt;-</span> C - (d / b) * x^m * B
+    <span class="tk-kw">if</span> <span class="tk-num">2</span> * L <span class="tk-op">&lt;=</span> i {
+      L <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span> - L; B <span class="tk-op">&lt;-</span> T; b <span class="tk-op">&lt;-</span> d; m <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+    } <span class="tk-kw">else</span> m <span class="tk-op">&lt;-</span> m + <span class="tk-num">1</span>
   }
-  return c_j = -C[j], j = 1 .. L
+  <span class="tk-kw">return</span> c_j = -C[j], j = <span class="tk-num">1</span> .. L
 }
 </code></pre>
 

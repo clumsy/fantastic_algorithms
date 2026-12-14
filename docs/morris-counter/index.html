@@ -114,16 +114,16 @@ independent counters and averaging divides it by $\sqrt{m}$
 instead.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>let c = 0                       # the only state
-let b = 1 + a                   # base; a = 1 gives Morris's original
+<pre><code><span class="tk-kw">let</span> c = <span class="tk-num">0</span>                       <span class="tk-com"># the only state</span>
+<span class="tk-kw">let</span> b = <span class="tk-num">1</span> + a                   <span class="tk-com"># base; a = 1 gives Morris's original</span>
 
-increment() {
-  if random() < b^(-c) then
-    c <- c + 1
+<span class="tk-fn">increment</span>() {
+  <span class="tk-kw">if</span> <span class="tk-fn">random</span>() &lt; b^(-c) <span class="tk-kw">then</span>
+    c <span class="tk-op">&lt;-</span> c + <span class="tk-num">1</span>
 }
 
-estimate() {
-  return (b^c - 1) / a
+<span class="tk-fn">estimate</span>() {
+  <span class="tk-kw">return</span> (b^c - <span class="tk-num">1</span>) / a
 }
 </code></pre>
 <p>There's no need to compute $b^{-c}$ on every event: cache it and

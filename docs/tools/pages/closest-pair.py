@@ -37,10 +37,10 @@ the demo's code computed about one distance per point and took $0.19$
 seconds; comparing all pairs of only $20{,}000$ of them took $0.57$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>closest(P) {                          // P sorted by x; returns P sorted by y
+<pre><code>closest(P) {                          # P sorted by x; returns P sorted by y
   if |P| <= 3 then compare all pairs; sort P by y; return
   split P at the median x into L and R
-  closest(L); closest(R)               // d = best distance so far
+  closest(L); closest(R)               # d = best distance so far
   merge L and R by y
   strip <- points with |x - mid x| < d, in y order
   for each p in strip:

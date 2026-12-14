@@ -71,13 +71,13 @@ the demo's code computed about one distance per point and took $0.19$
 seconds; comparing all pairs of only $20{,}000$ of them took $0.57$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>closest(P) {                          // P sorted by x; returns P sorted by y
-  if |P| <= 3 then compare all pairs; sort P by y; return
-  split P at the median x into L and R
-  closest(L); closest(R)               // d = best distance so far
-  merge L and R by y
-  strip <- points with |x - mid x| < d, in y order
-  for each p in strip:
+<pre><code><span class="tk-fn">closest</span>(P) {                          <span class="tk-com"># P sorted by x; returns P sorted by y</span>
+  <span class="tk-kw">if</span> |P| <span class="tk-op">&lt;=</span> <span class="tk-num">3</span> <span class="tk-kw">then</span> compare all pairs; sort P by y; <span class="tk-kw">return</span>
+  split P at the median x into L <span class="tk-kw">and</span> R
+  <span class="tk-fn">closest</span>(L); <span class="tk-fn">closest</span>(R)               <span class="tk-com"># d = best distance so far</span>
+  merge L <span class="tk-kw">and</span> R by y
+  strip <span class="tk-op">&lt;-</span> points with |x - mid x| &lt; d, <span class="tk-kw">in</span> y order
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> p <span class="tk-kw">in</span> strip:
     compare p with the earlier strip points less than d below it
 }
 </code></pre>

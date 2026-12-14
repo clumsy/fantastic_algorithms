@@ -97,19 +97,19 @@ Cayley's $n^{n-2}$ for complete graphs up to $n = 30$ and
 $m^{n-1} n^{m-1}$ for $K_{4,5}$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>spanning_trees(G) {
-  L <- n x n zero matrix
-  for each edge uv, weight w (u != v) {
+<pre><code><span class="tk-fn">spanning_trees</span>(G) {
+  L <span class="tk-op">&lt;-</span> n x n zero matrix
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge uv, weight w (u <span class="tk-op">!=</span> v) {
     L[u][u] += w; L[v][v] += w
     L[u][v] -= w; L[v][u] -= w
   }
-  delete row 0 and column 0 of L
-  return det(L)          // Gaussian elimination
+  delete row <span class="tk-num">0</span> <span class="tk-kw">and</span> column <span class="tk-num">0</span> of L
+  <span class="tk-kw">return</span> <a href="../gauss-jordan/index.html">det</a>(L)          <span class="tk-com"># Gaussian elimination</span>
 }
 
-arborescences(G, r):     // directed: u -> v
+<span class="tk-fn">arborescences</span>(G, r):     <span class="tk-com"># directed: u -&gt; v</span>
   L[v][v] += w; L[u][v] -= w
-  delete row r and column r; return det(L)
+  delete row r <span class="tk-kw">and</span> column r; <span class="tk-kw">return</span> <span class="tk-fn">det</span>(L)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -277,7 +277,6 @@ mtRun();
 <li><a rel="external" href="https://doi.org/10.1002/andp.18471481202">Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird</a> - Kirchhoff (1847).</li>
 <li><a rel="external" href="https://doi.org/10.1017/S030500410002449X">The Dissection of Equilateral Triangles into Equilateral Triangles</a> - Tutte (1948), with the directed version.</li>
 <li class="related"><a href="../prufer-code/index.html">Prüfer Codes</a> - Cayley's n^(n-2) by a bijection.</li>
-<li class="related"><a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a> - the elimination that computes the determinant.</li>
 <li class="related"><a href="../tutte-matrix/index.html">Matching by Random Matrices</a> - another determinant that answers a graph question.</li>
 </ul>
 

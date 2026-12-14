@@ -34,11 +34,11 @@ Huffman's $4.199$. A million letters encoded in about $25$ ms and decoded in abo
 the table; Zstandard's FSE is tANS. Both interleave several states in practice, so that consecutive symbols' arithmetic can run in parallel.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(symbols, f, c) {                  // sum of f = M, c = cumulative f
+<pre><code>encode(symbols, f, c) {                  # sum of f = M, c = cumulative f
   x <- L
   for s in reversed(symbols) {
     while x >= (L / M) * 256 * f[s]: output x mod 256; x <- x div 256
-    x <- M (x div f[s]) + x mod f[s] + c[s]
+    x <- M * (x div f[s]) + x mod f[s] + c[s]
   }
   output the 4 bytes of x
 }
@@ -47,8 +47,8 @@ decode(bytes, n) {
   x <- the first 4 bytes
   repeat n times {
     s <- the symbol whose slots contain x mod M
-    x <- f[s] (x div M) + x mod M - c[s]
-    while x < L: x <- 256 x + next byte
+    x <- f[s] * (x div M) + x mod M - c[s]
+    while x < L: x <- 256 * x + next byte
     output s
   }
 }

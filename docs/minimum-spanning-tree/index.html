@@ -132,23 +132,23 @@ brute force over all edge subsets found. The second-best tree matched brute
 force as well.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>kruskal(V, E) {
+<pre><code><span class="tk-fn">kruskal</span>(V, E) {
   sort E by weight
-  for (u, v, w) in E
-    if union(u, v)                    // false when u and v are already connected
-      tree.add((u, v, w))
+  <span class="tk-kw">for</span> (u, v, w) <span class="tk-kw">in</span> E
+    <span class="tk-kw">if</span> <span class="tk-fn">union</span>(u, v)                    <span class="tk-com"># false when u and v are already connected</span>
+      tree.<span class="tk-fn">add</span>((u, v, w))
 }
-prim(V, E, s) {
-  in_tree[s] <- true; push the edges of s on a heap
-  while heap not empty {
-    (u, v, w) <- pop the lightest
-    if in_tree[v] continue            // both ends inside: stale
-    in_tree[v] <- true; tree.add((u, v, w)); push the edges of v
+<span class="tk-fn">prim</span>(V, E, s) {
+  in_tree[s] <span class="tk-op">&lt;-</span> true; push the edges of s on a heap
+  <span class="tk-kw">while</span> heap <span class="tk-kw">not</span> empty {
+    (u, v, w) <span class="tk-op">&lt;-</span> pop the lightest
+    <span class="tk-kw">if</span> in_tree[v] <span class="tk-kw">continue</span>            <span class="tk-com"># both ends inside: stale</span>
+    in_tree[v] <span class="tk-op">&lt;-</span> true; tree.<span class="tk-fn">add</span>((u, v, w)); push the edges of v
   }
 }
-boruvka(V, E) {
-  repeat until no edge is added
-    for each fragment, best[fragment] <- its lightest outgoing edge
+<span class="tk-fn">boruvka</span>(V, E) {
+  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> no edge is added
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> fragment, best[fragment] <span class="tk-op">&lt;-</span> its lightest outgoing edge
     add every best edge (union-find skips duplicates)
 }
 </code></pre>

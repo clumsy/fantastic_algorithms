@@ -94,15 +94,15 @@ Hull-Dobell's conditions against brute force for all moduli up to $2^{12}$, jump
 stepping, and RANDU's plane equation on $30{,}000$ consecutive triples.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>xoshiro128ss(s[0..3]) {               // 32-bit words, not all zero
-  result <- rotl(s[1] * 5, 7) * 9      // the scrambler
+<pre><code>xoshiro128ss(s[0..3]) {               # 32-bit words, not all zero
+  result <- rotl(s[1] * 5, 7) * 9      # the scrambler
   t <- s[1] << 9
   s[2] ^= s[0]; s[3] ^= s[1]; s[1] ^= s[2]; s[0] ^= s[3]
-  s[2] ^= t; s[3] <- rotl(s[3], 11)    // the linear step
+  s[2] ^= t; s[3] <- rotl(s[3], 11)    # the linear step
   return result
 }
-bounded(n) {                          // uniform in [0, n), Lemire
-  x <- next(); m <- x * n             // 64-bit product
+bounded(n) {                          # uniform in [0, n), Lemire
+  x <- next(); m <- x * n             # 64-bit product
   if low32(m) < n {
     t <- (2^32 - n) mod n
     while low32(m) < t { x <- next(); m <- x * n }

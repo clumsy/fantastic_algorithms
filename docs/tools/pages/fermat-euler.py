@@ -70,7 +70,7 @@ euler:    a^phi(n) = 1 (mod n)       for gcd(a, n) = 1
 phi(n) = n * product over primes q | n of (1 - 1/q)
 
 inverse(a, p) = pow(a, p - 2, p)
-order(a, n) {                        // the least k with a^k = 1
+order(a, n) {                        # the least k with a^k = 1
   k <- phi(n)
   for each prime q | k: while q | k and pow(a, k/q, n) = 1: k <- k / q
   return k

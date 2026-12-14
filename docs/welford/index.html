@@ -118,23 +118,23 @@ partition keeps its own triple, and the triples are combined in any
 order or tree shape.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>let n = 0, mean = 0, M2 = 0
+<pre><code><span class="tk-kw">let</span> n = <span class="tk-num">0</span>, mean = <span class="tk-num">0</span>, M2 = <span class="tk-num">0</span>
 
-push(x) {
-  n <- n + 1
-  let delta = x - mean
-  mean <- mean + delta / n
-  M2 <- M2 + delta * (x - mean)      # uses the updated mean
+<span class="tk-fn">push</span>(x) {
+  n <span class="tk-op">&lt;-</span> n + <span class="tk-num">1</span>
+  <span class="tk-kw">let</span> delta = x - mean
+  mean <span class="tk-op">&lt;-</span> mean + delta / n
+  M2 <span class="tk-op">&lt;-</span> M2 + delta * (x - mean)      <span class="tk-com"># uses the updated mean</span>
 }
 
-variance() = M2 / (n - 1)            # sample; M2 / n for population
+<span class="tk-fn">variance</span>() = M2 / (n - <span class="tk-num">1</span>)            <span class="tk-com"># sample; M2 / n for population</span>
 
-merge(a, b) {
-  let n = a.n + b.n
-  let delta = b.mean - a.mean
-  return (n,
+<span class="tk-fn">merge</span>(a, b) {
+  <span class="tk-kw">let</span> n = a.n + b.n
+  <span class="tk-kw">let</span> delta = b.mean - a.mean
+  <span class="tk-kw">return</span> (n,
           a.mean + delta * b.n / n,
-          a.M2 + b.M2 + delta^2 * a.n * b.n / n)
+          a.M2 + b.M2 + delta^<span class="tk-num">2</span> * a.n * b.n / n)
 }
 </code></pre>
 <p>Higher moments (skewness, kurtosis) and covariance between two

@@ -101,22 +101,22 @@ value slot, and its value can be changed in $O(1)$ for as long as the
 key set stays the same.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(map) {
-  repeat with new hash seeds {
-    let order = peel(keys)                // list of (key, owned cell)
-    if order is incomplete then continue
-    for (k, s) in reverse(order) {
-      C[s] <- 0
-      C[s] <- (check(k) | map[k]) ^ C[h0(k)] ^ C[h1(k)] ^ C[h2(k)]
+<pre><code><span class="tk-fn">build</span>(map) {
+  <span class="tk-kw">repeat</span> with new hash seeds {
+    <span class="tk-kw">let</span> order = <span class="tk-fn">peel</span>(keys)                <span class="tk-com"># list of (key, owned cell)</span>
+    <span class="tk-kw">if</span> order is incomplete <span class="tk-kw">then</span> <span class="tk-kw">continue</span>
+    <span class="tk-kw">for</span> (k, s) <span class="tk-kw">in</span> <span class="tk-fn">reverse</span>(order) {
+      C[s] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+      C[s] <span class="tk-op">&lt;-</span> (<span class="tk-fn">check</span>(k) | map[k]) ^ C[<span class="tk-fn">h0</span>(k)] ^ C[<span class="tk-fn">h1</span>(k)] ^ C[<span class="tk-fn">h2</span>(k)]
     }
-    return C
+    <span class="tk-kw">return</span> C
   }
 }
 
-get(k) {
-  let x = C[h0(k)] ^ C[h1(k)] ^ C[h2(k)]
-  if top bits of x = check(k) then return low bits of x
-  return absent
+<span class="tk-fn">get</span>(k) {
+  <span class="tk-kw">let</span> x = C[<span class="tk-fn">h0</span>(k)] ^ C[<span class="tk-fn">h1</span>(k)] ^ C[<span class="tk-fn">h2</span>(k)]
+  <span class="tk-kw">if</span> top bits of x = <span class="tk-fn">check</span>(k) <span class="tk-kw">then</span> <span class="tk-kw">return</span> low bits of x
+  <span class="tk-kw">return</span> absent
 }
 </code></pre>
 

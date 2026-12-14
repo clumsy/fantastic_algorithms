@@ -54,7 +54,7 @@ times.</p>
 <pre><code>insert(node, [lo, hi], f) {
   mid <- (lo + hi) / 2
   if node has no line: store f; return
-  if f(mid) < g(mid) for the stored g: swap f and g     // node keeps the winner at mid
+  if f(mid) < g(mid) for the stored g: swap f and g     # node keeps the winner at mid
   if lo = hi: return
   if f(lo) < g(lo): insert(left child, [lo, mid], f)
   else if f(hi) < g(hi): insert(right child, [mid + 1, hi], f)

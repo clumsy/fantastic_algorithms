@@ -108,19 +108,19 @@ array</a> or the <a href="../burrows-wheeler/index.html">Burrows-Wheeler
 transform</a> finds matches that a window never sees.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>lz77(data) {
-  i <- 0
-  while i < n {
-    (len, dist) <- longest match at i among the hash chain of data[i..i+2]
-    if len >= 3 and no longer match starts at i + 1 {
-      emit (len, dist); insert positions i .. i+len-1 into the chains; i <- i + len
-    } else { emit literal data[i]; insert i; i <- i + 1 }
+<pre><code><span class="tk-fn">lz77</span>(data) {
+  i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> i &lt; n {
+    (len, dist) <span class="tk-op">&lt;-</span> longest match at i among the hash chain of data[i..i+<span class="tk-num">2</span>]
+    <span class="tk-kw">if</span> len <span class="tk-op">&gt;=</span> <span class="tk-num">3</span> <span class="tk-kw">and</span> no longer match starts at i + <span class="tk-num">1</span> {
+      emit (len, dist); insert positions i .. i+len-<span class="tk-num">1</span> into the chains; i <span class="tk-op">&lt;-</span> i + len
+    } <span class="tk-kw">else</span> { emit literal data[i]; insert i; i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span> }
   }
 }
-expand(tokens) {                    // the whole decoder, before Huffman
-  for t in tokens:
-    if t is a literal: append t
-    else: repeat len times: append out[len(out) - dist]    // may overlap itself
+<span class="tk-fn">expand</span>(tokens) {                    <span class="tk-com"># the whole decoder, before Huffman</span>
+  <span class="tk-kw">for</span> t <span class="tk-kw">in</span> tokens:
+    <span class="tk-kw">if</span> t is a literal: append t
+    <span class="tk-kw">else</span>: <span class="tk-kw">repeat</span> len times: append out[<span class="tk-fn">len</span>(out) - dist]    <span class="tk-com"># may overlap itself</span>
 }
 </code></pre>
 

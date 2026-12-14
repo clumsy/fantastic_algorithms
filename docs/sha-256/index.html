@@ -94,22 +94,22 @@ from $0$ to $199$ bytes, which covers all the padding cases, and on $200$
 random inputs; its HMAC matched RFC 4231 and Node's HMAC.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>sha256(m) {
-  H <- H0                       // 8 words
-  pad m: 1 bit, zeros, 64-bit length
-  for each 64-byte block {
-    W[0..15] <- the block's words
-    W[t] <- s1(W[t-2]) + W[t-7]
-            + s0(W[t-15]) + W[t-16]
-    (a..h) <- H
-    for t = 0 .. 63 {
-      T1 <- h + S1(e) + Ch(e,f,g) + K[t] + W[t]
-      T2 <- S0(a) + Maj(a,b,c)
-      (a..h) <- (T1+T2, a, b, c, d+T1, e, f, g)
+<pre><code><span class="tk-fn">sha256</span>(m) {
+  H <span class="tk-op">&lt;-</span> H0                       <span class="tk-com"># 8 words</span>
+  pad m: <span class="tk-num">1</span> bit, zeros, <span class="tk-num">64</span>-bit length
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> <span class="tk-num">64</span>-byte block {
+    W[<span class="tk-num">0</span>..<span class="tk-num">15</span>] <span class="tk-op">&lt;-</span> the block's words
+    W[t] <span class="tk-op">&lt;-</span> <span class="tk-fn">s1</span>(W[t-<span class="tk-num">2</span>]) + W[t-<span class="tk-num">7</span>]
+            + <span class="tk-fn">s0</span>(W[t-<span class="tk-num">15</span>]) + W[t-<span class="tk-num">16</span>]
+    (a..h) <span class="tk-op">&lt;-</span> H
+    <span class="tk-kw">for</span> t = <span class="tk-num">0</span> .. <span class="tk-num">63</span> {
+      T1 <span class="tk-op">&lt;-</span> h + <span class="tk-fn">S1</span>(e) + <span class="tk-fn">Ch</span>(e,f,g) + K[t] + W[t]
+      T2 <span class="tk-op">&lt;-</span> <span class="tk-fn">S0</span>(a) + <span class="tk-fn">Maj</span>(a,b,c)
+      (a..h) <span class="tk-op">&lt;-</span> (T1+T2, a, b, c, d+T1, e, f, g)
     }
-    H <- H + (a..h)             // word by word
+    H <span class="tk-op">&lt;-</span> H + (a..h)             <span class="tk-com"># word by word</span>
   }
-  return H
+  <span class="tk-kw">return</span> H
 }
 </code></pre>
 

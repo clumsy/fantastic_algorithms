@@ -47,13 +47,13 @@ $4{,}500$ concurrent edits on three replicas, delivered in different orders, alw
             value: sum of S
 
 or_set:     add x: give it a fresh tag t; adds[x] += {t}
-            remove x: removed += adds[x]           // only the tags seen here
+            remove x: removed += adds[x]           # only the tags seen here
             value: {x : some tag of x is not removed}
 
 rga insert (id, after p, char c):
   i <- position just after p
   while the character at i has an id larger than id: i <- i + 1
-  insert c at i                                   // deletes only mark tombstones
+  insert c at i                                   # deletes only mark tombstones
 </code></pre>
 
 <h3 id="demo">Demo</h3>

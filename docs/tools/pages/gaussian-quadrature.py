@@ -89,7 +89,7 @@ the limit of double precision with six.</p>
 }
 
 gauss_legendre(f, a, b, n) {
-  x, w <- gauss_nodes(n)        // once per n
+  x, w <- gauss_nodes(n)        # once per n
   h, m <- (b - a) / 2, (a + b) / 2
   return h * sum over i of w[i] * f(m + h * x[i])
 }

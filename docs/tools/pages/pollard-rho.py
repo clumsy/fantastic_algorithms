@@ -50,14 +50,14 @@ one multiplication each.</p>
   for c in 1, 2, ... {
     let x = 2, y = 2, d = 1
     while d = 1 {
-      x <- f(x); y <- f(f(y))          // f(x) = x^2 + c mod n
+      x <- f(x); y <- f(f(y))          # f(x) = x^2 + c mod n
       d <- gcd(|x - y|, n)
     }
     if d != n then return d
   }
 }
 
-factor(n) = if is_prime(n) then [n] else factor(d) ++ factor(n / d), with d = rho(n)
+factor(n) = if <a href="../miller-rabin/index.html">is_prime</a>(n) then [n] else factor(d) ++ factor(n / d), with d = rho(n)
 </code></pre>
 
 <h3 id="demo">Demo</h3>

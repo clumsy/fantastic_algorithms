@@ -94,25 +94,25 @@ algorithm. Weighted matching uses blossoms too, with dual variables on
 each blossom.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>find_path(root) {                   // BFS over even vertices
-  base(v) <- v and parent(v) <- none for all v
-  queue <- [root]
-  for v in queue, for each neighbour w of v {
-    if base(v) = base(w) or match(v) = w then continue
-    if w = root or w's mate has a parent {     // edge between two even vertices
-      let b = lca(v, w)                     // base of the new blossom
+<pre><code><span class="tk-fn">find_path</span>(root) {                   <span class="tk-com"># BFS over even vertices</span>
+  <span class="tk-fn">base</span>(v) <span class="tk-op">&lt;-</span> v <span class="tk-kw">and</span> <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> none <span class="tk-kw">for</span> all v
+  queue <span class="tk-op">&lt;-</span> [root]
+  <span class="tk-kw">for</span> v <span class="tk-kw">in</span> queue, <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbour w of v {
+    <span class="tk-kw">if</span> <span class="tk-fn">base</span>(v) = <span class="tk-fn">base</span>(w) <span class="tk-kw">or</span> <span class="tk-fn">match</span>(v) = w <span class="tk-kw">then</span> <span class="tk-kw">continue</span>
+    <span class="tk-kw">if</span> w = root <span class="tk-kw">or</span> w's mate has a parent {     <span class="tk-com"># edge between two even vertices</span>
+      <span class="tk-kw">let</span> b = <span class="tk-fn">lca</span>(v, w)                     <span class="tk-com"># base of the new blossom</span>
       mark the cycle v .. b .. w; fix parents along both sides
-      for each u in the blossom: base(u) <- b; enqueue u if new
-    } else if parent(w) is none {
-      parent(w) <- v
-      if w is unmatched then return w        // augmenting path found
-      enqueue match(w)
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> u <span class="tk-kw">in</span> the blossom: <span class="tk-fn">base</span>(u) <span class="tk-op">&lt;-</span> b; enqueue u <span class="tk-kw">if</span> new
+    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">parent</span>(w) is none {
+      <span class="tk-fn">parent</span>(w) <span class="tk-op">&lt;-</span> v
+      <span class="tk-kw">if</span> w is unmatched <span class="tk-kw">then</span> <span class="tk-kw">return</span> w        <span class="tk-com"># augmenting path found</span>
+      enqueue <span class="tk-fn">match</span>(w)
     }
   }
-  return none
+  <span class="tk-kw">return</span> none
 }
 
-for each unmatched v: flip the path ending at find_path(v)
+<span class="tk-kw">for</span> <span class="tk-kw">each</span> unmatched v: flip the path ending at <span class="tk-fn">find_path</span>(v)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

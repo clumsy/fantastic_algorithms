@@ -111,38 +111,38 @@ trick in competitive programming for the problems where an array has
 to be edited in the middle.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>split(t, k) {                       # keys < k, keys >= k
-  if t is empty then return (empty, empty)
-  if t.key < k then {
-    (a, b) <- split(t.right, k)
-    t.right <- a
-    return (t, b)
+<pre><code><span class="tk-fn">split</span>(t, k) {                       <span class="tk-com"># keys &lt; k, keys &gt;= k</span>
+  <span class="tk-kw">if</span> t is empty <span class="tk-kw">then</span> <span class="tk-kw">return</span> (empty, empty)
+  <span class="tk-kw">if</span> t.key &lt; k <span class="tk-kw">then</span> {
+    (a, b) <span class="tk-op">&lt;-</span> <span class="tk-fn">split</span>(t.right, k)
+    t.right <span class="tk-op">&lt;-</span> a
+    <span class="tk-kw">return</span> (t, b)
   }
-  (a, b) <- split(t.left, k)
-  t.left <- b
-  return (a, t)
+  (a, b) <span class="tk-op">&lt;-</span> <span class="tk-fn">split</span>(t.left, k)
+  t.left <span class="tk-op">&lt;-</span> b
+  <span class="tk-kw">return</span> (a, t)
 }
 
-merge(a, b) {                       # all keys of a < all keys of b
-  if a is empty then return b
-  if b is empty then return a
-  if a.priority > b.priority then {
-    a.right <- merge(a.right, b)
-    return a
+<span class="tk-fn">merge</span>(a, b) {                       <span class="tk-com"># all keys of a &lt; all keys of b</span>
+  <span class="tk-kw">if</span> a is empty <span class="tk-kw">then</span> <span class="tk-kw">return</span> b
+  <span class="tk-kw">if</span> b is empty <span class="tk-kw">then</span> <span class="tk-kw">return</span> a
+  <span class="tk-kw">if</span> a.priority &gt; b.priority <span class="tk-kw">then</span> {
+    a.right <span class="tk-op">&lt;-</span> <span class="tk-fn">merge</span>(a.right, b)
+    <span class="tk-kw">return</span> a
   }
-  b.left <- merge(a, b.left)
-  return b
+  b.left <span class="tk-op">&lt;-</span> <span class="tk-fn">merge</span>(a, b.left)
+  <span class="tk-kw">return</span> b
 }
 
-insert(t, x) {
-  (a, b) <- split(t, x)
-  return merge(merge(a, node(x, random())), b)
+<span class="tk-fn">insert</span>(t, x) {
+  (a, b) <span class="tk-op">&lt;-</span> <span class="tk-fn">split</span>(t, x)
+  <span class="tk-kw">return</span> <span class="tk-fn">merge</span>(<span class="tk-fn">merge</span>(a, <span class="tk-fn">node</span>(x, <span class="tk-fn">random</span>())), b)
 }
 
-delete(t, x) {
-  (a, bc) <- split(t, x)
-  (b, c) <- split(bc, successor of x)     # b is x alone, if present
-  return merge(a, c)
+<span class="tk-fn">delete</span>(t, x) {
+  (a, bc) <span class="tk-op">&lt;-</span> <span class="tk-fn">split</span>(t, x)
+  (b, c) <span class="tk-op">&lt;-</span> <span class="tk-fn">split</span>(bc, successor of x)     <span class="tk-com"># b is x alone, if present</span>
+  <span class="tk-kw">return</span> <span class="tk-fn">merge</span>(a, c)
 }
 </code></pre>
 <p>Compared with red-black or AVL trees, a treap needs no rotation

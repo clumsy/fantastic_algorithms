@@ -78,25 +78,25 @@ pairs. Kruskal's algorithm on the candidates finishes the tree. The demo's code 
 pairs for $1{,}500$ random point sets, many with ties and repeated points, with at most $3.87n$ candidates.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>farthest_pair(P) {
-  return max(max(x + y) - min(x + y), max(x - y) - min(x - y))
+<pre><code><span class="tk-fn">farthest_pair</span>(P) {
+  <span class="tk-kw">return</span> <span class="tk-fn">max</span>(<span class="tk-fn">max</span>(x + y) - <span class="tk-fn">min</span>(x + y), <span class="tk-fn">max</span>(x - y) - <span class="tk-fn">min</span>(x - y))
 }
 
-manhattan_mst(P) {
-  E <- empty
-  repeat 4 times {
+<span class="tk-fn">manhattan_mst</span>(P) {
+  E <span class="tk-op">&lt;-</span> empty
+  <span class="tk-kw">repeat</span> <span class="tk-num">4</span> times {
     sort the points by x + y
-    S <- empty map from -y to a point
-    for each point i in that order {
-      for j in S from key -y_i upwards {
-        if y_i - y_j > x_i - x_j: stop
+    S <span class="tk-op">&lt;-</span> empty map from -y to a point
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> point i <span class="tk-kw">in</span> that order {
+      <span class="tk-kw">for</span> j <span class="tk-kw">in</span> S from key -y_i upwards {
+        <span class="tk-kw">if</span> y_i - y_j &gt; x_i - x_j: stop
         add edge (i, j) with weight |dx| + |dy| to E; remove j from S
       }
-      S[-y_i] <- i
+      S[-y_i] <span class="tk-op">&lt;-</span> i
     }
-    reflect every point: swap x and y, or negate x, alternately
+    reflect every point: swap x <span class="tk-kw">and</span> y, <span class="tk-kw">or</span> negate x, alternately
   }
-  return kruskal(E)                        // |E| <= 4n
+  <span class="tk-kw">return</span> <a href="../minimum-spanning-tree/index.html">kruskal</a>(E)                        <span class="tk-com"># |E| &lt;= 4n</span>
 }
 </code></pre>
 

@@ -70,15 +70,15 @@ draws on average, against the predicted $82{,}137$. For $8$ to $20$ bits,
 $200$ searches each averaged within $15\%$ of $\sqrt{\pi 2^b / 2}$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>divisible_run(a) {                   // a non-empty run with sum = 0 mod n
+<pre><code>divisible_run(a) {                   # a non-empty run with sum = 0 mod n
   first <- {0: 0}; p <- 0
   for i in 0..n-1 {
     p <- (p + a[i]) mod n
     if p in first: return [first[p], i + 1)
     first[p] <- i + 1
-  }                                  // never reached: n + 1 sums, n remainders
+  }                                  # never reached: n + 1 sums, n remainders
 }
-find_collision(h) {                  // about sqrt(pi N / 2) calls for N outputs
+find_collision(h) {                  # about sqrt(pi N / 2) calls for N outputs
   seen <- {}
   for x in 0, 1, 2, ... {
     if h(x) in seen: return (seen[h(x)], x)

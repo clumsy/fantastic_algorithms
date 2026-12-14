@@ -59,10 +59,10 @@ a QR eigenvalue algorithm. That is what <code>numpy.roots</code> does, at $O(n^3
 iteration here. Durand-Kerner and Aberth suit high degrees and multiple precision.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>durand_kerner(a[0..n]) {              // p(z) = a0 z^n + ... + an
+<pre><code>durand_kerner(a[0..n]) {              # p(z) = a0 z^n + ... + an
   divide all a by a0
-  r <- 2 max |a_i|^(1/i)              // Fujiwara: every root has |z| <= r
-  z_k <- r exp(i (2 pi k / n + 0.4))  for k = 0..n-1
+  r <- 2 max |a_i|^(1/i)              # Fujiwara: every root has |z| <= r
+  z_k <- r * exp(i * (2 * pi * k / n + 0.4))  for k = 0..n-1
   repeat until every z_k is done {
     for each k not done:
       if |p(z_k)| is at rounding level: mark done after one more step

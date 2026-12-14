@@ -85,17 +85,17 @@ read from the final residual graph against Edmonds-Karp on random
 networks.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>push_relabel(G, s, t) {
-  h[s] <- V; saturate every edge out of s
-  queue <- vertices with excess
-  while queue not empty {
-    u <- pop(queue)
-    while excess[u] > 0 {
-      for each residual edge u -> v with h[u] = h[v] + 1: push min(excess[u], residual) to v; enqueue v
-      if excess[u] > 0: h[u] <- 1 + min over residual edges u -> v of h[v]   // relabel
+<pre><code><span class="tk-fn">push_relabel</span>(G, s, t) {
+  h[s] <span class="tk-op">&lt;-</span> V; saturate every edge out of s
+  queue <span class="tk-op">&lt;-</span> vertices with excess
+  <span class="tk-kw">while</span> queue <span class="tk-kw">not</span> empty {
+    u <span class="tk-op">&lt;-</span> <span class="tk-fn">pop</span>(queue)
+    <span class="tk-kw">while</span> excess[u] &gt; <span class="tk-num">0</span> {
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> residual edge u <span class="tk-op">-&gt;</span> v with h[u] = h[v] + <span class="tk-num">1</span>: push <span class="tk-fn">min</span>(excess[u], residual) to v; enqueue v
+      <span class="tk-kw">if</span> excess[u] &gt; <span class="tk-num">0</span>: h[u] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> + min over residual edges u <span class="tk-op">-&gt;</span> v of h[v]   <span class="tk-com"># relabel</span>
     }
   }
-  return excess[t]
+  <span class="tk-kw">return</span> excess[t]
 }
 </code></pre>
 

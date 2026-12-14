@@ -58,7 +58,7 @@ networks.</p>
     u <- pop(queue)
     while excess[u] > 0 {
       for each residual edge u -> v with h[u] = h[v] + 1: push min(excess[u], residual) to v; enqueue v
-      if excess[u] > 0: h[u] <- 1 + min over residual edges u -> v of h[v]   // relabel
+      if excess[u] > 0: h[u] <- 1 + min over residual edges u -> v of h[v]   # relabel
     }
   }
   return excess[t]

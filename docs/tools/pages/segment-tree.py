@@ -42,13 +42,13 @@ be applied to a summary. On $65{,}536$ elements, the demo's code never
 visited more than $54$ nodes for a query.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(node, l, r, v) {                     // node covers [lo, hi]
+<pre><code>add(node, l, r, v) {                     # node covers [lo, hi]
   if [lo, hi] and [l, r] are disjoint then return
   if [lo, hi] lies inside [l, r] {
     sum += v * (hi - lo + 1); min += v; lazy += v
-    return                               // the children can wait
+    return                               # the children can wait
   }
-  push(node)                             // children take the note first
+  push(node)                             # children take the note first
   add(left, l, r, v); add(right, l, r, v)
   sum <- left.sum + right.sum; min <- min(left.min, right.min)
 }

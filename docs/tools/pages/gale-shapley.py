@@ -43,7 +43,7 @@ proposers got, on average, their $7.5$-th choice.</p>
     let a = the best acceptor p has not proposed to
     if a is free then match(p, a)
     else if a prefers p to its partner q { match(p, a); free(q) }
-    // otherwise a rejects p, who stays free
+    # otherwise a rejects p, who stays free
   }
 }
 </code></pre>

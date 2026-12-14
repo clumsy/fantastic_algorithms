@@ -108,12 +108,12 @@ worst-case bound.</p>
       (even: unmatched edges; odd: matched)
       edge reaching v first: prop, pred(v) += u
       any other edge: bridge
-    MAX: for each bridge of tenacity 2i + 1 {
+    MAX: for each bridge of tenacity 2 * i + 1 {
       DDFS from bud*(s) and bud*(t)
       two free vertices: open petals, augment,
         erase the path and orphaned vertices
       bottleneck b: new petal with bud b;
-        maxlevel(x) = 2i + 1 - minlevel(x)
+        maxlevel(x) = 2 * i + 1 - minlevel(x)
     }
     stop after the level that augmented
   }

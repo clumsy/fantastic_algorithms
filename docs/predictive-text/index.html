@@ -74,18 +74,18 @@ first keys are those digits, and one key press per letter is enough to
 type it most of the time.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(word, freq) {
-  node <- root; offer(root)
-  for c in word {
-    node <- child(node, key(c)), created if missing
-    offer(node)                   // if freq beats node.best, node.best <- word
+<pre><code><span class="tk-fn">add</span>(word, freq) {
+  node <span class="tk-op">&lt;-</span> root; <span class="tk-fn">offer</span>(root)
+  <span class="tk-kw">for</span> c <span class="tk-kw">in</span> word {
+    node <span class="tk-op">&lt;-</span> <span class="tk-fn">child</span>(node, <span class="tk-fn">key</span>(c)), created <span class="tk-kw">if</span> missing
+    <span class="tk-fn">offer</span>(node)                   <span class="tk-com"># if freq beats node.best, node.best &lt;- word</span>
   }
 }
 
-complete(prefix) {
-  node <- root
-  for c in prefix: node <- child(node, key(c)), or return none
-  return node.best
+<span class="tk-fn">complete</span>(prefix) {
+  node <span class="tk-op">&lt;-</span> root
+  <span class="tk-kw">for</span> c <span class="tk-kw">in</span> prefix: node <span class="tk-op">&lt;-</span> <span class="tk-fn">child</span>(node, <span class="tk-fn">key</span>(c)), <span class="tk-kw">or</span> <span class="tk-kw">return</span> none
+  <span class="tk-kw">return</span> node.best
 }
 </code></pre>
 

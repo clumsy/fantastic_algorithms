@@ -97,15 +97,15 @@ and widest paths matched brute force. $400$ dense vertices took about $0.1$
 seconds.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>floyd_warshall(D) {                 // D[i][j] = edge weight, 0 on the diagonal, infinity otherwise
-  for k in 1..V                     // k outermost: the newly allowed stop
-    for i in 1..V
-      for j in 1..V
-        if D[i][k] + D[k][j] < D[i][j] {
-          D[i][j] <- D[i][k] + D[k][j]
-          next[i][j] <- next[i][k]
+<pre><code><span class="tk-fn">floyd_warshall</span>(D) {                 <span class="tk-com"># D[i][j] = edge weight, 0 on the diagonal, infinity otherwise</span>
+  <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">1</span>..V                     <span class="tk-com"># k outermost: the newly allowed stop</span>
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span>..V
+      <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">1</span>..V
+        <span class="tk-kw">if</span> D[i][k] + D[k][j] &lt; D[i][j] {
+          D[i][j] <span class="tk-op">&lt;-</span> D[i][k] + D[k][j]
+          next[i][j] <span class="tk-op">&lt;-</span> next[i][k]
         }
-  negative cycle iff some D[i][i] < 0
+  negative cycle iff some D[i][i] &lt; <span class="tk-num">0</span>
 }
 </code></pre>
 

@@ -95,10 +95,10 @@ lemma does not keep exact nearest neighbours among points that are all about equ
 high-dimensional points are. A $1 \pm \varepsilon$ error is then larger than the gaps between them.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>jl_project(points x_1..x_n in R^d, eps) {
-  k <- ceil(4 ln n / (eps^2/2 - eps^3/3))
-  A <- k x d matrix of independent N(0, 1/k) entries     // or random signs / sqrt(k)
-  return A x_1, ..., A x_n                               // O(n k d)
+<pre><code><span class="tk-fn">jl_project</span>(points x_1..x_n <span class="tk-kw">in</span> R^d, eps) {
+  k <span class="tk-op">&lt;-</span> <span class="tk-fn">ceil</span>(<span class="tk-num">4</span> * ln n / (eps^<span class="tk-num">2</span>/<span class="tk-num">2</span> - eps^<span class="tk-num">3</span>/<span class="tk-num">3</span>))
+  A <span class="tk-op">&lt;-</span> k x d matrix of independent <span class="tk-fn">N</span>(<span class="tk-num">0</span>, <span class="tk-num">1</span>/k) entries     <span class="tk-com"># or random signs / sqrt(k)</span>
+  <span class="tk-kw">return</span> A * x_1, ..., A * x_n                               <span class="tk-com"># O(n k d)</span>
 }
 </code></pre>
 

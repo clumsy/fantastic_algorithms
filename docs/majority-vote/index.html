@@ -123,37 +123,37 @@ or below zero. The error bound still holds for the combined stream,
 which lets each shard of a dataset be summarised separately.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>majority(stream) {
-  let candidate = none
-  let count = 0
-  for each x in stream {
-    if count == 0 then {
-      candidate <- x
-      count <- 1
-    } else if x == candidate then
-      count <- count + 1
-    else
-      count <- count - 1      # x cancels one copy of candidate
+<pre><code><span class="tk-fn">majority</span>(stream) {
+  <span class="tk-kw">let</span> candidate = none
+  <span class="tk-kw">let</span> count = <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> x <span class="tk-kw">in</span> stream {
+    <span class="tk-kw">if</span> count <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">then</span> {
+      candidate <span class="tk-op">&lt;-</span> x
+      count <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> x <span class="tk-op">==</span> candidate <span class="tk-kw">then</span>
+      count <span class="tk-op">&lt;-</span> count + <span class="tk-num">1</span>
+    <span class="tk-kw">else</span>
+      count <span class="tk-op">&lt;-</span> count - <span class="tk-num">1</span>      <span class="tk-com"># x cancels one copy of candidate</span>
   }
-  return candidate            # verify with a second pass if needed
+  <span class="tk-kw">return</span> candidate            <span class="tk-com"># verify with a second pass if needed</span>
 }
 
-misra_gries(stream, k) {
-  let C be an empty map from item to count
-  for each x in stream {
-    if x in C then
-      C[x] <- C[x] + 1
-    else if size of C < k - 1 then
-      C[x] <- 1
-    else {
-      # x and one copy of each counted item cancel
-      for each y in C {
-        C[y] <- C[y] - 1
-        if C[y] == 0 then remove y from C
+<span class="tk-fn">misra_gries</span>(stream, k) {
+  <span class="tk-kw">let</span> C be an empty map from item to count
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> x <span class="tk-kw">in</span> stream {
+    <span class="tk-kw">if</span> x <span class="tk-kw">in</span> C <span class="tk-kw">then</span>
+      C[x] <span class="tk-op">&lt;-</span> C[x] + <span class="tk-num">1</span>
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> size of C &lt; k - <span class="tk-num">1</span> <span class="tk-kw">then</span>
+      C[x] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+    <span class="tk-kw">else</span> {
+      <span class="tk-com"># x and one copy of each counted item cancel</span>
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> y <span class="tk-kw">in</span> C {
+        C[y] <span class="tk-op">&lt;-</span> C[y] - <span class="tk-num">1</span>
+        <span class="tk-kw">if</span> C[y] <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">then</span> remove y from C
       }
     }
   }
-  return C
+  <span class="tk-kw">return</span> C
 }
 </code></pre>
 <p>The decrement loop costs $O(k)$, but it runs at most $n/k$ times,

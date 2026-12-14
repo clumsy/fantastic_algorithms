@@ -77,13 +77,13 @@ All of these assume parties who follow the protocol. A party that lies about its
 can only be stopped by limits outside the cryptography, such as rate limits or signed inputs.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>psi(X held by Alice, Y held by Bob) {
-  a, b <- secret exponents
-  Alice -> Bob:  U = [H(x)^a for x in X]
-  Bob -> Alice:  V = [u^b for u in U]                 // same order as X
-                 W = shuffle([H(y)^b for y in Y])
-  Alice:         S = {w^a for w in W}
-                 return [X[i] for i where V[i] in S]
+<pre><code><span class="tk-fn">psi</span>(X held by Alice, Y held by Bob) {
+  a, b <span class="tk-op">&lt;-</span> secret exponents
+  Alice <span class="tk-op">-&gt;</span> Bob:  U = [<span class="tk-fn">H</span>(x)^a <span class="tk-kw">for</span> x <span class="tk-kw">in</span> X]
+  Bob <span class="tk-op">-&gt;</span> Alice:  V = [u^b <span class="tk-kw">for</span> u <span class="tk-kw">in</span> U]                 <span class="tk-com"># same order as X</span>
+                 W = <span class="tk-fn">shuffle</span>([<span class="tk-fn">H</span>(y)^b <span class="tk-kw">for</span> y <span class="tk-kw">in</span> Y])
+  Alice:         S = {w^a <span class="tk-kw">for</span> w <span class="tk-kw">in</span> W}
+                 <span class="tk-kw">return</span> [X[i] <span class="tk-kw">for</span> i where V[i] <span class="tk-kw">in</span> S]
 }
 </code></pre>
 

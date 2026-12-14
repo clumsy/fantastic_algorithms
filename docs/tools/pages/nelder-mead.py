@@ -35,12 +35,12 @@ dimensions, Nelder-Mead's tolerance of rough values is still hard to beat.</p>
   repeat until the points and their values have come together {
     sort: x0 best ... xn worst; c <- mean of x0 .. x(n-1)
     r <- c + (c - xn)
-    if f(r) < f(x0):          e <- c + 2 (c - xn); replace xn by the better of e and r
+    if f(r) < f(x0):          e <- c + 2 * (c - xn); replace xn by the better of e and r
     else if f(r) < f(x(n-1)): replace xn by r
     else {
-      k <- f(r) < f(xn) ? c + (r - c)/2 : c + (xn - c)/2      // outside or inside
+      k <- f(r) < f(xn) ? c + (r - c)/2 : c + (xn - c)/2      # outside or inside
       if f(k) < min(f(r), f(xn)): replace xn by k
-      else: move every xi halfway towards x0                    // shrink
+      else: move every xi halfway towards x0                    # shrink
     }
   }
 }

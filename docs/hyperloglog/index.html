@@ -128,27 +128,27 @@ without storing a single user ID. Redis exposes this directly as
 <code>PFADD</code>, <code>PFCOUNT</code> and <code>PFMERGE</code>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>let m = 2^p
-let M be an array of m zeros
+<pre><code><span class="tk-kw">let</span> m = <span class="tk-num">2</span>^p
+<span class="tk-kw">let</span> M be an array of m zeros
 
-add(x) {
-  let h = hash(x)                       # 32 bits
-  let j = first p bits of h
-  let w = remaining 32 - p bits of h
-  let r = position of the first 1 in w  # 1-based; 33 - p if w is 0
-  M[j] <- max(M[j], r)
+<span class="tk-fn">add</span>(x) {
+  <span class="tk-kw">let</span> h = <span class="tk-fn">hash</span>(x)                       <span class="tk-com"># 32 bits</span>
+  <span class="tk-kw">let</span> j = first p bits of h
+  <span class="tk-kw">let</span> w = remaining <span class="tk-num">32</span> - p bits of h
+  <span class="tk-kw">let</span> r = position of the first <span class="tk-num">1</span> <span class="tk-kw">in</span> w  <span class="tk-com"># 1-based; 33 - p if w is 0</span>
+  M[j] <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(M[j], r)
 }
 
-count() {
-  let E = alpha(m) * m^2 / sum(2^-M[j] for each j)
-  let V = number of j where M[j] == 0
-  if E <= 5/2 * m and V > 0 then
-    return m * ln(m / V)                # linear counting
-  return E
+<span class="tk-fn">count</span>() {
+  <span class="tk-kw">let</span> E = <span class="tk-fn">alpha</span>(m) * m^<span class="tk-num">2</span> / <span class="tk-fn">sum</span>(<span class="tk-num">2</span>^-M[j] <span class="tk-kw">for</span> <span class="tk-kw">each</span> j)
+  <span class="tk-kw">let</span> V = number of j where M[j] <span class="tk-op">==</span> <span class="tk-num">0</span>
+  <span class="tk-kw">if</span> E <span class="tk-op">&lt;=</span> <span class="tk-num">5</span>/<span class="tk-num">2</span> * m <span class="tk-kw">and</span> V &gt; <span class="tk-num">0</span> <span class="tk-kw">then</span>
+    <span class="tk-kw">return</span> m * <span class="tk-fn">ln</span>(m / V)                <span class="tk-com"># linear counting</span>
+  <span class="tk-kw">return</span> E
 }
 
-merge(A, B) {
-  return [max(A[j], B[j]) for each j]
+<span class="tk-fn">merge</span>(A, B) {
+  <span class="tk-kw">return</span> [<span class="tk-fn">max</span>(A[j], B[j]) <span class="tk-kw">for</span> <span class="tk-kw">each</span> j]
 }
 </code></pre>
 

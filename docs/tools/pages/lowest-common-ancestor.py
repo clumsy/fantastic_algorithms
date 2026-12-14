@@ -63,10 +63,10 @@ front.</p>
 
 lca(u, v) {
   if depth(u) < depth(v) then swap u, v
-  for k from log n down to 0:            // lift u to v's depth
+  for k from log n down to 0:            # lift u to v's depth
     if depth(u) - 2^k >= depth(v) then u <- up[k][u]
   if u = v then return u
-  for k from log n down to 0:            // lift both while they stay apart
+  for k from log n down to 0:            # lift both while they stay apart
     if up[k][u] != up[k][v] then { u <- up[k][u]; v <- up[k][v] }
   return parent(u)
 }

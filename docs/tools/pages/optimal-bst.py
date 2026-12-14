@@ -55,7 +55,7 @@ satisfies the inequality with equality.</p>
   C(i, i) <- 0;  C(i, i+1) <- w[i];  root(i, i+1) <- i
   for len in 2 .. n, for i in 0 .. n - len {
     j <- i + len
-    for r in root(i, j-1) .. root(i+1, j):       // Knuth: the only roots to try
+    for r in root(i, j-1) .. root(i+1, j):       # Knuth: the only roots to try
       keep the r with the smallest C(i, r) + C(r+1, j)
     C(i, j) <- that minimum + W(i, j); root(i, j) <- its r
   }

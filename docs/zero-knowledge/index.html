@@ -87,20 +87,20 @@ variant, was standardised instead. They are short, can be verified in batches, a
 keys on one message combine into one.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>prove(x) / verify(y) {               // y = g^x in a group of prime order q
-  prover:   r <- random mod q; send t = g^r
+<pre><code><span class="tk-fn">prove</span>(x) / <span class="tk-fn">verify</span>(y) {               <span class="tk-com"># y = g^x in a group of prime order q</span>
+  prover:   r <span class="tk-op">&lt;-</span> random mod q; send t = g^r
   verifier: send random c
-  prover:   send s = r + c x mod q
-  verifier: accept if g^s = t y^c
+  prover:   send s = r + c * x mod q
+  verifier: accept <span class="tk-kw">if</span> g^s = t * y^c
 }
 
-simulate(y) {                       // an accepted transcript without x
-  c, s <- random; t <- g^s y^-c
-  return (t, c, s)
+<span class="tk-fn">simulate</span>(y) {                       <span class="tk-com"># an accepted transcript without x</span>
+  c, s <span class="tk-op">&lt;-</span> random; t <span class="tk-op">&lt;-</span> g^s * y^-c
+  <span class="tk-kw">return</span> (t, c, s)
 }
 
-sign(x, m)      { r <- random; t <- g^r; c <- H(t, y, m); return (t, r + c x mod q) }
-verify(y, m, (t, s)) = (g^s == t y^H(t, y, m))
+<span class="tk-fn">sign</span>(x, m)      { r <span class="tk-op">&lt;-</span> random; t <span class="tk-op">&lt;-</span> g^r; c <span class="tk-op">&lt;-</span> <span class="tk-fn">H</span>(t, y, m); <span class="tk-kw">return</span> (t, r + c * x mod q) }
+<span class="tk-fn">verify</span>(y, m, (t, s)) = (g^s <span class="tk-op">==</span> t * y^<span class="tk-fn">H</span>(t, y, m))
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

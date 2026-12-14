@@ -105,11 +105,11 @@ sort of $65{,}536$ random keys made $965{,}687$ comparisons, just under
 $n \log_2 n = 1{,}048{,}576$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>master(a, b, f(n) = n^d log^k n) {
-  c <- log_b a                    // leaves: n^c
-  if d < c: return n^c            // leaves dominate
-  if d = c: return n^c log^(k+1) n  (for k >= 0)
-  return n^d log^k n              // root dominates
+<pre><code><span class="tk-fn">master</span>(a, b, <span class="tk-fn">f</span>(n) = n^d log^k n) {
+  c <span class="tk-op">&lt;-</span> log_b a                    <span class="tk-com"># leaves: n^c</span>
+  <span class="tk-kw">if</span> d &lt; c: <span class="tk-kw">return</span> n^c            <span class="tk-com"># leaves dominate</span>
+  <span class="tk-kw">if</span> d = c: <span class="tk-kw">return</span> n^c log^(k+<span class="tk-num">1</span>) n  (<span class="tk-kw">for</span> k <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>)
+  <span class="tk-kw">return</span> n^d log^k n              <span class="tk-com"># root dominates</span>
 }
 </code></pre>
 

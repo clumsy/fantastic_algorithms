@@ -81,18 +81,18 @@ from every pairwise intersection point on $2000$ random inputs, about a
 third of them empty.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>half_plane_intersection(lines) {        // each line: allowed side on its left
+<pre><code><span class="tk-fn">half_plane_intersection</span>(lines) {        <span class="tk-com"># each line: allowed side on its left</span>
   add the four sides of a big box; sort lines by direction angle
-  dq <- empty deque
-  for H in lines {
-    if H is parallel to back(dq) and the same way: keep the tighter of the two; continue if H is looser
-    while |dq| >= 2 and corner(back two of dq) is outside H: pop_back
-    while |dq| >= 2 and corner(front two of dq) is outside H: pop_front
+  dq <span class="tk-op">&lt;-</span> empty deque
+  <span class="tk-kw">for</span> H <span class="tk-kw">in</span> lines {
+    <span class="tk-kw">if</span> H is parallel to <span class="tk-fn">back</span>(dq) <span class="tk-kw">and</span> the same way: keep the tighter of the two; <span class="tk-kw">continue</span> <span class="tk-kw">if</span> H is looser
+    <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">2</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(back two of dq) is outside H: pop_back
+    <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">2</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(front two of dq) is outside H: pop_front
     push_back H
   }
-  while |dq| >= 3 and corner(back two) is outside front(dq): pop_back
-  while |dq| >= 3 and corner(front two) is outside back(dq): pop_front
-  return the corners of consecutive lines in dq, or empty if |dq| < 3
+  <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">3</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(back two) is outside <span class="tk-fn">front</span>(dq): pop_back
+  <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">3</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(front two) is outside <span class="tk-fn">back</span>(dq): pop_front
+  <span class="tk-kw">return</span> the corners of consecutive lines <span class="tk-kw">in</span> dq, <span class="tk-kw">or</span> empty <span class="tk-kw">if</span> |dq| &lt; <span class="tk-num">3</span>
 }
 </code></pre>
 

@@ -72,10 +72,10 @@ $n \log_2 n = 1{,}048{,}576$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>master(a, b, f(n) = n^d log^k n) {
-  c <- log_b a                    // leaves: n^c
-  if d < c: return n^c            // leaves dominate
+  c <- log_b a                    # leaves: n^c
+  if d < c: return n^c            # leaves dominate
   if d = c: return n^c log^(k+1) n  (for k >= 0)
-  return n^d log^k n              // root dominates
+  return n^d log^k n              # root dominates
 }
 </code></pre>
 

@@ -92,16 +92,16 @@ $4$ and $6$. They overlap, and Bitap finds both without any special
 handling, because each diagonal is tracked independently.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>search(text, p) {
-  let m = length of p
-  let B[c] = 0 for every character c
-  for j in 0 .. m-1
-    B[p[j]] <- B[p[j]] | (1 << j)
+<pre><code><span class="tk-fn">search</span>(text, p) {
+  <span class="tk-kw">let</span> m = length of p
+  <span class="tk-kw">let</span> B[c] = <span class="tk-num">0</span> <span class="tk-kw">for</span> every character c
+  <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. m-<span class="tk-num">1</span>
+    B[p[j]] <span class="tk-op">&lt;-</span> B[p[j]] | (<span class="tk-num">1</span> &lt;&lt; j)
 
-  let D = 0
-  for i in 0 .. length of text - 1 {
-    D <- ((D << 1) | 1) & B[text[i]]
-    if D & (1 << (m - 1)) != 0 then
+  <span class="tk-kw">let</span> D = <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. length of text - <span class="tk-num">1</span> {
+    D <span class="tk-op">&lt;-</span> ((D &lt;&lt; <span class="tk-num">1</span>) | <span class="tk-num">1</span>) &amp; B[text[i]]
+    <span class="tk-kw">if</span> D &amp; (<span class="tk-num">1</span> &lt;&lt; (m - <span class="tk-num">1</span>)) <span class="tk-op">!=</span> <span class="tk-num">0</span> <span class="tk-kw">then</span>
       report a match ending at i
   }
 }

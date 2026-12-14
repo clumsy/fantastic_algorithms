@@ -47,10 +47,10 @@ to millions.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>keygen()      : s small; A = m LWE samples (b_j, a_j) with b_j = &lt;a_j, s&gt; + e_j; v = (1, -s)
-encrypt(mu)   : R <- random 0/1 matrix (N x m); return R A + mu G mod q
-decrypt(C)    : x <- (C v)[l - 2] mod q; return 1 if x is nearer q/4 than 0, else 0
+encrypt(mu)   : R <- random 0/1 matrix (N x m); return R * A + mu * G mod q
+decrypt(C)    : x <- (C * v)[l - 2] mod q; return 1 if x is nearer q/4 than 0, else 0
 add(C1, C2)   : C1 + C2 mod q
-mul(C1, C2)   : bits(C1) C2 mod q            // bits(C1) G = C1, entries 0/1
+mul(C1, C2)   : bits(C1) * C2 mod q            # bits(C1) G = C1, entries 0/1
 nand(C1, C2)  : G - mul(C1, C2)
 </code></pre>
 

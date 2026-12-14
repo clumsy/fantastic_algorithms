@@ -113,21 +113,21 @@ answer is a perfect matching, if one exists, of the least original
 weight.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>max_weight_matching(G, w) {
-  y(v) <- max weight / 2 for all v; no blossoms
-  repeat {
+<pre><code><span class="tk-fn">max_weight_matching</span>(G, w) {
+  <span class="tk-fn">y</span>(v) <span class="tk-op">&lt;-</span> max weight / <span class="tk-num">2</span> <span class="tk-kw">for</span> all v; no blossoms
+  <span class="tk-kw">repeat</span> {
     grow trees from the unmatched vertices
       along tight edges, shrinking blossoms
-    if two trees meet: augment; next phase
-    delta <- min of:
-      y(v) for outer v               // done if this
+    <span class="tk-kw">if</span> two trees meet: augment; next phase
+    delta <span class="tk-op">&lt;-</span> min of:
+      <span class="tk-fn">y</span>(v) <span class="tk-kw">for</span> outer v               <span class="tk-com"># done if this</span>
       slack of outer-to-free edges
-      slack / 2 of outer-outer edges
-      z(B) / 2 for inner blossoms B
+      slack / <span class="tk-num">2</span> of outer-outer edges
+      <span class="tk-fn">z</span>(B) / <span class="tk-num">2</span> <span class="tk-kw">for</span> inner blossoms B
     outer v: y -= delta; inner v: y += delta
-    outer B: z += 2 delta; inner B: z -= 2 delta
-    expand inner blossoms with z(B) = 0
-  } until delta came from y(v)
+    outer B: z += <span class="tk-num">2</span> delta; inner B: z -= <span class="tk-num">2</span> delta
+    expand inner blossoms with <span class="tk-fn">z</span>(B) = <span class="tk-num">0</span>
+  } <span class="tk-kw">until</span> delta came from <span class="tk-fn">y</span>(v)
 }
 </code></pre>
 

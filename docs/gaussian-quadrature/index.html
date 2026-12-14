@@ -111,21 +111,21 @@ the limit of double precision with six.</p>
 <img src="img/errors.svg" alt="error against evaluations on a log scale: the trapezoid rule falls slowly, Simpson faster, and Gauss falls to 1e-16 by six evaluations" style="display: block; width: 60%; margin: 2em auto;"/>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>gauss_nodes(n) {
-  for i in 0 .. ceil(n / 2) - 1 {
-    z <- cos(pi * (i + 0.75) / (n + 0.5))
-    repeat: p, dp <- P_n(z), P_n'(z) by the recurrence; z <- z - p / dp
-    until the step is below machine precision
-    x[i], x[n - 1 - i] <- -z, z
-    w[i], w[n - 1 - i] <- 2 / ((1 - z^2) * dp^2)
+<pre><code><span class="tk-fn">gauss_nodes</span>(n) {
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. <span class="tk-fn">ceil</span>(n / <span class="tk-num">2</span>) - <span class="tk-num">1</span> {
+    z <span class="tk-op">&lt;-</span> <span class="tk-fn">cos</span>(pi * (i + <span class="tk-num">0.75</span>) / (n + <span class="tk-num">0.5</span>))
+    <span class="tk-kw">repeat</span>: p, dp <span class="tk-op">&lt;-</span> <span class="tk-fn">P_n</span>(z), <span class="tk-fn">P_n'</span>(z) by the recurrence; z <span class="tk-op">&lt;-</span> z - p / dp
+    <span class="tk-kw">until</span> the step is below machine precision
+    x[i], x[n - <span class="tk-num">1</span> - i] <span class="tk-op">&lt;-</span> -z, z
+    w[i], w[n - <span class="tk-num">1</span> - i] <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> / ((<span class="tk-num">1</span> - z^<span class="tk-num">2</span>) * dp^<span class="tk-num">2</span>)
   }
-  return x, w
+  <span class="tk-kw">return</span> x, w
 }
 
-gauss_legendre(f, a, b, n) {
-  x, w <- gauss_nodes(n)        // once per n
-  h, m <- (b - a) / 2, (a + b) / 2
-  return h * sum over i of w[i] * f(m + h * x[i])
+<span class="tk-fn">gauss_legendre</span>(f, a, b, n) {
+  x, w <span class="tk-op">&lt;-</span> <span class="tk-fn">gauss_nodes</span>(n)        <span class="tk-com"># once per n</span>
+  h, m <span class="tk-op">&lt;-</span> (b - a) / <span class="tk-num">2</span>, (a + b) / <span class="tk-num">2</span>
+  <span class="tk-kw">return</span> h * sum over i of w[i] * <span class="tk-fn">f</span>(m + h * x[i])
 }
 </code></pre>
 

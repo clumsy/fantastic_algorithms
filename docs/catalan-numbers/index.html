@@ -92,21 +92,21 @@ $998{,}244{,}353$ up to $n = 5000$. Brute force confirmed the strings, their ran
 ballot numbers and stack-sortable permutations up to $n = 9$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>catalan(n) {
-  c <- 1
-  for k in 0..n-1: c <- c * 2(2k + 1) / (k + 2)      // exact at every step
-  return c
+<pre><code><span class="tk-fn">catalan</span>(n) {
+  c <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">0</span>..n-<span class="tk-num">1</span>: c <span class="tk-op">&lt;-</span> c * <span class="tk-num">2</span>(<span class="tk-num">2</span> * k + <span class="tk-num">1</span>) / (k + <span class="tk-num">2</span>)      <span class="tk-com"># exact at every step</span>
+  <span class="tk-kw">return</span> c
 }
-unrank(n, r) {                                        // the r-th balanced string, 0-based
-  w <- ""
-  while |w| < 2n
-    k <- completions if the next character is "("    // a ballot number, 0 if all n are open
-    if r < k: w <- w + "("
-    else: r <- r - k; w <- w + ")"
-  return w
+<span class="tk-fn">unrank</span>(n, r) {                                        <span class="tk-com"># the r-th balanced string, 0-based</span>
+  w <span class="tk-op">&lt;-</span> <span class="tk-str">""</span>
+  <span class="tk-kw">while</span> |w| &lt; <span class="tk-num">2</span> * n
+    k <span class="tk-op">&lt;-</span> completions <span class="tk-kw">if</span> the next character is <span class="tk-str">"("</span>    <span class="tk-com"># a ballot number, 0 if all n are open</span>
+    <span class="tk-kw">if</span> r &lt; k: w <span class="tk-op">&lt;-</span> w + <span class="tk-str">"("</span>
+    <span class="tk-kw">else</span>: r <span class="tk-op">&lt;-</span> r - k; w <span class="tk-op">&lt;-</span> w + <span class="tk-str">")"</span>
+  <span class="tk-kw">return</span> w
 }
-random_dyck(n) {
-  s <- shuffle of n + 1 ups and n downs
+<span class="tk-fn">random_dyck</span>(n) {
+  s <span class="tk-op">&lt;-</span> shuffle of n + <span class="tk-num">1</span> ups <span class="tk-kw">and</span> n downs
   start just after the last minimum of the prefix sums; rotate; drop the first up
 }
 </code></pre>

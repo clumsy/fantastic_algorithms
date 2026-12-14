@@ -90,12 +90,12 @@ logarithms and exponentials, and the same constant-and-shift approach
 gives approximate cube roots and reciprocals.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fast_inv_sqrt(x) {                      # x a positive 32-bit float
-  let i = bits of x as a 32-bit integer
-  i <- 0x5F3759DF - (i >> 1)            # the initial guess, in integer arithmetic
-  let y = i reinterpreted as a float
-  y <- y * (1.5 - 0.5 * x * y * y)      # one step of Newton's method
-  return y
+<pre><code><span class="tk-fn">fast_inv_sqrt</span>(x) {                      <span class="tk-com"># x a positive 32-bit float</span>
+  <span class="tk-kw">let</span> i = bits of x as a <span class="tk-num">32</span>-bit integer
+  i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>x5F3759DF - (i &gt;&gt; <span class="tk-num">1</span>)            <span class="tk-com"># the initial guess, in integer arithmetic</span>
+  <span class="tk-kw">let</span> y = i reinterpreted as a float
+  y <span class="tk-op">&lt;-</span> y * (<span class="tk-num">1.5</span> - <span class="tk-num">0.5</span> * x * y * y)      <span class="tk-com"># one step of Newton's method</span>
+  <span class="tk-kw">return</span> y
 }
 </code></pre>
 <p>In C the reinterpretation should use <code>memcpy</code> or a union;

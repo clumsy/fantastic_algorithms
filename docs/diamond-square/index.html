@@ -92,17 +92,17 @@ average over larger neighbourhoods, or Fourier synthesis with a $1/f^\beta$
 spectrum, avoid them at more cost.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>diamond_square(n, H) {
-  N <- 2^n + 1; set the four corners
-  step <- N - 1; a <- 1
-  while step > 1 {
-    half <- step / 2
-    for each square of side step:     // diamond
-      centre <- mean(4 corners) + noise(a)
-    for each edge midpoint:           // square
-      point <- mean(up to 4 neighbours
-                    at distance half) + noise(a)
-    step <- half; a <- a * 2^-H
+<pre><code><span class="tk-fn">diamond_square</span>(n, H) {
+  N <span class="tk-op">&lt;-</span> <span class="tk-num">2</span>^n + <span class="tk-num">1</span>; set the four corners
+  step <span class="tk-op">&lt;-</span> N - <span class="tk-num">1</span>; a <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> step &gt; <span class="tk-num">1</span> {
+    half <span class="tk-op">&lt;-</span> step / <span class="tk-num">2</span>
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> square of side step:     <span class="tk-com"># diamond</span>
+      centre <span class="tk-op">&lt;-</span> <span class="tk-fn">mean</span>(<span class="tk-num">4</span> corners) + <span class="tk-fn">noise</span>(a)
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge midpoint:           <span class="tk-com"># square</span>
+      point <span class="tk-op">&lt;-</span> <span class="tk-fn">mean</span>(up to <span class="tk-num">4</span> neighbours
+                    at distance half) + <span class="tk-fn">noise</span>(a)
+    step <span class="tk-op">&lt;-</span> half; a <span class="tk-op">&lt;-</span> a * <span class="tk-num">2</span>^-H
   }
 }
 </code></pre>

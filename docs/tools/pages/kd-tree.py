@@ -40,7 +40,7 @@ embeddings and image descriptors are searched approximately instead, with graphs
   return node(m, build(points before m, depth + 1), build(points after m, depth + 1))
 }
 
-nearest(node, q) {                       // best: the closest point so far
+nearest(node, q) {                       # best: the closest point so far
   if node is empty: return
   update best with node.point
   d <- q[axis] - node.point[axis]

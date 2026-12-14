@@ -76,18 +76,18 @@ typing a word each at the same spot get the two words side by side, never letter
 $4{,}500$ concurrent edits on three replicas, delivered in different orders, always converged.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>g_counter:  inc at replica r: S[r] += 1
-            merge(A, B): S[r] = max(A[r], B[r]) for every r
+<pre><code>g_counter:  inc at replica r: S[r] += <span class="tk-num">1</span>
+            <span class="tk-fn">merge</span>(A, B): S[r] = <span class="tk-fn">max</span>(A[r], B[r]) <span class="tk-kw">for</span> every r
             value: sum of S
 
 or_set:     add x: give it a fresh tag t; adds[x] += {t}
-            remove x: removed += adds[x]           // only the tags seen here
-            value: {x : some tag of x is not removed}
+            remove x: removed += adds[x]           <span class="tk-com"># only the tags seen here</span>
+            value: {x : some tag of x is <span class="tk-kw">not</span> removed}
 
 rga insert (id, after p, char c):
-  i <- position just after p
-  while the character at i has an id larger than id: i <- i + 1
-  insert c at i                                   // deletes only mark tombstones
+  i <span class="tk-op">&lt;-</span> position just after p
+  <span class="tk-kw">while</span> the character at i has an id larger than id: i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>
+  insert c at i                                   <span class="tk-com"># deletes only mark tombstones</span>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

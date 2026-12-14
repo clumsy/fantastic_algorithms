@@ -58,7 +58,7 @@ The divide and conquer version is the simplest of these, at the price of
 a $\log n$ factor.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>layer(prev) {                                  // prev = dp[g - 1]
+<pre><code>layer(prev) {                                  # prev = dp[g - 1]
   solve(lo, hi, optLo, optHi) {
     if lo > hi: return
     mid <- (lo + hi) / 2

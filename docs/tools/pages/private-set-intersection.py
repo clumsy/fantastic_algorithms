@@ -46,7 +46,7 @@ can only be stopped by limits outside the cryptography, such as rate limits or s
 <pre><code>psi(X held by Alice, Y held by Bob) {
   a, b <- secret exponents
   Alice -> Bob:  U = [H(x)^a for x in X]
-  Bob -> Alice:  V = [u^b for u in U]                 // same order as X
+  Bob -> Alice:  V = [u^b for u in U]                 # same order as X
                  W = shuffle([H(y)^b for y in Y])
   Alice:         S = {w^a for w in W}
                  return [X[i] for i where V[i] in S]

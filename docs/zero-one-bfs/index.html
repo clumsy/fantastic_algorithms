@@ -65,14 +65,14 @@ probability $\frac{1}{2}$, the demo's code found that reaching the far
 corner needs $129$ dark cells.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>zero_one_bfs(G, s) {
-  dist(v) <- infinity; dist(s) <- 0; deque <- [s]
-  while deque not empty {
-    u <- pop front
-    if u already settled then continue; settle u
-    for each edge (u, v, w) with dist(u) + w < dist(v) {
-      dist(v) <- dist(u) + w
-      if w = 0 then push v to the front else push v to the back
+<pre><code><span class="tk-fn">zero_one_bfs</span>(G, s) {
+  <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> infinity; <span class="tk-fn">dist</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; deque <span class="tk-op">&lt;-</span> [s]
+  <span class="tk-kw">while</span> deque <span class="tk-kw">not</span> empty {
+    u <span class="tk-op">&lt;-</span> pop front
+    <span class="tk-kw">if</span> u already settled <span class="tk-kw">then</span> <span class="tk-kw">continue</span>; settle u
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v, w) with <span class="tk-fn">dist</span>(u) + w &lt; <span class="tk-fn">dist</span>(v) {
+      <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(u) + w
+      <span class="tk-kw">if</span> w = <span class="tk-num">0</span> <span class="tk-kw">then</span> push v to the front <span class="tk-kw">else</span> push v to the back
     }
   }
 }

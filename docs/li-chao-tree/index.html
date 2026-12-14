@@ -85,16 +85,16 @@ lines at most $7$ times each, and a random segment at most $24$
 times.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>insert(node, [lo, hi], f) {
-  mid <- (lo + hi) / 2
-  if node has no line: store f; return
-  if f(mid) < g(mid) for the stored g: swap f and g     // node keeps the winner at mid
-  if lo = hi: return
-  if f(lo) < g(lo): insert(left child, [lo, mid], f)
-  else if f(hi) < g(hi): insert(right child, [mid + 1, hi], f)
+<pre><code><span class="tk-fn">insert</span>(node, [lo, hi], f) {
+  mid <span class="tk-op">&lt;-</span> (lo + hi) / <span class="tk-num">2</span>
+  <span class="tk-kw">if</span> node has no line: store f; <span class="tk-kw">return</span>
+  <span class="tk-kw">if</span> <span class="tk-fn">f</span>(mid) &lt; <span class="tk-fn">g</span>(mid) <span class="tk-kw">for</span> the stored g: swap f <span class="tk-kw">and</span> g     <span class="tk-com"># node keeps the winner at mid</span>
+  <span class="tk-kw">if</span> lo = hi: <span class="tk-kw">return</span>
+  <span class="tk-kw">if</span> <span class="tk-fn">f</span>(lo) &lt; <span class="tk-fn">g</span>(lo): <span class="tk-fn">insert</span>(left child, [lo, mid], f)
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">f</span>(hi) &lt; <span class="tk-fn">g</span>(hi): <span class="tk-fn">insert</span>(right child, [mid + <span class="tk-num">1</span>, hi], f)
 }
 
-query(x) = min of g(x) over the lines g stored on the path from the root to x
+<span class="tk-fn">query</span>(x) = min of <span class="tk-fn">g</span>(x) over the lines g stored on the path from the root to x
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

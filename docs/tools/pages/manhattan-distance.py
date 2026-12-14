@@ -62,7 +62,7 @@ manhattan_mst(P) {
     }
     reflect every point: swap x and y, or negate x, alternately
   }
-  return kruskal(E)                        // |E| <= 4n
+  return <a href="../minimum-spanning-tree/index.html">kruskal</a>(E)                        # |E| <= 4n
 }
 </code></pre>
 

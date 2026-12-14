@@ -64,8 +64,8 @@ and widest paths matched brute force. $400$ dense vertices took about $0.1$
 seconds.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>floyd_warshall(D) {                 // D[i][j] = edge weight, 0 on the diagonal, infinity otherwise
-  for k in 1..V                     // k outermost: the newly allowed stop
+<pre><code>floyd_warshall(D) {                 # D[i][j] = edge weight, 0 on the diagonal, infinity otherwise
+  for k in 1..V                     # k outermost: the newly allowed stop
     for i in 1..V
       for j in 1..V
         if D[i][k] + D[k][j] < D[i][j] {

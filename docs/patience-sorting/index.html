@@ -86,17 +86,17 @@ result connected to the Tracy–Widom distribution and some deep
 combinatorics.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>patience(a) {
-  let tops = [], top_index = [], prev[0..n-1] = none
-  for i in 0 .. n-1 {
-    let p = first pile with tops[p] >= a[i]    # binary search; len(tops) if none
-    if p > 0 then prev[i] <- top_index[p - 1]  # the smaller card one pile left
-    tops[p] <- a[i]; top_index[p] <- i
+<pre><code><span class="tk-fn">patience</span>(a) {
+  <span class="tk-kw">let</span> tops = [], top_index = [], prev[<span class="tk-num">0</span>..n-<span class="tk-num">1</span>] = none
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> p = first pile with tops[p] <span class="tk-op">&gt;=</span> a[i]    <span class="tk-com"># binary search; len(tops) if none</span>
+    <span class="tk-kw">if</span> p &gt; <span class="tk-num">0</span> <span class="tk-kw">then</span> prev[i] <span class="tk-op">&lt;-</span> top_index[p - <span class="tk-num">1</span>]  <span class="tk-com"># the smaller card one pile left</span>
+    tops[p] <span class="tk-op">&lt;-</span> a[i]; top_index[p] <span class="tk-op">&lt;-</span> i
   }
-  # walk the pointers back from the top of the last pile
-  let lis = [], i = top_index[last]
-  while i is not none { lis.prepend(a[i]); i <- prev[i] }
-  return lis                                    # length = number of piles
+  <span class="tk-com"># walk the pointers back from the top of the last pile</span>
+  <span class="tk-kw">let</span> lis = [], i = top_index[last]
+  <span class="tk-kw">while</span> i is <span class="tk-kw">not</span> none { lis.<span class="tk-fn">prepend</span>(a[i]); i <span class="tk-op">&lt;-</span> prev[i] }
+  <span class="tk-kw">return</span> lis                                    <span class="tk-com"># length = number of piles</span>
 }
 </code></pre>
 <p>For the length alone, only <code>tops</code> is needed, which gives

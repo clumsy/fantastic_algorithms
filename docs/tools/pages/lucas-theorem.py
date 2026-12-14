@@ -59,7 +59,7 @@ tables have $p$ or $p^e$ entries, so the demo limits each prime power in
 the modulus to a million.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>binom_mod_p(n, k, p) {          // Lucas
+<pre><code>binom_mod_p(n, k, p) {          # Lucas
   r <- 1
   while n > 0 or k > 0 {
     a <- n mod p; b <- k mod p

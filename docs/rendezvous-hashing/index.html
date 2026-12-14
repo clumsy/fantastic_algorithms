@@ -121,25 +121,25 @@ hierarchy: hash the key to a group of servers, then hold the election
 inside the group.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>score(key, server) {
-  # any good hash of the pair, mapped into (0, 1)
-  return (hash(key + separator + server) + 0.5) / 2^32
+<pre><code><span class="tk-fn">score</span>(key, server) {
+  <span class="tk-com"># any good hash of the pair, mapped into (0, 1)</span>
+  <span class="tk-kw">return</span> (<span class="tk-fn">hash</span>(key + separator + server) + <span class="tk-num">0.5</span>) / <span class="tk-num">2</span>^<span class="tk-num">32</span>
 }
 
-owner(key, servers) {
-  let best = none
-  for each s in servers
-    if best is none or score(key, s) > score(key, best) then
-      best <- s
-  return best
+<span class="tk-fn">owner</span>(key, servers) {
+  <span class="tk-kw">let</span> best = none
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> s <span class="tk-kw">in</span> servers
+    <span class="tk-kw">if</span> best is none <span class="tk-kw">or</span> <span class="tk-fn">score</span>(key, s) &gt; <span class="tk-fn">score</span>(key, best) <span class="tk-kw">then</span>
+      best <span class="tk-op">&lt;-</span> s
+  <span class="tk-kw">return</span> best
 }
 
-owners(key, servers, r) {       # replicas: top r scores
-  return the r servers with the highest score(key, s)
+<span class="tk-fn">owners</span>(key, servers, r) {       <span class="tk-com"># replicas: top r scores</span>
+  <span class="tk-kw">return</span> the r servers with the highest <span class="tk-fn">score</span>(key, s)
 }
 
-weighted_owner(key, servers) {
-  return the s maximising -weight(s) / ln(score(key, s))
+<span class="tk-fn">weighted_owner</span>(key, servers) {
+  <span class="tk-kw">return</span> the s maximising -<span class="tk-fn">weight</span>(s) / <span class="tk-fn">ln</span>(<span class="tk-fn">score</span>(key, s))
 }
 </code></pre>
 <p>The separator matters: without it, key "ab" on server "c" and key

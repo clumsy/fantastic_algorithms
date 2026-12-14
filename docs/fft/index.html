@@ -121,24 +121,24 @@ Parseval's theorem held. $65{,}537$ points, a prime, took about seven times
 as long as $65{,}536$, still fast.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fft(a, invert) {                      // n = |a| is a power of two
+<pre><code><span class="tk-fn">fft</span>(a, invert) {                      <span class="tk-com"># n = |a| is a power of two</span>
   reorder a by bit-reversed indices
-  for len = 2, 4, ..., n {
-    let w = exp(+-2 pi i / len)
-    for each block of len entries, for k < len / 2 {
-      let u = a[k], v = a[k + len/2] * w^k
-      a[k] <- u + v; a[k + len/2] <- u - v
+  <span class="tk-kw">for</span> len = <span class="tk-num">2</span>, <span class="tk-num">4</span>, ..., n {
+    <span class="tk-kw">let</span> w = <span class="tk-fn">exp</span>(+-<span class="tk-num">2</span> * pi * i / len)
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> block of len entries, <span class="tk-kw">for</span> k &lt; len / <span class="tk-num">2</span> {
+      <span class="tk-kw">let</span> u = a[k], v = a[k + len/<span class="tk-num">2</span>] * w^k
+      a[k] <span class="tk-op">&lt;-</span> u + v; a[k + len/<span class="tk-num">2</span>] <span class="tk-op">&lt;-</span> u - v
     }
   }
-  if invert then divide every entry by n
+  <span class="tk-kw">if</span> invert <span class="tk-kw">then</span> divide every entry by n
 }
 
-multiply(p, q) = round(fft(fft(p) * fft(q), invert))
+<span class="tk-fn">multiply</span>(p, q) = <span class="tk-fn">round</span>(<span class="tk-fn">fft</span>(<span class="tk-fn">fft</span>(p) * <span class="tk-fn">fft</span>(q), invert))
 
-dft(x) of any length n {            // Bluestein
-  chirp[k] = exp(-i pi k^2 / n)
-  a[k] = x[k] chirp[k];  b[k] = conj(chirp[|k|])   // zero-padded to a power of two m >= 2n - 1
-  X[f] = chirp[f] * (a convolved with b)[f]        // three FFTs of length m
+<span class="tk-fn">dft</span>(x) of any length n {            <span class="tk-com"># Bluestein</span>
+  chirp[k] = <span class="tk-fn">exp</span>(-i * pi * k^<span class="tk-num">2</span> / n)
+  a[k] = x[k] chirp[k];  b[k] = <span class="tk-fn">conj</span>(chirp[|k|])   <span class="tk-com"># zero-padded to a power of two m &gt;= 2n - 1</span>
+  X[f] = chirp[f] * (a convolved with b)[f]        <span class="tk-com"># three FFTs of length m</span>
 }
 </code></pre>
 

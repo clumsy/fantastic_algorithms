@@ -93,19 +93,19 @@ tables have $p$ or $p^e$ entries, so the demo limits each prime power in
 the modulus to a million.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>binom_mod_p(n, k, p) {          // Lucas
-  r <- 1
-  while n > 0 or k > 0 {
-    a <- n mod p; b <- k mod p
-    if b > a: return 0
-    r <- r * fact[a] / (fact[b] fact[a - b])
-    n <- n / p; k <- k / p
+<pre><code><span class="tk-fn">binom_mod_p</span>(n, k, p) {          <span class="tk-com"># Lucas</span>
+  r <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> n &gt; <span class="tk-num">0</span> <span class="tk-kw">or</span> k &gt; <span class="tk-num">0</span> {
+    a <span class="tk-op">&lt;-</span> n mod p; b <span class="tk-op">&lt;-</span> k mod p
+    <span class="tk-kw">if</span> b &gt; a: <span class="tk-kw">return</span> <span class="tk-num">0</span>
+    r <span class="tk-op">&lt;-</span> r * fact[a] / (fact[b] fact[a - b])
+    n <span class="tk-op">&lt;-</span> n / p; k <span class="tk-op">&lt;-</span> k / p
   }
-  return r
+  <span class="tk-kw">return</span> r
 }
 
-binom_mod(n, k, m):
-  for each p^e in m: solve mod p^e
+<span class="tk-fn">binom_mod</span>(n, k, m):
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> p^e <span class="tk-kw">in</span> m: solve mod p^e
   combine by the Chinese remainder theorem
 </code></pre>
 

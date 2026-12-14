@@ -76,24 +76,27 @@ that comes first. With $N$ edges in all this is $O(N^2 \log N)$. On random overl
 duplicate polygons and shared sides added, the demo's code matched counting the cells of a fine grid.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cut(P, s, e) {                           // the part of P left of s -> e
-  for each edge (prev, cur) of P {
-    a <- cross(e - s, cur - s); b <- cross(e - s, prev - s)
-    if a and b have different signs: output cur + (prev - cur) a / (a - b)
-    if a >= 0: output cur
+<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
+<span class="tk-fn">cross</span>(u, v) = u.x * v.y - u.y * v.x       <span class="tk-com"># a point p as a vector from the origin</span>
+
+<span class="tk-fn">cut</span>(P, s, e) {                           <span class="tk-com"># the part of P left of s -&gt; e</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (prev, cur) of P {
+    a <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(e - s, cur - s); b <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(e - s, prev - s)
+    <span class="tk-kw">if</span> a <span class="tk-kw">and</span> b have different signs: output cur + (prev - cur) * a / (a - b)
+    <span class="tk-kw">if</span> a <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>: output cur
   }
 }
 
-centroid(P) = sum (p_i + p_i+1) cross(p_i, p_i+1) / (3 sum cross(p_i, p_i+1))
+<span class="tk-fn">centroid</span>(P) = sum (p_i + p_i+<span class="tk-num">1</span>) * <span class="tk-fn">cross</span>(p_i, p_i+<span class="tk-num">1</span>) / (<span class="tk-num">3</span> * sum <span class="tk-fn">cross</span>(p_i, p_i+<span class="tk-num">1</span>))
 
-union_area(polygons) {
-  total <- 0
-  for each edge a b of each polygon i {
-    events <- crossings of a b with the edges of the other polygons, as (t, +1 entering or -1 leaving)
-    sort events by t; free <- the total length of [0, 1] where the count of open polygons is 0
-    total <- total + free * cross(a, b)
+<span class="tk-fn">union_area</span>(polygons) {
+  total <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge a b of <span class="tk-kw">each</span> polygon i {
+    events <span class="tk-op">&lt;-</span> crossings of a b with the edges of the other polygons, as (t, +<span class="tk-num">1</span> entering <span class="tk-kw">or</span> -<span class="tk-num">1</span> leaving)
+    sort events by t; free <span class="tk-op">&lt;-</span> the total length of [<span class="tk-num">0</span>, <span class="tk-num">1</span>] where the count of open polygons is <span class="tk-num">0</span>
+    total <span class="tk-op">&lt;-</span> total + free * <span class="tk-fn">cross</span>(a, b)
   }
-  return total / 2
+  <span class="tk-kw">return</span> total / <span class="tk-num">2</span>
 }
 </code></pre>
 

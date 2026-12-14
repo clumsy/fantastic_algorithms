@@ -134,24 +134,24 @@ does not reproduce every bookkeeping detail behind the paper's
 worst-case bound.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>phase() {
-  free vertices: evenlevel 0
-  for i = 0, 1, 2, ... {
-    MIN: from each vertex at level i
+<pre><code><span class="tk-fn">phase</span>() {
+  free vertices: evenlevel <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i = <span class="tk-num">0</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, ... {
+    MIN: from <span class="tk-kw">each</span> vertex at level i
       (even: unmatched edges; odd: matched)
-      edge reaching v first: prop, pred(v) += u
+      edge reaching v first: prop, <span class="tk-fn">pred</span>(v) += u
       any other edge: bridge
-    MAX: for each bridge of tenacity 2i + 1 {
-      DDFS from bud*(s) and bud*(t)
+    MAX: <span class="tk-kw">for</span> <span class="tk-kw">each</span> bridge of tenacity <span class="tk-num">2</span> * i + <span class="tk-num">1</span> {
+      DDFS from bud*(s) <span class="tk-kw">and</span> bud*(t)
       two free vertices: open petals, augment,
-        erase the path and orphaned vertices
+        erase the path <span class="tk-kw">and</span> orphaned vertices
       bottleneck b: new petal with bud b;
-        maxlevel(x) = 2i + 1 - minlevel(x)
+        <span class="tk-fn">maxlevel</span>(x) = <span class="tk-num">2</span> * i + <span class="tk-num">1</span> - <span class="tk-fn">minlevel</span>(x)
     }
     stop after the level that augmented
   }
 }
-repeat phase() while it augments
+<span class="tk-kw">repeat</span> <span class="tk-fn">phase</span>() <span class="tk-kw">while</span> it augments
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

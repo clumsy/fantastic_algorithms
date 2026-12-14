@@ -111,31 +111,31 @@ required. Each outcome's pieces add up to $n p_i$ in the same way,
 however they were cut.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(p) {
-  let n = length of p
-  let scaled[i] = p[i] * n for each i
-  let small = indices with scaled[i] < 1
-  let large = indices with scaled[i] >= 1
+<pre><code><span class="tk-fn">build</span>(p) {
+  <span class="tk-kw">let</span> n = length of p
+  <span class="tk-kw">let</span> scaled[i] = p[i] * n <span class="tk-kw">for</span> <span class="tk-kw">each</span> i
+  <span class="tk-kw">let</span> small = indices with scaled[i] &lt; <span class="tk-num">1</span>
+  <span class="tk-kw">let</span> large = indices with scaled[i] <span class="tk-op">&gt;=</span> <span class="tk-num">1</span>
 
-  while small and large are both non-empty {
-    let s = small.pop()
-    let l = large.pop()
-    prob[s] <- scaled[s]          # s keeps the bottom of its column
-    alias[s] <- l                 # l fills the remaining 1 - scaled[s]
-    scaled[l] <- scaled[l] + scaled[s] - 1
-    if scaled[l] < 1 then small.push(l) else large.push(l)
+  <span class="tk-kw">while</span> small <span class="tk-kw">and</span> large are both non-empty {
+    <span class="tk-kw">let</span> s = small.<span class="tk-fn">pop</span>()
+    <span class="tk-kw">let</span> l = large.<span class="tk-fn">pop</span>()
+    prob[s] <span class="tk-op">&lt;-</span> scaled[s]          <span class="tk-com"># s keeps the bottom of its column</span>
+    alias[s] <span class="tk-op">&lt;-</span> l                 <span class="tk-com"># l fills the remaining 1 - scaled[s]</span>
+    scaled[l] <span class="tk-op">&lt;-</span> scaled[l] + scaled[s] - <span class="tk-num">1</span>
+    <span class="tk-kw">if</span> scaled[l] &lt; <span class="tk-num">1</span> <span class="tk-kw">then</span> small.<span class="tk-fn">push</span>(l) <span class="tk-kw">else</span> large.<span class="tk-fn">push</span>(l)
   }
 
-  # whatever is left is 1, up to rounding error
-  for each i left in small or large
-    prob[i] <- 1
+  <span class="tk-com"># whatever is left is 1, up to rounding error</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> i left <span class="tk-kw">in</span> small <span class="tk-kw">or</span> large
+    prob[i] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
 }
 
-sample() {
-  let i = random integer in [0, n)
-  if random() < prob[i] then
-    return i
-  return alias[i]
+<span class="tk-fn">sample</span>() {
+  <span class="tk-kw">let</span> i = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, n)
+  <span class="tk-kw">if</span> <span class="tk-fn">random</span>() &lt; prob[i] <span class="tk-kw">then</span>
+    <span class="tk-kw">return</span> i
+  <span class="tk-kw">return</span> alias[i]
 }
 </code></pre>
 <p>The final loop matters with floating point. Rounding can leave a

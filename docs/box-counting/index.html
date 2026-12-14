@@ -90,14 +90,14 @@ profiles come out low, because the finest boxes are close to the spacing
 of the heights, where every curve looks straight.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>box_dimension(points, sizes) {
-  for each eps in sizes {
-    boxes <- empty set
-    for (x, y) in points:
-      add (floor(x/eps), floor(y/eps)) to boxes
-    record (log(1/eps), log |boxes|)
+<pre><code><span class="tk-fn">box_dimension</span>(points, sizes) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> eps <span class="tk-kw">in</span> sizes {
+    boxes <span class="tk-op">&lt;-</span> empty set
+    <span class="tk-kw">for</span> (x, y) <span class="tk-kw">in</span> points:
+      add (<span class="tk-fn">floor</span>(x/eps), <span class="tk-fn">floor</span>(y/eps)) to boxes
+    record (<span class="tk-fn">log</span>(<span class="tk-num">1</span>/eps), log |boxes|)
   }
-  return least-squares slope of the records
+  <span class="tk-kw">return</span> least-squares slope of the records
 }
 </code></pre>
 

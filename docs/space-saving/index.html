@@ -78,19 +78,19 @@ typically early and small. The demo's tests check the bounds on $200$
 random streams.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(x) {
-  if x has a counter then count[x] += 1
-  else if fewer than k counters then { count[x] = 1; error[x] = 0 }
-  else {
-    let y = the item with the smallest count
-    let c = count[y]
+<pre><code><span class="tk-fn">add</span>(x) {
+  <span class="tk-kw">if</span> x has a counter <span class="tk-kw">then</span> count[x] += <span class="tk-num">1</span>
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> fewer than k counters <span class="tk-kw">then</span> { count[x] = <span class="tk-num">1</span>; error[x] = <span class="tk-num">0</span> }
+  <span class="tk-kw">else</span> {
+    <span class="tk-kw">let</span> y = the item with the smallest count
+    <span class="tk-kw">let</span> c = count[y]
     remove y
-    count[x] = c + 1
-    error[x] = c                  # x was seen at most c times before
+    count[x] = c + <span class="tk-num">1</span>
+    error[x] = c                  <span class="tk-com"># x was seen at most c times before</span>
   }
 }
 
-top(m) = the m items with the largest counts, each with [count - error, count]
+<span class="tk-fn">top</span>(m) = the m items with the largest counts, <span class="tk-kw">each</span> with [count - error, count]
 </code></pre>
 <p>The original paper's <em>stream summary</em> keeps counters in
 buckets of equal count in a doubly linked list, so finding the minimum

@@ -131,24 +131,24 @@ against union-find. A path of a million vertices is searched both ways
 without running out of stack.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bfs(s) {
-  dist(s) <- 0; queue <- [s]
-  while queue not empty {
-    u <- pop front of queue
-    for each edge u - v: if dist(v) unset {
-      dist(v) <- dist(u) + 1; parent(v) <- u; push v at back
+<pre><code><span class="tk-fn">bfs</span>(s) {
+  <span class="tk-fn">dist</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; queue <span class="tk-op">&lt;-</span> [s]
+  <span class="tk-kw">while</span> queue <span class="tk-kw">not</span> empty {
+    u <span class="tk-op">&lt;-</span> pop front of queue
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge u - v: <span class="tk-kw">if</span> <span class="tk-fn">dist</span>(v) unset {
+      <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span>; <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> u; push v at back
     }
   }
 }
-dfs(u) {                          // run from each undiscovered vertex
-  disc(u) <- time++               // on the stack from now
-  for each edge u -> v {
-    if v undiscovered: tree edge; dfs(v)
-    else if v unfinished: back edge (a cycle)
-    else if disc(v) > disc(u): forward edge
-    else: cross edge
+<span class="tk-fn">dfs</span>(u) {                          <span class="tk-com"># run from each undiscovered vertex</span>
+  <span class="tk-fn">disc</span>(u) <span class="tk-op">&lt;-</span> time++               <span class="tk-com"># on the stack from now</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge u <span class="tk-op">-&gt;</span> v {
+    <span class="tk-kw">if</span> v undiscovered: tree edge; <span class="tk-fn">dfs</span>(v)
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> v unfinished: back edge (a cycle)
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">disc</span>(v) &gt; <span class="tk-fn">disc</span>(u): forward edge
+    <span class="tk-kw">else</span>: cross edge
   }
-  fin(u) <- time++                // reverse finish order = topological order
+  <span class="tk-fn">fin</span>(u) <span class="tk-op">&lt;-</span> time++                <span class="tk-com"># reverse finish order = topological order</span>
 }
 </code></pre>
 

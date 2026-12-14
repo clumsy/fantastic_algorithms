@@ -73,13 +73,13 @@ replicas that have left. Causal delivery uses vectors that count sends only: a m
 is one more than what has been delivered from that sender and every other entry is already covered.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>on local event at p:   V[p] <- V[p] + 1
-on send at p:          V[p] <- V[p] + 1; attach V to the message
-on receive of W at p:  V <- max(V, W) entrywise; V[p] <- V[p] + 1
+<pre><code>on local event at p:   V[p] <span class="tk-op">&lt;-</span> V[p] + <span class="tk-num">1</span>
+on send at p:          V[p] <span class="tk-op">&lt;-</span> V[p] + <span class="tk-num">1</span>; attach V to the message
+on receive of W at p:  V <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(V, W) entrywise; V[p] <span class="tk-op">&lt;-</span> V[p] + <span class="tk-num">1</span>
 
-compare(A, B):
-  if A <= B entrywise and A != B: A happened before B
-  if B <= A entrywise and A != B: B happened before A
+<span class="tk-fn">compare</span>(A, B):
+  <span class="tk-kw">if</span> A <span class="tk-op">&lt;=</span> B entrywise <span class="tk-kw">and</span> A <span class="tk-op">!=</span> B: A happened before B
+  <span class="tk-kw">if</span> B <span class="tk-op">&lt;=</span> A entrywise <span class="tk-kw">and</span> A <span class="tk-op">!=</span> B: B happened before A
   otherwise:                      concurrent
 </code></pre>
 

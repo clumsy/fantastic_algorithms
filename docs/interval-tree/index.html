@@ -76,20 +76,20 @@ left ends in which every node also stores the largest right end below
 it.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(I) {
-  if I is empty then return none
-  c <- the median of all endpoints of I
-  node <- { centre: c,
-            here: the intervals containing c, sorted by left end and by right end,
-            left: build(intervals ending before c),
-            right: build(intervals starting after c) }
+<pre><code><span class="tk-fn">build</span>(I) {
+  <span class="tk-kw">if</span> I is empty <span class="tk-kw">then</span> <span class="tk-kw">return</span> none
+  c <span class="tk-op">&lt;-</span> the median of all endpoints of I
+  node <span class="tk-op">&lt;-</span> { centre: c,
+            here: the intervals containing c, sorted by left <span class="tk-kw">end</span> <span class="tk-kw">and</span> by right <span class="tk-kw">end</span>,
+            left: <span class="tk-fn">build</span>(intervals ending before c),
+            right: <span class="tk-fn">build</span>(intervals starting after c) }
 }
 
-stab(node, x) {
-  while node is not none {
-    if x < centre: report intervals by left end while left <= x;  node <- left
-    if x > centre: report intervals by right end while right >= x; node <- right
-    if x = centre: report every interval here; stop
+<span class="tk-fn">stab</span>(node, x) {
+  <span class="tk-kw">while</span> node is <span class="tk-kw">not</span> none {
+    <span class="tk-kw">if</span> x &lt; centre: report intervals by left <span class="tk-kw">end</span> <span class="tk-kw">while</span> left <span class="tk-op">&lt;=</span> x;  node <span class="tk-op">&lt;-</span> left
+    <span class="tk-kw">if</span> x &gt; centre: report intervals by right <span class="tk-kw">end</span> <span class="tk-kw">while</span> right <span class="tk-op">&gt;=</span> x; node <span class="tk-op">&lt;-</span> right
+    <span class="tk-kw">if</span> x = centre: report every interval here; stop
   }
 }
 </code></pre>

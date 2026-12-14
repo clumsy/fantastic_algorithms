@@ -70,13 +70,13 @@ href="../dynamic-programming/index.html">dynamic programming</a> table
 over sums is faster still.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>subset_sum(xs, target) {
-  split xs into halves A and B
-  SA <- all subset sums of A; SB <- all subset sums of B, sorted
-  for s in SA {
-    if binary search finds target - s in SB then return yes
+<pre><code><span class="tk-fn">subset_sum</span>(xs, target) {
+  split xs into halves A <span class="tk-kw">and</span> B
+  SA <span class="tk-op">&lt;-</span> all subset sums of A; SB <span class="tk-op">&lt;-</span> all subset sums of B, sorted
+  <span class="tk-kw">for</span> s <span class="tk-kw">in</span> SA {
+    <span class="tk-kw">if</span> binary search finds target - s <span class="tk-kw">in</span> SB <span class="tk-kw">then</span> <span class="tk-kw">return</span> yes
   }
-  return no
+  <span class="tk-kw">return</span> no
 }
 </code></pre>
 

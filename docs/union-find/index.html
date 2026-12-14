@@ -130,39 +130,39 @@ demo's implementation:</p>
 </ul>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>make(n) {
-  for i in 0 .. n-1 {
-    parent[i] <- i
-    rank[i] <- 0
+<pre><code><span class="tk-fn">make</span>(n) {
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    parent[i] <span class="tk-op">&lt;-</span> i
+    rank[i] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
   }
 }
 
-find(x) {
-  let root = x
-  while parent[root] != root
-    root <- parent[root]
+<span class="tk-fn">find</span>(x) {
+  <span class="tk-kw">let</span> root = x
+  <span class="tk-kw">while</span> parent[root] <span class="tk-op">!=</span> root
+    root <span class="tk-op">&lt;-</span> parent[root]
 
-  # path compression: second walk, repointing at the root
-  while parent[x] != root {
-    let next = parent[x]
-    parent[x] <- root
-    x <- next
+  <span class="tk-com"># path compression: second walk, repointing at the root</span>
+  <span class="tk-kw">while</span> parent[x] <span class="tk-op">!=</span> root {
+    <span class="tk-kw">let</span> next = parent[x]
+    parent[x] <span class="tk-op">&lt;-</span> root
+    x <span class="tk-op">&lt;-</span> next
   }
-  return root
+  <span class="tk-kw">return</span> root
 }
 
-union(a, b) {
-  let ra = find(a)
-  let rb = find(b)
-  if ra == rb then
-    return              # already in the same group
+<span class="tk-fn">union</span>(a, b) {
+  <span class="tk-kw">let</span> ra = <span class="tk-fn">find</span>(a)
+  <span class="tk-kw">let</span> rb = <span class="tk-fn">find</span>(b)
+  <span class="tk-kw">if</span> ra <span class="tk-op">==</span> rb <span class="tk-kw">then</span>
+    <span class="tk-kw">return</span>              <span class="tk-com"># already in the same group</span>
 
-  # union by rank: shorter tree goes under the taller one
-  if rank[ra] < rank[rb] then
-    swap ra and rb
-  parent[rb] <- ra
-  if rank[ra] == rank[rb] then
-    rank[ra] <- rank[ra] + 1
+  <span class="tk-com"># union by rank: shorter tree goes under the taller one</span>
+  <span class="tk-kw">if</span> rank[ra] &lt; rank[rb] <span class="tk-kw">then</span>
+    swap ra <span class="tk-kw">and</span> rb
+  parent[rb] <span class="tk-op">&lt;-</span> ra
+  <span class="tk-kw">if</span> rank[ra] <span class="tk-op">==</span> rank[rb] <span class="tk-kw">then</span>
+    rank[ra] <span class="tk-op">&lt;-</span> rank[ra] + <span class="tk-num">1</span>
 }
 </code></pre>
 <p>A common one-pass variant, <em>path halving</em>, sets

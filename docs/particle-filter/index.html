@@ -99,15 +99,15 @@ Each step costs $O(N)$ model evaluations; the error of the estimates
 shrinks like $1/\sqrt{N}$, as for any Monte Carlo average.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>particle_filter(y_1 .. y_T, N) {
-  x[i] ~ initial distribution, i = 1 .. N
-  for t = 1 .. T {
-    x[i] ~ f(. | x[i])           // predict
-    w[i] <- g(y_t | x[i])        // weight
+<pre><code><span class="tk-fn">particle_filter</span>(y_1 .. y_T, N) {
+  x[i] ~ initial distribution, i = <span class="tk-num">1</span> .. N
+  <span class="tk-kw">for</span> t = <span class="tk-num">1</span> .. T {
+    x[i] ~ <span class="tk-fn">f</span>(. | x[i])           <span class="tk-com"># predict</span>
+    w[i] <span class="tk-op">&lt;-</span> <span class="tk-fn">g</span>(y_t | x[i])        <span class="tk-com"># weight</span>
     normalise w; report sum w[i] x[i]
-    u ~ U(0, 1/N)                // systematic
-    x <- x at the points u + k/N,
-         k = 0 .. N-1, of cumsum(w)
+    u ~ <span class="tk-fn">U</span>(<span class="tk-num">0</span>, <span class="tk-num">1</span>/N)                <span class="tk-com"># systematic</span>
+    x <span class="tk-op">&lt;-</span> x at the points u + k/N,
+         k = <span class="tk-num">0</span> .. N-<span class="tk-num">1</span>, of <span class="tk-fn">cumsum</span>(w)
   }
 }
 </code></pre>

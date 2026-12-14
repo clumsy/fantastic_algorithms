@@ -84,21 +84,21 @@ almost every point is best at something, which is why multi-objective
 optimisers keep only a sample of the front.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>front_2d(P) {
-  sort P by decreasing x, then decreasing y
-  best <- -infinity; F <- []
-  for p in P: if p.y > best then { append p to F; best <- p.y }
-  return F
+<pre><code><span class="tk-fn">front_2d</span>(P) {
+  sort P by decreasing x, <span class="tk-kw">then</span> decreasing y
+  best <span class="tk-op">&lt;-</span> -infinity; F <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">for</span> p <span class="tk-kw">in</span> P: <span class="tk-kw">if</span> p.y &gt; best <span class="tk-kw">then</span> { append p to F; best <span class="tk-op">&lt;-</span> p.y }
+  <span class="tk-kw">return</span> F
 }
 
-front_3d(P) {
+<span class="tk-fn">front_3d</span>(P) {
   sort P by decreasing x
-  S <- empty staircase of (y, z), y increasing, z decreasing
-  for p in P {
-    s <- the first step of S with s.y >= p.y
-    if s exists and s.z >= p.z then continue         // dominated
+  S <span class="tk-op">&lt;-</span> empty staircase of (y, z), y increasing, z decreasing
+  <span class="tk-kw">for</span> p <span class="tk-kw">in</span> P {
+    s <span class="tk-op">&lt;-</span> the first step of S with s.y <span class="tk-op">&gt;=</span> p.y
+    <span class="tk-kw">if</span> s exists <span class="tk-kw">and</span> s.z <span class="tk-op">&gt;=</span> p.z <span class="tk-kw">then</span> <span class="tk-kw">continue</span>         <span class="tk-com"># dominated</span>
     append p to the front
-    remove the steps with y <= p.y and z <= p.z; insert (p.y, p.z)
+    remove the steps with y <span class="tk-op">&lt;=</span> p.y <span class="tk-kw">and</span> z <span class="tk-op">&lt;=</span> p.z; insert (p.y, p.z)
   }
 }
 </code></pre>

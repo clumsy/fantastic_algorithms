@@ -69,21 +69,21 @@ line graph and rebuild $G$ in time linear in the size of $H$, by growing the cli
 outwards; Naverniouk's contest code, which this post started from, uses a simpler search of that kind.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>is_line_graph(H) {
-  if some vertex has three pairwise non-adjacent neighbours: return false      // a claw
-  for each edge a b {
-    T <- the vertices c adjacent to a and b with triangle a b c odd
-    if two vertices of T are not adjacent: return false
+<pre><code><span class="tk-fn">is_line_graph</span>(H) {
+  <span class="tk-kw">if</span> some vertex has three pairwise non-adjacent neighbours: <span class="tk-kw">return</span> false      <span class="tk-com"># a claw</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge a b {
+    T <span class="tk-op">&lt;-</span> the vertices c adjacent to a <span class="tk-kw">and</span> b with triangle a b c odd
+    <span class="tk-kw">if</span> two vertices of T are <span class="tk-kw">not</span> adjacent: <span class="tk-kw">return</span> false
   }
-  return true
+  <span class="tk-kw">return</span> true
 }
 
-root_graph(H) {                           // a Krausz cover, by backtracking
-  while some edge a b is uncovered {
-    choose a clique K through a and b of uncovered edges, with every member in fewer than 2 cliques
-    mark K's edges covered; backtrack if no choice works
+<span class="tk-fn">root_graph</span>(H) {                           <span class="tk-com"># a Krausz cover, by backtracking</span>
+  <span class="tk-kw">while</span> some edge a b is uncovered {
+    choose a clique K through a <span class="tk-kw">and</span> b of uncovered edges, with every member <span class="tk-kw">in</span> fewer than <span class="tk-num">2</span> cliques
+    mark K's edges covered; backtrack <span class="tk-kw">if</span> no choice works
   }
-  one vertex of G per clique; each vertex of H is the edge joining its cliques
+  one vertex of G per clique; <span class="tk-kw">each</span> vertex of H is the edge joining its cliques
 }
 </code></pre>
 

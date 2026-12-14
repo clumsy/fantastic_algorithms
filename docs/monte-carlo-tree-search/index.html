@@ -89,20 +89,20 @@ which is why strong programs replace them with learned evaluations or
 add domain knowledge to the playouts.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>mcts(root, iterations) {
-  repeat iterations times {
-    n <- root
-    while n is fully expanded and has children:
-      n <- child maximising w/v + c sqrt(ln N / v)
-    if n has an untried move m:
-      n <- new child of n after m
-    s <- random playout from n to the end
-    for each node p from n up to root {
-      p.v += 1
-      p.w += 1 if p's mover won s (1/2 for a draw)
+<pre><code><span class="tk-fn">mcts</span>(root, iterations) {
+  <span class="tk-kw">repeat</span> iterations times {
+    n <span class="tk-op">&lt;-</span> root
+    <span class="tk-kw">while</span> n is fully expanded <span class="tk-kw">and</span> has children:
+      n <span class="tk-op">&lt;-</span> child maximising w/v + c * <span class="tk-fn">sqrt</span>(ln N / v)
+    <span class="tk-kw">if</span> n has an untried move m:
+      n <span class="tk-op">&lt;-</span> new child of n after m
+    s <span class="tk-op">&lt;-</span> random playout from n to the <span class="tk-kw">end</span>
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node p from n up to root {
+      p.v += <span class="tk-num">1</span>
+      p.w += <span class="tk-num">1</span> <span class="tk-kw">if</span> p's mover won s (<span class="tk-num">1</span>/<span class="tk-num">2</span> <span class="tk-kw">for</span> a draw)
     }
   }
-  return the root's most visited move
+  <span class="tk-kw">return</span> the root's most visited move
 }
 </code></pre>
 

@@ -39,7 +39,7 @@ the all-ones rectangles and find the largest square.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>largest_rectangle(h) {
   stack <- []; best <- 0
-  for i in 0 .. n {                      // h[n] = -1, a sentinel
+  for i in 0 .. n {                      # h[n] = -1, a sentinel
     while stack not empty and h[top] >= h[i] {
       let j = pop(stack)
       let left = (stack empty) ? 0 : top + 1

@@ -67,21 +67,21 @@ region, which a <a href="../union-find/index.html">union-find</a> structure reco
 This is how connected components are counted in image analysis, and it touches every pixel twice, whatever the shapes of the regions.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fill(img, seed, colour) {
-  old <- img[seed]; if old = colour: return
-  img[seed] <- colour; stack <- [seed]
-  while stack is not empty {
-    p <- pop(stack)
-    for each neighbour q of p with img[q] = old: img[q] <- colour; push(stack, q)
+<pre><code><span class="tk-fn">fill</span>(img, seed, colour) {
+  old <span class="tk-op">&lt;-</span> img[seed]; <span class="tk-kw">if</span> old = colour: <span class="tk-kw">return</span>
+  img[seed] <span class="tk-op">&lt;-</span> colour; stack <span class="tk-op">&lt;-</span> [seed]
+  <span class="tk-kw">while</span> stack is <span class="tk-kw">not</span> empty {
+    p <span class="tk-op">&lt;-</span> <span class="tk-fn">pop</span>(stack)
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbour q of p with img[q] = old: img[q] <span class="tk-op">&lt;-</span> colour; <span class="tk-fn">push</span>(stack, q)
   }
 }
 
-scanline_fill(img, seed, colour) {
-  stack <- [seed]
-  while stack is not empty {
-    (y, x) <- pop(stack); if img[y][x] != old: continue
-    extend x left and right to the run [l, r] of old colour; colour it
-    for each row y - 1 and y + 1: push one pixel of every run of old colour within [l, r]
+<span class="tk-fn">scanline_fill</span>(img, seed, colour) {
+  stack <span class="tk-op">&lt;-</span> [seed]
+  <span class="tk-kw">while</span> stack is <span class="tk-kw">not</span> empty {
+    (y, x) <span class="tk-op">&lt;-</span> <span class="tk-fn">pop</span>(stack); <span class="tk-kw">if</span> img[y][x] <span class="tk-op">!=</span> old: <span class="tk-kw">continue</span>
+    extend x left <span class="tk-kw">and</span> right to the run [l, r] of old colour; colour it
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> row y - <span class="tk-num">1</span> <span class="tk-kw">and</span> y + <span class="tk-num">1</span>: push one pixel of every run of old colour within [l, r]
   }
 }
 </code></pre>

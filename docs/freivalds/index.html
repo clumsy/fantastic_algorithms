@@ -77,12 +77,12 @@ the product in $857$ milliseconds in Node, and $20$ rounds of checking
 took $93$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>freivalds(A, B, C, rounds) {
-  repeat rounds times {
-    let x = random vector with entries in {0, 1}
-    if A(Bx) != Cx then return "AB != C"      // certainly
+<pre><code><span class="tk-fn">freivalds</span>(A, B, C, rounds) {
+  <span class="tk-kw">repeat</span> rounds times {
+    <span class="tk-kw">let</span> x = random vector with entries <span class="tk-kw">in</span> {<span class="tk-num">0</span>, <span class="tk-num">1</span>}
+    <span class="tk-kw">if</span> <span class="tk-fn">A</span>(Bx) <span class="tk-op">!=</span> Cx <span class="tk-kw">then</span> <span class="tk-kw">return</span> <span class="tk-str">"AB != C"</span>      <span class="tk-com"># certainly</span>
   }
-  return "AB = C"                              // wrong with probability <= 2^-rounds
+  <span class="tk-kw">return</span> <span class="tk-str">"AB = C"</span>                              <span class="tk-com"># wrong with probability &lt;= 2^-rounds</span>
 }
 </code></pre>
 

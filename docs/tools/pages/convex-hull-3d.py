@@ -33,15 +33,19 @@ a brute-force search over all triples, on $300$ random sets without coplanar qua
 origin, the three-dimensional shoelace formula.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>hull3d(P) {
+<pre><code># points are (x, y, z); a face f = (a, b, c) is counter-clockwise seen from outside
+cross3(u, v) = (u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x)
+orient(f, p) = dot(cross3(f.b - f.a, f.c - f.a), p - f.a)   # > 0: p is in front of f
+
+hull3d(P) {
   F <- the four faces of a tetrahedron of four non-coplanar points, oriented outwards
   for each other point p {
-    V <- the faces f of F with orient(f, p) > 0         // visible from p
-    if V is empty: continue                             // p is inside
+    V <- the faces f of F with orient(f, p) > 0         # visible from p
+    if V is empty: continue                             # p is inside
     E <- the directed edges of the faces in V
     remove V from F
     for each edge (u, v) in E whose reverse (v, u) is not in E:
-      add the face (u, v, p) to F                        // the horizon, joined to p
+      add the face (u, v, p) to F                        # the horizon, joined to p
   }
   return F
 }

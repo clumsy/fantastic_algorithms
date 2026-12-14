@@ -61,11 +61,11 @@ multiplications. $\binom{1000}{500} \bmod (10^9 + 7) = 159835829$.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>batch_inverse(a[1..n], m) {
   c[1] <- a[1]
-  for i in 2 .. n: c[i] <- c[i - 1] * a[i] mod m      // prefix products
-  t <- inverse(c[n], m)                                // the only inversion
+  for i in 2 .. n: c[i] <- c[i - 1] * a[i] mod m      # prefix products
+  t <- inverse(c[n], m)                                # the only inversion
   for i in n down to 2 {
-    out[i] <- t * c[i - 1] mod m                       // a[i]^-1
-    t <- t * a[i] mod m                                // c[i - 1]^-1
+    out[i] <- t * c[i - 1] mod m                       # a[i]^-1
+    t <- t * a[i] mod m                                # c[i - 1]^-1
   }
   out[1] <- t
 }

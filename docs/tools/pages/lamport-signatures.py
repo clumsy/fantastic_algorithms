@@ -63,7 +63,7 @@ lamport_verify(pk, m, sig):
 merkle_sign(state, m) {
   j <- state.next; state.next <- j + 1
   return (j, lamport_sign(sk_j, m), pk_j,
-          inclusion_proof(leaves, j))
+          <a href="../merkle-tree/index.html">inclusion_proof</a>(leaves, j))
 }
 merkle_verify(root, m, (j, sig, pk, proof)):
   lamport_verify(pk, m, sig) and

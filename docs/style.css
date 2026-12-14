@@ -12,6 +12,8 @@
     --link: #341f97;
     --var: var(--link);         /* variables in the text (inline maths), told apart from words such as "a" */
     --heading: #9a3412;         /* headings: a warm accent, apart from the blue of links and variables */
+    --code-bg: #f1eff8;         /* code: the background tinted 7% towards the link colour, 9% for inline code */
+    --code-inline-bg: #eeebf7;
     --rule: #ddd;
     --input-bg: #fff;
     --input-border: #999;
@@ -25,6 +27,8 @@
     --muted: #b8b8b8;
     --link: #a9b8ff;
     --heading: #f0a878;
+    --code-bg: #282932;
+    --code-inline-bg: #2a2c36;
     --rule: #3a3a40;
     --input-bg: #2a2a30;
     --input-border: #555;
@@ -39,6 +43,8 @@
     --muted: #b6bfcd;
     --link: #88c0d0;
     --heading: #d08770;
+    --code-bg: #343e4a;
+    --code-inline-bg: #36414d;
     --rule: #434c5e;
     --input-bg: #3b4252;
     --input-border: #4c566a;
@@ -133,17 +139,33 @@ article var {
     line-height: var(--line-height);
 }
 
+/* Code: a tinted panel with the line on the left, and light highlighting written in by tools/codehl.py:
+   keywords bold, function names in the link colour, numbers, strings and arrows in the heading colour,
+   comments dimmed. Inline code gets a small panel of the same tint. */
 pre {
-    padding-left: 1em;
-    margin: 1em 0 1em 1em;
-    border-left: 2px solid var(--link);
+    padding: .8em 1.1em;
+    margin: 1.2em 0;
+    border-left: 3px solid var(--link);
+    border-radius: 0 6px 6px 0;
+    background: var(--code-bg);
     overflow-x: auto;
 }
 
 code {
     font-family: 'Source Code Pro', Menlo, monospace;
-    font-size: .8em;
+    font-size: .82em;
 }
+
+#content :not(pre) > code {
+    background: var(--code-inline-bg);
+    padding: .05em .3em;
+    border-radius: 3px;
+}
+
+pre .tk-kw { font-weight: 700; color: var(--fg); }
+pre .tk-fn { color: var(--link); }
+pre .tk-num, pre .tk-str, pre .tk-op { color: var(--heading); }
+pre .tk-com { color: var(--muted); font-style: italic; opacity: .8; }
 
 #demo {
     width: 100%;
@@ -634,7 +656,7 @@ a.heading-link, a.heading-link:visited, a.heading-link:hover {
 
 a.heading-link:hover::after, a.heading-link:focus-visible::after {
     content: " #";
-    color: var(--muted);
+    color: inherit;             /* the heading's own colour */
 }
 
 /* Step-through player (player.js) */

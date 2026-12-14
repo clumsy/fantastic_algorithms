@@ -78,12 +78,12 @@ random formulas of up to $7$ variables, the demo's code agreed with
 trying all assignments every time.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>two_sat(clauses) {
-  for each clause (a or b): add edges not a -> b and not b -> a
-  comp <- strongly connected components (Tarjan: reverse topological numbering)
-  for each variable x {
-    if comp(x) = comp(not x) then return unsatisfiable
-    x <- (comp(x) < comp(not x))          // x's component is later in topological order
+<pre><code><span class="tk-fn">two_sat</span>(clauses) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> clause (a <span class="tk-kw">or</span> b): add edges <span class="tk-kw">not</span> a <span class="tk-op">-&gt;</span> b <span class="tk-kw">and</span> <span class="tk-kw">not</span> b <span class="tk-op">-&gt;</span> a
+  comp <span class="tk-op">&lt;-</span> strongly connected components (Tarjan: reverse topological numbering)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> variable x {
+    <span class="tk-kw">if</span> <span class="tk-fn">comp</span>(x) = <span class="tk-fn">comp</span>(<span class="tk-kw">not</span> x) <span class="tk-kw">then</span> <span class="tk-kw">return</span> unsatisfiable
+    x <span class="tk-op">&lt;-</span> (<span class="tk-fn">comp</span>(x) &lt; <span class="tk-fn">comp</span>(<span class="tk-kw">not</span> x))          <span class="tk-com"># x's component is later in topological order</span>
   }
 }
 </code></pre>

@@ -101,15 +101,15 @@ weight. Its potentials made every weight non-negative whenever no negative
 cycle existed.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bellman_ford(G, s) {
-  dist(v) <- infinity for all v; dist(s) <- 0
-  repeat V - 1 times {
-    for each edge u -> v of weight w:
-      if dist(u) + w < dist(v): dist(v) <- dist(u) + w; parent(v) <- u
-    stop early if nothing changed
+<pre><code><span class="tk-fn">bellman_ford</span>(G, s) {
+  <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> infinity <span class="tk-kw">for</span> all v; <span class="tk-fn">dist</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">repeat</span> V - <span class="tk-num">1</span> times {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge u <span class="tk-op">-&gt;</span> v of weight w:
+      <span class="tk-kw">if</span> <span class="tk-fn">dist</span>(u) + w &lt; <span class="tk-fn">dist</span>(v): <span class="tk-fn">dist</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(u) + w; <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> u
+    stop early <span class="tk-kw">if</span> nothing changed
   }
-  for each edge u -> v of weight w:
-    if dist(u) + w < dist(v): a negative cycle is reachable
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge u <span class="tk-op">-&gt;</span> v of weight w:
+    <span class="tk-kw">if</span> <span class="tk-fn">dist</span>(u) + w &lt; <span class="tk-fn">dist</span>(v): a negative cycle is reachable
        (walk V parents back from v to land on it)
 }
 </code></pre>

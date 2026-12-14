@@ -47,7 +47,7 @@ points of $8$ rounds of the deterministic iteration.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>chaos_game(maps, probabilities, n) {
   (x, y) <- any point
-  repeat 20 times:              // reach the attractor
+  repeat 20 times:              # reach the attractor
     (x, y) <- w(x, y), w random
   repeat n times {
     pick map w with its probability

@@ -88,16 +88,16 @@ gives $j$ exactly the extra probability it needs as the newest
 element.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>sample(n, k) {
-  let S = empty set
-  for j from n - k + 1 to n {
-    let t = random integer in [1, j]
-    if t in S then
+<pre><code><span class="tk-fn">sample</span>(n, k) {
+  <span class="tk-kw">let</span> S = empty set
+  <span class="tk-kw">for</span> j from n - k + <span class="tk-num">1</span> to n {
+    <span class="tk-kw">let</span> t = random integer <span class="tk-kw">in</span> [<span class="tk-num">1</span>, j]
+    <span class="tk-kw">if</span> t <span class="tk-kw">in</span> S <span class="tk-kw">then</span>
       add j to S
-    else
+    <span class="tk-kw">else</span>
       add t to S
   }
-  return S
+  <span class="tk-kw">return</span> S
 }
 </code></pre>
 <p>With a hash set this is $O(k)$ expected time. With a balanced tree
@@ -114,16 +114,16 @@ anyway: $j$ tends to arrive late. Floyd also gave a variant that
 produces a uniformly random <em>sequence</em> of $k$ distinct values.
 Keep a list instead of a set; if $t$ is new, put it at the front;
 otherwise insert $j$ immediately after $t$:</p>
-<pre><code>permutation(n, k) {
-  let L = empty list
-  for j from n - k + 1 to n {
-    let t = random integer in [1, j]
-    if t in L then
+<pre><code><span class="tk-fn">permutation</span>(n, k) {
+  <span class="tk-kw">let</span> L = empty list
+  <span class="tk-kw">for</span> j from n - k + <span class="tk-num">1</span> to n {
+    <span class="tk-kw">let</span> t = random integer <span class="tk-kw">in</span> [<span class="tk-num">1</span>, j]
+    <span class="tk-kw">if</span> t <span class="tk-kw">in</span> L <span class="tk-kw">then</span>
       insert j into L just after t
-    else
+    <span class="tk-kw">else</span>
       insert t at the front of L
   }
-  return L
+  <span class="tk-kw">return</span> L
 }
 </code></pre>
 <p>The demo's implementation produces each of the $60$ ordered

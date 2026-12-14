@@ -53,20 +53,20 @@ variant, was standardised instead. They are short, can be verified in batches, a
 keys on one message combine into one.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>prove(x) / verify(y) {               // y = g^x in a group of prime order q
+<pre><code>prove(x) / verify(y) {               # y = g^x in a group of prime order q
   prover:   r <- random mod q; send t = g^r
   verifier: send random c
-  prover:   send s = r + c x mod q
-  verifier: accept if g^s = t y^c
+  prover:   send s = r + c * x mod q
+  verifier: accept if g^s = t * y^c
 }
 
-simulate(y) {                       // an accepted transcript without x
-  c, s <- random; t <- g^s y^-c
+simulate(y) {                       # an accepted transcript without x
+  c, s <- random; t <- g^s * y^-c
   return (t, c, s)
 }
 
-sign(x, m)      { r <- random; t <- g^r; c <- H(t, y, m); return (t, r + c x mod q) }
-verify(y, m, (t, s)) = (g^s == t y^H(t, y, m))
+sign(x, m)      { r <- random; t <- g^r; c <- H(t, y, m); return (t, r + c * x mod q) }
+verify(y, m, (t, s)) = (g^s == t * y^H(t, y, m))
 </code></pre>
 
 <h3 id="demo">Demo</h3>

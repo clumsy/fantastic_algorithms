@@ -84,25 +84,25 @@ most $n$ successful comparisons in total, plus one failed comparison
 per position: $O(n)$, the same argument as for the Z-algorithm.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>odd_radii(s) {
-  let l = 0, r = -1                       # rightmost palindrome [l, r]
-  for i in 0 .. n-1 {
-    let k = 1 if i > r else min(d1[l + r - i], r - i + 1)
-    while i - k >= 0 and i + k < n and s[i - k] == s[i + k]
-      k <- k + 1
-    d1[i] <- k
-    if i + k - 1 > r then { l <- i - k + 1; r <- i + k - 1 }
+<pre><code><span class="tk-fn">odd_radii</span>(s) {
+  <span class="tk-kw">let</span> l = <span class="tk-num">0</span>, r = -<span class="tk-num">1</span>                       <span class="tk-com"># rightmost palindrome [l, r]</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> k = <span class="tk-num">1</span> <span class="tk-kw">if</span> i &gt; r <span class="tk-kw">else</span> <span class="tk-fn">min</span>(d1[l + r - i], r - i + <span class="tk-num">1</span>)
+    <span class="tk-kw">while</span> i - k <span class="tk-op">&gt;=</span> <span class="tk-num">0</span> <span class="tk-kw">and</span> i + k &lt; n <span class="tk-kw">and</span> s[i - k] <span class="tk-op">==</span> s[i + k]
+      k <span class="tk-op">&lt;-</span> k + <span class="tk-num">1</span>
+    d1[i] <span class="tk-op">&lt;-</span> k
+    <span class="tk-kw">if</span> i + k - <span class="tk-num">1</span> &gt; r <span class="tk-kw">then</span> { l <span class="tk-op">&lt;-</span> i - k + <span class="tk-num">1</span>; r <span class="tk-op">&lt;-</span> i + k - <span class="tk-num">1</span> }
   }
 }
 
-even_radii(s) {                           # centred between i-1 and i
-  let l = 0, r = -1
-  for i in 0 .. n-1 {
-    let k = 0 if i > r else min(d2[l + r - i + 1], r - i + 1)
-    while i - k - 1 >= 0 and i + k < n and s[i - k - 1] == s[i + k]
-      k <- k + 1
-    d2[i] <- k
-    if i + k - 1 > r then { l <- i - k; r <- i + k - 1 }
+<span class="tk-fn">even_radii</span>(s) {                           <span class="tk-com"># centred between i-1 and i</span>
+  <span class="tk-kw">let</span> l = <span class="tk-num">0</span>, r = -<span class="tk-num">1</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> k = <span class="tk-num">0</span> <span class="tk-kw">if</span> i &gt; r <span class="tk-kw">else</span> <span class="tk-fn">min</span>(d2[l + r - i + <span class="tk-num">1</span>], r - i + <span class="tk-num">1</span>)
+    <span class="tk-kw">while</span> i - k - <span class="tk-num">1</span> <span class="tk-op">&gt;=</span> <span class="tk-num">0</span> <span class="tk-kw">and</span> i + k &lt; n <span class="tk-kw">and</span> s[i - k - <span class="tk-num">1</span>] <span class="tk-op">==</span> s[i + k]
+      k <span class="tk-op">&lt;-</span> k + <span class="tk-num">1</span>
+    d2[i] <span class="tk-op">&lt;-</span> k
+    <span class="tk-kw">if</span> i + k - <span class="tk-num">1</span> &gt; r <span class="tk-kw">then</span> { l <span class="tk-op">&lt;-</span> i - k; r <span class="tk-op">&lt;-</span> i + k - <span class="tk-num">1</span> }
   }
 }
 </code></pre>

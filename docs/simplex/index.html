@@ -111,23 +111,23 @@ vertex of the original problem, and phase 2 continues from there with the
 real objective. If it is below zero, the problem is infeasible.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>simplex(A, b, c) {
-  tableau <- [A | I | b], basis <- the slacks
-  if min(b) < 0 {                        // phase 1
-    add the column x0 = -1 in every row; pivot x0 in at the row of min(b)
-    run(maximise -x0)
-    if x0 > 0: return infeasible
+<pre><code><span class="tk-fn">simplex</span>(A, b, c) {
+  tableau <span class="tk-op">&lt;-</span> [A | I | b], basis <span class="tk-op">&lt;-</span> the slacks
+  <span class="tk-kw">if</span> <span class="tk-fn">min</span>(b) &lt; <span class="tk-num">0</span> {                        <span class="tk-com"># phase 1</span>
+    add the column x0 = -<span class="tk-num">1</span> <span class="tk-kw">in</span> every row; pivot x0 <span class="tk-kw">in</span> at the row of <span class="tk-fn">min</span>(b)
+    <span class="tk-fn">run</span>(maximise -x0)
+    <span class="tk-kw">if</span> x0 &gt; <span class="tk-num">0</span>: <span class="tk-kw">return</span> infeasible
   }
-  return run(maximise c.x)               // phase 2
+  <span class="tk-kw">return</span> <span class="tk-fn">run</span>(maximise c.x)               <span class="tk-com"># phase 2</span>
 }
 
-run(objective) {
-  loop {
-    e <- the lowest-index column with a positive reduced cost      // Bland
-    if none: return optimal
-    r <- the row with the smallest b[r] / T[r][e] over T[r][e] > 0,
+<span class="tk-fn">run</span>(objective) {
+  <span class="tk-kw">loop</span> {
+    e <span class="tk-op">&lt;-</span> the lowest-index column with a positive reduced cost      <span class="tk-com"># Bland</span>
+    <span class="tk-kw">if</span> none: <span class="tk-kw">return</span> optimal
+    r <span class="tk-op">&lt;-</span> the row with the smallest b[r] / T[r][e] over T[r][e] &gt; <span class="tk-num">0</span>,
          ties to the lowest-index basic variable
-    if none: return unbounded
+    <span class="tk-kw">if</span> none: <span class="tk-kw">return</span> unbounded
     pivot on (r, e): divide row r by T[r][e], eliminate column e elsewhere
   }
 }

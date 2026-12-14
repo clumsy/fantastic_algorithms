@@ -79,11 +79,11 @@ with every assignment on $1500$ random matrices up to $7 \times 7$ and
 check the slackness condition at the end.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>auction(a) {                         // benefits scaled by n + 1, eps = 1
-  prices p <- 0; everyone unassigned
-  while someone i is unassigned {
-    j <- the object maximising a[i][j] - p[j]; v1 <- that value; v2 <- the second best
-    p[j] <- p[j] + (v1 - v2) + eps
+<pre><code><span class="tk-fn">auction</span>(a) {                         <span class="tk-com"># benefits scaled by n + 1, eps = 1</span>
+  prices p <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; everyone unassigned
+  <span class="tk-kw">while</span> someone i is unassigned {
+    j <span class="tk-op">&lt;-</span> the object maximising a[i][j] - p[j]; v1 <span class="tk-op">&lt;-</span> that value; v2 <span class="tk-op">&lt;-</span> the second best
+    p[j] <span class="tk-op">&lt;-</span> p[j] + (v1 - v2) + eps
     give j to i; its previous owner becomes unassigned
   }
 }

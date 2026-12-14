@@ -102,16 +102,16 @@ NP-hard, and so is the rural postman, who only has to cover some of the
 edges.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>postman(G, w) {
-  d, next <- all-pairs shortest paths
-  T <- vertices of odd degree
-  M <- min weight perfect matching
-         of T, weight d(s, t)
-  H <- G
-  for (s, t) in M:
-    add a copy of each edge on the
+<pre><code><span class="tk-fn">postman</span>(G, w) {
+  d, next <span class="tk-op">&lt;-</span> all-pairs shortest paths
+  T <span class="tk-op">&lt;-</span> vertices of odd degree
+  M <span class="tk-op">&lt;-</span> min weight perfect matching
+         of T, weight <span class="tk-fn">d</span>(s, t)
+  H <span class="tk-op">&lt;-</span> G
+  <span class="tk-kw">for</span> (s, t) <span class="tk-kw">in</span> M:
+    add a copy of <span class="tk-kw">each</span> edge on the
       shortest path s .. t to H
-  return eulerian_tour(H)
+  <span class="tk-kw">return</span> <a href="../eulerian-tour/index.html">eulerian_tour</a>(H)
 }
 </code></pre>
 

@@ -69,13 +69,13 @@ the product $M$ has $94$ digits, enough for exact products of numbers
 up to $46$ digits each.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>garner(r[1..k], m[1..k]) {            // m pairwise coprime
+<pre><code>garner(r[1..k], m[1..k]) {            # m pairwise coprime
   for i in 1 .. k {
     t <- r[i] mod m[i]
-    for j in 1 .. i - 1: t <- (t - v[j]) * inverse(m[j], m[i]) mod m[i]
+    for j in 1 .. i - 1: t <- (t - v[j]) * <a href="../modular-inverse/index.html">inverse</a>(m[j], m[i]) mod m[i]
     v[i] <- t
   }
-  return v[1] + v[2] m[1] + v[3] m[1] m[2] + ...
+  return v[1] + v[2] * m[1] + v[3] * m[1] * m[2] + ...
 }
 </code></pre>
 

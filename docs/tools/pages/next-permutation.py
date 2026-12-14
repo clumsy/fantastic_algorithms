@@ -36,7 +36,7 @@ $O(n)$.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>next_permutation(a) {
   let i = the largest index with a[i] < a[i + 1]
-  if there is none { reverse(a); return false }     // wrapped back to the first
+  if there is none { reverse(a); return false }     # wrapped back to the first
   let j = the largest index with a[j] > a[i]
   swap a[i], a[j]
   reverse a[i + 1 ..]

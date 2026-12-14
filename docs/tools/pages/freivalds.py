@@ -46,9 +46,9 @@ took $93$.</p>
 <pre><code>freivalds(A, B, C, rounds) {
   repeat rounds times {
     let x = random vector with entries in {0, 1}
-    if A(Bx) != Cx then return "AB != C"      // certainly
+    if A(Bx) != Cx then return "AB != C"      # certainly
   }
-  return "AB = C"                              // wrong with probability <= 2^-rounds
+  return "AB = C"                              # wrong with probability <= 2^-rounds
 }
 </code></pre>
 

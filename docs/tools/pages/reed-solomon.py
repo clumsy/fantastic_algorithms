@@ -81,13 +81,13 @@ message $95$ times out of $1{,}500$. It filled in up to $n - k$ random erasures
 every time.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(msg, nsym) = msg followed by (msg x^nsym mod g(x)),  g(x) = prod (x - a^i) for i < nsym
+<pre><code>encode(msg, nsym) = msg followed by (msg * x^nsym mod g(x)),  g(x) = prod (x - a^i) for i < nsym
 decode(r, nsym) {
   S_i <- r(a^i) for i < nsym;  if all zero: return r
-  Lambda <- berlekamp_massey(S)                  // degree = number of errors
-  positions <- { i : Lambda(a^-i) = 0 }          // Chien search
-  Omega <- S(x) Lambda(x) mod x^nsym
-  for X = a^i at each position: r[i] ^= X Omega(1/X) / Lambda'(1/X)   // Forney
+  Lambda <- <a href="../berlekamp-massey/index.html">berlekamp_massey</a>(S)                  # degree = number of errors
+  positions <- { i : Lambda(a^-i) = 0 }          # Chien search
+  Omega <- S(x) * Lambda(x) mod x^nsym
+  for X = a^i at each position: r[i] ^= X * Omega(1/X) / Lambda'(1/X)   # Forney
   check that the syndromes are now zero
 }
 </code></pre>

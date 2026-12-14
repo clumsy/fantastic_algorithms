@@ -83,17 +83,17 @@ encryption <em>fully</em> homomorphic. It is slow, and practical systems pick pa
 and bootstrap as rarely as possible.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>keygen(n, q, m) {
-  s <- n random entries in {-1, 0, 1}
-  for j in 1..m: A_j <- uniform in Z_q^n; b_j <- &lt;A_j, s&gt; + small error mod q
-  return secret s, public (A, b)
+<pre><code><span class="tk-fn">keygen</span>(n, q, m) {
+  s <span class="tk-op">&lt;-</span> n random entries <span class="tk-kw">in</span> {-<span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>}
+  <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">1</span>..m: A_j <span class="tk-op">&lt;-</span> uniform <span class="tk-kw">in</span> Z_q^n; b_j <span class="tk-op">&lt;-</span> &lt;A_j, s&gt; + small error mod q
+  <span class="tk-kw">return</span> secret s, public (A, b)
 }
-encrypt((A, b), mu) {                // mu modulo t, Delta = floor(q / t)
-  x_j <- random in {-1, 0, 1} for each j
-  return (sum x_j A_j, sum x_j b_j + mu Delta) mod q
+<span class="tk-fn">encrypt</span>((A, b), mu) {                <span class="tk-com"># mu modulo t, Delta = floor(q / t)</span>
+  x_j <span class="tk-op">&lt;-</span> random <span class="tk-kw">in</span> {-<span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>} <span class="tk-kw">for</span> <span class="tk-kw">each</span> j
+  <span class="tk-kw">return</span> (sum x_j * A_j, sum x_j * b_j + mu * Delta) mod q
 }
-decrypt(s, (a, b)) = round((b - &lt;a, s&gt; mod q) / Delta) mod t
-add((a1, b1), (a2, b2)) = (a1 + a2, b1 + b2) mod q
+<span class="tk-fn">decrypt</span>(s, (a, b)) = <span class="tk-fn">round</span>((b - &lt;a, s&gt; mod q) / Delta) mod t
+<span class="tk-fn">add</span>((a1, b1), (a2, b2)) = (a1 + a2, b1 + b2) mod q
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

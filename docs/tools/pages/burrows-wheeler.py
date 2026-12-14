@@ -51,7 +51,7 @@ contexts land next to each other.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>bwt(s) {
   t <- s + "$"
-  sort the rotations of t                 // = the suffixes of t
+  sort the rotations of t                 # = the suffixes of t
   return the last character of each rotation, in sorted order
 }
 

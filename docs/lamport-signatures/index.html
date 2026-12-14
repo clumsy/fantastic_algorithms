@@ -86,22 +86,22 @@ then refused a $17$th, and rejected signatures checked against another
 message, with a wrong key index, or with a key from outside the tree.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>lamport_sign(sk, m) {
-  h <- H(m)
-  return [ sk[i][bit i of h] for i = 1 .. 256 ]
+<pre><code><span class="tk-fn">lamport_sign</span>(sk, m) {
+  h <span class="tk-op">&lt;-</span> <span class="tk-fn">H</span>(m)
+  <span class="tk-kw">return</span> [ sk[i][bit i of h] <span class="tk-kw">for</span> i = <span class="tk-num">1</span> .. <span class="tk-num">256</span> ]
 }
-lamport_verify(pk, m, sig):
-  h <- H(m)
-  all H(sig[i]) = pk[i][bit i of h]
+<span class="tk-fn">lamport_verify</span>(pk, m, sig):
+  h <span class="tk-op">&lt;-</span> <span class="tk-fn">H</span>(m)
+  all <span class="tk-fn">H</span>(sig[i]) = pk[i][bit i of h]
 
-merkle_sign(state, m) {
-  j <- state.next; state.next <- j + 1
-  return (j, lamport_sign(sk_j, m), pk_j,
-          inclusion_proof(leaves, j))
+<span class="tk-fn">merkle_sign</span>(state, m) {
+  j <span class="tk-op">&lt;-</span> state.next; state.next <span class="tk-op">&lt;-</span> j + <span class="tk-num">1</span>
+  <span class="tk-kw">return</span> (j, <span class="tk-fn">lamport_sign</span>(sk_j, m), pk_j,
+          <a href="../merkle-tree/index.html">inclusion_proof</a>(leaves, j))
 }
-merkle_verify(root, m, (j, sig, pk, proof)):
-  lamport_verify(pk, m, sig) and
-  verify_inclusion(H(pk), j, proof, root)
+<span class="tk-fn">merkle_verify</span>(root, m, (j, sig, pk, proof)):
+  <span class="tk-fn">lamport_verify</span>(pk, m, sig) <span class="tk-kw">and</span>
+  <span class="tk-fn">verify_inclusion</span>(<span class="tk-fn">H</span>(pk), j, proof, root)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

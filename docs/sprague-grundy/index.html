@@ -93,14 +93,14 @@ $n = 71$ on. The tests check every claim here against brute-force
 search of the game.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>grundy(p) {                        // memoised over positions
-  return mex { grundy(q) : q a move from p }
+<pre><code><span class="tk-fn">grundy</span>(p) {                        <span class="tk-com"># memoised over positions</span>
+  <span class="tk-kw">return</span> mex { <span class="tk-fn">grundy</span>(q) : q a move from p }
 }
 
-nim_move(h[1..k]) {
-  x <- h[1] xor ... xor h[k]
-  if x = 0: every move loses against best play
-  pick i with (h[i] xor x) < h[i]; reduce heap i to h[i] xor x
+<span class="tk-fn">nim_move</span>(h[<span class="tk-num">1</span>..k]) {
+  x <span class="tk-op">&lt;-</span> h[<span class="tk-num">1</span>] xor ... xor h[k]
+  <span class="tk-kw">if</span> x = <span class="tk-num">0</span>: every move loses against best play
+  pick i with (h[i] xor x) &lt; h[i]; reduce heap i to h[i] xor x
 }
 
 sum of games: grundy = xor of the parts' grundy values

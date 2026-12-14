@@ -80,18 +80,18 @@ $46{,}341$. Brent's variant speeds this up by replacing most gcds with
 one multiplication each.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>rho(n) {
-  for c in 1, 2, ... {
-    let x = 2, y = 2, d = 1
-    while d = 1 {
-      x <- f(x); y <- f(f(y))          // f(x) = x^2 + c mod n
-      d <- gcd(|x - y|, n)
+<pre><code><span class="tk-fn">rho</span>(n) {
+  <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-num">1</span>, <span class="tk-num">2</span>, ... {
+    <span class="tk-kw">let</span> x = <span class="tk-num">2</span>, y = <span class="tk-num">2</span>, d = <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> d = <span class="tk-num">1</span> {
+      x <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(x); y <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(<span class="tk-fn">f</span>(y))          <span class="tk-com"># f(x) = x^2 + c mod n</span>
+      d <span class="tk-op">&lt;-</span> <span class="tk-fn">gcd</span>(|x - y|, n)
     }
-    if d != n then return d
+    <span class="tk-kw">if</span> d <span class="tk-op">!=</span> n <span class="tk-kw">then</span> <span class="tk-kw">return</span> d
   }
 }
 
-factor(n) = if is_prime(n) then [n] else factor(d) ++ factor(n / d), with d = rho(n)
+<span class="tk-fn">factor</span>(n) = <span class="tk-kw">if</span> <a href="../miller-rabin/index.html">is_prime</a>(n) <span class="tk-kw">then</span> [n] <span class="tk-kw">else</span> <span class="tk-fn">factor</span>(d) ++ <span class="tk-fn">factor</span>(n / d), with d = <span class="tk-fn">rho</span>(n)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

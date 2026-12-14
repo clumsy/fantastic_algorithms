@@ -26,3 +26,6 @@ done
 # the posts from their sources in tools/ (after the figures: some pages size
 # their figures from the SVGs), then the shared sections, pager and cheat sheet
 PYTHONDONTWRITEBYTECODE=1 python3 tools/pages.py
+
+# light highlighting of the pseudocode blocks, after the pages that write them
+PYTHONDONTWRITEBYTECODE=1 python3 tools/codehl.py

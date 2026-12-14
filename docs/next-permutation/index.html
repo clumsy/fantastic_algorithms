@@ -67,13 +67,13 @@ work averages to a constant per call, though a single call can take
 $O(n)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>next_permutation(a) {
-  let i = the largest index with a[i] < a[i + 1]
-  if there is none { reverse(a); return false }     // wrapped back to the first
-  let j = the largest index with a[j] > a[i]
+<pre><code><span class="tk-fn">next_permutation</span>(a) {
+  <span class="tk-kw">let</span> i = the largest index with a[i] &lt; a[i + <span class="tk-num">1</span>]
+  <span class="tk-kw">if</span> there is none { <span class="tk-fn">reverse</span>(a); <span class="tk-kw">return</span> false }     <span class="tk-com"># wrapped back to the first</span>
+  <span class="tk-kw">let</span> j = the largest index with a[j] &gt; a[i]
   swap a[i], a[j]
-  reverse a[i + 1 ..]
-  return true
+  reverse a[i + <span class="tk-num">1</span> ..]
+  <span class="tk-kw">return</span> true
 }
 </code></pre>
 

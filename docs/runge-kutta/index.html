@@ -69,20 +69,22 @@ steps in the tests. The velocity Verlet method, only of order $2$, is <em>symple
 so its energy error stays bounded forever, which is why molecular dynamics and orbit simulations use it.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>rk4_step(f, t, y, h) {
-  k1 <- f(t, y)
-  k2 <- f(t + h/2, y + h/2 k1)
-  k3 <- f(t + h/2, y + h/2 k2)
-  k4 <- f(t + h, y + h k3)
-  return y + h/6 (k1 + 2 k2 + 2 k3 + k4)
+<pre><code><span class="tk-fn">clamp</span>(v, lo, hi) = <span class="tk-fn">min</span>(<span class="tk-fn">max</span>(v, lo), hi)
+
+<span class="tk-fn">rk4_step</span>(f, t, y, h) {
+  k1 <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t, y)
+  k2 <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t + h/<span class="tk-num">2</span>, y + h/<span class="tk-num">2</span> * k1)
+  k3 <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t + h/<span class="tk-num">2</span>, y + h/<span class="tk-num">2</span> * k2)
+  k4 <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t + h, y + h * k3)
+  <span class="tk-kw">return</span> y + h/<span class="tk-num">6</span> * (k1 + <span class="tk-num">2</span> * k2 + <span class="tk-num">2</span> * k3 + k4)
 }
 
-adaptive(f, t0, y0, t1, tol) {
-  while t < t1 {
-    y5, y4 <- the two answers of an embedded pair for step h
-    err <- |y5 - y4| / tol
-    if err <= 1: t <- t + h; y <- y5               // accept
-    h <- h * clamp(0.9 err^(-1/5), 0.2, 5)
+<span class="tk-fn">adaptive</span>(f, t0, y0, t1, tol) {
+  <span class="tk-kw">while</span> t &lt; t1 {
+    y5, y4 <span class="tk-op">&lt;-</span> the two answers of an embedded pair <span class="tk-kw">for</span> step h
+    err <span class="tk-op">&lt;-</span> |y5 - y4| / tol
+    <span class="tk-kw">if</span> err <span class="tk-op">&lt;=</span> <span class="tk-num">1</span>: t <span class="tk-op">&lt;-</span> t + h; y <span class="tk-op">&lt;-</span> y5               <span class="tk-com"># accept</span>
+    h <span class="tk-op">&lt;-</span> h * <span class="tk-fn">clamp</span>(<span class="tk-num">0.9</span> * err^(-<span class="tk-num">1</span>/<span class="tk-num">5</span>), <span class="tk-num">0.2</span>, <span class="tk-num">5</span>)
   }
 }
 </code></pre>

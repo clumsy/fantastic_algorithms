@@ -1,7 +1,7 @@
 // BEGIN core
 // Counting lattice points under a line in O(log) steps. floorSum(n, m, a, b) is the sum over
-// x = 0..n-1 of floor((a x + b) / m): the number of lattice points (x, y) with 0 <= x < n and
-// 0 < y <= (a x + b) / m. Pull out the whole parts of a / m and b / m, then swap the roles of
+// x = 0..n-1 of floor((a * x + b) / m): the number of lattice points (x, y) with 0 <= x < n and
+// 0 < y <= (a * x + b) / m. Pull out the whole parts of a / m and b / m, then swap the roles of
 // x and y, which turns (a, m) into (m, a mod m): Euclid's algorithm on the slope.
 // With it, Pick's theorem counts the interior points of a lattice polygon with huge coordinates,
 // and Ehrhart's theorem says how the count grows when the polygon is scaled by t.
@@ -34,7 +34,7 @@ function pick(P) {                                // P: lattice polygon, corners
 // Ehrhart: the lattice points of t P are A t^2 + (B/2) t + 1 for a lattice polygon
 function ehrhart(P, t) { const { area2, boundary } = pick(P), T = big(t); return (area2 * T * T + boundary * T) / 2n + 1n; }
 
-// the lattice points under the segment y = (a x + b) / m for 0 <= x < n, with y > 0, by brute force (for testing)
+// the lattice points under the segment y = (a * x + b) / m for 0 <= x < n, with y > 0, by brute force (for testing)
 function floorSumNaive(n, m, a, b) { let s = 0n; for (let x = 0n; x < n; x++) s += (a * x + b) / m; return s; }
 
 // END core

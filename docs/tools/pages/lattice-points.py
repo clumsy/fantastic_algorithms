@@ -51,17 +51,17 @@ points of $400$ random lattice polygons, and triangles with $18$-digit
 sides against Pick through the floor sum.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>floor_sum(n, m, a, b) {                 // sum over x < n of floor((a x + b) / m)
+<pre><code>floor_sum(n, m, a, b) {                 # sum over x < n of floor((a * x + b) / m)
   ans <- 0
   loop {
-    if a >= m: ans += (n - 1) n / 2 * (a div m); a <- a mod m
+    if a >= m: ans += (n - 1) * n / 2 * (a div m); a <- a mod m
     if b >= m: ans += n * (b div m);         b <- b mod m
-    y <- a n + b
+    y <- a * n + b
     if y < m: return ans
-    (n, b, m, a) <- (y div m, y mod m, a, m)       // count by rows: swap the roles
+    (n, b, m, a) <- (y div m, y mod m, a, m)       # count by rows: swap the roles
   }
 }
-pick(P): 2A <- |shoelace|; B <- sum of gcd(|dx|, |dy|) over edges; I <- (2A - B + 2) / 2
+pick(P): A <- |shoelace| / 2; B <- sum of gcd(|dx|, |dy|) over edges; I <- A - B / 2 + 1
 </code></pre>
 
 <h3 id="demo">Demo</h3>

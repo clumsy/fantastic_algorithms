@@ -66,16 +66,16 @@ ciphertexts with one bit flipped were rejected.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>keygen(bits) {
   p, q <- random primes of bits/2 each
-  n <- p q; e <- 65537
+  n <- p * q; e <- 65537
   d <- e^-1 mod lcm(p - 1, q - 1)
   dp <- d mod (p-1); dq <- d mod (q-1)
   qinv <- q^-1 mod p
 }
 encrypt(m) = m^e mod n
 
-decrypt(c) {                // CRT
+decrypt(c) {                # CRT
   m1 <- c^dp mod p; m2 <- c^dq mod q
-  return m2 + q ((m1 - m2) qinv mod p)
+  return m2 + q * ((m1 - m2) * qinv mod p)
 }
 </code></pre>
 

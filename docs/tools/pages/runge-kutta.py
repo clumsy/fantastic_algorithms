@@ -35,20 +35,22 @@ steps in the tests. The velocity Verlet method, only of order $2$, is <em>symple
 so its energy error stays bounded forever, which is why molecular dynamics and orbit simulations use it.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>rk4_step(f, t, y, h) {
+<pre><code>clamp(v, lo, hi) = min(max(v, lo), hi)
+
+rk4_step(f, t, y, h) {
   k1 <- f(t, y)
-  k2 <- f(t + h/2, y + h/2 k1)
-  k3 <- f(t + h/2, y + h/2 k2)
-  k4 <- f(t + h, y + h k3)
-  return y + h/6 (k1 + 2 k2 + 2 k3 + k4)
+  k2 <- f(t + h/2, y + h/2 * k1)
+  k3 <- f(t + h/2, y + h/2 * k2)
+  k4 <- f(t + h, y + h * k3)
+  return y + h/6 * (k1 + 2 * k2 + 2 * k3 + k4)
 }
 
 adaptive(f, t0, y0, t1, tol) {
   while t < t1 {
     y5, y4 <- the two answers of an embedded pair for step h
     err <- |y5 - y4| / tol
-    if err <= 1: t <- t + h; y <- y5               // accept
-    h <- h * clamp(0.9 err^(-1/5), 0.2, 5)
+    if err <= 1: t <- t + h; y <- y5               # accept
+    h <- h * clamp(0.9 * err^(-1/5), 0.2, 5)
   }
 }
 </code></pre>

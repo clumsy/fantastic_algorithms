@@ -62,7 +62,7 @@ front_3d(P) {
   S <- empty staircase of (y, z), y increasing, z decreasing
   for p in P {
     s <- the first step of S with s.y >= p.y
-    if s exists and s.z >= p.z then continue         // dominated
+    if s exists and s.z >= p.z then continue         # dominated
     append p to the front
     remove the steps with y <= p.y and z <= p.z; insert (p.y, p.z)
   }

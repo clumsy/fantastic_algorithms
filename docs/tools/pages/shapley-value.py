@@ -67,13 +67,13 @@ against enumeration of all subsets, both councils above exactly,
 sampling against the exact values, and the airport formula.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>shapley_shubik(w, q) {         // for each player i
-  cnt[0][0] <- 1               // others: size k, weight s
+<pre><code>shapley_shubik(w, q) {         # for each player i
+  cnt[0][0] <- 1               # others: size k, weight s
   for each player j != i:
     for k down to 1, s down to w[j]:
       cnt[k][s] += cnt[k-1][s - w[j]]
   phi[i] <- sum over k, q - w[i] <= s < q
-            of cnt[k][s] k! (n-k-1)! / n!
+            of cnt[k][s] * k! * (n-k-1)! / n!
 }
 
 shapley_sample(v, M):

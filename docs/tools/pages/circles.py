@@ -57,8 +57,12 @@ polygons, to within the grid's own error.</p>
 <img src="img/pieces.svg" alt="a quadrilateral and a circle around a point inside it; the shared area is split into four coloured pieces, one per edge, each bounded by arcs of the circle where the edge lies outside it and by the edge where it lies inside" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>circle_line(c, r, a, d) {                 // line a + t d
-  f <- a + d * dot(c - a, d) / dot(d, d)   // foot of the perpendicular from c
+<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+dot(u, v) = u.x * v.x + u.y * v.y;  |v| = sqrt(dot(v, v))
+perp(v)   = (-v.y, v.x)                 # v turned a quarter turn left
+
+circle_line(c, r, a, d) {                 # line a + t * d
+  f <- a + d * dot(c - a, d) / dot(d, d)   # foot of the perpendicular from c
   h2 <- r^2 - |c - f|^2
   if h2 < 0: return none
   return f - d * sqrt(h2 / dot(d, d)), f + d * sqrt(h2 / dot(d, d))
@@ -67,19 +71,19 @@ polygons, to within the grid's own error.</p>
 circle_circle(c1, r1, c2, r2) {
   v <- c2 - c1; d2 <- dot(v, v)
   if d2 > (r1 + r2)^2 or d2 < (r1 - r2)^2: return none
-  x <- (d2 + r1^2 - r2^2) / (2 d2)         // along v, as a fraction of |v|
-  f <- c1 + x v
+  x <- (d2 + r1^2 - r2^2) / (2 * d2)         # along v, as a fraction of |v|
+  f <- c1 + x * v
   h <- sqrt(r1^2 / d2 - x^2)
-  return f - h perp(v), f + h perp(v)
+  return f - h * perp(v), f + h * perp(v)
 }
 
 common_tangents(c1, r1, c2, r2) {
-  for s in (+1, -1) {                      // outer, inner
-    d <- c2 - c1; dr <- r1 - s r2; h2 <- dot(d, d) - dr^2
+  for s in (+1, -1) {                      # outer, inner
+    d <- c2 - c1; dr <- r1 - s * r2; h2 <- dot(d, d) - dr^2
     if h2 < 0: continue
     for sign in (-1, +1) {
-      n <- (d dr + perp(d) sqrt(h2) sign) / dot(d, d)     // unit normal
-      output the line through c1 + r1 n and c2 + s r2 n
+      n <- (d * dr + perp(d) * sqrt(h2) * sign) / dot(d, d)     # unit normal
+      output the line through c1 + r1 * n and c2 + s * r2 * n
     }
   }
 }

@@ -68,15 +68,15 @@ milliseconds. With large numbers, $S^2$ is the problem, and meet in the
 middle or heuristics take over.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>three_partition(xs) {
-  if sum(xs) mod 3 != 0 then return none
-  S <- sum(xs) / 3
-  reach <- {(0, 0)}
-  for x in xs {
-    reach <- { (a, b), (a + x, b), (a, b + x) for (a, b) in reach }
-             restricted to a <= S and b <= S
+<pre><code><span class="tk-fn">three_partition</span>(xs) {
+  <span class="tk-kw">if</span> <span class="tk-fn">sum</span>(xs) mod <span class="tk-num">3</span> <span class="tk-op">!=</span> <span class="tk-num">0</span> <span class="tk-kw">then</span> <span class="tk-kw">return</span> none
+  S <span class="tk-op">&lt;-</span> <span class="tk-fn">sum</span>(xs) / <span class="tk-num">3</span>
+  reach <span class="tk-op">&lt;-</span> {(<span class="tk-num">0</span>, <span class="tk-num">0</span>)}
+  <span class="tk-kw">for</span> x <span class="tk-kw">in</span> xs {
+    reach <span class="tk-op">&lt;-</span> { (a, b), (a + x, b), (a, b + x) <span class="tk-kw">for</span> (a, b) <span class="tk-kw">in</span> reach }
+             restricted to a <span class="tk-op">&lt;=</span> S <span class="tk-kw">and</span> b <span class="tk-op">&lt;=</span> S
   }
-  return (S, S) in reach                  // group 3 then sums to S as well
+  <span class="tk-kw">return</span> (S, S) <span class="tk-kw">in</span> reach                  <span class="tk-com"># group 3 then sums to S as well</span>
 }
 </code></pre>
 

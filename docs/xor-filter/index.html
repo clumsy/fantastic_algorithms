@@ -115,29 +115,29 @@ per fingerprint bit. For sets that change, quotient and cuckoo filters
 support insertion and deletion at a small cost in space.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(keys) {
-  let m = 1.23 * n + 32, B = array of m zeros
-  repeat with new seeds until peeling succeeds {
-    for each slot s: count[s] = 0, xorkey[s] = 0
-    for each key x, for each slot s of x: count[s]++, xorkey[s] ^= x
-    let Q = slots with count == 1, stack = empty
-    while Q not empty {
-      let s = Q.pop()
-      if count[s] != 1 then continue
-      let x = xorkey[s]                       # the only key left using s
-      stack.push((x, s))
-      for each slot t of x: count[t]--, xorkey[t] ^= x, if count[t] == 1 then Q.push(t)
+<pre><code><span class="tk-fn">build</span>(keys) {
+  <span class="tk-kw">let</span> m = <span class="tk-num">1.23</span> * n + <span class="tk-num">32</span>, B = array of m zeros
+  <span class="tk-kw">repeat</span> with new seeds <span class="tk-kw">until</span> peeling succeeds {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> slot s: count[s] = <span class="tk-num">0</span>, xorkey[s] = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> key x, <span class="tk-kw">for</span> <span class="tk-kw">each</span> slot s of x: count[s]++, xorkey[s] ^= x
+    <span class="tk-kw">let</span> Q = slots with count <span class="tk-op">==</span> <span class="tk-num">1</span>, stack = empty
+    <span class="tk-kw">while</span> Q <span class="tk-kw">not</span> empty {
+      <span class="tk-kw">let</span> s = Q.<span class="tk-fn">pop</span>()
+      <span class="tk-kw">if</span> count[s] <span class="tk-op">!=</span> <span class="tk-num">1</span> <span class="tk-kw">then</span> <span class="tk-kw">continue</span>
+      <span class="tk-kw">let</span> x = xorkey[s]                       <span class="tk-com"># the only key left using s</span>
+      stack.<span class="tk-fn">push</span>((x, s))
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> slot t of x: count[t]--, xorkey[t] ^= x, <span class="tk-kw">if</span> count[t] <span class="tk-op">==</span> <span class="tk-num">1</span> <span class="tk-kw">then</span> Q.<span class="tk-fn">push</span>(t)
     }
-    if stack has all n keys then break
+    <span class="tk-kw">if</span> stack has all n keys <span class="tk-kw">then</span> <span class="tk-kw">break</span>
   }
-  while stack not empty {
-    let (x, s) = stack.pop()
-    B[s] <- 0
-    B[s] <- f(x) ^ B[h0(x)] ^ B[h1(x)] ^ B[h2(x)]
+  <span class="tk-kw">while</span> stack <span class="tk-kw">not</span> empty {
+    <span class="tk-kw">let</span> (x, s) = stack.<span class="tk-fn">pop</span>()
+    B[s] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+    B[s] <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(x) ^ B[<span class="tk-fn">h0</span>(x)] ^ B[<span class="tk-fn">h1</span>(x)] ^ B[<span class="tk-fn">h2</span>(x)]
   }
 }
 
-contains(x) = B[h0(x)] ^ B[h1(x)] ^ B[h2(x)] == f(x)
+<span class="tk-fn">contains</span>(x) = B[<span class="tk-fn">h0</span>(x)] ^ B[<span class="tk-fn">h1</span>(x)] ^ B[<span class="tk-fn">h2</span>(x)] <span class="tk-op">==</span> <span class="tk-fn">f</span>(x)
 </code></pre>
 <p>XORing key identifiers into <code>xorkey[s]</code> is the neat part of
 peeling: once a slot's count drops to $1$, the XOR of the keys that used

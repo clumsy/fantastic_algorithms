@@ -101,20 +101,20 @@ $20{,}000$ rounds. Its CFR+ uses simultaneous updates for simplicity;
 alternating the players' updates, as Tammelin does, converges faster.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cfr(h, reach_1, reach_2) {   // value for the mover
-  if h is terminal: return payoff
-  I <- information set of h; me <- player at h
-  s <- regret_matching(R[I])
-  for each action a:
-    u[a] <- value after a, with my reach * s[a]
-  v <- sum_a s[a] u[a]
-  for each action a {
+<pre><code><span class="tk-fn">cfr</span>(h, reach_1, reach_2) {   <span class="tk-com"># value for the mover</span>
+  <span class="tk-kw">if</span> h is terminal: <span class="tk-kw">return</span> payoff
+  I <span class="tk-op">&lt;-</span> information set of h; me <span class="tk-op">&lt;-</span> player at h
+  s <span class="tk-op">&lt;-</span> <span class="tk-fn">regret_matching</span>(R[I])
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> action a:
+    u[a] <span class="tk-op">&lt;-</span> value after a, with my reach * s[a]
+  v <span class="tk-op">&lt;-</span> sum_a s[a] u[a]
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> action a {
     R[I][a] += opponent's reach * (u[a] - v)
-    S[I][a] += my reach * s[a]   // for the average
+    S[I][a] += my reach * s[a]   <span class="tk-com"># for the average</span>
   }
-  return v
+  <span class="tk-kw">return</span> v
 }
-repeat: for each deal, cfr(root, 1, 1)
+<span class="tk-kw">repeat</span>: <span class="tk-kw">for</span> <span class="tk-kw">each</span> deal, <span class="tk-fn">cfr</span>(root, <span class="tk-num">1</span>, <span class="tk-num">1</span>)
 answer: S normalised at every I
 </code></pre>
 

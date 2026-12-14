@@ -113,14 +113,14 @@ Largest-coin-first was optimal for every amount up to $1{,}000$ with euro
 and US coins.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>smith(jobs) = sort jobs by p / w      // compare p_i w_j < p_j w_i, no division
-jackson(jobs) = sort jobs by d        // earliest due date first
+<pre><code><span class="tk-fn">smith</span>(jobs) = sort jobs by p / w      <span class="tk-com"># compare p_i w_j &lt; p_j w_i, no division</span>
+<span class="tk-fn">jackson</span>(jobs) = sort jobs by d        <span class="tk-com"># earliest due date first</span>
 
-// the exchange: swapping neighbours i, j changes the cost by w_i p_j - w_j p_i
-improve(order) {
-  repeat until no change:
-    for each neighbouring pair (i, j) in order:
-      if p_j w_i < p_i w_j: swap i and j     // never raises the cost
+<span class="tk-com"># the exchange: swapping neighbours i, j changes the cost by w_i p_j - w_j p_i</span>
+<span class="tk-fn">improve</span>(order) {
+  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> no change:
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbouring pair (i, j) <span class="tk-kw">in</span> order:
+      <span class="tk-kw">if</span> p_j * w_i &lt; p_i * w_j: swap i <span class="tk-kw">and</span> j     <span class="tk-com"># never raises the cost</span>
 }
 </code></pre>
 

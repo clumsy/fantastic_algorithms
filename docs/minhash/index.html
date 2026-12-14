@@ -103,21 +103,21 @@ Choosing $b$ and $r$ trades false negatives against false positives
 and sets where the threshold falls.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>signature(set, k) {
-  return [min over x in set of h_i(x) for i in 1 .. k]
+<pre><code><span class="tk-fn">signature</span>(set, k) {
+  <span class="tk-kw">return</span> [min over x <span class="tk-kw">in</span> set of <span class="tk-fn">h_i</span>(x) <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. k]
 }
 
-similarity(sigA, sigB) = (number of i with sigA[i] == sigB[i]) / k
+<span class="tk-fn">similarity</span>(sigA, sigB) = (number of i with sigA[i] <span class="tk-op">==</span> sigB[i]) / k
 
-near_duplicates(docs, b, r) {                  # k = b * r
-  let buckets = empty map
-  for each doc d {
-    let sig = signature(shingles(d), b * r)
-    for band in 0 .. b-1
+<span class="tk-fn">near_duplicates</span>(docs, b, r) {                  <span class="tk-com"># k = b * r</span>
+  <span class="tk-kw">let</span> buckets = empty map
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> doc d {
+    <span class="tk-kw">let</span> sig = <span class="tk-fn">signature</span>(<span class="tk-fn">shingles</span>(d), b * r)
+    <span class="tk-kw">for</span> band <span class="tk-kw">in</span> <span class="tk-num">0</span> .. b-<span class="tk-num">1</span>
       add d to buckets[(band, sig[band*r .. band*r + r))]
   }
-  for each bucket, for each pair in it:
-    report the pair if similarity(...) >= threshold
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> bucket, <span class="tk-kw">for</span> <span class="tk-kw">each</span> pair <span class="tk-kw">in</span> it:
+    report the pair <span class="tk-kw">if</span> <span class="tk-fn">similarity</span>(...) <span class="tk-op">&gt;=</span> threshold
 }
 </code></pre>
 <p>A related sketch, SimHash (Charikar), estimates cosine similarity

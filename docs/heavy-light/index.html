@@ -80,19 +80,19 @@ which adds subtree queries; the code here lays out whole chains first,
 which is enough for paths.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(root) {
-  sizes and parents by a traversal; heavy[v] <- the child with the largest subtree
-  number vertices chain by chain: head[c] <- head[v] for the heavy child, c itself otherwise
+<pre><code><span class="tk-fn">build</span>(root) {
+  sizes <span class="tk-kw">and</span> parents by a traversal; heavy[v] <span class="tk-op">&lt;-</span> the child with the largest subtree
+  number vertices chain by chain: head[c] <span class="tk-op">&lt;-</span> head[v] <span class="tk-kw">for</span> the heavy child, c itself otherwise
 }
 
-query(u, v) {
-  while head[u] != head[v] {
-    if depth[head[u]] < depth[head[v]]: swap u, v
-    combine segment_tree.query(pos[head[u]], pos[u])
-    u <- parent[head[u]]
+<span class="tk-fn">query</span>(u, v) {
+  <span class="tk-kw">while</span> head[u] <span class="tk-op">!=</span> head[v] {
+    <span class="tk-kw">if</span> depth[head[u]] &lt; depth[head[v]]: swap u, v
+    combine segment_tree.<span class="tk-fn">query</span>(pos[head[u]], pos[u])
+    u <span class="tk-op">&lt;-</span> parent[head[u]]
   }
-  if depth[u] > depth[v]: swap u, v
-  combine segment_tree.query(pos[u], pos[v])          // u is the lowest common ancestor
+  <span class="tk-kw">if</span> depth[u] &gt; depth[v]: swap u, v
+  combine segment_tree.<span class="tk-fn">query</span>(pos[u], pos[v])          <span class="tk-com"># u is the lowest common ancestor</span>
 }
 </code></pre>
 

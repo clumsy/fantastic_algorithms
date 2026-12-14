@@ -92,20 +92,20 @@ $O(n)$. Their strongest use is as a building block: link-cut trees and
 many rope and range-query implementations splay internally.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>splay(t, key) {                        // returns the new root
-  if t is empty or t.key = key then return t
-  if key < t.key {
-    if t.left is empty then return t
-    if key < t.left.key {              // zig-zig
-      t.left.left <- splay(t.left.left, key)
-      t <- rotate_right(t)
-    } else if key > t.left.key {       // zig-zag
-      t.left.right <- splay(t.left.right, key)
-      if t.left.right then t.left <- rotate_left(t.left)
+<pre><code><span class="tk-fn">splay</span>(t, key) {                        <span class="tk-com"># returns the new root</span>
+  <span class="tk-kw">if</span> t is empty <span class="tk-kw">or</span> t.key = key <span class="tk-kw">then</span> <span class="tk-kw">return</span> t
+  <span class="tk-kw">if</span> key &lt; t.key {
+    <span class="tk-kw">if</span> t.left is empty <span class="tk-kw">then</span> <span class="tk-kw">return</span> t
+    <span class="tk-kw">if</span> key &lt; t.left.key {              <span class="tk-com"># zig-zig</span>
+      t.left.left <span class="tk-op">&lt;-</span> <span class="tk-fn">splay</span>(t.left.left, key)
+      t <span class="tk-op">&lt;-</span> <span class="tk-fn">rotate_right</span>(t)
+    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> key &gt; t.left.key {       <span class="tk-com"># zig-zag</span>
+      t.left.right <span class="tk-op">&lt;-</span> <span class="tk-fn">splay</span>(t.left.right, key)
+      <span class="tk-kw">if</span> t.left.right <span class="tk-kw">then</span> t.left <span class="tk-op">&lt;-</span> <span class="tk-fn">rotate_left</span>(t.left)
     }
-    return t.left ? rotate_right(t) : t
+    <span class="tk-kw">return</span> t.left ? <span class="tk-fn">rotate_right</span>(t) : t
   }
-  ... mirror image for key > t.key
+  ... mirror image <span class="tk-kw">for</span> key &gt; t.key
 }
 </code></pre>
 

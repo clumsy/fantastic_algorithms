@@ -108,15 +108,15 @@ $\beta = 0.3$ and $1{,}024$ at $\beta = 0.4$, the latter in about
 $0.2$ seconds in Node.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cftp_monotone(f, top, bottom) {
-  T <- 1
-  loop {
-    hi <- top; lo <- bottom
-    for t = -T .. -1 {
-      hi <- f(hi, u[t]); lo <- f(lo, u[t])
-    }                      // u[t] fixed once drawn
-    if hi = lo: return hi
-    T <- 2T
+<pre><code><span class="tk-fn">cftp_monotone</span>(f, top, bottom) {
+  T <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">loop</span> {
+    hi <span class="tk-op">&lt;-</span> top; lo <span class="tk-op">&lt;-</span> bottom
+    <span class="tk-kw">for</span> t = -T .. -<span class="tk-num">1</span> {
+      hi <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(hi, u[t]); lo <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(lo, u[t])
+    }                      <span class="tk-com"># u[t] fixed once drawn</span>
+    <span class="tk-kw">if</span> hi = lo: <span class="tk-kw">return</span> hi
+    T <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * T
   }
 }
 </code></pre>

@@ -92,20 +92,20 @@ known for a permutation of bytes. The demo's code computes the S-box from its de
 GF$(2^8)$ and an affine map, and checks the $112$ with the transform.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fwht(f[0..N-1]) {                  // N = 2^n, in place
-  for len in 1, 2, 4, ..., N/2 {
-    for each block i of 2 len entries {
-      for j in i .. i + len - 1 {
-        a <- f[j]; b <- f[j + len]
-        f[j] <- a + b; f[j + len] <- a - b
+<pre><code><span class="tk-fn">fwht</span>(f[<span class="tk-num">0</span>..N-<span class="tk-num">1</span>]) {                  <span class="tk-com"># N = 2^n, in place</span>
+  <span class="tk-kw">for</span> len <span class="tk-kw">in</span> <span class="tk-num">1</span>, <span class="tk-num">2</span>, <span class="tk-num">4</span>, ..., N/<span class="tk-num">2</span> {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> block i of <span class="tk-num">2</span> len entries {
+      <span class="tk-kw">for</span> j <span class="tk-kw">in</span> i .. i + len - <span class="tk-num">1</span> {
+        a <span class="tk-op">&lt;-</span> f[j]; b <span class="tk-op">&lt;-</span> f[j + len]
+        f[j] <span class="tk-op">&lt;-</span> a + b; f[j + len] <span class="tk-op">&lt;-</span> a - b
       }
     }
   }
 }
 
-xor_convolution(f, g) {
-  F <- fwht(f); G <- fwht(g)
-  return fwht(F * G) / N           // pointwise product, then the inverse
+<span class="tk-fn">xor_convolution</span>(f, g) {
+  F <span class="tk-op">&lt;-</span> <span class="tk-fn">fwht</span>(f); G <span class="tk-op">&lt;-</span> <span class="tk-fn">fwht</span>(g)
+  <span class="tk-kw">return</span> <span class="tk-fn">fwht</span>(F * G) / N           <span class="tk-com"># pointwise product, then the inverse</span>
 }
 </code></pre>
 

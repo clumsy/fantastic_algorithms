@@ -47,7 +47,7 @@ $100$ needed $3$ phases and $6$ milliseconds.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>max_flow(s, t) {
   flow <- 0
-  while bfs labels t with a level {           // levels of the residual graph
+  while bfs labels t with a level {           # levels of the residual graph
     ptr(v) <- first edge of v, for every v
     while (f = push(s, infinity)) > 0: flow <- flow + f
   }

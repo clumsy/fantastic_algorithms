@@ -78,12 +78,12 @@ repeats a vertex. On $300$ vertices and $3{,}000$ random edges, the
 demo's code took $14$ milliseconds.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>min_mean_cycle(G) {
-  D[0][v] <- 0 for every v
-  for k in 1 .. n:
-    for v: D[k][v] <- min over edges (u, v) of D[k-1][u] + w(u, v)
-  return min over v with D[n][v] finite of
-         max over k < n with D[k][v] finite of (D[n][v] - D[k][v]) / (n - k)
+<pre><code><span class="tk-fn">min_mean_cycle</span>(G) {
+  D[<span class="tk-num">0</span>][v] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> every v
+  <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n:
+    <span class="tk-kw">for</span> v: D[k][v] <span class="tk-op">&lt;-</span> min over edges (u, v) of D[k-<span class="tk-num">1</span>][u] + <span class="tk-fn">w</span>(u, v)
+  <span class="tk-kw">return</span> min over v with D[n][v] finite of
+         max over k &lt; n with D[k][v] finite of (D[n][v] - D[k][v]) / (n - k)
 }
 </code></pre>
 

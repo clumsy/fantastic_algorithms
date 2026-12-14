@@ -94,13 +94,13 @@ condition too, but there it comes with no guarantee: random 3-CNF with
 $4.2$ clauses per variable, near the satisfiability threshold, stalls.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>moser_tardos(variables, clauses) {
-  assign each variable at random
-  while some clause C is false {
-    for each variable v in C:
-      v <- random value
+<pre><code><span class="tk-fn">moser_tardos</span>(variables, clauses) {
+  assign <span class="tk-kw">each</span> variable at random
+  <span class="tk-kw">while</span> some clause C is false {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> variable v <span class="tk-kw">in</span> C:
+      v <span class="tk-op">&lt;-</span> random value
   }
-  return the assignment
+  <span class="tk-kw">return</span> the assignment
 }
 </code></pre>
 

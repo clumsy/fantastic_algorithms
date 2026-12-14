@@ -68,10 +68,10 @@ shrinks like $1/\sqrt{N}$, as for any Monte Carlo average.</p>
 <pre><code>particle_filter(y_1 .. y_T, N) {
   x[i] ~ initial distribution, i = 1 .. N
   for t = 1 .. T {
-    x[i] ~ f(. | x[i])           // predict
-    w[i] <- g(y_t | x[i])        // weight
+    x[i] ~ f(. | x[i])           # predict
+    w[i] <- g(y_t | x[i])        # weight
     normalise w; report sum w[i] x[i]
-    u ~ U(0, 1/N)                // systematic
+    u ~ U(0, 1/N)                # systematic
     x <- x at the points u + k/N,
          k = 0 .. N-1, of cumsum(w)
   }

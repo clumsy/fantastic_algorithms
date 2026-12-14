@@ -57,7 +57,7 @@ counts every all-ones rectangle once, by its bottom-right corner.</p>
     for c: h[c] <- grid[r][c] ? h[c] + 1 : 0
     stack <- empty; cnt <- [0] * C
     for c in 0 .. C - 1 {
-      while stack not empty and h[top] >= h[c]: pop        // also: score the popped bar's rectangle
+      while stack not empty and h[top] >= h[c]: pop        # also: score the popped bar's rectangle
       p <- top of stack, or -1
       cnt[c] <- (p >= 0 ? cnt[p] : 0) + h[c] * (c - p)
       push c

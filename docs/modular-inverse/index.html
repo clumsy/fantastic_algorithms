@@ -93,15 +93,15 @@ $\binom{n}{k} = n! \cdot (1/k!) \cdot (1/(n-k)!)$ costs two
 multiplications. $\binom{1000}{500} \bmod (10^9 + 7) = 159835829$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>batch_inverse(a[1..n], m) {
-  c[1] <- a[1]
-  for i in 2 .. n: c[i] <- c[i - 1] * a[i] mod m      // prefix products
-  t <- inverse(c[n], m)                                // the only inversion
-  for i in n down to 2 {
-    out[i] <- t * c[i - 1] mod m                       // a[i]^-1
-    t <- t * a[i] mod m                                // c[i - 1]^-1
+<pre><code><span class="tk-fn">batch_inverse</span>(a[<span class="tk-num">1</span>..n], m) {
+  c[<span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> a[<span class="tk-num">1</span>]
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n: c[i] <span class="tk-op">&lt;-</span> c[i - <span class="tk-num">1</span>] * a[i] mod m      <span class="tk-com"># prefix products</span>
+  t <span class="tk-op">&lt;-</span> <span class="tk-fn">inverse</span>(c[n], m)                                <span class="tk-com"># the only inversion</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> n down to <span class="tk-num">2</span> {
+    out[i] <span class="tk-op">&lt;-</span> t * c[i - <span class="tk-num">1</span>] mod m                       <span class="tk-com"># a[i]^-1</span>
+    t <span class="tk-op">&lt;-</span> t * a[i] mod m                                <span class="tk-com"># c[i - 1]^-1</span>
   }
-  out[1] <- t
+  out[<span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> t
 }
 </code></pre>
 

@@ -60,13 +60,13 @@ ballot numbers and stack-sortable permutations up to $n = 9$.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>catalan(n) {
   c <- 1
-  for k in 0..n-1: c <- c * 2(2k + 1) / (k + 2)      // exact at every step
+  for k in 0..n-1: c <- c * 2(2 * k + 1) / (k + 2)      # exact at every step
   return c
 }
-unrank(n, r) {                                        // the r-th balanced string, 0-based
+unrank(n, r) {                                        # the r-th balanced string, 0-based
   w <- ""
-  while |w| < 2n
-    k <- completions if the next character is "("    // a ballot number, 0 if all n are open
+  while |w| < 2 * n
+    k <- completions if the next character is "("    # a ballot number, 0 if all n are open
     if r < k: w <- w + "("
     else: r <- r - k; w <- w + ")"
   return w

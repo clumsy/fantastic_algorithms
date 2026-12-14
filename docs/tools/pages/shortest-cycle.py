@@ -45,7 +45,7 @@ shortest path between its ends, on $400$ random graphs.</p>
   best <- infinity
   for each vertex s {
     BFS from s, recording dist and the tree edge into each vertex
-    for each vertex u in BFS order, while 2 dist(u) + 1 < best {
+    for each vertex u in BFS order, while 2 * dist(u) + 1 < best {
       for each edge (u, v) that is not u's tree edge {
         if v unvisited: visit v with dist(u) + 1
         else best <- min(best, dist(u) + dist(v) + 1)

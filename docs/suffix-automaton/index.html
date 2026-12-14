@@ -85,21 +85,21 @@ code built $1{,}623{,}029$ states, $1.62n$, and counted $5.000 \times
 10^{11}$ distinct substrings.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>extend(c) {
-  cur <- new state with len(last) + 1
-  p <- last
-  while p exists and p has no c-transition { p.c <- cur; p <- link(p) }
-  if p does not exist then link(cur) <- start
-  else {
-    q <- p.c
-    if len(p) + 1 = len(q) then link(cur) <- q
-    else {
-      clone <- copy of q with len(p) + 1
-      while p exists and p.c = q { p.c <- clone; p <- link(p) }
-      link(q) <- clone; link(cur) <- clone
+<pre><code><span class="tk-fn">extend</span>(c) {
+  cur <span class="tk-op">&lt;-</span> new state with <span class="tk-fn">len</span>(last) + <span class="tk-num">1</span>
+  p <span class="tk-op">&lt;-</span> last
+  <span class="tk-kw">while</span> p exists <span class="tk-kw">and</span> p has no c-transition { p.c <span class="tk-op">&lt;-</span> cur; p <span class="tk-op">&lt;-</span> <span class="tk-fn">link</span>(p) }
+  <span class="tk-kw">if</span> p does <span class="tk-kw">not</span> exist <span class="tk-kw">then</span> <span class="tk-fn">link</span>(cur) <span class="tk-op">&lt;-</span> start
+  <span class="tk-kw">else</span> {
+    q <span class="tk-op">&lt;-</span> p.c
+    <span class="tk-kw">if</span> <span class="tk-fn">len</span>(p) + <span class="tk-num">1</span> = <span class="tk-fn">len</span>(q) <span class="tk-kw">then</span> <span class="tk-fn">link</span>(cur) <span class="tk-op">&lt;-</span> q
+    <span class="tk-kw">else</span> {
+      clone <span class="tk-op">&lt;-</span> copy of q with <span class="tk-fn">len</span>(p) + <span class="tk-num">1</span>
+      <span class="tk-kw">while</span> p exists <span class="tk-kw">and</span> p.c = q { p.c <span class="tk-op">&lt;-</span> clone; p <span class="tk-op">&lt;-</span> <span class="tk-fn">link</span>(p) }
+      <span class="tk-fn">link</span>(q) <span class="tk-op">&lt;-</span> clone; <span class="tk-fn">link</span>(cur) <span class="tk-op">&lt;-</span> clone
     }
   }
-  last <- cur
+  last <span class="tk-op">&lt;-</span> cur
 }
 </code></pre>
 

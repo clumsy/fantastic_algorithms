@@ -102,14 +102,14 @@ force as well.</p>
 <pre><code>kruskal(V, E) {
   sort E by weight
   for (u, v, w) in E
-    if union(u, v)                    // false when u and v are already connected
+    if union(u, v)                    # false when u and v are already connected
       tree.add((u, v, w))
 }
 prim(V, E, s) {
   in_tree[s] <- true; push the edges of s on a heap
   while heap not empty {
     (u, v, w) <- pop the lightest
-    if in_tree[v] continue            // both ends inside: stale
+    if in_tree[v] continue            # both ends inside: stale
     in_tree[v] <- true; tree.add((u, v, w)); push the edges of v
   }
 }

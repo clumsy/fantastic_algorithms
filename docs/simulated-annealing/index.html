@@ -102,18 +102,18 @@ problem with good structure, such as linear programs or matchings, an exact algo
 earns its place on the messy problems in between.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>anneal(x, T0, T1, moves) {
-  alpha <- (T1 / T0)^(1 / moves); T <- T0
-  best <- x
-  repeat moves times {
-    y <- random neighbour of x
-    delta <- cost(y) - cost(x)
-    if delta <= 0 or random() < exp(-delta / T)
-      x <- y
-    if cost(x) < cost(best): best <- x
-    T <- alpha * T
+<pre><code><span class="tk-fn">anneal</span>(x, T0, T1, moves) {
+  alpha <span class="tk-op">&lt;-</span> (T1 / T0)^(<span class="tk-num">1</span> / moves); T <span class="tk-op">&lt;-</span> T0
+  best <span class="tk-op">&lt;-</span> x
+  <span class="tk-kw">repeat</span> moves times {
+    y <span class="tk-op">&lt;-</span> random neighbour of x
+    delta <span class="tk-op">&lt;-</span> <span class="tk-fn">cost</span>(y) - <span class="tk-fn">cost</span>(x)
+    <span class="tk-kw">if</span> delta <span class="tk-op">&lt;=</span> <span class="tk-num">0</span> <span class="tk-kw">or</span> <span class="tk-fn">random</span>() &lt; <span class="tk-fn">exp</span>(-delta / T)
+      x <span class="tk-op">&lt;-</span> y
+    <span class="tk-kw">if</span> <span class="tk-fn">cost</span>(x) &lt; <span class="tk-fn">cost</span>(best): best <span class="tk-op">&lt;-</span> x
+    T <span class="tk-op">&lt;-</span> alpha * T
   }
-  return best
+  <span class="tk-kw">return</span> best
 }
 </code></pre>
 

@@ -62,7 +62,7 @@ exactly as many of them as matched edges. In bipartite graphs the two
 numbers are always equal; in general graphs they are not.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bfs() {                              // layer the left vertices
+<pre><code>bfs() {                              # layer the left vertices
   dist(u) <- 0 for free u, else none; queue all free u
   for u in queue, for v in adj(u) {
     let w = match(v)
@@ -72,7 +72,7 @@ numbers are always equal; in general graphs they are not.</p>
   return found
 }
 
-dfs(u) {                             // follow the layers to a free vertex
+dfs(u) {                             # follow the layers to a free vertex
   for v in adj(u) {
     let w = match(v)
     if w is none or (dist(w) = dist(u) + 1 and dfs(w)) {
@@ -80,7 +80,7 @@ dfs(u) {                             // follow the layers to a free vertex
       return true
     }
   }
-  dist(u) <- none                    // dead end this phase
+  dist(u) <- none                    # dead end this phase
   return false
 }
 

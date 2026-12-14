@@ -37,7 +37,7 @@ outwards; Naverniouk's contest code, which this post started from, uses a simple
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>is_line_graph(H) {
-  if some vertex has three pairwise non-adjacent neighbours: return false      // a claw
+  if some vertex has three pairwise non-adjacent neighbours: return false      # a claw
   for each edge a b {
     T <- the vertices c adjacent to a and b with triangle a b c odd
     if two vertices of T are not adjacent: return false
@@ -45,7 +45,7 @@ outwards; Naverniouk's contest code, which this post started from, uses a simple
   return true
 }
 
-root_graph(H) {                           // a Krausz cover, by backtracking
+root_graph(H) {                           # a Krausz cover, by backtracking
   while some edge a b is uncovered {
     choose a clique K through a and b of uncovered edges, with every member in fewer than 2 cliques
     mark K's edges covered; backtrack if no choice works

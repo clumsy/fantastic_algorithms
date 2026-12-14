@@ -108,13 +108,13 @@ raised a noisy estimate's chance of landing within $0.25$ of the truth
 from $57\%$ with one copy to $95\%$ with nine and $100\%$ with thirty-one.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>markov(mean, a)        = mean / a                  // X >= 0
-chebyshev(k)           = 1 / k^2                    // |X - mean| >= k sd
-chernoff(mu, delta)    = exp(-mu delta^2 / (2 + delta))   // X >= (1 + delta) mu
+<pre><code><span class="tk-fn">markov</span>(mean, a)        = mean / a                  <span class="tk-com"># X &gt;= 0</span>
+<span class="tk-fn">chebyshev</span>(k)           = <span class="tk-num">1</span> / k^<span class="tk-num">2</span>                    <span class="tk-com"># |X - mean| &gt;= k sd</span>
+<span class="tk-fn">chernoff</span>(mu, delta)    = <span class="tk-fn">exp</span>(-mu * delta^<span class="tk-num">2</span> / (<span class="tk-num">2</span> + delta))   <span class="tk-com"># X &gt;= (1 + delta) mu</span>
 
-one_sided(run, p, eps) { repeat ln(1/eps) / p times: if run() succeeds: return it }
-two_sided(run, r)      = majority of r runs        // wrong with prob <= exp(-2 r (p - 1/2)^2)
-median_trick(est, r)   = median of r independent estimates
+<span class="tk-fn">one_sided</span>(run, p, eps) { <span class="tk-kw">repeat</span> <span class="tk-fn">ln</span>(<span class="tk-num">1</span>/eps) / p times: <span class="tk-kw">if</span> <span class="tk-fn">run</span>() succeeds: <span class="tk-kw">return</span> it }
+<span class="tk-fn">two_sided</span>(run, r)      = majority of r runs        <span class="tk-com"># wrong with prob &lt;= exp(-2 r (p - 1/2)^2)</span>
+<span class="tk-fn">median_trick</span>(est, r)   = median of r independent estimates
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

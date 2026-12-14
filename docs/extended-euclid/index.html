@@ -90,23 +90,23 @@ residues and rebuilt at the end; the <a href="../chinese-remainder/index.html">C
 remainder theorem</a> post does that with Garner's algorithm.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>extended_gcd(a, b) {
-  (r0, r1, x0, x1, y0, y1) <- (a, b, 1, 0, 0, 1)
-  while r1 != 0 {
-    q <- r0 div r1
-    (r0, r1) <- (r1, r0 - q r1); (x0, x1) <- (x1, x0 - q x1); (y0, y1) <- (y1, y0 - q y1)
+<pre><code><span class="tk-fn">extended_gcd</span>(a, b) {
+  (r0, r1, x0, x1, y0, y1) <span class="tk-op">&lt;-</span> (a, b, <span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>)
+  <span class="tk-kw">while</span> r1 <span class="tk-op">!=</span> <span class="tk-num">0</span> {
+    q <span class="tk-op">&lt;-</span> r0 div r1
+    (r0, r1) <span class="tk-op">&lt;-</span> (r1, r0 - q * r1); (x0, x1) <span class="tk-op">&lt;-</span> (x1, x0 - q * x1); (y0, y1) <span class="tk-op">&lt;-</span> (y1, y0 - q * y1)
   }
-  return (r0, x0, y0)                     // a x0 + b y0 = r0 = gcd(a, b)
+  <span class="tk-kw">return</span> (r0, x0, y0)                     <span class="tk-com"># a x0 + b y0 = r0 = gcd(a, b)</span>
 }
 
-crt([r_i], [m_i]) {
-  x <- 0; M <- 1
-  for each (r, m) {
-    (g, p, _) <- extended_gcd(M, m)
-    if (r - x) mod g != 0 then return none
-    x <- x + M * ((r - x) / g * p mod (m / g)); M <- lcm(M, m)
+<span class="tk-fn">crt</span>([r_i], [m_i]) {
+  x <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; M <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> (r, m) {
+    (g, p, _) <span class="tk-op">&lt;-</span> <span class="tk-fn">extended_gcd</span>(M, m)
+    <span class="tk-kw">if</span> (r - x) mod g <span class="tk-op">!=</span> <span class="tk-num">0</span> <span class="tk-kw">then</span> <span class="tk-kw">return</span> none
+    x <span class="tk-op">&lt;-</span> x + M * ((r - x) / g * p mod (m / g)); M <span class="tk-op">&lt;-</span> <span class="tk-fn">lcm</span>(M, m)
   }
-  return x mod M
+  <span class="tk-kw">return</span> x mod M
 }
 </code></pre>
 

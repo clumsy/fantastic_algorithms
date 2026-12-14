@@ -79,14 +79,14 @@ carry-propagation problem. It's exactly what an integer addition does
 to a run of ones. With $E_q$ the bit mask of positions where the
 pattern has the current text character, one column step is:</p>
 <pre><code>Xv = Eq | Mv
-Xh = (((Eq & Pv) + Pv) ^ Pv) | Eq        # the addition carries down the column
-Ph = Mv | ~(Xh | Pv)                     # horizontal +1 differences
-Mh = Pv & Xh                             # horizontal -1 differences
-score += 1 if Ph has bit m-1, -= 1 if Mh has bit m-1
-Ph = (Ph << 1) | 1                       # the top row always grows by +1
-Mh = Mh << 1
+Xh = (((Eq &amp; Pv) + Pv) ^ Pv) | Eq        <span class="tk-com"># the addition carries down the column</span>
+Ph = Mv | ~(Xh | Pv)                     <span class="tk-com"># horizontal +1 differences</span>
+Mh = Pv &amp; Xh                             <span class="tk-com"># horizontal -1 differences</span>
+score += <span class="tk-num">1</span> <span class="tk-kw">if</span> Ph has bit m-<span class="tk-num">1</span>, -= <span class="tk-num">1</span> <span class="tk-kw">if</span> Mh has bit m-<span class="tk-num">1</span>
+Ph = (Ph &lt;&lt; <span class="tk-num">1</span>) | <span class="tk-num">1</span>                       <span class="tk-com"># the top row always grows by +1</span>
+Mh = Mh &lt;&lt; <span class="tk-num">1</span>
 Pv = Mh | ~(Xv | Ph)
-Mv = Ph & Xv
+Mv = Ph &amp; Xv
 </code></pre>
 <p>Here <code>score</code> tracks the bottom cell, $D[m][j]$. It starts
 at $m$ and moves by the horizontal difference in row $m$, so after the
@@ -108,23 +108,23 @@ current text position. This is the inner loop of tools such as Edlib,
 and of the bit-parallel modes of read aligners.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>edit_distance(P, T) {                    # m = |P| <= word size
-  for each character c: Peq[c] = bits j where P[j] == c
-  let Pv = all m bits set, Mv = 0, score = m
-  for each character c of T {
-    let Eq = Peq[c]
-    let Xv = Eq | Mv
-    let Xh = (((Eq & Pv) + Pv) ^ Pv) | Eq
-    let Ph = Mv | ~(Xh | Pv)
-    let Mh = Pv & Xh
-    if Ph & (1 << (m-1)) then score += 1
-    else if Mh & (1 << (m-1)) then score -= 1
-    Ph = (Ph << 1) | 1                   # drop "| 1" for approximate search
-    Mh = Mh << 1
+<pre><code><span class="tk-fn">edit_distance</span>(P, T) {                    <span class="tk-com"># m = |P| &lt;= word size</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> character c: Peq[c] = bits j where P[j] <span class="tk-op">==</span> c
+  <span class="tk-kw">let</span> Pv = all m bits set, Mv = <span class="tk-num">0</span>, score = m
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> character c of T {
+    <span class="tk-kw">let</span> Eq = Peq[c]
+    <span class="tk-kw">let</span> Xv = Eq | Mv
+    <span class="tk-kw">let</span> Xh = (((Eq &amp; Pv) + Pv) ^ Pv) | Eq
+    <span class="tk-kw">let</span> Ph = Mv | ~(Xh | Pv)
+    <span class="tk-kw">let</span> Mh = Pv &amp; Xh
+    <span class="tk-kw">if</span> Ph &amp; (<span class="tk-num">1</span> &lt;&lt; (m-<span class="tk-num">1</span>)) <span class="tk-kw">then</span> score += <span class="tk-num">1</span>
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> Mh &amp; (<span class="tk-num">1</span> &lt;&lt; (m-<span class="tk-num">1</span>)) <span class="tk-kw">then</span> score -= <span class="tk-num">1</span>
+    Ph = (Ph &lt;&lt; <span class="tk-num">1</span>) | <span class="tk-num">1</span>                   <span class="tk-com"># drop "| 1" for approximate search</span>
+    Mh = Mh &lt;&lt; <span class="tk-num">1</span>
     Pv = Mh | ~(Xv | Ph)
-    Mv = Ph & Xv
+    Mv = Ph &amp; Xv
   }
-  return score
+  <span class="tk-kw">return</span> score
 }
 </code></pre>
 <p>Longer patterns use several words, with the carry of the addition and

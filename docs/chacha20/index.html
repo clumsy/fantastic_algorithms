@@ -81,19 +81,19 @@ lengths, and found $1$ MiB of keystream to be $49.99\%$ ones with no
 repeated $16$-byte block.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>block(key, counter, nonce) {
-  s <- constants || key || counter || nonce
-  x <- s
-  repeat 10 times {
-    QR(x, 0, 4, 8, 12); QR(x, 1, 5, 9, 13)    // columns
-    QR(x, 2, 6, 10, 14); QR(x, 3, 7, 11, 15)
-    QR(x, 0, 5, 10, 15); QR(x, 1, 6, 11, 12)  // diagonals
-    QR(x, 2, 7, 8, 13); QR(x, 3, 4, 9, 14)
+<pre><code><span class="tk-fn">block</span>(key, counter, nonce) {
+  s <span class="tk-op">&lt;-</span> constants || key || counter || nonce
+  x <span class="tk-op">&lt;-</span> s
+  <span class="tk-kw">repeat</span> <span class="tk-num">10</span> times {
+    <span class="tk-fn">QR</span>(x, <span class="tk-num">0</span>, <span class="tk-num">4</span>, <span class="tk-num">8</span>, <span class="tk-num">12</span>); <span class="tk-fn">QR</span>(x, <span class="tk-num">1</span>, <span class="tk-num">5</span>, <span class="tk-num">9</span>, <span class="tk-num">13</span>)    <span class="tk-com"># columns</span>
+    <span class="tk-fn">QR</span>(x, <span class="tk-num">2</span>, <span class="tk-num">6</span>, <span class="tk-num">10</span>, <span class="tk-num">14</span>); <span class="tk-fn">QR</span>(x, <span class="tk-num">3</span>, <span class="tk-num">7</span>, <span class="tk-num">11</span>, <span class="tk-num">15</span>)
+    <span class="tk-fn">QR</span>(x, <span class="tk-num">0</span>, <span class="tk-num">5</span>, <span class="tk-num">10</span>, <span class="tk-num">15</span>); <span class="tk-fn">QR</span>(x, <span class="tk-num">1</span>, <span class="tk-num">6</span>, <span class="tk-num">11</span>, <span class="tk-num">12</span>)  <span class="tk-com"># diagonals</span>
+    <span class="tk-fn">QR</span>(x, <span class="tk-num">2</span>, <span class="tk-num">7</span>, <span class="tk-num">8</span>, <span class="tk-num">13</span>); <span class="tk-fn">QR</span>(x, <span class="tk-num">3</span>, <span class="tk-num">4</span>, <span class="tk-num">9</span>, <span class="tk-num">14</span>)
   }
-  return x + s                  // word by word
+  <span class="tk-kw">return</span> x + s                  <span class="tk-com"># word by word</span>
 }
-encrypt(key, nonce, m) =
-  m XOR block(key, 1, nonce) || block(key, 2, nonce) || ...
+<span class="tk-fn">encrypt</span>(key, nonce, m) =
+  m XOR <span class="tk-fn">block</span>(key, <span class="tk-num">1</span>, nonce) || <span class="tk-fn">block</span>(key, <span class="tk-num">2</span>, nonce) || ...
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

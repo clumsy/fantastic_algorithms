@@ -80,9 +80,9 @@ $0.2$ seconds in Node.</p>
     hi <- top; lo <- bottom
     for t = -T .. -1 {
       hi <- f(hi, u[t]); lo <- f(lo, u[t])
-    }                      // u[t] fixed once drawn
+    }                      # u[t] fixed once drawn
     if hi = lo: return hi
-    T <- 2T
+    T <- 2 * T
   }
 }
 </code></pre>

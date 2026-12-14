@@ -43,13 +43,13 @@ on average: on a million random numbers the demo's code found $99.9\%$
 of that.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>count(a[lo..hi)) {                       // sorts a[lo..hi) and returns its inversions
+<pre><code>count(a[lo..hi)) {                       # sorts a[lo..hi) and returns its inversions
   if hi - lo < 2 then return 0
   mid <- (lo + hi) / 2
   inv <- count(a[lo..mid)) + count(a[mid..hi))
   merge the halves: i in the left, j in the right {
     if a[i] <= a[j] then take a[i]
-    else { take a[j]; inv <- inv + (mid - i) }   // a[j] overtakes mid - i waiting elements
+    else { take a[j]; inv <- inv + (mid - i) }   # a[j] overtakes mid - i waiting elements
   }
   return inv
 }

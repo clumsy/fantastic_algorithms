@@ -60,9 +60,9 @@ remainder theorem</a> post does that with Garner's algorithm.</p>
   (r0, r1, x0, x1, y0, y1) <- (a, b, 1, 0, 0, 1)
   while r1 != 0 {
     q <- r0 div r1
-    (r0, r1) <- (r1, r0 - q r1); (x0, x1) <- (x1, x0 - q x1); (y0, y1) <- (y1, y0 - q y1)
+    (r0, r1) <- (r1, r0 - q * r1); (x0, x1) <- (x1, x0 - q * x1); (y0, y1) <- (y1, y0 - q * y1)
   }
-  return (r0, x0, y0)                     // a x0 + b y0 = r0 = gcd(a, b)
+  return (r0, x0, y0)                     # a x0 + b y0 = r0 = gcd(a, b)
 }
 
 crt([r_i], [m_i]) {

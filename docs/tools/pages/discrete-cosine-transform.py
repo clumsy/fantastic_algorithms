@@ -41,15 +41,15 @@ $782$ at $44.6$ dB. Blocking, the visible seams between blocks at low quality, i
 MP3 and AAC avoid it with the modified DCT, whose windows overlap.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dct(x[0..N-1]) {                          // N a power of two
+<pre><code>dct(x[0..N-1]) {                          # N a power of two
   v[j] <- x[2j]; v[N-1-j] <- x[2j+1]   for j in 0 .. N/2 - 1
-  V <- fft(v)
-  X[k] <- Re(exp(-i pi k / 2N) V[k]) * sqrt((k == 0 ? 1 : 2) / N)
+  V <- <a href="../fft/index.html">fft</a>(v)
+  X[k] <- Re(exp(-i * pi * k / (2 * N)) * V[k]) * sqrt((k == 0 ? 1 : 2) / N)
 }
 
-jpeg_block(B, Q) {                        // 8 x 8 pixels, quantisation table Q
+jpeg_block(B, Q) {                        # 8 x 8 pixels, quantisation table Q
   D <- dct of every row of B - 128, then of every column
-  D[i][j] <- round(D[i][j] / Q[i][j])     // most become 0
+  D[i][j] <- round(D[i][j] / Q[i][j])     # most become 0
   decode: multiply back by Q, inverse DCT, add 128
 }
 </code></pre>

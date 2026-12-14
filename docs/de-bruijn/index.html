@@ -97,19 +97,19 @@ $3$ and $4$, and it was the smallest. The lowest-bit trick was right on
 all $32$ powers of two and $20{,}000$ random words.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>de_bruijn(k, n) {         // FKM, recursive form
-  a[0 .. n] <- 0; out <- []
-  db(t, p) {
-    if t > n {
-      if n mod p = 0: append a[1 .. p] to out
-      return
+<pre><code><span class="tk-fn">de_bruijn</span>(k, n) {         <span class="tk-com"># FKM, recursive form</span>
+  a[<span class="tk-num">0</span> .. n] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; out <span class="tk-op">&lt;-</span> []
+  <span class="tk-fn">db</span>(t, p) {
+    <span class="tk-kw">if</span> t &gt; n {
+      <span class="tk-kw">if</span> n mod p = <span class="tk-num">0</span>: append a[<span class="tk-num">1</span> .. p] to out
+      <span class="tk-kw">return</span>
     }
-    a[t] <- a[t - p]; db(t + 1, p)
-    for j = a[t - p] + 1 .. k - 1 {
-      a[t] <- j; db(t + 1, t)
+    a[t] <span class="tk-op">&lt;-</span> a[t - p]; <span class="tk-fn">db</span>(t + <span class="tk-num">1</span>, p)
+    <span class="tk-kw">for</span> j = a[t - p] + <span class="tk-num">1</span> .. k - <span class="tk-num">1</span> {
+      a[t] <span class="tk-op">&lt;-</span> j; <span class="tk-fn">db</span>(t + <span class="tk-num">1</span>, t)
     }
   }
-  db(1, 1); return out
+  <span class="tk-fn">db</span>(<span class="tk-num">1</span>, <span class="tk-num">1</span>); <span class="tk-kw">return</span> out
 }
 </code></pre>
 

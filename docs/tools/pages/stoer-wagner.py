@@ -51,7 +51,7 @@ $O(V^3)$; with a priority queue it is $O(VE + V^2 \log V)$.</p>
     A <- {any vertex}
     while A != V(G): add to A the vertex with the largest weight to A
     s, t <- the last two vertices added
-    best <- min(best, weight of the edges from t to the rest)   // the cut of the phase
+    best <- min(best, weight of the edges from t to the rest)   # the cut of the phase
     merge t into s, adding parallel edge weights
   }
   return best and the original vertices merged into t's side

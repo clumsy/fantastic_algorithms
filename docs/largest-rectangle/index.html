@@ -71,17 +71,17 @@ method</a> post works this through, and uses the same stack to count all
 the all-ones rectangles and find the largest square.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>largest_rectangle(h) {
-  stack <- []; best <- 0
-  for i in 0 .. n {                      // h[n] = -1, a sentinel
-    while stack not empty and h[top] >= h[i] {
-      let j = pop(stack)
-      let left = (stack empty) ? 0 : top + 1
-      best <- max(best, h[j] * (i - left))
+<pre><code><span class="tk-fn">largest_rectangle</span>(h) {
+  stack <span class="tk-op">&lt;-</span> []; best <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n {                      <span class="tk-com"># h[n] = -1, a sentinel</span>
+    <span class="tk-kw">while</span> stack <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> h[top] <span class="tk-op">&gt;=</span> h[i] {
+      <span class="tk-kw">let</span> j = <span class="tk-fn">pop</span>(stack)
+      <span class="tk-kw">let</span> left = (stack empty) ? <span class="tk-num">0</span> : top + <span class="tk-num">1</span>
+      best <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(best, h[j] * (i - left))
     }
     push i
   }
-  return best
+  <span class="tk-kw">return</span> best
 }
 </code></pre>
 

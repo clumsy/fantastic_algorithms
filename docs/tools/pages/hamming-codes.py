@@ -61,14 +61,14 @@ codewords found minimum distance $3$ for the $(7, 4)$ and $(15, 11)$ codes and
 $4$ for the extended $(8, 4)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(data, r) {                   // n = 2^r - 1 positions
+<pre><code>encode(data, r) {                   # n = 2^r - 1 positions
   put the data bits in the positions that are not powers of two
   s <- XOR of the positions of the 1 bits
-  for each j: set the parity bit at position 2^j to bit j of s   // now XOR = 0
+  for each j: set the parity bit at position 2^j to bit j of s   # now XOR = 0
 }
 decode(c) {
   s <- XOR of the positions of the 1 bits
-  if s != 0: flip the bit at position s          // a single error
+  if s != 0: flip the bit at position s          # a single error
   return the bits at the non-power-of-two positions
 }
 </code></pre>

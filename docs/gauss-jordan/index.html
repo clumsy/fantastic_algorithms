@@ -78,17 +78,17 @@ one. The number of pivots is the rank. Solving $300 \times 300$ random
 dense systems took $19$ milliseconds in Node.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>gauss_jordan(M = [A | b]) {
-  row <- 0
-  for col in 0 .. n-1 {
-    let p = the row >= row with the largest |M[p][col]|
-    if M[p][col] is (nearly) 0 then continue       // free variable
-    swap rows p and row; divide row by M[row][col]
-    for every other row i: row_i <- row_i - M[i][col] * row_row
-    where(col) <- row; row <- row + 1
+<pre><code><span class="tk-fn">gauss_jordan</span>(M = [A | b]) {
+  row <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> col <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> p = the row <span class="tk-op">&gt;=</span> row with the largest |M[p][col]|
+    <span class="tk-kw">if</span> M[p][col] is (nearly) <span class="tk-num">0</span> <span class="tk-kw">then</span> <span class="tk-kw">continue</span>       <span class="tk-com"># free variable</span>
+    swap rows p <span class="tk-kw">and</span> row; divide row by M[row][col]
+    <span class="tk-kw">for</span> every other row i: row_i <span class="tk-op">&lt;-</span> row_i - M[i][col] * row_row
+    <span class="tk-fn">where</span>(col) <span class="tk-op">&lt;-</span> row; row <span class="tk-op">&lt;-</span> row + <span class="tk-num">1</span>
   }
-  if some row below 'row' has a nonzero last entry then no solution
-  x(col) <- M[where(col)][n] for pivot columns, 0 for free ones
+  <span class="tk-kw">if</span> some row below 'row' has a nonzero last entry <span class="tk-kw">then</span> no solution
+  <span class="tk-fn">x</span>(col) <span class="tk-op">&lt;-</span> M[<span class="tk-fn">where</span>(col)][n] <span class="tk-kw">for</span> pivot columns, <span class="tk-num">0</span> <span class="tk-kw">for</span> free ones
 }
 </code></pre>
 

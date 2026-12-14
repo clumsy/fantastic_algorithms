@@ -48,7 +48,7 @@ dense systems took $19$ milliseconds in Node.</p>
   row <- 0
   for col in 0 .. n-1 {
     let p = the row >= row with the largest |M[p][col]|
-    if M[p][col] is (nearly) 0 then continue       // free variable
+    if M[p][col] is (nearly) 0 then continue       # free variable
     swap rows p and row; divide row by M[row][col]
     for every other row i: row_i <- row_i - M[i][col] * row_row
     where(col) <- row; row <- row + 1

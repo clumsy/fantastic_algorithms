@@ -67,7 +67,7 @@ $20{,}000$ rounds. Its CFR+ uses simultaneous updates for simplicity;
 alternating the players' updates, as Tammelin does, converges faster.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cfr(h, reach_1, reach_2) {   // value for the mover
+<pre><code>cfr(h, reach_1, reach_2) {   # value for the mover
   if h is terminal: return payoff
   I <- information set of h; me <- player at h
   s <- regret_matching(R[I])
@@ -76,7 +76,7 @@ alternating the players' updates, as Tammelin does, converges faster.</p>
   v <- sum_a s[a] u[a]
   for each action a {
     R[I][a] += opponent's reach * (u[a] - v)
-    S[I][a] += my reach * s[a]   // for the average
+    S[I][a] += my reach * s[a]   # for the average
   }
   return v
 }

@@ -67,17 +67,21 @@ a brute-force search over all triples, on $300$ random sets without coplanar qua
 origin, the three-dimensional shoelace formula.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>hull3d(P) {
-  F <- the four faces of a tetrahedron of four non-coplanar points, oriented outwards
-  for each other point p {
-    V <- the faces f of F with orient(f, p) > 0         // visible from p
-    if V is empty: continue                             // p is inside
-    E <- the directed edges of the faces in V
+<pre><code><span class="tk-com"># points are (x, y, z); a face f = (a, b, c) is counter-clockwise seen from outside</span>
+<span class="tk-fn">cross3</span>(u, v) = (u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x)
+<span class="tk-fn">orient</span>(f, p) = <span class="tk-fn">dot</span>(<span class="tk-fn">cross3</span>(f.b - f.a, f.c - f.a), p - f.a)   <span class="tk-com"># &gt; 0: p is in front of f</span>
+
+<span class="tk-fn">hull3d</span>(P) {
+  F <span class="tk-op">&lt;-</span> the four faces of a tetrahedron of four non-coplanar points, oriented outwards
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> other point p {
+    V <span class="tk-op">&lt;-</span> the faces f of F with <span class="tk-fn">orient</span>(f, p) &gt; <span class="tk-num">0</span>         <span class="tk-com"># visible from p</span>
+    <span class="tk-kw">if</span> V is empty: <span class="tk-kw">continue</span>                             <span class="tk-com"># p is inside</span>
+    E <span class="tk-op">&lt;-</span> the directed edges of the faces <span class="tk-kw">in</span> V
     remove V from F
-    for each edge (u, v) in E whose reverse (v, u) is not in E:
-      add the face (u, v, p) to F                        // the horizon, joined to p
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v) <span class="tk-kw">in</span> E whose reverse (v, u) is <span class="tk-kw">not</span> <span class="tk-kw">in</span> E:
+      add the face (u, v, p) to F                        <span class="tk-com"># the horizon, joined to p</span>
   }
-  return F
+  <span class="tk-kw">return</span> F
 }
 </code></pre>
 

@@ -96,29 +96,29 @@ exactly as many of them as matched edges. In bipartite graphs the two
 numbers are always equal; in general graphs they are not.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bfs() {                              // layer the left vertices
-  dist(u) <- 0 for free u, else none; queue all free u
-  for u in queue, for v in adj(u) {
-    let w = match(v)
-    if w is none then found <- true
-    else if dist(w) is none { dist(w) <- dist(u) + 1; enqueue w }
+<pre><code><span class="tk-fn">bfs</span>() {                              <span class="tk-com"># layer the left vertices</span>
+  <span class="tk-fn">dist</span>(u) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> free u, <span class="tk-kw">else</span> none; queue all free u
+  <span class="tk-kw">for</span> u <span class="tk-kw">in</span> queue, <span class="tk-kw">for</span> v <span class="tk-kw">in</span> <span class="tk-fn">adj</span>(u) {
+    <span class="tk-kw">let</span> w = <span class="tk-fn">match</span>(v)
+    <span class="tk-kw">if</span> w is none <span class="tk-kw">then</span> found <span class="tk-op">&lt;-</span> true
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> <span class="tk-fn">dist</span>(w) is none { <span class="tk-fn">dist</span>(w) <span class="tk-op">&lt;-</span> <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span>; enqueue w }
   }
-  return found
+  <span class="tk-kw">return</span> found
 }
 
-dfs(u) {                             // follow the layers to a free vertex
-  for v in adj(u) {
-    let w = match(v)
-    if w is none or (dist(w) = dist(u) + 1 and dfs(w)) {
-      match(u) <- v; match(v) <- u
-      return true
+<span class="tk-fn">dfs</span>(u) {                             <span class="tk-com"># follow the layers to a free vertex</span>
+  <span class="tk-kw">for</span> v <span class="tk-kw">in</span> <span class="tk-fn">adj</span>(u) {
+    <span class="tk-kw">let</span> w = <span class="tk-fn">match</span>(v)
+    <span class="tk-kw">if</span> w is none <span class="tk-kw">or</span> (<span class="tk-fn">dist</span>(w) = <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span> <span class="tk-kw">and</span> <span class="tk-fn">dfs</span>(w)) {
+      <span class="tk-fn">match</span>(u) <span class="tk-op">&lt;-</span> v; <span class="tk-fn">match</span>(v) <span class="tk-op">&lt;-</span> u
+      <span class="tk-kw">return</span> true
     }
   }
-  dist(u) <- none                    // dead end this phase
-  return false
+  <span class="tk-fn">dist</span>(u) <span class="tk-op">&lt;-</span> none                    <span class="tk-com"># dead end this phase</span>
+  <span class="tk-kw">return</span> false
 }
 
-while bfs(): for each free left u: dfs(u)
+<span class="tk-kw">while</span> <span class="tk-fn">bfs</span>(): <span class="tk-kw">for</span> <span class="tk-kw">each</span> free left u: <span class="tk-fn">dfs</span>(u)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

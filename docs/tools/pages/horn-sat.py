@@ -51,7 +51,7 @@ is counted down once.</p>
       if missing(r) = 0: fire(r)
     }
   }
-  return the true variables               // the least model
+  return the true variables               # the least model
 }
 
 fire(r) {

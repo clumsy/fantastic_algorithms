@@ -71,13 +71,13 @@ code made $7{,}530$ proposals, close to $n \ln n \approx 6{,}908$, and
 proposers got, on average, their $7.5$-th choice.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>gale_shapley(prop_prefs, acc_prefs) {
+<pre><code><span class="tk-fn">gale_shapley</span>(prop_prefs, acc_prefs) {
   all proposers are free
-  while some proposer p is free {
-    let a = the best acceptor p has not proposed to
-    if a is free then match(p, a)
-    else if a prefers p to its partner q { match(p, a); free(q) }
-    // otherwise a rejects p, who stays free
+  <span class="tk-kw">while</span> some proposer p is free {
+    <span class="tk-kw">let</span> a = the best acceptor p has <span class="tk-kw">not</span> proposed to
+    <span class="tk-kw">if</span> a is free <span class="tk-kw">then</span> <span class="tk-fn">match</span>(p, a)
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> a prefers p to its partner q { <span class="tk-fn">match</span>(p, a); <span class="tk-fn">free</span>(q) }
+    <span class="tk-com"># otherwise a rejects p, who stays free</span>
   }
 }
 </code></pre>

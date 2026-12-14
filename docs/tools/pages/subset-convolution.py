@@ -67,7 +67,7 @@ partitions on $150$ random graphs; with no edges they are the Stirling
 numbers of the second kind.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>zeta(f) {                  // sum over subsets
+<pre><code>zeta(f) {                  # sum over subsets
   for i = 0 .. n - 1
     for S with bit i set
       f[S] += f[S without i]

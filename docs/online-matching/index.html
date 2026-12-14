@@ -78,11 +78,11 @@ randomised or not, does better than $1 - 1/e$ in expectation.</p>
 <img src="img/triangle.svg" alt="the upper-triangle instance with eight users and eight slots, user i may take slots i to 7; on the left a greedy that takes the last free slot matches 4, on the right Ranking with one random order of the slots matches 5" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>ranking(slots) {
-  order <- a uniformly random permutation of the slots        // once, before anything arrives
-  when a user u arrives with neighbours N(u):
-    v <- the free slot in N(u) that comes first in order
-    if v exists: match u with v, for good
+<pre><code><span class="tk-fn">ranking</span>(slots) {
+  order <span class="tk-op">&lt;-</span> a uniformly random permutation of the slots        <span class="tk-com"># once, before anything arrives</span>
+  when a user u arrives with neighbours <span class="tk-fn">N</span>(u):
+    v <span class="tk-op">&lt;-</span> the free slot <span class="tk-kw">in</span> <span class="tk-fn">N</span>(u) that comes first <span class="tk-kw">in</span> order
+    <span class="tk-kw">if</span> v exists: match u with v, <span class="tk-kw">for</span> good
 }
 </code></pre>
 

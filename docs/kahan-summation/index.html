@@ -57,9 +57,9 @@ because each step's rounding error is fed back into the next.</p>
 <h3 id="the-compensation">The Compensation</h3>
 <p>Keep a second variable $c$ holding the part of the sum that was lost
 so far, negated. For each term $x$:</p>
-<pre><code>y = x - c          # the term, plus what was lost last time
-t = s + y          # the low bits of y are lost here...
-c = (t - s) - y    # ...and recovered here
+<pre><code>y = x - c          <span class="tk-com"># the term, plus what was lost last time</span>
+t = s + y          <span class="tk-com"># the low bits of y are lost here...</span>
+c = (t - s) - y    <span class="tk-com"># ...and recovered here</span>
 s = t
 </code></pre>
 <p>$t - s$ is the part of $y$ that actually made it into the sum, and in
@@ -81,11 +81,11 @@ fails when a term is bigger than the sum, for example on $1, 10^{100},
 checks which operand is larger and computes the lost part accordingly,
 then adds the compensation once at the end:</p>
 <pre><code>t = s + x
-if |s| >= |x| then c += (s - t) + x
-else               c += (x - t) + s
+<span class="tk-kw">if</span> |s| <span class="tk-op">&gt;=</span> |x| <span class="tk-kw">then</span> c += (s - t) + x
+<span class="tk-kw">else</span>               c += (x - t) + s
 s = t
 ...
-return s + c
+<span class="tk-kw">return</span> s + c
 </code></pre>
 <p>For exactly rounded sums there is Shewchuk's algorithm, behind
 Python's <code>math.fsum</code>, which keeps a list of non-overlapping
@@ -97,15 +97,15 @@ arithmetic (<code>-ffast-math</code>) simplify $(t - s) - y$ to $0$
 and silently turn Kahan summation back into the naive loop.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>kahan_sum(xs) {
-  let s = 0, c = 0
-  for each x in xs {
-    let y = x - c
-    let t = s + y
-    c <- (t - s) - y
-    s <- t
+<pre><code><span class="tk-fn">kahan_sum</span>(xs) {
+  <span class="tk-kw">let</span> s = <span class="tk-num">0</span>, c = <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> x <span class="tk-kw">in</span> xs {
+    <span class="tk-kw">let</span> y = x - c
+    <span class="tk-kw">let</span> t = s + y
+    c <span class="tk-op">&lt;-</span> (t - s) - y
+    s <span class="tk-op">&lt;-</span> t
   }
-  return s
+  <span class="tk-kw">return</span> s
 }
 </code></pre>
 

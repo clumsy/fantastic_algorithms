@@ -92,19 +92,19 @@ The divide and conquer version is the simplest of these, at the price of
 a $\log n$ factor.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>layer(prev) {                                  // prev = dp[g - 1]
-  solve(lo, hi, optLo, optHi) {
-    if lo > hi: return
-    mid <- (lo + hi) / 2
-    cur[mid], opt[mid] <- min over j in [optLo, min(mid, optHi)] of prev[j] + cost(j, mid)
-    solve(lo, mid - 1, optLo, opt[mid])
-    solve(mid + 1, hi, opt[mid], optHi)
+<pre><code><span class="tk-fn">layer</span>(prev) {                                  <span class="tk-com"># prev = dp[g - 1]</span>
+  <span class="tk-fn">solve</span>(lo, hi, optLo, optHi) {
+    <span class="tk-kw">if</span> lo &gt; hi: <span class="tk-kw">return</span>
+    mid <span class="tk-op">&lt;-</span> (lo + hi) / <span class="tk-num">2</span>
+    cur[mid], opt[mid] <span class="tk-op">&lt;-</span> min over j <span class="tk-kw">in</span> [optLo, <span class="tk-fn">min</span>(mid, optHi)] of prev[j] + <span class="tk-fn">cost</span>(j, mid)
+    <span class="tk-fn">solve</span>(lo, mid - <span class="tk-num">1</span>, optLo, opt[mid])
+    <span class="tk-fn">solve</span>(mid + <span class="tk-num">1</span>, hi, opt[mid], optHi)
   }
-  solve(0, n, 0, n)
-  return cur
+  <span class="tk-fn">solve</span>(<span class="tk-num">0</span>, n, <span class="tk-num">0</span>, n)
+  <span class="tk-kw">return</span> cur
 }
 
-dp[1][i] <- cost(0, i);  for g in 2 .. k: dp[g] <- layer(dp[g - 1])
+dp[<span class="tk-num">1</span>][i] <span class="tk-op">&lt;-</span> <span class="tk-fn">cost</span>(<span class="tk-num">0</span>, i);  <span class="tk-kw">for</span> g <span class="tk-kw">in</span> <span class="tk-num">2</span> .. k: dp[g] <span class="tk-op">&lt;-</span> <span class="tk-fn">layer</span>(dp[g - <span class="tk-num">1</span>])
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

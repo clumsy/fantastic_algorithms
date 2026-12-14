@@ -123,19 +123,19 @@ Fenwick-tree model, and checked that the tree's ranges and search match
 a plain table.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(symbol with range [cl, ch) of total) {
-  r <- high - low + 1
-  high <- low + floor(r ch / total) - 1
-  low  <- low + floor(r cl / total)
-  loop {
-    if high < HALF: emit 0 and the pending 1s
-    else if low >= HALF: emit 1 and the pending 0s; subtract HALF
-    else if low >= QUARTER and high < 3 QUARTER: pending++; subtract QUARTER
-    else break
-    low <- 2 low; high <- 2 high + 1
+<pre><code><span class="tk-fn">encode</span>(symbol with range [cl, ch) of total) {
+  r <span class="tk-op">&lt;-</span> high - low + <span class="tk-num">1</span>
+  high <span class="tk-op">&lt;-</span> low + <span class="tk-fn">floor</span>(r * ch / total) - <span class="tk-num">1</span>
+  low  <span class="tk-op">&lt;-</span> low + <span class="tk-fn">floor</span>(r * cl / total)
+  <span class="tk-kw">loop</span> {
+    <span class="tk-kw">if</span> high &lt; HALF: emit <span class="tk-num">0</span> <span class="tk-kw">and</span> the pending <span class="tk-num">1</span>s
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> low <span class="tk-op">&gt;=</span> HALF: emit <span class="tk-num">1</span> <span class="tk-kw">and</span> the pending <span class="tk-num">0</span>s; subtract HALF
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> low <span class="tk-op">&gt;=</span> QUARTER <span class="tk-kw">and</span> high &lt; <span class="tk-num">3</span> QUARTER: pending++; subtract QUARTER
+    <span class="tk-kw">else</span> <span class="tk-kw">break</span>
+    low <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * low; high <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * high + <span class="tk-num">1</span>
   }
 }
-finish() { pending++; emit (low < QUARTER ? 0 : 1) and the pending bits }
+<span class="tk-fn">finish</span>() { pending++; emit (low &lt; QUARTER ? <span class="tk-num">0</span> : <span class="tk-num">1</span>) <span class="tk-kw">and</span> the pending bits }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

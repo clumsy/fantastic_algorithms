@@ -80,16 +80,16 @@ there are $3^n$ ways to split all subsets, so it stays practical only
 for small $n$, which is why Countdown uses six.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>countdown(nums, target) {
-  V({i}) <- { nums[i] } for each number
-  for each subset S of the numbers with two or more, in increasing order {
-    for each split of S into A and B = S - A, with A holding S's lowest number {
-      for a in V(A), b in V(B):
-        add a + b, a * b, |a - b| if not 0, a / b and b / a if exact,
-        to V(S), each with an expression that gives it
+<pre><code><span class="tk-fn">countdown</span>(nums, target) {
+  <span class="tk-fn">V</span>({i}) <span class="tk-op">&lt;-</span> { nums[i] } <span class="tk-kw">for</span> <span class="tk-kw">each</span> number
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> subset S of the numbers with two <span class="tk-kw">or</span> more, <span class="tk-kw">in</span> increasing order {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> split of S into A <span class="tk-kw">and</span> B = S - A, with A holding S's lowest number {
+      <span class="tk-kw">for</span> a <span class="tk-kw">in</span> <span class="tk-fn">V</span>(A), b <span class="tk-kw">in</span> <span class="tk-fn">V</span>(B):
+        add a + b, a * b, |a - b| <span class="tk-kw">if</span> <span class="tk-kw">not</span> <span class="tk-num">0</span>, a / b <span class="tk-kw">and</span> b / a <span class="tk-kw">if</span> exact,
+        to <span class="tk-fn">V</span>(S), <span class="tk-kw">each</span> with an expression that gives it
     }
   }
-  return the value closest to target over all V(S), with its expression
+  <span class="tk-kw">return</span> the value closest to target over all <span class="tk-fn">V</span>(S), with its expression
 }
 </code></pre>
 

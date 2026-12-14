@@ -109,24 +109,24 @@ rotations for an insertion. $10{,}000$ sorted keys gave a tree of height
 $14$, against $10{,}000$ for a plain search tree.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>insert(t, key) {
-  if t is empty: return a new leaf of height 1
-  if key < t.key: t.left <- insert(t.left, key)
-  else if key > t.key: t.right <- insert(t.right, key)
-  return rebalance(t)
+<pre><code><span class="tk-fn">insert</span>(t, key) {
+  <span class="tk-kw">if</span> t is empty: <span class="tk-kw">return</span> a new leaf of height <span class="tk-num">1</span>
+  <span class="tk-kw">if</span> key &lt; t.key: t.left <span class="tk-op">&lt;-</span> <span class="tk-fn">insert</span>(t.left, key)
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> key &gt; t.key: t.right <span class="tk-op">&lt;-</span> <span class="tk-fn">insert</span>(t.right, key)
+  <span class="tk-kw">return</span> <span class="tk-fn">rebalance</span>(t)
 }
-rebalance(t) {
-  t.h <- 1 + max(h(t.left), h(t.right))
-  if h(t.left) - h(t.right) = 2 {
-    if h(t.left.left) < h(t.left.right): t.left <- rotate_left(t.left)
-    return rotate_right(t)
+<span class="tk-fn">rebalance</span>(t) {
+  t.h <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> + <span class="tk-fn">max</span>(<span class="tk-fn">h</span>(t.left), <span class="tk-fn">h</span>(t.right))
+  <span class="tk-kw">if</span> <span class="tk-fn">h</span>(t.left) - <span class="tk-fn">h</span>(t.right) = <span class="tk-num">2</span> {
+    <span class="tk-kw">if</span> <span class="tk-fn">h</span>(t.left.left) &lt; <span class="tk-fn">h</span>(t.left.right): t.left <span class="tk-op">&lt;-</span> <span class="tk-fn">rotate_left</span>(t.left)
+    <span class="tk-kw">return</span> <span class="tk-fn">rotate_right</span>(t)
   }
-  if h(t.right) - h(t.left) = 2: mirror image
-  return t
+  <span class="tk-kw">if</span> <span class="tk-fn">h</span>(t.right) - <span class="tk-fn">h</span>(t.left) = <span class="tk-num">2</span>: mirror image
+  <span class="tk-kw">return</span> t
 }
-rotate_right(x) {
-  y <- x.left; x.left <- y.right; y.right <- x
-  update x.h, then y.h; return y
+<span class="tk-fn">rotate_right</span>(x) {
+  y <span class="tk-op">&lt;-</span> x.left; x.left <span class="tk-op">&lt;-</span> y.right; y.right <span class="tk-op">&lt;-</span> x
+  update x.h, <span class="tk-kw">then</span> y.h; <span class="tk-kw">return</span> y
 }
 </code></pre>
 

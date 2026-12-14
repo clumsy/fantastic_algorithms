@@ -67,7 +67,7 @@ pairs on $300$ arrays with negative values.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>prefix(a) { P[0] <- 0; for i in 0..n-1: P[i+1] <- P[i] + a[i] }
-range_sum(l, r) = P[r] - P[l]                  // a[l] + ... + a[r-1]
+range_sum(l, r) = P[r] - P[l]                  # a[l] + ... + a[r-1]
 
 range_add(l, r, v) { D[l] <- D[l] + v; D[r] <- D[r] - v }
 finish() { s <- 0; for i in 0..n-1: s <- s + D[i]; a[i] <- s }

@@ -103,11 +103,11 @@ $$</p>
 <p>For $[2, 7, 9, 3, 1]$, cell $3$ (blue) compares skipping house $3$,
 which keeps $dp[2] = 7$ (grey), with robbing its $9$ on top of $dp[1]
 = 2$ (red). Robbing wins with $11$, and the final answer is $12$.</p>
-<pre><code>def rob(nums):
-    prev2, prev1 = 0, 0          # dp[i-2], dp[i-1]
-    for x in nums:
-        prev2, prev1 = prev1, max(prev1, prev2 + x)
-    return prev1
+<pre><code><span class="tk-kw">def</span> <span class="tk-fn">rob</span>(nums):
+    prev2, prev1 = <span class="tk-num">0</span>, <span class="tk-num">0</span>          <span class="tk-com"># dp[i-2], dp[i-1]</span>
+    <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+        prev2, prev1 = prev1, <span class="tk-fn">max</span>(prev1, prev2 + x)
+    <span class="tk-kw">return</span> prev1
 </code></pre>
 <p>Only the last two values are used, so the table becomes two
 variables. That's true whenever a recurrence looks back a fixed
@@ -150,13 +150,13 @@ may follow.</p>
 <p>Each arc points from an element to the predecessor that achieved
 its best length. Following them back from $101$ gives $2, 5, 7, 101$,
 of length $4$.</p>
-<pre><code>def length_of_lis(nums):
-    dp = [1] * len(nums)
-    for i in range(len(nums)):
-        for j in range(i):
-            if nums[j] < nums[i]:
-                dp[i] = max(dp[i], dp[j] + 1)
-    return max(dp)
+<pre><code><span class="tk-kw">def</span> <span class="tk-fn">length_of_lis</span>(nums):
+    dp = [<span class="tk-num">1</span>] * <span class="tk-fn">len</span>(nums)
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-fn">range</span>(<span class="tk-fn">len</span>(nums)):
+        <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-fn">range</span>(i):
+            <span class="tk-kw">if</span> nums[j] &lt; nums[i]:
+                dp[i] = <span class="tk-fn">max</span>(dp[i], dp[j] + <span class="tk-num">1</span>)
+    <span class="tk-kw">return</span> <span class="tk-fn">max</span>(dp)
 </code></pre>
 <p>That's $O(n^2)$. The $O(n \log n)$ version changes the state to
 $\text{tails}[L]$, the smallest possible last element of an increasing
@@ -264,20 +264,20 @@ $dp[4]$ reads $dp[2]$ before it changes. So:</p>
 combinations, so $\lbrace 1, 2 \rbrace$ and $\lbrace 2, 1 \rbrace$
 are the same way. Combination Sum IV (377) counts sequences, where
 they differ. The recurrence is the same and only the loops swap:</p>
-<pre><code>def combinations(coins, amount):     # 518: coins outer
-    dp = [1] + [0] * amount
-    for c in coins:
-        for s in range(c, amount + 1):
+<pre><code><span class="tk-kw">def</span> <span class="tk-fn">combinations</span>(coins, amount):     <span class="tk-com"># 518: coins outer</span>
+    dp = [<span class="tk-num">1</span>] + [<span class="tk-num">0</span>] * amount
+    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> coins:
+        <span class="tk-kw">for</span> s <span class="tk-kw">in</span> <span class="tk-fn">range</span>(c, amount + <span class="tk-num">1</span>):
             dp[s] += dp[s - c]
-    return dp[amount]
+    <span class="tk-kw">return</span> dp[amount]
 
-def orderings(nums, target):          # 377: amount outer
-    dp = [1] + [0] * target
-    for s in range(1, target + 1):
-        for x in nums:
-            if x <= s:
+<span class="tk-kw">def</span> <span class="tk-fn">orderings</span>(nums, target):          <span class="tk-com"># 377: amount outer</span>
+    dp = [<span class="tk-num">1</span>] + [<span class="tk-num">0</span>] * target
+    <span class="tk-kw">for</span> s <span class="tk-kw">in</span> <span class="tk-fn">range</span>(<span class="tk-num">1</span>, target + <span class="tk-num">1</span>):
+        <span class="tk-kw">for</span> x <span class="tk-kw">in</span> nums:
+            <span class="tk-kw">if</span> x <span class="tk-op">&lt;=</span> s:
                 dp[s] += dp[s - x]
-    return dp[target]
+    <span class="tk-kw">return</span> dp[target]
 </code></pre>
 <p><b>Why:</b> with coins in the outer loop, all uses of coin $1$ are
 counted before any coin $2$ is considered, so every combination is
@@ -338,11 +338,11 @@ depends on whether you hold a share and whether you just sold. Make
 that the state: one variable per mode, updated each day along the
 edges of a small automaton:</p>
 <img src="img/stock.svg" alt="three-state machine: rest, hold, sold" style="display: block; width: 55%; margin: 2em auto;"/>
-<pre><code>def max_profit(prices):
-    hold, sold, rest = float('-inf'), float('-inf'), 0
-    for p in prices:
-        hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)
-    return max(sold, rest)
+<pre><code><span class="tk-kw">def</span> <span class="tk-fn">max_profit</span>(prices):
+    hold, sold, rest = <span class="tk-fn">float</span>('-inf'), <span class="tk-fn">float</span>('-inf'), <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> p <span class="tk-kw">in</span> prices:
+        hold, sold, rest = <span class="tk-fn">max</span>(hold, rest - p), hold + p, <span class="tk-fn">max</span>(rest, sold)
+    <span class="tk-kw">return</span> <span class="tk-fn">max</span>(sold, rest)
 </code></pre>
 <p>Each variable is the best profit that ends today in that mode. The
 simultaneous assignment matters: every new value must be computed
@@ -364,14 +364,14 @@ were robbed, so each subtree reports both options and the parent
 picks. The table is spread over the tree, and a post-order traversal
 is the fill order.</p>
 <img src="img/robtree.svg" alt="tree with (robbed, not robbed) pairs at each node" style="display: block; width: 30%; margin: 2em auto;"/>
-<pre><code>def rob(root):
-    def go(node):                       # returns (with node, without node)
-        if not node:
-            return 0, 0
-        lw, lo = go(node.left)
-        rw, ro = go(node.right)
-        return node.val + lo + ro, max(lw, lo) + max(rw, ro)
-    return max(go(root))
+<pre><code><span class="tk-kw">def</span> <span class="tk-fn">rob</span>(root):
+    <span class="tk-kw">def</span> <span class="tk-fn">go</span>(node):                       <span class="tk-com"># returns (with node, without node)</span>
+        <span class="tk-kw">if</span> <span class="tk-kw">not</span> node:
+            <span class="tk-kw">return</span> <span class="tk-num">0</span>, <span class="tk-num">0</span>
+        lw, lo = <span class="tk-fn">go</span>(node.left)
+        rw, ro = <span class="tk-fn">go</span>(node.right)
+        <span class="tk-kw">return</span> node.val + lo + ro, <span class="tk-fn">max</span>(lw, lo) + <span class="tk-fn">max</span>(rw, ro)
+    <span class="tk-kw">return</span> <span class="tk-fn">max</span>(<span class="tk-fn">go</span>(root))
 </code></pre>
 <p>Each node shows its pair: robbed (red), not robbed (blue). The
 root's pair is $(8, 9)$, so the answer is $9$: rob $4$ and $5$ and

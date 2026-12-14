@@ -111,15 +111,15 @@ up to $18$, onto functions matched all $k^n$ functions, and the coprime counts
 matched $\gcd$ on $1{,}500$ cases.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>count_none(properties 1..k) {         // things with none of the k properties
-  total <- 0
-  for each subset S of {1..k}
-    total <- total + (-1)^|S| * N(S)   // N(S): things with at least the properties in S
-  return total
+<pre><code><span class="tk-fn">count_none</span>(properties <span class="tk-num">1</span>..k) {         <span class="tk-com"># things with none of the k properties</span>
+  total <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> subset S of {<span class="tk-num">1</span>..k}
+    total <span class="tk-op">&lt;-</span> total + (-<span class="tk-num">1</span>)^|S| * <span class="tk-fn">N</span>(S)   <span class="tk-com"># N(S): things with at least the properties in S</span>
+  <span class="tk-kw">return</span> total
 }
-coprime_up_to(N, m) {
-  p <- distinct primes of m
-  return sum over subsets S of p of (-1)^|S| * floor(N / product(S))
+<span class="tk-fn">coprime_up_to</span>(N, m) {
+  p <span class="tk-op">&lt;-</span> distinct primes of m
+  <span class="tk-kw">return</span> sum over subsets S of p of (-<span class="tk-num">1</span>)^|S| * <span class="tk-fn">floor</span>(N / <span class="tk-fn">product</span>(S))
 }
 </code></pre>
 

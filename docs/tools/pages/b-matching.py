@@ -60,11 +60,11 @@ weights, it agreed with a brute-force search over all subsets of edges.</p>
   H <- empty graph
   for each v: add copies v_1 .. v_b(v)
   for each edge uv {
-    add x, y and edge xy, weight 4 w(uv)
-    x -- each copy of u, weight 3 w(uv)
-    y -- each copy of v, weight 3 w(uv)
+    add x, y and edge xy, weight 4 * w(uv)
+    x -- each copy of u, weight 3 * w(uv)
+    y -- each copy of v, weight 3 * w(uv)
   }
-  M <- max_weight_matching(H)
+  M <- <a href="../weighted-matching/index.html">max_weight_matching</a>(H)
   return { uv : x and y both matched
                to copies in M }
 }

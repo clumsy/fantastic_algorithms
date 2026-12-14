@@ -63,17 +63,17 @@ at a distance, and measure the difference: on a photo-like test image the error 
 $0.011$ for Floyd-Steinberg, and $0.046$ for Atkinson's kernel.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>ordered(img, B)                         // B: n x n Bayer matrix
-  out[i][j] <- img[i][j] > (B[i mod n][j mod n] + 1/2) / n^2
+<pre><code><span class="tk-fn">ordered</span>(img, B)                         <span class="tk-com"># B: n x n Bayer matrix</span>
+  out[i][j] <span class="tk-op">&lt;-</span> img[i][j] &gt; (B[i mod n][j mod n] + <span class="tk-num">1</span>/<span class="tk-num">2</span>) / n^<span class="tk-num">2</span>
 
-floyd_steinberg(img) {
-  for each row i, for each column j {
-    q <- img[i][j] >= 1/2 ? 1 : 0
-    err <- img[i][j] - q; out[i][j] <- q
-    img[i][j+1]   += err * 7/16
-    img[i+1][j-1] += err * 3/16
-    img[i+1][j]   += err * 5/16
-    img[i+1][j+1] += err * 1/16
+<span class="tk-fn">floyd_steinberg</span>(img) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row i, <span class="tk-kw">for</span> <span class="tk-kw">each</span> column j {
+    q <span class="tk-op">&lt;-</span> img[i][j] <span class="tk-op">&gt;=</span> <span class="tk-num">1</span>/<span class="tk-num">2</span> ? <span class="tk-num">1</span> : <span class="tk-num">0</span>
+    err <span class="tk-op">&lt;-</span> img[i][j] - q; out[i][j] <span class="tk-op">&lt;-</span> q
+    img[i][j+<span class="tk-num">1</span>]   += err * <span class="tk-num">7</span>/<span class="tk-num">16</span>
+    img[i+<span class="tk-num">1</span>][j-<span class="tk-num">1</span>] += err * <span class="tk-num">3</span>/<span class="tk-num">16</span>
+    img[i+<span class="tk-num">1</span>][j]   += err * <span class="tk-num">5</span>/<span class="tk-num">16</span>
+    img[i+<span class="tk-num">1</span>][j+<span class="tk-num">1</span>] += err * <span class="tk-num">1</span>/<span class="tk-num">16</span>
   }
 }
 </code></pre>

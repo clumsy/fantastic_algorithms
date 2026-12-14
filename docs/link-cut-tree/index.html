@@ -92,20 +92,20 @@ pairs in $0.4$ seconds in Node, about $1.3$ µs per operation, where
 walking the path would cost up to $10^5$ steps per query.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>access(v) {
-  let last = none
-  for (w = v; w is not none; w = path_parent_or_parent(w)) {
-    splay(w)                // within w's path
-    w.right <- last         // w's lower part becomes its own path
-    update(w)
-    last <- w
+<pre><code><span class="tk-fn">access</span>(v) {
+  <span class="tk-kw">let</span> last = none
+  <span class="tk-kw">for</span> (w = v; w is <span class="tk-kw">not</span> none; w = <span class="tk-fn">path_parent_or_parent</span>(w)) {
+    <span class="tk-fn">splay</span>(w)                <span class="tk-com"># within w's path</span>
+    w.right <span class="tk-op">&lt;-</span> last         <span class="tk-com"># w's lower part becomes its own path</span>
+    <span class="tk-fn">update</span>(w)
+    last <span class="tk-op">&lt;-</span> w
   }
-  splay(v)
+  <span class="tk-fn">splay</span>(v)
 }
 
-evert(v)      { access(v); v.reversed ^= 1 }
-link(u, v)    { evert(u); parent(u) <- v }
-path_sum(u, v) { evert(u); access(v); return v.sum }
+<span class="tk-fn">evert</span>(v)      { <span class="tk-fn">access</span>(v); v.reversed ^= <span class="tk-num">1</span> }
+<span class="tk-fn">link</span>(u, v)    { <span class="tk-fn">evert</span>(u); <span class="tk-fn">parent</span>(u) <span class="tk-op">&lt;-</span> v }
+<span class="tk-fn">path_sum</span>(u, v) { <span class="tk-fn">evert</span>(u); <span class="tk-fn">access</span>(v); <span class="tk-kw">return</span> v.sum }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

@@ -34,11 +34,11 @@ further for very large numbers.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>karatsuba(x, y) {
   if x and y are short then return schoolbook(x, y)
-  let h = half the number of digits; split x = a B + b, y = c B + d with B = base^h
+  let h = half the number of digits; split x = a * B + b, y = c * B + d with B = base^h
   let ac = karatsuba(a, c)
   let bd = karatsuba(b, d)
   let mid = karatsuba(a + b, c + d) - ac - bd
-  return ac B^2 + mid B + bd
+  return ac * B^2 + mid * B + bd
 }
 </code></pre>
 

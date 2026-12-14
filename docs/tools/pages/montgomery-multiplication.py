@@ -71,16 +71,16 @@ on it matched trial division below $20{,}000$, rejected the Carmichael numbers a
 primes $2^{127} - 1$ and $2^{521} - 1$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>setup(n) {                            // n odd, R = 2^k > n
-  n' <- -n^-1 mod R                   // Newton: x <- x (2 - n x) mod R
-  R2 <- R^2 mod n                     // the one real division
+<pre><code>setup(n) {                            # n odd, R = 2^k > n
+  n' <- -n^-1 mod R                   # Newton: x <- x (2 - n x) mod R
+  R2 <- R^2 mod n                     # the one real division
 }
-redc(t) {                             // t < n R
-  m <- ((t mod R) * n') mod R         // masks, no division
-  u <- (t + m n) / R                  // exact: a shift by k
+redc(t) {                             # t < n R
+  m <- ((t mod R) * n') mod R         # masks, no division
+  u <- (t + m * n) / R                  # exact: a shift by k
   return u >= n ? u - n : u
 }
-mul(aR, bR) = redc(aR * bR)           // = abR mod n
+mul(aR, bR) = redc(aR * bR)           # = abR mod n
 to(a) = redc(a * R2);  from(aR) = redc(aR)
 </code></pre>
 

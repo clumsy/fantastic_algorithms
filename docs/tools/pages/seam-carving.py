@@ -34,7 +34,7 @@ Avidan's <em>forward energy</em> of 2008 counts the new edges a removal would cr
 <pre><code>cheapest_seam(e[0..H-1][0..W-1]) {
   M[0] <- e[0]
   for i in 1 .. H-1, j in 0 .. W-1:
-    M[i][j] <- e[i][j] + min(M[i-1][j-1], M[i-1][j], M[i-1][j+1])    // skipping columns outside
+    M[i][j] <- e[i][j] + min(M[i-1][j-1], M[i-1][j], M[i-1][j+1])    # skipping columns outside
   j <- the column of the smallest M[H-1][j]
   for i from H-1 down to 0: seam[i] <- j; j <- the column above that gave the minimum
 }

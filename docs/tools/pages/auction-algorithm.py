@@ -45,7 +45,7 @@ with every assignment on $1500$ random matrices up to $7 \times 7$ and
 check the slackness condition at the end.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>auction(a) {                         // benefits scaled by n + 1, eps = 1
+<pre><code>auction(a) {                         # benefits scaled by n + 1, eps = 1
   prices p <- 0; everyone unassigned
   while someone i is unassigned {
     j <- the object maximising a[i][j] - p[j]; v1 <- that value; v2 <- the second best

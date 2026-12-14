@@ -64,8 +64,8 @@ random remaining number from a list and write it down.</p>
 <h3 id="the-naive-shuffle">The Naive Shuffle</h3>
 <p>The version that's easy to write by mistake swaps each position
 with <em>any</em> position:</p>
-<pre><code>for i in 0 .. n-1:
-    j = random integer in [0, n)     # should be [0, i] (or [i, n))
+<pre><code><span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span>:
+    j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, n)     <span class="tk-com"># should be [0, i] (or [i, n))</span>
     swap a[i], a[j]
 </code></pre>
 <p>This makes $n^n$ equally likely choice sequences. For it to be
@@ -82,8 +82,8 @@ is why this bug survives code review.</p>
 <h3 id="sattolo">Sattolo's Algorithm</h3>
 <p>Now change $j$'s range from $[0, i]$ to $[0, i)$, so position $i$
 always receives a different element:</p>
-<pre><code>for i from n-1 down to 1:
-    j = random integer in [0, i)     # strictly less than i
+<pre><code><span class="tk-kw">for</span> i from n-<span class="tk-num">1</span> down to <span class="tk-num">1</span>:
+    j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, i)     <span class="tk-com"># strictly less than i</span>
     swap a[i], a[j]
 </code></pre>
 <p>The result is not a uniform permutation; it can't be, because it
@@ -118,16 +118,16 @@ of $(n-1)!$ possible, so each appears exactly once.</p>
 </ul>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fisher_yates(a) {
-  for i from n-1 down to 1 {
-    let j = random integer in [0, i]      # inclusive
+<pre><code><span class="tk-fn">fisher_yates</span>(a) {
+  <span class="tk-kw">for</span> i from n-<span class="tk-num">1</span> down to <span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, i]      <span class="tk-com"># inclusive</span>
     swap a[i], a[j]
   }
 }
 
-sattolo(a) {
-  for i from n-1 down to 1 {
-    let j = random integer in [0, i)      # exclusive
+<span class="tk-fn">sattolo</span>(a) {
+  <span class="tk-kw">for</span> i from n-<span class="tk-num">1</span> down to <span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, i)      <span class="tk-com"># exclusive</span>
     swap a[i], a[j]
   }
 }

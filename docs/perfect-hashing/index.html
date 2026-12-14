@@ -94,24 +94,24 @@ Most keys are found in the first level or two, so a lookup is a couple
 of hashes and memory reads.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(keys, gamma) {
-  let rest = keys, level = 0
-  while rest is not empty {
-    let size = ceil(gamma * |rest|)
-    count[0..size-1] = 0
-    for each key x in rest: count[hash(x, level) mod size]++
-    bits[level][p] = 1 exactly where count[p] == 1
-    rest <- keys in rest whose position has count > 1
-    level <- level + 1
+<pre><code><span class="tk-fn">build</span>(keys, gamma) {
+  <span class="tk-kw">let</span> rest = keys, level = <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> rest is <span class="tk-kw">not</span> empty {
+    <span class="tk-kw">let</span> size = <span class="tk-fn">ceil</span>(gamma * |rest|)
+    count[<span class="tk-num">0</span>..size-<span class="tk-num">1</span>] = <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> key x <span class="tk-kw">in</span> rest: count[<span class="tk-fn">hash</span>(x, level) mod size]++
+    bits[level][p] = <span class="tk-num">1</span> exactly where count[p] <span class="tk-op">==</span> <span class="tk-num">1</span>
+    rest <span class="tk-op">&lt;-</span> keys <span class="tk-kw">in</span> rest whose position has count &gt; <span class="tk-num">1</span>
+    level <span class="tk-op">&lt;-</span> level + <span class="tk-num">1</span>
   }
-  precompute running counts of 1-bits for rank queries
+  precompute running counts of <span class="tk-num">1</span>-bits <span class="tk-kw">for</span> rank queries
 }
 
-lookup(x) {
-  for each level l {
-    let p = hash(x, l) mod size[l]
-    if bits[l][p] == 1 then
-      return (1-bits in levels before l) + rank(bits[l], p)
+<span class="tk-fn">lookup</span>(x) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> level l {
+    <span class="tk-kw">let</span> p = <span class="tk-fn">hash</span>(x, l) mod size[l]
+    <span class="tk-kw">if</span> bits[l][p] <span class="tk-op">==</span> <span class="tk-num">1</span> <span class="tk-kw">then</span>
+      <span class="tk-kw">return</span> (<span class="tk-num">1</span>-bits <span class="tk-kw">in</span> levels before l) + <span class="tk-fn">rank</span>(bits[l], p)
   }
 }
 </code></pre>

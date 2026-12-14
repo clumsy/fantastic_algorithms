@@ -53,7 +53,7 @@ finds the circuit of $1{,}024$ edges directly.</p>
     if v has an unused edge (v, w) { mark it used; push w }
     else { pop v; append v to tour }
   }
-  return reverse(tour)           // an Eulerian tour if it used every edge
+  return reverse(tour)           # an Eulerian tour if it used every edge
 }
 </code></pre>
 

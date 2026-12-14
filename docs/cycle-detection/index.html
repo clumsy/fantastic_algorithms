@@ -105,30 +105,30 @@ $36\%$ faster than Floyd's on average, and that it speeds up
 Pollard's rho by about $24\%$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>floyd(f, x0) {
-  let t = f(x0), h = f(f(x0))
-  while t != h { t <- f(t); h <- f(f(h)) }        # meet inside the cycle
+<pre><code><span class="tk-fn">floyd</span>(f, x0) {
+  <span class="tk-kw">let</span> t = <span class="tk-fn">f</span>(x0), h = <span class="tk-fn">f</span>(<span class="tk-fn">f</span>(x0))
+  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> h { t <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t); h <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(<span class="tk-fn">f</span>(h)) }        <span class="tk-com"># meet inside the cycle</span>
 
-  let mu = 0; t <- x0
-  while t != h { t <- f(t); h <- f(h); mu <- mu + 1 }
+  <span class="tk-kw">let</span> mu = <span class="tk-num">0</span>; t <span class="tk-op">&lt;-</span> x0
+  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> h { t <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t); h <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(h); mu <span class="tk-op">&lt;-</span> mu + <span class="tk-num">1</span> }
 
-  let lambda = 1; h <- f(t)
-  while t != h { h <- f(h); lambda <- lambda + 1 }
-  return mu, lambda
+  <span class="tk-kw">let</span> lambda = <span class="tk-num">1</span>; h <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t)
+  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> h { h <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(h); lambda <span class="tk-op">&lt;-</span> lambda + <span class="tk-num">1</span> }
+  <span class="tk-kw">return</span> mu, lambda
 }
 
-brent(f, x0) {
-  let power = 1, lambda = 1, t = x0, h = f(x0)
-  while t != h {
-    if power == lambda { t <- h; power <- 2 * power; lambda <- 0 }
-    h <- f(h); lambda <- lambda + 1
+<span class="tk-fn">brent</span>(f, x0) {
+  <span class="tk-kw">let</span> power = <span class="tk-num">1</span>, lambda = <span class="tk-num">1</span>, t = x0, h = <span class="tk-fn">f</span>(x0)
+  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> h {
+    <span class="tk-kw">if</span> power <span class="tk-op">==</span> lambda { t <span class="tk-op">&lt;-</span> h; power <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * power; lambda <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> }
+    h <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(h); lambda <span class="tk-op">&lt;-</span> lambda + <span class="tk-num">1</span>
   }
 
-  let t = x0, h = x0
-  repeat lambda times: h <- f(h)                  # h is lambda ahead
-  let mu = 0
-  while t != h { t <- f(t); h <- f(h); mu <- mu + 1 }
-  return mu, lambda
+  <span class="tk-kw">let</span> t = x0, h = x0
+  <span class="tk-kw">repeat</span> lambda times: h <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(h)                  <span class="tk-com"># h is lambda ahead</span>
+  <span class="tk-kw">let</span> mu = <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> h { t <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(t); h <span class="tk-op">&lt;-</span> <span class="tk-fn">f</span>(h); mu <span class="tk-op">&lt;-</span> mu + <span class="tk-num">1</span> }
+  <span class="tk-kw">return</span> mu, lambda
 }
 </code></pre>
 

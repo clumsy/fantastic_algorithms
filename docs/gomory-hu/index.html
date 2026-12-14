@@ -95,22 +95,22 @@ $300$ separate flow computations. That one tree answers all $44{,}850$
 pairs.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>gomory_hu(G) {
-  parent(v) <- 0 for all v
-  for s in 1 .. n-1 {
-    let t = parent(s)
-    let (w, S) = min_cut(G, s, t)      // weight and the s side
-    weight(s) <- w
-    for v != s with v in S and parent(v) = t: parent(v) <- s
-    if parent(t) in S {
-      parent(s) <- parent(t); parent(t) <- s
-      swap(weight(s), weight(t))
+<pre><code><span class="tk-fn">gomory_hu</span>(G) {
+  <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> all v
+  <span class="tk-kw">for</span> s <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n-<span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> t = <span class="tk-fn">parent</span>(s)
+    <span class="tk-kw">let</span> (w, S) = <a href="../dinic/index.html">min_cut</a>(G, s, t)      <span class="tk-com"># weight and the s side</span>
+    <span class="tk-fn">weight</span>(s) <span class="tk-op">&lt;-</span> w
+    <span class="tk-kw">for</span> v <span class="tk-op">!=</span> s with v <span class="tk-kw">in</span> S <span class="tk-kw">and</span> <span class="tk-fn">parent</span>(v) = t: <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> s
+    <span class="tk-kw">if</span> <span class="tk-fn">parent</span>(t) <span class="tk-kw">in</span> S {
+      <span class="tk-fn">parent</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-fn">parent</span>(t); <span class="tk-fn">parent</span>(t) <span class="tk-op">&lt;-</span> s
+      <span class="tk-fn">swap</span>(<span class="tk-fn">weight</span>(s), <span class="tk-fn">weight</span>(t))
     }
   }
-  return edges s - parent(s) with weight(s)
+  <span class="tk-kw">return</span> edges s - <span class="tk-fn">parent</span>(s) with <span class="tk-fn">weight</span>(s)
 }
 
-min_cut_value(u, v) = min weight on the tree path from u to v
+<span class="tk-fn">min_cut_value</span>(u, v) = min weight on the tree path from u to v
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

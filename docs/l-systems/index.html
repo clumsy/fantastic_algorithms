@@ -81,12 +81,12 @@ twice and ends at distance $2^{n/2}$ from its start, and that brackets
 restore the turtle exactly.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>lsystem(axiom, rules, n, angle) {
-  s <- axiom
-  repeat n times:
-    s <- concatenation of rule(c) or c, for c in s
-  pen <- (0, 0), heading up; stack <- []
-  for c in s {
+<pre><code><span class="tk-fn">lsystem</span>(axiom, rules, n, angle) {
+  s <span class="tk-op">&lt;-</span> axiom
+  <span class="tk-kw">repeat</span> n times:
+    s <span class="tk-op">&lt;-</span> concatenation of <span class="tk-fn">rule</span>(c) <span class="tk-kw">or</span> c, <span class="tk-kw">for</span> c <span class="tk-kw">in</span> s
+  pen <span class="tk-op">&lt;-</span> (<span class="tk-num">0</span>, <span class="tk-num">0</span>), heading up; stack <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">for</span> c <span class="tk-kw">in</span> s {
     F: draw a step forward      f: move
     +: turn left by angle       -: turn right
     [: push pen                 ]: pop pen

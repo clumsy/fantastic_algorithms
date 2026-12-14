@@ -118,21 +118,21 @@ $300$ random arrays, and the indexed heap's decrease-key and remove
 were checked against a map.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>push(x) {
-  i <- n; n <- n + 1
-  while i > 0 and x < a[parent(i)]: a[i] <- a[parent(i)]; i <- parent(i)
-  a[i] <- x
+<pre><code><span class="tk-fn">push</span>(x) {
+  i <span class="tk-op">&lt;-</span> n; n <span class="tk-op">&lt;-</span> n + <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> i &gt; <span class="tk-num">0</span> <span class="tk-kw">and</span> x &lt; a[<span class="tk-fn">parent</span>(i)]: a[i] <span class="tk-op">&lt;-</span> a[<span class="tk-fn">parent</span>(i)]; i <span class="tk-op">&lt;-</span> <span class="tk-fn">parent</span>(i)
+  a[i] <span class="tk-op">&lt;-</span> x
 }
-pop() {
-  top <- a[0]; n <- n - 1; x <- a[n]; i <- 0
-  while 2i + 1 < n {
-    c <- the smaller of the children 2i + 1 and 2i + 2
-    if a[c] >= x: break
-    a[i] <- a[c]; i <- c
+<span class="tk-fn">pop</span>() {
+  top <span class="tk-op">&lt;-</span> a[<span class="tk-num">0</span>]; n <span class="tk-op">&lt;-</span> n - <span class="tk-num">1</span>; x <span class="tk-op">&lt;-</span> a[n]; i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> <span class="tk-num">2</span> * i + <span class="tk-num">1</span> &lt; n {
+    c <span class="tk-op">&lt;-</span> the smaller of the children <span class="tk-num">2</span> * i + <span class="tk-num">1</span> <span class="tk-kw">and</span> <span class="tk-num">2</span> * i + <span class="tk-num">2</span>
+    <span class="tk-kw">if</span> a[c] <span class="tk-op">&gt;=</span> x: <span class="tk-kw">break</span>
+    a[i] <span class="tk-op">&lt;-</span> a[c]; i <span class="tk-op">&lt;-</span> c
   }
-  a[i] <- x; return top
+  a[i] <span class="tk-op">&lt;-</span> x; <span class="tk-kw">return</span> top
 }
-heapify(a) { for i from n/2 - 1 down to 0: sift_down(i) }
+<span class="tk-fn">heapify</span>(a) { <span class="tk-kw">for</span> i from n/<span class="tk-num">2</span> - <span class="tk-num">1</span> down to <span class="tk-num">0</span>: <span class="tk-fn">sift_down</span>(i) }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

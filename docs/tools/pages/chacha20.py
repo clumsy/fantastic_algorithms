@@ -52,12 +52,12 @@ repeated $16$-byte block.</p>
   s <- constants || key || counter || nonce
   x <- s
   repeat 10 times {
-    QR(x, 0, 4, 8, 12); QR(x, 1, 5, 9, 13)    // columns
+    QR(x, 0, 4, 8, 12); QR(x, 1, 5, 9, 13)    # columns
     QR(x, 2, 6, 10, 14); QR(x, 3, 7, 11, 15)
-    QR(x, 0, 5, 10, 15); QR(x, 1, 6, 11, 12)  // diagonals
+    QR(x, 0, 5, 10, 15); QR(x, 1, 6, 11, 12)  # diagonals
     QR(x, 2, 7, 8, 13); QR(x, 3, 4, 9, 14)
   }
-  return x + s                  // word by word
+  return x + s                  # word by word
 }
 encrypt(key, nonce, m) =
   m XOR block(key, 1, nonce) || block(key, 2, nonce) || ...

@@ -79,17 +79,17 @@ real objective. If it is below zero, the problem is infeasible.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>simplex(A, b, c) {
   tableau <- [A | I | b], basis <- the slacks
-  if min(b) < 0 {                        // phase 1
+  if min(b) < 0 {                        # phase 1
     add the column x0 = -1 in every row; pivot x0 in at the row of min(b)
     run(maximise -x0)
     if x0 > 0: return infeasible
   }
-  return run(maximise c.x)               // phase 2
+  return run(maximise c.x)               # phase 2
 }
 
 run(objective) {
   loop {
-    e <- the lowest-index column with a positive reduced cost      // Bland
+    e <- the lowest-index column with a positive reduced cost      # Bland
     if none: return optimal
     r <- the row with the smallest b[r] / T[r][e] over T[r][e] > 0,
          ties to the lowest-index basic variable

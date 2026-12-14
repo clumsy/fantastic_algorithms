@@ -118,33 +118,33 @@ list that is re-placed whenever the top wheel completes a full
 turn.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>let S = slots per wheel, L = number of wheels
-let wheel[l][s] = empty list for every level l and slot s
-let now = 0
+<pre><code><span class="tk-kw">let</span> S = slots per wheel, L = number of wheels
+<span class="tk-kw">let</span> wheel[l][s] = empty list <span class="tk-kw">for</span> every level l <span class="tk-kw">and</span> slot s
+<span class="tk-kw">let</span> now = <span class="tk-num">0</span>
 
-digit(t, l) = floor(t / S^l) mod S
+<span class="tk-fn">digit</span>(t, l) = <span class="tk-fn">floor</span>(t / S^l) mod S
 
-place(timer) {
-  let t = timer.expiry
-  for l in 0 .. L-1
-    if floor(t / S^(l+1)) == floor(now / S^(l+1)) then {
-      append timer to wheel[l][digit(t, l)]      # higher digits agree
-      return
+<span class="tk-fn">place</span>(timer) {
+  <span class="tk-kw">let</span> t = timer.expiry
+  <span class="tk-kw">for</span> l <span class="tk-kw">in</span> <span class="tk-num">0</span> .. L-<span class="tk-num">1</span>
+    <span class="tk-kw">if</span> <span class="tk-fn">floor</span>(t / S^(l+<span class="tk-num">1</span>)) <span class="tk-op">==</span> <span class="tk-fn">floor</span>(now / S^(l+<span class="tk-num">1</span>)) <span class="tk-kw">then</span> {
+      append timer to wheel[l][<span class="tk-fn">digit</span>(t, l)]      <span class="tk-com"># higher digits agree</span>
+      <span class="tk-kw">return</span>
     }
   append timer to overflow
 }
 
-start(delay) { timer.expiry <- now + delay; place(timer) }
+<span class="tk-fn">start</span>(delay) { timer.expiry <span class="tk-op">&lt;-</span> now + delay; <span class="tk-fn">place</span>(timer) }
 
-cancel(timer) { unlink timer from its list }
+<span class="tk-fn">cancel</span>(timer) { unlink timer from its list }
 
-tick() {
-  now <- now + 1
-  for l from L-1 down to 1
-    if now mod S^l == 0 then                     # digit l just changed
-      for each timer in wheel[l][digit(now, l)] (emptied first)
-        if timer.expiry == now then fire(timer) else place(timer)
-  fire every timer in wheel[0][digit(now, 0)], and empty it
+<span class="tk-fn">tick</span>() {
+  now <span class="tk-op">&lt;-</span> now + <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> l from L-<span class="tk-num">1</span> down to <span class="tk-num">1</span>
+    <span class="tk-kw">if</span> now mod S^l <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">then</span>                     <span class="tk-com"># digit l just changed</span>
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> timer <span class="tk-kw">in</span> wheel[l][<span class="tk-fn">digit</span>(now, l)] (emptied first)
+        <span class="tk-kw">if</span> timer.expiry <span class="tk-op">==</span> now <span class="tk-kw">then</span> <span class="tk-fn">fire</span>(timer) <span class="tk-kw">else</span> <span class="tk-fn">place</span>(timer)
+  fire every timer <span class="tk-kw">in</span> wheel[<span class="tk-num">0</span>][<span class="tk-fn">digit</span>(now, <span class="tk-num">0</span>)], <span class="tk-kw">and</span> empty it
 }
 </code></pre>
 <p>With $S$ a power of two, the divisions are shifts and masks. The

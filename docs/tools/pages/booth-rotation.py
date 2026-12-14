@@ -59,15 +59,15 @@ integers.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>least_rotation(s) {
   t <- s + s
-  f[0 .. 2n-1] <- -1         // failure function of t[k..], relative to k
+  f[0 .. 2 * n - 1] <- -1         # failure function of t[k..], relative to k
   k <- 0
-  for j in 1 .. 2n-1 {
+  for j in 1 .. 2 * n - 1 {
     let i = f[j - k - 1]
     while i != -1 and t[j] != t[k + i + 1] {
       if t[j] < t[k + i + 1] then k <- j - i - 1
       i <- f[i]
     }
-    if t[j] != t[k + i + 1] {    // i = -1 here
+    if t[j] != t[k + i + 1] {    # i = -1 here
       if t[j] < t[k] then k <- j
       f[j - k] <- -1
     } else {

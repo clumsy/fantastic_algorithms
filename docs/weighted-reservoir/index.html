@@ -106,31 +106,31 @@ with one subtraction each. The demo's A-ExpJ matched A-Res's inclusion
 frequencies on the same test.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>a_res(stream, k) {
-  let H = empty min-heap of (key, item)
-  for each (item, w) in stream {
-    let key = ln(random()) / w             # same order as random()^(1/w)
-    if size(H) < k then push (key, item)
-    else if key > min key in H then {
+<pre><code><span class="tk-fn">a_res</span>(stream, k) {
+  <span class="tk-kw">let</span> H = empty min-heap of (key, item)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> (item, w) <span class="tk-kw">in</span> stream {
+    <span class="tk-kw">let</span> key = <span class="tk-fn">ln</span>(<span class="tk-fn">random</span>()) / w             <span class="tk-com"># same order as random()^(1/w)</span>
+    <span class="tk-kw">if</span> <span class="tk-fn">size</span>(H) &lt; k <span class="tk-kw">then</span> push (key, item)
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> key &gt; min key <span class="tk-kw">in</span> H <span class="tk-kw">then</span> {
       pop the minimum
       push (key, item)
     }
   }
-  return the items in H
+  <span class="tk-kw">return</span> the items <span class="tk-kw">in</span> H
 }
 
-a_expj(stream, k) {
+<span class="tk-fn">a_expj</span>(stream, k) {
   fill H with the first k items as above
-  let X = ln(random()) / (min key in H)    # weight to skip
-  for each (item, w) in the rest of the stream {
-    X <- X - w
-    if X > 0 then continue
-    let T = exp(w * min key in H)          # threshold^w
-    let u = uniform in (T, 1)
-    replace the minimum with (ln(u) / w, item)
-    X <- ln(random()) / (min key in H)
+  <span class="tk-kw">let</span> X = <span class="tk-fn">ln</span>(<span class="tk-fn">random</span>()) / (min key <span class="tk-kw">in</span> H)    <span class="tk-com"># weight to skip</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> (item, w) <span class="tk-kw">in</span> the rest of the stream {
+    X <span class="tk-op">&lt;-</span> X - w
+    <span class="tk-kw">if</span> X &gt; <span class="tk-num">0</span> <span class="tk-kw">then</span> <span class="tk-kw">continue</span>
+    <span class="tk-kw">let</span> T = <span class="tk-fn">exp</span>(w * min key <span class="tk-kw">in</span> H)          <span class="tk-com"># threshold^w</span>
+    <span class="tk-kw">let</span> u = uniform <span class="tk-kw">in</span> (T, <span class="tk-num">1</span>)
+    replace the minimum with (<span class="tk-fn">ln</span>(u) / w, item)
+    X <span class="tk-op">&lt;-</span> <span class="tk-fn">ln</span>(<span class="tk-fn">random</span>()) / (min key <span class="tk-kw">in</span> H)
   }
-  return the items in H
+  <span class="tk-kw">return</span> the items <span class="tk-kw">in</span> H
 }
 </code></pre>
 <p>Uses include sampling log lines by size or priority, picking

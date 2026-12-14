@@ -88,16 +88,16 @@ is; on a $16{,}000$-vertex deep tree with $k = 800$ it took $99$ ms in
 Node, against $527$ ms for a breadth-first search from every vertex.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>decompose(piece, parent_centroid) {
-  sizes <- subtree sizes in the piece
-  c <- start anywhere; while a neighbour's side has more than |piece| / 2 vertices: step into it
-  centroid_parent[c] <- parent_centroid
-  record d(v, c) for every v in the piece
-  remove c; for each remaining piece P adjacent to c: decompose(P, c)
+<pre><code><span class="tk-fn">decompose</span>(piece, parent_centroid) {
+  sizes <span class="tk-op">&lt;-</span> subtree sizes <span class="tk-kw">in</span> the piece
+  c <span class="tk-op">&lt;-</span> start anywhere; <span class="tk-kw">while</span> a neighbour's side has more than |piece| / <span class="tk-num">2</span> vertices: step into it
+  centroid_parent[c] <span class="tk-op">&lt;-</span> parent_centroid
+  record <span class="tk-fn">d</span>(v, c) <span class="tk-kw">for</span> every v <span class="tk-kw">in</span> the piece
+  remove c; <span class="tk-kw">for</span> <span class="tk-kw">each</span> remaining piece P adjacent to c: <span class="tk-fn">decompose</span>(P, c)
 }
 
-mark(v):  for c in centroid ancestors of v (v included): best[c] <- min(best[c], d(v, c))
-query(v): return min over the same c of best[c] + d(v, c)
+<span class="tk-fn">mark</span>(v):  <span class="tk-kw">for</span> c <span class="tk-kw">in</span> centroid ancestors of v (v included): best[c] <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(best[c], <span class="tk-fn">d</span>(v, c))
+<span class="tk-fn">query</span>(v): <span class="tk-kw">return</span> min over the same c of best[c] + <span class="tk-fn">d</span>(v, c)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

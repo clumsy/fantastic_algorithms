@@ -83,18 +83,18 @@ walker sticks on first contact lets walkers penetrate further before
 attaching, and gives thicker, denser clusters.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dla(N) {
-  cluster <- { origin }; r_max <- 0
-  while |cluster| < N {
-    p <- random point on the circle of radius r_max + 5
-    loop {
-      if |p| > kill radius: start a new walker
-      if |p| > r_max + 4: jump p by |p| - r_max - 2
-                          in a random direction
-      else if p touches the cluster {
-        add p; r_max <- max(r_max, |p|); break
+<pre><code><span class="tk-fn">dla</span>(N) {
+  cluster <span class="tk-op">&lt;-</span> { origin }; r_max <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> |cluster| &lt; N {
+    p <span class="tk-op">&lt;-</span> random point on the circle of radius r_max + <span class="tk-num">5</span>
+    <span class="tk-kw">loop</span> {
+      <span class="tk-kw">if</span> |p| &gt; kill radius: start a new walker
+      <span class="tk-kw">if</span> |p| &gt; r_max + <span class="tk-num">4</span>: jump p by |p| - r_max - <span class="tk-num">2</span>
+                          <span class="tk-kw">in</span> a random direction
+      <span class="tk-kw">else</span> <span class="tk-kw">if</span> p touches the cluster {
+        add p; r_max <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(r_max, |p|); <span class="tk-kw">break</span>
       }
-      else: step p to a random neighbour
+      <span class="tk-kw">else</span>: step p to a random neighbour
     }
   }
 }

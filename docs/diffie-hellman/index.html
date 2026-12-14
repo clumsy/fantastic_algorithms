@@ -95,21 +95,21 @@ number below $3{,}000$ and rejected the Carmichael numbers that fool
 Fermat's simpler test.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>exchange(p, q, g) {
-  Alice: a <- random in [2, q-2];  A <- g^a mod p
-  Bob:   b <- random in [2, q-2];  B <- g^b mod p
-  swap A and B over the open channel
-  check 1 < B < p-1 and B^q = 1 mod p (likewise A)
-  Alice: s <- B^a mod p;  Bob: s <- A^b mod p
+<pre><code><span class="tk-fn">exchange</span>(p, q, g) {
+  Alice: a <span class="tk-op">&lt;-</span> random <span class="tk-kw">in</span> [<span class="tk-num">2</span>, q-<span class="tk-num">2</span>];  A <span class="tk-op">&lt;-</span> g^a mod p
+  Bob:   b <span class="tk-op">&lt;-</span> random <span class="tk-kw">in</span> [<span class="tk-num">2</span>, q-<span class="tk-num">2</span>];  B <span class="tk-op">&lt;-</span> g^b mod p
+  swap A <span class="tk-kw">and</span> B over the open channel
+  check <span class="tk-num">1</span> &lt; B &lt; p-<span class="tk-num">1</span> <span class="tk-kw">and</span> B^q = <span class="tk-num">1</span> mod p (likewise A)
+  Alice: s <span class="tk-op">&lt;-</span> B^a mod p;  Bob: s <span class="tk-op">&lt;-</span> A^b mod p
 }
 
-bsgs(g, h, p, n) {              // g^x = h, x < n
-  m <- ceil(sqrt n)
-  table[g^j] <- j for j = 0 .. m-1
-  y <- h; f <- g^(-m)
-  for i = 0 .. m-1 {
-    if y in table: return i m + table[y]
-    y <- y f
+<span class="tk-fn">bsgs</span>(g, h, p, n) {              <span class="tk-com"># g^x = h, x &lt; n</span>
+  m <span class="tk-op">&lt;-</span> <span class="tk-fn">ceil</span>(sqrt n)
+  table[g^j] <span class="tk-op">&lt;-</span> j <span class="tk-kw">for</span> j = <span class="tk-num">0</span> .. m-<span class="tk-num">1</span>
+  y <span class="tk-op">&lt;-</span> h; f <span class="tk-op">&lt;-</span> g^(-m)
+  <span class="tk-kw">for</span> i = <span class="tk-num">0</span> .. m-<span class="tk-num">1</span> {
+    <span class="tk-kw">if</span> y <span class="tk-kw">in</span> table: <span class="tk-kw">return</span> i * m + table[y]
+    y <span class="tk-op">&lt;-</span> y * f
   }
 }
 </code></pre>

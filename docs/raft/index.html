@@ -74,15 +74,15 @@ identical applied commands) at every tick of $120$ random
 runs with crashes, restarts, partitions and lost messages, through $529$ elected terms.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>on election timeout: term += 1; vote for self; send RequestVote(term, last index, last term)
-on RequestVote: grant if no vote yet this term and the candidate's log is at least as up to date
+<pre><code>on election timeout: term += <span class="tk-num">1</span>; vote <span class="tk-kw">for</span> self; send <span class="tk-fn">RequestVote</span>(term, last index, last term)
+on RequestVote: grant <span class="tk-kw">if</span> no vote yet this term <span class="tk-kw">and</span> the candidate's log is at least as up to date
 on votes from a majority: become leader; append a no-op; send AppendEntries to all
-on any message with a larger term: adopt it and become a follower
+on any message with a larger term: adopt it <span class="tk-kw">and</span> become a follower
 
-leader -> follower f: AppendEntries(term, prev = next[f] - 1, term at prev, entries from next[f], commit)
-follower: reject unless log[prev].term matches; else drop conflicting entries, append, advance commit
-leader on success: match[f] <- prev + len; commit the largest N with log[N].term = term on a majority
-leader on failure: next[f] <- next[f] - 1 (or the follower's hint), and retry
+leader <span class="tk-op">-&gt;</span> follower f: <span class="tk-fn">AppendEntries</span>(term, prev = next[f] - <span class="tk-num">1</span>, term at prev, entries from next[f], commit)
+follower: reject unless log[prev].term matches; <span class="tk-kw">else</span> drop conflicting entries, append, advance commit
+leader on success: match[f] <span class="tk-op">&lt;-</span> prev + len; commit the largest N with log[N].term = term on a majority
+leader on failure: next[f] <span class="tk-op">&lt;-</span> next[f] - <span class="tk-num">1</span> (<span class="tk-kw">or</span> the follower's hint), <span class="tk-kw">and</span> retry
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

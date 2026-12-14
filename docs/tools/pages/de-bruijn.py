@@ -63,7 +63,7 @@ $3$ and $4$, and it was the smallest. The lowest-bit trick was right on
 all $32$ powers of two and $20{,}000$ random words.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>de_bruijn(k, n) {         // FKM, recursive form
+<pre><code>de_bruijn(k, n) {         # FKM, recursive form
   a[0 .. n] <- 0; out <- []
   db(t, p) {
     if t > n {

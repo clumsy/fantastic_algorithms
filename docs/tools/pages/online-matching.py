@@ -45,7 +45,7 @@ randomised or not, does better than $1 - 1/e$ in expectation.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>ranking(slots) {
-  order <- a uniformly random permutation of the slots        // once, before anything arrives
+  order <- a uniformly random permutation of the slots        # once, before anything arrives
   when a user u arrives with neighbours N(u):
     v <- the free slot in N(u) that comes first in order
     if v exists: match u with v, for good

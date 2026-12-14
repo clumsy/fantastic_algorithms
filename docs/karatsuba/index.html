@@ -66,13 +66,13 @@ school method. Toom-Cook splits into more parts, and the FFT goes
 further for very large numbers.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>karatsuba(x, y) {
-  if x and y are short then return schoolbook(x, y)
-  let h = half the number of digits; split x = a B + b, y = c B + d with B = base^h
-  let ac = karatsuba(a, c)
-  let bd = karatsuba(b, d)
-  let mid = karatsuba(a + b, c + d) - ac - bd
-  return ac B^2 + mid B + bd
+<pre><code><span class="tk-fn">karatsuba</span>(x, y) {
+  <span class="tk-kw">if</span> x <span class="tk-kw">and</span> y are short <span class="tk-kw">then</span> <span class="tk-kw">return</span> <span class="tk-fn">schoolbook</span>(x, y)
+  <span class="tk-kw">let</span> h = half the number of digits; split x = a * B + b, y = c * B + d with B = base^h
+  <span class="tk-kw">let</span> ac = <span class="tk-fn">karatsuba</span>(a, c)
+  <span class="tk-kw">let</span> bd = <span class="tk-fn">karatsuba</span>(b, d)
+  <span class="tk-kw">let</span> mid = <span class="tk-fn">karatsuba</span>(a + b, c + d) - ac - bd
+  <span class="tk-kw">return</span> ac * B^<span class="tk-num">2</span> + mid * B + bd
 }
 </code></pre>
 

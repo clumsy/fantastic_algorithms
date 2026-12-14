@@ -78,7 +78,7 @@ edges.</p>
   for (s, t) in M:
     add a copy of each edge on the
       shortest path s .. t to H
-  return eulerian_tour(H)
+  return <a href="../eulerian-tour/index.html">eulerian_tour</a>(H)
 }
 </code></pre>
 

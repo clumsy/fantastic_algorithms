@@ -83,23 +83,23 @@ $0.54$ seconds in Node and found a giant component of $884{,}950$
 vertices plus $115{,}050$ singletons.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>strongconnect(v) {
-  index(v) <- low(v) <- counter++
+<pre><code><span class="tk-fn">strongconnect</span>(v) {
+  <span class="tk-fn">index</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">low</span>(v) <span class="tk-op">&lt;-</span> counter++
   push v; mark v on stack
-  for each edge v -> w {
-    if w has no index {
-      strongconnect(w)
-      low(v) <- min(low(v), low(w))
-    } else if w is on stack {
-      low(v) <- min(low(v), index(w))
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge v <span class="tk-op">-&gt;</span> w {
+    <span class="tk-kw">if</span> w has no index {
+      <span class="tk-fn">strongconnect</span>(w)
+      <span class="tk-fn">low</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(<span class="tk-fn">low</span>(v), <span class="tk-fn">low</span>(w))
+    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> w is on stack {
+      <span class="tk-fn">low</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(<span class="tk-fn">low</span>(v), <span class="tk-fn">index</span>(w))
     }
   }
-  if low(v) = index(v) {
-    pop vertices down to and including v; they form one component
+  <span class="tk-kw">if</span> <span class="tk-fn">low</span>(v) = <span class="tk-fn">index</span>(v) {
+    pop vertices down to <span class="tk-kw">and</span> including v; they form one component
   }
 }
 
-for each vertex v without an index: strongconnect(v)
+<span class="tk-kw">for</span> <span class="tk-kw">each</span> vertex v without an index: <span class="tk-fn">strongconnect</span>(v)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

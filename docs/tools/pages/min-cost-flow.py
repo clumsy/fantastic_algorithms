@@ -46,7 +46,7 @@ exactly $60$ shortest paths, one per worker.</p>
   while flow < F {
     d <- Dijkstra from s in the residual network, with costs c(u, v) + pi(u) - pi(v)
     if t is unreachable then stop
-    pi(v) <- pi(v) + d(v)                 // now the reduced costs stay non-negative
+    pi(v) <- pi(v) + d(v)                 # now the reduced costs stay non-negative
     P <- the shortest path; push <- min(F - flow, smallest residual capacity on P)
     send push along P: cost <- cost + push * (pi(t) - pi(s)); flow <- flow + push
   }

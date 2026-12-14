@@ -74,22 +74,22 @@ reaches zero. Every rule is fired at most once and every body literal
 is counted down once.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>horn_sat(rules) {
-  missing(r) <- number of distinct variables in body(r)
-  all variables false; queue <- []
-  for each rule r with missing(r) = 0: fire(r)
-  for each variable v in queue {
-    for each rule r whose body contains v {
-      missing(r) <- missing(r) - 1
-      if missing(r) = 0: fire(r)
+<pre><code><span class="tk-fn">horn_sat</span>(rules) {
+  <span class="tk-fn">missing</span>(r) <span class="tk-op">&lt;-</span> number of distinct variables <span class="tk-kw">in</span> <span class="tk-fn">body</span>(r)
+  all variables false; queue <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> rule r with <span class="tk-fn">missing</span>(r) = <span class="tk-num">0</span>: <span class="tk-fn">fire</span>(r)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> variable v <span class="tk-kw">in</span> queue {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> rule r whose body contains v {
+      <span class="tk-fn">missing</span>(r) <span class="tk-op">&lt;-</span> <span class="tk-fn">missing</span>(r) - <span class="tk-num">1</span>
+      <span class="tk-kw">if</span> <span class="tk-fn">missing</span>(r) = <span class="tk-num">0</span>: <span class="tk-fn">fire</span>(r)
     }
   }
-  return the true variables               // the least model
+  <span class="tk-kw">return</span> the true variables               <span class="tk-com"># the least model</span>
 }
 
-fire(r) {
-  if head(r) is false then stop: unsatisfiable
-  if head(r) is not yet true { make it true; enqueue it }
+<span class="tk-fn">fire</span>(r) {
+  <span class="tk-kw">if</span> <span class="tk-fn">head</span>(r) is false <span class="tk-kw">then</span> stop: unsatisfiable
+  <span class="tk-kw">if</span> <span class="tk-fn">head</span>(r) is <span class="tk-kw">not</span> yet true { make it true; enqueue it }
 }
 </code></pre>
 

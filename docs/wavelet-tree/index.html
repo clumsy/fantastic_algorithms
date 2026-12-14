@@ -80,21 +80,21 @@ $x$ in a range works the same way: at each level, if $x$ is in the upper
 half, add the zeros in the range and go right; otherwise go left.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(a, lo, hi) {
-  if lo == hi then return leaf
-  let mid = (lo + hi) / 2
-  bits[i] = 0 if a[i] <= mid else 1
-  zeros[i] = number of 0 bits in bits[0 .. i)    # prefix counts, for rank
-  left  = build([x in a with x <= mid], lo, mid)   # stable: order is kept
-  right = build([x in a with x > mid], mid + 1, hi)
+<pre><code><span class="tk-fn">build</span>(a, lo, hi) {
+  <span class="tk-kw">if</span> lo <span class="tk-op">==</span> hi <span class="tk-kw">then</span> <span class="tk-kw">return</span> leaf
+  <span class="tk-kw">let</span> mid = (lo + hi) / <span class="tk-num">2</span>
+  bits[i] = <span class="tk-num">0</span> <span class="tk-kw">if</span> a[i] <span class="tk-op">&lt;=</span> mid <span class="tk-kw">else</span> <span class="tk-num">1</span>
+  zeros[i] = number of <span class="tk-num">0</span> bits <span class="tk-kw">in</span> bits[<span class="tk-num">0</span> .. i)    <span class="tk-com"># prefix counts, for rank</span>
+  left  = <span class="tk-fn">build</span>([x <span class="tk-kw">in</span> a with x <span class="tk-op">&lt;=</span> mid], lo, mid)   <span class="tk-com"># stable: order is kept</span>
+  right = <span class="tk-fn">build</span>([x <span class="tk-kw">in</span> a with x &gt; mid], mid + <span class="tk-num">1</span>, hi)
 }
 
-kth(node, l, r, k) {                              # k-th smallest, 0-based, in [l, r)
-  if node is a leaf then return its value
-  let zl = zeros[l], zr = zeros[r]                # zeros before l and before r
-  if k < zr - zl then
-    return kth(left, zl, zr, k)
-  return kth(right, l - zl, r - zr, k - (zr - zl))
+<span class="tk-fn">kth</span>(node, l, r, k) {                              <span class="tk-com"># k-th smallest, 0-based, in [l, r)</span>
+  <span class="tk-kw">if</span> node is a leaf <span class="tk-kw">then</span> <span class="tk-kw">return</span> its value
+  <span class="tk-kw">let</span> zl = zeros[l], zr = zeros[r]                <span class="tk-com"># zeros before l and before r</span>
+  <span class="tk-kw">if</span> k &lt; zr - zl <span class="tk-kw">then</span>
+    <span class="tk-kw">return</span> <span class="tk-fn">kth</span>(left, zl, zr, k)
+  <span class="tk-kw">return</span> <span class="tk-fn">kth</span>(right, l - zl, r - zr, k - (zr - zl))
 }
 </code></pre>
 

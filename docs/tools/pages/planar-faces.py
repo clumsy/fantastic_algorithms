@@ -57,8 +57,8 @@ $60{,}000$ random queries.</p>
 }
 
 locate(q) {
-  s <- the slab whose x range contains q.x            // binary search
-  e <- the last edge of s with q on or above it       // binary search, orientation tests
+  s <- the slab whose x range contains q.x            # binary search
+  e <- the last edge of s with q on or above it       # binary search, orientation tests
   return e ? the face above e : the unbounded face
 }
 </code></pre>

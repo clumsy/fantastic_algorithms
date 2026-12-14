@@ -87,13 +87,13 @@ codeword lengths: with a <em>canonical</em> code, the lengths alone fix
 the codewords.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>huffman(weights) {
-  Q <- priority queue of single-leaf trees, by weight
-  while Q has more than one tree {
-    a <- pop lightest; b <- pop lightest
-    push a new tree with children a, b and weight w(a) + w(b)
+<pre><code><span class="tk-fn">huffman</span>(weights) {
+  Q <span class="tk-op">&lt;-</span> priority queue of single-leaf trees, by weight
+  <span class="tk-kw">while</span> Q has more than one tree {
+    a <span class="tk-op">&lt;-</span> pop lightest; b <span class="tk-op">&lt;-</span> pop lightest
+    push a new tree with children a, b <span class="tk-kw">and</span> weight <span class="tk-fn">w</span>(a) + <span class="tk-fn">w</span>(b)
   }
-  return the last tree        // codeword = path from the root, 0 left, 1 right
+  <span class="tk-kw">return</span> the last tree        <span class="tk-com"># codeword = path from the root, 0 left, 1 right</span>
 }
 </code></pre>
 

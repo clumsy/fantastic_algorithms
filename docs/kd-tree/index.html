@@ -67,18 +67,18 @@ embeddings and image descriptors are searched approximately instead, with graphs
 <a href="../k-means/index.html">$k$-means</a>, or locality-sensitive hashing, after reducing the dimension where possible.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(points, depth) {
-  axis <- depth mod k
-  m <- the median of points by coordinate axis
-  return node(m, build(points before m, depth + 1), build(points after m, depth + 1))
+<pre><code><span class="tk-fn">build</span>(points, depth) {
+  axis <span class="tk-op">&lt;-</span> depth mod k
+  m <span class="tk-op">&lt;-</span> the median of points by coordinate axis
+  <span class="tk-kw">return</span> <span class="tk-fn">node</span>(m, <span class="tk-fn">build</span>(points before m, depth + <span class="tk-num">1</span>), <span class="tk-fn">build</span>(points after m, depth + <span class="tk-num">1</span>))
 }
 
-nearest(node, q) {                       // best: the closest point so far
-  if node is empty: return
+<span class="tk-fn">nearest</span>(node, q) {                       <span class="tk-com"># best: the closest point so far</span>
+  <span class="tk-kw">if</span> node is empty: <span class="tk-kw">return</span>
   update best with node.point
-  d <- q[axis] - node.point[axis]
-  nearest(d < 0 ? node.left : node.right, q)
-  if d^2 < |best - q|^2: nearest(d < 0 ? node.right : node.left, q)
+  d <span class="tk-op">&lt;-</span> q[axis] - node.point[axis]
+  <span class="tk-fn">nearest</span>(d &lt; <span class="tk-num">0</span> ? node.left : node.right, q)
+  <span class="tk-kw">if</span> d^<span class="tk-num">2</span> &lt; |best - q|^<span class="tk-num">2</span>: <span class="tk-fn">nearest</span>(d &lt; <span class="tk-num">0</span> ? node.right : node.left, q)
 }
 </code></pre>
 

@@ -49,8 +49,8 @@ tree at the same time would see a graph with cycles.</p>
     if cur.left is empty then { visit cur; cur <- cur.right; continue }
     pred <- cur.left
     while pred.right is not empty and pred.right != cur: pred <- pred.right
-    if pred.right is empty then { pred.right <- cur; cur <- cur.left }     // thread
-    else { pred.right <- empty; visit cur; cur <- cur.right }              // remove it
+    if pred.right is empty then { pred.right <- cur; cur <- cur.left }     # thread
+    else { pred.right <- empty; visit cur; cur <- cur.right }              # remove it
   }
 }
 </code></pre>

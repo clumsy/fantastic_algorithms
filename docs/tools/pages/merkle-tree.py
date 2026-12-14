@@ -62,7 +62,7 @@ rewritten history.</p>
   return H(0x01 || root(d[0..k)) || root(d[k..n)))
 }
 
-proof(d[0..n), i) {        // leaf up
+proof(d[0..n), i) {        # leaf up
   if n = 1: return []
   k <- largest power of 2 below n
   if i < k: return proof(d[0..k), i) + [root(d[k..n))]

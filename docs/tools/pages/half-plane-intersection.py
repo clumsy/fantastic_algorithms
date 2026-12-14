@@ -47,7 +47,7 @@ from every pairwise intersection point on $2000$ random inputs, about a
 third of them empty.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>half_plane_intersection(lines) {        // each line: allowed side on its left
+<pre><code>half_plane_intersection(lines) {        # each line: allowed side on its left
   add the four sides of a big box; sort lines by direction angle
   dq <- empty deque
   for H in lines {

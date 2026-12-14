@@ -85,19 +85,19 @@ dimensions rests on the same argument, often called backwards analysis,
 and also runs in expected linear time.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>enclosing_circle(P) {
+<pre><code><span class="tk-fn">enclosing_circle</span>(P) {
   shuffle P
-  let c = circle of radius 0 at P[0]
-  for i in 1 .. n-1: if P[i] outside c {
-    c <- circle at P[i] of radius 0
-    for j in 0 .. i-1: if P[j] outside c {
-      c <- circle with diameter P[i], P[j]
-      for k in 0 .. j-1: if P[k] outside c {
-        c <- circle through P[i], P[j], P[k]
+  <span class="tk-kw">let</span> c = circle of radius <span class="tk-num">0</span> at P[<span class="tk-num">0</span>]
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n-<span class="tk-num">1</span>: <span class="tk-kw">if</span> P[i] outside c {
+    c <span class="tk-op">&lt;-</span> circle at P[i] of radius <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. i-<span class="tk-num">1</span>: <span class="tk-kw">if</span> P[j] outside c {
+      c <span class="tk-op">&lt;-</span> circle with diameter P[i], P[j]
+      <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">0</span> .. j-<span class="tk-num">1</span>: <span class="tk-kw">if</span> P[k] outside c {
+        c <span class="tk-op">&lt;-</span> circle through P[i], P[j], P[k]
       }
     }
   }
-  return c
+  <span class="tk-kw">return</span> c
 }
 </code></pre>
 

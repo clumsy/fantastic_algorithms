@@ -60,11 +60,11 @@ recurrence fits. Its $n$-th terms matched direct iteration.</p>
 <pre><code>berlekamp_massey(s) {
   C <- 1; B <- 1; L <- 0; m <- 1; b <- 1
   for i = 0 .. N - 1 {
-    d <- s[i] + sum_j C[j] s[i - j]   // C[0] = 1
+    d <- s[i] + sum_j C[j] * s[i - j]   # C[0] = 1
     if d = 0 { m <- m + 1; continue }
     T <- C
-    C <- C - (d / b) x^m B
-    if 2L <= i {
+    C <- C - (d / b) * x^m * B
+    if 2 * L <= i {
       L <- i + 1 - L; B <- T; b <- d; m <- 1
     } else m <- m + 1
   }

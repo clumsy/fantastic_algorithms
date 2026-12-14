@@ -42,18 +42,18 @@ at every scale, with longer filters that are smoother and still orthonormal; JPE
 biorthogonal one. The demo sticks to Haar, which is the only wavelet whose filters are two taps long.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>haar(x[0..N-1]) {                      // N a power of two
+<pre><code>haar(x[0..N-1]) {                      # N a power of two
   for n in N, N/2, ..., 2 {
     for i in 0 .. n/2 - 1 {
       s[i] <- (x[2i] + x[2i+1]) / sqrt(2)
       d[i] <- (x[2i] - x[2i+1]) / sqrt(2)
     }
-    x[0 .. n-1] <- s, d                  // averages first, then details
+    x[0 .. n-1] <- s, d                  # averages first, then details
   }
 }
 
 denoise(x, sigma) {
-  c <- haar(x); t <- sigma sqrt(2 ln N)
+  c <- haar(x); t <- sigma * sqrt(2 * ln N)
   zero every c[i], i >= 1, with |c[i]| < t
   return inverse haar(c)
 }

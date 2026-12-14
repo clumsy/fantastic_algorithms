@@ -52,7 +52,7 @@ steps in Mo's order and $228$ million in the given order.</p>
   sort queries by (floor(l / B), r ascending in even blocks, descending in odd ones)
   L <- 0; R <- -1
   for each query [l, r] in that order {
-    while R < r: add(++R)          // add / remove update the per-value counts
+    while R < r: add(++R)          # add / remove update the per-value counts
     while L > l: add(--L)
     while R > r: remove(R--)
     while L < l: remove(L++)

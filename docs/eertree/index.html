@@ -94,18 +94,18 @@ to an older node, so each count is final before it is passed on. In
 "eertree", "e" occurs $4$ times and "ee" twice.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>climb(v, i) {                  // longest suffix palindrome of v's chain wrappable at i
-  while s[i - len(v) - 1] != s[i]: v <- link(v)
-  return v
+<pre><code><span class="tk-fn">climb</span>(v, i) {                  <span class="tk-com"># longest suffix palindrome of v's chain wrappable at i</span>
+  <span class="tk-kw">while</span> s[i - <span class="tk-fn">len</span>(v) - <span class="tk-num">1</span>] <span class="tk-op">!=</span> s[i]: v <span class="tk-op">&lt;-</span> <span class="tk-fn">link</span>(v)
+  <span class="tk-kw">return</span> v
 }
 
-add(c) {                       // s[i] = c
-  let cur = climb(last, i)
-  if cur has edge c { last <- edge(cur, c); return }
-  let w = new node with len(w) = len(cur) + 2
-  link(w) <- (len(w) = 1) ? root0 : edge(climb(link(cur), i), c)
-  edge(cur, c) <- w
-  last <- w
+<span class="tk-fn">add</span>(c) {                       <span class="tk-com"># s[i] = c</span>
+  <span class="tk-kw">let</span> cur = <span class="tk-fn">climb</span>(last, i)
+  <span class="tk-kw">if</span> cur has edge c { last <span class="tk-op">&lt;-</span> <span class="tk-fn">edge</span>(cur, c); <span class="tk-kw">return</span> }
+  <span class="tk-kw">let</span> w = new node with <span class="tk-fn">len</span>(w) = <span class="tk-fn">len</span>(cur) + <span class="tk-num">2</span>
+  <span class="tk-fn">link</span>(w) <span class="tk-op">&lt;-</span> (<span class="tk-fn">len</span>(w) = <span class="tk-num">1</span>) ? root0 : <span class="tk-fn">edge</span>(<span class="tk-fn">climb</span>(<span class="tk-fn">link</span>(cur), i), c)
+  <span class="tk-fn">edge</span>(cur, c) <span class="tk-op">&lt;-</span> w
+  last <span class="tk-op">&lt;-</span> w
 }
 </code></pre>
 

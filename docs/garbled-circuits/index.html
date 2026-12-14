@@ -79,18 +79,18 @@ see; against a garbler who might build the wrong circuit, protocols check severa
 authentication.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>garble(circuit) {
-  for each wire w: L[w][0], L[w][1] <- random labels with opposite pointer bits
-  for each gate g with inputs a, b and output o, for va, vb in {0, 1} {
-    row <- pointer(L[a][va]), pointer(L[b][vb])
-    T[g][row] <- L[o][g(va, vb)] XOR H(L[a][va], L[b][vb], g)
+<pre><code><span class="tk-fn">garble</span>(circuit) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> wire w: L[w][<span class="tk-num">0</span>], L[w][<span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> random labels with opposite pointer bits
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> gate g with inputs a, b <span class="tk-kw">and</span> output o, <span class="tk-kw">for</span> va, vb <span class="tk-kw">in</span> {<span class="tk-num">0</span>, <span class="tk-num">1</span>} {
+    row <span class="tk-op">&lt;-</span> <span class="tk-fn">pointer</span>(L[a][va]), <span class="tk-fn">pointer</span>(L[b][vb])
+    T[g][row] <span class="tk-op">&lt;-</span> L[o][<span class="tk-fn">g</span>(va, vb)] XOR <span class="tk-fn">H</span>(L[a][va], L[b][vb], g)
   }
-  publish T and the pointer bit of L[out][0] for every output
+  publish T <span class="tk-kw">and</span> the pointer bit of L[out][<span class="tk-num">0</span>] <span class="tk-kw">for</span> every output
 }
 
-evaluate(T, input labels) {
-  for each gate g: L[o] <- T[g][pointer(L[a]), pointer(L[b])] XOR H(L[a], L[b], g)
-  return pointer(L[out]) XOR published bit, for every output
+<span class="tk-fn">evaluate</span>(T, input labels) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> gate g: L[o] <span class="tk-op">&lt;-</span> T[g][<span class="tk-fn">pointer</span>(L[a]), <span class="tk-fn">pointer</span>(L[b])] XOR <span class="tk-fn">H</span>(L[a], L[b], g)
+  <span class="tk-kw">return</span> <span class="tk-fn">pointer</span>(L[out]) XOR published bit, <span class="tk-kw">for</span> every output
 }
 </code></pre>
 

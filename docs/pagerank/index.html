@@ -70,13 +70,13 @@ source. Ranks can also be gamed, by link farms that point many pages at one; muc
 discounting such links.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>pagerank(graph, d = 0.85) {
-  r <- 1/n for every page
-  repeat until the change is tiny {
-    next <- (1 - d)/n for every page
-    for each page i with links: for each link i -> j: next[j] += d r[i] / out(i)
+<pre><code><span class="tk-fn">pagerank</span>(graph, d = <span class="tk-num">0.85</span>) {
+  r <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>/n <span class="tk-kw">for</span> every page
+  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> the change is tiny {
+    next <span class="tk-op">&lt;-</span> (<span class="tk-num">1</span> - d)/n <span class="tk-kw">for</span> every page
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> page i with links: <span class="tk-kw">for</span> <span class="tk-kw">each</span> link i <span class="tk-op">-&gt;</span> j: next[j] += d * r[i] / <span class="tk-fn">out</span>(i)
     spread d * (rank of dangling pages) evenly over all pages
-    r <- next
+    r <span class="tk-op">&lt;-</span> next
   }
 }
 </code></pre>

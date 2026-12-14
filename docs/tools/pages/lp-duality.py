@@ -82,16 +82,16 @@ program equalled the best permutation on $150$ random matrices, with
 prices $u_i + v_j$ covering every weight.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>primal:  maximise c.x  subject to  A x <= b,  x >= 0
-dual:    minimise b.y  subject to  A^T y >= c, y >= 0
+<pre><code>primal:  maximise c.x  subject to  A * x <= b,  x >= 0
+dual:    minimise b.y  subject to  A^T * y >= c, y >= 0
 
-weak duality:   c.x <= (A^T y).x = y.(A x) <= y.b
+weak duality:   c.x <= (A^T * y).x = y.(A * x) <= y.b
 certificate(x, y) {
-  check A x <= b, x >= 0, A^T y >= c, y >= 0
-  return c.x = b.y                 // then both are optimal
+  check A * x <= b, x >= 0, A^T * y >= c, y >= 0
+  return c.x = b.y                 # then both are optimal
 }
 complementary slackness at an optimum:
-  y_i (b_i - (A x)_i) = 0  and  x_j ((A^T y)_j - c_j) = 0
+  y_i * (b_i - (A * x)_i) = 0  and  x_j * ((A^T * y)_j - c_j) = 0
 </code></pre>
 
 <h3 id="demo">Demo</h3>

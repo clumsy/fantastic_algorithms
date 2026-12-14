@@ -74,12 +74,12 @@ raised a noisy estimate's chance of landing within $0.25$ of the truth
 from $57\%$ with one copy to $95\%$ with nine and $100\%$ with thirty-one.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>markov(mean, a)        = mean / a                  // X >= 0
-chebyshev(k)           = 1 / k^2                    // |X - mean| >= k sd
-chernoff(mu, delta)    = exp(-mu delta^2 / (2 + delta))   // X >= (1 + delta) mu
+<pre><code>markov(mean, a)        = mean / a                  # X >= 0
+chebyshev(k)           = 1 / k^2                    # |X - mean| >= k sd
+chernoff(mu, delta)    = exp(-mu * delta^2 / (2 + delta))   # X >= (1 + delta) mu
 
 one_sided(run, p, eps) { repeat ln(1/eps) / p times: if run() succeeds: return it }
-two_sided(run, r)      = majority of r runs        // wrong with prob <= exp(-2 r (p - 1/2)^2)
+two_sided(run, r)      = majority of r runs        # wrong with prob <= exp(-2 r (p - 1/2)^2)
 median_trick(est, r)   = median of r independent estimates
 </code></pre>
 

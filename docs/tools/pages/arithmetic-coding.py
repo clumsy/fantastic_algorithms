@@ -91,14 +91,14 @@ a plain table.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>encode(symbol with range [cl, ch) of total) {
   r <- high - low + 1
-  high <- low + floor(r ch / total) - 1
-  low  <- low + floor(r cl / total)
+  high <- low + floor(r * ch / total) - 1
+  low  <- low + floor(r * cl / total)
   loop {
     if high < HALF: emit 0 and the pending 1s
     else if low >= HALF: emit 1 and the pending 0s; subtract HALF
     else if low >= QUARTER and high < 3 QUARTER: pending++; subtract QUARTER
     else break
-    low <- 2 low; high <- 2 high + 1
+    low <- 2 * low; high <- 2 * high + 1
   }
 }
 finish() { pending++; emit (low < QUARTER ? 0 : 1) and the pending bits }

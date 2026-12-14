@@ -45,16 +45,16 @@ step between neighbours and that the two conversions invert each other,
 for every cell of every grid up to $512 \times 512$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>d_to_xy(n, d) {           // n = 2^k
+<pre><code>d_to_xy(n, d) {           # n = 2^k
   x <- 0; y <- 0; t <- d
   for s = 1, 2, 4, ..., n/2 {
     rx <- 1 and (t >> 1)
     ry <- 1 and (t xor rx)
-    if ry = 0 {           // reflect into place
+    if ry = 0 {           # reflect into place
       if rx = 1: x, y <- s-1-x, s-1-y
       swap x and y
     }
-    x <- x + s rx; y <- y + s ry
+    x <- x + s * rx; y <- y + s * ry
     t <- t / 4
   }
   return (x, y)

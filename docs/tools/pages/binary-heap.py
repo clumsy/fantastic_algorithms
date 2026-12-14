@@ -91,8 +91,8 @@ were checked against a map.</p>
 }
 pop() {
   top <- a[0]; n <- n - 1; x <- a[n]; i <- 0
-  while 2i + 1 < n {
-    c <- the smaller of the children 2i + 1 and 2i + 2
+  while 2 * i + 1 < n {
+    c <- the smaller of the children 2 * i + 1 and 2 * i + 2
     if a[c] >= x: break
     a[i] <- a[c]; i <- c
   }

@@ -61,7 +61,7 @@ random inputs; its HMAC matched RFC 4231 and Node's HMAC.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>sha256(m) {
-  H <- H0                       // 8 words
+  H <- H0                       # 8 words
   pad m: 1 bit, zeros, 64-bit length
   for each 64-byte block {
     W[0..15] <- the block's words
@@ -73,7 +73,7 @@ random inputs; its HMAC matched RFC 4231 and Node's HMAC.</p>
       T2 <- S0(a) + Maj(a,b,c)
       (a..h) <- (T1+T2, a, b, c, d+T1, e, f, g)
     }
-    H <- H + (a..h)             // word by word
+    H <- H + (a..h)             # word by word
   }
   return H
 }

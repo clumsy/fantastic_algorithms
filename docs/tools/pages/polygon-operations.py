@@ -42,15 +42,18 @@ that comes first. With $N$ edges in all this is $O(N^2 \log N)$. On random overl
 duplicate polygons and shared sides added, the demo's code matched counting the cells of a fine grid.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cut(P, s, e) {                           // the part of P left of s -> e
+<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+cross(u, v) = u.x * v.y - u.y * v.x       # a point p as a vector from the origin
+
+cut(P, s, e) {                           # the part of P left of s -> e
   for each edge (prev, cur) of P {
     a <- cross(e - s, cur - s); b <- cross(e - s, prev - s)
-    if a and b have different signs: output cur + (prev - cur) a / (a - b)
+    if a and b have different signs: output cur + (prev - cur) * a / (a - b)
     if a >= 0: output cur
   }
 }
 
-centroid(P) = sum (p_i + p_i+1) cross(p_i, p_i+1) / (3 sum cross(p_i, p_i+1))
+centroid(P) = sum (p_i + p_i+1) * cross(p_i, p_i+1) / (3 * sum cross(p_i, p_i+1))
 
 union_area(polygons) {
   total <- 0

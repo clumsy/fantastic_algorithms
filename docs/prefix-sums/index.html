@@ -100,16 +100,16 @@ arrays. The one-pass count of subarrays with sum $k$ matched checking all
 pairs on $300$ arrays with negative values.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>prefix(a) { P[0] <- 0; for i in 0..n-1: P[i+1] <- P[i] + a[i] }
-range_sum(l, r) = P[r] - P[l]                  // a[l] + ... + a[r-1]
+<pre><code><span class="tk-fn">prefix</span>(a) { P[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span>..n-<span class="tk-num">1</span>: P[i+<span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> P[i] + a[i] }
+<span class="tk-fn">range_sum</span>(l, r) = P[r] - P[l]                  <span class="tk-com"># a[l] + ... + a[r-1]</span>
 
-range_add(l, r, v) { D[l] <- D[l] + v; D[r] <- D[r] - v }
-finish() { s <- 0; for i in 0..n-1: s <- s + D[i]; a[i] <- s }
+<span class="tk-fn">range_add</span>(l, r, v) { D[l] <span class="tk-op">&lt;-</span> D[l] + v; D[r] <span class="tk-op">&lt;-</span> D[r] - v }
+<span class="tk-fn">finish</span>() { s <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span>..n-<span class="tk-num">1</span>: s <span class="tk-op">&lt;-</span> s + D[i]; a[i] <span class="tk-op">&lt;-</span> s }
 
-count_sum_k(a, k) {
-  seen <- {0: 1}; p <- 0; count <- 0
-  for x in a { p <- p + x; count <- count + seen[p - k]; seen[p] <- seen[p] + 1 }
-  return count
+<span class="tk-fn">count_sum_k</span>(a, k) {
+  seen <span class="tk-op">&lt;-</span> {<span class="tk-num">0</span>: <span class="tk-num">1</span>}; p <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; count <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> x <span class="tk-kw">in</span> a { p <span class="tk-op">&lt;-</span> p + x; count <span class="tk-op">&lt;-</span> count + seen[p - k]; seen[p] <span class="tk-op">&lt;-</span> seen[p] + <span class="tk-num">1</span> }
+  <span class="tk-kw">return</span> count
 }
 </code></pre>
 

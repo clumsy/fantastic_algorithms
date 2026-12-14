@@ -88,22 +88,22 @@ $97$; running <code>indexOf</code> for $100$ of the patterns took
 $58$ milliseconds, so all $10{,}000$ would take about $6$ seconds.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(patterns) {
+<pre><code><span class="tk-fn">build</span>(patterns) {
   insert every pattern into a trie
-  for each node u, child of v by character c, in breadth-first order {
-    let f = fail(v)
-    while f is not the root and f has no edge c: f <- fail(f)
-    fail(u) <- child(f, c) if it exists and is not u, else the root
-    out(u) <- fail(u) if fail(u) ends a pattern, else out(fail(u))
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> node u, child of v by character c, <span class="tk-kw">in</span> breadth-first order {
+    <span class="tk-kw">let</span> f = <span class="tk-fn">fail</span>(v)
+    <span class="tk-kw">while</span> f is <span class="tk-kw">not</span> the root <span class="tk-kw">and</span> f has no edge c: f <span class="tk-op">&lt;-</span> <span class="tk-fn">fail</span>(f)
+    <span class="tk-fn">fail</span>(u) <span class="tk-op">&lt;-</span> <span class="tk-fn">child</span>(f, c) <span class="tk-kw">if</span> it exists <span class="tk-kw">and</span> is <span class="tk-kw">not</span> u, <span class="tk-kw">else</span> the root
+    <span class="tk-fn">out</span>(u) <span class="tk-op">&lt;-</span> <span class="tk-fn">fail</span>(u) <span class="tk-kw">if</span> <span class="tk-fn">fail</span>(u) ends a pattern, <span class="tk-kw">else</span> <span class="tk-fn">out</span>(<span class="tk-fn">fail</span>(u))
   }
 }
 
-search(text) {
-  v <- root
-  for i, c in text {
-    while v is not the root and v has no edge c: v <- fail(v)
-    v <- child(v, c), or the root
-    for u in v (if it ends a pattern), out(v), out(out(v)), ...: report (i, u)
+<span class="tk-fn">search</span>(text) {
+  v <span class="tk-op">&lt;-</span> root
+  <span class="tk-kw">for</span> i, c <span class="tk-kw">in</span> text {
+    <span class="tk-kw">while</span> v is <span class="tk-kw">not</span> the root <span class="tk-kw">and</span> v has no edge c: v <span class="tk-op">&lt;-</span> <span class="tk-fn">fail</span>(v)
+    v <span class="tk-op">&lt;-</span> <span class="tk-fn">child</span>(v, c), <span class="tk-kw">or</span> the root
+    <span class="tk-kw">for</span> u <span class="tk-kw">in</span> v (<span class="tk-kw">if</span> it ends a pattern), <span class="tk-fn">out</span>(v), <span class="tk-fn">out</span>(<span class="tk-fn">out</span>(v)), ...: report (i, u)
   }
 }
 </code></pre>

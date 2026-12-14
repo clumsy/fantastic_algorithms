@@ -206,12 +206,12 @@ Huffman on blocks of $1$, $4$ and $8$ tosses used $1.000$, $0.493$ and
 $0.476$ bits per toss.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>entropy(p) = sum over i of p_i log2(1 / p_i)          // bits per symbol
-kraft(lengths) = sum over i of 2^(-l_i)               // <= 1 iff a prefix code exists
-shannon_lengths(p) = ceil(log2(1 / p_i)) for each i  // H <= average < H + 1
-comparison_lower_bound(n) = ceil(log2(n!))           // ~ n log2 n - 1.44 n
-cross_entropy(p, q) = sum of p_i log2(1 / q_i)       // a code built for q, used on p
-kl(p, q) = cross_entropy(p, q) - entropy(p)          // >= 0, zero only if q = p
+<pre><code><span class="tk-fn">entropy</span>(p) = sum over i of p_i * <span class="tk-fn">log2</span>(<span class="tk-num">1</span> / p_i)          <span class="tk-com"># bits per symbol</span>
+<span class="tk-fn">kraft</span>(lengths) = sum over i of <span class="tk-num">2</span>^(-l_i)               <span class="tk-com"># &lt;= 1 iff a prefix code exists</span>
+<span class="tk-fn">shannon_lengths</span>(p) = <span class="tk-fn">ceil</span>(<span class="tk-fn">log2</span>(<span class="tk-num">1</span> / p_i)) <span class="tk-kw">for</span> <span class="tk-kw">each</span> i  <span class="tk-com"># H &lt;= average &lt; H + 1</span>
+<span class="tk-fn">comparison_lower_bound</span>(n) = <span class="tk-fn">ceil</span>(<span class="tk-fn">log2</span>(n!))           <span class="tk-com"># ~ n log2 n - 1.44 n</span>
+<span class="tk-fn">cross_entropy</span>(p, q) = sum of p_i * <span class="tk-fn">log2</span>(<span class="tk-num">1</span> / q_i)       <span class="tk-com"># a code built for q, used on p</span>
+<span class="tk-fn">kl</span>(p, q) = <span class="tk-fn">cross_entropy</span>(p, q) - <span class="tk-fn">entropy</span>(p)          <span class="tk-com"># &gt;= 0, zero only if q = p</span>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

@@ -81,13 +81,13 @@ answer $1916$ times. When in doubt, check the inequality, or compare
 with the cubic DP on random inputs as the tests here do.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>knuth(n, C) {
-  for i: dp[i][i + 1] <- 0; opt[i][i + 1] <- i + 1
-  for len in 2 .. n, i in 0 .. n - len {
-    j <- i + len
-    for k in opt[i][j - 1] .. opt[i + 1][j]:        // the window, not i + 1 .. j - 1
+<pre><code><span class="tk-fn">knuth</span>(n, C) {
+  <span class="tk-kw">for</span> i: dp[i][i + <span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; opt[i][i + <span class="tk-num">1</span>] <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> len <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n, i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n - len {
+    j <span class="tk-op">&lt;-</span> i + len
+    <span class="tk-kw">for</span> k <span class="tk-kw">in</span> opt[i][j - <span class="tk-num">1</span>] .. opt[i + <span class="tk-num">1</span>][j]:        <span class="tk-com"># the window, not i + 1 .. j - 1</span>
       keep the k minimising dp[i][k] + dp[k][j]
-    dp[i][j] <- that minimum + C(i, j); opt[i][j] <- k
+    dp[i][j] <span class="tk-op">&lt;-</span> that minimum + <span class="tk-fn">C</span>(i, j); opt[i][j] <span class="tk-op">&lt;-</span> k
   }
 }
 </code></pre>

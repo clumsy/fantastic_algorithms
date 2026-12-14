@@ -47,9 +47,9 @@ exactly $10$ distinct values, out of $5 \times 10^{11}$.</p>
 <pre><code>windows_k_distinct(x, k) {
   i <- 0; j <- 0; count(v) <- 0 for every v; distinct <- 0
   while j < n {
-    while distinct = k: drop x[i]; i <- i + 1        // until a value leaves
+    while distinct = k: drop x[i]; i <- i + 1        # until a value leaves
     while j < n and (distinct < k or count(x[j]) > 0):
-      take x[j]; j <- j + 1                          // grow while at most k
+      take x[j]; j <- j + 1                          # grow while at most k
     if distinct = k then report [i, j)
   }
 }

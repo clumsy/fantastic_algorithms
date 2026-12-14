@@ -74,18 +74,18 @@ demo's code agrees with removing each edge in turn and measuring the
 shortest path between its ends, on $400$ random graphs.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>girth(G) {
-  best <- infinity
-  for each vertex s {
-    BFS from s, recording dist and the tree edge into each vertex
-    for each vertex u in BFS order, while 2 dist(u) + 1 < best {
-      for each edge (u, v) that is not u's tree edge {
-        if v unvisited: visit v with dist(u) + 1
-        else best <- min(best, dist(u) + dist(v) + 1)
+<pre><code><span class="tk-fn">girth</span>(G) {
+  best <span class="tk-op">&lt;-</span> infinity
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> vertex s {
+    BFS from s, recording dist <span class="tk-kw">and</span> the tree edge into <span class="tk-kw">each</span> vertex
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> vertex u <span class="tk-kw">in</span> BFS order, <span class="tk-kw">while</span> <span class="tk-num">2</span> * <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span> &lt; best {
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v) that is <span class="tk-kw">not</span> u's tree edge {
+        <span class="tk-kw">if</span> v unvisited: visit v with <span class="tk-fn">dist</span>(u) + <span class="tk-num">1</span>
+        <span class="tk-kw">else</span> best <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(best, <span class="tk-fn">dist</span>(u) + <span class="tk-fn">dist</span>(v) + <span class="tk-num">1</span>)
       }
     }
   }
-  return best
+  <span class="tk-kw">return</span> best
 }
 </code></pre>
 

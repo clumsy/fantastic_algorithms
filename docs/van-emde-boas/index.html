@@ -87,29 +87,29 @@ insert the old minimum instead. Deletion uses the same idea in
 reverse.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>insert(V, x) {
-  if V.min is empty then { V.min <- V.max <- x; return }
-  if x < V.min then swap(x, V.min)          # the min never goes into a cluster
-  if V.k > 1 then {
-    let h = high(x), l = low(x)
-    if cluster[h] is empty then {
-      insert(V.summary, h)                  # the only recursive call...
-      cluster[h].min <- cluster[h].max <- l # ...because this is O(1)
-    } else
-      insert(cluster[h], l)
+<pre><code><span class="tk-fn">insert</span>(V, x) {
+  <span class="tk-kw">if</span> V.min is empty <span class="tk-kw">then</span> { V.min <span class="tk-op">&lt;-</span> V.max <span class="tk-op">&lt;-</span> x; <span class="tk-kw">return</span> }
+  <span class="tk-kw">if</span> x &lt; V.min <span class="tk-kw">then</span> <span class="tk-fn">swap</span>(x, V.min)          <span class="tk-com"># the min never goes into a cluster</span>
+  <span class="tk-kw">if</span> V.k &gt; <span class="tk-num">1</span> <span class="tk-kw">then</span> {
+    <span class="tk-kw">let</span> h = <span class="tk-fn">high</span>(x), l = <span class="tk-fn">low</span>(x)
+    <span class="tk-kw">if</span> cluster[h] is empty <span class="tk-kw">then</span> {
+      <span class="tk-fn">insert</span>(V.summary, h)                  <span class="tk-com"># the only recursive call...</span>
+      cluster[h].min <span class="tk-op">&lt;-</span> cluster[h].max <span class="tk-op">&lt;-</span> l <span class="tk-com"># ...because this is O(1)</span>
+    } <span class="tk-kw">else</span>
+      <span class="tk-fn">insert</span>(cluster[h], l)
   }
-  if x > V.max then V.max <- x
+  <span class="tk-kw">if</span> x &gt; V.max <span class="tk-kw">then</span> V.max <span class="tk-op">&lt;-</span> x
 }
 
-successor(V, x) {
-  if V.k == 1 then return 1 if x == 0 and V.max == 1 else none
-  if V.min is not empty and x < V.min then return V.min
-  let h = high(x), l = low(x)
-  if cluster[h] is not empty and l < cluster[h].max then
-    return index(h, successor(cluster[h], l))
-  let h2 = successor(V.summary, h)
-  if h2 is none then return none
-  return index(h2, cluster[h2].min)
+<span class="tk-fn">successor</span>(V, x) {
+  <span class="tk-kw">if</span> V.k <span class="tk-op">==</span> <span class="tk-num">1</span> <span class="tk-kw">then</span> <span class="tk-kw">return</span> <span class="tk-num">1</span> <span class="tk-kw">if</span> x <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">and</span> V.max <span class="tk-op">==</span> <span class="tk-num">1</span> <span class="tk-kw">else</span> none
+  <span class="tk-kw">if</span> V.min is <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> x &lt; V.min <span class="tk-kw">then</span> <span class="tk-kw">return</span> V.min
+  <span class="tk-kw">let</span> h = <span class="tk-fn">high</span>(x), l = <span class="tk-fn">low</span>(x)
+  <span class="tk-kw">if</span> cluster[h] is <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> l &lt; cluster[h].max <span class="tk-kw">then</span>
+    <span class="tk-kw">return</span> <span class="tk-fn">index</span>(h, <span class="tk-fn">successor</span>(cluster[h], l))
+  <span class="tk-kw">let</span> h2 = <span class="tk-fn">successor</span>(V.summary, h)
+  <span class="tk-kw">if</span> h2 is none <span class="tk-kw">then</span> <span class="tk-kw">return</span> none
+  <span class="tk-kw">return</span> <span class="tk-fn">index</span>(h2, cluster[h2].min)
 }
 </code></pre>
 

@@ -96,8 +96,8 @@ pop() {
 }
 increment(bits) {
   i <- 0
-  while bits[i] = 1: bits[i] <- 0; i <- i + 1     // paid by the credits on these bits
-  bits[i] <- 1                                   // charge 2: one now, one stored
+  while bits[i] = 1: bits[i] <- 0; i <- i + 1     # paid by the credits on these bits
+  bits[i] <- 1                                   # charge 2: one now, one stored
 }
 </code></pre>
 

@@ -56,11 +56,11 @@ about $10^{88}$.</p>
   in_tree[root] <- true
   for each vertex s {
     u <- s
-    while not in_tree[u]: next[u] <- a random neighbour of u; u <- next[u]   // later exits overwrite earlier ones
+    while not in_tree[u]: next[u] <- a random neighbour of u; u <- next[u]   # later exits overwrite earlier ones
     u <- s
-    while not in_tree[u]: in_tree[u] <- true; u <- next[u]                     // the loop-erased path joins the tree
+    while not in_tree[u]: in_tree[u] <- true; u <- next[u]                     # the loop-erased path joins the tree
   }
-  return next                                                                    // each vertex's parent towards the root
+  return next                                                                    # each vertex's parent towards the root
 }
 </code></pre>
 

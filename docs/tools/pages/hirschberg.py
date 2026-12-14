@@ -56,7 +56,7 @@ at the split. It also gives linear-space longest common subsequence and
 diff.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>last_row(a, b) {                     // D[|a|][0..|b|] with two rows
+<pre><code>last_row(a, b) {                     # D[|a|][0..|b|] with two rows
   prev <- [0, 1, ..., |b|]
   for i in 1 .. |a|: cur[0] <- i; cur[j] <- min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + [a_i != b_j]); prev <- cur
   return prev

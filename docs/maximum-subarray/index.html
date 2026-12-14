@@ -70,17 +70,17 @@ Kadane's scan on those $m$ column sums. With $n$ rows that is $n(n+1)/2$ scans, 
 matrix that is cubic, and no algorithm faster by a polynomial factor is known.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>max_subarray(a[0..n-1]) {
-  best <- -infinity; run <- 0
-  for i in 0..n-1 {
-    if run <= 0: run <- a[i]; start <- i   // a negative run never helps
-    else: run <- run + a[i]
-    if run > best: best <- run; range <- [start, i]
+<pre><code><span class="tk-fn">max_subarray</span>(a[<span class="tk-num">0</span>..n-<span class="tk-num">1</span>]) {
+  best <span class="tk-op">&lt;-</span> -infinity; run <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span>..n-<span class="tk-num">1</span> {
+    <span class="tk-kw">if</span> run <span class="tk-op">&lt;=</span> <span class="tk-num">0</span>: run <span class="tk-op">&lt;-</span> a[i]; start <span class="tk-op">&lt;-</span> i   <span class="tk-com"># a negative run never helps</span>
+    <span class="tk-kw">else</span>: run <span class="tk-op">&lt;-</span> run + a[i]
+    <span class="tk-kw">if</span> run &gt; best: best <span class="tk-op">&lt;-</span> run; range <span class="tk-op">&lt;-</span> [start, i]
   }
-  return best, range
+  <span class="tk-kw">return</span> best, range
 }
 
-max_circular(a) = max(max_subarray(a), total(a) + max_subarray(-a))   // unless all are negative
+<span class="tk-fn">max_circular</span>(a) = <span class="tk-fn">max</span>(<span class="tk-fn">max_subarray</span>(a), <span class="tk-fn">total</span>(a) + <span class="tk-fn">max_subarray</span>(-a))   <span class="tk-com"># unless all are negative</span>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

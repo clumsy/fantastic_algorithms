@@ -98,31 +98,31 @@ reduced cost seen so far makes each update $O(n)$, and the total is
 $O(n^3)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>hungarian(c) {                        # n rows, m >= n columns, 1-based; column 0 is a sentinel
-  u[0..n] = 0, v[0..m] = 0, p[0..m] = 0     # p[j]: row assigned to column j
-  for i in 1 .. n {
-    p[0] <- i, j0 <- 0
-    minv[1..m] = infinity, used[0..m] = false
-    repeat {
-      used[j0] <- true
-      let i0 = p[j0], delta = infinity, j1 = 0
-      for j in 1 .. m where not used[j] {
-        let cur = c[i0][j] - u[i0] - v[j]
-        if cur < minv[j] then minv[j] <- cur, way[j] <- j0
-        if minv[j] < delta then delta <- minv[j], j1 <- j
+<pre><code><span class="tk-fn">hungarian</span>(c) {                        <span class="tk-com"># n rows, m &gt;= n columns, 1-based; column 0 is a sentinel</span>
+  u[<span class="tk-num">0</span>..n] = <span class="tk-num">0</span>, v[<span class="tk-num">0</span>..m] = <span class="tk-num">0</span>, p[<span class="tk-num">0</span>..m] = <span class="tk-num">0</span>     <span class="tk-com"># p[j]: row assigned to column j</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n {
+    p[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> i, j0 <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+    minv[<span class="tk-num">1</span>..m] = infinity, used[<span class="tk-num">0</span>..m] = false
+    <span class="tk-kw">repeat</span> {
+      used[j0] <span class="tk-op">&lt;-</span> true
+      <span class="tk-kw">let</span> i0 = p[j0], delta = infinity, j1 = <span class="tk-num">0</span>
+      <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">1</span> .. m where <span class="tk-kw">not</span> used[j] {
+        <span class="tk-kw">let</span> cur = c[i0][j] - u[i0] - v[j]
+        <span class="tk-kw">if</span> cur &lt; minv[j] <span class="tk-kw">then</span> minv[j] <span class="tk-op">&lt;-</span> cur, way[j] <span class="tk-op">&lt;-</span> j0
+        <span class="tk-kw">if</span> minv[j] &lt; delta <span class="tk-kw">then</span> delta <span class="tk-op">&lt;-</span> minv[j], j1 <span class="tk-op">&lt;-</span> j
       }
-      for j in 0 .. m {
-        if used[j] then u[p[j]] += delta, v[j] -= delta
-        else minv[j] -= delta
+      <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. m {
+        <span class="tk-kw">if</span> used[j] <span class="tk-kw">then</span> u[p[j]] += delta, v[j] -= delta
+        <span class="tk-kw">else</span> minv[j] -= delta
       }
-      j0 <- j1
-    } until p[j0] == 0                       # reached a free column
-    repeat {                                 # flip the path back to the start
-      let j1 = way[j0]
-      p[j0] <- p[j1], j0 <- j1
-    } until j0 == 0
+      j0 <span class="tk-op">&lt;-</span> j1
+    } <span class="tk-kw">until</span> p[j0] <span class="tk-op">==</span> <span class="tk-num">0</span>                       <span class="tk-com"># reached a free column</span>
+    <span class="tk-kw">repeat</span> {                                 <span class="tk-com"># flip the path back to the start</span>
+      <span class="tk-kw">let</span> j1 = way[j0]
+      p[j0] <span class="tk-op">&lt;-</span> p[j1], j0 <span class="tk-op">&lt;-</span> j1
+    } <span class="tk-kw">until</span> j0 <span class="tk-op">==</span> <span class="tk-num">0</span>
   }
-  return p
+  <span class="tk-kw">return</span> p
 }
 </code></pre>
 <p>Rectangular problems work with $n \leq m$. To maximise instead,

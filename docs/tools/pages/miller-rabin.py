@@ -50,16 +50,16 @@ multiplication. Agrawal, Kayal and Saxena found a deterministic
 polynomial test in 2002, but it is far slower in practice.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>is_witness(a, n) {                        // does a prove n composite?
+<pre><code>is_witness(a, n) {                        # does a prove n composite?
   write n - 1 = 2^s * d with d odd
   x <- a^d mod n
   if x = 1 or x = n - 1 then return false
   repeat s - 1 times {
     x <- x^2 mod n
     if x = n - 1 then return false
-    if x = 1 then return true               // a square root of 1 other than ±1
+    if x = 1 then return true               # a square root of 1 other than ±1
   }
-  return true                               // a^(n-1) != 1: Fermat fails
+  return true                               # a^(n-1) != 1: Fermat fails
 }
 
 is_probable_prime(n, k) = no base among k random a in [2, n-2] is a witness

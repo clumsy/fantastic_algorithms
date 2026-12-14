@@ -116,16 +116,16 @@ program equalled the best permutation on $150$ random matrices, with
 prices $u_i + v_j$ covering every weight.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>primal:  maximise c.x  subject to  A x <= b,  x >= 0
-dual:    minimise b.y  subject to  A^T y >= c, y >= 0
+<pre><code>primal:  maximise c.x  subject to  A * x <span class="tk-op">&lt;=</span> b,  x <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>
+dual:    minimise b.y  subject to  A^T * y <span class="tk-op">&gt;=</span> c, y <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>
 
-weak duality:   c.x <= (A^T y).x = y.(A x) <= y.b
-certificate(x, y) {
-  check A x <= b, x >= 0, A^T y >= c, y >= 0
-  return c.x = b.y                 // then both are optimal
+weak duality:   c.x <span class="tk-op">&lt;=</span> (A^T * y).x = y.(A * x) <span class="tk-op">&lt;=</span> y.b
+<span class="tk-fn">certificate</span>(x, y) {
+  check A * x <span class="tk-op">&lt;=</span> b, x <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>, A^T * y <span class="tk-op">&gt;=</span> c, y <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>
+  <span class="tk-kw">return</span> c.x = b.y                 <span class="tk-com"># then both are optimal</span>
 }
 complementary slackness at an optimum:
-  y_i (b_i - (A x)_i) = 0  and  x_j ((A^T y)_j - c_j) = 0
+  y_i * (b_i - (A * x)_i) = <span class="tk-num">0</span>  <span class="tk-kw">and</span>  x_j * ((A^T * y)_j - c_j) = <span class="tk-num">0</span>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

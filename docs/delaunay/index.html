@@ -79,14 +79,14 @@ locating the point by walking through the triangulation, with the
 points in random order, brings it to $O(n \log n)$ expected.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bowyer_watson(P) {
-  T <- { a triangle containing all of P }
-  for p in P {
-    bad <- triangles of T whose circumcircle contains p
-    boundary <- edges that belong to exactly one triangle of bad
-    T <- T - bad + { (e, p) for each edge e of boundary }
+<pre><code><span class="tk-fn">bowyer_watson</span>(P) {
+  T <span class="tk-op">&lt;-</span> { a triangle containing all of P }
+  <span class="tk-kw">for</span> p <span class="tk-kw">in</span> P {
+    bad <span class="tk-op">&lt;-</span> triangles of T whose circumcircle contains p
+    boundary <span class="tk-op">&lt;-</span> edges that belong to exactly one triangle of bad
+    T <span class="tk-op">&lt;-</span> T - bad + { (e, p) <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge e of boundary }
   }
-  return the triangles of T that use no corner of the first triangle
+  <span class="tk-kw">return</span> the triangles of T that use no corner of the first triangle
 }
 </code></pre>
 

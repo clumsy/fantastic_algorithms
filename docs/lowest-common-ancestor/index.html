@@ -90,22 +90,22 @@ and $0.16$ with the sparse table: the tour pays for its two lookups up
 front.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>build(parent) {
-  up[0][v] <- parent(v) for every v
-  for k in 1 .. log n: up[k][v] <- up[k-1][ up[k-1][v] ]
+<pre><code><span class="tk-fn">build</span>(parent) {
+  up[<span class="tk-num">0</span>][v] <span class="tk-op">&lt;-</span> <span class="tk-fn">parent</span>(v) <span class="tk-kw">for</span> every v
+  <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">1</span> .. log n: up[k][v] <span class="tk-op">&lt;-</span> up[k-<span class="tk-num">1</span>][ up[k-<span class="tk-num">1</span>][v] ]
 }
 
-lca(u, v) {
-  if depth(u) < depth(v) then swap u, v
-  for k from log n down to 0:            // lift u to v's depth
-    if depth(u) - 2^k >= depth(v) then u <- up[k][u]
-  if u = v then return u
-  for k from log n down to 0:            // lift both while they stay apart
-    if up[k][u] != up[k][v] then { u <- up[k][u]; v <- up[k][v] }
-  return parent(u)
+<span class="tk-fn">lca</span>(u, v) {
+  <span class="tk-kw">if</span> <span class="tk-fn">depth</span>(u) &lt; <span class="tk-fn">depth</span>(v) <span class="tk-kw">then</span> swap u, v
+  <span class="tk-kw">for</span> k from log n down to <span class="tk-num">0</span>:            <span class="tk-com"># lift u to v's depth</span>
+    <span class="tk-kw">if</span> <span class="tk-fn">depth</span>(u) - <span class="tk-num">2</span>^k <span class="tk-op">&gt;=</span> <span class="tk-fn">depth</span>(v) <span class="tk-kw">then</span> u <span class="tk-op">&lt;-</span> up[k][u]
+  <span class="tk-kw">if</span> u = v <span class="tk-kw">then</span> <span class="tk-kw">return</span> u
+  <span class="tk-kw">for</span> k from log n down to <span class="tk-num">0</span>:            <span class="tk-com"># lift both while they stay apart</span>
+    <span class="tk-kw">if</span> up[k][u] <span class="tk-op">!=</span> up[k][v] <span class="tk-kw">then</span> { u <span class="tk-op">&lt;-</span> up[k][u]; v <span class="tk-op">&lt;-</span> up[k][v] }
+  <span class="tk-kw">return</span> <span class="tk-fn">parent</span>(u)
 }
 
-lca_by_tour(u, v) = the shallowest vertex of tour[first(u) .. first(v)]
+<span class="tk-fn">lca_by_tour</span>(u, v) = the shallowest vertex of tour[<span class="tk-fn">first</span>(u) .. <span class="tk-fn">first</span>(v)]
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

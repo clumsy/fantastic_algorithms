@@ -58,7 +58,7 @@ known for a permutation of bytes. The demo's code computes the S-box from its de
 GF$(2^8)$ and an affine map, and checks the $112$ with the transform.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fwht(f[0..N-1]) {                  // N = 2^n, in place
+<pre><code>fwht(f[0..N-1]) {                  # N = 2^n, in place
   for len in 1, 2, 4, ..., N/2 {
     for each block i of 2 len entries {
       for j in i .. i + len - 1 {
@@ -71,7 +71,7 @@ GF$(2^8)$ and an affine map, and checks the $112$ with the transform.</p>
 
 xor_convolution(f, g) {
   F <- fwht(f); G <- fwht(g)
-  return fwht(F * G) / N           // pointwise product, then the inverse
+  return fwht(F * G) / N           # pointwise product, then the inverse
 }
 </code></pre>
 

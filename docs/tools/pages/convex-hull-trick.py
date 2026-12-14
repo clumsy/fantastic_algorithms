@@ -57,7 +57,7 @@ insertions and queries in $O(\log U)$. The demo's core includes one, and
 the tests use it to solve the frog with heights in any order.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(m, c) {                     // slopes decreasing
+<pre><code>add(m, c) {                     # slopes decreasing
   while stack has 2 lines l1, l2 on top and (m, c) meets l1 at or below l2: pop l2
   push (m, c)
 }
@@ -66,10 +66,10 @@ query(x) {
 }
 
 frog(h, C) {
-  dp[0] <- 0; add(-2 h[0], h[0]^2)
+  dp[0] <- 0; add(-2 * h[0], h[0]^2)
   for i in 1 .. n - 1 {
     dp[i] <- query(h[i]) + h[i]^2 + C
-    add(-2 h[i], dp[i] + h[i]^2)
+    add(-2 * h[i], dp[i] + h[i]^2)
   }
   return dp[n - 1]
 }

@@ -73,22 +73,22 @@ demo's code agreed with a simple Moore-style fixed point on $300$
 random automata.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>refine(S) {
-  for x in S {
-    c <- class(x)
-    swap x with the element at start(c) + moved(c); moved(c) += 1
+<pre><code><span class="tk-fn">refine</span>(S) {
+  <span class="tk-kw">for</span> x <span class="tk-kw">in</span> S {
+    c <span class="tk-op">&lt;-</span> <span class="tk-fn">class</span>(x)
+    swap x with the element at <span class="tk-fn">start</span>(c) + <span class="tk-fn">moved</span>(c); <span class="tk-fn">moved</span>(c) += <span class="tk-num">1</span>
   }
-  for each class c with 0 < moved(c) < size(c):
-    split the first moved(c) elements of c into a new class
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> class c with <span class="tk-num">0</span> &lt; <span class="tk-fn">moved</span>(c) &lt; <span class="tk-fn">size</span>(c):
+    split the first <span class="tk-fn">moved</span>(c) elements of c into a new class
 }
 
-minimise(dfa) {
-  P <- {accepting, others}; W <- all classes of P
-  while W not empty {
+<span class="tk-fn">minimise</span>(dfa) {
+  P <span class="tk-op">&lt;-</span> {accepting, others}; W <span class="tk-op">&lt;-</span> all classes of P
+  <span class="tk-kw">while</span> W <span class="tk-kw">not</span> empty {
     take C from W
-    for each letter a {
-      for each split (old, new) made by refine(states with an a-edge into C) {
-        if old in W then add new to W else add the smaller of old, new to W
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> letter a {
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> split (old, new) made by <span class="tk-fn">refine</span>(states with an a-edge into C) {
+        <span class="tk-kw">if</span> old <span class="tk-kw">in</span> W <span class="tk-kw">then</span> add new to W <span class="tk-kw">else</span> add the smaller of old, new to W
       }
     }
   }

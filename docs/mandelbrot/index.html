@@ -94,23 +94,23 @@ grows with the image size and the iteration limit, since the borders
 grow linearly but the areas quadratically.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>escape(c) {
-  if c in cardioid or bulb: inside
-  z <- 0; dz <- 0
-  for n = 1 .. max {
-    dz <- 2 z dz + 1; z <- z^2 + c
-    if |z| > R:
-      return nu = n + 1 - log2(log |z|),
-             d = 2 |z| log |z| / |dz|
+<pre><code><span class="tk-fn">escape</span>(c) {
+  <span class="tk-kw">if</span> c <span class="tk-kw">in</span> cardioid <span class="tk-kw">or</span> bulb: inside
+  z <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; dz <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> n = <span class="tk-num">1</span> .. max {
+    dz <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * z * dz + <span class="tk-num">1</span>; z <span class="tk-op">&lt;-</span> z^<span class="tk-num">2</span> + c
+    <span class="tk-kw">if</span> |z| &gt; R:
+      <span class="tk-kw">return</span> nu = n + <span class="tk-num">1</span> - <span class="tk-fn">log2</span>(log |z|),
+             d = <span class="tk-num">2</span> |z| log |z| / |dz|
   }
   inside
 }
 
-fill(rect) {               // Mariani-Silver
+<span class="tk-fn">fill</span>(rect) {               <span class="tk-com"># Mariani-Silver</span>
   compute the border
-  if all equal: paint the inside
-  else if small: compute all
-  else: fill each quarter
+  <span class="tk-kw">if</span> all equal: paint the inside
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> small: compute all
+  <span class="tk-kw">else</span>: fill <span class="tk-kw">each</span> quarter
 }
 </code></pre>
 

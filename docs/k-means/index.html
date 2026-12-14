@@ -74,17 +74,17 @@ mixture of Gaussians fit better. For very large data, mini-batch $k$-means updat
 $k$-means$\|$ draws many centres per round instead of one to parallelise the seeding.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>kmeans_plus_plus_seed(P, k) {
-  C <- [a uniformly random point of P]
-  while |C| < k {
-    D[x] <- min over c in C of |x - c|^2, for every x
-    C <- C + [x drawn with probability D[x] / sum D]
+<pre><code><span class="tk-fn">kmeans_plus_plus_seed</span>(P, k) {
+  C <span class="tk-op">&lt;-</span> [a uniformly random point of P]
+  <span class="tk-kw">while</span> |C| &lt; k {
+    D[x] <span class="tk-op">&lt;-</span> min over c <span class="tk-kw">in</span> C of |x - c|^<span class="tk-num">2</span>, <span class="tk-kw">for</span> every x
+    C <span class="tk-op">&lt;-</span> C + [x drawn with probability D[x] / sum D]
   }
-  return C
+  <span class="tk-kw">return</span> C
 }
 
-lloyd(P, C) {
-  repeat until the assignment does not change {
+<span class="tk-fn">lloyd</span>(P, C) {
+  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> the assignment does <span class="tk-kw">not</span> change {
     assign every point to its nearest centre
     move every centre to the mean of its points
   }

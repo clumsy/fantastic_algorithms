@@ -56,16 +56,16 @@ test after $1$ and $1{,}000$ rounds, and its Alice-Bob example, and agreed
 with Node's built-in X25519 on $20$ random key pairs.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>x25519(k, u) {              // mod p = 2^255 - 19
-  k <- clamp(k)
+<pre><code>x25519(k, u) {              # mod p = 2^255 - 19
+  k <- clamp(k)             # clear bits 0, 1, 2 and 255, set bit 254
   (x2, z2) <- (1, 0); (x3, z3) <- (u, 1)
   for t = 254 down to 0 {
     b <- bit t of k
     cswap(b): (x2,z2) <-> (x3,z3)
     A <- x2+z2; B <- x2-z2; C <- x3+z3; D <- x3-z3
     E <- A^2 - B^2
-    x3 <- (DA + CB)^2;  z3 <- u (DA - CB)^2
-    x2 <- A^2 B^2;      z2 <- E (A^2 + 121665 E)
+    x3 <- (D * A + C * B)^2;  z3 <- u * (D * A - C * B)^2
+    x2 <- A^2 * B^2;      z2 <- E * (A^2 + 121665 * E)
     cswap(b)
   }
   return x2 / z2

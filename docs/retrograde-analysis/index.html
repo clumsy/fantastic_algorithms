@@ -89,19 +89,19 @@ fixpoint of the three rules, and played the deepest rook position out to
 mate in exactly $31$ plies.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>retrograde(positions, moves) {
-  left[p] <- number of moves from p
-  queue <- positions where the mover has lost
-  label them LOSS, depth 0
-  while queue is not empty {
+<pre><code><span class="tk-fn">retrograde</span>(positions, moves) {
+  left[p] <span class="tk-op">&lt;-</span> number of moves from p
+  queue <span class="tk-op">&lt;-</span> positions where the mover has lost
+  label them LOSS, depth <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> queue is <span class="tk-kw">not</span> empty {
     take q from queue
-    for each predecessor p of q, unlabelled {
-      if q is LOSS:
-        p <- WIN, depth q + 1; enqueue p
-      else {
-        left[p] <- left[p] - 1
-        if left[p] = 0:
-          p <- LOSS, depth q + 1; enqueue p
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> predecessor p of q, unlabelled {
+      <span class="tk-kw">if</span> q is LOSS:
+        p <span class="tk-op">&lt;-</span> WIN, depth q + <span class="tk-num">1</span>; enqueue p
+      <span class="tk-kw">else</span> {
+        left[p] <span class="tk-op">&lt;-</span> left[p] - <span class="tk-num">1</span>
+        <span class="tk-kw">if</span> left[p] = <span class="tk-num">0</span>:
+          p <span class="tk-op">&lt;-</span> LOSS, depth q + <span class="tk-num">1</span>; enqueue p
       }
     }
   }

@@ -75,17 +75,17 @@ choices, which happens with probability $(1 - 1/n)^{n-2} \approx 1/e$.
 On $2000$ random trees with $200$ vertices the average was $74.0$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(tree) {
-  leaves <- min-heap of the degree-1 vertices
-  repeat n - 2 times {
-    v <- pop smallest leaf; u <- its neighbour
-    output u; remove v; if deg(u) = 1: push u
+<pre><code><span class="tk-fn">encode</span>(tree) {
+  leaves <span class="tk-op">&lt;-</span> min-heap of the degree-<span class="tk-num">1</span> vertices
+  <span class="tk-kw">repeat</span> n - <span class="tk-num">2</span> times {
+    v <span class="tk-op">&lt;-</span> pop smallest leaf; u <span class="tk-op">&lt;-</span> its neighbour
+    output u; remove v; <span class="tk-kw">if</span> <span class="tk-fn">deg</span>(u) = <span class="tk-num">1</span>: push u
   }
 }
-decode(code) {
-  deg(v) <- 1 + number of times v appears in code
-  leaves <- min-heap of the vertices with deg 1
-  for u in code { v <- pop smallest leaf; add edge v-u; deg(u) <- deg(u) - 1; if deg(u) = 1: push u }
+<span class="tk-fn">decode</span>(code) {
+  <span class="tk-fn">deg</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> + number of times v appears <span class="tk-kw">in</span> code
+  leaves <span class="tk-op">&lt;-</span> min-heap of the vertices with deg <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> u <span class="tk-kw">in</span> code { v <span class="tk-op">&lt;-</span> pop smallest leaf; add edge v-u; <span class="tk-fn">deg</span>(u) <span class="tk-op">&lt;-</span> <span class="tk-fn">deg</span>(u) - <span class="tk-num">1</span>; <span class="tk-kw">if</span> <span class="tk-fn">deg</span>(u) = <span class="tk-num">1</span>: push u }
   add an edge between the last two leaves
 }
 </code></pre>

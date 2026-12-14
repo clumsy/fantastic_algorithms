@@ -114,32 +114,32 @@ $32$-bit integers. In return, clear and iteration no longer depend on
 $U$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>let dense, sparse be arrays of U integers   # not initialised
-let n = 0
+<pre><code><span class="tk-kw">let</span> dense, sparse be arrays of U integers   <span class="tk-com"># not initialised</span>
+<span class="tk-kw">let</span> n = <span class="tk-num">0</span>
 
-has(x) {
-  let i = sparse[x]
-  return i < n and dense[i] == x             # use an unsigned compare
+<span class="tk-fn">has</span>(x) {
+  <span class="tk-kw">let</span> i = sparse[x]
+  <span class="tk-kw">return</span> i &lt; n <span class="tk-kw">and</span> dense[i] <span class="tk-op">==</span> x             <span class="tk-com"># use an unsigned compare</span>
 }
 
-add(x) {
-  if has(x) then return
-  dense[n] <- x
-  sparse[x] <- n
-  n <- n + 1
+<span class="tk-fn">add</span>(x) {
+  <span class="tk-kw">if</span> <span class="tk-fn">has</span>(x) <span class="tk-kw">then</span> <span class="tk-kw">return</span>
+  dense[n] <span class="tk-op">&lt;-</span> x
+  sparse[x] <span class="tk-op">&lt;-</span> n
+  n <span class="tk-op">&lt;-</span> n + <span class="tk-num">1</span>
 }
 
-delete(x) {
-  if not has(x) then return
-  let i = sparse[x]
-  let last = dense[n - 1]
-  dense[i] <- last                           # fill the hole
-  sparse[last] <- i
-  n <- n - 1
+<span class="tk-fn">delete</span>(x) {
+  <span class="tk-kw">if</span> <span class="tk-kw">not</span> <span class="tk-fn">has</span>(x) <span class="tk-kw">then</span> <span class="tk-kw">return</span>
+  <span class="tk-kw">let</span> i = sparse[x]
+  <span class="tk-kw">let</span> last = dense[n - <span class="tk-num">1</span>]
+  dense[i] <span class="tk-op">&lt;-</span> last                           <span class="tk-com"># fill the hole</span>
+  sparse[last] <span class="tk-op">&lt;-</span> i
+  n <span class="tk-op">&lt;-</span> n - <span class="tk-num">1</span>
 }
 
-clear() {
-  n <- 0
+<span class="tk-fn">clear</span>() {
+  n <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
 }
 </code></pre>
 <p>Making <code>dense</code> an array of (key, value) pairs turns the

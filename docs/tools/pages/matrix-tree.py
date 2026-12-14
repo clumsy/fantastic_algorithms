@@ -71,10 +71,10 @@ $m^{n-1} n^{m-1}$ for $K_{4,5}$.</p>
     L[u][v] -= w; L[v][u] -= w
   }
   delete row 0 and column 0 of L
-  return det(L)          // Gaussian elimination
+  return <a href="../gauss-jordan/index.html">det</a>(L)          # Gaussian elimination
 }
 
-arborescences(G, r):     // directed: u -> v
+arborescences(G, r):     # directed: u -> v
   L[v][v] += w; L[u][v] -= w
   delete row r and column r; return det(L)
 </code></pre>

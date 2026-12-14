@@ -71,18 +71,18 @@ it entered it, through the same nodes.</p>
 computed the area of the union, $0.925$, in $0.29$ seconds in Node.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>union_area(rects) {
-  ys <- sorted distinct y coordinates
-  events <- (x1, +1, y1, y2) and (x2, -1, y1, y2) for each rectangle, sorted by x
-  area <- 0; prev <- first event x
-  for each event (x, d, y1, y2) {
-    area <- area + covered_length() * (x - prev); prev <- x
+<pre><code><span class="tk-fn">union_area</span>(rects) {
+  ys <span class="tk-op">&lt;-</span> sorted distinct y coordinates
+  events <span class="tk-op">&lt;-</span> (x1, +<span class="tk-num">1</span>, y1, y2) <span class="tk-kw">and</span> (x2, -<span class="tk-num">1</span>, y1, y2) <span class="tk-kw">for</span> <span class="tk-kw">each</span> rectangle, sorted by x
+  area <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; prev <span class="tk-op">&lt;-</span> first event x
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> event (x, d, y1, y2) {
+    area <span class="tk-op">&lt;-</span> area + <span class="tk-fn">covered_length</span>() * (x - prev); prev <span class="tk-op">&lt;-</span> x
     add d to the count of the tree nodes tiling [y1, y2)
   }
-  return area
+  <span class="tk-kw">return</span> area
 }
 
-covered(node) = (count(node) > 0) ? length(node) : covered(left) + covered(right)
+<span class="tk-fn">covered</span>(node) = (<span class="tk-fn">count</span>(node) &gt; <span class="tk-num">0</span>) ? <span class="tk-fn">length</span>(node) : <span class="tk-fn">covered</span>(left) + <span class="tk-fn">covered</span>(right)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

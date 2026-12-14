@@ -89,19 +89,19 @@ high frequencies where the eye barely sees it.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>white(n)  = n independent normal samples
-brown(n)  = running sum of white(n)           // or y <- a y + w for a leaky version
+brown(n)  = running sum of white(n)           # or y <- a y + w for a leaky version
 violet(n) = differences of white(n + 1)
 pink_voss(n) {
   rows[0..15] <- random; s <- sum(rows)
   for i in 0..n-1 {
-    k <- number of trailing zero bits of i    // row k changes every 2^(k+1) samples
+    k <- number of trailing zero bits of i    # row k changes every 2^(k+1) samples
     s <- s - rows[k]; rows[k] <- random; s <- s + rows[k]
     output s + random
   }
 }
 spectral(n, beta) {
   for f in 1..n/2: X[f] <- f^(-beta/2) * random amplitude * e^(i random phase); X[n - f] <- conj(X[f])
-  return inverse_fft(X)                       // power ~ 1/f^beta exactly
+  return <a href="../fft/index.html">inverse_fft</a>(X)                       # power ~ 1/f^beta exactly
 }
 </code></pre>
 

@@ -103,21 +103,21 @@ and the bijective Burrows–Wheeler transform is defined by the Lyndon
 factorization.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>duval(s) {
-  let i = 0, factors = []
-  while i < n {
-    let j = i + 1, k = i                 # s[i..j) = w^r · prefix of w, |w| = j - k
-    while j < n and s[k] <= s[j] {
-      if s[k] < s[j] then k <- i         # s[i..j] is now a single Lyndon word
-      else k <- k + 1                    # the repetition continues
-      j <- j + 1
+<pre><code><span class="tk-fn">duval</span>(s) {
+  <span class="tk-kw">let</span> i = <span class="tk-num">0</span>, factors = []
+  <span class="tk-kw">while</span> i &lt; n {
+    <span class="tk-kw">let</span> j = i + <span class="tk-num">1</span>, k = i                 <span class="tk-com"># s[i..j) = w^r · prefix of w, |w| = j - k</span>
+    <span class="tk-kw">while</span> j &lt; n <span class="tk-kw">and</span> s[k] <span class="tk-op">&lt;=</span> s[j] {
+      <span class="tk-kw">if</span> s[k] &lt; s[j] <span class="tk-kw">then</span> k <span class="tk-op">&lt;-</span> i         <span class="tk-com"># s[i..j] is now a single Lyndon word</span>
+      <span class="tk-kw">else</span> k <span class="tk-op">&lt;-</span> k + <span class="tk-num">1</span>                    <span class="tk-com"># the repetition continues</span>
+      j <span class="tk-op">&lt;-</span> j + <span class="tk-num">1</span>
     }
-    while i <= k {                       # output each complete copy of w
-      factors.append(s[i .. i + (j - k)))
-      i <- i + (j - k)
+    <span class="tk-kw">while</span> i <span class="tk-op">&lt;=</span> k {                       <span class="tk-com"># output each complete copy of w</span>
+      factors.<span class="tk-fn">append</span>(s[i .. i + (j - k)))
+      i <span class="tk-op">&lt;-</span> i + (j - k)
     }
   }
-  return factors
+  <span class="tk-kw">return</span> factors
 }
 </code></pre>
 

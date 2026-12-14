@@ -94,7 +94,7 @@ unit in the last place.</p>
   until |step| is tiny
   return x
 }
-safe_newton(f, df, a, b) {            // f(a) < 0 < f(b)
+safe_newton(f, df, a, b) {            # f(a) < 0 < f(b)
   x <- (a + b) / 2
   repeat
     y <- x - f(x) / df(x)

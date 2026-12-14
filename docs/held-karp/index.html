@@ -72,16 +72,16 @@ every vertex. That problem is NP-complete, so an exponential algorithm
 is expected; the point is that $2^n$ is far smaller than $n!$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>held_karp(d) {
-  best[{0}][0] <- 0
-  for S containing 0, in increasing order {
-    for v in S with best[S][v] finite {
-      for w not in S {
-        best[S + w][w] <- min(best[S + w][w], best[S][v] + d(v, w))
+<pre><code><span class="tk-fn">held_karp</span>(d) {
+  best[{<span class="tk-num">0</span>}][<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> S containing <span class="tk-num">0</span>, <span class="tk-kw">in</span> increasing order {
+    <span class="tk-kw">for</span> v <span class="tk-kw">in</span> S with best[S][v] finite {
+      <span class="tk-kw">for</span> w <span class="tk-kw">not</span> <span class="tk-kw">in</span> S {
+        best[S + w][w] <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(best[S + w][w], best[S][v] + <span class="tk-fn">d</span>(v, w))
       }
     }
   }
-  return min over v of best[all][v] + d(v, 0)
+  <span class="tk-kw">return</span> min over v of best[all][v] + <span class="tk-fn">d</span>(v, <span class="tk-num">0</span>)
 }
 </code></pre>
 

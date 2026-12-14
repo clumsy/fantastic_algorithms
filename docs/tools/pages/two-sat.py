@@ -49,7 +49,7 @@ trying all assignments every time.</p>
   comp <- strongly connected components (Tarjan: reverse topological numbering)
   for each variable x {
     if comp(x) = comp(not x) then return unsatisfiable
-    x <- (comp(x) < comp(not x))          // x's component is later in topological order
+    x <- (comp(x) < comp(not x))          # x's component is later in topological order
   }
 }
 </code></pre>

@@ -36,8 +36,8 @@ $\{0, 1, 4, 10, 12, 17\}$ and $\{0, 1, 8, 11, 13, 17\}$ are not mirror images, b
 The demo's code finds both from the distances.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>from_pair_sums(S) {                       // S sorted, n(n-1)/2 sums
-  for k in 2 .. n-1 {                     // guess v1 + v2 = S[k]
+<pre><code>from_pair_sums(S) {                       # S sorted, n(n-1)/2 sums
+  for k in 2 .. n-1 {                     # guess v1 + v2 = S[k]
     v <- [(S[0] + S[1] - S[k]) / 2]; rest <- multiset of S
     while |v| < n {
       x <- min(rest) - v[0]

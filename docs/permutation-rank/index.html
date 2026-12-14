@@ -67,19 +67,19 @@ ranks. Myrvold and Ruskey give a linear-time ranking for a different,
 non-lexicographic order.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>rank(p) {
-  r <- 0; mark all values unused
-  for i in 0 .. n-1 {
-    r <- r + (number of unused values below p[i]) * (n - 1 - i)!
+<pre><code><span class="tk-fn">rank</span>(p) {
+  r <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; mark all values unused
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    r <span class="tk-op">&lt;-</span> r + (number of unused values below p[i]) * (n - <span class="tk-num">1</span> - i)!
     mark p[i] used
   }
-  return r
+  <span class="tk-kw">return</span> r
 }
 
-unrank(n, r) {
-  for i in 0 .. n-1 {
-    let c = r div (n - 1 - i)!; r <- r mod (n - 1 - i)!
-    p[i] <- the c-th smallest unused value; mark it used
+<span class="tk-fn">unrank</span>(n, r) {
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    <span class="tk-kw">let</span> c = r div (n - <span class="tk-num">1</span> - i)!; r <span class="tk-op">&lt;-</span> r mod (n - <span class="tk-num">1</span> - i)!
+    p[i] <span class="tk-op">&lt;-</span> the c-th smallest unused value; mark it used
   }
 }
 </code></pre>

@@ -77,14 +77,14 @@ check a $200$-letter square-free ternary word derived from the
 Thue-Morse sequence.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>squares(s) {
-  if |s| < 2: return
-  u, v <- the two halves of s; squares(u); squares(v)
-  z1 <- Z(reverse u); z2 <- Z(v # u); z3 <- Z(reverse u # reverse v); z4 <- Z(v)
-  for each centre position c {
-    l <- its distance from the boundary (the half-length)
-    k1, k2 <- the two matches around it, from the Z-arrays
-    if k1 + k2 >= l: report the squares for every split l1 in [l - k2, k1]
+<pre><code><span class="tk-fn">squares</span>(s) {
+  <span class="tk-kw">if</span> |s| &lt; <span class="tk-num">2</span>: <span class="tk-kw">return</span>
+  u, v <span class="tk-op">&lt;-</span> the two halves of s; <span class="tk-fn">squares</span>(u); <span class="tk-fn">squares</span>(v)
+  z1 <span class="tk-op">&lt;-</span> <span class="tk-fn">Z</span>(reverse u); z2 <span class="tk-op">&lt;-</span> <span class="tk-fn">Z</span>(v <span class="tk-com"># u); z3 &lt;- Z(reverse u # reverse v); z4 &lt;- Z(v)</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> centre position c {
+    l <span class="tk-op">&lt;-</span> its distance from the boundary (the half-length)
+    k1, k2 <span class="tk-op">&lt;-</span> the two matches around it, from the Z-arrays
+    <span class="tk-kw">if</span> k1 + k2 <span class="tk-op">&gt;=</span> l: report the squares <span class="tk-kw">for</span> every split l1 <span class="tk-kw">in</span> [l - k2, k1]
   }
 }
 </code></pre>

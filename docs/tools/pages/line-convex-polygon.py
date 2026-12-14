@@ -27,9 +27,13 @@ through random points, through corners and along sides gave the same chords as c
 polygon of $100{,}000$ corners took about $20$ ms.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>line_hull(a, b, P) {                      // P convex, counter-clockwise
-  A <- extreme_vertex(P, perp(a - b))      // farthest on one side of the line
-  B <- extreme_vertex(P, perp(b - a))      // farthest on the other
+<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+dot(u, v) = u.x * v.x + u.y * v.y;  perp(v) = (-v.y, v.x)   # v turned a quarter turn left
+extreme_vertex(P, d) = the corner of P with the largest dot(corner, d)   # binary search: The Farthest Vertex
+
+line_hull(a, b, P) {                      # P convex, counter-clockwise
+  A <- extreme_vertex(P, perp(a - b))      # farthest on one side of the line
+  B <- extreme_vertex(P, perp(b - a))      # farthest on the other
   if A and B are on the same side of the line: return miss
   for each chain, from B to A and from A to B {
     binary search the chain for the last corner on B's side

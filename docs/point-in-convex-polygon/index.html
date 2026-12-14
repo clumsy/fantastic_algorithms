@@ -74,15 +74,18 @@ corners and edges as well as at random. A polygon with $100{,}000$
 corners takes at most $18$ comparisons.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>locate(P[0..n-1], q) {              // P convex, counter-clockwise
-  if q is right of ray P0 P1 or left of ray P0 P(n-1): outside
-  lo <- 1; hi <- n - 1
-  while hi - lo > 1 {
-    mid <- (lo + hi) / 2
-    if q is left of (or on) ray P0 P(mid): lo <- mid else hi <- mid
+<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
+<span class="tk-fn">cross</span>(a, b, c) = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)   <span class="tk-com"># &gt; 0: c left of a -&gt; b</span>
+
+<span class="tk-fn">locate</span>(P[<span class="tk-num">0</span>..n-<span class="tk-num">1</span>], q) {              <span class="tk-com"># P convex, counter-clockwise</span>
+  <span class="tk-kw">if</span> q is right of ray P0 P1 <span class="tk-kw">or</span> left of ray P0 <span class="tk-fn">P</span>(n-<span class="tk-num">1</span>): outside
+  lo <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; hi <span class="tk-op">&lt;-</span> n - <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> hi - lo &gt; <span class="tk-num">1</span> {
+    mid <span class="tk-op">&lt;-</span> (lo + hi) / <span class="tk-num">2</span>
+    <span class="tk-kw">if</span> q is left of (<span class="tk-kw">or</span> on) ray P0 <span class="tk-fn">P</span>(mid): lo <span class="tk-op">&lt;-</span> mid <span class="tk-kw">else</span> hi <span class="tk-op">&lt;-</span> mid
   }
-  c <- cross(P(lo), P(lo+1), q)
-  return inside if c > 0, boundary if c = 0 (or on the edges at P0), outside if c < 0
+  c <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(<span class="tk-fn">P</span>(lo), <span class="tk-fn">P</span>(lo+<span class="tk-num">1</span>), q)
+  <span class="tk-kw">return</span> inside <span class="tk-kw">if</span> c &gt; <span class="tk-num">0</span>, boundary <span class="tk-kw">if</span> c = <span class="tk-num">0</span> (<span class="tk-kw">or</span> on the edges at P0), outside <span class="tk-kw">if</span> c &lt; <span class="tk-num">0</span>
 }
 </code></pre>
 

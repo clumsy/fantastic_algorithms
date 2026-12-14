@@ -84,15 +84,15 @@ Ramanujan's congruences: $5$ divides $p(5k + 4)$, $7$ divides $p(7k + 5)$
 and $11$ divides $p(11k + 6)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>partitions(N) {
-  p[0] <- 1
-  for n = 1 .. N {
-    p[n] <- 0
-    for k = 1, 2, ... while k(3k-1)/2 <= n {
-      s <- +1 if k odd else -1
-      p[n] += s p[n - k(3k-1)/2]
-      if k(3k+1)/2 <= n:
-        p[n] += s p[n - k(3k+1)/2]
+<pre><code><span class="tk-fn">partitions</span>(N) {
+  p[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> n = <span class="tk-num">1</span> .. N {
+    p[n] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+    <span class="tk-kw">for</span> k = <span class="tk-num">1</span>, <span class="tk-num">2</span>, ... <span class="tk-kw">while</span> k * (<span class="tk-num">3</span> * k - <span class="tk-num">1</span>) / <span class="tk-num">2</span> <span class="tk-op">&lt;=</span> n {
+      s <span class="tk-op">&lt;-</span> +<span class="tk-num">1</span> <span class="tk-kw">if</span> k odd <span class="tk-kw">else</span> -<span class="tk-num">1</span>
+      p[n] += s * p[n - k * (<span class="tk-num">3</span> * k - <span class="tk-num">1</span>) / <span class="tk-num">2</span>]
+      <span class="tk-kw">if</span> k * (<span class="tk-num">3</span> * k + <span class="tk-num">1</span>) / <span class="tk-num">2</span> <span class="tk-op">&lt;=</span> n:
+        p[n] += s * p[n - k * (<span class="tk-num">3</span> * k + <span class="tk-num">1</span>) / <span class="tk-num">2</span>]
     }
   }
 }

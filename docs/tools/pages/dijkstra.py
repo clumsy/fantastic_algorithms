@@ -75,12 +75,12 @@ graph of $200{,}000$ vertices and $800{,}000$ edges the heap version took
 well under a second in Node.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dijkstra(G, s) {                    // all weights >= 0
+<pre><code>dijkstra(G, s) {                    # all weights >= 0
   dist(v) <- infinity for all v; dist(s) <- 0
   H <- min-heap containing (0, s)
   while H not empty {
     (d, u) <- pop H
-    if u is settled: continue       // a stale entry
+    if u is settled: continue       # a stale entry
     settle u
     for each edge u -> v of weight w {
       if d + w < dist(v) {

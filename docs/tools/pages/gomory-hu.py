@@ -65,7 +65,7 @@ pairs.</p>
   parent(v) <- 0 for all v
   for s in 1 .. n-1 {
     let t = parent(s)
-    let (w, S) = min_cut(G, s, t)      // weight and the s side
+    let (w, S) = <a href="../dinic/index.html">min_cut</a>(G, s, t)      # weight and the s side
     weight(s) <- w
     for v != s with v in S and parent(v) = t: parent(v) <- s
     if parent(t) in S {

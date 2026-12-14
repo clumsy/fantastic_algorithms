@@ -84,18 +84,18 @@ href="../weighted-reservoir/index.html">weighted reservoir
 sampling</a>, with a different key and an estimator attached.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>priority_sample(stream, k) {
-  heap <- empty min-heap on q
-  for each item (key, w) {
-    let q = w / uniform(0, 1]
-    if size(heap) < k + 1 then push (key, w, q)
-    else if q > min(heap).q then replace min with (key, w, q)
+<pre><code><span class="tk-fn">priority_sample</span>(stream, k) {
+  heap <span class="tk-op">&lt;-</span> empty min-heap on q
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> item (key, w) {
+    <span class="tk-kw">let</span> q = w / <span class="tk-fn">uniform</span>(<span class="tk-num">0</span>, <span class="tk-num">1</span>]
+    <span class="tk-kw">if</span> <span class="tk-fn">size</span>(heap) &lt; k + <span class="tk-num">1</span> <span class="tk-kw">then</span> push (key, w, q)
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> q &gt; <span class="tk-fn">min</span>(heap).q <span class="tk-kw">then</span> replace min with (key, w, q)
   }
-  let tau = min(heap).q; remove it
-  return each remaining item with estimate max(w, tau)
+  <span class="tk-kw">let</span> tau = <span class="tk-fn">min</span>(heap).q; remove it
+  <span class="tk-kw">return</span> <span class="tk-kw">each</span> remaining item with estimate <span class="tk-fn">max</span>(w, tau)
 }
 
-estimate(subset) = sum of estimates of the sampled items in the subset
+<span class="tk-fn">estimate</span>(subset) = sum of estimates of the sampled items <span class="tk-kw">in</span> the subset
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

@@ -79,14 +79,14 @@ Largest-coin-first was optimal for every amount up to $1{,}000$ with euro
 and US coins.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>smith(jobs) = sort jobs by p / w      // compare p_i w_j < p_j w_i, no division
-jackson(jobs) = sort jobs by d        // earliest due date first
+<pre><code>smith(jobs) = sort jobs by p / w      # compare p_i w_j < p_j w_i, no division
+jackson(jobs) = sort jobs by d        # earliest due date first
 
-// the exchange: swapping neighbours i, j changes the cost by w_i p_j - w_j p_i
+# the exchange: swapping neighbours i, j changes the cost by w_i p_j - w_j p_i
 improve(order) {
   repeat until no change:
     for each neighbouring pair (i, j) in order:
-      if p_j w_i < p_i w_j: swap i and j     // never raises the cost
+      if p_j * w_i < p_i * w_j: swap i and j     # never raises the cost
 }
 </code></pre>
 

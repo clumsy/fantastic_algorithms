@@ -128,20 +128,20 @@ Hull-Dobell's conditions against brute force for all moduli up to $2^{12}$, jump
 stepping, and RANDU's plane equation on $30{,}000$ consecutive triples.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>xoshiro128ss(s[0..3]) {               // 32-bit words, not all zero
-  result <- rotl(s[1] * 5, 7) * 9      // the scrambler
-  t <- s[1] << 9
-  s[2] ^= s[0]; s[3] ^= s[1]; s[1] ^= s[2]; s[0] ^= s[3]
-  s[2] ^= t; s[3] <- rotl(s[3], 11)    // the linear step
-  return result
+<pre><code><span class="tk-fn">xoshiro128ss</span>(s[<span class="tk-num">0</span>..<span class="tk-num">3</span>]) {               <span class="tk-com"># 32-bit words, not all zero</span>
+  result <span class="tk-op">&lt;-</span> <span class="tk-fn">rotl</span>(s[<span class="tk-num">1</span>] * <span class="tk-num">5</span>, <span class="tk-num">7</span>) * <span class="tk-num">9</span>      <span class="tk-com"># the scrambler</span>
+  t <span class="tk-op">&lt;-</span> s[<span class="tk-num">1</span>] &lt;&lt; <span class="tk-num">9</span>
+  s[<span class="tk-num">2</span>] ^= s[<span class="tk-num">0</span>]; s[<span class="tk-num">3</span>] ^= s[<span class="tk-num">1</span>]; s[<span class="tk-num">1</span>] ^= s[<span class="tk-num">2</span>]; s[<span class="tk-num">0</span>] ^= s[<span class="tk-num">3</span>]
+  s[<span class="tk-num">2</span>] ^= t; s[<span class="tk-num">3</span>] <span class="tk-op">&lt;-</span> <span class="tk-fn">rotl</span>(s[<span class="tk-num">3</span>], <span class="tk-num">11</span>)    <span class="tk-com"># the linear step</span>
+  <span class="tk-kw">return</span> result
 }
-bounded(n) {                          // uniform in [0, n), Lemire
-  x <- next(); m <- x * n             // 64-bit product
-  if low32(m) < n {
-    t <- (2^32 - n) mod n
-    while low32(m) < t { x <- next(); m <- x * n }
+<span class="tk-fn">bounded</span>(n) {                          <span class="tk-com"># uniform in [0, n), Lemire</span>
+  x <span class="tk-op">&lt;-</span> <span class="tk-fn">next</span>(); m <span class="tk-op">&lt;-</span> x * n             <span class="tk-com"># 64-bit product</span>
+  <span class="tk-kw">if</span> <span class="tk-fn">low32</span>(m) &lt; n {
+    t <span class="tk-op">&lt;-</span> (<span class="tk-num">2</span>^<span class="tk-num">32</span> - n) mod n
+    <span class="tk-kw">while</span> <span class="tk-fn">low32</span>(m) &lt; t { x <span class="tk-op">&lt;-</span> <span class="tk-fn">next</span>(); m <span class="tk-op">&lt;-</span> x * n }
   }
-  return high32(m)
+  <span class="tk-kw">return</span> <span class="tk-fn">high32</span>(m)
 }
 </code></pre>
 

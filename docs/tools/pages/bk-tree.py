@@ -41,7 +41,7 @@ method, which stores every word with each single character deleted, can be faste
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>insert(node, w) {
   d <- dist(w, node.word)
-  if d = 0: return                        // already there
+  if d = 0: return                        # already there
   if node has a child on edge d: insert(that child, w)
   else: add w as the child of node on edge d
 }

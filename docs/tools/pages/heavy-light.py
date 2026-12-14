@@ -58,7 +58,7 @@ query(u, v) {
     u <- parent[head[u]]
   }
   if depth[u] > depth[v]: swap u, v
-  combine segment_tree.query(pos[u], pos[v])          // u is the lowest common ancestor
+  combine segment_tree.query(pos[u], pos[v])          # u is the lowest common ancestor
 }
 </code></pre>
 

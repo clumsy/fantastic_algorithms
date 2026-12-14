@@ -89,17 +89,17 @@ $7$ vertices, $12$ edges and capacities from $0$ to $3$, half with
 weights, it agreed with a brute-force search over all subsets of edges.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>b_matching(G, b, w) {
-  H <- empty graph
-  for each v: add copies v_1 .. v_b(v)
-  for each edge uv {
-    add x, y and edge xy, weight 4 w(uv)
-    x -- each copy of u, weight 3 w(uv)
-    y -- each copy of v, weight 3 w(uv)
+<pre><code><span class="tk-fn">b_matching</span>(G, b, w) {
+  H <span class="tk-op">&lt;-</span> empty graph
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> v: add copies v_1 .. <span class="tk-fn">v_b</span>(v)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge uv {
+    add x, y <span class="tk-kw">and</span> edge xy, weight <span class="tk-num">4</span> * <span class="tk-fn">w</span>(uv)
+    x -- <span class="tk-kw">each</span> copy of u, weight <span class="tk-num">3</span> * <span class="tk-fn">w</span>(uv)
+    y -- <span class="tk-kw">each</span> copy of v, weight <span class="tk-num">3</span> * <span class="tk-fn">w</span>(uv)
   }
-  M <- max_weight_matching(H)
-  return { uv : x and y both matched
-               to copies in M }
+  M <span class="tk-op">&lt;-</span> <a href="../weighted-matching/index.html">max_weight_matching</a>(H)
+  <span class="tk-kw">return</span> { uv : x <span class="tk-kw">and</span> y both matched
+               to copies <span class="tk-kw">in</span> M }
 }
 </code></pre>
 

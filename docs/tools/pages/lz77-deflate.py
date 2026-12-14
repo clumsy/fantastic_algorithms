@@ -83,10 +83,10 @@ transform</a> finds matches that a window never sees.</p>
     } else { emit literal data[i]; insert i; i <- i + 1 }
   }
 }
-expand(tokens) {                    // the whole decoder, before Huffman
+expand(tokens) {                    # the whole decoder, before Huffman
   for t in tokens:
     if t is a literal: append t
-    else: repeat len times: append out[len(out) - dist]    // may overlap itself
+    else: repeat len times: append out[len(out) - dist]    # may overlap itself
 }
 </code></pre>
 

@@ -108,24 +108,24 @@ hash functions.</p>
 Mitzenmacher showed that two hashes are enough: $g_i(x) = h_1(x) + i
 \cdot h_2(x) \bmod m$ gives the same asymptotic false positive
 rate.</p>
-<pre><code>let bits be an array of m zeros
+<pre><code><span class="tk-kw">let</span> bits be an array of m zeros
 
-positions(x) {
-  let a = h1(x)
-  let b = h2(x)
-  return [(a + i * b) mod m for i in 0 .. k-1]
+<span class="tk-fn">positions</span>(x) {
+  <span class="tk-kw">let</span> a = <span class="tk-fn">h1</span>(x)
+  <span class="tk-kw">let</span> b = <span class="tk-fn">h2</span>(x)
+  <span class="tk-kw">return</span> [(a + i * b) mod m <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. k-<span class="tk-num">1</span>]
 }
 
-add(x) {
-  for each p in positions(x)
-    bits[p] <- 1
+<span class="tk-fn">add</span>(x) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> p <span class="tk-kw">in</span> <span class="tk-fn">positions</span>(x)
+    bits[p] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
 }
 
-contains(x) {
-  for each p in positions(x)
-    if bits[p] == 0 then
-      return false      # definitely absent
-  return true           # probably present
+<span class="tk-fn">contains</span>(x) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> p <span class="tk-kw">in</span> <span class="tk-fn">positions</span>(x)
+    <span class="tk-kw">if</span> bits[p] <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">then</span>
+      <span class="tk-kw">return</span> false      <span class="tk-com"># definitely absent</span>
+  <span class="tk-kw">return</span> true           <span class="tk-com"># probably present</span>
 }
 </code></pre>
 

@@ -62,9 +62,9 @@ high-dimensional points are. A $1 \pm \varepsilon$ error is then larger than the
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>jl_project(points x_1..x_n in R^d, eps) {
-  k <- ceil(4 ln n / (eps^2/2 - eps^3/3))
-  A <- k x d matrix of independent N(0, 1/k) entries     // or random signs / sqrt(k)
-  return A x_1, ..., A x_n                               // O(n k d)
+  k <- ceil(4 * ln n / (eps^2/2 - eps^3/3))
+  A <- k x d matrix of independent N(0, 1/k) entries     # or random signs / sqrt(k)
+  return A * x_1, ..., A * x_n                               # O(n k d)
 }
 </code></pre>
 

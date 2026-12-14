@@ -40,7 +40,10 @@ only $35$, since the hull of random points in a polygon grows only
 logarithmically.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>convex_hull(points) {
+<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+cross(a, b, c) = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)   # > 0: a, b, c turn left
+
+convex_hull(points) {
   sort points by (x, y)
   lower <- []
   for p in points {

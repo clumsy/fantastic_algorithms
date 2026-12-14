@@ -114,28 +114,32 @@ halves would be wrong, because the cross product only says which way is shorter 
 smaller.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dot(u, v)   = u.x v.x + u.y v.y
-cross(u, v) = u.x v.y - u.y v.x
-orient(a, b, c) = sign(cross(b - a, c - a))        // +1 left, -1 right, 0 collinear
+<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
+<span class="tk-fn">dot</span>(u, v)   = u.x * v.x + u.y * v.y
+<span class="tk-fn">cross</span>(u, v) = u.x * v.y - u.y * v.x
+<span class="tk-fn">orient</span>(a, b, c) = <span class="tk-fn">sign</span>(<span class="tk-fn">cross</span>(b - a, c - a))        <span class="tk-com"># +1 left, -1 right, 0 collinear</span>
+<span class="tk-fn">on_segment</span>(a, b, p) = <span class="tk-fn">orient</span>(a, b, p) = <span class="tk-num">0</span> <span class="tk-kw">and</span> <span class="tk-fn">min</span>(a.x, b.x) <span class="tk-op">&lt;=</span> p.x <span class="tk-op">&lt;=</span> <span class="tk-fn">max</span>(a.x, b.x)
+                                         <span class="tk-kw">and</span> <span class="tk-fn">min</span>(a.y, b.y) <span class="tk-op">&lt;=</span> p.y <span class="tk-op">&lt;=</span> <span class="tk-fn">max</span>(a.y, b.y)
+<span class="tk-fn">clamp</span>(v, lo, hi) = <span class="tk-fn">min</span>(<span class="tk-fn">max</span>(v, lo), hi)
 
-line_intersection(p, r, q, s) {                    // lines p + t r and q + u s
-  d <- cross(r, s)
-  if d = 0: parallel (the same line if cross(q - p, r) = 0)
-  t <- cross(q - p, s) / d
-  return p + t r
+<span class="tk-fn">line_intersection</span>(p, r, q, s) {                    <span class="tk-com"># lines p + t * r and q + u * s</span>
+  d <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(r, s)
+  <span class="tk-kw">if</span> d = <span class="tk-num">0</span>: parallel (the same line <span class="tk-kw">if</span> <span class="tk-fn">cross</span>(q - p, r) = <span class="tk-num">0</span>)
+  t <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(q - p, s) / d
+  <span class="tk-kw">return</span> p + t * r
 }
 
-segments_intersect(a, b, c, d) {
-  o1 <- orient(a, b, c); o2 <- orient(a, b, d)
-  o3 <- orient(c, d, a); o4 <- orient(c, d, b)
-  if o1 o2 < 0 and o3 o4 < 0: return true          // a proper crossing
-  return on_segment(a, b, c) or on_segment(a, b, d)
-      or on_segment(c, d, a) or on_segment(c, d, b)
+<span class="tk-fn">segments_intersect</span>(a, b, c, d) {
+  o1 <span class="tk-op">&lt;-</span> <span class="tk-fn">orient</span>(a, b, c); o2 <span class="tk-op">&lt;-</span> <span class="tk-fn">orient</span>(a, b, d)
+  o3 <span class="tk-op">&lt;-</span> <span class="tk-fn">orient</span>(c, d, a); o4 <span class="tk-op">&lt;-</span> <span class="tk-fn">orient</span>(c, d, b)
+  <span class="tk-kw">if</span> o1 * o2 &lt; <span class="tk-num">0</span> <span class="tk-kw">and</span> o3 * o4 &lt; <span class="tk-num">0</span>: <span class="tk-kw">return</span> true          <span class="tk-com"># a proper crossing</span>
+  <span class="tk-kw">return</span> <span class="tk-fn">on_segment</span>(a, b, c) <span class="tk-kw">or</span> <span class="tk-fn">on_segment</span>(a, b, d)
+      <span class="tk-kw">or</span> <span class="tk-fn">on_segment</span>(c, d, a) <span class="tk-kw">or</span> <span class="tk-fn">on_segment</span>(c, d, b)
 }
 
-dist_to_segment(a, b, p) {
-  t <- clamp(dot(p - a, b - a) / dot(b - a, b - a), 0, 1)
-  return |p - (a + t (b - a))|
+<span class="tk-fn">dist_to_segment</span>(a, b, p) {
+  t <span class="tk-op">&lt;-</span> <span class="tk-fn">clamp</span>(<span class="tk-fn">dot</span>(p - a, b - a) / <span class="tk-fn">dot</span>(b - a, b - a), <span class="tk-num">0</span>, <span class="tk-num">1</span>)
+  <span class="tk-kw">return</span> |p - (a + t * (b - a))|
 }
 </code></pre>
 

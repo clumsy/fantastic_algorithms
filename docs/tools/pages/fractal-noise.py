@@ -54,17 +54,21 @@ sides of each cell edge. Its fBm increments grew as the distance grew,
 and less steeply with a larger gain, the rougher setting.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>noise(x, y) {
+<pre><code>dot(u, v) = u.x * v.x + u.y * v.y
+lerp(a, b, t) = a + t * (b - a)
+fade(t) = t^3 * (t * (6 * t - 15) + 10)      # smooth step: flat at 0 and 1
+
+noise(x, y) {
   X, Y <- floor(x), floor(y); u, v <- x - X, y - Y
   for each corner (i, j) in {0,1}^2:
     g <- gradient[hash(X + i, Y + j)]
-    n[i][j] <- g . (u - i, v - j)
+    n[i][j] <- dot(g, (u - i, v - j))
   a <- lerp(n[0][0], n[1][0], fade(u))
   b <- lerp(n[0][1], n[1][1], fade(u))
   return lerp(a, b, fade(v))
 }
 
-fbm(x, y) = sum over o of g^o noise(2^o x, 2^o y)
+fbm(x, y) = sum over o of g^o * noise(2^o * x, 2^o * y)
 </code></pre>
 
 <h3 id="demo">Demo</h3>

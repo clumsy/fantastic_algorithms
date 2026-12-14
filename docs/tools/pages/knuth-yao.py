@@ -61,7 +61,7 @@ than $16$ bits.</p>
 <pre><code>fast_dice_roller(n) {
   v <- 1; c <- 0
   loop {
-    v <- 2v; c <- 2c + bit()
+    v <- 2 * v; c <- 2 * c + bit()
     if v >= n {
       if c < n: return c
       v <- v - n; c <- c - n
@@ -69,12 +69,12 @@ than $16$ bits.</p>
   }
 }
 
-knuth_yao(w) {            // S = sum of w
+knuth_yao(w) {            # S = sum of w
   r <- w; d <- 0
   loop {
-    d <- 2d + bit()
+    d <- 2 * d + bit()
     for i = 1 .. m {
-      r[i] <- 2 r[i]       // next digit of w[i]/S
+      r[i] <- 2 * r[i]       # next digit of w[i]/S
       if r[i] >= S {
         r[i] <- r[i] - S
         if d = 0: return i

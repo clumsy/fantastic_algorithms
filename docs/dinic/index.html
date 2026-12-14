@@ -78,24 +78,24 @@ network of $2{,}000$ vertices and $20{,}000$ edges with capacities up to
 $100$ needed $3$ phases and $6$ milliseconds.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>max_flow(s, t) {
-  flow <- 0
-  while bfs labels t with a level {           // levels of the residual graph
-    ptr(v) <- first edge of v, for every v
-    while (f = push(s, infinity)) > 0: flow <- flow + f
+<pre><code><span class="tk-fn">max_flow</span>(s, t) {
+  flow <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> bfs labels t with a level {           <span class="tk-com"># levels of the residual graph</span>
+    <span class="tk-fn">ptr</span>(v) <span class="tk-op">&lt;-</span> first edge of v, <span class="tk-kw">for</span> every v
+    <span class="tk-kw">while</span> (f = <span class="tk-fn">push</span>(s, infinity)) &gt; <span class="tk-num">0</span>: flow <span class="tk-op">&lt;-</span> flow + f
   }
-  return flow
+  <span class="tk-kw">return</span> flow
 }
 
-push(v, f) {
-  if v = t then return f
-  for e = (v, w) from ptr(v) onwards, advancing ptr(v) {
-    if cap(e) > 0 and level(w) = level(v) + 1 {
-      let d = push(w, min(f, cap(e)))
-      if d > 0 { cap(e) -= d; cap(reverse e) += d; return d }
+<span class="tk-fn">push</span>(v, f) {
+  <span class="tk-kw">if</span> v = t <span class="tk-kw">then</span> <span class="tk-kw">return</span> f
+  <span class="tk-kw">for</span> e = (v, w) from <span class="tk-fn">ptr</span>(v) onwards, advancing <span class="tk-fn">ptr</span>(v) {
+    <span class="tk-kw">if</span> <span class="tk-fn">cap</span>(e) &gt; <span class="tk-num">0</span> <span class="tk-kw">and</span> <span class="tk-fn">level</span>(w) = <span class="tk-fn">level</span>(v) + <span class="tk-num">1</span> {
+      <span class="tk-kw">let</span> d = <span class="tk-fn">push</span>(w, <span class="tk-fn">min</span>(f, <span class="tk-fn">cap</span>(e)))
+      <span class="tk-kw">if</span> d &gt; <span class="tk-num">0</span> { <span class="tk-fn">cap</span>(e) -= d; <span class="tk-fn">cap</span>(reverse e) += d; <span class="tk-kw">return</span> d }
     }
   }
-  return 0
+  <span class="tk-kw">return</span> <span class="tk-num">0</span>
 }
 </code></pre>
 

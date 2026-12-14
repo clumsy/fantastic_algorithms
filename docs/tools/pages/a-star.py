@@ -44,7 +44,7 @@ average in the demo's tests.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>a_star(start, goal, h) {
-  g(start) <- 0; open <- {start}            // a priority queue by f = g + h
+  g(start) <- 0; open <- {start}            # a priority queue by f = g + h
   while open is not empty {
     u <- pop the cell with the smallest g(u) + h(u)
     if u = goal then return g(u) and the path by the parent links

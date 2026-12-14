@@ -40,13 +40,16 @@ brute-force check of contained corners and crossing edges, on $2000$
 random pairs.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>minkowski(P, Q) {                 // convex, counter-clockwise
+<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+cross(u, v) = u.x * v.y - u.y * v.x       # > 0: v turns left from u
+
+minkowski(P, Q) {                 # convex, counter-clockwise
   rotate P and Q to start at their lowest corner
   i <- 0; j <- 0
   while i < |P| or j < |Q| {
     output P[i] + Q[j]
     c <- cross(edge P[i] -> P[i+1], edge Q[j] -> Q[j+1])
-    if c >= 0: i <- i + 1          // P's edge turns less (or they are parallel)
+    if c >= 0: i <- i + 1          # P's edge turns less (or they are parallel)
     if c <= 0: j <- j + 1
   }
 }

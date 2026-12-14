@@ -60,7 +60,7 @@ $n = 71$ on. The tests check every claim here against brute-force
 search of the game.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>grundy(p) {                        // memoised over positions
+<pre><code>grundy(p) {                        # memoised over positions
   return mex { grundy(q) : q a move from p }
 }
 

@@ -60,19 +60,19 @@ shows the greedy choice is optimal. The tests confirm it against all subsets of 
 disjoint intervals, a duality between packing and covering that the same greedy proves.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>sweep(intervals) {
-  E <- (l, +1) and (r, -1) for every [l, r], sorted by position, +1 first at ties
-  count <- 0
-  for (x, d) in E {
-    if d = +1 and count = 0: start <- x               // a merged piece begins
-    count <- count + d; depth <- max(depth, count)
-    if d = -1 and count = 0: output [start, x]          // and ends; length += x - start
+<pre><code><span class="tk-fn">sweep</span>(intervals) {
+  E <span class="tk-op">&lt;-</span> (l, +<span class="tk-num">1</span>) <span class="tk-kw">and</span> (r, -<span class="tk-num">1</span>) <span class="tk-kw">for</span> every [l, r], sorted by position, +<span class="tk-num">1</span> first at ties
+  count <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> (x, d) <span class="tk-kw">in</span> E {
+    <span class="tk-kw">if</span> d = +<span class="tk-num">1</span> <span class="tk-kw">and</span> count = <span class="tk-num">0</span>: start <span class="tk-op">&lt;-</span> x               <span class="tk-com"># a merged piece begins</span>
+    count <span class="tk-op">&lt;-</span> count + d; depth <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(depth, count)
+    <span class="tk-kw">if</span> d = -<span class="tk-num">1</span> <span class="tk-kw">and</span> count = <span class="tk-num">0</span>: output [start, x]          <span class="tk-com"># and ends; length += x - start</span>
   }
 }
 
-stab(intervals) {
-  sort by right end; last <- -infinity
-  for [l, r]: if l > last: last <- r; output r
+<span class="tk-fn">stab</span>(intervals) {
+  sort by right <span class="tk-kw">end</span>; last <span class="tk-op">&lt;-</span> -infinity
+  <span class="tk-kw">for</span> [l, r]: <span class="tk-kw">if</span> l &gt; last: last <span class="tk-op">&lt;-</span> r; output r
 }
 </code></pre>
 

@@ -85,15 +85,15 @@ standard second example; the sum of the counts of a range, as here,
 satisfies the inequality with equality.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>optimal_bst(w[0..n-1]) {
-  C(i, i) <- 0;  C(i, i+1) <- w[i];  root(i, i+1) <- i
-  for len in 2 .. n, for i in 0 .. n - len {
-    j <- i + len
-    for r in root(i, j-1) .. root(i+1, j):       // Knuth: the only roots to try
-      keep the r with the smallest C(i, r) + C(r+1, j)
-    C(i, j) <- that minimum + W(i, j); root(i, j) <- its r
+<pre><code><span class="tk-fn">optimal_bst</span>(w[<span class="tk-num">0</span>..n-<span class="tk-num">1</span>]) {
+  <span class="tk-fn">C</span>(i, i) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>;  <span class="tk-fn">C</span>(i, i+<span class="tk-num">1</span>) <span class="tk-op">&lt;-</span> w[i];  <span class="tk-fn">root</span>(i, i+<span class="tk-num">1</span>) <span class="tk-op">&lt;-</span> i
+  <span class="tk-kw">for</span> len <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n, <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n - len {
+    j <span class="tk-op">&lt;-</span> i + len
+    <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-fn">root</span>(i, j-<span class="tk-num">1</span>) .. <span class="tk-fn">root</span>(i+<span class="tk-num">1</span>, j):       <span class="tk-com"># Knuth: the only roots to try</span>
+      keep the r with the smallest <span class="tk-fn">C</span>(i, r) + <span class="tk-fn">C</span>(r+<span class="tk-num">1</span>, j)
+    <span class="tk-fn">C</span>(i, j) <span class="tk-op">&lt;-</span> that minimum + <span class="tk-fn">W</span>(i, j); <span class="tk-fn">root</span>(i, j) <span class="tk-op">&lt;-</span> its r
   }
-  return C(0, n), and the tree from the root table
+  <span class="tk-kw">return</span> <span class="tk-fn">C</span>(<span class="tk-num">0</span>, n), <span class="tk-kw">and</span> the tree from the root table
 }
 </code></pre>
 

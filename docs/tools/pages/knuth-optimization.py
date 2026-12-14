@@ -51,7 +51,7 @@ with the cubic DP on random inputs as the tests here do.</p>
   for i: dp[i][i + 1] <- 0; opt[i][i + 1] <- i + 1
   for len in 2 .. n, i in 0 .. n - len {
     j <- i + len
-    for k in opt[i][j - 1] .. opt[i + 1][j]:        // the window, not i + 1 .. j - 1
+    for k in opt[i][j - 1] .. opt[i + 1][j]:        # the window, not i + 1 .. j - 1
       keep the k minimising dp[i][k] + dp[k][j]
     dp[i][j] <- that minimum + C(i, j); opt[i][j] <- k
   }

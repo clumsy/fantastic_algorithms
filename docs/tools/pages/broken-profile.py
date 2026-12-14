@@ -53,14 +53,14 @@ draws its tilings.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>tilings(w, h) {
-  dp <- { 0: 1 }                                   // profile mask -> number of ways
+  dp <- { 0: 1 }                                   # profile mask -> number of ways
   for each cell (x, y) in row order {
     next <- {}
     for (mask, ways) in dp {
-      if bit x of mask: next[mask without bit x] += ways          // covered from above
+      if bit x of mask: next[mask without bit x] += ways          # covered from above
       else {
-        if y + 1 < h: next[mask with bit x] += ways                 // vertical domino
-        if x + 1 < w and not bit x + 1: next[mask with bit x + 1] += ways   // horizontal domino
+        if y + 1 < h: next[mask with bit x] += ways                 # vertical domino
+        if x + 1 < w and not bit x + 1: next[mask with bit x + 1] += ways   # horizontal domino
       }
     }
     dp <- next

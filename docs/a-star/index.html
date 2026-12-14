@@ -77,17 +77,17 @@ walls, Dijkstra's algorithm expanded $2.6$ times as many cells as A* on
 average in the demo's tests.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>a_star(start, goal, h) {
-  g(start) <- 0; open <- {start}            // a priority queue by f = g + h
-  while open is not empty {
-    u <- pop the cell with the smallest g(u) + h(u)
-    if u = goal then return g(u) and the path by the parent links
-    for each neighbour v of u with g(u) + cost(u, v) < g(v) {
-      g(v) <- g(u) + cost(u, v); parent(v) <- u
-      push v with priority g(v) + h(v)
+<pre><code><span class="tk-fn">a_star</span>(start, goal, h) {
+  <span class="tk-fn">g</span>(start) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; open <span class="tk-op">&lt;-</span> {start}            <span class="tk-com"># a priority queue by f = g + h</span>
+  <span class="tk-kw">while</span> open is <span class="tk-kw">not</span> empty {
+    u <span class="tk-op">&lt;-</span> pop the cell with the smallest <span class="tk-fn">g</span>(u) + <span class="tk-fn">h</span>(u)
+    <span class="tk-kw">if</span> u = goal <span class="tk-kw">then</span> <span class="tk-kw">return</span> <span class="tk-fn">g</span>(u) <span class="tk-kw">and</span> the path by the parent links
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbour v of u with <span class="tk-fn">g</span>(u) + <span class="tk-fn">cost</span>(u, v) &lt; <span class="tk-fn">g</span>(v) {
+      <span class="tk-fn">g</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">g</span>(u) + <span class="tk-fn">cost</span>(u, v); <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> u
+      push v with priority <span class="tk-fn">g</span>(v) + <span class="tk-fn">h</span>(v)
     }
   }
-  return "unreachable"
+  <span class="tk-kw">return</span> <span class="tk-str">"unreachable"</span>
 }
 </code></pre>
 

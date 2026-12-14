@@ -109,24 +109,24 @@ is already correct.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <p>This is Algorithm R, as described by Vitter (who credits Alan
 Waterman):</p>
-<pre><code>let R be an array of k slots
-let i = 0
+<pre><code><span class="tk-kw">let</span> R be an array of k slots
+<span class="tk-kw">let</span> i = <span class="tk-num">0</span>
 
-for each x in stream {
-  i <- i + 1
+<span class="tk-kw">for</span> <span class="tk-kw">each</span> x <span class="tk-kw">in</span> stream {
+  i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>
 
-  if i <= k then
-    # still filling: keep everything
-    R[i] <- x
-  else {
-    # x is admitted with probability k / i
-    let j = random integer in [1, i]
-    if j <= k then
-      R[j] <- x
+  <span class="tk-kw">if</span> i <span class="tk-op">&lt;=</span> k <span class="tk-kw">then</span>
+    <span class="tk-com"># still filling: keep everything</span>
+    R[i] <span class="tk-op">&lt;-</span> x
+  <span class="tk-kw">else</span> {
+    <span class="tk-com"># x is admitted with probability k / i</span>
+    <span class="tk-kw">let</span> j = random integer <span class="tk-kw">in</span> [<span class="tk-num">1</span>, i]
+    <span class="tk-kw">if</span> j <span class="tk-op">&lt;=</span> k <span class="tk-kw">then</span>
+      R[j] <span class="tk-op">&lt;-</span> x
   }
 }
 
-return R
+<span class="tk-kw">return</span> R
 </code></pre>
 <p>The cost is one random number per item after the first $k$, and
 $O(k)$ space. If the stream has fewer than $k$ items, $R$ simply
@@ -148,17 +148,17 @@ algorithm skips $2$, $4$ and $7$ items, examining only items $6$, $11$
 and $19$. The skip lengths are geometric with a parameter $W$ that
 shrinks after each admission:</p>
 <pre><code>fill R with the first k items
-let W = exp(log(random()) / k)
-let i = k
+<span class="tk-kw">let</span> W = <span class="tk-fn">exp</span>(<span class="tk-fn">log</span>(<span class="tk-fn">random</span>()) / k)
+<span class="tk-kw">let</span> i = k
 
-loop {
-  # number of items to pass over before the next admission
-  i <- i + floor(log(random()) / log(1 - W)) + 1
-  if stream has no item i then
-    break
+<span class="tk-kw">loop</span> {
+  <span class="tk-com"># number of items to pass over before the next admission</span>
+  i <span class="tk-op">&lt;-</span> i + <span class="tk-fn">floor</span>(<span class="tk-fn">log</span>(<span class="tk-fn">random</span>()) / <span class="tk-fn">log</span>(<span class="tk-num">1</span> - W)) + <span class="tk-num">1</span>
+  <span class="tk-kw">if</span> stream has no item i <span class="tk-kw">then</span>
+    <span class="tk-kw">break</span>
 
-  R[random integer in [1, k]] <- item i
-  W <- W * exp(log(random()) / k)
+  R[random integer <span class="tk-kw">in</span> [<span class="tk-num">1</span>, k]] <span class="tk-op">&lt;-</span> item i
+  W <span class="tk-op">&lt;-</span> W * <span class="tk-fn">exp</span>(<span class="tk-fn">log</span>(<span class="tk-fn">random</span>()) / k)
 }
 </code></pre>
 <p>This needs $O(k(1 + \log(n/k)))$ random numbers in expectation,

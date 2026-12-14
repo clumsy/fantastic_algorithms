@@ -99,15 +99,15 @@ confirmed that they fool the Fermat test for every coprime base it
 tried.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fermat:   a^(p-1) = 1 (mod p)        for prime p, p not dividing a
-euler:    a^phi(n) = 1 (mod n)       for gcd(a, n) = 1
-phi(n) = n * product over primes q | n of (1 - 1/q)
+<pre><code>fermat:   a^(p-<span class="tk-num">1</span>) = <span class="tk-num">1</span> (mod p)        <span class="tk-kw">for</span> prime p, p <span class="tk-kw">not</span> dividing a
+euler:    a^<span class="tk-fn">phi</span>(n) = <span class="tk-num">1</span> (mod n)       <span class="tk-kw">for</span> <span class="tk-fn">gcd</span>(a, n) = <span class="tk-num">1</span>
+<span class="tk-fn">phi</span>(n) = n * product over primes q | n of (<span class="tk-num">1</span> - <span class="tk-num">1</span>/q)
 
-inverse(a, p) = pow(a, p - 2, p)
-order(a, n) {                        // the least k with a^k = 1
-  k <- phi(n)
-  for each prime q | k: while q | k and pow(a, k/q, n) = 1: k <- k / q
-  return k
+<span class="tk-fn">inverse</span>(a, p) = <span class="tk-fn">pow</span>(a, p - <span class="tk-num">2</span>, p)
+<span class="tk-fn">order</span>(a, n) {                        <span class="tk-com"># the least k with a^k = 1</span>
+  k <span class="tk-op">&lt;-</span> <span class="tk-fn">phi</span>(n)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> prime q | k: <span class="tk-kw">while</span> q | k <span class="tk-kw">and</span> <span class="tk-fn">pow</span>(a, k/q, n) = <span class="tk-num">1</span>: k <span class="tk-op">&lt;-</span> k / q
+  <span class="tk-kw">return</span> k
 }
 </code></pre>
 

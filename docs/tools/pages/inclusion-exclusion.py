@@ -78,10 +78,10 @@ up to $18$, onto functions matched all $k^n$ functions, and the coprime counts
 matched $\gcd$ on $1{,}500$ cases.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>count_none(properties 1..k) {         // things with none of the k properties
+<pre><code>count_none(properties 1..k) {         # things with none of the k properties
   total <- 0
   for each subset S of {1..k}
-    total <- total + (-1)^|S| * N(S)   // N(S): things with at least the properties in S
+    total <- total + (-1)^|S| * N(S)   # N(S): things with at least the properties in S
   return total
 }
 coprime_up_to(N, m) {

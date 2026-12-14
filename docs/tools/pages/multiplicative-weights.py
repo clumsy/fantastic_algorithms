@@ -63,16 +63,16 @@ learning rate to choose but a better dependence on the number of
 options, $\sqrt{\ln n}$ instead of $\sqrt{n}$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>zero_sum(A, T) {          // payoffs scaled to [0, 1]
-  w[i] <- 1; eta <- sqrt(8 ln m / T)
+<pre><code>zero_sum(A, T) {          # payoffs scaled to [0, 1]
+  w[i] <- 1; eta <- sqrt(8 * ln m / T)
   repeat T times {
     x <- w / sum(w)
-    j <- argmin_j (x^T A)_j   // best response
+    j <- argmin_j (x^T * A)_j   # best response
     xbar += x / T; ybar[j] += 1 / T
     for each row i:
-      w[i] <- w[i] exp(eta A[i][j])
+      w[i] <- w[i] * exp(eta * A[i][j])
   }
-  return xbar, ybar     // bracket the value
+  return xbar, ybar     # bracket the value
 }
 </code></pre>
 

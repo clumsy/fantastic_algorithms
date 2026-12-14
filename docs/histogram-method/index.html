@@ -85,18 +85,18 @@ stack finds $p$. Summing $\text{cnt}$ over all columns and all rows
 counts every all-ones rectangle once, by its bottom-right corner.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>histogram_method(grid) {
-  h <- [0] * C
-  for r in 0 .. R - 1 {
-    for c: h[c] <- grid[r][c] ? h[c] + 1 : 0
-    stack <- empty; cnt <- [0] * C
-    for c in 0 .. C - 1 {
-      while stack not empty and h[top] >= h[c]: pop        // also: score the popped bar's rectangle
-      p <- top of stack, or -1
-      cnt[c] <- (p >= 0 ? cnt[p] : 0) + h[c] * (c - p)
+<pre><code><span class="tk-fn">histogram_method</span>(grid) {
+  h <span class="tk-op">&lt;-</span> [<span class="tk-num">0</span>] * C
+  <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-num">0</span> .. R - <span class="tk-num">1</span> {
+    <span class="tk-kw">for</span> c: h[c] <span class="tk-op">&lt;-</span> grid[r][c] ? h[c] + <span class="tk-num">1</span> : <span class="tk-num">0</span>
+    stack <span class="tk-op">&lt;-</span> empty; cnt <span class="tk-op">&lt;-</span> [<span class="tk-num">0</span>] * C
+    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-num">0</span> .. C - <span class="tk-num">1</span> {
+      <span class="tk-kw">while</span> stack <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> h[top] <span class="tk-op">&gt;=</span> h[c]: pop        <span class="tk-com"># also: score the popped bar's rectangle</span>
+      p <span class="tk-op">&lt;-</span> top of stack, <span class="tk-kw">or</span> -<span class="tk-num">1</span>
+      cnt[c] <span class="tk-op">&lt;-</span> (p <span class="tk-op">&gt;=</span> <span class="tk-num">0</span> ? cnt[p] : <span class="tk-num">0</span>) + h[c] * (c - p)
       push c
     }
-    count += sum(cnt)
+    count += <span class="tk-fn">sum</span>(cnt)
   }
 }
 </code></pre>

@@ -88,12 +88,12 @@ $2{,}000$ agents with random rankings took $78$ rounds and a few
 milliseconds.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>top_trading_cycles(owners, rankings) {
-  while agents remain {
-    each remaining agent i points at the owner
+<pre><code><span class="tk-fn">top_trading_cycles</span>(owners, rankings) {
+  <span class="tk-kw">while</span> agents remain {
+    <span class="tk-kw">each</span> remaining agent i points at the owner
       of i's favourite remaining house
-    for each cycle i_1 -> i_2 -> ... -> i_1 {
-      give each i_k the house of i_(k+1)
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> cycle i_1 <span class="tk-op">-&gt;</span> i_2 <span class="tk-op">-&gt;</span> ... <span class="tk-op">-&gt;</span> i_1 {
+      give <span class="tk-kw">each</span> i_k the house of <span class="tk-fn">i_</span>(k+<span class="tk-num">1</span>)
       remove the agents on the cycle
     }
   }

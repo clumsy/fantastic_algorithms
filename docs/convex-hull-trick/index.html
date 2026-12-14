@@ -91,21 +91,21 @@ insertions and queries in $O(\log U)$. The demo's core includes one, and
 the tests use it to solve the frog with heights in any order.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(m, c) {                     // slopes decreasing
-  while stack has 2 lines l1, l2 on top and (m, c) meets l1 at or below l2: pop l2
+<pre><code><span class="tk-fn">add</span>(m, c) {                     <span class="tk-com"># slopes decreasing</span>
+  <span class="tk-kw">while</span> stack has <span class="tk-num">2</span> lines l1, l2 on top <span class="tk-kw">and</span> (m, c) meets l1 at <span class="tk-kw">or</span> below l2: pop l2
   push (m, c)
 }
-query(x) {
-  binary search for the first line on the stack that is not beaten by the next at x
+<span class="tk-fn">query</span>(x) {
+  binary search <span class="tk-kw">for</span> the first line on the stack that is <span class="tk-kw">not</span> beaten by the next at x
 }
 
-frog(h, C) {
-  dp[0] <- 0; add(-2 h[0], h[0]^2)
-  for i in 1 .. n - 1 {
-    dp[i] <- query(h[i]) + h[i]^2 + C
-    add(-2 h[i], dp[i] + h[i]^2)
+<span class="tk-fn">frog</span>(h, C) {
+  dp[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; <span class="tk-fn">add</span>(-<span class="tk-num">2</span> * h[<span class="tk-num">0</span>], h[<span class="tk-num">0</span>]^<span class="tk-num">2</span>)
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n - <span class="tk-num">1</span> {
+    dp[i] <span class="tk-op">&lt;-</span> <span class="tk-fn">query</span>(h[i]) + h[i]^<span class="tk-num">2</span> + C
+    <span class="tk-fn">add</span>(-<span class="tk-num">2</span> * h[i], dp[i] + h[i]^<span class="tk-num">2</span>)
   }
-  return dp[n - 1]
+  <span class="tk-kw">return</span> dp[n - <span class="tk-num">1</span>]
 }
 </code></pre>
 

@@ -86,15 +86,15 @@ $100{,}352$ spanning trees and the $14 \times 14$ maze above is one of
 about $10^{88}$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>wilson(G, root) {
-  in_tree[root] <- true
-  for each vertex s {
-    u <- s
-    while not in_tree[u]: next[u] <- a random neighbour of u; u <- next[u]   // later exits overwrite earlier ones
-    u <- s
-    while not in_tree[u]: in_tree[u] <- true; u <- next[u]                     // the loop-erased path joins the tree
+<pre><code><span class="tk-fn">wilson</span>(G, root) {
+  in_tree[root] <span class="tk-op">&lt;-</span> true
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> vertex s {
+    u <span class="tk-op">&lt;-</span> s
+    <span class="tk-kw">while</span> <span class="tk-kw">not</span> in_tree[u]: next[u] <span class="tk-op">&lt;-</span> a random neighbour of u; u <span class="tk-op">&lt;-</span> next[u]   <span class="tk-com"># later exits overwrite earlier ones</span>
+    u <span class="tk-op">&lt;-</span> s
+    <span class="tk-kw">while</span> <span class="tk-kw">not</span> in_tree[u]: in_tree[u] <span class="tk-op">&lt;-</span> true; u <span class="tk-op">&lt;-</span> next[u]                     <span class="tk-com"># the loop-erased path joins the tree</span>
   }
-  return next                                                                    // each vertex's parent towards the root
+  <span class="tk-kw">return</span> next                                                                    <span class="tk-com"># each vertex's parent towards the root</span>
 }
 </code></pre>
 

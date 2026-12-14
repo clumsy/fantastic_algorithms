@@ -69,13 +69,13 @@ Fermat's simpler test.</p>
   Alice: s <- B^a mod p;  Bob: s <- A^b mod p
 }
 
-bsgs(g, h, p, n) {              // g^x = h, x < n
+bsgs(g, h, p, n) {              # g^x = h, x < n
   m <- ceil(sqrt n)
   table[g^j] <- j for j = 0 .. m-1
   y <- h; f <- g^(-m)
   for i = 0 .. m-1 {
-    if y in table: return i m + table[y]
-    y <- y f
+    if y in table: return i * m + table[y]
+    y <- y * f
   }
 }
 </code></pre>

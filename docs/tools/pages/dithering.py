@@ -30,7 +30,7 @@ at a distance, and measure the difference: on a photo-like test image the error 
 $0.011$ for Floyd-Steinberg, and $0.046$ for Atkinson's kernel.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>ordered(img, B)                         // B: n x n Bayer matrix
+<pre><code>ordered(img, B)                         # B: n x n Bayer matrix
   out[i][j] <- img[i][j] > (B[i mod n][j mod n] + 1/2) / n^2
 
 floyd_steinberg(img) {

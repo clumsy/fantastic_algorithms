@@ -77,18 +77,18 @@ on average: on a million random numbers the demo's code found $99.9\%$
 of that.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>count(a[lo..hi)) {                       // sorts a[lo..hi) and returns its inversions
-  if hi - lo < 2 then return 0
-  mid <- (lo + hi) / 2
-  inv <- count(a[lo..mid)) + count(a[mid..hi))
-  merge the halves: i in the left, j in the right {
-    if a[i] <= a[j] then take a[i]
-    else { take a[j]; inv <- inv + (mid - i) }   // a[j] overtakes mid - i waiting elements
+<pre><code><span class="tk-fn">count</span>(a[lo..hi)) {                       <span class="tk-com"># sorts a[lo..hi) and returns its inversions</span>
+  <span class="tk-kw">if</span> hi - lo &lt; <span class="tk-num">2</span> <span class="tk-kw">then</span> <span class="tk-kw">return</span> <span class="tk-num">0</span>
+  mid <span class="tk-op">&lt;-</span> (lo + hi) / <span class="tk-num">2</span>
+  inv <span class="tk-op">&lt;-</span> <span class="tk-fn">count</span>(a[lo..mid)) + <span class="tk-fn">count</span>(a[mid..hi))
+  merge the halves: i <span class="tk-kw">in</span> the left, j <span class="tk-kw">in</span> the right {
+    <span class="tk-kw">if</span> a[i] <span class="tk-op">&lt;=</span> a[j] <span class="tk-kw">then</span> take a[i]
+    <span class="tk-kw">else</span> { take a[j]; inv <span class="tk-op">&lt;-</span> inv + (mid - i) }   <span class="tk-com"># a[j] overtakes mid - i waiting elements</span>
   }
-  return inv
+  <span class="tk-kw">return</span> inv
 }
 
-kendall_distance(r1, r2) = count(the positions in r2 of r1's items, in r1's order)
+<span class="tk-fn">kendall_distance</span>(r1, r2) = <span class="tk-fn">count</span>(the positions <span class="tk-kw">in</span> r2 of r1's items, <span class="tk-kw">in</span> r1's order)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

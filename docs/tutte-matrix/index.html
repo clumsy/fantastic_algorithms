@@ -81,12 +81,12 @@ time. The tests compare the rank with a brute-force maximum matching on
 $800$ random graphs; it never erred.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>max_matching_size(G) {
-  T <- n x n zeros
-  for each edge u-v, u < v: x <- random in 1 .. p - 1; T[u][v] <- x; T[v][u] <- -x  (mod p)
-  return rank(T) / 2                      // Gaussian elimination mod p
+<pre><code><span class="tk-fn">max_matching_size</span>(G) {
+  T <span class="tk-op">&lt;-</span> n x n zeros
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge u-v, u &lt; v: x <span class="tk-op">&lt;-</span> random <span class="tk-kw">in</span> <span class="tk-num">1</span> .. p - <span class="tk-num">1</span>; T[u][v] <span class="tk-op">&lt;-</span> x; T[v][u] <span class="tk-op">&lt;-</span> -x  (mod p)
+  <span class="tk-kw">return</span> <span class="tk-fn">rank</span>(T) / <span class="tk-num">2</span>                      <span class="tk-com"># Gaussian elimination mod p</span>
 }
-has_perfect_matching(G) = (n is even and rank(T) = n)
+<span class="tk-fn">has_perfect_matching</span>(G) = (n is even <span class="tk-kw">and</span> <span class="tk-fn">rank</span>(T) = n)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

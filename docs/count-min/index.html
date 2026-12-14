@@ -115,26 +115,26 @@ count goes negative, and the sketch of two streams is the sum of
 their sketches.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>let C be a d × w array of zeros
-let h[1..d] be independent hash functions into [0, w)
+<pre><code><span class="tk-kw">let</span> C be a d × w array of zeros
+<span class="tk-kw">let</span> h[<span class="tk-num">1</span>..d] be independent hash functions into [<span class="tk-num">0</span>, w)
 
-add(x, c) {
-  for r in 1 .. d
-    C[r][h[r](x)] <- C[r][h[r](x)] + c
+<span class="tk-fn">add</span>(x, c) {
+  <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-num">1</span> .. d
+    C[r][h[r](x)] <span class="tk-op">&lt;-</span> C[r][h[r](x)] + c
 }
 
-add_conservative(x, c) {
-  let target = estimate(x) + c
-  for r in 1 .. d
-    C[r][h[r](x)] <- max(C[r][h[r](x)], target)
+<span class="tk-fn">add_conservative</span>(x, c) {
+  <span class="tk-kw">let</span> target = <span class="tk-fn">estimate</span>(x) + c
+  <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-num">1</span> .. d
+    C[r][h[r](x)] <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(C[r][h[r](x)], target)
 }
 
-estimate(x) {
-  return min over r of C[r][h[r](x)]
+<span class="tk-fn">estimate</span>(x) {
+  <span class="tk-kw">return</span> min over r of C[r][h[r](x)]
 }
 
-merge(A, B) {              # same w, d and hash functions
-  return A + B             # element-wise
+<span class="tk-fn">merge</span>(A, B) {              <span class="tk-com"># same w, d and hash functions</span>
+  <span class="tk-kw">return</span> A + B             <span class="tk-com"># element-wise</span>
 }
 </code></pre>
 <p>To list the heavy hitters, keep a small heap of the items with the

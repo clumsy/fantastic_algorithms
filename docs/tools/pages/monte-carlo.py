@@ -90,12 +90,12 @@ above.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>estimate(sample, n) {
   mean <- 0; m2 <- 0
-  for k in 1..n {                    // Welford: one pass, no stored samples
+  for k in 1..n {                    # Welford: one pass, no stored samples
     x <- sample()
-    d <- x - mean; mean <- mean + d / k; m2 <- m2 + d (x - mean)
+    d <- x - mean; mean <- mean + d / k; m2 <- m2 + d * (x - mean)
   }
   se <- sqrt(m2 / (n - 1)) / sqrt(n)
-  return mean, [mean - 1.96 se, mean + 1.96 se]   // 95% interval
+  return mean, [mean - 1.96 * se, mean + 1.96 * se]   # 95% interval
 }
 </code></pre>
 

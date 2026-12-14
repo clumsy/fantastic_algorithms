@@ -65,16 +65,16 @@ values of multiplicative functions such as Euler's $\varphi$, which it
 can fill in the same loop.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>linear_sieve(n) {
-  spf[2..n] <- 0; primes <- []
-  for i in 2 .. n {
-    if spf[i] = 0 { spf[i] <- i; append i to primes }
-    for p in primes while p <= spf[i] and p * i <= n:
-      spf[p * i] <- p
+<pre><code><span class="tk-fn">linear_sieve</span>(n) {
+  spf[<span class="tk-num">2</span>..n] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; primes <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n {
+    <span class="tk-kw">if</span> spf[i] = <span class="tk-num">0</span> { spf[i] <span class="tk-op">&lt;-</span> i; append i to primes }
+    <span class="tk-kw">for</span> p <span class="tk-kw">in</span> primes <span class="tk-kw">while</span> p <span class="tk-op">&lt;=</span> spf[i] <span class="tk-kw">and</span> p * i <span class="tk-op">&lt;=</span> n:
+      spf[p * i] <span class="tk-op">&lt;-</span> p
   }
 }
 
-factor(m) = while m > 1: output spf[m]; m <- m / spf[m]
+<span class="tk-fn">factor</span>(m) = <span class="tk-kw">while</span> m &gt; <span class="tk-num">1</span>: output spf[m]; m <span class="tk-op">&lt;-</span> m / spf[m]
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

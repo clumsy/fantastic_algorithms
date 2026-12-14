@@ -79,13 +79,13 @@ directly above. For jobs with precedence edges, take the transitive
 closure first.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>min_chain_cover(elements, less) {
-  bipartite graph: left u -> right v whenever less(u, v)
-  M <- maximum matching                        // Kuhn or Hopcroft-Karp
-  for each u that is nobody's successor in M {
-    chain <- u, next(u), next(next(u)), ...     // follow matched edges
+<pre><code><span class="tk-fn">min_chain_cover</span>(elements, less) {
+  bipartite graph: left u <span class="tk-op">-&gt;</span> right v whenever <span class="tk-fn">less</span>(u, v)
+  M <span class="tk-op">&lt;-</span> maximum matching                        <span class="tk-com"># Kuhn or Hopcroft-Karp</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> u that is nobody's successor <span class="tk-kw">in</span> M {
+    chain <span class="tk-op">&lt;-</span> u, <span class="tk-fn">next</span>(u), <span class="tk-fn">next</span>(<span class="tk-fn">next</span>(u)), ...     <span class="tk-com"># follow matched edges</span>
   }
-  return the chains                            // there are n - |M| of them
+  <span class="tk-kw">return</span> the chains                            <span class="tk-com"># there are n - |M| of them</span>
 }
 </code></pre>
 

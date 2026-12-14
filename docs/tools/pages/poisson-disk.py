@@ -63,7 +63,7 @@ square with $r = 3$), at far greater cost.</p>
   while active is not empty {
     p <- a random active point
     repeat up to k times {
-      q <- uniform in the ring r <= |q - p| <= 2r
+      q <- uniform in the ring r <= |q - p| <= 2 * r
       if q is inside and no point in the 5 x 5 cells around q is within r {
         add q to the sample, the grid and active; stop trying
       }

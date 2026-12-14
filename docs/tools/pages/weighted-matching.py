@@ -87,7 +87,7 @@ weight.</p>
       along tight edges, shrinking blossoms
     if two trees meet: augment; next phase
     delta <- min of:
-      y(v) for outer v               // done if this
+      y(v) for outer v               # done if this
       slack of outer-to-free edges
       slack / 2 of outer-outer edges
       z(B) / 2 for inner blossoms B

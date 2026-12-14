@@ -137,43 +137,43 @@ with changing weights works the same way: draw $u$ uniformly up to the
 total and find the first prefix of at least $u$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>let t be an array of n + 1 zeros     # 1-based, t[0] unused
+<pre><code><span class="tk-kw">let</span> t be an array of n + <span class="tk-num">1</span> zeros     <span class="tk-com"># 1-based, t[0] unused</span>
 
-lowbit(i) = i & -i
+<span class="tk-fn">lowbit</span>(i) = i &amp; -i
 
-add(i, delta) {
-  while i <= n {
-    t[i] <- t[i] + delta
-    i <- i + lowbit(i)            # next block that contains i
+<span class="tk-fn">add</span>(i, delta) {
+  <span class="tk-kw">while</span> i <span class="tk-op">&lt;=</span> n {
+    t[i] <span class="tk-op">&lt;-</span> t[i] + delta
+    i <span class="tk-op">&lt;-</span> i + <span class="tk-fn">lowbit</span>(i)            <span class="tk-com"># next block that contains i</span>
   }
 }
 
-prefix(i) {
-  let s = 0
-  while i > 0 {
-    s <- s + t[i]
-    i <- i - lowbit(i)            # prefix before this block
+<span class="tk-fn">prefix</span>(i) {
+  <span class="tk-kw">let</span> s = <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> i &gt; <span class="tk-num">0</span> {
+    s <span class="tk-op">&lt;-</span> s + t[i]
+    i <span class="tk-op">&lt;-</span> i - <span class="tk-fn">lowbit</span>(i)            <span class="tk-com"># prefix before this block</span>
   }
-  return s
+  <span class="tk-kw">return</span> s
 }
 
-lower_bound(T) {                  # smallest i with prefix(i) >= T, values >= 0
-  let pos = 0
-  for step = largest power of two <= n down to 1 {
-    if pos + step <= n and t[pos + step] < T then {
-      pos <- pos + step
-      T <- T - t[pos]
+<span class="tk-fn">lower_bound</span>(T) {                  <span class="tk-com"># smallest i with prefix(i) &gt;= T, values &gt;= 0</span>
+  <span class="tk-kw">let</span> pos = <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> step = largest power of two <span class="tk-op">&lt;=</span> n down to <span class="tk-num">1</span> {
+    <span class="tk-kw">if</span> pos + step <span class="tk-op">&lt;=</span> n <span class="tk-kw">and</span> t[pos + step] &lt; T <span class="tk-kw">then</span> {
+      pos <span class="tk-op">&lt;-</span> pos + step
+      T <span class="tk-op">&lt;-</span> T - t[pos]
     }
   }
-  return pos + 1
+  <span class="tk-kw">return</span> pos + <span class="tk-num">1</span>
 }
 
-build(a) {                        # O(n), instead of n calls to add
-  for i in 1 .. n {
-    t[i] <- t[i] + a[i]
-    let j = i + lowbit(i)
-    if j <= n then
-      t[j] <- t[j] + t[i]         # hand the finished block to its parent
+<span class="tk-fn">build</span>(a) {                        <span class="tk-com"># O(n), instead of n calls to add</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n {
+    t[i] <span class="tk-op">&lt;-</span> t[i] + a[i]
+    <span class="tk-kw">let</span> j = i + <span class="tk-fn">lowbit</span>(i)
+    <span class="tk-kw">if</span> j <span class="tk-op">&lt;=</span> n <span class="tk-kw">then</span>
+      t[j] <span class="tk-op">&lt;-</span> t[j] + t[i]         <span class="tk-com"># hand the finished block to its parent</span>
   }
 }
 </code></pre>

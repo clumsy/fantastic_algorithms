@@ -89,15 +89,15 @@ Node; the tests compare every query with brute force on $600$ random
 strings.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>for i in 0 .. n - 1 {                    // add s[i]
-  leaf_end <- i + 1; remaining <- remaining + 1
-  while remaining > 0 {
-    if the active point can be extended by s[i]: move it one step; break      // trick 2
-    add a leaf for s[i] at the active point, splitting its edge if inside one
-    link the previous new internal node to this one                            // suffix links
-    remaining <- remaining - 1
-    move the active point to the next shorter suffix: follow the suffix link, or shorten from the root
-    skip down edges by length while the active length exceeds them              // trick 3
+<pre><code><span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n - <span class="tk-num">1</span> {                    <span class="tk-com"># add s[i]</span>
+  leaf_end <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>; remaining <span class="tk-op">&lt;-</span> remaining + <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> remaining &gt; <span class="tk-num">0</span> {
+    <span class="tk-kw">if</span> the active point can be extended by s[i]: move it one step; <span class="tk-kw">break</span>      <span class="tk-com"># trick 2</span>
+    add a leaf <span class="tk-kw">for</span> s[i] at the active point, splitting its edge <span class="tk-kw">if</span> inside one
+    link the previous new internal node to this one                            <span class="tk-com"># suffix links</span>
+    remaining <span class="tk-op">&lt;-</span> remaining - <span class="tk-num">1</span>
+    move the active point to the next shorter suffix: follow the suffix link, <span class="tk-kw">or</span> shorten from the root
+    skip down edges by length <span class="tk-kw">while</span> the active length exceeds them              <span class="tk-com"># trick 3</span>
   }
 }
 </code></pre>

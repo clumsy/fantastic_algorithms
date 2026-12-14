@@ -69,14 +69,14 @@ $O(n)$. Their strongest use is as a building block: link-cut trees and
 many rope and range-query implementations splay internally.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>splay(t, key) {                        // returns the new root
+<pre><code>splay(t, key) {                        # returns the new root
   if t is empty or t.key = key then return t
   if key < t.key {
     if t.left is empty then return t
-    if key < t.left.key {              // zig-zig
+    if key < t.left.key {              # zig-zig
       t.left.left <- splay(t.left.left, key)
       t <- rotate_right(t)
-    } else if key > t.left.key {       // zig-zag
+    } else if key > t.left.key {       # zig-zag
       t.left.right <- splay(t.left.right, key)
       if t.left.right then t.left <- rotate_left(t.left)
     }

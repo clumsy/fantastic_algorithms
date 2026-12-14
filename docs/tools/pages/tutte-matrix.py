@@ -51,7 +51,7 @@ $800$ random graphs; it never erred.</p>
 <pre><code>max_matching_size(G) {
   T <- n x n zeros
   for each edge u-v, u < v: x <- random in 1 .. p - 1; T[u][v] <- x; T[v][u] <- -x  (mod p)
-  return rank(T) / 2                      // Gaussian elimination mod p
+  return rank(T) / 2                      # Gaussian elimination mod p
 }
 has_perfect_matching(G) = (n is even and rank(T) = n)
 </code></pre>

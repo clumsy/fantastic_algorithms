@@ -77,16 +77,16 @@ random instances the order the jobs were given in was up to $60\%$
 longer.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>johnson(jobs) {
-  first <- jobs with a <= b, sorted by a increasing
-  last  <- jobs with a > b,  sorted by b decreasing
-  return first followed by last
+<pre><code><span class="tk-fn">johnson</span>(jobs) {
+  first <span class="tk-op">&lt;-</span> jobs with a <span class="tk-op">&lt;=</span> b, sorted by a increasing
+  last  <span class="tk-op">&lt;-</span> jobs with a &gt; b,  sorted by b decreasing
+  <span class="tk-kw">return</span> first followed by last
 }
 
-makespan(order) {
-  tA <- 0; tB <- 0
-  for job in order { tA <- tA + a; tB <- max(tB, tA) + b }
-  return tB
+<span class="tk-fn">makespan</span>(order) {
+  tA <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; tB <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> job <span class="tk-kw">in</span> order { tA <span class="tk-op">&lt;-</span> tA + a; tB <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(tB, tA) + b }
+  <span class="tk-kw">return</span> tB
 }
 </code></pre>
 

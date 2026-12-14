@@ -80,15 +80,15 @@ steps in Mo's order and $228$ million in the given order.</p>
 <img src="img/order.svg" alt="forty queries drawn as points (l, r) in a square; on the left the given order connects them with long crossing lines, total movement 2430; on the right Mo's order sweeps through vertical strips of l, zigzagging in r, total movement 553" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>mo(a, queries) {
-  B <- n / sqrt(q)
-  sort queries by (floor(l / B), r ascending in even blocks, descending in odd ones)
-  L <- 0; R <- -1
-  for each query [l, r] in that order {
-    while R < r: add(++R)          // add / remove update the per-value counts
-    while L > l: add(--L)
-    while R > r: remove(R--)
-    while L < l: remove(L++)
+<pre><code><span class="tk-fn">mo</span>(a, queries) {
+  B <span class="tk-op">&lt;-</span> n / <span class="tk-fn">sqrt</span>(q)
+  sort queries by (<span class="tk-fn">floor</span>(l / B), r ascending <span class="tk-kw">in</span> even blocks, descending <span class="tk-kw">in</span> odd ones)
+  L <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; R <span class="tk-op">&lt;-</span> -<span class="tk-num">1</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> query [l, r] <span class="tk-kw">in</span> that order {
+    <span class="tk-kw">while</span> R &lt; r: <span class="tk-fn">add</span>(++R)          <span class="tk-com"># add / remove update the per-value counts</span>
+    <span class="tk-kw">while</span> L &gt; l: <span class="tk-fn">add</span>(--L)
+    <span class="tk-kw">while</span> R &gt; r: <span class="tk-fn">remove</span>(R--)
+    <span class="tk-kw">while</span> L &lt; l: <span class="tk-fn">remove</span>(L++)
     answer the query from the current counts
   }
 }

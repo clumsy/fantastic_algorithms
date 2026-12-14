@@ -83,18 +83,18 @@ transform's advantage grows with the block, because more repeated
 contexts land next to each other.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bwt(s) {
-  t <- s + "$"
-  sort the rotations of t                 // = the suffixes of t
-  return the last character of each rotation, in sorted order
+<pre><code><span class="tk-fn">bwt</span>(s) {
+  t <span class="tk-op">&lt;-</span> s + <span class="tk-str">"$"</span>
+  sort the rotations of t                 <span class="tk-com"># = the suffixes of t</span>
+  <span class="tk-kw">return</span> the last character of <span class="tk-kw">each</span> rotation, <span class="tk-kw">in</span> sorted order
 }
 
-inverse_bwt(L) {
-  F <- sort(L)
-  LF[i] <- the position in F of the same occurrence of L[i]
-  row <- the row starting with "$"; out <- ""
-  repeat n - 1 times { out <- L[row] + out; row <- LF[row] }
-  return out
+<span class="tk-fn">inverse_bwt</span>(L) {
+  F <span class="tk-op">&lt;-</span> <span class="tk-fn">sort</span>(L)
+  LF[i] <span class="tk-op">&lt;-</span> the position <span class="tk-kw">in</span> F of the same occurrence of L[i]
+  row <span class="tk-op">&lt;-</span> the row starting with <span class="tk-str">"$"</span>; out <span class="tk-op">&lt;-</span> <span class="tk-str">""</span>
+  <span class="tk-kw">repeat</span> n - <span class="tk-num">1</span> times { out <span class="tk-op">&lt;-</span> L[row] + out; row <span class="tk-op">&lt;-</span> LF[row] }
+  <span class="tk-kw">return</span> out
 }
 </code></pre>
 

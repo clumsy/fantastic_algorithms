@@ -93,24 +93,24 @@ first and last centroids, for example by keeping the most extreme
 points as centroids of their own.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>compress(centroids, buffer, delta) {
-  let items = sort(centroids + buffer by mean), N = total weight
-  let out = [], cur = items[0], q_left = 0
-  for each (x, w) in items[1..] {
-    let q_right = q_left + (cur.weight + w) / N
-    if k(q_right) - k(q_left) <= 1 then
-      cur <- weighted mean of cur and (x, w)
-    else {
-      out.append(cur)
-      q_left <- q_left + cur.weight / N
-      cur <- (x, w)
+<pre><code><span class="tk-fn">compress</span>(centroids, buffer, delta) {
+  <span class="tk-kw">let</span> items = <span class="tk-fn">sort</span>(centroids + buffer by mean), N = total weight
+  <span class="tk-kw">let</span> out = [], cur = items[<span class="tk-num">0</span>], q_left = <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> (x, w) <span class="tk-kw">in</span> items[<span class="tk-num">1</span>..] {
+    <span class="tk-kw">let</span> q_right = q_left + (cur.weight + w) / N
+    <span class="tk-kw">if</span> <span class="tk-fn">k</span>(q_right) - <span class="tk-fn">k</span>(q_left) <span class="tk-op">&lt;=</span> <span class="tk-num">1</span> <span class="tk-kw">then</span>
+      cur <span class="tk-op">&lt;-</span> weighted mean of cur <span class="tk-kw">and</span> (x, w)
+    <span class="tk-kw">else</span> {
+      out.<span class="tk-fn">append</span>(cur)
+      q_left <span class="tk-op">&lt;-</span> q_left + cur.weight / N
+      cur <span class="tk-op">&lt;-</span> (x, w)
     }
   }
-  out.append(cur)
-  return out
+  out.<span class="tk-fn">append</span>(cur)
+  <span class="tk-kw">return</span> out
 }
 
-quantile(q) {
+<span class="tk-fn">quantile</span>(q) {
   walk centroids accumulating weight; a centroid's mean sits at the middle of its rank range
   interpolate linearly between the two centroid means around rank q * N
 }

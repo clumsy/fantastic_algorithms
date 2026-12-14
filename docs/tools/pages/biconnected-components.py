@@ -61,7 +61,7 @@ call stack.</p>
         if low(w) > disc(v): e is a bridge
       }
     } else if disc(w) < disc(v) {
-      push e; low(v) <- min(low(v), disc(w))       // back edge
+      push e; low(v) <- min(low(v), disc(w))       # back edge
     }
   }
 }

@@ -46,13 +46,13 @@ them had no stable matching, and Irving reported exactly those.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>stable_roommates(lists) {
-  // phase 1
+  # phase 1
   while someone p is free {
     if p's list is empty: return none
     q <- first on p's list; q drops whoever it held (who becomes free) and holds p
     q strikes everyone after p (and is struck from their lists)
   }
-  // phase 2
+  # phase 2
   while some list has two or more names {
     find a rotation p_0, q_0, p_1, q_1, ...: q_i = second(p_i), p_(i+1) = last(q_i)
     for each i: q_i strikes everyone after p_i

@@ -89,13 +89,13 @@ within $0.9\%$. Because items are only ever added with a sign, a
 negative count removes them again exactly.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(x, c) {
-  for row i in 1 .. d: counter[i][h_i(x)] += s_i(x) * c
+<pre><code><span class="tk-fn">add</span>(x, c) {
+  <span class="tk-kw">for</span> row i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. d: counter[i][<span class="tk-fn">h_i</span>(x)] += <span class="tk-fn">s_i</span>(x) * c
 }
 
-estimate(x) = median over i of s_i(x) * counter[i][h_i(x)]
+<span class="tk-fn">estimate</span>(x) = median over i of <span class="tk-fn">s_i</span>(x) * counter[i][<span class="tk-fn">h_i</span>(x)]
 
-second_moment() = median over i of (sum of counter[i][b]^2 over buckets b)
+<span class="tk-fn">second_moment</span>() = median over i of (sum of counter[i][b]^<span class="tk-num">2</span> over buckets b)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

@@ -88,15 +88,15 @@ example $\texttt{57} \cdot \texttt{83} = \texttt{c1}$, and split and
 recombined random byte strings for $100$ random choices of $n$ and $k$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>split(s, n, k) {          // in a field
-  a_1 .. a_(k-1) <- random
-  f(x) = s + a_1 x + ... + a_(k-1) x^(k-1)
-  return (i, f(i)) for i = 1 .. n
+<pre><code><span class="tk-fn">split</span>(s, n, k) {          <span class="tk-com"># in a field</span>
+  a_1 .. <span class="tk-fn">a_</span>(k-<span class="tk-num">1</span>) <span class="tk-op">&lt;-</span> random
+  <span class="tk-fn">f</span>(x) = s + a_1 * x + ... + <span class="tk-fn">a_</span>(k-<span class="tk-num">1</span>) * x^(k-<span class="tk-num">1</span>)
+  <span class="tk-kw">return</span> (i, <span class="tk-fn">f</span>(i)) <span class="tk-kw">for</span> i = <span class="tk-num">1</span> .. n
 }
 
-combine(k shares (x_i, y_i)) {
-  return sum over i of
-    y_i * prod over j != i of x_j / (x_j - x_i)
+<span class="tk-fn">combine</span>(k shares (x_i, y_i)) {
+  <span class="tk-kw">return</span> sum over i of
+    y_i * prod over j <span class="tk-op">!=</span> i of x_j / (x_j - x_i)
 }
 </code></pre>
 

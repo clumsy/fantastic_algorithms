@@ -75,16 +75,16 @@ and mirrors it eight ways. Ellipses and Bézier curves have similar
 integer rasterisers.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>line(x0, y0, x1, y1) {
-  let dx = |x1 - x0|, dy = -|y1 - y0|
-  let sx = sign(x1 - x0), sy = sign(y1 - y0)
-  let err = dx + dy
-  loop {
-    plot(x0, y0)
-    if x0 == x1 and y0 == y1 then return
-    let e2 = 2 * err
-    if e2 >= dy then { err += dy; x0 += sx }   # step along x
-    if e2 <= dx then { err += dx; y0 += sy }   # step along y
+<pre><code><span class="tk-fn">line</span>(x0, y0, x1, y1) {
+  <span class="tk-kw">let</span> dx = |x1 - x0|, dy = -|y1 - y0|
+  <span class="tk-kw">let</span> sx = <span class="tk-fn">sign</span>(x1 - x0), sy = <span class="tk-fn">sign</span>(y1 - y0)
+  <span class="tk-kw">let</span> err = dx + dy
+  <span class="tk-kw">loop</span> {
+    <span class="tk-fn">plot</span>(x0, y0)
+    <span class="tk-kw">if</span> x0 <span class="tk-op">==</span> x1 <span class="tk-kw">and</span> y0 <span class="tk-op">==</span> y1 <span class="tk-kw">then</span> <span class="tk-kw">return</span>
+    <span class="tk-kw">let</span> e2 = <span class="tk-num">2</span> * err
+    <span class="tk-kw">if</span> e2 <span class="tk-op">&gt;=</span> dy <span class="tk-kw">then</span> { err += dy; x0 += sx }   <span class="tk-com"># step along x</span>
+    <span class="tk-kw">if</span> e2 <span class="tk-op">&lt;=</span> dx <span class="tk-kw">then</span> { err += dx; y0 += sy }   <span class="tk-com"># step along y</span>
   }
 }
 </code></pre>

@@ -84,13 +84,13 @@ the empirical and the true distribution function was $0.0013$, well
 inside the $1\%$ Kolmogorov-Smirnov limit of $0.0036$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>normal() {
-  loop {
-    let i = random layer in 0 .. 127
-    let x = uniform(-1, 1) * width(i)
-    if |x| < width(i + 1) then return x             // inside the safe part: ~97%
-    if i = 0 then return sample from the tail beyond r
-    if uniform between f(i) and f(i + 1) < exp(-x^2 / 2) then return x
+<pre><code><span class="tk-fn">normal</span>() {
+  <span class="tk-kw">loop</span> {
+    <span class="tk-kw">let</span> i = random layer <span class="tk-kw">in</span> <span class="tk-num">0</span> .. <span class="tk-num">127</span>
+    <span class="tk-kw">let</span> x = <span class="tk-fn">uniform</span>(-<span class="tk-num">1</span>, <span class="tk-num">1</span>) * <span class="tk-fn">width</span>(i)
+    <span class="tk-kw">if</span> |x| &lt; <span class="tk-fn">width</span>(i + <span class="tk-num">1</span>) <span class="tk-kw">then</span> <span class="tk-kw">return</span> x             <span class="tk-com"># inside the safe part: ~97%</span>
+    <span class="tk-kw">if</span> i = <span class="tk-num">0</span> <span class="tk-kw">then</span> <span class="tk-kw">return</span> sample from the tail beyond r
+    <span class="tk-kw">if</span> uniform between <span class="tk-fn">f</span>(i) <span class="tk-kw">and</span> <span class="tk-fn">f</span>(i + <span class="tk-num">1</span>) &lt; <span class="tk-fn">exp</span>(-x^<span class="tk-num">2</span> / <span class="tk-num">2</span>) <span class="tk-kw">then</span> <span class="tk-kw">return</span> x
   }
 }
 </code></pre>

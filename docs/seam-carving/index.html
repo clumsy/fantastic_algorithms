@@ -65,16 +65,16 @@ to keep it, or a large negative value over an object to make the seams eat it fi
 Avidan's <em>forward energy</em> of 2008 counts the new edges a removal would create instead of the energy removed, which avoids many artefacts.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cheapest_seam(e[0..H-1][0..W-1]) {
-  M[0] <- e[0]
-  for i in 1 .. H-1, j in 0 .. W-1:
-    M[i][j] <- e[i][j] + min(M[i-1][j-1], M[i-1][j], M[i-1][j+1])    // skipping columns outside
-  j <- the column of the smallest M[H-1][j]
-  for i from H-1 down to 0: seam[i] <- j; j <- the column above that gave the minimum
+<pre><code><span class="tk-fn">cheapest_seam</span>(e[<span class="tk-num">0</span>..H-<span class="tk-num">1</span>][<span class="tk-num">0</span>..W-<span class="tk-num">1</span>]) {
+  M[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> e[<span class="tk-num">0</span>]
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. H-<span class="tk-num">1</span>, j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. W-<span class="tk-num">1</span>:
+    M[i][j] <span class="tk-op">&lt;-</span> e[i][j] + <span class="tk-fn">min</span>(M[i-<span class="tk-num">1</span>][j-<span class="tk-num">1</span>], M[i-<span class="tk-num">1</span>][j], M[i-<span class="tk-num">1</span>][j+<span class="tk-num">1</span>])    <span class="tk-com"># skipping columns outside</span>
+  j <span class="tk-op">&lt;-</span> the column of the smallest M[H-<span class="tk-num">1</span>][j]
+  <span class="tk-kw">for</span> i from H-<span class="tk-num">1</span> down to <span class="tk-num">0</span>: seam[i] <span class="tk-op">&lt;-</span> j; j <span class="tk-op">&lt;-</span> the column above that gave the minimum
 }
 
-carve(img, k) {
-  repeat k times: remove cheapest_seam(energy(img)) from img
+<span class="tk-fn">carve</span>(img, k) {
+  <span class="tk-kw">repeat</span> k times: remove <span class="tk-fn">cheapest_seam</span>(<span class="tk-fn">energy</span>(img)) from img
 }
 </code></pre>
 

@@ -69,7 +69,7 @@ key set stays the same.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>build(map) {
   repeat with new hash seeds {
-    let order = peel(keys)                // list of (key, owned cell)
+    let order = peel(keys)                # list of (key, owned cell)
     if order is incomplete then continue
     for (k, s) in reverse(order) {
       C[s] <- 0

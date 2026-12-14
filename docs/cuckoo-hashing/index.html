@@ -47,7 +47,7 @@ which are rarer.</p>
 <p>Use two tables $T_0$ and $T_1$ of $m$ slots each, and two hash
 functions. Key $x$ may only be stored at $T_0[h_0(x)]$ or at
 $T_1[h_1(x)]$. Lookup checks both:</p>
-<pre><code>contains(x) = T0[h0(x)] == x or T1[h1(x)] == x
+<pre><code><span class="tk-fn">contains</span>(x) = T0[<span class="tk-fn">h0</span>(x)] <span class="tk-op">==</span> x <span class="tk-kw">or</span> T1[<span class="tk-fn">h1</span>(x)] <span class="tk-op">==</span> x
 </code></pre>
 <p>Deletion is equally simple: clear whichever of the two slots holds
 it. There are no chains, no probe sequences and no tombstones.</p>
@@ -97,22 +97,22 @@ inserts take $O(1)$ expected time, including the occasional
 rehash.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>insert(x) {
-  if contains(x) then return
-  let t = 0
-  repeat MAX_KICKS times {
-    swap x with T[t][h[t](x)]        # place x, take out the old occupant
-    if x is empty then return        # the slot was free
-    t <- 1 - t                       # the evicted key goes to its other table
+<pre><code><span class="tk-fn">insert</span>(x) {
+  <span class="tk-kw">if</span> <span class="tk-fn">contains</span>(x) <span class="tk-kw">then</span> <span class="tk-kw">return</span>
+  <span class="tk-kw">let</span> t = <span class="tk-num">0</span>
+  <span class="tk-kw">repeat</span> MAX_KICKS times {
+    swap x with T[t][h[t](x)]        <span class="tk-com"># place x, take out the old occupant</span>
+    <span class="tk-kw">if</span> x is empty <span class="tk-kw">then</span> <span class="tk-kw">return</span>        <span class="tk-com"># the slot was free</span>
+    t <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> - t                       <span class="tk-com"># the evicted key goes to its other table</span>
   }
-  rehash(new hash functions, keys + [x])
+  <span class="tk-fn">rehash</span>(new hash functions, keys + [x])
 }
 
-contains(x) = T[0][h[0](x)] == x or T[1][h[1](x)] == x
+<span class="tk-fn">contains</span>(x) = T[<span class="tk-num">0</span>][h[<span class="tk-num">0</span>](x)] <span class="tk-op">==</span> x <span class="tk-kw">or</span> T[<span class="tk-num">1</span>][h[<span class="tk-num">1</span>](x)] <span class="tk-op">==</span> x
 
-delete(x) {
-  for t in 0, 1
-    if T[t][h[t](x)] == x then T[t][h[t](x)] <- empty
+<span class="tk-fn">delete</span>(x) {
+  <span class="tk-kw">for</span> t <span class="tk-kw">in</span> <span class="tk-num">0</span>, <span class="tk-num">1</span>
+    <span class="tk-kw">if</span> T[t][h[t](x)] <span class="tk-op">==</span> x <span class="tk-kw">then</span> T[t][h[t](x)] <span class="tk-op">&lt;-</span> empty
 }
 </code></pre>
 <p>Note that after an eviction, the evicted key always goes to the

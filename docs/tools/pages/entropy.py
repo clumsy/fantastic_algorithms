@@ -172,12 +172,12 @@ Huffman on blocks of $1$, $4$ and $8$ tosses used $1.000$, $0.493$ and
 $0.476$ bits per toss.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>entropy(p) = sum over i of p_i log2(1 / p_i)          // bits per symbol
-kraft(lengths) = sum over i of 2^(-l_i)               // <= 1 iff a prefix code exists
-shannon_lengths(p) = ceil(log2(1 / p_i)) for each i  // H <= average < H + 1
-comparison_lower_bound(n) = ceil(log2(n!))           // ~ n log2 n - 1.44 n
-cross_entropy(p, q) = sum of p_i log2(1 / q_i)       // a code built for q, used on p
-kl(p, q) = cross_entropy(p, q) - entropy(p)          // >= 0, zero only if q = p
+<pre><code>entropy(p) = sum over i of p_i * log2(1 / p_i)          # bits per symbol
+kraft(lengths) = sum over i of 2^(-l_i)               # <= 1 iff a prefix code exists
+shannon_lengths(p) = ceil(log2(1 / p_i)) for each i  # H <= average < H + 1
+comparison_lower_bound(n) = ceil(log2(n!))           # ~ n log2 n - 1.44 n
+cross_entropy(p, q) = sum of p_i * log2(1 / q_i)       # a code built for q, used on p
+kl(p, q) = cross_entropy(p, q) - entropy(p)          # >= 0, zero only if q = p
 </code></pre>
 
 <h3 id="demo">Demo</h3>

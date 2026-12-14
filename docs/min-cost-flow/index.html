@@ -75,14 +75,14 @@ with a heap. On a $60 \times 60$ assignment problem the demo's code needed
 exactly $60$ shortest paths, one per worker.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>min_cost_flow(G, s, t, F) {
-  pi(v) <- 0 for all v; flow <- 0; cost <- 0
-  while flow < F {
-    d <- Dijkstra from s in the residual network, with costs c(u, v) + pi(u) - pi(v)
-    if t is unreachable then stop
-    pi(v) <- pi(v) + d(v)                 // now the reduced costs stay non-negative
-    P <- the shortest path; push <- min(F - flow, smallest residual capacity on P)
-    send push along P: cost <- cost + push * (pi(t) - pi(s)); flow <- flow + push
+<pre><code><span class="tk-fn">min_cost_flow</span>(G, s, t, F) {
+  <span class="tk-fn">pi</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> all v; flow <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; cost <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> flow &lt; F {
+    d <span class="tk-op">&lt;-</span> Dijkstra from s <span class="tk-kw">in</span> the residual network, with costs <span class="tk-fn">c</span>(u, v) + <span class="tk-fn">pi</span>(u) - <span class="tk-fn">pi</span>(v)
+    <span class="tk-kw">if</span> t is unreachable <span class="tk-kw">then</span> stop
+    <span class="tk-fn">pi</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">pi</span>(v) + <span class="tk-fn">d</span>(v)                 <span class="tk-com"># now the reduced costs stay non-negative</span>
+    P <span class="tk-op">&lt;-</span> the shortest path; push <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(F - flow, smallest residual capacity on P)
+    send push along P: cost <span class="tk-op">&lt;-</span> cost + push * (<span class="tk-fn">pi</span>(t) - <span class="tk-fn">pi</span>(s)); flow <span class="tk-op">&lt;-</span> flow + push
   }
 }
 </code></pre>

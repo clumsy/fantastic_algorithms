@@ -40,7 +40,10 @@ corners and edges as well as at random. A polygon with $100{,}000$
 corners takes at most $18$ comparisons.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>locate(P[0..n-1], q) {              // P convex, counter-clockwise
+<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
+cross(a, b, c) = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)   # > 0: c left of a -> b
+
+locate(P[0..n-1], q) {              # P convex, counter-clockwise
   if q is right of ray P0 P1 or left of ray P0 P(n-1): outside
   lo <- 1; hi <- n - 1
   while hi - lo > 1 {

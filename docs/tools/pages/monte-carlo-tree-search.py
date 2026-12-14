@@ -59,7 +59,7 @@ add domain knowledge to the playouts.</p>
   repeat iterations times {
     n <- root
     while n is fully expanded and has children:
-      n <- child maximising w/v + c sqrt(ln N / v)
+      n <- child maximising w/v + c * sqrt(ln N / v)
     if n has an untried move m:
       n <- new child of n after m
     s <- random playout from n to the end

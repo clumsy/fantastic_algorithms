@@ -45,7 +45,7 @@ searches over subsets use exactly this.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>gray(i) = i xor (i >> 1)
 gray_inverse(g) { i <- 0; while g > 0 { i <- i xor g; g <- g >> 1 } return i }
-flip(i) = the index of the lowest set bit of i          // the bit that changes at step i
+flip(i) = the index of the lowest set bit of i          # the bit that changes at step i
 
 all_subsets(items) {
   mask <- 0

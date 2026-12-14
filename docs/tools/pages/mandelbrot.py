@@ -65,7 +65,7 @@ grow linearly but the areas quadratically.</p>
   if c in cardioid or bulb: inside
   z <- 0; dz <- 0
   for n = 1 .. max {
-    dz <- 2 z dz + 1; z <- z^2 + c
+    dz <- 2 * z * dz + 1; z <- z^2 + c
     if |z| > R:
       return nu = n + 1 - log2(log |z|),
              d = 2 |z| log |z| / |dz|
@@ -73,7 +73,7 @@ grow linearly but the areas quadratically.</p>
   inside
 }
 
-fill(rect) {               // Mariani-Silver
+fill(rect) {               # Mariani-Silver
   compute the border
   if all equal: paint the inside
   else if small: compute all

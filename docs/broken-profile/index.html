@@ -86,20 +86,20 @@ probability proportional to the tilings it allows, which is how the demo
 draws its tilings.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>tilings(w, h) {
-  dp <- { 0: 1 }                                   // profile mask -> number of ways
-  for each cell (x, y) in row order {
-    next <- {}
-    for (mask, ways) in dp {
-      if bit x of mask: next[mask without bit x] += ways          // covered from above
-      else {
-        if y + 1 < h: next[mask with bit x] += ways                 // vertical domino
-        if x + 1 < w and not bit x + 1: next[mask with bit x + 1] += ways   // horizontal domino
+<pre><code><span class="tk-fn">tilings</span>(w, h) {
+  dp <span class="tk-op">&lt;-</span> { <span class="tk-num">0</span>: <span class="tk-num">1</span> }                                   <span class="tk-com"># profile mask -&gt; number of ways</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> cell (x, y) <span class="tk-kw">in</span> row order {
+    next <span class="tk-op">&lt;-</span> {}
+    <span class="tk-kw">for</span> (mask, ways) <span class="tk-kw">in</span> dp {
+      <span class="tk-kw">if</span> bit x of mask: next[mask without bit x] += ways          <span class="tk-com"># covered from above</span>
+      <span class="tk-kw">else</span> {
+        <span class="tk-kw">if</span> y + <span class="tk-num">1</span> &lt; h: next[mask with bit x] += ways                 <span class="tk-com"># vertical domino</span>
+        <span class="tk-kw">if</span> x + <span class="tk-num">1</span> &lt; w <span class="tk-kw">and</span> <span class="tk-kw">not</span> bit x + <span class="tk-num">1</span>: next[mask with bit x + <span class="tk-num">1</span>] += ways   <span class="tk-com"># horizontal domino</span>
       }
     }
-    dp <- next
+    dp <span class="tk-op">&lt;-</span> next
   }
-  return dp[0]
+  <span class="tk-kw">return</span> dp[<span class="tk-num">0</span>]
 }
 </code></pre>
 

@@ -74,12 +74,12 @@ recursion has depth $O(k \log n)$. The tests check the recurrence, the
 closed form and this version against simulation; $J(10^9, 2) = 926{,}258{,}176$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>josephus(n, k) {                       // people 0 .. n-1
-  j <- 0
-  for m in 2 .. n: j <- (j + k) mod m
-  return j
+<pre><code><span class="tk-fn">josephus</span>(n, k) {                       <span class="tk-com"># people 0 .. n-1</span>
+  j <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> m <span class="tk-kw">in</span> <span class="tk-num">2</span> .. n: j <span class="tk-op">&lt;-</span> (j + k) mod m
+  <span class="tk-kw">return</span> j
 }
-josephus_two(n) = 2 (n - 2^floor(log2 n))
+<span class="tk-fn">josephus_two</span>(n) = <span class="tk-num">2</span> * (n - <span class="tk-num">2</span>^<span class="tk-fn">floor</span>(log2 n))
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

@@ -47,11 +47,11 @@ closure first.</p>
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>min_chain_cover(elements, less) {
   bipartite graph: left u -> right v whenever less(u, v)
-  M <- maximum matching                        // Kuhn or Hopcroft-Karp
+  M <- maximum matching                        # Kuhn or Hopcroft-Karp
   for each u that is nobody's successor in M {
-    chain <- u, next(u), next(next(u)), ...     // follow matched edges
+    chain <- u, next(u), next(next(u)), ...     # follow matched edges
   }
-  return the chains                            // there are n - |M| of them
+  return the chains                            # there are n - |M| of them
 }
 </code></pre>
 

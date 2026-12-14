@@ -54,9 +54,9 @@ example $\texttt{57} \cdot \texttt{83} = \texttt{c1}$, and split and
 recombined random byte strings for $100$ random choices of $n$ and $k$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>split(s, n, k) {          // in a field
+<pre><code>split(s, n, k) {          # in a field
   a_1 .. a_(k-1) <- random
-  f(x) = s + a_1 x + ... + a_(k-1) x^(k-1)
+  f(x) = s + a_1 * x + ... + a_(k-1) * x^(k-1)
   return (i, f(i)) for i = 1 .. n
 }
 

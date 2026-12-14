@@ -63,9 +63,9 @@ cutting the leaf it lands in, and reassembles the pieces left of the
 path into one rope and the pieces right of it into another. Both touch
 $O(\text{depth})$ nodes.</p>
 <p>Everything else is built from them:</p>
-<pre><code>insert(i, s) = concat(concat(left, s), right)   where left, right = split(i)
-delete(i, j) = concat(left, right')             where left, _ = split(i)
-                                                  and right' = split(j) right part
+<pre><code><span class="tk-fn">insert</span>(i, s) = <span class="tk-fn">concat</span>(<span class="tk-fn">concat</span>(left, s), right)   where left, right = <span class="tk-fn">split</span>(i)
+<span class="tk-fn">delete</span>(i, j) = <span class="tk-fn">concat</span>(left, right')             where left, _ = <span class="tk-fn">split</span>(i)
+                                                  <span class="tk-kw">and</span> right' = <span class="tk-fn">split</span>(j) right part
 </code></pre>
 <p>Nodes are never modified in place, so the old rope stays valid after
 an edit. Undo is free: keep the old root.</p>
@@ -85,25 +85,25 @@ leaves can be shared between many ropes, since none is ever
 changed.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>char_at(node, i) {
-  while node is not a leaf {
-    if i < node.weight then node <- node.left
-    else { i <- i - node.weight; node <- node.right }
+<pre><code><span class="tk-fn">char_at</span>(node, i) {
+  <span class="tk-kw">while</span> node is <span class="tk-kw">not</span> a leaf {
+    <span class="tk-kw">if</span> i &lt; node.weight <span class="tk-kw">then</span> node <span class="tk-op">&lt;-</span> node.left
+    <span class="tk-kw">else</span> { i <span class="tk-op">&lt;-</span> i - node.weight; node <span class="tk-op">&lt;-</span> node.right }
   }
-  return node.text[i]
+  <span class="tk-kw">return</span> node.text[i]
 }
 
-split(node, i) {
-  if node is a leaf then return (leaf(text[0..i)), leaf(text[i..]))
-  if i < node.weight {
-    let (a, b) = split(node.left, i)
-    return (a, concat(b, node.right))
+<span class="tk-fn">split</span>(node, i) {
+  <span class="tk-kw">if</span> node is a leaf <span class="tk-kw">then</span> <span class="tk-kw">return</span> (<span class="tk-fn">leaf</span>(text[<span class="tk-num">0</span>..i)), <span class="tk-fn">leaf</span>(text[i..]))
+  <span class="tk-kw">if</span> i &lt; node.weight {
+    <span class="tk-kw">let</span> (a, b) = <span class="tk-fn">split</span>(node.left, i)
+    <span class="tk-kw">return</span> (a, <span class="tk-fn">concat</span>(b, node.right))
   }
-  if i > node.weight {
-    let (a, b) = split(node.right, i - node.weight)
-    return (concat(node.left, a), b)
+  <span class="tk-kw">if</span> i &gt; node.weight {
+    <span class="tk-kw">let</span> (a, b) = <span class="tk-fn">split</span>(node.right, i - node.weight)
+    <span class="tk-kw">return</span> (<span class="tk-fn">concat</span>(node.left, a), b)
   }
-  return (node.left, node.right)
+  <span class="tk-kw">return</span> (node.left, node.right)
 }
 </code></pre>
 

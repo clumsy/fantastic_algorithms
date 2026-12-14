@@ -60,18 +60,18 @@ algorithm. Weighted matching uses blossoms too, with dual variables on
 each blossom.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>find_path(root) {                   // BFS over even vertices
+<pre><code>find_path(root) {                   # BFS over even vertices
   base(v) <- v and parent(v) <- none for all v
   queue <- [root]
   for v in queue, for each neighbour w of v {
     if base(v) = base(w) or match(v) = w then continue
-    if w = root or w's mate has a parent {     // edge between two even vertices
-      let b = lca(v, w)                     // base of the new blossom
+    if w = root or w's mate has a parent {     # edge between two even vertices
+      let b = lca(v, w)                     # base of the new blossom
       mark the cycle v .. b .. w; fix parents along both sides
       for each u in the blossom: base(u) <- b; enqueue u if new
     } else if parent(w) is none {
       parent(w) <- v
-      if w is unmatched then return w        // augmenting path found
+      if w is unmatched then return w        # augmenting path found
       enqueue match(w)
     }
   }

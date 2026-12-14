@@ -87,10 +87,10 @@ Parseval's theorem held. $65{,}537$ points, a prime, took about seven times
 as long as $65{,}536$, still fast.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fft(a, invert) {                      // n = |a| is a power of two
+<pre><code>fft(a, invert) {                      # n = |a| is a power of two
   reorder a by bit-reversed indices
   for len = 2, 4, ..., n {
-    let w = exp(+-2 pi i / len)
+    let w = exp(+-2 * pi * i / len)
     for each block of len entries, for k < len / 2 {
       let u = a[k], v = a[k + len/2] * w^k
       a[k] <- u + v; a[k + len/2] <- u - v
@@ -101,10 +101,10 @@ as long as $65{,}536$, still fast.</p>
 
 multiply(p, q) = round(fft(fft(p) * fft(q), invert))
 
-dft(x) of any length n {            // Bluestein
-  chirp[k] = exp(-i pi k^2 / n)
-  a[k] = x[k] chirp[k];  b[k] = conj(chirp[|k|])   // zero-padded to a power of two m >= 2n - 1
-  X[f] = chirp[f] * (a convolved with b)[f]        // three FFTs of length m
+dft(x) of any length n {            # Bluestein
+  chirp[k] = exp(-i * pi * k^2 / n)
+  a[k] = x[k] chirp[k];  b[k] = conj(chirp[|k|])   # zero-padded to a power of two m >= 2n - 1
+  X[f] = chirp[f] * (a convolved with b)[f]        # three FFTs of length m
 }
 </code></pre>
 

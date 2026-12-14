@@ -88,19 +88,19 @@ the $H(d)$ factor for set cover, and rounding a linear programming
 relaxation keeps the factor $2$ for vertex cover.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>greedy_set_cover(U, sets) {
-  C <- []; uncovered <- U
-  while uncovered is not empty {
-    S <- the set with the most elements in uncovered
+<pre><code><span class="tk-fn">greedy_set_cover</span>(U, sets) {
+  C <span class="tk-op">&lt;-</span> []; uncovered <span class="tk-op">&lt;-</span> U
+  <span class="tk-kw">while</span> uncovered is <span class="tk-kw">not</span> empty {
+    S <span class="tk-op">&lt;-</span> the set with the most elements <span class="tk-kw">in</span> uncovered
     append S to C; remove S's elements from uncovered
   }
-  return C                                 // at most H(d) * optimum
+  <span class="tk-kw">return</span> C                                 <span class="tk-com"># at most H(d) * optimum</span>
 }
 
-matching_vertex_cover(edges) {
-  C <- {}
-  for each edge (u, v): if u and v are not in C then add both to C
-  return C                                 // at most 2 * optimum
+<span class="tk-fn">matching_vertex_cover</span>(edges) {
+  C <span class="tk-op">&lt;-</span> {}
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v): <span class="tk-kw">if</span> u <span class="tk-kw">and</span> v are <span class="tk-kw">not</span> <span class="tk-kw">in</span> C <span class="tk-kw">then</span> add both to C
+  <span class="tk-kw">return</span> C                                 <span class="tk-com"># at most 2 * optimum</span>
 }
 </code></pre>
 

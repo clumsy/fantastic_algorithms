@@ -76,14 +76,14 @@ tree is modified while it is walked, so another thread reading the same
 tree at the same time would see a graph with cycles.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>morris_inorder(root) {
-  cur <- root
-  while cur is not empty {
-    if cur.left is empty then { visit cur; cur <- cur.right; continue }
-    pred <- cur.left
-    while pred.right is not empty and pred.right != cur: pred <- pred.right
-    if pred.right is empty then { pred.right <- cur; cur <- cur.left }     // thread
-    else { pred.right <- empty; visit cur; cur <- cur.right }              // remove it
+<pre><code><span class="tk-fn">morris_inorder</span>(root) {
+  cur <span class="tk-op">&lt;-</span> root
+  <span class="tk-kw">while</span> cur is <span class="tk-kw">not</span> empty {
+    <span class="tk-kw">if</span> cur.left is empty <span class="tk-kw">then</span> { visit cur; cur <span class="tk-op">&lt;-</span> cur.right; <span class="tk-kw">continue</span> }
+    pred <span class="tk-op">&lt;-</span> cur.left
+    <span class="tk-kw">while</span> pred.right is <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> pred.right <span class="tk-op">!=</span> cur: pred <span class="tk-op">&lt;-</span> pred.right
+    <span class="tk-kw">if</span> pred.right is empty <span class="tk-kw">then</span> { pred.right <span class="tk-op">&lt;-</span> cur; cur <span class="tk-op">&lt;-</span> cur.left }     <span class="tk-com"># thread</span>
+    <span class="tk-kw">else</span> { pred.right <span class="tk-op">&lt;-</span> empty; visit cur; cur <span class="tk-op">&lt;-</span> cur.right }              <span class="tk-com"># remove it</span>
   }
 }
 </code></pre>

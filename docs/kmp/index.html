@@ -91,22 +91,22 @@ the cost of an $(m+1) \times |\Sigma|$ table. KMP's array is the
 compressed form of it, which is why it needs no alphabet at all.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>prefix_function(p) {
-  pi[0] <- 0; k <- 0
-  for i in 1 .. m-1 {
-    while k > 0 and p[i] != p[k]: k <- pi[k-1]
-    if p[i] = p[k] then k <- k + 1
-    pi[i] <- k
+<pre><code><span class="tk-fn">prefix_function</span>(p) {
+  pi[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; k <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. m-<span class="tk-num">1</span> {
+    <span class="tk-kw">while</span> k &gt; <span class="tk-num">0</span> <span class="tk-kw">and</span> p[i] <span class="tk-op">!=</span> p[k]: k <span class="tk-op">&lt;-</span> pi[k-<span class="tk-num">1</span>]
+    <span class="tk-kw">if</span> p[i] = p[k] <span class="tk-kw">then</span> k <span class="tk-op">&lt;-</span> k + <span class="tk-num">1</span>
+    pi[i] <span class="tk-op">&lt;-</span> k
   }
-  return pi
+  <span class="tk-kw">return</span> pi
 }
 
-search(text, p) {
-  k <- 0
-  for i in 0 .. n-1 {
-    while k > 0 and text[i] != p[k]: k <- pi[k-1]
-    if text[i] = p[k] then k <- k + 1
-    if k = m { report i - m + 1; k <- pi[k-1] }
+<span class="tk-fn">search</span>(text, p) {
+  k <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
+    <span class="tk-kw">while</span> k &gt; <span class="tk-num">0</span> <span class="tk-kw">and</span> text[i] <span class="tk-op">!=</span> p[k]: k <span class="tk-op">&lt;-</span> pi[k-<span class="tk-num">1</span>]
+    <span class="tk-kw">if</span> text[i] = p[k] <span class="tk-kw">then</span> k <span class="tk-op">&lt;-</span> k + <span class="tk-num">1</span>
+    <span class="tk-kw">if</span> k = m { report i - m + <span class="tk-num">1</span>; k <span class="tk-op">&lt;-</span> pi[k-<span class="tk-num">1</span>] }
   }
 }
 </code></pre>

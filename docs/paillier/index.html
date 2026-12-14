@@ -91,21 +91,21 @@ and the totals add up to the sum of all the numbers. That needs no keys but seve
 Paillier needs one key holder who does not collude with the server.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>keygen(bits) {
-  p, q <- random primes of bits/2 bits each
-  n <- p q; lambda <- lcm(p - 1, q - 1); mu <- lambda^-1 mod n
-  return public n, private (lambda, mu)
+<pre><code><span class="tk-fn">keygen</span>(bits) {
+  p, q <span class="tk-op">&lt;-</span> random primes of bits/<span class="tk-num">2</span> bits <span class="tk-kw">each</span>
+  n <span class="tk-op">&lt;-</span> p * q; lambda <span class="tk-op">&lt;-</span> <span class="tk-fn">lcm</span>(p - <span class="tk-num">1</span>, q - <span class="tk-num">1</span>); mu <span class="tk-op">&lt;-</span> lambda^-<span class="tk-num">1</span> mod n
+  <span class="tk-kw">return</span> public n, private (lambda, mu)
 }
-encrypt(n, m) {
-  r <- random in [1, n) with gcd(r, n) = 1
-  return (1 + m n) r^n mod n^2
+<span class="tk-fn">encrypt</span>(n, m) {
+  r <span class="tk-op">&lt;-</span> random <span class="tk-kw">in</span> [<span class="tk-num">1</span>, n) with <span class="tk-fn">gcd</span>(r, n) = <span class="tk-num">1</span>
+  <span class="tk-kw">return</span> (<span class="tk-num">1</span> + m * n) * r^n mod n^<span class="tk-num">2</span>
 }
-decrypt(c) {
-  x <- c^lambda mod n^2
-  return (x - 1) / n * mu mod n          // (x - 1) / n is exact
+<span class="tk-fn">decrypt</span>(c) {
+  x <span class="tk-op">&lt;-</span> c^lambda mod n^<span class="tk-num">2</span>
+  <span class="tk-kw">return</span> (x - <span class="tk-num">1</span>) / n * mu mod n          <span class="tk-com"># (x - 1) / n is exact</span>
 }
-add(c1, c2)     = c1 c2 mod n^2          // E(a + b)
-scale(c, k)     = c^k mod n^2            // E(k a)
+<span class="tk-fn">add</span>(c1, c2)     = c1 * c2 mod n^<span class="tk-num">2</span>          <span class="tk-com"># E(a + b)</span>
+<span class="tk-fn">scale</span>(c, k)     = c^k mod n^<span class="tk-num">2</span>            <span class="tk-com"># E(k a)</span>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>

@@ -43,7 +43,7 @@ $3 \times 3$ boards.</p>
 <img src="img/boards.svg" alt="the solved 15 puzzle with 0 inversions and the gap in the bottom row, solvable; and Loyd's position with 14 and 15 swapped, 1 inversion and the gap in the bottom row, unsolvable" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>solvable(tiles, w) {                     // tiles row by row, 0 = gap
+<pre><code>solvable(tiles, w) {                     # tiles row by row, 0 = gap
   inv <- number of pairs i < j with tiles[i] > tiles[j], both nonzero
   if w is odd: return inv is even
   row <- the gap's row counted from the bottom, starting at 1

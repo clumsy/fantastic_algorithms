@@ -79,16 +79,16 @@ $O(V^2)$ with an array of connection weights, so the algorithm is
 $O(V^3)$; with a priority queue it is $O(VE + V^2 \log V)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>stoer_wagner(G) {
-  best <- infinity
-  while G has more than one vertex {
-    A <- {any vertex}
-    while A != V(G): add to A the vertex with the largest weight to A
-    s, t <- the last two vertices added
-    best <- min(best, weight of the edges from t to the rest)   // the cut of the phase
+<pre><code><span class="tk-fn">stoer_wagner</span>(G) {
+  best <span class="tk-op">&lt;-</span> infinity
+  <span class="tk-kw">while</span> G has more than one vertex {
+    A <span class="tk-op">&lt;-</span> {any vertex}
+    <span class="tk-kw">while</span> A <span class="tk-op">!=</span> <span class="tk-fn">V</span>(G): add to A the vertex with the largest weight to A
+    s, t <span class="tk-op">&lt;-</span> the last two vertices added
+    best <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(best, weight of the edges from t to the rest)   <span class="tk-com"># the cut of the phase</span>
     merge t into s, adding parallel edge weights
   }
-  return best and the original vertices merged into t's side
+  <span class="tk-kw">return</span> best <span class="tk-kw">and</span> the original vertices merged into t's side
 }
 </code></pre>
 

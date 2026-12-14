@@ -39,14 +39,14 @@ matrix that is cubic, and no algorithm faster by a polynomial factor is known.</
 <pre><code>max_subarray(a[0..n-1]) {
   best <- -infinity; run <- 0
   for i in 0..n-1 {
-    if run <= 0: run <- a[i]; start <- i   // a negative run never helps
+    if run <= 0: run <- a[i]; start <- i   # a negative run never helps
     else: run <- run + a[i]
     if run > best: best <- run; range <- [start, i]
   }
   return best, range
 }
 
-max_circular(a) = max(max_subarray(a), total(a) + max_subarray(-a))   // unless all are negative
+max_circular(a) = max(max_subarray(a), total(a) + max_subarray(-a))   # unless all are negative
 </code></pre>
 
 <h3 id="demo">Demo</h3>

@@ -115,13 +115,13 @@ message $95$ times out of $1{,}500$. It filled in up to $n - k$ random erasures
 every time.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(msg, nsym) = msg followed by (msg x^nsym mod g(x)),  g(x) = prod (x - a^i) for i < nsym
-decode(r, nsym) {
-  S_i <- r(a^i) for i < nsym;  if all zero: return r
-  Lambda <- berlekamp_massey(S)                  // degree = number of errors
-  positions <- { i : Lambda(a^-i) = 0 }          // Chien search
-  Omega <- S(x) Lambda(x) mod x^nsym
-  for X = a^i at each position: r[i] ^= X Omega(1/X) / Lambda'(1/X)   // Forney
+<pre><code><span class="tk-fn">encode</span>(msg, nsym) = msg followed by (msg * x^nsym mod <span class="tk-fn">g</span>(x)),  <span class="tk-fn">g</span>(x) = prod (x - a^i) <span class="tk-kw">for</span> i &lt; nsym
+<span class="tk-fn">decode</span>(r, nsym) {
+  S_i <span class="tk-op">&lt;-</span> <span class="tk-fn">r</span>(a^i) <span class="tk-kw">for</span> i &lt; nsym;  <span class="tk-kw">if</span> all zero: <span class="tk-kw">return</span> r
+  Lambda <span class="tk-op">&lt;-</span> <a href="../berlekamp-massey/index.html">berlekamp_massey</a>(S)                  <span class="tk-com"># degree = number of errors</span>
+  positions <span class="tk-op">&lt;-</span> { i : <span class="tk-fn">Lambda</span>(a^-i) = <span class="tk-num">0</span> }          <span class="tk-com"># Chien search</span>
+  Omega <span class="tk-op">&lt;-</span> <span class="tk-fn">S</span>(x) * <span class="tk-fn">Lambda</span>(x) mod x^nsym
+  <span class="tk-kw">for</span> X = a^i at <span class="tk-kw">each</span> position: r[i] ^= X * <span class="tk-fn">Omega</span>(<span class="tk-num">1</span>/X) / <span class="tk-fn">Lambda'</span>(<span class="tk-num">1</span>/X)   <span class="tk-com"># Forney</span>
   check that the syndromes are now zero
 }
 </code></pre>
