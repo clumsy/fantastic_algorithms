@@ -805,6 +805,8 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     --fig-c51: magenta;
     --fig-c52: brown;
     --fig-c53: darkorange;
+    --fig-c54: gold;
+    --fig-c55: saddlebrown;
 }
 :root[data-theme="dark"] {
     --fig-c0: #e2e2e2;
@@ -861,6 +863,8 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     --fig-c51: #ff79e0;
     --fig-c52: #d9a066;
     --fig-c53: #ffa94d;
+    --fig-c54: #e6c34a;
+    --fig-c55: #a86b3c;
 }
 :root[data-theme="nord"] {
     --fig-c0: #d8dee9;
@@ -917,6 +921,8 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     --fig-c51: #b48ead;
     --fig-c52: #d08770;
     --fig-c53: #d08770;
+    --fig-c54: #ebcb8b;
+    --fig-c55: #9c6b4e;
 }
 svg.fig [fill="black" i], #demo svg [fill="black" i], .player svg [fill="black" i] { fill: var(--fig-c0); }
 svg.fig [stroke="black" i], #demo svg [stroke="black" i], .player svg [stroke="black" i] { stroke: var(--fig-c0); }
@@ -1026,6 +1032,10 @@ svg.fig [fill="brown" i], #demo svg [fill="brown" i], .player svg [fill="brown" 
 svg.fig [stroke="brown" i], #demo svg [stroke="brown" i], .player svg [stroke="brown" i] { stroke: var(--fig-c52); }
 svg.fig [fill="darkorange" i], #demo svg [fill="darkorange" i], .player svg [fill="darkorange" i] { fill: var(--fig-c53); }
 svg.fig [stroke="darkorange" i], #demo svg [stroke="darkorange" i], .player svg [stroke="darkorange" i] { stroke: var(--fig-c53); }
+svg.fig [fill="gold" i], #demo svg [fill="gold" i], .player svg [fill="gold" i] { fill: var(--fig-c54); }
+svg.fig [stroke="gold" i], #demo svg [stroke="gold" i], .player svg [stroke="gold" i] { stroke: var(--fig-c54); }
+svg.fig [fill="saddlebrown" i], #demo svg [fill="saddlebrown" i], .player svg [fill="saddlebrown" i] { fill: var(--fig-c55); }
+svg.fig [stroke="saddlebrown" i], #demo svg [stroke="saddlebrown" i], .player svg [stroke="saddlebrown" i] { stroke: var(--fig-c55); }
 svg.fig text:not([fill]), #demo svg text:not([fill]), .player svg text:not([fill]), #demo svg marker path:not([fill]) { fill: var(--fig-c0); }   /* unset fill means black */
 svg.fig { display: block; max-width: 100%; }
 

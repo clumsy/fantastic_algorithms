@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="600pt" height="360pt" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
+<path d="M323.8,277.6 A120,120 0 1 0 276.2,277.6" fill="none" stroke="black" stroke-width="2"/>
+<circle cx="300" cy="160" r="80" fill="#eeeeee" stroke="black" stroke-width="2"/>
+<text x="300" y="165" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">rock</text>
+<path d="M276.15968030459265,277.60798934094896 L276.15968030459265,325" fill="none" stroke="black" stroke-width="2"/>
+<path d="M323.84031969540735,277.60798934094896 L323.84031969540735,325" fill="none" stroke="black" stroke-width="2"/>
+<rect x="294" y="40" width="12" height="40" fill="#ffe5e5" stroke="red" stroke-width="2"/>
+<text x="300" y="30" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">locked door: opens with the password</text>
+<text x="158" y="166" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">A</text>
+<text x="442" y="166" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">B</text>
+<path d="M295.0,259.9 A100,100 0 0 1 217.5,103.5" fill="none" stroke="blue" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="150" y="248" text-anchor="end" font-family="Times,serif" font-size="13" fill="blue">Peggy goes in by A</text>
+<circle cx="300" cy="310" r="9" fill="white" stroke="darkgreen" stroke-width="2"/>
+<text x="334" y="315" text-anchor="start" font-family="Times,serif" font-size="13" fill="darkgreen">Victor, at the mouth: “come out of B!”</text>
+<text x="300" y="352" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">without the password she can obey only if she went in by B: a 1/2 chance per round</text>
+</svg>

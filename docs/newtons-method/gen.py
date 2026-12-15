@@ -36,3 +36,19 @@ s.text(X, 66 + 24 * 6 + 10, "close to the root, each error is", size=11, color="
 s.text(X, 66 + 24 * 6 + 26, "about the square of the one before", size=11, color="gray", anchor="start")
 s.save("img/tangents.svg")
 print([f"{e:.1e}" for e in errs])
+
+# heron's rectangles: a rectangle of area 2 with sides x and 2 / x. Replacing x by the average of the two sides
+# gives another rectangle of area 2, closer to a square, whose side is sqrt 2.
+r = SVG(640, 300)
+U, X0, Y0 = 100, 30, 260
+cols = ["#999999", "blue", "darkgreen", "red"]
+for k in range(4):
+    x = xs[k]; h = 2 / x
+    r.rect(X0, Y0 - h * U, x * U, h * U, stroke=cols[k], fill="none", sw=2.5 if k == 3 else 1.5)
+r.text(X0, Y0 + 22, "each rectangle has area 2; the next width is the average of the last width and height", size=12, color="gray", anchor="start")
+r.text(500, 50, "x ← (x + 2/x) / 2", size=15, color="black")
+for k in range(4):
+    r.text(500, 82 + k * 24, f"{xs[k]:.4f} × {2 / xs[k]:.4f}", size=13, color=cols[k])
+r.text(500, 190, "square: √2 × √2", size=13, color="gray")
+r.text(500, 210, "√2 = 1.4142", size=13, color="gray")
+r.save("img/heron.svg")

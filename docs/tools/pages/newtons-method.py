@@ -31,6 +31,17 @@ only by the curvature term, and that term is quadratic in the distance.
 For $\sqrt 2$ the constant is about $1/(2\sqrt 2)$, and the errors above go
 $10^{-4}, 10^{-7}, 10^{-14}$.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Newton's step for a square root is Heron's rule, about two thousand years
+old, and it has a picture that needs no tangents. A rectangle with area $2$
+and width $x$ has height $2/x$. If it is not a square, one side is too long
+and the other too short, and $\sqrt 2$ lies between them. So take their
+average as the new width and keep the area at $2$. The rectangle becomes a
+square very quickly. Starting from $3 \times 0.667$, the third rectangle is
+$1.4150 \times 1.4134$, and the gap between its sides is the error of the
+guess. The gap is roughly squared at each step, so the digits double:</p>
+<img src="img/heron.svg" alt="four rectangles of area 2 from a common corner: 3 by 0.667 in gray, 1.833 by 1.091 in blue, 1.462 by 1.368 in green and 1.415 by 1.413 in red, almost a square; beside them the rule x becomes the average of x and 2 over x" style="display: block; width: 80%; margin: 2em auto;"/>
+
 <h3 id="when-it-fails">When It Fails</h3>
 <p>The squaring needs three things: $f'(r) \ne 0$, $f$ smooth, and a start close
 enough. Remove any of them and the tangent line can send the next guess anywhere:</p>

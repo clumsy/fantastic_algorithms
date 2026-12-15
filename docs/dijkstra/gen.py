@@ -25,3 +25,39 @@ with open("dot/dijkstra.dot", "w") as f:
         f.write(f'  {u} -- {v} [label="{w}"{", color=red, fontcolor=red, penwidth=2" if tree else ", color=gray"}];\n')
     f.write("}\n")
 print("order", order, "dist", dist)
+
+# balls and strings: the same graph built from beads and strings cut to the edge weights, lifted by s. Each bead
+# hangs at its distance below s; the taut strings (red) are the shortest-path tree, the others (gray) sag.
+import sys
+sys.path.insert(0, "../tools")
+from svg import SVG
+HX = {"s": 250, "a": 130, "b": 330, "c": 120, "d": 450, "e": 300, "t": 520}
+Y = lambda v: 46 + dist[v] * 24
+taut = [(u, v, w) for u, v, w in E if abs(dist[u] - dist[v]) == w]
+assert sorted((min(u, v), max(u, v)) for u, v, w in taut) == sorted((min(v, par[v]), max(v, par[v])) for v in names if par[v])
+g = SVG(600, 320)
+g.line(40, Y("s"), 40, Y("t"), color="gray", arrow=False)
+for k in range(0, 11, 2):
+    g.line(36, 46 + k * 24, 44, 46 + k * 24, color="gray", arrow=False)
+    g.text(30, 50 + k * 24, k, size=12, color="gray", anchor="end")
+g.text(8, 300, "distance below s", size=12, color="gray", anchor="start")
+g.line(HX["s"], Y("s") - 15, HX["s"], 8, color="black", sw=1.5)
+g.text(HX["s"] + 8, 20, "hold s up", size=12, anchor="start")
+for u, v, w in E:
+    x1, y1, x2, y2 = HX[u], Y(u), HX[v], Y(v)
+    if (u, v, w) in taut:
+        g.line(x1, y1, x2, y2, color="red", arrow=False, sw=2)
+        import math as _m
+        L = _m.hypot(x2 - x1, y2 - y1); nx, ny = -(y2 - y1) / L, (x2 - x1) / L
+        if ny > 0: nx, ny = -nx, -ny
+        g.text((x1 + x2) / 2 + nx * 11, (y1 + y2) / 2 + ny * 11 + 4, w, size=12, color="red")
+    else:
+        sag = min((w - abs(dist[u] - dist[v])) * 7, 34)
+        cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + sag
+        g.path(f"M{x1},{y1} Q{cx},{cy} {x2},{y2}", color="gray", arrow=False, dash=True)
+        g.text(cx, (y1 + y2) / 4 + cy / 2 + 15, w, size=12, color="gray")
+for v in names:
+    g.circle(HX[v], Y(v), 14, stroke="red" if v == "s" else "black", fill="white", sw=1.5)
+    g.text(HX[v], Y(v) + 5, v, size=14, italic=True)
+    g.text(HX[v] + 17, Y(v) - 10, dist[v], size=12, color="blue", anchor="start")
+g.save("img/strings.svg")

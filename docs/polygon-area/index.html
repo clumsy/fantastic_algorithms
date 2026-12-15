@@ -56,6 +56,19 @@ tells the orientation: positive for counter-clockwise vertices. The
 cross products written out in a column look like the lacing of a shoe,
 hence the name.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>The shoelace formula can also be read with trapezoids instead of
+triangles. Drop each edge straight down to the $x$-axis and it outlines a
+trapezoid of area $(x_1 - x_2)(y_1 + y_2)/2$, with a sign. Walking round
+anticlockwise, the edges along the top run leftwards and their trapezoids
+count as positive. The edges along the bottom run rightwards and theirs
+count as negative. What the top edges cover minus what the bottom edges
+cover is the polygon. Multiplying out gives the shoelace sum term by term,
+because the $x_1 y_1$ and $x_2 y_2$ products cancel round the loop.
+Surveyors used this form to compute the area of a field from the offsets of
+its corners from a straight base line:</p>
+<img src="img/trapezoids.svg" alt="the example hexagon twice: on the left the trapezoids under its top edges, total 54.5, in blue; on the right the trapezoids under its bottom edges, total 17.5, in red; 54.5 minus 17.5 = 37 is the area" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="picks-theorem">Pick's Theorem</h3>
 <p>If every vertex has integer coordinates, the area is determined by
 counting grid points: with $I$ points strictly inside and $B$ on the

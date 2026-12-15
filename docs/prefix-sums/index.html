@@ -64,6 +64,18 @@ $P[r] - P[l]$ subtracts two large totals that may share many leading
 digits, and it loses the accuracy that
 <a href="../kahan-summation/index.html">Kahan summation</a> protects.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>The mile markers along a road are prefix sums. Each marker says how far
+it is from the start of the road, so the length of any trip is the marker
+where it ends minus the marker where it starts. No one adds up the
+stretches between towns. An odometer and a bank balance work the same way.
+The reading at the end minus the reading at the start gives the distance or
+the net amount for that period. Difference arrays reverse the idea: to
+close a stretch of road, put a "closed" sign at its start and an "open"
+sign at its end, and a driver knows the state of the road by the last sign
+passed:</p>
+<img src="img/markers.svg" alt="a road through towns A to G with gaps 3, 5, 2, 6, 4, 7; green signs show the distance from A, 0, 3, 8, 10, 16, 20, 27; the trip from B to F is highlighted and is 20 minus 3 = 17" style="display: block; width: 90%; margin: 2em auto;"/>
+
 <h3 id="difference-arrays">Difference Arrays</h3>
 <p data-cue="0">The reverse problem: many updates "add $v$ to every item in
 $a[l..r)$", then read the array once. Record each update in a

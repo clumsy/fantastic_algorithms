@@ -31,6 +31,16 @@ $16{,}000$-digit numbers in $128$ milliseconds against $385$ for the
 school method. Toom-Cook splits into more parts, and the FFT goes
 further for very large numbers.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Draw the product as a rectangle. Splitting $x$ into $a$ and $b$ and $y$ into $c$
+and $d$ cuts it into four tiles, $ac$, $ad$, $bc$ and $bd$, and the
+schoolbook method computes all four. The answer needs only the corner tiles
+on their own. The middle two are added together anyway. One multiplication,
+$(a + b)(c + d)$, gives the area of the whole rectangle, and taking away the
+two corners leaves exactly the two middle tiles together. So three
+multiplications give everything:</p>
+<img src="img/tiles.svg" alt="a rectangle with sides a = 12, b = 34 across and c = 56, d = 78 down, cut into tiles ac = 672 and bd = 2652 in blue and bc = 1904 and ad = 936 in gray; the whole is 46 times 134 = 6164, and 6164 minus 672 minus 2652 = 2840 is the gray pair" style="display: block; width: 80%; margin: 2em auto;"/>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>karatsuba(x, y) {
   if x and y are short then return schoolbook(x, y)

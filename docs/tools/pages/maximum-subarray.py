@@ -23,6 +23,17 @@ plus the best prefix of the right, found in linear time, so the whole takes $O(n
 combines: a <a href="../segment-tree/index.html">segment tree</a> that stores for each node its total, best prefix, best
 suffix and best run answers the question for any range of the array, under updates, in $O(\log n)$.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Read the array as the daily changes of a share price, and plot the running
+total as the price. The sum of a stretch is the price at its end minus the
+price before its start, so the best stretch is the best trade: buy once and
+sell once later. While walking through the days, remember the lowest price
+seen so far and check what selling today would earn. The best of those
+earnings is the answer. This is Kadane's scan in other words. The run that
+Kadane restarts when it drops below zero is the price falling below its
+previous low:</p>
+<img src="img/price.svg" alt="the running total of the example array as a price chart; the lowest point before the peak is -1 after the second day, marked buy, and the price 5 four days later is marked sell; the rise of 6 is the best stretch, days 3 to 6" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="variants">Variants</h3>
 <p>On a circular array a best run may wrap around the end. Then its complement is a run that does not wrap, and
 the wrapping run's sum is the total minus that complement, so the best wrapping run is the total minus the

@@ -78,6 +78,22 @@ transcript proves nothing to a third party: the verifier could have made it up. 
 zero knowledge, for an honest verifier; a verifier who chooses its challenges in a clever way needs a slightly
 longer argument.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Jean-Jacques Quisquater and others told the protocol as a story about a
+cave, in "How to Explain Zero-Knowledge Protocols to Your Children" (1989).
+The cave is a ring with one entrance and a locked door at the back that opens
+with a password. Peggy goes in by path $A$ or $B$ while Victor waits outside.
+Then he walks to the mouth and shouts which path she must come out of.
+Knowing the password, she can always do it. Without it, she succeeds only if
+she happened to choose that path, half the time, so twenty rounds leave her a
+chance of one in a million. Victor learns nothing about the password,
+because all he sees is Peggy coming out where he asked. A video of the rounds
+would not convince anyone else either: Peggy and Victor could have agreed on
+the shouts in advance. That faked video is the simulated transcript of the
+previous section. The commitment is the path she chooses before the shout,
+and the challenge is the shout:</p>
+<img src="img/cave.svg" alt="a ring-shaped cave around a rock with one entrance at the bottom and a locked door at the top; Peggy has gone in by path A, and Victor, at the mouth, shouts come out of B; without the password she can obey only if she went in by B, a one-in-two chance per round" style="display: block; width: 70%; margin: 2em auto;"/>
+
 <h3 id="signatures-by-fiat-shamir">Signatures by Fiat-Shamir</h3>
 <p data-cue="3">The verifier's only job is to pick $c$ after seeing $t$, unpredictably. A hash function can do it instead:
 $c = H(t, y, m)$ for a message $m$. The prover computes the challenge itself, and the pair $(t, s)$ is a

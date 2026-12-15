@@ -48,6 +48,18 @@ algorithm reweights the edges so that Dijkstra's algorithm can run
 afterwards, as <a href="../min-cost-flow/index.html">minimum-cost flow</a>
 does with its potentials.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Build the graph out of beads and strings, with each string cut to the
+weight of its edge, and lift it by $s$. Every bead sinks until some chain
+of tight strings holds it, so it hangs exactly its shortest distance below
+$s$. The tight strings are the shortest paths, and the slack ones are edges
+that no shortest path uses. George Minty described this model in 1957.
+Dijkstra's algorithm lifts the beads in the same order. At every moment the
+settled beads are those already off the table, and the next one to rise is
+the closest of the rest. Strings pull both ways, so the model is for
+undirected graphs:</p>
+<img src="img/strings.svg" alt="the example graph hung from s: each vertex hangs at its distance below s, 0 to 10 on a scale; the strings of the shortest-path tree are taut and red, the others are slack, dashed and sagging" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="the-priority-queue">The Priority Queue</h3>
 <p>The algorithm needs "take the smallest" and "lower a key". The usual
 implementation uses a <a href="../binary-heap/index.html">binary heap</a>

@@ -41,3 +41,29 @@ s.text(X0, 262, "received 1s at positions " + ", ".join(map(str, ones)) + ":  " 
 s.text(X0, 284, "the syndrome is the position of the flipped bit; for a codeword it is 000", size=12, color="gray", anchor="start")
 s.save("img/positions.svg")
 print(cw, rx, syn)
+
+# three circles: the same codeword as a Venn diagram. Circle j holds the positions with bit j set, so each circle
+# must hold an even number of 1s. Position 5 flipped: circles 1 and 4 fail, circle 2 passes, and only one region
+# lies inside 1 and 4 but outside 2.
+import math
+s = SVG(600, 380)
+C = {1: (240, 145), 2: (360, 145), 4: (300, 245)}
+R = 92
+region = {1: (200, 120), 2: (400, 120), 4: (300, 290), 3: (300, 100), 5: (250, 192), 6: (350, 192), 7: (300, 165)}
+bad = [j for j in (1, 2, 4) if sum(rx[p - 1] for p in range(1, 8) if p & j) % 2]
+assert bad == [1, 4]
+for j, (cx, cy) in C.items():
+    col = "red" if j in bad else "blue"
+    s.circle(cx, cy, R, stroke=col, sw=2)
+lab = {1: (150, 36), 2: (450, 36), 4: (300, 366)}
+for j, (x, y) in lab.items():
+    ones = sum(rx[p - 1] for p in range(1, 8) if p & j)
+    s.text(x, y, f"check {j}: {ones} ones, " + ("odd" if j in bad else "even"), size=13, color="red" if j in bad else "blue")
+for p, (x, y) in region.items():
+    flipped = p == 5
+    s.text(x, y + 4, rx[p - 1], size=18, color="red" if flipped else "black")
+    s.text(x, y + 20, f"pos {p}", size=11, color="gray")
+s.text(470, 250, "inside 1 and 4,", size=13, color="red", anchor="start")
+s.text(470, 268, "outside 2:", size=13, color="red", anchor="start")
+s.text(470, 286, "position 5", size=13, color="red", anchor="start")
+s.save("img/circles.svg")

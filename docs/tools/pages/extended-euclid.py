@@ -31,6 +31,19 @@ case is two consecutive Fibonacci numbers, where every quotient is $1$.
 For the $63$-digit $F_{301}$ and $F_{300}$ the demo's code made $299$
 division steps.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>The puzzle of the two jugs is Bézout's identity with water. With an
+unmarked $5$-litre jug, an unmarked $3$-litre jug and a tap, how do you
+measure $4$ litres? Keep filling the large jug, pouring it into the small
+one, and emptying the small one whenever it is full. After two fills and two
+emptyings, $4$ litres are left. Every amount that can be measured is some
+number of fills minus some number of emptyings, $5x - 3y$, so the amounts
+that can be measured are exactly the multiples of $\gcd(5, 3) = 1$ that fit in the
+large jug. With jugs of $4$ and $6$ litres, no sequence of pours ever gives an
+odd amount. The film <em>Die Hard with a Vengeance</em> made the $3$ and $5$
+version famous in 1995:</p>
+<img src="img/jugs.svg" alt="two jugs of 5 and 3 litres over eight steps: start, fill 5, pour 5 into 3, empty 3, pour, fill 5, pour, empty 3; the large jug holds 0, 5, 2, 2, 0, 5, 4, 4 and the small one 0, 0, 3, 0, 2, 2, 3, 0; the 5 is filled twice and the 3 emptied twice, so 4 = 2 times 5 minus 2 times 3" style="display: block; width: 90%; margin: 2em auto;"/>
+
 <h3 id="inverses">Inverses</h3>
 <p>If $\gcd(a, m) = 1$, the coefficients give $ax + my = 1$, so $ax
 \equiv 1 \pmod m$ and $x \bmod m$ is the inverse of $a$; if the gcd is

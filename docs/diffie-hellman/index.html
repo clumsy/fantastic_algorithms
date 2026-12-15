@@ -64,6 +64,19 @@ $a$ from $g^a$. Exponentiation itself is fast by
 <a href="../binary-exponentiation/index.html">square-and-multiply</a>:
 about $3{,}000$ modular multiplications for $2048$-bit numbers.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>The exchange is often explained with paint. Alice and Bob agree in
+public on a common colour, yellow. Each mixes in a secret colour of their
+own and sends the mixture: Alice sends orange, Bob sends green. Each then
+adds their own secret colour to the mixture they received. Both end with
+yellow, red and blue mixed together, the same brown. An eavesdropper has
+the yellow, the orange and the green. Mixing those gives too much yellow,
+and getting the red back out of the orange means unmixing paint. Mixing is
+exponentiation, which is quick, and unmixing is the discrete logarithm.
+Mixing in any order gives the same paint, which is why
+$(g^a)^b = (g^b)^a$:</p>
+<img src="img/paint.svg" alt="paint pots: a common yellow seen by everyone, Alice's secret red and Bob's secret blue; Alice sends orange, yellow and red, and Bob sends green, yellow and blue; Alice adds red to the green and Bob adds blue to the orange, and both get the same brown" style="display: block; width: 80%; margin: 2em auto;"/>
+
 <h3 id="choosing-the-group">Choosing the Group</h3>
 <p>Discrete logarithms are easy in the wrong group. If the order of $g$,
 the number of distinct powers it has, is a product of small primes, the

@@ -67,6 +67,19 @@ exponentiation takes $6$, and no fast method is known for finding the
 shortest chain in general. Window methods, which take the bits a few at a time, get closer
 for the large exponents of cryptography.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Replace multiplication by addition and squaring by doubling, and square
+and multiply becomes a multiplication method that needs no times table.
+Egyptian scribes used it, and it is still taught as Russian peasant
+multiplication. To compute $13 \cdot 18$, write the two numbers side by
+side. Halve the left one, dropping remainders, and double the right one
+until the left reaches $1$. Then add the right-hand numbers in the rows
+where the left one is odd. The odd rows are the $1$ bits of $13$, and the
+right column holds $18, 2 \cdot 18, 4 \cdot 18, 8 \cdot 18$, so the sum is
+$(1 + 4 + 8) \cdot 18$. The same table with powers in the right column
+gives $x^{13} = x \cdot x^4 \cdot x^8$:</p>
+<img src="img/peasant.svg" alt="13 times 18 by halving 13 to 6, 3, 1 and doubling 18 to 36, 72, 144; the even row 6, 36 is crossed out and 18 + 72 + 144 = 234; beside it the same rows with x, x squared, x to the 4, x to the 8, giving x to the 13 = x times x to the 4 times x to the 8" style="display: block; width: 80%; margin: 2em auto;"/>
+
 <h3 id="matrix-powers">Matrix Powers and DP</h3>
 <p>A DP whose next row is a fixed linear function of the current row is
 a matrix multiplication: $v_{t+1} = M v_t$, so $v_n = M^n v_0$. With

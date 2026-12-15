@@ -47,6 +47,20 @@ exactly this shape. A <a href="../morris-counter/index.html">Morris
 counter</a> is an unbiased estimator too, and averaging several cuts its
 variance in the same way.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Georges-Louis Leclerc, Comte de Buffon, estimated $\pi$ with a floor
+and needles, without counting points in a circle. Drop needles as long as
+the floorboards are wide. A needle crosses a crack with probability
+$2/\pi$, because its chance of crossing grows with the sine of its angle,
+and the average of $|\sin|$ over a half-turn is $2/\pi$. So
+$\pi \approx 2 \cdot \text{drops} / \text{crossings}$. The error behaves like
+any Monte Carlo error. Forty needles gave $3.20$, and the demo's code needed
+$100{,}000$ drops for $3.136$, about two correct digits. In 1901 Mario
+Lazzarini reported $355/113$, correct to six decimals, from $3{,}408$ drops.
+That is far more accurate than $\sigma / \sqrt n$ allows, which is how
+historians know that he stopped at a lucky moment:</p>
+<img src="img/buffon.svg" alt="forty needles on a floor of five boards: the 25 that cross a crack are red and the 15 that do not are blue; 2 times 40 over 25 is 3.20, and 100,000 simulated drops give 3.136" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="beating-one-over-root-n">Beating 1/√n</h3>
 <p>The $\sqrt n$ cannot be avoided with independent samples, but $\sigma$
 can be made smaller:</p>

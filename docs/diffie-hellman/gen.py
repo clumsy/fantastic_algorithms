@@ -26,3 +26,22 @@ s.text(270, 214, f"A = {A}, B = {B}", size=11, color="gray")
 s.text(270, 128, "public: p = 23, g = 4", size=11, color="gray")
 s.save("img/exchange.svg")
 print(A, B, sA)
+
+# paint mixing: everyone sees the common yellow and the two mixtures sent, orange and green; each side adds its
+# own secret colour to the other's mixture, and both end with the same brown. Unmixing paint is the hard part.
+s = SVG(640, 330)
+def pot(x, y, col, label, sub=""):
+    s.rect(x - 22, y - 18, 44, 36, stroke="black", fill=col, sw=1.5)
+    s.text(x, y + 36, label, size=13)
+    if sub: s.text(x, y + 52, sub, size=11, color="gray")
+s.text(130, 26, "Alice", size=15); s.text(510, 26, "Bob", size=15); s.text(320, 26, "seen by everyone", size=13, color="gray")
+pot(320, 70, "gold", "common")
+pot(70, 70, "red", "secret"); pot(570, 70, "blue", "secret")
+pot(190, 170, "darkorange", "sends", "yellow + red"); pot(450, 170, "green", "sends", "yellow + blue")
+s.line(215, 170, 425, 162, color="gray"); s.line(425, 178, 215, 178, color="gray")
+pot(130, 275, "saddlebrown", "shared", "green + red"); pot(510, 275, "saddlebrown", "shared", "orange + blue")
+s.line(95, 90, 168, 148, color="gray"); s.line(295, 85, 212, 150, color="gray")
+s.line(545, 90, 472, 148, color="gray"); s.line(345, 85, 428, 150, color="gray")
+s.line(70, 95, 115, 252, color="gray", dash=True); s.line(570, 95, 525, 252, color="gray", dash=True)
+s.text(320, 310, "brown = yellow + red + blue either way", size=13, color="saddlebrown")
+s.save("img/paint.svg")
