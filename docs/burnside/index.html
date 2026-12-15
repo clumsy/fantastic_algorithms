@@ -72,6 +72,9 @@ fix $16, 2, 4, 2$ colourings: $(16 + 2 + 4 + 2) / 4 = 6$.</p>
 <p data-cue="1">Rotating a necklace of $n$ beads by $r$ steps splits it into
 $\gcd(n, r)$ cycles, and $\varphi(d)$ rotations have $\gcd = n/d$, which
 gives the closed form $\frac{1}{n} \sum_{d \mid n} \varphi(d)\, k^{n/d}$.
+For a prime $n = p$ every rotation but the identity has one cycle, so the count
+is $(k^p - k)/p + k$; that it is a whole number is
+<a href="../fermat-euler/index.html#alternative-intuition">Fermat's little theorem</a>.
 Bracelets add the $n$ reflections. The $24$ rotations of a cube permute
 its $6$ faces with $6, 3, 4, 3, 2$ cycles in five kinds, and with $3$
 colours the count is $57$. The tests check all of these against

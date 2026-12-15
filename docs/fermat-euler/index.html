@@ -70,6 +70,22 @@ residues, while $2$ only reaches $1, 2, 4$:</p>
 order of the base sets the size of the group that Diffie-Hellman works
 in, which is why it uses a generator of a large subgroup.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>A counting argument proves the theorem in the form $a^p \equiv a \pmod p$, which
+holds for every $a$. Make strings of $p$ beads using $a$ colours, so there are $a^p$
+strings. Set aside the $a$ strings of a single colour, which leaves $a^p - a$.
+Now close each string into a necklace and group together the strings that are
+rotations of each other. Rotating a string one step at a time returns it to itself
+after $d$ steps, where $d$ divides $p$. Since $p$ is prime, $d$ is $1$ or $p$, and
+$d = 1$ would mean one colour. So every group has exactly $p$ strings, and $p$
+divides $a^p - a$. With $3$ beads in $2$ colours, the $6$ two-colour strings form
+$2$ groups of $3$. With $4$ beads, which is not prime, the alternating string comes
+back after $2$ steps, and the $14$ strings do not split evenly:</p>
+<img src="img/necklaces.svg" alt="left: with 3 beads in 2 colours, the 6 two-colour strings form 2 rotation groups of exactly 3, and the 2 one-colour strings are set aside; right: with 4 beads, the 14 two-colour strings form groups of 4, 4, 4 and 2, because the alternating string repeats after 2 rotations, so 4 does not divide 14" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Dividing by $a$ gives $a^{p-1} \equiv 1$ when $p$ does not divide $a$. Counting
+the groups instead of the strings is <a href="../burnside/index.html">Burnside's
+lemma</a>: there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
+
 <h3 id="what-it-is-used-for">What It Is Used For</h3>
 <ul>
 <li><em>Inverses</em>: $a \cdot a^{p-2} = a^{p-1} \equiv 1$, so

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="640pt" height="300pt" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a8a2a" stroke="#2a8a2a"/></marker></defs>
+<text x="150" y="28" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">3 beads (prime)</text>
+<text x="150" y="48" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">2³ − 2 = 6 two-colour strings</text>
+<circle cx="60" cy="90" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="60.0" cy="78.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<circle cx="70.39230484541326" cy="96.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<circle cx="49.607695154586736" cy="96.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="118" cy="90" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="118.0" cy="78.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="128.39230484541326" cy="96.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<circle cx="107.60769515458674" cy="96.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<path d="M79,90 L100,90" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="176" cy="90" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="176.0" cy="78.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<circle cx="186.39230484541326" cy="96.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="165.60769515458674" cy="96.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<path d="M137,90 L158,90" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<text x="224" y="95" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">3</text>
+<circle cx="60" cy="136" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="60.0" cy="124.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<circle cx="70.39230484541326" cy="142.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="49.607695154586736" cy="142.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="118" cy="136" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="118.0" cy="124.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="128.39230484541326" cy="142.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<circle cx="107.60769515458674" cy="142.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<path d="M79,136 L100,136" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="176" cy="136" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="176.0" cy="124.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="186.39230484541326" cy="142.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/>
+<circle cx="165.60769515458674" cy="142.0" r="4.5" fill="white" stroke="blue" stroke-width="1.2"/>
+<path d="M137,136 L158,136" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<text x="224" y="141" text-anchor="start" font-family="Times,serif" font-size="14" fill="blue">3</text>
+<text x="40" y="210" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">set aside:</text>
+<circle cx="130" cy="206" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="130.0" cy="194.0" r="4.5" fill="white" stroke="#999999" stroke-width="1.2"/>
+<circle cx="140.39230484541326" cy="212.0" r="4.5" fill="white" stroke="#999999" stroke-width="1.2"/>
+<circle cx="119.60769515458674" cy="212.0" r="4.5" fill="white" stroke="#999999" stroke-width="1.2"/>
+<circle cx="170" cy="206" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="170.0" cy="194.0" r="4.5" fill="#999999" stroke="#999999" stroke-width="1.2"/>
+<circle cx="180.39230484541326" cy="212.0" r="4.5" fill="#999999" stroke="#999999" stroke-width="1.2"/>
+<circle cx="159.60769515458674" cy="212.0" r="4.5" fill="#999999" stroke="#999999" stroke-width="1.2"/>
+<text x="150" y="262" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">groups of exactly 3: 3 + 3 = 6</text>
+<text x="470" y="28" text-anchor="middle" font-family="Times,serif" font-size="14" fill="black">4 beads (not prime)</text>
+<text x="470" y="48" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">2⁴ − 2 = 14 two-colour strings</text>
+<circle cx="350" cy="90" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="350.0" cy="78.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="362.0" cy="90.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="350.0" cy="102.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="338.0" cy="90.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="408" cy="90" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="408.0" cy="78.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="420.0" cy="90.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="408.0" cy="102.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="396.0" cy="90.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M369,90 L390,90" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="466" cy="90" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="466.0" cy="78.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="478.0" cy="90.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="466.0" cy="102.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="454.0" cy="90.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M427,90 L448,90" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="524" cy="90" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="524.0" cy="78.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="536.0" cy="90.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="524.0" cy="102.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="512.0" cy="90.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M485,90 L506,90" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<text x="572" y="95" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">4</text>
+<circle cx="350" cy="136" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="350.0" cy="124.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="362.0" cy="136.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="350.0" cy="148.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="338.0" cy="136.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="408" cy="136" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="408.0" cy="124.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="420.0" cy="136.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="408.0" cy="148.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="396.0" cy="136.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<path d="M369,136 L390,136" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="466" cy="136" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="466.0" cy="124.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="478.0" cy="136.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="466.0" cy="148.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="454.0" cy="136.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M427,136 L448,136" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="524" cy="136" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="524.0" cy="124.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="536.0" cy="136.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="524.0" cy="148.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="512.0" cy="136.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M485,136 L506,136" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<text x="572" y="141" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">4</text>
+<circle cx="350" cy="182" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="350.0" cy="170.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="362.0" cy="182.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="350.0" cy="194.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="338.0" cy="182.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="408" cy="182" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="408.0" cy="170.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="420.0" cy="182.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="408.0" cy="194.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="396.0" cy="182.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<path d="M369,182 L390,182" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="466" cy="182" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="466.0" cy="170.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="478.0" cy="182.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="466.0" cy="194.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<circle cx="454.0" cy="182.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<path d="M427,182 L448,182" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<circle cx="524" cy="182" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="524.0" cy="170.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="536.0" cy="182.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="524.0" cy="194.0" r="4.5" fill="black" stroke="black" stroke-width="1.2"/>
+<circle cx="512.0" cy="182.0" r="4.5" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M485,182 L506,182" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<text x="572" y="187" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">4</text>
+<circle cx="350" cy="228" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="350.0" cy="216.0" r="4.5" fill="white" stroke="red" stroke-width="1.2"/>
+<circle cx="362.0" cy="228.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/>
+<circle cx="350.0" cy="240.0" r="4.5" fill="white" stroke="red" stroke-width="1.2"/>
+<circle cx="338.0" cy="228.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/>
+<circle cx="408" cy="228" r="12" fill="none" stroke="#999999" stroke-width="1"/>
+<circle cx="408.0" cy="216.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/>
+<circle cx="420.0" cy="228.0" r="4.5" fill="white" stroke="red" stroke-width="1.2"/>
+<circle cx="408.0" cy="240.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/>
+<circle cx="396.0" cy="228.0" r="4.5" fill="white" stroke="red" stroke-width="1.2"/>
+<path d="M369,228 L390,228" fill="none" stroke="#999999" stroke-width="1.2" marker-end="url(#arrow-gray)"/>
+<text x="456" y="233" text-anchor="start" font-family="Times,serif" font-size="14" fill="red">2</text>
+<text x="470" y="262" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">4 + 4 + 4 + 2 = 14, not a multiple of 4</text>
+<text x="320" y="290" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">arrows: rotate one step; the number after each row is the size of its group</text>
+</svg>
