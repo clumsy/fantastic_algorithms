@@ -238,4 +238,5 @@ PREREQS = [
     ('asymmetric-numeral-systems', 'arithmetic-coding', 'coding with fractional bits per symbol'),
     ('convex-hull-3d', 'convex-hull', 'the convex hull in the plane and the orientation test'),
     ('line-convex-polygon', 'point-in-convex-polygon', 'binary search over the corners of a convex polygon'),
+    ('square-roots-mod-p', 'fermat-euler', "Euler's criterion and the Legendre symbol from Fermat's theorem"),
 ]

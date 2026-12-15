@@ -761,4 +761,7 @@ POSTS = [
     ('union-of-intervals', 'Unions of Intervals',
      "One sweep over sorted endpoints with a counter: the length of a union of intervals (Klee's measure problem in one dimension), merging overlaps, the most intervals sharing a point, and the fewest points that stab them all, by a greedy rule.",
      ['geometry', 'sorting and searching']),
+    ('square-roots-mod-p', 'Square Roots Modulo a Prime',
+     "Which residues are squares, by Euler's criterion or the Jacobi symbol, and their roots: one power when p = 3 (mod 4), Tonelli-Shanks removing the error's order bit by bit, and Cipolla's method in the field of p² elements.",
+     ['numeric', 'cryptography']),
 ]

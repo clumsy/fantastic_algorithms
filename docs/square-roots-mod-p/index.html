@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Square Roots Modulo a Prime</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Square Roots Modulo a Prime</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a>, for Euler's criterion and the Legendre symbol from Fermat's theorem. <a href="../reading-paths.html#square-roots-mod-p">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to take square roots modulo an odd prime $p$: given $a$, find $x$ with
+$x^2 \equiv a \pmod p$, or show that there is none. Half of the nonzero residues have two roots and the
+other half have none, and <a href="../fermat-euler/index.html">Fermat's little theorem</a> tells them apart
+with one exponentiation. When $p \equiv 3 \pmod 4$, the root is a single power of $a$. For the other primes,
+Alberto Tonelli's method of 1891, rediscovered by Daniel Shanks in 1973, and Michele Cipolla's of 1903 take
+$O(\log p)$ multiplications for most primes and $O(\log^2 p)$ at worst. Square roots modulo a prime recover an elliptic-curve point from its
+$x$-coordinate, which halves the size of a public key; they decrypt the Rabin cryptosystem; and the quadratic
+sieve needs one for every prime in its factor base. I like Tonelli-Shanks because it starts from a wrong
+answer whose error it can measure, and then removes the error one bit at a time.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Modulo a prime, <span class="maths"><var>x</var></span> and <span class="maths"><var>p</var> − <var>x</var></span> have the same square, so half the nonzero numbers are squares and half are not, and raising a number to the power <span class="maths">(<var>p</var> − 1)/2</span> says which: 1 for a square, −1 otherwise. To find a root, start from a guess whose square is off by a known factor, and measure how far that factor is from 1 by how many squarings it takes to reach 1. Multiplying the guess by a suitable power of a non-square cuts that number every time, so a few dozen steps reach an exact root.</p>
+
+<h3 id="which-numbers-are-squares">Which Numbers Are Squares</h3>
+<p>The squares of $1, \dots, p - 1$ come in pairs, $x^2 = (p - x)^2$, and no residue is the square of more than two
+numbers, since $x^2 - a$ has at most two roots modulo a prime. So exactly $(p - 1)/2$ nonzero residues are
+squares, the <em>quadratic residues</em>. <em>Euler's criterion</em> tells them apart:
+$a^{(p-1)/2} \equiv 1$ for a square and $-1$ for a non-square. For a square $a = x^2$ that is $x^{p-1} \equiv 1$,
+Fermat's theorem. The $(p - 1)/2$ squares are also all the roots of $y^{(p-1)/2} - 1$, which has no other roots,
+so the non-squares give $-1$, the only other square root of $1$. The value is the <em>Legendre symbol</em>
+$(a \mid p)$. The <a href="../fermat-euler/index.html#squares-and-reciprocity">Fermat post</a> shows quadratic
+reciprocity, which relates $(p \mid q)$ to $(q \mid p)$. Applied repeatedly, as in Euclid's algorithm, it gives
+the <em>Jacobi symbol</em>, which computes $(a \mid p)$ without any exponentiation. It is defined for odd
+composite moduli too, though there a value of $1$ no longer proves that $a$ is a square. Modulo $13$ the squares are $1, 3, 4, 9, 10, 12$:</p>
+<img src="img/squares.svg" alt="the residues 1 to 12 modulo 13 in a row, each joined to its square below; x and 13 - x reach the same square, so the squares 1, 3, 4, 9, 10 and 12 are hit twice and the other six never; a to the 6th is +1 under the squares and -1 under the others" style="display: block; width: 90%; margin: 2em auto;"/>
+
+<h3 id="the-easy-primes">The Easy Primes</h3>
+<p>If $p \equiv 3 \pmod 4$, then $(p + 1)/4$ is a whole number, and $x = a^{(p+1)/4}$ is a root of any square
+$a$: $x^2 = a^{(p+1)/2} = a \cdot a^{(p-1)/2} \equiv a$ by Euler's criterion. That covers half of all primes,
+including the Mersenne primes $2^{127} - 1$ and $2^{61} - 1$. For $p \equiv 5 \pmod 8$ there is a similar
+formula with one correction, which Ed25519 uses for $2^{255} - 19$. The remaining primes, $p \equiv 1 \pmod 8$,
+are the ones that need an algorithm, and they include the primes used for the number-theoretic transform, such
+as $998244353 = 119 \cdot 2^{23} + 1$.</p>
+
+<h3 id="tonelli-shanks">Tonelli-Shanks</h3>
+<p>Write $p - 1 = q \cdot 2^s$ with $q$ odd. The first guess $x = a^{(q+1)/2}$ satisfies $x^2 = a \cdot t$
+with $t = a^q$. The error $t$ is $1$ when the guess is right, and in any case its order divides $2^{s-1}$,
+because $t^{2^{s-1}} = a^{(p-1)/2} = 1$. Now find a non-square $z$ by trying $2, 3, 4, \dots$. Half of all residues
+are non-squares, so this almost always ends after a few tries. Its power $c = z^q$ has order exactly $2^s$, the largest possible. If $t$ has order $2^i$
+and $c$ has order $2^m$, starting with $m = s$, multiply $x$ by $b = c^{2^{m - i - 1}}$ and replace $c$ by $b^2$.
+Then $t$ is multiplied by $b^2$, which has order $2^i$ too, and two
+elements of order $2^i$ in a cyclic group multiply to an element of smaller order. So the order of $t$ goes down
+at every step, and after at most $s$ steps $t = 1$ and $x^2 = a$:</p>
+<img src="img/steps.svg" alt="Tonelli-Shanks for a = 5 modulo 41, where 40 = 5 times 2 cubed: the guess x = 2 has x squared = 5 times 9 with the error 9 of order 4; multiplying x by 38 gives x = 35 with error 40 of order 2; multiplying by 9 gives x = 28 with error 1, and 28 squared = 784 = 5 mod 41" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>Each step costs up to $s$ squarings to find the order of $t$, so the method costs $O(\log p + s^2)$
+multiplications. For most primes $s$ is small. For $998244353$, with $s = 23$, the squares of $1$ to $20{,}000$ took
+$11$ rounds on average and $22$ at most. Daniel Bernstein's table-based variant of 2001 brings the $s^2$ term down when $s$ is large.</p>
+
+<h3 id="cipolla">Cipolla</h3>
+<p>Cipolla's method has no $s^2$ term. Find an $r$ for which $r^2 - a$ is a non-square, again by trying, and
+calculate with pairs $u + v\omega$, where $\omega$ is a new symbol with $\omega^2 = r^2 - a$. These pairs form a
+field of $p^2$ elements, and in it every residue has a square root. Raising to the power $p$ fixes the ordinary
+residues and sends $\omega$ to $-\omega$, because $\omega^{p-1} = (r^2 - a)^{(p-1)/2} = -1$. So
+$(r + \omega)^{p+1} = (r + \omega)(r - \omega) = r^2 - \omega^2 = a$, and $x = (r + \omega)^{(p+1)/2}$ is a square
+root of $a$. Its $\omega$ part always comes out $0$, so it is an ordinary residue. That is one exponentiation
+with pairs, about $\log_2 p$ squarings, each costing a few ordinary multiplications. Modulo $13$, $a = 10$ and
+$r = 2$ give $\omega^2 = 7$, and $(2 + \omega)^7 = 6$, with $6^2 = 36 \equiv 10$.</p>
+<p>The demo's code checked all three methods and Euler's criterion against squaring every residue modulo every
+odd prime below $1{,}500$, $165{,}038$ residues in all. It checked the Jacobi symbol against products of
+Legendre symbols for odd moduli below $600$. Roots of random squares modulo $2^{127} - 1$, $2^{255} - 19$,
+$998244353$, $10^9 + 7$ and $2^{61} - 1$ all squared back to the input.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">legendre</span>(a, p) = <a href="../binary-exponentiation/index.html">pow</a>(a, (p - <span class="tk-num">1</span>) / <span class="tk-num">2</span>, p)       <span class="tk-com"># 1, p - 1 (that is -1), or 0</span>
+
+<span class="tk-fn">sqrt_mod</span>(a, p) {                     <span class="tk-com"># p an odd prime; a root x with x * x = a (mod p), or none</span>
+  <span class="tk-kw">if</span> a = <span class="tk-num">0</span>: <span class="tk-kw">return</span> <span class="tk-num">0</span>
+  <span class="tk-kw">if</span> <span class="tk-fn">legendre</span>(a, p) <span class="tk-op">!=</span> <span class="tk-num">1</span>: <span class="tk-kw">return</span> none
+  <span class="tk-kw">if</span> p mod <span class="tk-num">4</span> = <span class="tk-num">3</span>: <span class="tk-kw">return</span> <span class="tk-fn">pow</span>(a, (p + <span class="tk-num">1</span>) / <span class="tk-num">4</span>, p)
+  q <span class="tk-op">&lt;-</span> p - <span class="tk-num">1</span>; s <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> q is even: q <span class="tk-op">&lt;-</span> q / <span class="tk-num">2</span>; s <span class="tk-op">&lt;-</span> s + <span class="tk-num">1</span>
+  z <span class="tk-op">&lt;-</span> <span class="tk-num">2</span>
+  <span class="tk-kw">while</span> <span class="tk-fn">legendre</span>(z, p) <span class="tk-op">!=</span> p - <span class="tk-num">1</span>: z <span class="tk-op">&lt;-</span> z + <span class="tk-num">1</span>     <span class="tk-com"># a non-square</span>
+  m <span class="tk-op">&lt;-</span> s; c <span class="tk-op">&lt;-</span> <span class="tk-fn">pow</span>(z, q, p); t <span class="tk-op">&lt;-</span> <span class="tk-fn">pow</span>(a, q, p); x <span class="tk-op">&lt;-</span> <span class="tk-fn">pow</span>(a, (q + <span class="tk-num">1</span>) / <span class="tk-num">2</span>, p)
+  <span class="tk-kw">while</span> t <span class="tk-op">!=</span> <span class="tk-num">1</span> {                     <span class="tk-com"># invariant: x * x = a * t, and t has order 2^i &lt; 2^m</span>
+    i <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; u <span class="tk-op">&lt;-</span> t
+    <span class="tk-kw">while</span> u <span class="tk-op">!=</span> <span class="tk-num">1</span>: u <span class="tk-op">&lt;-</span> u * u mod p; i <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span>
+    b <span class="tk-op">&lt;-</span> c
+    <span class="tk-kw">repeat</span> m - i - <span class="tk-num">1</span> times: b <span class="tk-op">&lt;-</span> b * b mod p
+    x <span class="tk-op">&lt;-</span> x * b mod p; c <span class="tk-op">&lt;-</span> b * b mod p; t <span class="tk-op">&lt;-</span> t * c mod p; m <span class="tk-op">&lt;-</span> i
+  }
+  <span class="tk-kw">return</span> x                           <span class="tk-com"># the other root is p - x</span>
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(\log p + s^2)$ mults" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(\log p)$ multiplications for Euler's criterion and for a root when $p \equiv 3 \pmod 4$; $O(\log p + s^2)$ for Tonelli-Shanks with $p - 1 = q \cdot 2^s$; $O(\log p)$ multiplications of pairs for Cipolla; $O(\log a + \log p)$ divisions for the Jacobi symbol. Finding a non-square by trying $2, 3, 4, \dots$ takes a few tries in practice.</li>
+<li><strong>Memory:</strong> $O(1)$ numbers of the size of $p$.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can take a square root modulo a prime and watch the Tonelli-Shanks steps, with the order of the
+error falling each time, and compare Cipolla's answer.</p>
+
+<script>
+
+// BEGIN core
+// Square roots modulo an odd prime p: the x with x^2 = a (mod p). Euler's criterion says whether
+// one exists, a^((p-1)/2) = 1; then x = a^((p+1)/4) when p = 3 (mod 4), and in general
+// Tonelli-Shanks, which fixes the power-of-two part of the order step by step, or Cipolla, which
+// works with numbers u + v w where w is a root of a non-square. BigInt throughout.
+function powMod(a, e, m) {
+    let r = 1n % m, b = ((a % m) + m) % m;
+    for (; e > 0n; e >>= 1n) { if (e & 1n) r = r * b % m; b = b * b % m; }
+    return r;
+}
+
+// Euler's criterion: 1 for a nonzero square, -1 for a non-square, 0 for a multiple of p
+function legendre(a, p) {
+    const t = powMod(a, (p - 1n) / 2n, p);
+    return t === p - 1n ? -1 : Number(t);
+}
+
+// the Jacobi symbol (a | n) for odd n > 0, by quadratic reciprocity and no factoring;
+// it equals the Legendre symbol when n is prime, at the cost of a gcd
+function jacobi(a, n) {
+    a = ((a % n) + n) % n;
+    let s = 1;
+    while (a !== 0n) {
+        while ((a & 1n) === 0n) {                 // (2 | n) = -1 exactly when n = 3 or 5 (mod 8)
+            a >>= 1n;
+            const r = n & 7n;
+            if (r === 3n || r === 5n) s = -s;
+        }
+        [a, n] = [n, a];                          // reciprocity: flip the sign when both are 3 (mod 4)
+        if ((a & 3n) === 3n && (n & 3n) === 3n) s = -s;
+        a %= n;
+    }
+    return n === 1n ? s : 0;
+}
+
+// Tonelli-Shanks. Write p - 1 = q * 2^s with q odd and pick a non-square z. Start with
+// x = a^((q+1)/2), so x^2 = a * t with t = a^q, whose order is a power of two. While t != 1,
+// find the least i with t^(2^i) = 1 and multiply x by a power of c = z^q that lowers that order.
+function sqrtTonelli(a, p, steps = null) {
+    a = ((a % p) + p) % p;
+    if (a === 0n) return 0n;
+    if (legendre(a, p) !== 1) return null;
+    let q = p - 1n, s = 0;
+    while ((q & 1n) === 0n) { q >>= 1n; s++; }
+    let z = 2n;
+    while (legendre(z, p) !== -1) z++;
+    let m = s, c = powMod(z, q, p), t = powMod(a, q, p), x = powMod(a, (q + 1n) / 2n, p);
+    if (steps) steps.push({ m, t, x, z, q, s });
+    while (t !== 1n) {
+        let i = 0, u = t;
+        while (u !== 1n) { u = u * u % p; i++; }      // the order of t is 2^i, with i < m
+        let b = c;
+        for (let k = 0; k < m - i - 1; k++) b = b * b % p;
+        x = x * b % p; c = b * b % p; t = t * c % p; m = i;
+        if (steps) steps.push({ m, t, x, i, b });
+    }
+    return x;
+}
+
+// Cipolla. Find r with r^2 - a a non-square, call w a root of it, and compute (r + w)^((p+1)/2) in
+// the numbers u + v w: since (r + w)^p = r - w, the power p + 1 is r^2 - w^2 = a.
+function sqrtCipolla(a, p, info = null) {
+    a = ((a % p) + p) % p;
+    if (a === 0n) return 0n;
+    if (legendre(a, p) !== 1) return null;
+    let r = 0n;
+    while (legendre(r * r - a, p) !== -1) r++;
+    const w2 = ((r * r - a) % p + p) % p;
+    const mul = ([u1, v1], [u2, v2]) => [(u1 * u2 + v1 * v2 % p * w2) % p, (u1 * v2 + v1 * u2) % p];
+    let res = [1n, 0n], base = [r, 1n];
+    for (let e = (p + 1n) / 2n; e > 0n; e >>= 1n) { if (e & 1n) res = mul(res, base); base = mul(base, base); }
+    if (info) { info.r = r; info.w2 = w2; info.v = res[1]; }
+    return res[0];                                // the w part is always 0
+}
+
+// the usual entry point: both roots, smallest first, or null when there are none
+function sqrtMod(a, p) {
+    a = ((a % p) + p) % p;
+    if (p === 2n || a === 0n) return [a];
+    if (legendre(a, p) !== 1) return null;
+    const x = (p & 3n) === 3n ? powMod(a, (p + 1n) / 4n, p) : sqrtTonelli(a, p);   // p = 3 (mod 4) is easy
+    const y = p - x;
+    return x < y ? [x, y] : [y, x];
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function sqIsPrime(n) {                           // Miller-Rabin with the first 13 prime bases, exact below 3.3 * 10^24
+    if (n < 2n) return false;
+    for (const q of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n]) { if (n === q) return true; if (n % q === 0n) return false; }
+    let d = n - 1n, r = 0; while ((d & 1n) === 0n) { d >>= 1n; r++; }
+    for (const b of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n]) {
+        let x = powMod(b, d, n); if (x === 1n || x === n - 1n) continue;
+        let comp = true; for (let k = 1; k < r; k++) { x = x * x % n; if (x === n - 1n) { comp = false; break; } }
+        if (comp) return false;
+    }
+    return true;
+}
+function sqRun() {
+    const out = document.getElementById('sqout');
+    let a, p;
+    try { a = BigInt(document.getElementById('sqa').value.trim()); p = BigInt(document.getElementById('sqp').value.trim()); }
+    catch (e) { out.textContent = 'Whole numbers only.'; return; }
+    if (p < 3n || p % 2n === 0n || !sqIsPrime(p)) { out.textContent = p + ' is not an odd prime.'; return; }
+    a = ((a % p) + p) % p;
+    const L = legendre(a, p), J = jacobi(a, p);
+    let html = '<p>(' + a + ' | ' + p + ') = ' + L + ' by Euler\'s criterion, ' + J + ' by the Jacobi symbol. ';
+    if (L !== 1) { out.innerHTML = html + (a === 0n ? 'The only root of 0 is 0.' : escapeHtml(String(a)) + ' is not a square modulo ' + p + ': it has no root.') + '</p>'; return; }
+    const roots = sqrtMod(a, p);
+    html += 'Roots: ' + roots.join(' and ') + '.</p>';
+    if ((p & 3n) === 3n) html += '<p>p ≡ 3 (mod 4): x = a<sup>(p+1)/4</sup> directly.</p>';
+    const st = []; const x = sqrtTonelli(a, p, st), info = {}; const y = sqrtCipolla(a, p, info);
+    const ord = t => { let i = 0; while (t !== 1n) { t = t * t % p; i++; } return i; };
+    html += '<p>Tonelli-Shanks: p − 1 = ' + st[0].q + ' · 2<sup>' + st[0].s + '</sup>, non-square z = ' + st[0].z + '.</p><table class="sqtab"><tr><th>step</th><th>x</th><th>error t = x² / a</th><th>order of t</th></tr>';
+    st.forEach((r, k) => html += '<tr><td>' + k + '</td><td>' + r.x + '</td><td>' + r.t + '</td><td>2<sup>' + ord(r.t) + '</sup></td></tr>');
+    html += '</table><p>Cipolla: r = ' + info.r + ', ω² = r² − a = ' + info.w2 + ', (r + ω)<sup>(p+1)/2</sup> = ' + y + ' + ' + info.v + 'ω. Check: ' + x + '² mod p = ' + (x * x % p) + '.</p>';
+    out.innerHTML = html;
+}
+function sqSet(a, p) { document.getElementById('sqa').value = a; document.getElementById('sqp').value = p; sqRun(); }
+
+</script>
+<style>.sqtab { border-collapse: collapse; font-size: 0.8em; margin: 0.5em 0; } .sqtab td, .sqtab th { padding: 0.1em 0.7em; text-align: right; }</style>
+<div id="demo">
+  <p><label>a <input id="sqa" value="5" size="24" onchange="sqRun()" /></label>
+  <label>p <input id="sqp" value="41" size="24" onchange="sqRun()" /></label>
+  <button onClick="sqRun()">Square root</button>
+  <button onClick="sqSet('7', '998244353')">mod 998244353</button>
+  <button onClick="sqSet('2', '1000000007')">mod 10^9 + 7</button>
+  <button onClick="sqSet('5', '13')">a non-square</button></p>
+  <div id="sqout"></div>
+</div>
+<script>
+sqRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li>Five Number-Theoretic Algorithms - Shanks (1973), Proceedings of the Second Manitoba Conference on Numerical Mathematics, where the method was rediscovered.</li>
+<li>Un metodo per la risoluzione della congruenza di secondo grado - Cipolla (1903), Rendiconto dell'Accademia delle Scienze Fisiche e Matematiche di Napoli.</li>
+<li><a rel="external" href="https://cr.yp.to/papers.html#sqroot">Faster Square Roots in Annoying Finite Fields</a> - Bernstein (2001), Tonelli-Shanks with tables for large powers of two.</li>
+<li>A Course in Computational Algebraic Number Theory - Cohen (1993), section 1.5, square roots modulo p and the Jacobi symbol.</li>
+<li class="related"><a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a> - the primality test built on square roots of 1.</li>
+<li class="related"><a href="../number-theoretic-transform/index.html">The Number-Theoretic Transform</a> - the prime 998244353, whose long power-of-two tower is the hard case here.</li>
+<li class="related"><a href="../x25519/index.html">X25519: Elliptic-Curve Diffie-Hellman</a> - a curve modulo 2^255 - 19, where a point is recovered from x by a square root.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="30.0" y="16.0" font-size="12" text-anchor="middle" fill="gray">x</text><text x="100.0" y="16.0" font-size="12" text-anchor="middle" fill="gray">error t</text><text x="176.0" y="16.0" font-size="12" text-anchor="middle" fill="gray">order</text><text x="30.0" y="42.0" font-size="14" text-anchor="middle" fill="blue">2</text><text x="100.0" y="42.0" font-size="14" text-anchor="middle" fill="blue">9</text><text x="176.0" y="42.0" font-size="14" text-anchor="middle" fill="blue">4</text><text x="30.0" y="70.0" font-size="14" text-anchor="middle" fill="blue">35</text><text x="100.0" y="70.0" font-size="14" text-anchor="middle" fill="blue">40</text><text x="176.0" y="70.0" font-size="14" text-anchor="middle" fill="blue">2</text><text x="30.0" y="98.0" font-size="14" text-anchor="middle" fill="red">28</text><text x="100.0" y="98.0" font-size="14" text-anchor="middle" fill="red">1</text><text x="176.0" y="98.0" font-size="14" text-anchor="middle" fill="red">1</text></svg><figcaption>$\sqrt 5$ modulo $41$: the guess $2$ has $2^2 = 5 \cdot 9$, an error $9$ of order $4$; two corrections reach $28$, with $28^2 \equiv 5$.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -410,4 +410,7 @@ PAIRS = [
     ('union-of-intervals', 'rectangle-union', 'the same sweep for rectangles, with a segment tree for the count', 'the one-dimensional sweep it extends'),
     ('union-of-intervals', 'greedy-exchange', 'the exchange argument behind the stabbing points', None),
     ('union-of-intervals', 'interval-tree', 'answering which intervals contain a point, many times', None),
+    ('square-roots-mod-p', 'miller-rabin', 'the primality test built on square roots of 1', 'square roots of any residue modulo a prime'),
+    ('square-roots-mod-p', 'number-theoretic-transform', 'the prime 998244353, whose long power-of-two tower is the hard case here', None),
+    ('square-roots-mod-p', 'x25519', 'a curve modulo 2^255 - 19, where a point is recovered from x by a square root', None),
 ]

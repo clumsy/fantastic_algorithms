@@ -756,6 +756,9 @@ TEXT = {
 "union-of-intervals": (
  "$O(n \\log n)$ to sort the $2n$ endpoints, then $O(n)$ for the sweep; the same for the greedy stabbing points, sorted by right end.",
  "$O(n)$ for the sorted endpoints."),
+"square-roots-mod-p": (
+ "$O(\\log p)$ multiplications for Euler's criterion and for a root when $p \\equiv 3 \\pmod 4$; $O(\\log p + s^2)$ for Tonelli-Shanks with $p - 1 = q \\cdot 2^s$; $O(\\log p)$ multiplications of pairs for Cipolla; $O(\\log a + \\log p)$ divisions for the Jacobi symbol. Finding a non-square by trying $2, 3, 4, \\dots$ takes a few tries in practice.",
+ "$O(1)$ numbers of the size of $p$."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1012,4 +1015,5 @@ SHORT = {
 "convex-hull-3d": ("$O(n \\log n)$ expected", "$O(n)$"),
 "line-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
 "union-of-intervals": ("$O(n \\log n)$", "$O(n)$"),
+"square-roots-mod-p": ("$O(\\log p + s^2)$ mults", "$O(1)$"),
 }

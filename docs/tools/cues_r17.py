@@ -331,6 +331,17 @@ def ui_sweep():
     return pic(*out, h=116)
 
 
+
+# ---------------------------------------------------------------- square roots modulo a prime
+def sq_tonelli():
+    p, a, rows = 41, 5, [(2, 9, 4), (35, 40, 2), (28, 1, 1)]
+    assert all(x * x % p == a * t % p and pow(t, o, p) == 1 for x, t, o in rows) and 28 * 28 % p == a
+    out = [lab(30, 16, "x", Gy), lab(100, 16, "error t", Gy), lab(176, 16, "order", Gy)]
+    for k, (x, t, o) in enumerate(rows):
+        y = 42 + k * 28; col = Rd if t == 1 else B
+        out += [lab(30, y, str(x), col, size=14), lab(100, y, str(t), col, size=14), lab(176, y, str(o), col, size=14)]
+    return pic(*out, h=124)
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -397,5 +408,8 @@ CUES = {
 ],
 "union-of-intervals": [
     ("intuition", ui_sweep(), "$[1, 4]$, $[3, 6]$, $[8, 10]$: the counter (red) goes up at starts and down at ends; where it is above zero lies the union, $[1, 6]$ and $[8, 10]$."),
+],
+"square-roots-mod-p": [
+    ("intuition", sq_tonelli(), "$\\sqrt 5$ modulo $41$: the guess $2$ has $2^2 = 5 \\cdot 9$, an error $9$ of order $4$; two corrections reach $28$, with $28^2 \\equiv 5$."),
 ],
 }
