@@ -87,7 +87,7 @@ a:hover, a:focus-visible {
    intuition.py, its letters as <var>) matches. */
 article p mjx-container:not([display="true"]),
 article li mjx-container:not([display="true"]),
-details.cue-inline summary mjx-container,
+.cue-inline figcaption mjx-container,
 .cue-column figcaption mjx-container,
 article .maths {
     color: var(--var);
@@ -95,7 +95,7 @@ article .maths {
 
 article p mjx-container:not([display="true"]) mjx-mi.mjx-i mjx-c,
 article li mjx-container:not([display="true"]) mjx-mi.mjx-i mjx-c,
-details.cue-inline summary mjx-mi.mjx-i mjx-c,
+.cue-inline figcaption mjx-mi.mjx-i mjx-c,
 .cue-column figcaption mjx-mi.mjx-i mjx-c {
     -webkit-text-stroke: 0.035em currentColor;
 }
@@ -580,36 +580,33 @@ nav.toc a.current {
     margin-top: 0.5em;
 }
 
-/* on narrow screens a drawn cue sits under its paragraph, collapsed to its caption (cue.js) */
-details.cue-inline {
-    margin: -0.4em 0 1.1em;
+/* on narrow screens a drawn cue sits right after its paragraph, in full, as a small aside (cue.js) */
+.cue-inline {
+    margin: -0.3em 0 1.3em;
+    padding: 0.2em 0 0.2em 12px;
+    border-left: 1px solid var(--rule);
     font: 13.5px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     letter-spacing: normal;
     color: var(--muted);
-    border-left: 1px solid var(--rule);
-    padding-left: 10px;
 }
 
-details.cue-inline summary {
-    cursor: pointer;
+.cue-inline figure {
+    margin: 0;
+    max-width: 340px;
 }
 
-details.cue-inline figure {
-    margin: 0.5em 0 0.2em;
-    max-width: 300px;
-}
-
-details.cue-inline figure svg {
+.cue-inline figure svg, .cue-inline figure img {
     display: block;
     width: 100%;
     height: auto;
+    max-height: 340px;
 }
 
-details.cue-inline figcaption {
-    display: none;                  /* the summary already shows it */
+.cue-inline figcaption {
+    margin-top: 0.4em;
 }
 
-:root.cues-on details.cue-inline {
+:root.cues-on .cue-inline {
     display: none;
 }
 
@@ -619,7 +616,7 @@ details.cue-inline figcaption {
 }
 
 @media print {
-    .cue-column, details.cue-inline { display: none !important; }
+    .cue-column, .cue-inline { display: none !important; }
     :root.cues-on .cue-moved > * { display: block !important; }
 }
 
