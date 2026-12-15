@@ -1,5 +1,5 @@
 // Reader settings: colour theme (light, dark, nord) plus font, size, letter
-// spacing, line spacing and line width. Runs in <head> so saved settings apply before the
+// spacing, line spacing and line width, and the theme's page colours one by one. Runs in <head> so saved settings apply before the
 // first paint; the controls are added once the page has loaded.
 (function () {
     var THEMES = ['light', 'dark', 'nord'];
@@ -20,6 +20,17 @@
         lines: [1.6, 1.2, 2.6, 0.1, ''],           // 1.6 with 0 letter spacing: Iowan as Thinking Machines sets it
         width: [60, 30, 100, 5, '%']             // of the window; older saved pixel widths fall outside and reset
     };
+    // the page colours a reader may change, per theme; style.css sets the defaults
+    // (--var, the colour of variables, follows --link unless set)
+    var COLOURS = [
+        ['bg', 'background', ['--bg']],
+        ['fg', 'text', ['--fg']],
+        ['muted', 'secondary text', ['--muted']],
+        ['link', 'links and maths', ['--link']],
+        ['heading', 'headings', ['--heading']],
+        ['code', 'code panel', ['--code-bg', '--code-inline-bg']],
+        ['rule', 'lines', ['--rule']]
+    ];
     var root = document.documentElement;
 
     function load(key) {
@@ -32,6 +43,7 @@
     // ---- theme
     function applyTheme(theme) {
         root.setAttribute('data-theme', theme);
+        applyColours();
         var links = document.querySelectorAll('.theme-switch a');
         for (var i = 0; i < links.length; i++) {
             links[i].classList.toggle('current', links[i].getAttribute('data-theme') === theme);
@@ -42,6 +54,29 @@
         var t = param ? param[1] : load('theme');
         if (THEMES.indexOf(t) !== -1) return t;
         return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    // ---- page colours: {theme: {key: '#rrggbb'}} in localStorage 'colours', applied
+    // as inline CSS variables, which override the theme's own values
+    var HEX = /^#[0-9a-f]{6}$/;
+    function readColours() {
+        var c = {};
+        try { c = JSON.parse(load('colours') || '{}') || {}; } catch (e) { c = {}; }
+        return typeof c === 'object' && !Array.isArray(c) ? c : {};
+    }
+    var colours = readColours();
+    function themeColours() {
+        var t = colours[root.getAttribute('data-theme')];
+        return t && typeof t === 'object' ? t : {};
+    }
+    function applyColours() {
+        var mine = themeColours();
+        COLOURS.forEach(function (c) {
+            var v = mine[c[0]];
+            c[2].forEach(function (prop) {
+                if (typeof v === 'string' && HEX.test(v)) root.style.setProperty(prop, v);
+                else root.style.removeProperty(prop);
+            });
+        });
     }
     applyTheme(pickTheme());
 
@@ -78,13 +113,14 @@
     // they were left with, and other tabs may change them: apply the saved ones again.
     var syncControls = null;
     function refresh() {
+        colours = readColours();
         applyTheme(pickTheme());
         prefs = readPrefs();
         applyPrefs();
         if (syncControls) syncControls();
     }
     window.addEventListener('pageshow', function (ev) { if (ev.persisted) refresh(); });
-    window.addEventListener('storage', function (ev) { if (!ev.key || ev.key === 'theme' || ev.key === 'reader') refresh(); });
+    window.addEventListener('storage', function (ev) { if (!ev.key || ev.key === 'theme' || ev.key === 'reader' || ev.key === 'colours') refresh(); });
 
     // ---- the settings bar: hidden until opened with the "Aa" toggle in the top
     // line; it overlays the page instead of taking space, and closes with the
@@ -142,11 +178,70 @@
             save('reader', null);
             applyPrefs();
         });
+        // the theme's colours, one picker each, in a row of their own opened by "colours"
+        var swatch = button('colours', "Change this theme's colours", function () {
+            var shown = row.classList.toggle('shown');
+            swatch.setAttribute('aria-expanded', shown ? 'true' : 'false');
+            if (shown) syncPickers();
+        });
+        swatch.setAttribute('aria-expanded', 'false');
+        swatch.setAttribute('aria-controls', 'reader-colours');
         button('×', 'Close', function () { close(); toggle.focus(); }).className = 'close';
+
+        var row = document.createElement('div');
+        row.className = 'reader-colours';
+        row.id = 'reader-colours';
+        var pickers = {};
+        COLOURS.forEach(function (c) {
+            var label = document.createElement('label');
+            label.appendChild(document.createTextNode(c[1] + ' '));
+            var input = document.createElement('input');
+            input.type = 'color';
+            input.setAttribute('data-colour', c[0]);
+            input.setAttribute('aria-label', c[1] + ' colour');
+            input.addEventListener('input', function () {
+                var t = root.getAttribute('data-theme');
+                colours[t] = themeColours();
+                colours[t][c[0]] = input.value;
+                applyColours();
+                save('colours', JSON.stringify(colours));
+            });
+            label.appendChild(input);
+            row.appendChild(label);
+            pickers[c[0]] = input;
+        });
+        var resetColours = document.createElement('button');
+        resetColours.type = 'button';
+        resetColours.textContent = 'reset colours';
+        resetColours.title = "Back to this theme's own colours";
+        resetColours.addEventListener('click', function () {
+            delete colours[root.getAttribute('data-theme')];
+            save('colours', Object.keys(colours).length ? JSON.stringify(colours) : null);
+            applyColours();
+            syncPickers();
+        });
+        row.appendChild(resetColours);
+        bar.appendChild(row);
+
+        // a colour picker needs #rrggbb: read the current value of each variable through a probe element
+        function hex(css) {
+            var probe = document.createElement('span');
+            probe.style.color = css;
+            document.body.appendChild(probe);
+            var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(probe).color);
+            probe.remove();
+            return m ? '#' + [m[1], m[2], m[3]].map(function (x) { return ('0' + Number(x).toString(16)).slice(-2); }).join('') : '#000000';
+        }
+        function syncPickers() {
+            var cs = getComputedStyle(root);
+            COLOURS.forEach(function (c) { pickers[c[0]].value = hex(cs.getPropertyValue(c[2][0]).trim()); });
+        }
+        document.addEventListener('themechange', syncPickers);
 
         syncControls = function () {               // after settings changed elsewhere: show the new values
             font.value = prefs.font;
             for (var k in RANGES) { inputs[k].value = prefs[k]; outputs[k].textContent = fmt(k, prefs[k]); }
+            syncPickers();
         };
 
         function changed() {
@@ -196,6 +291,7 @@
                 ev.preventDefault();
                 save('theme', theme);
                 applyTheme(theme);
+                try { document.dispatchEvent(new Event('themechange')); } catch (e) { }
             });
             box.appendChild(a);
         });
