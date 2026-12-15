@@ -5,12 +5,11 @@
 <rect x="30" y="150.90909090909088" width="183.33333333333331" height="109.09090909090911" fill="none" stroke="blue" stroke-width="1.5"/>
 <rect x="30" y="123.21243523316062" width="146.21212121212122" height="136.78756476683938" fill="none" stroke="darkgreen" stroke-width="1.5"/>
 <rect x="30" y="118.65708698004079" width="141.49984298948027" height="141.3429130199592" fill="none" stroke="red" stroke-width="2.5"/>
-<text x="30" y="282" text-anchor="start" font-family="Times,serif" font-size="12" fill="#999999">each rectangle has area 2; the next width is the average of the last width and height</text>
-<text x="500" y="50" text-anchor="middle" font-family="Times,serif" font-size="15" fill="black">x ← (x + 2/x) / 2</text>
-<text x="500" y="82" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">3.0000 × 0.6667</text>
-<text x="500" y="106" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">1.8333 × 1.0909</text>
-<text x="500" y="130" text-anchor="middle" font-family="Times,serif" font-size="13" fill="darkgreen">1.4621 × 1.3679</text>
-<text x="500" y="154" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">1.4150 × 1.4134</text>
-<text x="500" y="190" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">square: √2 × √2</text>
-<text x="500" y="210" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">√2 = 1.4142</text>
+<text x="30" y="286" text-anchor="start" font-family="Times,serif" font-size="17" fill="#999999">every rectangle has area 2</text>
+<text x="510" y="50" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black">x ← (x + 2/x) / 2</text>
+<text x="510" y="86" text-anchor="middle" font-family="Times,serif" font-size="17" fill="#999999">3.0000 × 0.6667</text>
+<text x="510" y="114" text-anchor="middle" font-family="Times,serif" font-size="17" fill="blue">1.8333 × 1.0909</text>
+<text x="510" y="142" text-anchor="middle" font-family="Times,serif" font-size="17" fill="darkgreen">1.4621 × 1.3679</text>
+<text x="510" y="170" text-anchor="middle" font-family="Times,serif" font-size="17" fill="red">1.4150 × 1.4134</text>
+<text x="510" y="212" text-anchor="middle" font-family="Times,serif" font-size="17" fill="#999999">√2 = 1.4142</text>
 </svg>

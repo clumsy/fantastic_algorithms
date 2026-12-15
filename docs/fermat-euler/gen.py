@@ -63,24 +63,24 @@ def row(x0, y, orb, col="black", step=58):
         bead_ring(x0 + j * step, y, c, col)
         if j:
             s.line(x0 + (j - 1) * step + 19, y, x0 + j * step - 18, y, color="gray", sw=1.2)
-    s.text(x0 + len(orb) * step - 10, y + 5, len(orb), size=14, color=col, anchor="start")
+    s.text(x0 + len(orb) * step - 10, y + 6, len(orb), size=18, color=col, anchor="start")
 
 
-s.text(150, 28, "3 beads (prime)", size=14)
-s.text(150, 48, "2³ − 2 = 6 two-colour strings", size=12, color="gray")
+s.text(150, 26, "3 beads (prime)", size=18)
+s.text(150, 50, "2³ − 2 = 6 strings", size=17, color="gray")
 for k, orb in enumerate(g3):
     row(60, 90 + k * 46, orb, "blue")
-s.text(40, 210, "set aside:", size=12, color="gray", anchor="start")
+s.text(20, 212, "set aside:", size=17, color="gray", anchor="start")
 for j, c in enumerate([(0, 0, 0), (1, 1, 1)]):
     bead_ring(130 + j * 40, 206, c, "#999999")
-s.text(150, 262, "groups of exactly 3: 3 + 3 = 6", size=13, color="blue")
+s.text(150, 262, "groups of 3: 3 + 3 = 6", size=17, color="blue")
 
-s.text(470, 28, "4 beads (not prime)", size=14)
-s.text(470, 48, "2⁴ − 2 = 14 two-colour strings", size=12, color="gray")
+s.text(470, 26, "4 beads (not prime)", size=18)
+s.text(470, 50, "2⁴ − 2 = 14 strings", size=17, color="gray")
 for k, orb in enumerate(sorted(g4, key=len, reverse=True)):
     row(350, 90 + k * 46, orb, "red" if len(orb) == 2 else "black")
-s.text(470, 262, "4 + 4 + 4 + 2 = 14, not a multiple of 4", size=13, color="red")
-s.text(320, 290, "arrows: rotate one step; the number after each row is the size of its group", size=11, color="gray")
+s.text(470, 262, "14 is not a multiple of 4", size=17, color="red")
+s.text(320, 292, "arrows: rotate one step", size=16, color="gray")
 s.save("img/necklaces.svg")
 print([len(o) for o in g3], [len(o) for o in g4])
 
@@ -92,19 +92,19 @@ phi = lambda m: sum(1 for k in range(1, m + 1) if gcd(k, m) == 1)
 divs = [d for d in range(1, N + 1) if N % d == 0]
 groups = {d: [k // gcd(k, N) for k in range(1, N + 1) if N // gcd(k, N) == d] for d in divs}
 assert all(len(groups[d]) == phi(d) for d in divs) and sum(phi(d) for d in divs) == N
-s = SVG(640, 300)
+s = SVG(640, 370)
 for k in range(1, N + 1):
-    x = 30 + (k - 1) * 50; g_ = gcd(k, N)
-    s.text(x + 14, 40, f"{k}/{N}", size=14, color="gray")
-    s.text(x + 14, 66, f"{k // g_}/{N // g_}", size=15, color="black" if g_ == 1 else "blue")
-    s.line(x + 14, 46, x + 14, 52, color="gray", arrow=False)
-s.text(320, 96, "reduce each fraction, then sort by denominator", size=12, color="gray")
+    x = 12 + (k - 1) * 52; g_ = gcd(k, N)
+    s.text(x + 14, 40, f"{k}/{N}", size=16, color="gray")
+    s.text(x + 14, 70, f"{k // g_}/{N // g_}", size=17, color="black" if g_ == 1 else "blue")
+    s.line(x + 14, 47, x + 14, 53, color="gray", arrow=False)
+s.text(320, 102, "reduce, then sort by denominator", size=16, color="gray")
 for r, d in enumerate(divs):
-    y = 126 + r * 26
-    s.text(160, y, f"denominator {d}:", size=13, color="gray", anchor="end")
-    s.text(176, y, ", ".join(f"{a_}/{d}" for a_ in groups[d]), size=14, color="blue", anchor="start")
-    s.text(470, y, f"φ({d}) = {phi(d)}", size=14, anchor="start")
-s.text(470, 126 + len(divs) * 26 + 4, f"sum = {N}", size=14, color="red", anchor="start")
+    y = 140 + r * 32
+    s.text(170, y, f"denominator {d}:", size=17, color="gray", anchor="end")
+    s.text(186, y, ", ".join(f"{a_}/{d}" for a_ in groups[d]), size=17, color="blue", anchor="start")
+    s.text(480, y, f"φ({d}) = {phi(d)}", size=17, anchor="start")
+s.text(480, 140 + len(divs) * 32 + 4, f"sum = {N}", size=17, color="red", anchor="start")
 s.save("img/fractions.svg")
 print("fractions", {d: phi(d) for d in divs})
 
@@ -126,25 +126,25 @@ p_, q_ = 7, 11
 below = [(x, y) for x in range(1, 4) for y in range(1, 6) if y < q_ * x / p_]
 above = [(x, y) for x in range(1, 4) for y in range(1, 6) if y > q_ * x / p_]
 assert (len(below), len(above)) == (8, 7) and leg(11, 7) == 1 and leg(7, 11) == -1
-s = SVG(640, 360)
+s = SVG(560, 370)
 U, X0, Y0 = 52, 50, 330
 Xg = lambda x: X0 + x * U; Yg = lambda y: Y0 - y * U
 s.rect(Xg(0), Yg(q_ / 2), p_ / 2 * U, q_ / 2 * U, stroke="#999999", fill="none", dash=True)
 s.line(Xg(0), Yg(0), Xg(p_ / 2), Yg(q_ / 2), color="black", arrow=False, sw=1.5)
 s.line(Xg(0), Yg(0), Xg(4), Yg(0), color="gray", arrow=False); s.line(Xg(0), Yg(0), Xg(0), Yg(5.8), color="gray", arrow=False)
-for k in range(1, 4): s.text(Xg(k), Y0 + 18, k, size=12, color="gray")
-for k in range(1, 6): s.text(X0 - 12, Yg(k) + 4, k, size=12, color="gray")
-s.text(Xg(3.5), Y0 + 18, "7/2", size=12, color="gray"); s.text(X0 - 14, Yg(5.5) + 4, "11/2", size=12, color="gray", anchor="end")
+for k in range(1, 4): s.text(Xg(k), Y0 + 22, k, size=16, color="gray")
+for k in range(1, 6): s.text(X0 - 12, Yg(k) + 5, k, size=16, color="gray")
+s.text(Xg(3.5) + 6, Y0 + 22, "7/2", size=16, color="gray"); s.text(X0 - 6, Yg(5.5) - 6, "11/2", size=16, color="gray", anchor="end")
 for (x, y) in below: s.circle(Xg(x), Yg(y), 6, stroke="blue", fill="blue")
 for (x, y) in above: s.circle(Xg(x), Yg(y), 6, stroke="red", fill="red")
-s.text(Xg(2.9), Yg(5.75), "y = 11x / 7", size=12, anchor="start")
-Xt = 300
-s.text(Xt, 80, "3 · 5 = 15 points in the box", size=14, anchor="start")
-s.text(Xt, 114, "8 below the line: (11 | 7) = (−1)⁸ = +1", size=14, color="blue", anchor="start")
-s.text(Xt, 134, "and indeed 11 ≡ 4 = 2² (mod 7)", size=12, color="gray", anchor="start")
-s.text(Xt, 168, "7 above the line: (7 | 11) = (−1)⁷ = −1", size=14, color="red", anchor="start")
-s.text(Xt, 188, "and indeed 7 is not among 1, 4, 9, 5, 3", size=12, color="gray", anchor="start")
-s.text(Xt, 222, "the product is (−1)¹⁵ = (−1)^(3 · 5): the signs", size=14, anchor="start")
-s.text(Xt, 242, "differ exactly when p and q are both 3 mod 4", size=14, anchor="start")
+s.text(Xg(2.0), Yg(5.75), "y = 11x / 7", size=16, anchor="start")
+Xt = 270
+s.text(Xt, 60, "15 points in the box", size=17, anchor="start")
+s.text(Xt, 100, "8 below: (11 | 7) = +1", size=17, color="blue", anchor="start")
+s.text(Xt, 124, "11 ≡ 4 = 2² (mod 7)", size=16, color="gray", anchor="start")
+s.text(Xt, 164, "7 above: (7 | 11) = −1", size=17, color="red", anchor="start")
+s.text(Xt, 188, "squares mod 11: 1, 3, 4, 5, 9", size=16, color="gray", anchor="start")
+s.text(Xt, 232, "the product: (−1)¹⁵ = −1,", size=17, anchor="start")
+s.text(Xt, 256, "as 7 and 11 are both 3 mod 4", size=17, anchor="start")
 s.save("img/reciprocity.svg")
 print("reciprocity", len(below), len(above))

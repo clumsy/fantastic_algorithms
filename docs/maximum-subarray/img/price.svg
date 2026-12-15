@@ -18,10 +18,10 @@
 <circle cx="544" cy="150" r="3.5" fill="white" stroke="black" stroke-width="1.5"/>
 <path d="M124,168 L292,168" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
 <path d="M292,168 L292,66" fill="none" stroke="darkgreen" stroke-width="2" marker-end="url(#arrow-darkgreen)"/>
-<text x="300" y="118.0" text-anchor="start" font-family="Times,serif" font-size="14" fill="darkgreen">+6</text>
+<text x="284" y="120.0" text-anchor="end" font-family="Times,serif" font-size="18" fill="darkgreen">+6</text>
 <circle cx="124" cy="168" r="6" fill="none" stroke="blue" stroke-width="2"/>
-<text x="124" y="192" text-anchor="middle" font-family="Times,serif" font-size="13" fill="blue">buy at -1</text>
+<text x="124" y="196" text-anchor="middle" font-family="Times,serif" font-size="17" fill="blue">buy at -1</text>
 <circle cx="292" cy="60" r="6" fill="none" stroke="red" stroke-width="2"/>
-<text x="292" y="46" text-anchor="middle" font-family="Times,serif" font-size="13" fill="red">sell at 5</text>
-<text x="300" y="238" text-anchor="middle" font-family="Times,serif" font-size="12" fill="#999999">the running total as a price; days 3 to 6 are the best stretch, sum 6</text>
+<text x="292" y="46" text-anchor="middle" font-family="Times,serif" font-size="17" fill="red">sell at 5</text>
+<text x="300" y="240" text-anchor="middle" font-family="Times,serif" font-size="17" fill="#999999">best stretch: days 3 to 6, sum 6</text>
 </svg>

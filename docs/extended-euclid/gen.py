@@ -38,15 +38,15 @@ while x != 4:
     else: t = min(x, B - y); x -= t; y += t; steps.append(("pour 5 → 3", x, y))
 y = 0; empties += 1; steps.append(("empty 3", x, y))
 assert x == fills * A - empties * B == 4 and (fills, empties) == (2, 2)
-s = SVG(640, 230)
+s = SVG(640, 240)
 for i, (what, x, y) in enumerate(steps):
     cx = 30 + i * 75
     for j, (cap, have) in enumerate(((A, x), (B, y))):
         bx, h = cx + j * 30, cap * 22
         s.rect(bx, 160 - h, 24, h, stroke="black", fill="none", sw=1.5)
         if have: s.rect(bx, 160 - have * 22, 24, have * 22, stroke="none", fill="#dde6ff")
-        s.text(bx + 12, 154 - have * 22 if have else 154, have, size=12, color="blue" if have else "gray")
-    s.text(cx + 27, 184, what, size=11, color="gray")
-s.text(320, 218, f"the 5 is filled {fills} times, the 3 emptied {empties} times: 4 = 2 · 5 − 2 · 3", size=13, color="red")
+        s.text(bx + 12, 154 - have * 22 if have else 154, have, size=16, color="blue" if have else "gray")
+    s.text(cx + 27, 186, what.split()[0], size=16, color="gray")
+s.text(320, 226, f"filled {fills} times, emptied {empties} times: 4 = 2 · 5 − 2 · 3", size=17, color="red")
 s.save("img/jugs.svg")
 print("jugs", steps)

@@ -43,25 +43,25 @@ while a:
     rows.append((a, b)); a //= 2; b *= 2
 total = sum(b for a, b in rows if a % 2)
 assert total == m * n == 234 and [a for a, _ in rows] == [13, 6, 3, 1]
-s = SVG(600, 230)
-s.text(40, 30, "halve", size=13, color="gray", anchor="start")
-s.text(120, 30, "double", size=13, color="gray", anchor="start")
-s.text(200, 30, "keep?", size=13, color="gray", anchor="start")
+s = SVG(600, 250)
+s.text(36, 30, "halve", size=17, color="gray", anchor="start")
+s.text(106, 30, "double", size=17, color="gray", anchor="start")
+s.text(200, 30, "keep?", size=17, color="gray", anchor="start")
 for i, (a, b) in enumerate(rows):
-    y = 62 + i * 30; odd = a % 2
-    s.text(70, y, a, size=16, color="black" if odd else "gray", anchor="end")
-    s.text(160, y, b, size=16, color="blue" if odd else "gray", anchor="end")
-    s.text(200, y, "odd: add" if odd else "even", size=13, color="blue" if odd else "gray", anchor="start")
+    y = 66 + i * 34; odd = a % 2
+    s.text(70, y, a, size=19, color="black" if odd else "gray", anchor="end")
+    s.text(160, y, b, size=19, color="blue" if odd else "gray", anchor="end")
+    s.text(200, y, "odd: add" if odd else "even", size=17, color="blue" if odd else "gray", anchor="start")
     if not odd:
         s.line(36, y - 5, 168, y - 5, color="gray", arrow=False)
-s.line(100, 62 + len(rows) * 30 - 16, 168, 62 + len(rows) * 30 - 16, color="black", arrow=False)
-s.text(160, 62 + len(rows) * 30 + 6, f"{total}", size=16, color="red", anchor="end")
-s.text(200, 62 + len(rows) * 30 + 6, "= 18 + 72 + 144", size=13, color="red", anchor="start")
+s.line(100, 66 + len(rows) * 34 - 18, 168, 66 + len(rows) * 34 - 18, color="black", arrow=False)
+s.text(160, 66 + len(rows) * 34 + 6, f"{total}", size=19, color="red", anchor="end")
+s.text(200, 66 + len(rows) * 34 + 6, "= 18 + 72 + 144", size=17, color="red", anchor="start")
 X = 480
-s.text(X, 30, "same steps, powers", size=13, color="gray")
+s.text(X, 30, "same, with powers", size=17, color="gray")
 for i, (a, _) in enumerate(rows):
-    y = 62 + i * 30; odd = a % 2
-    s.text(X - 40, y, a, size=16, color="black" if odd else "gray", anchor="end")
-    s.text(X - 10, y, "x" + ["", "²", "⁴", "⁸"][i], size=16, color="blue" if odd else "gray", anchor="start")
-s.text(X, 62 + len(rows) * 30 + 6, "x¹³ = x · x⁴ · x⁸", size=15, color="red")
+    y = 66 + i * 34; odd = a % 2
+    s.text(X - 40, y, a, size=19, color="black" if odd else "gray", anchor="end")
+    s.text(X - 10, y, "x" + ["", "²", "⁴", "⁸"][i], size=19, color="blue" if odd else "gray", anchor="start")
+s.text(X, 66 + len(rows) * 34 + 6, "x¹³ = x · x⁴ · x⁸", size=18, color="red")
 s.save("img/peasant.svg")

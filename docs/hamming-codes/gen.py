@@ -55,15 +55,15 @@ assert bad == [1, 4]
 for j, (cx, cy) in C.items():
     col = "red" if j in bad else "blue"
     s.circle(cx, cy, R, stroke=col, sw=2)
-lab = {1: (150, 36), 2: (450, 36), 4: (300, 366)}
+lab = {1: (140, 34), 2: (460, 34), 4: (300, 370)}
 for j, (x, y) in lab.items():
     ones = sum(rx[p - 1] for p in range(1, 8) if p & j)
-    s.text(x, y, f"check {j}: {ones} ones, " + ("odd" if j in bad else "even"), size=13, color="red" if j in bad else "blue")
+    s.text(x, y, f"check {j}: {ones} ones, " + ("odd" if j in bad else "even"), size=18, color="red" if j in bad else "blue")
 for p, (x, y) in region.items():
     flipped = p == 5
-    s.text(x, y + 4, rx[p - 1], size=18, color="red" if flipped else "black")
-    s.text(x, y + 20, f"pos {p}", size=11, color="gray")
-s.text(470, 250, "inside 1 and 4,", size=13, color="red", anchor="start")
-s.text(470, 268, "outside 2:", size=13, color="red", anchor="start")
-s.text(470, 286, "position 5", size=13, color="red", anchor="start")
+    s.text(x, y + 4, rx[p - 1], size=22, color="red" if flipped else "black")
+    s.text(x, y + 22, f"pos {p}", size=15, color="gray")
+s.text(440, 250, "inside 1 and 4,", size=18, color="red", anchor="start")
+s.text(440, 272, "outside 2:", size=18, color="red", anchor="start")
+s.text(440, 294, "position 5", size=18, color="red", anchor="start")
 s.save("img/circles.svg")

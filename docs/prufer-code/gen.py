@@ -66,9 +66,9 @@ for v, w in f.items():
     d = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / d, (y2 - y1) / d
     j.line(x1 + ux * 15, y1 + uy * 15, x2 - ux * 15, y2 - uy * 15, color="red" if v in M else "black", sw=1.5)
 for v, (x, y) in L.items():
-    j.circle(x, y, 14, stroke="red" if v in M else "black", fill="white", sw=2 if v in M else 1.5)
-    j.text(x, y + 5, v, size=14)
-j.text(170, 268, "f as arrows v → f(v); cycles in red", size=12, color="gray")
+    j.circle(x, y, 15, stroke="red" if v in M else "black", fill="white", sw=2 if v in M else 1.5)
+    j.text(x, y + 6, v, size=17)
+j.text(165, 272, "arrows v → f(v)", size=17, color="gray")
 SX = {4: 380, 3: 450, 6: 520, 1: 590}
 T = {v: (x, 80) for v, x in SX.items()}
 T.update({5: (380, 150), 7: (380, 220), 2: (450, 150), 0: (590, 150)})
@@ -76,10 +76,10 @@ for a, b in tree:
     on = a in SX and b in SX
     j.line(*T[a], *T[b], color="red" if on else "black", arrow=False, sw=2.5 if on else 1.5)
 for v, (x, y) in T.items():
-    j.circle(x, y, 14, stroke="red" if v in SX else "black", fill="white", sw=2 if v in SX else 1.5)
-    j.text(x, y + 5, v, size=14)
-j.text(380, 50, "start", size=12, color="blue"); j.text(590, 50, "end", size=12, color="blue")
-j.text(485, 268, "a tree with a start and an end", size=12, color="gray")
-j.text(485, 24, "sorted cycle vertices 1, 3, 4, 6 ↦ path 4, 3, 6, 1", size=12, color="red")
+    j.circle(x, y, 15, stroke="red" if v in SX else "black", fill="white", sw=2 if v in SX else 1.5)
+    j.text(x, y + 6, v, size=17)
+j.text(380, 54, "start", size=16, color="blue"); j.text(590, 54, "end", size=16, color="blue")
+j.text(485, 272, "a tree, start to end", size=17, color="gray")
+j.text(485, 24, "path f(1), f(3), f(4), f(6)", size=17, color="red")
 j.save("img/joyal.svg")
 print("joyal", spine, tree)

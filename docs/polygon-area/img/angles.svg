@@ -86,10 +86,10 @@
 <circle cx="302" cy="156" r="2" fill="blue" stroke="blue" stroke-width="1"/>
 <path d="M336,122 L325.3,124.7 L325.5,125.1 L325.6,125.6 L325.8,126.1 L326.0,126.5 L326.2,127.0 L326.4,127.4 L326.7,127.8 L327.0,128.3 L327.2,128.7 L327.6,129.0 L327.9,129.4 L328.2,129.8 L328.6,130.1 L329.0,130.4 L329.3,130.8 L329.7,131.0 L330.2,131.3 L330.6,131.6 L331.0,131.8 L331.5,132.0 L331.9,132.2 L332.4,132.4 L332.9,132.5 L333.3,132.7 Z" fill="#ffe5e5" stroke="red" stroke-width="1"/>
 <circle cx="336" cy="122" r="2" fill="red" stroke="red" stroke-width="1"/>
-<text x="380" y="60" text-anchor="start" font-family="Times,serif" font-size="13" fill="blue">inside: 34 full turns</text>
-<text x="380" y="86" text-anchor="start" font-family="Times,serif" font-size="13" fill="darkorange">on edges: 2 half turns</text>
-<text x="380" y="112" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">corners: 6 angles,</text>
-<text x="380" y="130" text-anchor="start" font-family="Times,serif" font-size="13" fill="red">together 4 · 180°</text>
-<text x="380" y="166" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">34 + 2/2 + 4/2 = 37</text>
-<text x="380" y="188" text-anchor="start" font-family="Times,serif" font-size="14" fill="black">= the area</text>
+<text x="380" y="60" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">inside: 34 × 1</text>
+<text x="380" y="90" text-anchor="start" font-family="Times,serif" font-size="17" fill="darkorange">on edges: 2 × 1/2</text>
+<text x="380" y="120" text-anchor="start" font-family="Times,serif" font-size="17" fill="red">6 corners:</text>
+<text x="380" y="142" text-anchor="start" font-family="Times,serif" font-size="17" fill="red">4 × 180° in all</text>
+<text x="380" y="182" text-anchor="start" font-family="Times,serif" font-size="17" fill="black">34 + 2/2 + 4/2</text>
+<text x="380" y="206" text-anchor="start" font-family="Times,serif" font-size="17" fill="black">= 37, the area</text>
 </svg>

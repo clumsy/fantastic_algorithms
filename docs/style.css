@@ -641,6 +641,16 @@ article img {
     max-width: 100%;
 }
 
+/* On a phone the column is a third of a desktop one, so a figure drawn at 70% of it
+   has unreadable labels: top-level figures take the whole column there. */
+@media (max-width: 700px) {
+    article > img, article > svg.fig, article > div > img, article > div > svg.fig {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
 #demo input[type="text"], #demo textarea {
     max-width: 100%;
 }

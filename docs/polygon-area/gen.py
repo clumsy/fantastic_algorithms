@@ -42,7 +42,7 @@ assert sum(trap) == A2 == 74
 add = sum(t for t in trap if t > 0); sub = -sum(t for t in trap if t < 0)
 S2, PW = 22, 300
 s = SVG(640, 320)
-for panel, sign, col, fill, title in ((0, 1, "blue", "#dde6ff", f"add {add / 2:g}: under the top edges"), (1, -1, "red", "#ffe5e5", f"subtract {sub / 2:g}: under the bottom edges")):
+for panel, sign, col, fill, title in ((0, 1, "blue", "#dde6ff", f"top edges: + {add / 2:g}"), (1, -1, "red", "#ffe5e5", f"bottom edges: − {sub / 2:g}")):
     ox = 30 + panel * PW
     Xp = lambda x: ox + x * S2; Yq = lambda y: 260 - y * S2
     for ((x1, y1), (x2, y2)), t in zip(E2, trap):
@@ -51,8 +51,8 @@ for panel, sign, col, fill, title in ((0, 1, "blue", "#dde6ff", f"add {add / 2:g
     d = "M" + " L".join(f"{Xp(x)},{Yq(y)}" for x, y in POLY) + " Z"
     s.parts.append(f'<path d="{d}" fill="none" stroke="black" stroke-width="2"/>')
     s.line(Xp(-0.5), Yq(0), Xp(10), Yq(0), color="gray", arrow=False)
-    s.text(ox + 110, 290, title, size=13, color=col)
-s.text(320, 22, f"{add / 2:g} − {sub / 2:g} = {(add - sub) / 2:g}, the area of the polygon", size=14)
+    s.text(ox + 110, 292, title, size=17, color=col)
+s.text(320, 24, f"{add / 2:g} − {sub / 2:g} = {(add - sub) / 2:g}, the area", size=18)
 s.save("img/trapezoids.svg")
 print("trap", add / 2, sub / 2)
 
@@ -90,11 +90,11 @@ for p in pts:
     s.circle(X(p[0]), Y(p[1]), 2, stroke=col, fill=col)
 Xt = X0 + 10 * S + 10
 B_edge = B - nV
-s.text(Xt, 60, f"inside: {I} full turns", size=13, color="blue", anchor="start")
-s.text(Xt, 86, f"on edges: {B_edge} half turns", size=13, color="darkorange", anchor="start")
-s.text(Xt, 112, f"corners: {nV} angles,", size=13, color="red", anchor="start")
-s.text(Xt, 130, f"together {nV - 2} · 180°", size=13, color="red", anchor="start")
-s.text(Xt, 166, f"{I} + {B_edge}/2 + {nV - 2}/2 = {I + B_edge / 2 + (nV - 2) / 2:g}", size=14, anchor="start")
-s.text(Xt, 188, "= the area", size=14, anchor="start")
+s.text(Xt, 60, f"inside: {I} × 1", size=17, color="blue", anchor="start")
+s.text(Xt, 90, f"on edges: {B_edge} × 1/2", size=17, color="darkorange", anchor="start")
+s.text(Xt, 120, f"{nV} corners:", size=17, color="red", anchor="start")
+s.text(Xt, 142, f"{nV - 2} × 180° in all", size=17, color="red", anchor="start")
+s.text(Xt, 182, f"{I} + {B_edge}/2 + {nV - 2}/2", size=17, anchor="start")
+s.text(Xt, 206, f"= {I + B_edge / 2 + (nV - 2) / 2:g}, the area", size=17, anchor="start")
 s.save("img/angles.svg")
 print("angles", total, I, B_edge, nV)

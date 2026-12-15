@@ -58,11 +58,12 @@ def scene(seed):
 U, X0, Y0, ROWS = 50, 40, 20, 5
 seed = next(k for k in range(1000) if scene(k)[1] == 25)     # 2 * 40 / 25 = 3.2: a typical small sample
 needles, c = scene(seed); n = len(needles)
-s = SVG(600, 310)
+s = SVG(600, 340)
 for k in range(ROWS + 1):
     s.line(X0, Y0 + k * U, X0 + 520, Y0 + k * U, color="#999999", arrow=False, sw=1.5)
 for x, yy, dx, dy, cross in needles:
     s.line(x - dx, yy - dy, x + dx, yy + dy, color="red" if cross else "blue", arrow=False, sw=2)
-s.text(300, 298, f"{n} needles, {c} cross a line (red): π ≈ 2 · {n} / {c} = {2 * n / c:.2f}; with {N:,} drops, {est:.3f}", size=13)
+s.text(300, 300, f"{n} needles, {c} cross a crack (red): π ≈ 2 · {n} / {c} = {2 * n / c:.2f}", size=17)
+s.text(300, 326, f"{N:,} drops: π ≈ {est:.3f}", size=17, color="gray")
 s.save("img/buffon.svg")
 print("buffon", n, c, est)

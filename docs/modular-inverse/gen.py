@@ -64,14 +64,14 @@ for a_, b_ in pairs:
     if a_ != b_:
         s.line(*pos[a_], *pos[b_], color="blue", arrow=False, sw=1.5)
 for x, (x_, y_) in pos.items():
-    s.circle(x_, y_, 15, stroke="red" if x in selfs else "blue", fill="white", sw=2)
-    s.text(x_, y_ + 5, x, size=14, color="red" if x in selfs else "black")
-X = 340
-s.text(X, 50, "pairs that multiply to 1 (mod 11):", size=13, color="gray", anchor="start")
+    s.circle(x_, y_, 17, stroke="red" if x in selfs else "blue", fill="white", sw=2)
+    s.text(x_, y_ + 6, x, size=17, color="red" if x in selfs else "black")
+X = 330
+s.text(X, 50, "product 1 (mod 11):", size=17, color="gray", anchor="start")
 for k, (a_, b_) in enumerate([q for q in pairs if q[0] != q[1]]):
-    s.text(X, 76 + k * 22, f"{a_} · {b_} = {a_ * b_} = {a_ * b_ // p} · 11 + 1", size=13, color="blue", anchor="start")
-s.text(X, 76 + 4 * 22 + 14, "their own inverses: 1 and 10", size=13, color="red", anchor="start")
-s.text(X, 76 + 4 * 22 + 44, "10! ≡ 1 · 10 ≡ −1 (mod 11)", size=15, anchor="start")
-s.text(X, 76 + 4 * 22 + 66, f"10! = {math.factorial(10):,} = {math.factorial(10) // 11:,} · 11 + 10", size=12, color="gray", anchor="start")
+    s.text(X, 80 + k * 26, f"{a_} · {b_} = {a_ * b_} ≡ 1", size=17, color="blue", anchor="start")
+s.text(X, 194, "own inverses: 1, 10", size=17, color="red", anchor="start")
+s.text(X, 234, "10! ≡ 1 · 10 ≡ −1", size=18, anchor="start")
+s.text(X, 260, f"10! = {math.factorial(10):,}", size=16, color="gray", anchor="start")
 s.save("img/wilson.svg")
 print("wilson", pairs)

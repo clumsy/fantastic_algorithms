@@ -1,34 +1,34 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg width="640pt" height="330pt" viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg">
+<svg width="640pt" height="372pt" viewBox="0 0 640 372" xmlns="http://www.w3.org/2000/svg">
 <defs><marker id="arrow-black" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="black" stroke="black"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="red" stroke="red"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="blue" stroke="blue"/></marker><marker id="arrow-gray" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999999" stroke="#999999"/></marker></defs>
-<text x="130" y="26" text-anchor="middle" font-family="Times,serif" font-size="15" fill="black">Alice</text>
-<text x="510" y="26" text-anchor="middle" font-family="Times,serif" font-size="15" fill="black">Bob</text>
-<text x="320" y="26" text-anchor="middle" font-family="Times,serif" font-size="13" fill="#999999">seen by everyone</text>
+<text x="110" y="26" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black">Alice</text>
+<text x="530" y="26" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black">Bob</text>
+<text x="320" y="26" text-anchor="middle" font-family="Times,serif" font-size="16" fill="#999999">seen by everyone</text>
 <rect x="298" y="52" width="44" height="36" fill="gold" stroke="black" stroke-width="1.5"/>
-<text x="320" y="106" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">common</text>
+<text x="320" y="108" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">common</text>
 <rect x="48" y="52" width="44" height="36" fill="red" stroke="black" stroke-width="1.5"/>
-<text x="70" y="106" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">secret</text>
+<text x="70" y="108" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">secret</text>
 <rect x="548" y="52" width="44" height="36" fill="blue" stroke="black" stroke-width="1.5"/>
-<text x="570" y="106" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">secret</text>
+<text x="570" y="108" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">secret</text>
 <rect x="168" y="152" width="44" height="36" fill="darkorange" stroke="black" stroke-width="1.5"/>
-<text x="190" y="206" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">sends</text>
-<text x="190" y="222" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">yellow + red</text>
+<text x="190" y="208" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">sends</text>
+<text x="190" y="227" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">yellow + red</text>
 <rect x="428" y="152" width="44" height="36" fill="green" stroke="black" stroke-width="1.5"/>
-<text x="450" y="206" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">sends</text>
-<text x="450" y="222" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">yellow + blue</text>
+<text x="450" y="208" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">sends</text>
+<text x="450" y="227" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">yellow + blue</text>
 <path d="M215,170 L425,162" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
 <path d="M425,178 L215,178" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
 <rect x="108" y="257" width="44" height="36" fill="saddlebrown" stroke="black" stroke-width="1.5"/>
-<text x="130" y="311" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">shared</text>
-<text x="130" y="327" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">green + red</text>
+<text x="130" y="313" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">shared</text>
+<text x="130" y="332" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">green + red</text>
 <rect x="488" y="257" width="44" height="36" fill="saddlebrown" stroke="black" stroke-width="1.5"/>
-<text x="510" y="311" text-anchor="middle" font-family="Times,serif" font-size="13" fill="black">shared</text>
-<text x="510" y="327" text-anchor="middle" font-family="Times,serif" font-size="11" fill="#999999">orange + blue</text>
+<text x="510" y="313" text-anchor="middle" font-family="Times,serif" font-size="17" fill="black">shared</text>
+<text x="510" y="332" text-anchor="middle" font-family="Times,serif" font-size="15" fill="#999999">orange + blue</text>
 <path d="M95,90 L168,148" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
 <path d="M295,85 L212,150" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
 <path d="M545,90 L472,148" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
 <path d="M345,85 L428,150" fill="none" stroke="#999999" stroke-width="1" marker-end="url(#arrow-gray)"/>
 <path d="M70,95 L115,252" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#arrow-gray)"/>
 <path d="M570,95 L525,252" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#arrow-gray)"/>
-<text x="320" y="310" text-anchor="middle" font-family="Times,serif" font-size="13" fill="saddlebrown">brown = yellow + red + blue either way</text>
+<text x="320" y="362" text-anchor="middle" font-family="Times,serif" font-size="17" fill="saddlebrown">brown = yellow + red + blue either way</text>
 </svg>
