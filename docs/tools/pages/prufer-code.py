@@ -40,6 +40,22 @@ leaves, since a leaf is a label missing from $n - 2$ independent uniform
 choices, which happens with probability $(1 - 1/n)^{n-2} \approx 1/e$.
 On $2000$ random trees with $200$ vertices the average was $74.0$.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>André Joyal found a proof of Cayley's formula in 1981 that draws a
+picture instead of peeling leaves. There are $n^n$ functions $f$ from the
+vertices to themselves. Draw each one as arrows $v \to f(v)$: every vertex
+has one arrow out, so the picture is a few cycles with trees hanging into
+them. Now list the vertices that lie on cycles in sorted order, here
+$1, 3, 4, 6$, and write their images $f(1), f(3), f(4), f(6) = 4, 3, 6, 1$
+as a path. Every other vertex keeps its arrow as an edge. The result is a
+tree with a marked start and a marked end, the two ends of the path. Going
+back is just as easy: the path from start to end lists the images, and
+sorting its labels says which vertex each image belongs to. So functions
+and trees with a start and an end are in one-to-one correspondence. There
+are $n^2$ ways to choose the start and the end, so the number of trees is
+$n^n / n^2 = n^{n-2}$:</p>
+<img src="img/joyal.svg" alt="left: the function 0 to 1, 1 to 4, 2 to 3, 3 to 3, 4 to 6, 5 to 4, 6 to 1, 7 to 5 as arrows, with the cycles 1, 4, 6 and the loop at 3 in red; right: the tree it becomes, with the path 4, 3, 6, 1 in red from start to end and the vertices 5, 7, 2 and 0 hanging off it" style="display: block; width: 90%; margin: 2em auto;"/>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>encode(tree) {
   leaves <- min-heap of the degree-1 vertices

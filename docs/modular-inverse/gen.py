@@ -49,3 +49,29 @@ s.text(14, 262, f"four inverses modulo {p} for the price of one inversion and 3 
 s.text(14, 278, "each a\u1d62\u207b\u00b9 = c\u1d62\u208b\u2081 \u00d7 c\u1d62\u207b\u00b9, and c\u1d62\u208b\u2081\u207b\u00b9 = c\u1d62\u207b\u00b9 \u00d7 a\u1d62 carries the walk one step left", size=11, color="gray", anchor="start")
 s.save("img/batch.svg")
 print(c, inv_c, out)
+
+# wilson: the residues 1 to 10 modulo 11 on a circle, each joined to its inverse. Every chord multiplies to 1;
+# only 1 and 10 are their own inverses, so 10! = 1 * 10 = -1 (mod 11).
+import math
+p = 11
+pairs = sorted({tuple(sorted((x, pow(x, p - 2, p)))) for x in range(1, p)})
+selfs = [x for x in range(1, p) if x * x % p == 1]
+assert selfs == [1, p - 1] and math.factorial(p - 1) % p == p - 1
+s = SVG(560, 320)
+cx, cy, R = 170, 160, 120
+pos = {x: (cx + R * math.sin(2 * math.pi * (x - 1) / (p - 1)), cy - R * math.cos(2 * math.pi * (x - 1) / (p - 1))) for x in range(1, p)}
+for a_, b_ in pairs:
+    if a_ != b_:
+        s.line(*pos[a_], *pos[b_], color="blue", arrow=False, sw=1.5)
+for x, (x_, y_) in pos.items():
+    s.circle(x_, y_, 15, stroke="red" if x in selfs else "blue", fill="white", sw=2)
+    s.text(x_, y_ + 5, x, size=14, color="red" if x in selfs else "black")
+X = 340
+s.text(X, 50, "pairs that multiply to 1 (mod 11):", size=13, color="gray", anchor="start")
+for k, (a_, b_) in enumerate([q for q in pairs if q[0] != q[1]]):
+    s.text(X, 76 + k * 22, f"{a_} · {b_} = {a_ * b_} = {a_ * b_ // p} · 11 + 1", size=13, color="blue", anchor="start")
+s.text(X, 76 + 4 * 22 + 14, "their own inverses: 1 and 10", size=13, color="red", anchor="start")
+s.text(X, 76 + 4 * 22 + 44, "10! ≡ 1 · 10 ≡ −1 (mod 11)", size=15, anchor="start")
+s.text(X, 76 + 4 * 22 + 66, f"10! = {math.factorial(10):,} = {math.factorial(10) // 11:,} · 11 + 10", size=12, color="gray", anchor="start")
+s.save("img/wilson.svg")
+print("wilson", pairs)

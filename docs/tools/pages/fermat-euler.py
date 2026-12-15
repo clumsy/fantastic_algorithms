@@ -52,6 +52,48 @@ back after $2$ steps, and the $14$ strings do not split evenly:</p>
 the groups instead of the strings is <a href="../burnside/index.html">Burnside's
 lemma</a>: there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
 
+<h3 id="adding-up-phi">Adding Up φ</h3>
+<p>Euler's function has a property that a row of fractions makes plain:
+the values $\varphi(d)$ over the divisors $d$ of $n$ add up to $n$. Write
+$\frac{1}{n}, \frac{2}{n}, \dots, \frac{n}{n}$ and reduce each to lowest
+terms. Every denominator is a divisor $d$ of $n$, and the fractions
+with denominator $d$ are exactly $\frac{a}{d}$ with $a$ coprime to $d$,
+$\varphi(d)$ of them. No fraction is lost or counted twice, so
+$\sum_{d \mid n} \varphi(d) = n$. For $n = 12$:
+$1 + 1 + 2 + 2 + 2 + 4 = 12$. Gauss used this to prove that primitive roots
+exist. Among the $p - 1$ nonzero residues modulo a prime, at most
+$\varphi(d)$ have order $d$, for each divisor $d$ of $p - 1$. The
+identity says these bounds add up to $p - 1$ exactly, so every bound is
+reached, including $\varphi(p - 1)$ elements of order $p - 1$:</p>
+<img src="img/fractions.svg" alt="the fractions 1/12 to 12/12 reduced to lowest terms and sorted by denominator: 1/1; 1/2; 1/3, 2/3; 1/4, 3/4; 1/6, 5/6; 1/12, 5/12, 7/12, 11/12; the counts are phi of 1, 2, 3, 4, 6 and 12, which add up to 12" style="display: block; width: 85%; margin: 2em auto;"/>
+
+<h3 id="squares-and-reciprocity">Squares and Reciprocity</h3>
+<p>Fermat also decides which residues are squares. For an odd prime $p$
+and $a$ not divisible by $p$, the number $a^{(p-1)/2}$ squares to
+$a^{p-1} \equiv 1$, so it is $\pm 1$. It is $+1$ exactly when $a$ is a
+square modulo $p$. That is <em>Euler's criterion</em>, and its value is
+the <em>Legendre symbol</em> $(a \mid p)$, computed by one fast
+exponentiation. Squares turn up in square roots modulo $p$ and in primality tests.
+Quadratic reciprocity links the two questions "is $q$ a square modulo
+$p$?" and "is $p$ a square modulo $q$?" for odd primes $p \ne q$: the
+answers are the same unless both primes are $3$ modulo $4$, and then they
+are opposite.</p>
+<p>Gotthold Eisenstein's proof of 1844 is a picture. Draw the box
+$0 &lt; x &lt; p/2$, $0 &lt; y &lt; q/2$ and the diagonal $y = qx/p$. No
+lattice point lies on the diagonal, because $p$ and $q$ are coprime.
+Eisenstein's lemma, which comes from Euler's criterion, says that
+$(q \mid p)$ is $-1$ to the number of lattice points below the diagonal,
+and $(p \mid q)$ is $-1$ to the number above it. Together they are all
+$\frac{p-1}{2} \cdot \frac{q-1}{2}$ points of the box, so
+$$(p \mid q)(q \mid p) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}},$$
+which is $-1$ only when both halves are odd. For $p = 7$ and $q = 11$,
+$8$ points lie below and $7$ above. So $11$ is a square modulo $7$,
+since $11 \equiv 4 = 2^2$, and $7$ is not a square modulo $11$. The script
+that draws the figure checked Euler's criterion against squaring for every residue modulo
+every odd prime below $200$, and both counts against the Legendre
+symbols for every pair of those primes:</p>
+<img src="img/reciprocity.svg" alt="the box 0 < x < 7/2, 0 < y < 11/2 with its 15 lattice points and the diagonal y = 11x/7; 8 points below it in blue give (11 | 7) = +1, and 7 points above it in red give (7 | 11) = -1" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="what-it-is-used-for">What It Is Used For</h3>
 <ul>
 <li><em>Inverses</em>: $a \cdot a^{p-2} = a^{p-1} \equiv 1$, so

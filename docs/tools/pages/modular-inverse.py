@@ -58,6 +58,21 @@ $1/(k - 1)! = k \cdot 1/k!$: another single inversion. Then
 $\binom{n}{k} = n! \cdot (1/k!) \cdot (1/(n-k)!)$ costs two
 multiplications. $\binom{1000}{500} \bmod (10^9 + 7) = 159835829$.</p>
 
+<h3 id="wilsons-theorem">Pairing Inverses: Wilson's Theorem</h3>
+<p>Modulo a prime $p$, every nonzero residue has exactly one inverse, so the
+residues $1, \dots, p - 1$ fall into pairs $\{a, a^{-1}\}$ that multiply to
+$1$. A residue is its own inverse only if $a^2 \equiv 1$, that is
+$p \mid (a - 1)(a + 1)$, which leaves $a = 1$ and $a = p - 1$. Multiply
+all the residues together: each pair contributes $1$, and the two loners
+contribute $1 \cdot (p - 1)$. That is Wilson's theorem,
+$$(p - 1)! \equiv -1 \pmod p.$$
+For a composite $n$ the product is not $-1$, because a factor $d$ of $n$
+divides both $(n - 1)!$ and $n$. So the theorem is a primality test,
+but a useless one, since computing a factorial modulo $n$ takes $n$
+multiplications. Modulo $11$ the pairs are $2 \cdot 6$, $3 \cdot 4$,
+$5 \cdot 9$ and $7 \cdot 8$, and $10! = 3{,}628{,}800 \equiv 10$:</p>
+<img src="img/wilson.svg" alt="the residues 1 to 10 modulo 11 on a circle; chords join 2 and 6, 3 and 4, 5 and 9, 7 and 8, each pair multiplying to 1 modulo 11; 1 and 10 are red, their own inverses, so 10 factorial is 1 times 10, which is -1 modulo 11" style="display: block; width: 80%; margin: 2em auto;"/>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>batch_inverse(a[1..n], m) {
   c[1] <- a[1]

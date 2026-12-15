@@ -55,3 +55,46 @@ for panel, sign, col, fill, title in ((0, 1, "blue", "#dde6ff", f"add {add / 2:g
 s.text(320, 22, f"{add / 2:g} − {sub / 2:g} = {(add - sub) / 2:g}, the area of the polygon", size=14)
 s.save("img/trapezoids.svg")
 print("trap", add / 2, sub / 2)
+
+# pick by angles: every lattice point of the polygon counts the fraction of a full turn that the polygon fills
+# around it: 1 inside, 1/2 on an edge, angle / 360 at a corner. Primitive triangles have area 1/2 and angles
+# adding to half a turn, so the counts add up to the area: I + (B - n)/2 + (n - 2)/2 = I + B/2 - 1.
+import math
+V = POLY; nV = len(V)
+pts = [(x, y) for x in range(0, 11) for y in range(0, 10) if inside((x, y)) >= 0]
+def turn(p):
+    if p in V:
+        k = V.index(p); u, w = V[k - 1], V[(k + 1) % nV]
+        a0 = math.atan2(w[1] - p[1], w[0] - p[0]); a1 = math.atan2(u[1] - p[1], u[0] - p[0])
+        return a0, (a1 - a0) % (2 * math.pi)
+    if inside(p) == 0:
+        for u, w in E2:
+            if (w[0] - u[0]) * (p[1] - u[1]) == (w[1] - u[1]) * (p[0] - u[0]) and min(u[0], w[0]) <= p[0] <= max(u[0], w[0]) and min(u[1], w[1]) <= p[1] <= max(u[1], w[1]):
+                a0 = math.atan2(w[1] - u[1], w[0] - u[0]); return a0, math.pi
+    return 0.0, 2 * math.pi
+total = sum(turn(p)[1] for p in pts) / (2 * math.pi)
+vert = sum(turn(p)[1] for p in V) / (2 * math.pi)
+assert abs(total - A2 / 2) < 1e-9 and abs(vert - (nV - 2) / 2) < 1e-9
+s = SVG(X0 + 10 * S + 220, Y0 + 9 * S + 10)
+d = "M" + " L".join(f"{X(x)},{Y(y)}" for x, y in POLY) + " Z"
+s.parts.append(f'<path d="{d}" fill="none" stroke="black" stroke-width="1.5"/>')
+for p in pts:
+    a0, sweep = turn(p)
+    col = "red" if p in V else ("darkorange" if sweep < 6 else "blue")
+    r = 11 if p in V else 9
+    if sweep > 6.2:
+        s.circle(X(p[0]), Y(p[1]), r, stroke="none", fill="#dde6ff")
+    else:
+        seg = [(X(p[0]) + r * math.cos(a0 + sweep * t / 24), Y(p[1]) - r * math.sin(a0 + sweep * t / 24)) for t in range(25)]
+        s.parts.append(f'<path d="M{X(p[0])},{Y(p[1])} ' + " ".join(f"L{x:.1f},{y:.1f}" for x, y in seg) + f' Z" fill="{"#ffe5e5" if p in V else "#ffe2d9"}" stroke="{col}" stroke-width="1"/>')
+    s.circle(X(p[0]), Y(p[1]), 2, stroke=col, fill=col)
+Xt = X0 + 10 * S + 10
+B_edge = B - nV
+s.text(Xt, 60, f"inside: {I} full turns", size=13, color="blue", anchor="start")
+s.text(Xt, 86, f"on edges: {B_edge} half turns", size=13, color="darkorange", anchor="start")
+s.text(Xt, 112, f"corners: {nV} angles,", size=13, color="red", anchor="start")
+s.text(Xt, 130, f"together {nV - 2} · 180°", size=13, color="red", anchor="start")
+s.text(Xt, 166, f"{I} + {B_edge}/2 + {nV - 2}/2 = {I + B_edge / 2 + (nV - 2) / 2:g}", size=14, anchor="start")
+s.text(Xt, 188, "= the area", size=14, anchor="start")
+s.save("img/angles.svg")
+print("angles", total, I, B_edge, nV)

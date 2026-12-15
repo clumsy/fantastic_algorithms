@@ -83,3 +83,68 @@ s.text(470, 262, "4 + 4 + 4 + 2 = 14, not a multiple of 4", size=13, color="red"
 s.text(320, 290, "arrows: rotate one step; the number after each row is the size of its group", size=11, color="gray")
 s.save("img/necklaces.svg")
 print([len(o) for o in g3], [len(o) for o in g4])
+
+# fractions: k/12 for k = 1..12 reduced to lowest terms and sorted by denominator. Denominator d collects exactly the
+# phi(d) numerators coprime to d, so phi(1) + phi(2) + phi(3) + phi(4) + phi(6) + phi(12) = 12.
+from math import gcd
+N = 12
+phi = lambda m: sum(1 for k in range(1, m + 1) if gcd(k, m) == 1)
+divs = [d for d in range(1, N + 1) if N % d == 0]
+groups = {d: [k // gcd(k, N) for k in range(1, N + 1) if N // gcd(k, N) == d] for d in divs}
+assert all(len(groups[d]) == phi(d) for d in divs) and sum(phi(d) for d in divs) == N
+s = SVG(640, 300)
+for k in range(1, N + 1):
+    x = 30 + (k - 1) * 50; g_ = gcd(k, N)
+    s.text(x + 14, 40, f"{k}/{N}", size=14, color="gray")
+    s.text(x + 14, 66, f"{k // g_}/{N // g_}", size=15, color="black" if g_ == 1 else "blue")
+    s.line(x + 14, 46, x + 14, 52, color="gray", arrow=False)
+s.text(320, 96, "reduce each fraction, then sort by denominator", size=12, color="gray")
+for r, d in enumerate(divs):
+    y = 126 + r * 26
+    s.text(160, y, f"denominator {d}:", size=13, color="gray", anchor="end")
+    s.text(176, y, ", ".join(f"{a_}/{d}" for a_ in groups[d]), size=14, color="blue", anchor="start")
+    s.text(470, y, f"φ({d}) = {phi(d)}", size=14, anchor="start")
+s.text(470, 126 + len(divs) * 26 + 4, f"sum = {N}", size=14, color="red", anchor="start")
+s.save("img/fractions.svg")
+print("fractions", {d: phi(d) for d in divs})
+
+# reciprocity: for p = 7, q = 11 the rectangle 0 < x < p/2, 0 < y < q/2 holds 3 * 5 = 15 lattice points, and the
+# diagonal y = (q/p) x splits them 8 below and 7 above. Eisenstein: (q|p) = (-1)^below = +1, (p|q) = (-1)^above = -1.
+def leg(a, p): return 1 if pow(a, (p - 1) // 2, p) == 1 else -1
+def is_sq(a, p): return any(x * x % p == a % p for x in range(1, p))
+primes = [x for x in range(3, 200) if all(x % d for d in range(2, int(x ** 0.5) + 1))]
+for P_ in primes:
+    for a_ in range(1, P_):
+        assert (leg(a_, P_) == 1) == is_sq(a_, P_)                                   # Euler's criterion
+for P_ in primes:
+    for Q_ in primes:
+        if P_ < Q_:
+            below = sum(Q_ * x // P_ for x in range(1, (P_ - 1) // 2 + 1)); above = sum(P_ * y // Q_ for y in range(1, (Q_ - 1) // 2 + 1))
+            assert below + above == (P_ - 1) // 2 * ((Q_ - 1) // 2)
+            assert leg(Q_, P_) == (-1) ** below and leg(P_, Q_) == (-1) ** above   # Eisenstein's lemma, both ways
+p_, q_ = 7, 11
+below = [(x, y) for x in range(1, 4) for y in range(1, 6) if y < q_ * x / p_]
+above = [(x, y) for x in range(1, 4) for y in range(1, 6) if y > q_ * x / p_]
+assert (len(below), len(above)) == (8, 7) and leg(11, 7) == 1 and leg(7, 11) == -1
+s = SVG(640, 360)
+U, X0, Y0 = 52, 50, 330
+Xg = lambda x: X0 + x * U; Yg = lambda y: Y0 - y * U
+s.rect(Xg(0), Yg(q_ / 2), p_ / 2 * U, q_ / 2 * U, stroke="#999999", fill="none", dash=True)
+s.line(Xg(0), Yg(0), Xg(p_ / 2), Yg(q_ / 2), color="black", arrow=False, sw=1.5)
+s.line(Xg(0), Yg(0), Xg(4), Yg(0), color="gray", arrow=False); s.line(Xg(0), Yg(0), Xg(0), Yg(5.8), color="gray", arrow=False)
+for k in range(1, 4): s.text(Xg(k), Y0 + 18, k, size=12, color="gray")
+for k in range(1, 6): s.text(X0 - 12, Yg(k) + 4, k, size=12, color="gray")
+s.text(Xg(3.5), Y0 + 18, "7/2", size=12, color="gray"); s.text(X0 - 14, Yg(5.5) + 4, "11/2", size=12, color="gray", anchor="end")
+for (x, y) in below: s.circle(Xg(x), Yg(y), 6, stroke="blue", fill="blue")
+for (x, y) in above: s.circle(Xg(x), Yg(y), 6, stroke="red", fill="red")
+s.text(Xg(2.9), Yg(5.75), "y = 11x / 7", size=12, anchor="start")
+Xt = 300
+s.text(Xt, 80, "3 · 5 = 15 points in the box", size=14, anchor="start")
+s.text(Xt, 114, "8 below the line: (11 | 7) = (−1)⁸ = +1", size=14, color="blue", anchor="start")
+s.text(Xt, 134, "and indeed 11 ≡ 4 = 2² (mod 7)", size=12, color="gray", anchor="start")
+s.text(Xt, 168, "7 above the line: (7 | 11) = (−1)⁷ = −1", size=14, color="red", anchor="start")
+s.text(Xt, 188, "and indeed 7 is not among 1, 4, 9, 5, 3", size=12, color="gray", anchor="start")
+s.text(Xt, 222, "the product is (−1)¹⁵ = (−1)^(3 · 5): the signs", size=14, anchor="start")
+s.text(Xt, 242, "differ exactly when p and q are both 3 mod 4", size=14, anchor="start")
+s.save("img/reciprocity.svg")
+print("reciprocity", len(below), len(above))

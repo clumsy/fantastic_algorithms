@@ -84,6 +84,21 @@ the triangle it makes with the origin, shaded blue when added and red
 when subtracted. Drag the corners, click to add one, double-click to
 remove one.</p>
 
+<h3 id="picks-theorem-by-angles">Alternative Intuition for Pick's Theorem</h3>
+<p>Pick's formula comes from counting angles. Give every lattice point of
+the polygon the fraction of a full turn that the polygon fills around it:
+$1$ for a point inside, $\frac12$ for a point in the middle of an edge,
+and the corner's angle divided by $360°$ at a corner. These weights add up
+when two polygons are glued along an edge, just like areas. A lattice
+triangle with no other lattice points has angles adding up to $180°$, so
+weight $\frac12$. It also has area $\frac12$, because two copies of it form a
+parallelogram that tiles the plane with one lattice point per tile. Cut
+any lattice polygon into such triangles and its area equals its total
+weight. The $n$ corners of a polygon have angles that add up to
+$(n - 2) \cdot 180°$, so with $B$ boundary points the total is
+$I + \frac{B - n}{2} + \frac{n - 2}{2} = I + \frac{B}{2} - 1$:</p>
+<img src="img/angles.svg" alt="the lattice hexagon with each lattice point's share of a full turn drawn as a wedge: 34 interior points with full circles in blue, 2 points on edges with half circles in orange, and the 6 corners with their angles in red, adding up to 4 times 180 degrees; 34 + 2/2 + 4/2 = 37, the area" style="display: block; width: 75%; margin: 2em auto;"/>
+
 <h3 id="inside-or-outside">Inside or Outside</h3>
 <p data-cue="0">To test a point, cast a ray from it to the right and count how many
 edges cross it: odd means inside, even means outside. Counting an edge
