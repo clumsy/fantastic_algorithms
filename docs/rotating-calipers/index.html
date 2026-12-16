@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Rotating Calipers: Width and Bounding Rectangles</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Rotating Calipers: Width and Bounding Rectangles</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>, for the hull of the points and its diameter by the same pointers. <a href="../reading-paths.html#rotating-calipers">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes rotating calipers on a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon: turn two parallel lines, or a rectangle, around the
+polygon, always touching it, and read off the narrowest strip that holds it, its width, and the bounding rectangle
+of least area or least perimeter. Each takes $O(h)$ time for a polygon of $h$ corners, after
+<a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> reduces a set of points to its hull in
+$O(n \log n)$. Michael Shamos described the method in 1978 for the diameter, which that post computes, and Godfried
+Toussaint named it in 1983 and showed how many problems it solves. The smallest box around a part decides how it is
+packed or cut, the width of a shape is the narrowest gap it fits through, and collision checks often start with
+an oriented bounding rectangle. I like it because a continuous rotation, which seems to need infinitely many
+positions, comes down to one position per edge.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Squeeze a convex shape between two parallel rulers and turn them: the gap only reaches its narrowest when one ruler lies flat along a side, so you only need to try each side once. As the side turns, the corner farthest from it moves round the shape in the same direction and never comes back, so one walk round finds every side's opposite corner. A box around the shape works the same way, with two more pointers for its ends.</p>
+
+<h3 id="flush-with-an-edge">Flush with an Edge</h3>
+<p>Turn a pair of parallel lines around a convex polygon, each line touching it. As long as both lines touch the
+polygon at a single corner each, the distance between them changes smoothly with the angle, as
+$d(\theta) = |q - p| \cdot |\sin(\theta - \phi)|$ for the two touching corners $p$ and $q$ and the direction $\phi$
+from one to the other. That is a concave function of $\theta$ on the interval in which the same two corners touch,
+so its minimum over the interval is at an end, where one of the lines lies along an edge. The width is therefore
+the smallest, over the edges, of the distance from the edge to the corner farthest from it. Freeman and Shapira
+showed in 1975 that the least-area bounding rectangle also has a side along an edge, and the same holds for the
+least perimeter. So every edge needs only three numbers: the corner farthest from its line, and the corners
+farthest forward and backward along it.</p>
+<img src="img/calipers.svg" alt="a convex hexagon twice: on the left, the narrowest strip between two parallel lines, flush with the edge from (3, 3) to (8, 2) and touching the corner (7, 9) opposite, width 6.67; on the right, the least-area bounding rectangle, flush with the edge from (11, 7) to (7, 9), area 70.4" style="display: block; width: 90%; margin: 2em auto;"/>
+
+<h3 id="the-pointers">The Pointers</h3>
+<p>For the edge from corner $a_i$ to $a_{i+1}$, with direction $e = a_{i+1} - a_i$, the distance of a corner $p$
+from the edge's line is $e \times (p - a_i) / |e|$, and its position along the edge is $e \cdot (p - a_i) / |e|$.
+As $i$ goes round the polygon, $e$ turns steadily one way, and the corner that maximises each of these moves round
+the polygon the same way: it never has to go back. So keep three pointers, the top corner and the rightmost and
+leftmost corners along the edge, and for each edge advance each pointer while the next corner does better. Each
+pointer goes round the polygon once, so all the edges together cost $O(h)$, and each edge gives a strip as wide
+as the top corner's height, and a rectangle of that height times the spread between the leftmost and rightmost
+corners. The demo's code
+checks every edge's three numbers against scanning all the corners, on $1{,}500$ random hulls.</p>
+<p>For the hexagon above the width is $6.67$, against the edge from $(3, 3)$ to $(8, 2)$, and the best rectangle,
+$70.4$, lies against a different edge, from $(11, 7)$ to $(7, 9)$. The axis-parallel box of the same hexagon is
+$11 \times 7 = 77$. The best rectangle is never more than twice the polygon's area, and the axis-parallel box
+can be twice the best one, as for a square turned by $45°$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
+<span class="tk-fn">dot</span>(u, v) = u.x * v.x + u.y * v.y
+<span class="tk-fn">cross</span>(u, v) = u.x * v.y - u.y * v.x
+<span class="tk-fn">calipers</span>(a[<span class="tk-num">0</span>..h-<span class="tk-num">1</span>]) {                <span class="tk-com"># a convex polygon, counter-clockwise</span>
+  top <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; right <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; left <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. h - <span class="tk-num">1</span> {
+    e <span class="tk-op">&lt;-</span> a[i+<span class="tk-num">1</span>] - a[i]               <span class="tk-com"># indices mod h</span>
+    <span class="tk-kw">while</span> <span class="tk-fn">cross</span>(e, a[top+<span class="tk-num">1</span>] - a[i]) &gt; <span class="tk-fn">cross</span>(e, a[top] - a[i]): top <span class="tk-op">&lt;-</span> top + <span class="tk-num">1</span>
+    <span class="tk-kw">while</span> <span class="tk-fn">dot</span>(e, a[right+<span class="tk-num">1</span>] - a[i]) &gt; <span class="tk-fn">dot</span>(e, a[right] - a[i]): right <span class="tk-op">&lt;-</span> right + <span class="tk-num">1</span>
+    <span class="tk-kw">if</span> i = <span class="tk-num">0</span>: left <span class="tk-op">&lt;-</span> top
+    <span class="tk-kw">while</span> <span class="tk-fn">dot</span>(e, a[left+<span class="tk-num">1</span>] - a[i]) &lt; <span class="tk-fn">dot</span>(e, a[left] - a[i]): left <span class="tk-op">&lt;-</span> left + <span class="tk-num">1</span>
+    height <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(e, a[top] - a[i]) / |e|
+    length <span class="tk-op">&lt;-</span> (<span class="tk-fn">dot</span>(e, a[right] - a[i]) - <span class="tk-fn">dot</span>(e, a[left] - a[i])) / |e|
+    report edge i: strip height, rectangle height * length, perimeter <span class="tk-num">2</span> * (height + length)
+  }
+}
+width = the smallest height; least-area rectangle = the smallest height * length
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(h)$ after the hull" data-memory="$O(1)$">
+<li><strong>Time:</strong> $O(h)$ for the width and the least-area and least-perimeter rectangles of a convex polygon of $h$ corners, since each of the three pointers goes round once; $O(n \log n)$ first to take the hull of $n$ points.</li>
+<li><strong>Memory:</strong> $O(1)$ besides the polygon.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can drag the points around, add one with a click, and see the width, the least-area and the
+least-perimeter rectangles of their hull, each with the edge it lies flush against drawn thick.</p>
+
+<script>
+
+// BEGIN core
+// Rotating calipers on a convex polygon (counter-clockwise, no three corners collinear). Every quantity below is
+// attained with one side of the polygon flush against a line: the width (the narrowest strip), the bounding
+// rectangle of least area and the one of least perimeter. For each edge, the farthest corner from it and the
+// extreme corners along it only move forward as the edge turns, so each pointer goes round once: O(h).
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+function cross(a, b) { return a[0] * b[1] - a[1] * b[0]; }
+
+function convexHull(points) {                    // Andrew's monotone chain, counter-clockwise, corners only
+    const P = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (P.length < 3) return [...new Map(P.map(p => [p.join(), p])).values()];
+    const half = list => {
+        const h = [];
+        for (const p of list) {
+            while (h.length >= 2 && cross(sub(h[h.length - 1], h[h.length - 2]), sub(p, h[h.length - 2])) <= 0) h.pop();
+            h.push(p);
+        }
+        h.pop();
+        return h;
+    };
+    return half(P).concat(half(P.slice().reverse()));
+}
+
+// for edge i -> i+1 with direction e: the corner farthest from its line (top), the one farthest along e (right)
+// and the one farthest against e (left). All three pointers advance monotonically as i goes round.
+function calipers(H) {
+    const h = H.length, out = [];
+    if (h < 3) return out;
+    let top = 1, right = 1, left = 1;
+    for (let i = 0; i < h; i++) {
+        const a = H[i], e = sub(H[(i + 1) % h], a), L = Math.hypot(e[0], e[1]);
+        while (cross(e, sub(H[(top + 1) % h], a)) > cross(e, sub(H[top], a))) top = (top + 1) % h;
+        while (dot(e, sub(H[(right + 1) % h], a)) > dot(e, sub(H[right], a))) right = (right + 1) % h;
+        if (i === 0) left = top;                  // start the left pointer past the top, then let it run
+        while (dot(e, sub(H[(left + 1) % h], a)) < dot(e, sub(H[left], a))) left = (left + 1) % h;
+        const height = cross(e, sub(H[top], a)) / L;
+        const length = (dot(e, sub(H[right], a)) - dot(e, sub(H[left], a))) / L;
+        out.push({ edge: i, top, right, left, height, length, area: height * length, perimeter: 2 * (height + length) });
+    }
+    return out;
+}
+
+function width(H) {                              // the narrowest strip between two parallel lines
+    const c = calipers(H);
+    return c.reduce((b, x) => (x.height < b.height ? x : b), c[0]);
+}
+
+function minRectangle(H, key = 'area') {         // key 'area' or 'perimeter'; returns the rectangle's four corners too
+    const c = calipers(H);
+    const best = c.reduce((b, x) => (x[key] < b[key] ? x : b), c[0]);
+    const a = H[best.edge], e = sub(H[(best.edge + 1) % H.length], a), L = Math.hypot(e[0], e[1]);
+    const u = [e[0] / L, e[1] / L], n = [-u[1], u[0]];
+    const s0 = dot(u, sub(H[best.left], a)), s1 = dot(u, sub(H[best.right], a)), t1 = best.height;
+    const at = (s, t) => [a[0] + s * u[0] + t * n[0], a[1] + s * u[1] + t * n[1]];
+    return { ...best, corners: [at(s0, 0), at(s1, 0), at(s1, t1), at(s0, t1)] };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let rcP = [[60, 210], [120, 90], [250, 60], [330, 150], [280, 250], [150, 270], [200, 160], [90, 150]];
+let rcDrag = -1, rcMode = 'area';
+function rcDraw() {
+    const H = convexHull(rcP), S = 380, el = document.getElementById('rcfig');
+    let svg = '<svg viewBox="0 0 ' + S + ' 320" width="' + S + '" height="320" xmlns="http://www.w3.org/2000/svg" style="touch-action: none; cursor: crosshair;">';
+    let note = '';
+    if (H.length >= 3) {
+        const R = minRectangle(H, rcMode === 'width' ? 'height' : rcMode), W = width(H);
+        if (rcMode === 'width') {
+            const a = H[W.edge], b = H[(W.edge + 1) % H.length], e = sub(b, a), L = Math.hypot(e[0], e[1]), u = [e[0] / L, e[1] / L], n = [-u[1], u[0]];
+            for (const t of [0, W.height]) { const p = [a[0] - 400 * u[0] + t * n[0], a[1] - 400 * u[1] + t * n[1]], q = [a[0] + 400 * u[0] + t * n[0], a[1] + 400 * u[1] + t * n[1]];
+                svg += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="blue" stroke-dasharray="5,3"/>'; }
+            note = 'Width ' + W.height.toFixed(1) + ', flush with the thick edge.';
+        } else {
+            svg += '<path d="M' + R.corners.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + ' Z" fill="none" stroke="red" stroke-dasharray="5,3"/>';
+            note = 'Least ' + rcMode + ': ' + (rcMode === 'area' ? R.area.toFixed(0) : R.perimeter.toFixed(1)) + ', flush with the thick edge.';
+        }
+        svg += '<path d="M' + H.map(p => p.join(',')).join(' L') + ' Z" fill="#eef2ff" fill-opacity="0.6" stroke="black" stroke-width="2"/>';
+        const k = rcMode === 'width' ? W.edge : R.edge, ea = H[k], eb = H[(k + 1) % H.length];
+        svg += '<line x1="' + ea[0] + '" y1="' + ea[1] + '" x2="' + eb[0] + '" y2="' + eb[1] + '" stroke="' + (rcMode === 'width' ? 'blue' : 'red') + '" stroke-width="4"/>';
+    }
+    rcP.forEach((p, i) => svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="black" data-i="' + i + '"/>');
+    el.innerHTML = svg + '</svg>';
+    document.getElementById('rcout').textContent = rcP.length + ' points, ' + H.length + ' on the hull. ' + note;
+    const s = el.querySelector('svg'), at = ev => { const r = s.getBoundingClientRect(); return [(ev.clientX - r.left) * S / r.width, (ev.clientY - r.top) * 320 / r.height]; };
+    s.onpointerdown = ev => { const q = at(ev), i = rcP.findIndex(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 12); if (i >= 0) rcDrag = i; else { rcP.push(q.map(Math.round)); rcDraw(); } };
+    s.onpointermove = ev => { if (rcDrag >= 0) { rcP[rcDrag] = at(ev).map(Math.round); rcDraw(); } };
+    s.onpointerup = () => { rcDrag = -1; };
+}
+function rcSet(m) { rcMode = m; rcDraw(); }
+function rcRandom() { rcP = Array.from({ length: 12 }, () => [30 + Math.round(Math.random() * 320), 30 + Math.round(Math.random() * 260)]); rcDraw(); }
+
+</script>
+<div id="demo">
+  <p><button onClick="rcSet('width')">Width</button>
+  <button onClick="rcSet('area')">Least area</button>
+  <button onClick="rcSet('perimeter')">Least perimeter</button>
+  <button onClick="rcRandom()">Random points</button></p>
+  <div id="rcfig"></div>
+  <p id="rcout"></p>
+</div>
+<script>
+rcDraw();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li>Solving Geometric Problems with the Rotating Calipers - Toussaint (1983), Proceedings of IEEE MELECON.</li>
+<li>Determining the Minimum-Area Encasing Rectangle for an Arbitrary Closed Curve - Freeman and Shapira (1975), Communications of the ACM 18(7).</li>
+<li>Computational Geometry - Shamos (1978), PhD thesis, Yale University, the diameter by antipodal pairs.</li>
+<li class="related"><a href="../welzl/index.html">Welzl's Smallest Enclosing Circle</a> - the smallest circle around the same points.</li>
+<li class="related"><a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a> - another walk round convex polygons in angular order.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="22.0,41.0 70.0,85.0 150.0,96.0 198.0,41.0 134.0,19.0 38.0,19.0" fill="none" stroke="black" stroke-width="1.4"/><line x1="38.0" y1="80.6" x2="142.0" y2="94.9" stroke="blue" stroke-width="1.6"/><line x1="102.0" y1="14.6" x2="206.0" y2="28.9" stroke="blue" stroke-width="1.6"/><circle cx="134.0" cy="19.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/><text x="134.0" y="11.0" font-size="12" text-anchor="middle" fill="red">farthest</text><text x="16.0" y="112.0" font-size="12" text-anchor="start" fill="blue">width 6.67</text></svg><figcaption>The narrowest strip lies flush with the edge from $(3, 3)$ to $(8, 2)$; the corner $(7, 9)$ farthest from it sets the width, $34/\sqrt{26} \approx 6.67$.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

@@ -30,7 +30,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Convex Hull by Monotone Chain</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>, for the cross product as a left-or-right turn test. Leads to: <a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>, <a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a>, <a href="../convex-hull-3d/index.html">Convex Hulls in Three Dimensions</a>. <a href="../reading-paths.html#convex-hull">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>, for the cross product as a left-or-right turn test. Leads to: <a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>, <a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a>, <a href="../convex-hull-3d/index.html">Convex Hulls in Three Dimensions</a>, <a href="../rotating-calipers/index.html">Rotating Calipers: Width and Bounding Rectangles</a>. <a href="../reading-paths.html#convex-hull">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -72,7 +72,9 @@ candidate, and both pointers go around once, so the diameter costs
 $O(h)$ for a hull of $h$ vertices. Of $10^6$ random points in a disk,
 $336$ were on the hull, found in $0.65$ seconds in Node; in a square
 only $35$, since the hull of random points in a polygon grows only
-logarithmically.</p>
+logarithmically. The same turning lines, or a turning
+rectangle, give the width and the least bounding rectangle in
+<a href="../rotating-calipers/index.html">Rotating Calipers: Width and Bounding Rectangles</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>

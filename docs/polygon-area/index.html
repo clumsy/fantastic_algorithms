@@ -102,6 +102,21 @@ $(n - 2) \cdot 180°$, so with $B$ boundary points the total is
 $I + \frac{B - n}{2} + \frac{n - 2}{2} = I + \frac{B}{2} - 1$:</p>
 <img src="img/angles.svg" alt="the lattice hexagon with each lattice point's share of a full turn drawn as a wedge: 34 interior points with full circles in blue, 2 points on edges with half circles in orange, and the 6 corners with their angles in red, adding up to 4 times 180 degrees; 34 + 2/2 + 4/2 = 37, the area" style="display: block; width: 75%; margin: 2em auto;"/>
 
+<h3 id="in-three-dimensions">In Three Dimensions</h3>
+<p>The same sum gives the volume of a polyhedron. Cut each face into triangles $a, b, c$, ordered
+counter-clockwise as seen from outside, and join each triangle to the origin. That makes a tetrahedron of signed
+volume $a \cdot (b \times c) / 6$, positive when the triangle faces away from the origin, so
+$$ V = \frac{1}{6} \sum_{\text{triangles } (a, b, c)} a \cdot (b \times c). \tag{1} $$
+As with the triangles of the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span>, the tetrahedra outside the solid cancel. For the box
+$[0, 2] \times [0, 3] \times [0, 4]$ the three faces through the origin give flat tetrahedra, and each of the
+other three faces is the base of a pyramid with its tip at the origin. The face $x = 2$ is a $3 \times 4$
+rectangle at height $2$, a pyramid of volume $12 \cdot 2 / 3 = 8$. The faces $y = 3$ and $z = 4$ give $8$ each,
+and $8 + 8 + 8 = 24 = 2 \cdot 3 \cdot 4$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's theorem</span> has no such extension. Reeve's tetrahedra, with corners
+$(0, 0, 0)$, $(1, 0, 0)$, $(0, 1, 0)$ and $(1, 1, r)$, have no lattice points besides their corners for any
+$r \ge 1$, yet their volume is $r / 6$ by (1). So no count of the points inside and on the boundary gives the
+volume of a lattice polyhedron. The demo's code checks (1) on random boxes, moved anywhere in space, and on
+Reeve's tetrahedra.</p>
+
 <h3 id="inside-or-outside">Inside or Outside</h3>
 <p data-cue="0">To test a point, cast a ray from it to the right and count how many
 edges cross it: odd means inside, even means outside. Counting an edge
@@ -114,6 +129,7 @@ every grid point of $300$ random polygons.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">area</span>(P) = <span class="tk-num">1</span>/<span class="tk-num">2</span> * sum over edges (a, b) of (a.x * b.y - b.x * a.y)
+<span class="tk-fn">volume</span>(faces) = <span class="tk-num">1</span>/<span class="tk-num">6</span> * sum over triangles (a, b, c) of a . (b x c)   <span class="tk-com"># faces seen counter-clockwise from outside</span>
 
 <span class="tk-fn">inside</span>(P, p) {
   c <span class="tk-op">&lt;-</span> false
@@ -188,6 +204,17 @@ function shoelaceSteps(poly) {
     const L = n >= 3 ? latticeCounts(poly) : { boundary: 0, interior: 0 };
     frames.push({ line: 2, edge: -1, sum: s / 2, note: 'A = ' + s / 2 + (s > 0 ? ', counter-clockwise' : s < 0 ? ', clockwise' : '') + '; B = ' + L.boundary + ' from the gcds, so Pick gives I = |A| - B/2 + 1 = ' + L.interior });
     return frames;
+}
+// the shoelace sum in three dimensions: faces are lists of corner indices, counter-clockwise seen from outside;
+// each face is cut into a fan of triangles (a, b, c), and each with the origin is a tetrahedron of volume a . (b x c) / 6
+function polyhedronVolume(P, faces) {
+    let s = 0;
+    for (const f of faces)
+        for (let k = 1; k + 1 < f.length; k++) {
+            const [a, b, c] = [P[f[0]], P[f[k]], P[f[k + 1]]];
+            s += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+        }
+    return s / 6;
 }
 // END core
 

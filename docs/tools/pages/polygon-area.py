@@ -67,6 +67,21 @@ $(n - 2) \cdot 180°$, so with $B$ boundary points the total is
 $I + \frac{B - n}{2} + \frac{n - 2}{2} = I + \frac{B}{2} - 1$:</p>
 <img src="img/angles.svg" alt="the lattice hexagon with each lattice point's share of a full turn drawn as a wedge: 34 interior points with full circles in blue, 2 points on edges with half circles in orange, and the 6 corners with their angles in red, adding up to 4 times 180 degrees; 34 + 2/2 + 4/2 = 37, the area" style="display: block; width: 75%; margin: 2em auto;"/>
 
+<h3 id="in-three-dimensions">In Three Dimensions</h3>
+<p>The same sum gives the volume of a polyhedron. Cut each face into triangles $a, b, c$, ordered
+counter-clockwise as seen from outside, and join each triangle to the origin. That makes a tetrahedron of signed
+volume $a \cdot (b \times c) / 6$, positive when the triangle faces away from the origin, so
+$$ V = \frac{1}{6} \sum_{\text{triangles } (a, b, c)} a \cdot (b \times c). \tag{1} $$
+As with the triangles of the shoelace formula, the tetrahedra outside the solid cancel. For the box
+$[0, 2] \times [0, 3] \times [0, 4]$ the three faces through the origin give flat tetrahedra, and each of the
+other three faces is the base of a pyramid with its tip at the origin. The face $x = 2$ is a $3 \times 4$
+rectangle at height $2$, a pyramid of volume $12 \cdot 2 / 3 = 8$. The faces $y = 3$ and $z = 4$ give $8$ each,
+and $8 + 8 + 8 = 24 = 2 \cdot 3 \cdot 4$. Pick's theorem has no such extension. Reeve's tetrahedra, with corners
+$(0, 0, 0)$, $(1, 0, 0)$, $(0, 1, 0)$ and $(1, 1, r)$, have no lattice points besides their corners for any
+$r \ge 1$, yet their volume is $r / 6$ by (1). So no count of the points inside and on the boundary gives the
+volume of a lattice polyhedron. The demo's code checks (1) on random boxes, moved anywhere in space, and on
+Reeve's tetrahedra.</p>
+
 <h3 id="inside-or-outside">Inside or Outside</h3>
 <p>To test a point, cast a ray from it to the right and count how many
 edges cross it: odd means inside, even means outside. Counting an edge
@@ -79,6 +94,7 @@ every grid point of $300$ random polygons.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>area(P) = 1/2 * sum over edges (a, b) of (a.x * b.y - b.x * a.y)
+volume(faces) = 1/6 * sum over triangles (a, b, c) of a . (b x c)   # faces seen counter-clockwise from outside
 
 inside(P, p) {
   c <- false

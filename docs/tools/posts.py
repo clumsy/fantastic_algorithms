@@ -764,4 +764,7 @@ POSTS = [
     ('square-roots-mod-p', 'Square Roots Modulo a Prime',
      "Which residues are squares, by Euler's criterion or the Jacobi symbol, and their roots: one power when p = 3 (mod 4), Tonelli-Shanks removing the error's order bit by bit, and Cipolla's method in the field of p² elements.",
      ['numeric', 'cryptography']),
+    ('rotating-calipers', 'Rotating Calipers: Width and Bounding Rectangles',
+     "Turning two parallel lines or a rectangle around a convex polygon: the width, the least-area and the least-perimeter bounding rectangles are each flush with an edge, and three pointers that only move forward find them all in O(h).",
+     ['geometry']),
 ]

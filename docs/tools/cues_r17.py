@@ -342,6 +342,22 @@ def sq_tonelli():
         out += [lab(30, y, str(x), col, size=14), lab(100, y, str(t), col, size=14), lab(176, y, str(o), col, size=14)]
     return pic(*out, h=124)
 
+# ---------------------------------------------------------------- rotating calipers
+def rc_width():
+    H = [(0, 7), (3, 3), (8, 2), (11, 7), (7, 9), (1, 9)]
+    X = lambda p: (22 + p[0] * 16, 118 - p[1] * 11)
+    a, b, top = H[1], H[2], H[4]
+    e = (b[0] - a[0], b[1] - a[1]); w = (e[0] * (top[1] - a[1]) - e[1] * (top[0] - a[0])) / math.hypot(*e)
+    assert abs(w - 6.67) < 0.01
+    out = [P([X(p) for p in H], color="black", w=1.4, close=True)]
+    for q in (a, top):
+        p0, p1 = (q[0] - 0.4 * e[0], q[1] - 0.4 * e[1]), (q[0] + 0.9 * e[0], q[1] + 0.9 * e[1])
+        out.append(L(*X(p0), *X(p1), color=B, w=1.6))
+    out.append(C(*X(top), 4.5, fill=Rd, stroke=Rd))
+    out.append(lab(X(top)[0], X(top)[1] - 8, "farthest", Rd))
+    out.append(lab(16, 112, "width 6.67", B, anchor="start"))
+    return pic(*out, h=122)
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -411,5 +427,8 @@ CUES = {
 ],
 "square-roots-mod-p": [
     ("intuition", sq_tonelli(), "$\\sqrt 5$ modulo $41$: the guess $2$ has $2^2 = 5 \\cdot 9$, an error $9$ of order $4$; two corrections reach $28$, with $28^2 \\equiv 5$."),
+],
+"rotating-calipers": [
+    ("intuition", rc_width(), "The narrowest strip lies flush with the edge from $(3, 3)$ to $(8, 2)$; the corner $(7, 9)$ farthest from it sets the width, $34/\\sqrt{26} \\approx 6.67$."),
 ],
 }

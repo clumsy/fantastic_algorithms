@@ -759,6 +759,9 @@ TEXT = {
 "square-roots-mod-p": (
  "$O(\\log p)$ multiplications for Euler's criterion and for a root when $p \\equiv 3 \\pmod 4$; $O(\\log p + s^2)$ for Tonelli-Shanks with $p - 1 = q \\cdot 2^s$; $O(\\log p)$ multiplications of pairs for Cipolla; $O(\\log a + \\log p)$ divisions for the Jacobi symbol. Finding a non-square by trying $2, 3, 4, \\dots$ takes a few tries in practice.",
  "$O(1)$ numbers of the size of $p$."),
+"rotating-calipers": (
+ "$O(h)$ for the width and the least-area and least-perimeter rectangles of a convex polygon of $h$ corners, since each of the three pointers goes round once; $O(n \\log n)$ first to take the hull of $n$ points.",
+ "$O(1)$ besides the polygon."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1016,4 +1019,5 @@ SHORT = {
 "line-convex-polygon": ("$O(\\log n)$ per query", "$O(1)$"),
 "union-of-intervals": ("$O(n \\log n)$", "$O(n)$"),
 "square-roots-mod-p": ("$O(\\log p + s^2)$ mults", "$O(1)$"),
+"rotating-calipers": ("$O(h)$ after the hull", "$O(1)$"),
 }

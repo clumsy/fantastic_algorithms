@@ -49,4 +49,15 @@ function shoelaceSteps(poly) {
     frames.push({ line: 2, edge: -1, sum: s / 2, note: 'A = ' + s / 2 + (s > 0 ? ', counter-clockwise' : s < 0 ? ', clockwise' : '') + '; B = ' + L.boundary + ' from the gcds, so Pick gives I = |A| - B/2 + 1 = ' + L.interior });
     return frames;
 }
+// the shoelace sum in three dimensions: faces are lists of corner indices, counter-clockwise seen from outside;
+// each face is cut into a fan of triangles (a, b, c), and each with the origin is a tetrahedron of volume a . (b x c) / 6
+function polyhedronVolume(P, faces) {
+    let s = 0;
+    for (const f of faces)
+        for (let k = 1; k + 1 < f.length; k++) {
+            const [a, b, c] = [P[f[0]], P[f[k]], P[f[k + 1]]];
+            s += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+        }
+    return s / 6;
+}
 // END core

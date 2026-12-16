@@ -26,4 +26,15 @@ module.exports = (C, { R }) => {
         ok(fr.length === n + 2 && last.sum === C.signedArea(P) && fr[n].sum === last.sum, 'shoelace steps');
         ok(last.note.endsWith('I = |A| - B/2 + 1 = ' + C.latticeCounts(P).interior), 'Pick in the last step');
     }
+    // the volume of boxes anywhere in space, with quadrilateral faces counter-clockwise from outside
+    const boxFaces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 4, 7, 3]];
+    ok(C.polyhedronVolume([[0,0,0],[2,0,0],[2,3,0],[0,3,0],[0,0,4],[2,0,4],[2,3,4],[0,3,4]], boxFaces) === 24, 'the 2 x 3 x 4 box');
+    for (let t = 0; t < 300; t++) {
+        const o = [R(41) - 20, R(41) - 20, R(41) - 20], d = [1 + R(9), 1 + R(9), 1 + R(9)];
+        const P = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]].map(q => q.map((v, k) => o[k] + v * d[k]));
+        ok(C.polyhedronVolume(P, boxFaces) === d[0] * d[1] * d[2], 'box volume');
+        ok(C.polyhedronVolume(P, boxFaces.map(f => f.slice().reverse())) === -d[0] * d[1] * d[2], 'inside-out box');
+    }
+    const tet = [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]];      // Reeve's tetrahedra: volume r / 6
+    for (let r = 1; r <= 20; r++) ok(Math.abs(C.polyhedronVolume([[0,0,0],[1,0,0],[0,1,0],[1,1,r]], tet) - r / 6) < 1e-12, 'Reeve r = ' + r);
 };

@@ -239,4 +239,5 @@ PREREQS = [
     ('convex-hull-3d', 'convex-hull', 'the convex hull in the plane and the orientation test'),
     ('line-convex-polygon', 'point-in-convex-polygon', 'binary search over the corners of a convex polygon'),
     ('square-roots-mod-p', 'fermat-euler', "Euler's criterion and the Legendre symbol from Fermat's theorem"),
+    ('rotating-calipers', 'convex-hull', 'the hull of the points and its diameter by the same pointers'),
 ]

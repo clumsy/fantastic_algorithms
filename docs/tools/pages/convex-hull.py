@@ -37,7 +37,9 @@ candidate, and both pointers go around once, so the diameter costs
 $O(h)$ for a hull of $h$ vertices. Of $10^6$ random points in a disk,
 $336$ were on the hull, found in $0.65$ seconds in Node; in a square
 only $35$, since the hull of random points in a polygon grows only
-logarithmically.</p>
+logarithmically. The same turning lines, or a turning
+rectangle, give the width and the least bounding rectangle in
+<a href="../rotating-calipers/index.html">Rotating Calipers: Width and Bounding Rectangles</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
