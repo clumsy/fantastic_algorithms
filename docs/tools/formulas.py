@@ -93,20 +93,51 @@ SKIP = re.compile(r'<(a|h[1-6]|pre|code|script|style|figure|aside|button|label|s
                   r'|<p class="reading-order">.*?</p>|<div id="demo">.*', re.S)
 
 
+# words that may stand between a name and the formula it introduces: "Euler's formula $V - E + F = 2$",
+# "Kummer's theorem: the exponent...", "Cayley's formula, that there are $n^{n-2}$ ..."
+BRIDGE = re.compile(r"^[\s,:;(—–-]*(?:(?:that|there|are|is)\s+){0,3}[\s(]*$", re.I)
+# the maths that follows must state something (a relation), not just name a number or a symbol
+RELATION = re.compile(r"=|<|>|\\(?:equiv|le|ge|leq|geq|lt|gt|ne|neq|mid|approx|sim|propto|iff|implies|to)\b|≤|≥|≡")
+
+
+def followed_by_formula(parts, i, end):
+    """True when the text right after a phrase (from position end of parts[i]) leads straight into maths"""
+    gap = parts[i][end:]
+    for j in range(i + 1, len(parts)):
+        p = parts[j]
+        if p.startswith("$"):
+            return bool(BRIDGE.match(gap)) and bool(RELATION.search(p))
+        if p.startswith("<"):
+            if re.match(r"</?(em|strong|b|i|span)\b", p):
+                continue
+            return False
+        gap += p
+        if not BRIDGE.match(gap):
+            return False
+    return False
+
+
 def wrap(text, slug):
-    """wrap the phrases in one stretch of prose, outside $...$ and $$...$$"""
+    """wrap the phrases in one stretch of prose, outside $...$ and $$...$$ and tags, unless the formula itself follows"""
     parts = re.split(r"(\$\$.*?\$\$|\$[^$]*\$|<[^>]+>)", text, flags=re.S)     # maths and tags stay as they are
     for i in range(0, len(parts), 2):
-        seg = parts[i]
         for phrase, tex, opt in FORMULAS:
             if slug in opt.get("skip", ()) or ("only" in opt and slug not in opt["only"]):
                 continue
             t = opt.get("per", {}).get(slug, tex)
             words = re.escape(phrase).replace(r"\ ", r"\s+").replace("'", "['’]")
-            seg = re.sub(r"(?<![\w>])(" + words + r")(?![\w<])",
-                         lambda m: f'<span class="formula" tabindex="0" role="button" aria-expanded="false" '
-                                   f'data-formula="{html.escape(t, quote=True)}">{m.group(1)}</span>', seg)
-        parts[i] = seg
+            seg, out, pos = parts[i], [], 0
+            for m in re.finditer(r"(?<![\w>])(" + words + r")(?![\w<])", seg):
+                out.append(seg[pos:m.start()])
+                parts_view = parts[:i] + [seg] + parts[i + 1:]
+                if followed_by_formula(parts_view, i, m.end()):
+                    out.append(m.group(1))
+                else:
+                    out.append(f'<span class="formula" tabindex="0" role="button" aria-expanded="false" '
+                               f'data-formula="{html.escape(t, quote=True)}">{m.group(1)}</span>')
+                pos = m.end()
+            out.append(seg[pos:])
+            parts[i] = "".join(out)
     return "".join(parts)
 
 

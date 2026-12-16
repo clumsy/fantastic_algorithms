@@ -56,7 +56,7 @@ leaves $v$ by the next edge clockwise from $v \to u$, and repeats until it comes
 partition the $2E$ directed edges. Each walk is one face. The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> on a walk gives a positive area
 for a bounded face, traversed counter-clockwise, and a negative one for the outer face of a connected graph,
 which is traversed clockwise. A tree has a single walk of area $0$ that goes along each edge twice. For a
-connected graph, <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="V - E + F = 2 \quad \text{for a connected plane graph}">Euler's formula</span> $V - E + F = 2$ is a check. On $300$ random connected plane graphs the demo's
+connected graph, Euler's formula $V - E + F = 2$ is a check. On $300$ random connected plane graphs the demo's
 code found $2{,}263$ faces, with one negative walk per graph and areas summing to zero.</p>
 <p>The sorting dominates: $O(E \log E)$ in all. A graph with several components has one outer walk per
 component, and placing each component's outer walk inside the face of another that surrounds it takes one

@@ -54,7 +54,7 @@ the proof is one line about counting a single element.</p>
 $j$ times, the pairs $\binom j2$ times, the triples $\binom j3$ times. The alternating
 sum is
 $$\binom j1 - \binom j2 + \binom j3 - \cdots = 1 - (1 - 1)^j = 1$$
-by the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="(x + y)^n = \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k}">binomial theorem</span>: $(1 - 1)^j = \sum_i (-1)^i \binom ji = 1 - \binom j1 + \binom j2 - \cdots$, which is $0$
+by the binomial theorem: $(1 - 1)^j = \sum_i (-1)^i \binom ji = 1 - \binom j1 + \binom j2 - \cdots$, which is $0$
 for $j \ge 1$, so the alternating sum is $1$ minus it. An element in none of the sets is counted $0$ times. So the
 formula counts every element of the union exactly once:</p>
 <img src="img/venn.svg" alt="three overlapping circles A, B and C; the regions in one set are labelled 1, the regions in two sets 2 minus 1, and the centre 3 minus 3 plus 1, so each is counted once" style="display: block; width: 95%; margin: 2em auto;"/>
@@ -64,7 +64,7 @@ $$\sum_{S \subseteq \{1..k\}} (-1)^{|S|} N(S).$$
 This is where the work goes in practice: choose properties so that $N(S)$ is a
 simple formula.</p>
 <p>Cutting the sum short gives bounds. Stopping after an odd number of levels overcounts the union,
-and after an even number undercounts it (the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_{j=1}^{m} (-1)^{j+1} S_j \;\ge\; P\Big(\bigcup_i A_i\Big) \text{ for odd } m, \;\le \text{ for even } m">Bonferroni inequalities</span>). The first level alone is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P\Big(\bigcup_i A_i\Big) \le \sum_i P(A_i)">union bound</span>
+and after an even number undercounts it (the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_{j=1}^{m} (-1)^{j+1} S_j \;\ge\; P\Big(\bigcup_i A_i\Big) \text{ for odd } m, \;\le \text{ for even } m">Bonferroni inequalities</span>). The first level alone is the union bound
 $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>
 
 <h3 id="classic-counts">Four Counts</h3>

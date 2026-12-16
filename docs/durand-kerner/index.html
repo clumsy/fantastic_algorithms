@@ -58,7 +58,7 @@ $$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$
 Near the roots this converges quadratically, like Newton's method. The denominator is the derivative of $p$ if the other guesses
 were exact, and it also pushes guesses apart. Two guesses heading for the same root make their
 denominators small, and their steps throw them away from each other.</p>
-<p>Start the guesses spread on a circle that contains all the roots. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="|z| \le 2 \max_i \left|\frac{a_i}{a_0}\right|^{1/i} \quad \text{for every root } z \text{ of } \textstyle\sum_i a_i z^{n-i}">Fujiwara's bound</span>
+<p>Start the guesses spread on a circle that contains all the roots. Fujiwara's bound
 $|z| \le 2 \max_i |a_i/a_0|^{1/i}$ gives the radius. Rotate the angles off the real axis. For a polynomial
 with real coefficients, real starting guesses stay real for ever, and on $x^2 + 1$ the demo's code confirmed
 it: from $1$ and $-3$ the guesses wandered along the real line and never found $\pm i$. From the
