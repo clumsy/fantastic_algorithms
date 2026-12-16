@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -36,7 +37,7 @@ MathJax = {
 <p>This post describes tail bounds, which say how unlikely a random
 quantity is to land far from its mean, and amplification, which uses
 them to make a randomised algorithm as reliable as you like by running
-it several times. Markov's inequality needs only the mean, Chebyshev's
+it several times. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0">Markov's inequality</span> needs only the mean, Chebyshev's
 the variance, and the Chernoff and Hoeffding bounds independence, and
 each step buys a much smaller bound. Chebyshev published his inequality
 in 1867, Herman Chernoff his bound in 1952 and Wassily Hoeffding his in

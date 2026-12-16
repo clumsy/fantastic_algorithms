@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -63,7 +64,7 @@ $\sqrt{T \ln(n)/2}$. The proof follows the total weight $W_t$ after $t$ rounds, 
 falls below the weight of the best option alone:
 $$W_T \ge e^{-\eta L^*}, \qquad L^* = \min_i \textstyle\sum_t \ell_t(i). \tag{1}$$
 Each round, $W$ shrinks by the average of $e^{-\eta \ell}$ under the algorithm's own probabilities, which
-Hoeffding's lemma bounds by $e^{-\eta \bar\ell_t + \eta^2/8}$ for an expected loss $\bar\ell_t$ that round.
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="E\!\left[e^{\lambda (X - E X)}\right] \le e^{\lambda^2 (b - a)^2 / 8} \quad \text{for } a \le X \le b">Hoeffding's lemma</span> bounds by $e^{-\eta \bar\ell_t + \eta^2/8}$ for an expected loss $\bar\ell_t$ that round.
 Multiplying the $T$ rounds together, with $L = \sum_t \bar\ell_t$:
 $$W_T \le n\, e^{-\eta L + \eta^2 T / 8}. \tag{2}$$
 Putting (1) and (2) together and taking logarithms gives

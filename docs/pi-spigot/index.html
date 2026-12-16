@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -77,7 +78,7 @@ $9$s into $0$s and bump the digit before them. When a digit that's not
 $9$ arrives, the held ones are released. $\pi$ has a famous run of six
 $9$s starting at decimal place $762$, the "Feynman point", which this
 mechanism handles; the demo's tests check the first $1{,}000$ digits
-against Machin's formula computed with big integers.</p>
+against <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\frac{\pi}{4} = 4 \arctan\frac{1}{5} - \arctan\frac{1}{239}">Machin's formula</span> computed with big integers.</p>
 <p>The demo also computes a few extra digits beyond those requested
 and drops them, so that held $9$s at the very end are resolved.</p>
 
@@ -114,7 +115,7 @@ $n$ in advance, at the cost of big integers.</p>
 
 <h3 id="demo">Demo</h3>
 <p>Below you can generate any number of digits of $\pi$ and check them
-against Machin's formula.</p>
+against <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\frac{\pi}{4} = 4 \arctan\frac{1}{5} - \arctan\frac{1}{239}">Machin's formula</span>.</p>
 
 <script>
 

@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -33,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Kirchhoff's matrix-tree theorem: the number of
+<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\tau(G) = \det L_0, \quad L = D - A \text{ with one row and column deleted}">Kirchhoff's matrix-tree theorem</span>: the number of
 spanning trees of a graph is a determinant, computable in $O(n^3)$ even
 though the count itself can be exponential. Kirchhoff found it in 1847
 while working out the currents in electrical networks. In programming it
@@ -55,7 +56,7 @@ to zero, so $L$ is singular. The theorem says that deleting any one row
 and the same column leaves a matrix whose determinant is the number of
 spanning trees:</p>
 <img src="img/diamond.svg" alt="the diamond graph a, b, c, d with the chord ac; its Laplacian with row and column a struck out has determinant 8; below, its 8 spanning trees in red" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>A short proof goes through the Cauchy-Binet formula. Write $L = B B^T$
+<p>A short proof goes through the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\det(A B) = \sum_{|S| = m} \det\big(A_{[\cdot,\, S]}\big) \det\big(B_{[S,\, \cdot]}\big) \quad \text{for } A \text{ of size } m \times n">Cauchy-Binet formula</span>. Write $L = B B^T$
 where $B$ is the vertex-by-edge incidence matrix with the edges given any
 orientation ($+1$ at one end, $-1$ at the other). Deleting a row of $B$
 gives $B_0$, and Cauchy-Binet expands $\det(B_0 B_0^T)$ as the sum of

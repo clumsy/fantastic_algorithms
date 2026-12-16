@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -56,10 +57,10 @@ gets the rest by multiplying.</p>
 <p data-cue="1">The <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
 $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
-modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
-theorem $a^{p-1} \equiv 1$ gives $a^{-1} = a^{p-2}$, computed by
-<a href="../binary-exponentiation/index.html">Binary Exponentiation</a> in about $2 \log_2 p$ multiplications. Euler's
-theorem extends that to $a^{\varphi(m) - 1}$ for any $m$, if $\varphi(m)$
+modulus in $O(\log m)$ divisions. For a prime $p$, <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little
+theorem</span> $a^{p-1} \equiv 1$ gives $a^{-1} = a^{p-2}$, computed by
+<a href="../binary-exponentiation/index.html">Binary Exponentiation</a> in about $2 \log_2 p$ multiplications. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1">Euler's
+theorem</span> extends that to $a^{\varphi(m) - 1}$ for any $m$, if $\varphi(m)$
 is known. Either way, an inversion costs tens to hundreds of times a
 multiplication.</p>
 
@@ -98,7 +99,7 @@ residues $1, \dots, p - 1$ fall into pairs $\{a, a^{-1}\}$ that multiply to
 $1$. A residue is its own inverse only if $a^2 \equiv 1$, that is
 $p \mid (a - 1)(a + 1)$, which leaves $a = 1$ and $a = p - 1$. Multiply
 all the residues together: each pair contributes $1$, and the two loners
-contribute $1 \cdot (p - 1)$. That is Wilson's theorem,
+contribute $1 \cdot (p - 1)$. That is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="(p - 1)! \equiv -1 \pmod p \quad \text{for a prime } p">Wilson's theorem</span>,
 $$(p - 1)! \equiv -1 \pmod p.$$
 For a composite $n$ the product is not $-1$, because a factor $d$ of $n$
 divides both $(n - 1)!$ and $n$. So the theorem is a primality test,

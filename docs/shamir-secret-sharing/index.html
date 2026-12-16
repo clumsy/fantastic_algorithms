@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -55,7 +56,7 @@ a polynomial of degree $k - 1$. To share a secret $s$ with threshold $k$,
 pick random coefficients $a_1, \dots, a_{k-1}$, set
 $f(x) = s + a_1 x + \dots + a_{k-1} x^{k-1}$, and give holder $i$ the
 point $(i, f(i))$. Any $k$ holders recover $f$, and with it $s = f(0)$, by
-Lagrange interpolation:
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(x) = \sum_i y_i \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}">Lagrange interpolation</span>:
 $$s = f(0) = \sum_{i} y_i \prod_{j \ne i} \frac{x_j}{x_j - x_i}.$$
 With $k - 1$ points, every value of $s$ is still possible: for each
 candidate secret there is exactly one polynomial of degree $k - 1$ through
@@ -73,8 +74,8 @@ checked this exhaustively in the field of $7$ elements with $k = 3$: each
 of the $49$ possible pairs of shares fits each of the $7$ secrets exactly
 once.</p>
 <p>For numbers the code works modulo the prime $2^{127} - 1$, where
-division is multiplication by an inverse, $a^{q - 2}$ by Fermat's little
-theorem. For byte strings it works in GF($2^8$), the field of $256$
+division is multiplication by an inverse, $a^{q - 2}$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little
+theorem</span>. For byte strings it works in GF($2^8$), the field of $256$
 elements used by AES, sharing each byte with its own polynomial. Its
 addition is XOR and multiplication is done with logarithm tables, so a
 share is exactly as long as the secret. Shares carry no integrity check

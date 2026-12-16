@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -38,8 +39,8 @@ a directed graph with edge weights: the cycle whose total weight divided
 by its number of edges is smallest. It answers questions like "which
 loop of currency exchanges loses least per trade", "what is the
 throughput limit of a cyclic schedule" or "how fast can this circuit be
-clocked", and it is a subroutine of minimum-cost flow algorithms. Karp's
-formula finds the minimum in $O(VE)$ time without enumerating cycles. I'm
+clocked", and it is a subroutine of minimum-cost flow algorithms. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\mu = \min_v \max_{0 \le k &lt; n} \frac{D_n(v) - D_k(v)}{n - k}">Karp's
+formula</span> finds the minimum in $O(VE)$ time without enumerating cycles. I'm
 fond of it because the formula looks like it could not possibly be
 right, and yet the proof is a page.</p>
 

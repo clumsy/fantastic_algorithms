@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -42,7 +43,7 @@ the union's outline as a polygon, yet it finds the area exactly by adding up onl
 nothing covers.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The shoelace formula splits a polygon into triangles from one point to each edge and adds their signed areas. The same split gives the centroid, as each triangle's centre weighted by its area. Cutting by a line keeps the corners on one side and adds the points where edges cross it. For a union, the outline is made of the bits of edges that no other polygon covers, and summing the shoelace terms over just those bits gives the area without ever building the outline.</p>
+<p data-cue="0">The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> splits a polygon into triangles from one point to each edge and adds their signed areas. The same split gives the centroid, as each triangle's centre weighted by its area. Cutting by a line keeps the corners on one side and adds the points where edges cross it. For a union, the outline is made of the bits of edges that no other polygon covers, and summing the shoelace terms over just those bits gives the area without ever building the outline.</p>
 
 <h3 id="cutting-by-a-line">Cutting by a Line</h3>
 <p>Walk around the polygon and keep the corners on the left of the directed line $s \to e$, the sign of
@@ -56,7 +57,7 @@ takes $O(m^2)$ time, a simple alternative to the $O(m \log m)$
 <img src="img/cut-union.svg" alt="left: a polygon with a deep notch cut by a red directed line, the part above the line shaded as one polygon of two lobes; right: three overlapping polygons with the stretches of their edges that no other polygon covers drawn thick in orange" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="the-centroid">The Centroid</h3>
-<p data-cue="1">Split the polygon into the triangles from the origin to each edge, as the shoelace formula does. Each
+<p data-cue="1">Split the polygon into the triangles from the origin to each edge, as the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> does. Each
 triangle $0\,p\,q$ has signed area $\tfrac12\, p \times q$ and its centroid at $(p + q)/3$, and the polygon's
 centroid is their average weighted by area:
 $$c = \frac{1}{3 \sum_i p_i \times p_{i+1}} \sum_i (p_i + p_{i+1})\,(p_i \times p_{i+1}).$$

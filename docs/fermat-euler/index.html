@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -33,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Fermat's little theorem, $a^{p-1} \equiv 1 \pmod p$
+<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little theorem</span>, $a^{p-1} \equiv 1 \pmod p$
 for a prime $p$ and any $a$ it does not divide, and Euler's extension
 $a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ coprime to $n$. Pierre de
 Fermat stated the first in a letter in 1640 without proof. Leonhard Euler
@@ -55,10 +56,10 @@ $1, 2, \ldots, p - 1$ by $a$ only shuffles them, since $ax \equiv ay$
 forces $x \equiv y$. So the products of the two lists are equal:
 $a^{p-1}(p-1)! \equiv (p-1)!$, and $(p-1)!$ can be cancelled because it
 is coprime to $p$. The same argument with only the $\varphi(n)$ residues
-coprime to $n$ gives Euler's theorem.</p>
+coprime to $n$ gives <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1">Euler's theorem</span>.</p>
 <p>A second view explains more. The powers $1, a, a^2, \ldots$ eventually
 return to $1$. The least $k$ with $a^k \equiv 1$ is the <em>order</em> of
-$a$, and the powers form a cycle of that length. Lagrange's theorem says
+$a$, and the powers form a cycle of that length. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="|H| \text{ divides } |G| \text{ for a subgroup } H \text{ of } G\text{; so } \operatorname{ord}(a) \mid \varphi(n)">Lagrange's theorem</span> says
 the order divides the number of units, $p - 1$, so $a^{p-1}$ is a whole
 number of trips around the cycle. Modulo $7$, $3$ visits all six nonzero
 residues, while $2$ only reaches $1, 2, 4$:</p>
@@ -102,7 +103,7 @@ reached, including $\varphi(p - 1)$ elements of order $p - 1$:</p>
 <p>Fermat also decides which residues are squares. For an odd prime $p$
 and $a$ not divisible by $p$, the number $a^{(p-1)/2}$ squares to
 $a^{p-1} \equiv 1$, so it is $\pm 1$. It is $+1$ exactly when $a$ is a
-square modulo $p$. That is <em>Euler's criterion</em>, and its value is
+square modulo $p$. That is <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span></em>, and its value is
 the <em>Legendre symbol</em> $(a \mid p)$, computed by one fast
 exponentiation. Squares turn up in square roots modulo $p$ and in primality tests.
 Quadratic reciprocity links the two questions "is $q$ a square modulo
@@ -112,7 +113,7 @@ are opposite.</p>
 <p>Gotthold Eisenstein's proof of 1844 is a picture. Draw the box
 $0 &lt; x &lt; p/2$, $0 &lt; y &lt; q/2$ and the diagonal $y = qx/p$. No
 lattice point lies on the diagonal, because $p$ and $q$ are coprime.
-Eisenstein's lemma, which comes from Euler's criterion, says that
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\left(\tfrac{q}{p}\right) = (-1)^{\sum_{x=1}^{(p-1)/2} \lfloor q x / p \rfloor}">Eisenstein's lemma</span>, which comes from <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span>, says that
 $(q \mid p)$ is $-1$ to the number of lattice points below the diagonal,
 and $(p \mid q)$ is $-1$ to the number above it. Together they are all
 $\frac{p-1}{2} \cdot \frac{q-1}{2}$ points of the box, so
@@ -120,7 +121,7 @@ $$(p \mid q)(q \mid p) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}},$$
 which is $-1$ only when both halves are odd. For $p = 7$ and $q = 11$,
 $8$ points lie below and $7$ above. So $11$ is a square modulo $7$,
 since $11 \equiv 4 = 2^2$, and $7$ is not a square modulo $11$. The script
-that draws the figure checked Euler's criterion against squaring for every residue modulo
+that draws the figure checked <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span> against squaring for every residue modulo
 every odd prime below $200$, and both counts against the Legendre
 symbols for every pair of those primes:</p>
 <img src="img/reciprocity.svg" alt="the box 0 < x < 7/2, 0 < y < 11/2 with its 15 lattice points and the diagonal y = 11x/7; 8 points below it in blue give (11 | 7) = +1, and 7 points above it in red give (7 | 11) = -1" style="display: block; width: 85%; margin: 2em auto;"/>
@@ -145,10 +146,10 @@ $(m^e)^d = m^{1 + k\varphi(n)} \equiv m$. The textbook key $p = 61$,
 $q = 53$, $e = 17$ has $d = 2{,}753$.</li>
 </ul>
 <p>The demo's code checked Fermat's congruence and the inverse
-$a^{p-2}$ for $2{,}000$ random primes and bases, and Euler's theorem with
+$a^{p-2}$ for $2{,}000$ random primes and bases, and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1">Euler's theorem</span> with
 the order dividing $\varphi(n)$ for $1{,}231$ coprime pairs. It counted
 $\varphi(p - 1)$ primitive roots for every prime up to $659$. It found the
-seven Carmichael numbers below $10{,}000$ by Korselt's criterion, $561$,
+seven Carmichael numbers below $10{,}000$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} &amp;n \text{ is a Carmichael number} \iff n \text{ is composite, squarefree, and} \\ &amp;(p - 1) \mid (n - 1) \text{ for every prime } p \mid n \end{aligned}">Korselt's criterion</span>, $561$,
 $1{,}105$, $1{,}729$, $2{,}465$, $2{,}821$, $6{,}601$ and $8{,}911$, and
 confirmed that they fool the Fermat test for every coprime base it
 tried.</p>

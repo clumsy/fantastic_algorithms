@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -34,7 +35,7 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the Chinese remainder theorem and the two ways to
-use it as an algorithm: Gauss's formula, and Garner's algorithm, which
+use it as an algorithm: <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M_i = M / m_i">Gauss's formula</span>, and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j &lt; i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}">Garner's algorithm</span>, which
 rebuilds a large number from its remainders using only small-number
 arithmetic. The theorem says that for pairwise coprime moduli
 $m_1, \dots, m_k$ with product $M$, a number in $[0, M)$ is determined by
@@ -156,7 +157,7 @@ the ones before, solves any number of them, with coprime moduli or not. The puzz
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(k^2)$ small operations" data-memory="$O(k)$">
-<li><strong>Time:</strong> $O(k^2)$ small-number operations for Garner's algorithm with $k$ moduli, plus the final big-number sum; Gauss's formula needs $k$ multiplications of numbers as large as $M$.</li>
+<li><strong>Time:</strong> $O(k^2)$ small-number operations for <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j &lt; i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}">Garner's algorithm</span> with $k$ moduli, plus the final big-number sum; <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M_i = M / m_i">Gauss's formula</span> needs $k$ multiplications of numbers as large as $M$.</li>
 <li><strong>Memory:</strong> $O(k)$ digits, plus the $O(k^2)$ inverses $m_j^{-1} \bmod m_i$ if they are precomputed.</li>
 </ul>
 

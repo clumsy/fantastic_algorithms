@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -67,8 +68,8 @@ can make it zero. So a wrong $C$ passes with probability at most
 $\frac{1}{2}$, and $k$ independent rounds pass with probability at most
 $2^{-k}$. A check can only err in one direction: a correct $C$ always
 passes.</p>
-<p>The same idea, generalised to polynomials, is the Schwartz-Zippel
-lemma: a non-zero polynomial of degree $d$ vanishes at a random point
+<p>The same idea, generalised to polynomials, is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P\big[p(r_1, \dots, r_n) = 0\big] \le \frac{d}{|S|} \quad \text{for } p \ne 0 \text{ of degree } d,\ r_i \text{ uniform in } S">Schwartz-Zippel
+lemma</span>: a non-zero polynomial of degree $d$ vanishes at a random point
 of a set of size $S$ with probability at most $d / S$. It tests
 whether two complicated formulas are identical by evaluating both at a
 random point.</p>

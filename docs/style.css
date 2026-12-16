@@ -80,6 +80,34 @@ a:hover, a:focus-visible {
     text-decoration: underline;
 }
 
+/* named formulas (formula.js): a dotted underline; a click opens the formula in a small box under it */
+.formula {
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+}
+
+.formula:hover, .formula:focus-visible, .formula[aria-expanded="true"] {
+    text-decoration-color: var(--link);
+    outline: none;
+}
+
+.formula-box {
+    position: absolute;
+    z-index: 20;
+    max-width: min(94vw, 760px);
+    overflow-x: auto;
+    padding: 0.2em 1em;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--link);
+    border-radius: 4px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+    font-size: 0.9em;
+}
+
 /* links to other posts start with the site's green puzzle piece (the favicon), in the text and in
    Further Reading; not in pseudocode, where the link is a function name */
 article a[href^="../"]:not(pre a)::before {

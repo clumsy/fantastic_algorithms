@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -57,7 +58,7 @@ Hadamard matrix of order $2^n$:</p>
 <img src="img/matrix.svg" alt="the 16 by 16 Hadamard matrix with plus one as white cells and minus one as dark cells; red lines split it into quarters, three of which repeat the 8 by 8 matrix and the bottom right one is its negative" style="display: block; width: 40%; margin: 2em auto;"/>
 <p>Its rows are orthogonal and have length $\sqrt N$, so applying the transform twice multiplies every entry by
 $N$: the inverse is the same butterfly followed by a division by $N$. And sums of squares grow by exactly $N$,
-Parseval's identity for this transform. For integer input every step is exact.</p>
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_S \hat f(S)^2 = N \sum_x f(x)^2 \quad \text{for the unnormalised transform of length } N">Parseval's identity</span> for this transform. For integer input every step is exact.</p>
 <img src="img/butterfly.svg" alt="the transform of eight values 1, 0, 1, 0, 0, 1, 1, 0 in three rounds, for bits 0, 1 and 2; in each round blue and red lines join the pairs of entries whose indices differ in that bit, giving the sum and the difference; the result is 4, 2, 0, minus 2, 0, 2, 0, 2" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="xor-convolution">XOR Convolution</h3>

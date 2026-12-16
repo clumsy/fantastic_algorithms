@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -75,7 +76,7 @@ underestimates.</p>
 <p>Take one row, and let $N$ be the total of all counts. The other
 items' counts are spread over $w$ columns, so the expected amount
 colliding with any one item in that row is at most $N / w$. By
-Markov's inequality, the collision exceeds $e \cdot N / w$ with
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0">Markov's inequality</span>, the collision exceeds $e \cdot N / w$ with
 probability at most $1/e$.</p>
 <p>The rows use independent hash functions, so the estimate is too high
 by more than $eN / w$ only if <em>every</em> row is, which has

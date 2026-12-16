@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -59,13 +60,13 @@ equation true, $x_{i+1} = x_{i-1} - q_i x_i$ and likewise for $y$, so the
 row of the gcd comes with its coefficients:</p>
 <img src="img/steps.svg" alt="a table of remainders 240, 46, 10, 6, 4, 2, 0 with quotients and coefficients; the row of 2 shows 240 times -9 plus 46 times 47" style="display: block; width: 60%; margin: 2em auto;"/>
 <p>The number of steps is at most about $\log_\varphi \min(a, b)$, with
-the golden ratio $\varphi \approx 1.618$: Lamé's theorem, whose worst
+the golden ratio $\varphi \approx 1.618$: <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{steps of Euclid&#x27;s algorithm} \lesssim \log_\varphi \min(a, b), \qquad \varphi = \tfrac{1 + \sqrt 5}{2}">Lamé's theorem</span>, whose worst
 case is two consecutive Fibonacci numbers, where every quotient is $1$.
 For the $63$-digit $F_{301}$ and $F_{300}$ the demo's code made $299$
 division steps.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>The puzzle of the two jugs is Bézout's identity with water. With an
+<p>The puzzle of the two jugs is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a x + b y = \gcd(a, b) \text{ for some integers } x, y">Bézout's identity</span> with water. With an
 unmarked $5$-litre jug, an unmarked $3$-litre jug and a tap, how do you
 measure $4$ litres? Keep filling the large jug, pouring it into the small
 one, and emptying the small one whenever it is full. After two fills and two
@@ -99,7 +100,7 @@ and inverse factorials.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log \min(a, b))$ steps" data-memory="$O(1)$ numbers">
-<li><strong>Time:</strong> $O(\log \min(a, b))$ division steps, at most about $\log_\varphi \min(a, b)$ by Lamé's theorem, each on numbers of the inputs' size.</li>
+<li><strong>Time:</strong> $O(\log \min(a, b))$ division steps, at most about $\log_\varphi \min(a, b)$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{steps of Euclid&#x27;s algorithm} \lesssim \log_\varphi \min(a, b), \qquad \varphi = \tfrac{1 + \sqrt 5}{2}">Lamé's theorem</span>, each on numbers of the inputs' size.</li>
 <li><strong>Memory:</strong> $O(1)$ numbers: the last two remainders and coefficients, each no larger than the inputs.</li>
 </ul>
 

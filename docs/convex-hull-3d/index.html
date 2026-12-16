@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -64,7 +65,7 @@ adds the farthest point of a face first, which works well in practice.</p>
 <p>The demo's code assumes that no four points are coplanar. With coplanar points a face is not a triangle, a point on a face's plane sees it neither
 in front nor behind, and robust implementations either merge coplanar triangles or perturb the points symbolically. The tests compare the faces with
 a brute-force search over all triples, on $300$ random sets without coplanar quadruples, and compute volumes as a sum of signed tetrahedra from the
-origin, the three-dimensional shoelace formula.</p>
+origin, the three-dimensional <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-com"># points are (x, y, z); a face f = (a, b, c) is counter-clockwise seen from outside</span>

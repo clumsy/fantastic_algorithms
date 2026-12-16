@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -36,13 +37,13 @@ MathJax = {
 <p>This post describes how to compute a binomial coefficient
 $\binom{n}{k}$ modulo $m$ when $n$ is far too large for a table of
 factorials, say $n = 10^{18}$. For a prime modulus $p$,
-<em>Lucas' theorem</em> (Édouard Lucas, 1878) reduces it to binomials
-of base-$p$ digits. <em>Kummer's theorem</em> (1852) says how many times
+<em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits}">Lucas' theorem</span></em> (Édouard Lucas, 1878) reduces it to binomials
+of base-$p$ digits. <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\nu_p\!\left(\tbinom{n}{k}\right) = \text{the number of carries when } k + (n - k) \text{ is added in base } p">Kummer's theorem</span></em> (1852) says how many times
 $p$ divides $\binom{n}{k}$. Together with a factorial formula for prime
 powers and <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>, they give $\binom{n}{k} \bmod m$ for any $m$.
 Contest problems ask for this constantly, often with a small or composite
 modulus where the usual "factorials and inverses mod a large prime"
-breaks down. I like Lucas' theorem because one line of algebra explains
+breaks down. I like <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits}">Lucas' theorem</span> because one line of algebra explains
 the fractal in Pascal's triangle.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -68,9 +69,9 @@ which draws Sierpiński's triangle:</p>
 <img src="img/pascal.svg" alt="Pascal's triangle modulo 2 for rows 0 to 31, showing Sierpinski's triangle, and modulo 3 for rows 0 to 26, with residues 1 in blue and 2 in red, also self-similar" style="display: block; width: 90%; margin: 2em auto;"/>
 
 <h3 id="kummer-and-prime-powers">Kummer and Prime Powers</h3>
-<p data-cue="1">Kummer's theorem: the exponent of $p$ in $\binom{n}{k}$ is the number
-of carries when $k$ and $n - k$ are added in base $p$. Lucas'
-theorem only sees whether that exponent is zero.</p>
+<p data-cue="1"><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\nu_p\!\left(\tbinom{n}{k}\right) = \text{the number of carries when } k + (n - k) \text{ is added in base } p">Kummer's theorem</span>: the exponent of $p$ in $\binom{n}{k}$ is the number
+of carries when $k$ and $n - k$ are added in base $p$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits}">Lucas'
+theorem</span> only sees whether that exponent is zero.</p>
 <p>For a prime power $p^e$, split each factorial into its powers of $p$
 and the rest: $n! = p^{v} \cdot n!_p$, where $n!_p$ is the product of the
 factors of $n!$ with every $p$ removed. The numbers from $1$ to $n$ not
@@ -87,7 +88,7 @@ each, and combine with the Chinese remainder theorem.</p>
 <h3 id="implementation">Implementation</h3>
 <p>The demo's code uses BigInt throughout, so $n$ can have any number of
 digits. Lucas, Kummer, the prime-power formula and the general modulus
-matched exact binomials, computed by Pascal's rule for $n$ up to $260$,
+matched exact binomials, computed by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}">Pascal's rule</span> for $n$ up to $260$,
 on $3{,}000$ random cases with moduli up to $5{,}000$. The precomputed
 tables have $p$ or $p^e$ entries, so the demo limits each prime power in
 the modulus to a million.</p>

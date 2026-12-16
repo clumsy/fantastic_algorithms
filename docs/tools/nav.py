@@ -26,6 +26,7 @@ def add_theme(html, script, css):
         tags.append(f'<script src="{base}toc.js"></script>')
         tags.append(f'<script src="{base}cue.js"></script>')
         tags.append(f'<script src="{base}figures.js"></script>')
+        tags.append(f'<script src="{base}formula.js"></script>')
     prev = link                             # each missing tag goes right after the one before it
     for tag in tags:
         if tag not in html:

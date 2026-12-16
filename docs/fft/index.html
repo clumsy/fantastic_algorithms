@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -97,7 +98,7 @@ by sample:</p>
 <img src="img/spectrum.svg" alt="left, 256 samples of two cosines at 20 and 45 cycles plus uniform noise, which looks irregular; right, the magnitude of its DFT, with tall spikes at bins 20 and 45 above a low, flat floor of noise" style="display: block; width: 95%; margin: 2em auto;"/>
 <p>A few facts make the transform practical for signals:</p>
 <ul>
-<li><em>Parseval's theorem</em>: energy is the same in both views,
+<li><em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_t |x_t|^2 = \frac{1}{n} \sum_f |X_f|^2">Parseval's theorem</span></em>: energy is the same in both views,
 $\sum_t |x_t|^2 = \frac1n \sum_f |X_f|^2$. So $|X_f|^2$, the <em>power
 spectrum</em>, says how the signal's energy is spread over
 frequencies.</li>
@@ -120,7 +121,7 @@ transforming confines the spread.</li>
 <p>The demo's code matched the $O(n^2)$ definition, within $4 \times 10^{-13}$,
 for every length from $1$ to $300$, primes included, and transformed back
 exactly. The half-length real transform matched the full one, and
-Parseval's theorem held. $65{,}537$ points, a prime, took about seven times
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_t |x_t|^2 = \frac{1}{n} \sum_f |X_f|^2">Parseval's theorem</span> held. $65{,}537$ points, a prime, took about seven times
 as long as $65{,}536$, still fast.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>

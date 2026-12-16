@@ -7,6 +7,7 @@
    adds links to related posts (from related.py) to each Further Reading list, and
    readpaths.py adds the reading order (from prereqs.py) under each title and writes reading-paths.html;
    margin.py writes the margin cues (from cues.py) into each post;
+   formulas.py marks the named formulas in the prose (formula.js shows them on a click);
 3. nav.py adds the scripts and icons;
 4. cheatsheet.py writes complexity.html.
 
@@ -34,5 +35,5 @@ subprocess.run([sys.executable, os.path.join(TOOLS, "index.py")], check=True, en
 for s in scripts:
     subprocess.run([sys.executable, os.path.join(PAGES, s)], check=True, env=env)
 print(f"pages: {len(scripts)} posts regenerated")
-for tool in ["sections.py", "crosslinks.py", "readpaths.py", "margin.py", "nav.py", "cheatsheet.py"]:
+for tool in ["sections.py", "crosslinks.py", "readpaths.py", "margin.py", "formulas.py", "nav.py", "cheatsheet.py"]:
     subprocess.run([sys.executable, os.path.join(TOOLS, tool)], check=True, env=env)

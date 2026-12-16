@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -34,11 +35,11 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes three small polygon formulas: the
-<em>shoelace formula</em> for the area of any simple polygon from its
-vertices, <em>Pick's theorem</em> relating the area of a polygon on a
+<em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span></em> for the area of any simple polygon from its
+vertices, <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's theorem</span></em> relating the area of a polygon on a
 grid to the grid points it contains, and the <em>crossing-number
 test</em> for whether a point lies inside. Each is a single loop over
-the edges. Surveyors used the shoelace formula on plots of land long
+the edges. Surveyors used the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> on plots of land long
 before computers, and the point test is how a map decides which region a
 click falls in. I'm fond of them because they turn geometry into
 bookkeeping.</p>
@@ -57,7 +58,7 @@ cross products written out in a column look like the lacing of a shoe,
 hence the name.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>The shoelace formula can also be read with trapezoids instead of
+<p>The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> can also be read with trapezoids instead of
 triangles. Drop each edge straight down to the $x$-axis and it outlines a
 trapezoid of area $(x_1 - x_2)(y_1 + y_2)/2$, with a sign. Walking round
 anticlockwise, the edges along the top run leftwards and their trapezoids
@@ -87,7 +88,7 @@ when subtracted. Drag the corners, click to add one, double-click to
 remove one.</p>
 
 <h3 id="picks-theorem-by-angles">Alternative Intuition for Pick's Theorem</h3>
-<p>Pick's formula comes from counting angles. Give every lattice point of
+<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's formula</span> comes from counting angles. Give every lattice point of
 the polygon the fraction of a full turn that the polygon fills around it:
 $1$ for a point inside, $\frac12$ for a point in the middle of an edge,
 and the corner's angle divided by $360°$ at a corner. These weights add up

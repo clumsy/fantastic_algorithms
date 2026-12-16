@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -53,7 +54,7 @@ $n$ and compute
 $$c = (1 + n)^m \, r^n \bmod n^2. \tag{1}$$
 The factor $r^n$ is the mask. It makes encryption random, so encrypting the same vote twice gives unrelated
 ciphertexts, and telling $r^n$ apart from a random number modulo $n^2$ is the problem the security rests on. The
-other factor carries the message, and it is simple: by the binomial theorem every term after the second has a
+other factor carries the message, and it is simple: by the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="(x + y)^n = \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k}">binomial theorem</span> every term after the second has a
 factor $n^2$, so
 $$(1 + n)^m = 1 + m n + \tbinom m2 n^2 + \dots \equiv 1 + m n \pmod{n^2}, \tag{2}$$
 and it costs one multiplication.</p>

@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -50,7 +51,7 @@ $1/h$ steps it is $O(h)$: a method of order $1$. The midpoint method takes a hal
 slope for the whole step, which cancels the $h^2$ term: order $2$. RK4 measures four slopes,
 $$k_1 = f(t, y),\quad k_2 = f(t + \tfrac h2, y + \tfrac h2 k_1),\quad k_3 = f(t + \tfrac h2, y + \tfrac h2 k_2),\quad k_4 = f(t + h, y + h k_3),$$
 and steps by $\tfrac h6 (k_1 + 2k_2 + 2k_3 + k_4)$, which matches the Taylor series of the solution through $h^4$: order $4$. For $f$ that
-does not depend on $y$ this is exactly Simpson's rule. Halving the step divides the error by $2$, $4$ and $16$:</p>
+does not depend on $y$ this is exactly <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\int_a^b f(x)\, dx \approx \frac{b - a}{6} \left( f(a) + 4 f\!\left(\tfrac{a + b}{2}\right) + f(b) \right)">Simpson's rule</span>. Halving the step divides the error by $2$, $4$ and $16$:</p>
 <img src="img/orders.svg" alt="the error at t = 3 of y' = y cos t against the number of steps from 10 to 1,280 on log scales: Euler's line has slope minus 1, the midpoint method's minus 2 and RK4's minus 4, reaching about 1e-14" style="display: block; width: 80%; margin: 2em auto;"/>
 <p>Each RK4 step costs four evaluations of $f$, but for a given accuracy it needs so many fewer steps that it wins by orders of magnitude.
 The demo's tests measured the ratios $2^{1.00}$, $2^{2.05}$ and $2^{4.02}$.</p>

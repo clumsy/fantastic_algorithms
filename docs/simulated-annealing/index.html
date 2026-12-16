@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -53,8 +54,8 @@ problems that have no good exact algorithm.</p>
 <h3 id="the-acceptance-rule">The Acceptance Rule</h3>
 <p data-cue="0">Pick a random neighbour of the current state, a small change, and compute
 $\Delta = \text{cost(new)} - \text{cost(old)}$. If $\Delta \le 0$, move. Otherwise move
-with probability $e^{-\Delta / T}$. At a fixed $T$ this is exactly the Metropolis
-rule, and the chain spends time in each state in proportion to the Boltzmann weight
+with probability $e^{-\Delta / T}$. At a fixed $T$ this is exactly the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{accept a move with probability } \min\left(1, e^{-\Delta / T}\right)">Metropolis
+rule</span>, and the chain spends time in each state in proportion to the Boltzmann weight
 $$\pi_T(x) \propto e^{-\text{cost}(x)/T}.$$
 At high $T$ all states are almost equally likely. As $T \to 0$ the weight of every state
 but the cheapest goes to zero relative to the cheapest: a state $\Delta$ above the

@@ -1,0 +1,111 @@
+"""Named formulas in the posts' prose ("Gauss's formula", "Euler's criterion", "the shoelace formula") get a dotted
+underline, and clicking one opens a small box with the formula itself (docs/formula.js, typeset by MathJax).
+
+Each entry is (phrase, TeX, options). The phrase is matched as written, outside links, headings, pseudocode, maths,
+figures, margin cues and the demo. Options: "only" (posts where the phrase means this formula) and "skip" (posts
+where it means something else), or "per" (a different TeX for some posts). Idempotent: old wrappers are removed and
+the text is wrapped again, so the page text stays the source.
+"""
+import glob
+import html
+import os
+import re
+
+DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+FORMULAS = [
+    ("Gauss's formula", r"x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M_i = M / m_i", {}),
+    ("Garner's algorithm", r"x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j < i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}", {"only": {"chinese-remainder"}}),
+    ("Garner's formula", r"m = m_2 + q \left( (m_1 - m_2)\, q^{-1} \bmod p \right)", {}),
+    ("shoelace formula", r"A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)", {}),
+    ("Pick's theorem", r"A = I + \tfrac{B}{2} - 1", {}),
+    ("Pick's formula", r"A = I + \tfrac{B}{2} - 1", {}),
+    ("Ehrhart polynomial", r"L(t) = A\, t^2 + \tfrac{B}{2}\, t + 1", {}),
+    ("Euler's criterion", r"a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 & a \text{ a square} \\ -1 & \text{otherwise} \end{cases} \pmod p", {}),
+    ("Fermat's little theorem", r"a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a", {}),
+    ("Euler's theorem", r"a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1", {"skip": {"chinese-postman"}}),
+    ("Wilson's theorem", r"(p - 1)! \equiv -1 \pmod p \quad \text{for a prime } p", {}),
+    ("Lagrange's theorem", r"|H| \text{ divides } |G| \text{ for a subgroup } H \text{ of } G\text{; so } \operatorname{ord}(a) \mid \varphi(n)", {}),
+    ("Lucas' theorem", r"\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits}", {}),
+    ("Kummer's theorem", r"\nu_p\!\left(\tbinom{n}{k}\right) = \text{the number of carries when } k + (n - k) \text{ is added in base } p", {}),
+    ("Eisenstein's lemma", r"\left(\tfrac{q}{p}\right) = (-1)^{\sum_{x=1}^{(p-1)/2} \lfloor q x / p \rfloor}", {}),
+    ("Korselt's criterion", r"\begin{aligned} &n \text{ is a Carmichael number} \iff n \text{ is composite, squarefree, and} \\ &(p - 1) \mid (n - 1) \text{ for every prime } p \mid n \end{aligned}", {}),
+    ("Bézout's identity", r"a x + b y = \gcd(a, b) \text{ for some integers } x, y", {}),
+    ("Lamé's theorem", r"\text{steps of Euclid's algorithm} \lesssim \log_\varphi \min(a, b), \qquad \varphi = \tfrac{1 + \sqrt 5}{2}", {}),
+    ("Cayley's formula", r"\#\{\text{labelled trees on } n \text{ vertices}\} = n^{n-2}", {}),
+    ("Euler's formula", r"V - E + F = 2 \quad \text{for a connected plane graph}", {}),
+    ("Kraft inequality", r"\sum_i 2^{-\ell_i} \le 1", {}),
+    ("Gibbs' inequality", r"D(p \,\|\, q) = \sum_i p_i \log_2 \frac{p_i}{q_i} \ge 0", {}),
+    ("Markov's inequality", r"P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0", {}),
+    ("Hoeffding's lemma", r"E\!\left[e^{\lambda (X - E X)}\right] \le e^{\lambda^2 (b - a)^2 / 8} \quad \text{for } a \le X \le b", {}),
+    ("union bound", r"P\Big(\bigcup_i A_i\Big) \le \sum_i P(A_i)", {}),
+    ("binomial theorem", r"(x + y)^n = \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k}", {}),
+    ("Parseval's theorem", r"\sum_t |x_t|^2 = \frac{1}{n} \sum_f |X_f|^2", {}),
+    ("Parseval's identity", r"\sum_S \hat f(S)^2 = N \sum_x f(x)^2 \quad \text{for the unnormalised transform of length } N", {}),
+    ("Schwartz-Zippel lemma", r"P\big[p(r_1, \dots, r_n) = 0\big] \le \frac{d}{|S|} \quad \text{for } p \ne 0 \text{ of degree } d,\ r_i \text{ uniform in } S", {}),
+    ("Taylor's theorem", r"f(r) = f(x) + (r - x) f'(x) + \tfrac12 (r - x)^2 f''(\xi) \quad \text{for some } \xi \text{ between } x \text{ and } r", {}),
+    ("Heron's rule", r"x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a", {}),
+    ("Babylonian rule", r"x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a", {}),
+    ("Cauchy-Binet formula", r"\det(A B) = \sum_{|S| = m} \det\big(A_{[\cdot,\, S]}\big) \det\big(B_{[S,\, \cdot]}\big) \quad \text{for } A \text{ of size } m \times n", {}),
+    ("Kirchhoff's matrix-tree theorem", r"\tau(G) = \det L_0, \quad L = D - A \text{ with one row and column deleted}", {}),
+    ("Lagrange interpolation", r"f(x) = \sum_i y_i \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}", {}),
+    ("Forney's formula", r"e_j = \frac{X_j\, \Omega(X_j^{-1})}{\Lambda'(X_j^{-1})}, \qquad \Omega(x) = S(x)\, \Lambda(x) \bmod x^{n-k}", {}),
+    ("Machin's formula", r"\frac{\pi}{4} = 4 \arctan\frac{1}{5} - \arctan\frac{1}{239}", {}),
+    ("Cramer's rule", r"x_i = \frac{\det A_i}{\det A}, \quad A_i = A \text{ with column } i \text{ replaced by } b", {}),
+    ("Pascal's rule", r"\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}", {}),
+    ("Fujiwara's bound", r"|z| \le 2 \max_i \left|\frac{a_i}{a_0}\right|^{1/i} \quad \text{for every root } z \text{ of } \textstyle\sum_i a_i z^{n-i}", {}),
+    ("Horner's rule", r"a_0 + a_1 x + \dots + a_n x^n = a_0 + x\big(a_1 + x(a_2 + \dots + x\, a_n)\big)", {}),
+    ("Simpson's rule", r"\int_a^b f(x)\, dx \approx \frac{b - a}{6} \left( f(a) + 4 f\!\left(\tfrac{a + b}{2}\right) + f(b) \right)", {}),
+    ("Metropolis rule", r"\text{accept a move with probability } \min\left(1, e^{-\Delta / T}\right)", {}),
+    ("Koksma-Hlawka inequality", r"\left| \frac{1}{n} \sum_{i=1}^{n} f(x_i) - \int_{[0,1]^d} f \right| \le V(f)\, D^*_n", {}),
+    ("law of cosines", r"c^2 = a^2 + b^2 - 2 a b \cos\gamma", {}),
+    ("Karp's formula", r"\mu = \min_v \max_{0 \le k < n} \frac{D_n(v) - D_k(v)}{n - k}", {}),
+]
+
+WRAP = re.compile(r'<span class="formula"[^>]*>(.*?)</span>', re.S)
+# elements whose text is never wrapped
+SKIP = re.compile(r'<(a|h[1-6]|pre|code|script|style|figure|aside|button|label|select|textarea|svg|figcaption)\b[^>]*>.*?</\1>'
+                  r'|<p class="reading-order">.*?</p>|<div id="demo">.*', re.S)
+
+
+def wrap(text, slug):
+    """wrap the phrases in one stretch of prose, outside $...$ and $$...$$"""
+    parts = re.split(r"(\$\$.*?\$\$|\$[^$]*\$|<[^>]+>)", text, flags=re.S)     # maths and tags stay as they are
+    for i in range(0, len(parts), 2):
+        seg = parts[i]
+        for phrase, tex, opt in FORMULAS:
+            if slug in opt.get("skip", ()) or ("only" in opt and slug not in opt["only"]):
+                continue
+            t = opt.get("per", {}).get(slug, tex)
+            words = re.escape(phrase).replace(r"\ ", r"\s+").replace("'", "['’]")
+            seg = re.sub(r"(?<![\w>])(" + words + r")(?![\w<])",
+                         lambda m: f'<span class="formula" tabindex="0" role="button" aria-expanded="false" '
+                                   f'data-formula="{html.escape(t, quote=True)}">{m.group(1)}</span>', seg)
+        parts[i] = seg
+    return "".join(parts)
+
+
+def process(h, slug):
+    h = WRAP.sub(r"\1", h)
+    a = h.find('<h3 id="introduction">')
+    b = h.find('<h3 id="further-reading">')
+    if a < 0:
+        return h
+    b = b if b > 0 else h.find("</article>")
+    body, out, pos = h[a:b], [], 0
+    for m in SKIP.finditer(body):
+        out.append(wrap(body[pos:m.start()], slug)); out.append(m.group(0)); pos = m.end()
+    out.append(wrap(body[pos:], slug))
+    return h[:a] + "".join(out) + h[b:]
+
+
+if __name__ == "__main__":
+    n = 0
+    for f in sorted(glob.glob(os.path.join(DOCS, "*", "index.html"))):
+        slug = os.path.basename(os.path.dirname(f))
+        h = open(f).read()
+        new = process(h, slug)
+        if new != h:
+            open(f, "w").write(new)
+        n += new.count('class="formula"')
+    print(f"formulas: {n} named formulas wrapped")

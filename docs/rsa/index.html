@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -42,8 +43,8 @@ far as anyone knows, not from $n$ alone. RSA signs software updates,
 certificates and email, and for decades carried the keys of TLS. It is
 also the cleanest example of why cryptography needs more than the core
 algorithm: textbook RSA is easily attacked, and the padding scheme OAEP
-is what makes it safe to encrypt with. I like it because Fermat's little
-theorem from 1640 is all it takes to see why it works. The code is for
+is what makes it safe to encrypt with. I like it because <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little
+theorem</span> from 1640 is all it takes to see why it works. The code is for
 learning: real RSA needs constant-time arithmetic and blinding against
 timing attacks.</p>
 
@@ -71,7 +72,7 @@ post-quantum schemes.</p>
 <h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
 <p data-cue="1">Decryption can work modulo $p$ and $q$ separately, with exponents
 $d_p = d \bmod (p-1)$ and $d_q = d \bmod (q-1)$, on numbers half the size,
-and the two results $m_1, m_2$ are recombined by Garner's formula
+and the two results $m_1, m_2$ are recombined by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="m = m_2 + q \left( (m_1 - m_2)\, q^{-1} \bmod p \right)">Garner's formula</span>
 $m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>.
 Each half-size exponentiation costs about an eighth as much, so the whole
 is about four times faster in theory; the demo's BigInt code measured

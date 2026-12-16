@@ -12,6 +12,7 @@
     <script src="../toc.js"></script>
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
 <script>
 MathJax = {
   tex: {
@@ -66,7 +67,7 @@ under half a bit each:</p>
 <p data-cue="1">A prefix code gives each symbol a codeword such that none is the start
 of another, so a stream decodes without separators. Codeword lengths
 $\ell_i$ are possible exactly when $\sum_i 2^{-\ell_i} \le 1$, the
-<em>Kraft inequality</em>. Each codeword of length $\ell$ uses up a
+<em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_i 2^{-\ell_i} \le 1">Kraft inequality</span></em>. Each codeword of length $\ell$ uses up a
 $2^{-\ell}$ share of all infinite bit strings, and the shares cannot
 overlap. Minimising the average length $\sum p_i \ell_i$ under that
 constraint gives $\ell_i = \log_2(1/p_i)$ and an average of exactly $H$.
@@ -116,7 +117,7 @@ are wasted:</p>
 <p>The per-symbol extra $\log_2(p_i/q_i)$ can be negative. The two-bit code
 is one bit <em>cheaper</em> than the right code for $c$ and $d$, because it
 treats them as more likely than they are. But the code lengths share a
-fixed budget: by the Kraft inequality the $q_i$ sum to at most $1$, so
+fixed budget: by the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_i 2^{-\ell_i} \le 1">Kraft inequality</span> the $q_i$ sum to at most $1$, so
 making some codewords shorter forces others to be longer. A wrong code
 always ends up overcharging the common symbols to undercharge the rare
 ones, and, weighted by how often each one occurs, that never pays off. Here
@@ -124,7 +125,7 @@ $a$, half of all symbols, costs one bit more, while $c$ and $d$, a quarter
 together, each save one bit: $+1/2 - 1/8 - 1/8 = +0.25$.</p>
 <ul>
 <li><em>KL is never negative</em>, and zero only when $q = p$. This is
-<em>Gibbs' inequality</em>. Since $\ln x \le x - 1$,
+<em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="D(p \,\|\, q) = \sum_i p_i \log_2 \frac{p_i}{q_i} \ge 0">Gibbs' inequality</span></em>. Since $\ln x \le x - 1$,
 $-D(p \,\|\, q) \ln 2 = \sum p_i \ln(q_i/p_i) \le \sum (q_i - p_i) \le 0$.
 It is the precise form of "no code beats the entropy": cross-entropy is
 at least entropy, with equality only for the right code.</li>
@@ -197,7 +198,7 @@ function takes at least $\log_2(n^n / n!) \approx n \log_2 e$ bits,
 $1.44$ bits per key, which is the bound practical constructions aim
 for.</p>
 <p>The demo's code checked $H \le$ Huffman $\le$ Shannon $&lt; H + 1$ and
-the Kraft inequality on $500$ random sources. For the $0.9$ coin,
+the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_i 2^{-\ell_i} \le 1">Kraft inequality</span> on $500$ random sources. For the $0.9$ coin,
 Huffman on blocks of $1$, $4$ and $8$ tosses used $1.000$, $0.493$ and
 $0.476$ bits per toss.</p>
 
