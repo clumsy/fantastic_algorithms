@@ -29,8 +29,10 @@ trapezoid of area $(x_1 - x_2)(y_1 + y_2)/2$, with a sign. Walking round
 anticlockwise, the edges along the top run leftwards and their trapezoids
 count as positive. The edges along the bottom run rightwards and theirs
 count as negative. What the top edges cover minus what the bottom edges
-cover is the polygon. Multiplying out gives the shoelace sum term by term,
-because the $x_1 y_1$ and $x_2 y_2$ products cancel round the loop.
+cover is the polygon. Multiplying out one trapezoid gives
+$(x_1 - x_2)(y_1 + y_2) = x_1 y_1 - x_2 y_2 + (x_1 y_2 - x_2 y_1)$. Round the loop every vertex is the end of one
+edge and the start of the next, so each $x_i y_i$ appears once with each sign and cancels, and what is left is
+the shoelace sum term by term.
 Surveyors used this form to compute the area of a field from the offsets of
 its corners from a straight base line:</p>
 <img src="img/trapezoids.svg" alt="the example hexagon twice: on the left the trapezoids under its top edges, total 54.5, in blue; on the right the trapezoids under its bottom edges, total 17.5, in red; 54.5 minus 17.5 = 37 is the area" style="display: block; width: 85%; margin: 2em auto;"/>

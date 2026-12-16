@@ -36,7 +36,7 @@ MathJax = {
 <p>This post describes Newton's method for solving $f(x) = 0$. Replace the
 curve by its tangent line at the current guess, and jump to where the tangent
 crosses zero:
-$$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}.$$
+$$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}. \tag{1}$$
 Near a simple root the number of correct digits roughly doubles with each step,
 so five or six steps take a rough guess to full double precision.
 <a href="../binary-search/index.html">Bisection</a> gains one bit per step and
@@ -56,9 +56,13 @@ why it sometimes goes wildly wrong.</p>
 <p>For $f(x) = x^2 - 2$ the step is $x \leftarrow (x + 2/x)/2$, the Babylonian
 rule for $\sqrt 2$, the average of a guess and $2$ divided by it. From $x_0 = 3$:</p>
 <img src="img/tangents.svg" alt="the curve f(x) = x squared minus 2 from 0.8 to 3.2; from x0 = 3 a tangent runs down to the axis at x1 = 1.833, from there a second tangent to x2 = 1.462, close to the root square root of 2; a table lists x0 to x5 with errors 1.6, 0.42, 0.048, 7.8e-4, 2.2e-7 and 1.7e-14" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>Why the squaring: write the root as $r$ and the error as $e = x - r$. Expanding
-$f$ around $x$ gives $0 = f(r) = f(x) - e f'(x) + \tfrac12 e^2 f''(\xi)$.
-Dividing by $f'(x)$ and rearranging,
+<p>Why the squaring: write the root as $r$ and the error of the guess $x_k$ as $e_k = x_k - r$. Taylor's
+theorem, expanding $f$ around $x_k$ and evaluating at $r = x_k - e_k$, gives for some $\xi$ between them
+$$0 = f(r) = f(x_k) - e_k f'(x_k) + \tfrac12 e_k^2 f''(\xi). \tag{2}$$
+Dividing (2) by $f'(x_k)$ and solving for the Newton correction:
+$$\frac{f(x_k)}{f'(x_k)} = e_k - \frac{f''(\xi)}{2 f'(x_k)}\, e_k^2. \tag{3}$$
+Subtracting $r$ from both sides of the step (1) gives $x_{k+1} - r = e_k - f(x_k)/f'(x_k)$, and putting (3)
+in, the $e_k$ terms cancel:
 $$x_{k+1} - r = \frac{f''(\xi)}{2 f'(x_k)}\, e_k^2.$$
 The new error is a constant times the old one squared. The tangent line is wrong
 only by the curvature term, and that term is quadratic in the distance.

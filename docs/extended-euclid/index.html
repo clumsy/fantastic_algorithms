@@ -88,13 +88,26 @@ $m$, Montgomery's trick for many inverses at once, and tables of inverses
 and inverse factorials.</p>
 
 <h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
-<p data-cue="1">The congruences $x \equiv r_1 \pmod{m_1}$ and $x \equiv r_2
-\pmod{m_2}$ have a common solution exactly when $r_1 \equiv r_2 \pmod
-g$ for $g = \gcd(m_1, m_2)$, and it is unique modulo
-$\text{lcm}(m_1, m_2)$. To find it, write $x = r_1 + m_1 t$ and solve $m_1
-t \equiv r_2 - r_1 \pmod{m_2}$ for $t$: divide by $g$ and multiply by the
-inverse of $m_1 / g$ modulo $m_2 / g$, which the extended algorithm
-provides. Folding the congruences in one at a time solves any number of
+<p data-cue="1">Two congruences
+$$x \equiv r_1 \pmod{m_1} \tag{1}$$
+$$x \equiv r_2 \pmod{m_2} \tag{2}$$
+have a common solution exactly when $r_1 \equiv r_2 \pmod g$ for
+$g = \gcd(m_1, m_2)$, and it is unique modulo $\text{lcm}(m_1, m_2)$. To
+find it, read (1) as "$x$ is $r_1$ plus some multiple of $m_1$":
+$$x = r_1 + m_1 t \quad \text{for an integer } t. \tag{3}$$
+Putting (3) into (2) gives $r_1 + m_1 t \equiv r_2 \pmod{m_2}$, and
+subtracting $r_1$ from both sides leaves one congruence in the single
+unknown $t$:
+$$m_1 t \equiv r_2 - r_1 \pmod{m_2}. \tag{4}$$
+Both $m_1 t$ and $m_2$ are multiples of $g$, so (4) can only hold if $g$
+divides $r_2 - r_1$, which is the condition above. Dividing (4) through by
+$g$ gives $\frac{m_1}{g} t \equiv \frac{r_2 - r_1}{g} \pmod{\frac{m_2}{g}}$,
+where $m_1 / g$ and $m_2 / g$ are coprime. So $m_1 / g$ has an inverse
+modulo $m_2 / g$, which the extended algorithm provides, and multiplying
+by it gives $t$. Putting $t$ back into (3) gives $x$. For
+$x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$, (4) is $3t \equiv 1 \pmod 5$,
+so $t = 2$ and $x = 2 + 3 \cdot 2 = 8$.
+Folding the congruences in one at a time solves any number of
 them, with coprime moduli or not. The puzzle in Sunzi's
 <em>Mathematical Classic</em> asks for a number with remainders $2, 3,
 2$ modulo $3, 5, 7$; the answer is $23$, modulo $105$. When the moduli

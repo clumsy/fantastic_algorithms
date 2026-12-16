@@ -53,9 +53,13 @@ weights $e_i$ change whenever a modulus is added.</p>
 
 <h3 id="garners-algorithm">Garner's Algorithm</h3>
 <p>Garner writes $x$ in a mixed radix instead:
-$$x = v_1 + v_2 m_1 + v_3 m_1 m_2 + \dots + v_k m_1 \cdots m_{k-1}, \qquad 0 \le v_i < m_i.$$
-Reducing modulo $m_1$ leaves $v_1 = r_1$. Reducing modulo $m_2$ leaves
-$r_2 \equiv v_1 + v_2 m_1$, so $v_2 = (r_2 - v_1)\, m_1^{-1} \bmod m_2$.
+$$x = v_1 + v_2 m_1 + v_3 m_1 m_2 + \dots + v_k m_1 \cdots m_{k-1}, \qquad 0 \le v_i < m_i. \tag{1}$$
+The remainders are known:
+$$x \equiv r_i \pmod{m_i} \quad \text{for every } i. \tag{2}$$
+Reducing (1) modulo $m_1$ kills every term after the first, and by (2) the result is $r_1$, so
+$v_1 = r_1$. Reducing (1) modulo $m_2$ kills every term after the second, and by (2) the result is $r_2$:
+$r_2 \equiv v_1 + v_2 m_1 \pmod{m_2}$. Subtracting $v_1$ and multiplying by the inverse of $m_1$ gives
+$v_2 = (r_2 - v_1)\, m_1^{-1} \bmod m_2$.
 In general $v_i$ comes from $r_i$ by subtracting each earlier digit and
 multiplying by the inverse of its radix, all modulo $m_i$:
 $$t \leftarrow r_i; \quad t \leftarrow (t - v_j)\, m_j^{-1} \bmod m_i \text{ for } j = 1, \dots, i - 1; \quad v_i \leftarrow t.$$

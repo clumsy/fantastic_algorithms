@@ -34,12 +34,16 @@ are the ones that need an algorithm, and they include the primes used for the nu
 as $998244353 = 119 \cdot 2^{23} + 1$.</p>
 
 <h3 id="tonelli-shanks">Tonelli-Shanks</h3>
-<p>Write $p - 1 = q \cdot 2^s$ with $q$ odd. The first guess $x = a^{(q+1)/2}$ satisfies $x^2 = a \cdot t$
-with $t = a^q$. The error $t$ is $1$ when the guess is right, and in any case its order divides $2^{s-1}$,
-because $t^{2^{s-1}} = a^{(p-1)/2} = 1$. Now find a non-square $z$ by trying $2, 3, 4, \dots$. Half of all residues
-are non-squares, so this almost always ends after a few tries. Its power $c = z^q$ has order exactly $2^s$, the largest possible. If $t$ has order $2^i$
-and $c$ has order $2^m$, starting with $m = s$, multiply $x$ by $b = c^{2^{m - i - 1}}$ and replace $c$ by $b^2$.
-Then $t$ is multiplied by $b^2$, which has order $2^i$ too, and two
+<p>Write $p - 1 = q \cdot 2^s$ with $q$ odd. The first guess $x = a^{(q+1)/2}$ has $x^2 = a^{q+1} = a \cdot a^q$,
+so with $t = a^q$
+$$x^2 \equiv a \cdot t. \tag{1}$$
+The error $t$ is $1$ when the guess is right, and in any case its order divides $2^{s-1}$, because
+$t^{2^{s-1}} = a^{q 2^{s-1}} = a^{(p-1)/2} = 1$ by Euler's criterion. Now find a non-square $z$ by trying
+$2, 3, 4, \dots$. Half of all residues are non-squares, so this almost always ends after a few tries. Its power
+$c = z^q$ has order exactly $2^s$, the largest possible: $c^{2^s} = z^{p-1} = 1$, while
+$c^{2^{s-1}} = z^{(p-1)/2} = -1$ by Euler's criterion. If $t$ has order $2^i$ and $c$ has order $2^m$, starting
+with $m = s$, multiply $x$ by $b = c^{2^{m - i - 1}}$ and replace $c$ by $b^2$. Squaring the new $x$ gives
+$(x b)^2 = a \cdot t b^2$, so (1) still holds with $t$ multiplied by $b^2$. That $b^2$ has order $2^i$ too, and two
 elements of order $2^i$ in a cyclic group multiply to an element of smaller order. So the order of $t$ goes down
 at every step, and after at most $s$ steps $t = 1$ and $x^2 = a$:</p>
 <img src="img/steps.svg" alt="Tonelli-Shanks for a = 5 modulo 41, where 40 = 5 times 2 cubed: the guess x = 2 has x squared = 5 times 9 with the error 9 of order 4; multiplying x by 38 gives x = 35 with error 40 of order 2; multiplying by 9 gives x = 28 with error 1, and 28 squared = 784 = 5 mod 41" style="display: block; width: 85%; margin: 2em auto;"/>

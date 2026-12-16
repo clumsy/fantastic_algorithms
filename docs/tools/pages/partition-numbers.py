@@ -17,10 +17,10 @@ many factors multiplies out to almost nothing.</p>
 <h3 id="the-pentagonal-number-theorem">The Pentagonal Number Theorem</h3>
 <p>Each part size $k$ can appear any number of times, so the generating
 function of partitions is
-$$\sum_n p(n) x^n = \prod_{k \ge 1} \frac{1}{1 - x^k}.$$
+$$\sum_n p(n) x^n = \prod_{k \ge 1} \frac{1}{1 - x^k}. \tag{1}$$
 Euler found, around 1750, that the reciprocal multiplies out to a
 sparse series:
-$$\prod_{k \ge 1} (1 - x^k) = \sum_{j = -\infty}^{\infty} (-1)^j x^{j(3j - 1)/2} = 1 - x - x^2 + x^5 + x^7 - x^{12} - x^{15} + \dots$$
+$$\prod_{k \ge 1} (1 - x^k) = \sum_{j = -\infty}^{\infty} (-1)^j x^{j(3j - 1)/2} = 1 - x - x^2 + x^5 + x^7 - x^{12} - x^{15} + \dots \tag{2}$$
 The exponents $j(3j - 1)/2$ for $j = 0, \pm 1, \pm 2, \dots$ are the
 <em>generalised pentagonal numbers</em>, and the signs come in pairs:</p>
 <img src="img/pentagonal.svg" alt="the coefficients of the infinite product up to x to the 60: plus one at 0, 5, 7, 22, 26, 51, 57, minus one at 1, 2, 12, 15, 35, 40, zero elsewhere" style="display: block; width: 90%; margin: 2em auto;"/>
@@ -33,8 +33,11 @@ one part, so their signs cancel, and only when $n$ is pentagonal is one
 shape left over.</p>
 
 <h3 id="the-recurrence">The Recurrence</h3>
-<p>The two series multiply to $1$, so for $n \ge 1$ the coefficient of
-$x^n$ in their product is zero, which gives
+<p>The products in (1) and (2) are reciprocals, so the two series multiply to $1$. For $n \ge 1$ the
+coefficient of $x^n$ in their product is therefore zero. Collecting it, each term $\pm x^g$ of (2) meets the term
+$p(n - g) x^{n - g}$ of (1):
+$$p(n) - p(n - 1) - p(n - 2) + p(n - 5) + p(n - 7) - \dots = 0,$$
+and moving everything but $p(n)$ to the other side gives
 $$p(n) = p(n - 1) + p(n - 2) - p(n - 5) - p(n - 7) + p(n - 12) + p(n - 15) - \dots$$
 over the pentagonal numbers up to $n$, with $p(0) = 1$. There are about
 $2\sqrt{2n/3}$ of them, so the whole table up to $N$ takes

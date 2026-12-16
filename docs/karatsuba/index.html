@@ -48,8 +48,9 @@ compounds the saving.</p>
 <h3 id="three-products">Three Products</h3>
 <p>Split both numbers in half: $x = a \cdot B + b$ and $y = c \cdot B +
 d$, where $B$ is a power of the base. The product is
-$$ x y = ac \cdot B^2 + (ad + bc) \cdot B + bd, $$
-which looks like four half-size products. But
+$$ x y = ac \cdot B^2 + (ad + bc) \cdot B + bd, \tag{1}$$
+which looks like four half-size products. But multiplying out $(a + b)(c + d) = ac + ad + bc + bd$ and taking
+away the two outer products leaves the middle term of (1):
 $$ ad + bc = (a + b)(c + d) - ac - bd, $$
 and $ac$ and $bd$ are needed anyway, so three products suffice:</p>
 <img src="img/steps.svg" alt="1234 times 5678 with three two-digit products" style="display: block; width: 70%; margin: 2em auto;"/>

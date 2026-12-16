@@ -18,17 +18,19 @@ $x$, each coordinate of $Ax$ is a sum of normals, so it is itself normal with va
 $|Ax|^2 / |x|^2$ is the average of $k$ independent squared standard normals. Its mean is $1$ and its
 standard deviation $\sqrt{2/k}$. The <a href="../tail-bounds/index.html">Chernoff method</a>, applied to
 this average, bounds the chance of a relative error beyond $\varepsilon$ by
-$$P\big(\,\big|\,|Ax|^2 - |x|^2\big| &gt; \varepsilon |x|^2\big) \le 2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2}.$$
+$$P\big(\,\big|\,|Ax|^2 - |x|^2\big| &gt; \varepsilon |x|^2\big) \le 2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2}. \tag{1}$$
 The bound falls exponentially in $k$. The demo's code measured the spread directly. Over all pairs of $100$
 random points, the squared distance ratio had standard deviation $0.297$, $0.163$ and $0.083$ for
 $k = 20$, $80$ and $320$, against $\sqrt{2/k} = 0.316$, $0.158$ and $0.079$.</p>
 
 <h3 id="all-pairs">All Pairs at Once</h3>
 <p>The map is linear, so the distance between $Ax$ and $Ay$ is the length of $A(x - y)$. Each of the
-$\binom n2$ difference vectors fails with the probability above. By the union bound, choosing $k$ so that
-$2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2} \cdot \binom n2 &lt; 1$ leaves a positive chance that
-none fails. Dasgupta and Gupta's proof needs
-$$k \ge \frac{4 \ln n}{\varepsilon^2/2 - \varepsilon^3/3}.$$
+$\binom n2$ difference vectors fails with at most the probability (1). By the union bound, the chance that any
+fails is at most $\binom n2$ times (1), and if that is below $1$ some matrix keeps them all. Write
+$c = \varepsilon^2/2 - \varepsilon^3/3$. Since $2\binom n2 = n(n - 1) &lt; n^2$, it is enough that
+$n^2 e^{-kc/2} \le 1$, and taking logarithms, $k c / 2 \ge 2 \ln n$:
+$$k \ge \frac{4 \ln n}{\varepsilon^2/2 - \varepsilon^3/3},$$
+which is the bound in Dasgupta and Gupta's proof.
 That is $222$ dimensions for $100$ points at $\varepsilon = 0.5$, and $512$ at $\varepsilon = 0.3$. In
 practice, the union bound is generous. At those $k$ the worst of the $4{,}950$ pairs moved by $0.18$ and
 $0.12$, and $k = 120$ already kept every pair within $0.3$ for $5$ of $5$ random matrices. Larsen and Nelson

@@ -21,7 +21,8 @@ the proof is one line about counting a single element.</p>
 $j$ times, the pairs $\binom j2$ times, the triples $\binom j3$ times. The alternating
 sum is
 $$\binom j1 - \binom j2 + \binom j3 - \cdots = 1 - (1 - 1)^j = 1$$
-by the binomial theorem. An element in none of the sets is counted $0$ times. So the
+by the binomial theorem: $(1 - 1)^j = \sum_i (-1)^i \binom ji = 1 - \binom j1 + \binom j2 - \cdots$, which is $0$
+for $j \ge 1$, so the alternating sum is $1$ minus it. An element in none of the sets is counted $0$ times. So the
 formula counts every element of the union exactly once:</p>
 <img src="img/venn.svg" alt="three overlapping circles A, B and C; the regions in one set are labelled 1, the regions in two sets 2 minus 1, and the centre 3 minus 3 plus 1, so each is counted once" style="display: block; width: 95%; margin: 2em auto;"/>
 <p>Turned around, with $N$ things in all and $N(S)$ of them having every property in $S$,

@@ -367,7 +367,7 @@ def hm_pop():
 CUES = {
 "extended-euclid": [
     ("intuition", ee_table(), "$\\gcd(240, 46)$: each remainder is a combination of $240$ and $46$, down to $2 = -9 \\cdot 240 + 47 \\cdot 46$."),
-    ("the-chinese-remainder-theorem", ee_crt(), "$x \\equiv 2 \\pmod 4$ and $x \\equiv 4 \\pmod 6$: $2 \\equiv 4 \\pmod 2$, so they meet, at $10$ and then every $\\text{lcm} = 12$.", "The congruences"),
+    ("the-chinese-remainder-theorem", ee_crt(), "$x \\equiv 2 \\pmod 4$ and $x \\equiv 4 \\pmod 6$: $2 \\equiv 4 \\pmod 2$, so they meet, at $10$ and then every $\\text{lcm} = 12$.", "Two congruences"),
 ],
 "miller-rabin": [
     ("intuition", mr_seq(), "$561 - 1 = 35 \\cdot 2^4$: from $2^{35}$ the squares reach $1$ through $67$, a square root of $1$ other than $\\pm 1$, so $561$ is composite."),

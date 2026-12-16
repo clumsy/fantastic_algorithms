@@ -56,7 +56,10 @@ look at the row where $G v$ is $2^{\ell - 2} = q/4$: it holds about $q/4$ for a 
 $C$'s entries. Then $G^{-1}(C)\, G = C$, and $G^{-1}(C)$ has entries $0$ and $1$ only, which is what keeps errors small.</p>
 
 <h3 id="multiplying">Multiplying</h3>
-<p>Define $C_1 \boxtimes C_2 = G^{-1}(C_1)\, C_2$. Then
+<p>Here $G^{-1}(C)$ writes every entry of $C$ in binary, a matrix of $0$s and $1$s with $G^{-1}(C)\, G = C$:
+multiplying the bits back by the powers of two in $G$ rebuilds the entries. Define
+$C_1 \boxtimes C_2 = G^{-1}(C_1)\, C_2$. Using the definition of a ciphertext for $C_2$, then
+$G^{-1}(C_1) G = C_1$, then the definition for $C_1$:
 $$G^{-1}(C_1) C_2 v = G^{-1}(C_1)(\mu_2 G v + e_2) = \mu_2 C_1 v + G^{-1}(C_1) e_2 = \mu_1 \mu_2\, G v + \mu_2 e_1 + G^{-1}(C_1) e_2,$$
 an encryption of $\mu_1 \mu_2$ with error $\mu_2 e_1 + G^{-1}(C_1)\, e_2$. Addition is $C_1 + C_2$, and with them
 $\text{NAND}(a, b) = G - C_a \boxtimes C_b$, from which every circuit can be built. The demo's code checks every gate on

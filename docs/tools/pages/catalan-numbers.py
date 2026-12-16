@@ -30,8 +30,8 @@ back to $0$ in $2n$ steps that never goes below $0$. There are $\binom{2n}{n}$ p
 $0$ to $0$ in all. A bad one touches $-1$ somewhere. Flip every step after the first such touch, and
 it becomes a path that ends at $-2$, with $n - 1$ ups and $n + 1$ downs. The flip is reversible,
 because every path to $-2$ must touch $-1$ and can be flipped back from there. So the bad paths number
-$\binom{2n}{n+1}$, and
-$$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \frac{1}{n+1}\binom{2n}{n}.$$
+$\binom{2n}{n+1}$. Since $\binom{2n}{n+1} = \binom{2n}{n} \cdot \frac{n}{n + 1}$, the good paths number
+$$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \binom{2n}{n}\left(1 - \frac{n}{n+1}\right) = \frac{1}{n+1}\binom{2n}{n}.$$
 The same flip counts prefixes that stay ahead, the ballot numbers: strings with $a$ ups and
 $b \le a$ downs in which ups never fall behind number $\binom{a+b}{b} - \binom{a+b}{b-1}$.</p>
 

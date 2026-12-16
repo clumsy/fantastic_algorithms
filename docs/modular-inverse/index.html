@@ -79,10 +79,12 @@ separately.</p>
 
 <h3 id="all-inverses-up-to-n">All Inverses up to n</h3>
 <p data-cue="2">When the numbers are $1, 2, \dots, n$ and the modulus is a prime
-$p > n$, write $p = q i + r$ with $q = \lfloor p / i \rfloor$ and
-$r = p \bmod i < i$. Modulo $p$ that says $q i + r \equiv 0$.
-Multiplying both sides by $i^{-1} r^{-1}$ gives $q r^{-1} + i^{-1} \equiv 0$,
-that is
+$p > n$, divide $p$ by $i$:
+$$p = q i + r, \qquad q = \lfloor p / i \rfloor, \quad r = p \bmod i < i. \tag{1}$$
+Reading (1) modulo $p$, the left side is $0$:
+$$q i + r \equiv 0 \pmod p. \tag{2}$$
+Multiplying both sides of (2) by $i^{-1} r^{-1}$ turns $q i$ into $q r^{-1}$ and $r$ into $i^{-1}$, so
+$q r^{-1} + i^{-1} \equiv 0$. Moving $q r^{-1}$ across and writing $q$ and $r$ out from (1):
 $$i^{-1} \equiv -\left\lfloor \frac{p}{i} \right\rfloor \cdot (p \bmod i)^{-1} \pmod p,$$
 and $p \bmod i$ is smaller than $i$, so its inverse is already in the
 table. One multiplication per entry: all $n$ inverses in $O(n)$.</p>

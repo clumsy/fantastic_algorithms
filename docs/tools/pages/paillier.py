@@ -16,14 +16,19 @@ $n$. I like it because the arithmetic that hides the numbers is the same arithme
 <p>Choose two large primes $p$ and $q$ of the same length and let $n = p q$; the public key is $n$. Plaintexts
 are numbers modulo $n$ and ciphertexts are numbers modulo $n^2$. To encrypt $m$, pick a random $r$ coprime to
 $n$ and compute
-$$c = (1 + n)^m \, r^n \bmod n^2.$$
+$$c = (1 + n)^m \, r^n \bmod n^2. \tag{1}$$
 The factor $r^n$ is the mask. It makes encryption random, so encrypting the same vote twice gives unrelated
 ciphertexts, and telling $r^n$ apart from a random number modulo $n^2$ is the problem the security rests on. The
-other factor carries the message, and it is simple: by the binomial theorem
-$(1 + n)^m = 1 + m n + \binom m2 n^2 + \dots \equiv 1 + m n \pmod{n^2}$, so it costs one multiplication.</p>
+other factor carries the message, and it is simple: by the binomial theorem every term after the second has a
+factor $n^2$, so
+$$(1 + n)^m = 1 + m n + \tbinom m2 n^2 + \dots \equiv 1 + m n \pmod{n^2}, \tag{2}$$
+and it costs one multiplication.</p>
 <p>To decrypt, the key holder uses $\lambda = \operatorname{lcm}(p - 1, q - 1)$. Every unit modulo $n^2$ raised to
-the power $n \lambda$ is $1$, so the mask disappears: $c^\lambda \equiv (1 + n)^{m\lambda} \equiv 1 + m \lambda n
-\pmod{n^2}$. Subtract $1$, divide by $n$, and multiply by $\lambda^{-1} \bmod n$ to get $m$. Without $p$ and $q$
+the power $n \lambda$ is $1$, because $n\lambda$ is a multiple of the order of every unit modulo $n^2$ (this is
+Carmichael's function of $n^2$). Raising (1) to the power $\lambda$, the mask becomes $r^{n\lambda} \equiv 1$, and
+(2) with $m\lambda$ in place of $m$ handles the other factor:
+$$c^\lambda \equiv (1 + n)^{m\lambda} \equiv 1 + m \lambda n \pmod{n^2}.$$
+Subtract $1$, divide by $n$, and multiply by $\lambda^{-1} \bmod n$ to get $m$. Without $p$ and $q$
 nobody knows $\lambda$. The demo's code checked on small keys that every pair $(m, r)$ gives a different
 ciphertext and that every ciphertext decrypts to its own $m$.</p>
 

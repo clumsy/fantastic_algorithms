@@ -73,8 +73,11 @@ same question twice can get two different answers. Shewchuk's adaptive predicate
 doing extra work only when the quick estimate is too close to zero to trust.</p>
 
 <h3 id="where-two-lines-meet">Where Two Lines Meet</h3>
-<p data-cue="2">Write the lines as $p + t\,r$ and $q + u\,s$. At their intersection $p + t\,r = q + u\,s$. Taking the
-cross product of both sides with $s$ removes $u$, because $s \times s = 0$:
+<p data-cue="2">Write the lines as $p + t\,r$ and $q + u\,s$. At their intersection
+$$p + t\,r = q + u\,s. \tag{1}$$
+Taking the cross product of both sides of (1) with $s$ removes $u$, because $s \times s = 0$:
+$p \times s + t\,(r \times s) = q \times s$, so $t = (q - p) \times s / (r \times s)$. Crossing (1) with $r$ instead
+removes $t$: $p \times r = q \times r + u\,(s \times r)$, and since $s \times r = -(r \times s)$,
 $$t = \frac{(q - p) \times s}{r \times s}, \qquad u = \frac{(q - p) \times r}{r \times s}.$$
 When $r \times s = 0$ the lines are parallel, and they are the same line if, in addition, $(q - p) \times r = 0$.
 The parameters say more than the point: the intersection lies on the first segment exactly when $0 \le t \le 1$,

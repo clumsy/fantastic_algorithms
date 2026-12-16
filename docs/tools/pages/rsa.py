@@ -23,9 +23,12 @@ $n = pq$. Take $e = 65537$ and compute
 $d = e^{-1} \bmod \lambda(n)$, where $\lambda(n) = \operatorname{lcm}(p - 1, q - 1)$,
 by the <a href="../extended-euclid/index.html">extended Euclidean
 algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
-It works because $ed = 1 + k\lambda(n)$, and $m^{\lambda(n)} \equiv 1$
-modulo both $p$ and $q$ for $m$ coprime to $n$ (and the identity holds for
-the others too), so $m^{ed} \equiv m$. A toy example:</p>
+It works because $d$ was chosen as the inverse of $e$ modulo $\lambda(n)$, so
+$$ed = 1 + k\lambda(n) \quad \text{for some integer } k. \tag{1}$$
+For $m$ coprime to $n$, $m^{\lambda(n)} \equiv 1$ modulo both $p$ and $q$, since $\lambda(n)$ is a multiple of
+$p - 1$ and $q - 1$ and Fermat's theorem applies to each, so also modulo $n$. Then by (1)
+$c^d = m^{ed} = m \cdot (m^{\lambda(n)})^k \equiv m \cdot 1^k = m$. The identity holds for the $m$ that share a
+factor with $n$ too, prime by prime. A toy example:</p>
 <img src="img/toy.svg" alt="toy RSA with p = 61 and q = 53: n = 3233, lambda = 780, e = 17, d = 413; the message 65 encrypts to 2790, decrypts back directly, and also by the Chinese remainder theorem via 4 mod 61 and 12 mod 53" style="display: block; width: 92%; margin: 2em auto;"/>
 <p>Knowing $\lambda(n)$ or $d$ is as hard as factoring $n$; the largest
 RSA modulus factored publicly has $829$ bits (RSA-250, in 2020), and

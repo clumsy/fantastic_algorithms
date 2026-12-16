@@ -25,11 +25,15 @@ losses are revealed, then sets $w_i \leftarrow w_i e^{-\eta \ell_t(i)}$.
 Its expected total loss $L$ satisfies
 $$L \le \min_i \sum_t \ell_t(i) + \frac{\ln n}{\eta} + \frac{\eta T}{8},$$
 and $\eta = \sqrt{8 \ln n / T}$ gives regret at most
-$\sqrt{T \ln(n)/2}$. The proof follows the total weight $W$: it starts
-at $n$, never falls below the best option's weight
-$e^{-\eta \cdot \text{best loss}}$, and each round it shrinks by a factor
-of at least $e^{-\eta \cdot \text{expected loss} + \eta^2/8}$ (Hoeffding's
-lemma). Comparing the two ends gives the bound. Regret per round goes to
+$\sqrt{T \ln(n)/2}$. The proof follows the total weight $W_t$ after $t$ rounds, with $W_0 = n$. It never
+falls below the weight of the best option alone:
+$$W_T \ge e^{-\eta L^*}, \qquad L^* = \min_i \textstyle\sum_t \ell_t(i). \tag{1}$$
+Each round, $W$ shrinks by the average of $e^{-\eta \ell}$ under the algorithm's own probabilities, which
+Hoeffding's lemma bounds by $e^{-\eta \bar\ell_t + \eta^2/8}$ for an expected loss $\bar\ell_t$ that round.
+Multiplying the $T$ rounds together, with $L = \sum_t \bar\ell_t$:
+$$W_T \le n\, e^{-\eta L + \eta^2 T / 8}. \tag{2}$$
+Putting (1) and (2) together and taking logarithms gives
+$-\eta L^* \le \ln n - \eta L + \eta^2 T/8$, and dividing by $\eta$ is the bound above. Regret per round goes to
 zero, and only logarithmically in the number of options, so millions of
 options cost little more than a handful.</p>
 

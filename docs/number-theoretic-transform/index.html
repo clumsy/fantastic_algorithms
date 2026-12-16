@@ -61,7 +61,9 @@ multiply in about half a second.</p>
 <p data-cue="1">Fast multiplication makes the other operations fast. The inverse of a power series $f$ with $f_0 \ne 0$, the $g$ with
 $f g \equiv 1 \pmod{x^n}$, follows from <a href="../newtons-method/index.html">Newton's method</a> applied to $1/g - f = 0$:
 $$g \leftarrow g\,(2 - f g) \bmod x^{2m}.$$
-If $g$ is right to $m$ terms, the new $g$ is right to $2m$, as Newton's error squares. Each step is two products of size $O(m)$,
+If $g$ is right to $m$ terms, then $f g = 1 - h\, x^m$ for some series $h$. The new $g$ has
+$f \cdot g(2 - fg) = (1 - h x^m)(1 + h x^m) = 1 - h^2 x^{2m}$, so it is right to $2m$ terms: Newton's error
+squares. Each step is two products of size $O(m)$,
 and the sizes double, so the whole inverse costs a constant times one multiplication of size $n$. Division with remainder,
 $f = q\,g + r$, follows by reversing the coefficients: the reversed quotient is the reversed $f$ times the inverse of the
 reversed $g$, to $\deg f - \deg g + 1$ terms. The same Newton scheme gives logarithms, exponentials and square roots of power

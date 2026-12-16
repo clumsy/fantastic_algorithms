@@ -56,8 +56,14 @@ order along the line, which is what clipping a segment to a circle needs.</p>
 <h3 id="two-circles">Two Circles</h3>
 <p data-cue="2">Subtracting the equations of two circles, $|p - c_1|^2 = r_1^2$ and $|p - c_2|^2 = r_2^2$, cancels the
 $|p|^2$ terms and leaves the equation of a line, the <em>radical axis</em>. Any common point lies on it, so
-two circles meet where one of them meets that line. The line is perpendicular to the line of centres, at
-distance $x = (d^2 + r_1^2 - r_2^2) / 2d$ from $c_1$ where $d = |c_2 - c_1|$. The two points are
+two circles meet where one of them meets that line. To find it, put $c_1$ at the origin and $c_2$ at $(d, 0)$,
+with $d = |c_2 - c_1|$. The two circles are
+$$x^2 + y^2 = r_1^2 \tag{1}$$
+$$(x - d)^2 + y^2 = r_2^2 \tag{2}$$
+Subtracting (2) from (1) cancels $x^2$ and $y^2$ and leaves $2 d x - d^2 = r_1^2 - r_2^2$, so the radical axis
+is the vertical line
+$$x = \frac{d^2 + r_1^2 - r_2^2}{2d}, \tag{3}$$
+perpendicular to the line of centres at that distance from $c_1$. The two points are
 $\sqrt{r_1^2 - x^2}$ either side of it. Which case applies is three comparisons of $d^2$ with $(r_1 + r_2)^2$
 and $(r_1 - r_2)^2$: apart, touching outside, crossing, touching inside, or one inside the other. Two equal circles
 with the same centre share every point, and the code reports that case separately.</p>

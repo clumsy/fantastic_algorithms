@@ -360,7 +360,7 @@ CUES = {
 ],
 "partition-numbers": [
     ("intuition", pn_ferrers(), "The partition $7 = 4 + 2 + 1$ as rows that never get longer; $7$ has $15$ such shapes."),
-    ("the-recurrence", pn_recur(), "$p(7) = p(6) + p(5) - p(2) - p(0) = 11 + 7 - 2 - 1 = 15$, stepping back by the pentagonal numbers $1, 2, 5, 7$.", "The two series multiply"),
+    ("the-recurrence", pn_recur(), "$p(7) = p(6) + p(5) - p(2) - p(0) = 11 + 7 - 2 - 1 = 15$, stepping back by the pentagonal numbers $1, 2, 5, 7$.", "the two series multiply to"),
 ],
 "knuth-yao": [
     ("a-fair-bit-from-a-biased-coin", ky_vn(), "Von Neumann: $HT$ and $TH$ both have chance $q(1 - q)$, so output the first flip; on $HH$ or $TT$ flip again."),
