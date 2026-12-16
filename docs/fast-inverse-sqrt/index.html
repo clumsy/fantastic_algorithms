@@ -51,14 +51,17 @@ $I_x = 2^{23}(e + 127) + 2^{23} m$, with $m \in [0, 1)$ the mantissa
 fraction. Since $\log_2(1 + m) \approx m$, reading the bits as an
 integer gives approximately</p>
 <p>$$
-I_x \approx 2^{23}\left(\log_2 x + 127\right)
+I_x \approx 2^{23}\left(\log_2 x + 127\right) \tag{1}
 $$</p>
 <p>off by a small wobble between powers of two:</p>
 <img src="img/log.svg" alt="the integer view of a float follows a scaled logarithm" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="the-magic-constant">The Magic Constant</h3>
 <p>Taking logarithms, $y = x^{-1/2}$ means $\log_2 y = -\frac{1}{2}
-\log_2 x$. Translating both sides through the approximation above:</p>
+\log_2 x$. By (1), $\log_2 x \approx I_x / 2^{23} - 127$, and the same for
+$y$. Putting both into the logarithm equation gives
+$I_y / 2^{23} - 127 \approx -\frac{1}{2}(I_x / 2^{23} - 127)$, and
+multiplying through by $2^{23}$ and moving the constant to the right:</p>
 <p>$$
 I_y \approx \tfrac{3}{2} \cdot 2^{23} \cdot 127 - \tfrac{1}{2} I_x
 $$</p>

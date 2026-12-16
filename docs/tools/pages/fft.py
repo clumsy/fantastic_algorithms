@@ -22,7 +22,10 @@ evaluating at $n$ arbitrary points takes $O(n^2)$. The FFT picks the
 $n$-th roots of unity, $\omega^k = e^{2\pi i k / n}$, where evaluation
 splits in half. Write $A(x) = E(x^2) + x\, O(x^2)$ with $E$ and $O$
 built from the even and odd coefficients. Squaring the $n$ roots of
-unity gives only the $n/2$-th roots, each twice, so
+unity gives only the $n/2$-th roots, each twice: $\omega^{k + n/2}$ squares to $\omega^{2k} \omega^n = \omega^{2k}$,
+the same as $\omega^k$. Putting $x = \omega^k$ into $A(x) = E(x^2) + x\, O(x^2)$ gives the first formula below.
+Putting $x = \omega^{k + n/2}$ in gives the second, because its square is again $\omega^{2k}$ and
+$\omega^{n/2} = e^{\pi i} = -1$ flips the sign of the odd part:
 $$ A(\omega^k) = E(\omega^{2k}) + \omega^k O(\omega^{2k}), \qquad A(\omega^{k + n/2}) = E(\omega^{2k}) - \omega^k O(\omega^{2k}). $$
 Two half-size problems plus $n$ operations: $O(n \log n)$.</p>
 

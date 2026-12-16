@@ -50,7 +50,8 @@ too simple to work, yet the guesses behave like charges that repel each other in
 
 <h3 id="all-roots-at-once">All Roots at Once</h3>
 <p>Make the polynomial monic, so $p(z) = \prod_j (z - r_j)$. If every guess but $z_i$ were already exact,
-then dividing $p(z_i)$ by $\prod_{j \ne i}(z_i - z_j)$ would leave exactly $z_i - r_i$, the error of $z_i$.
+$z_j = r_j$ for $j \ne i$, then $p(z_i) = (z_i - r_i) \prod_{j \ne i}(z_i - z_j)$, and dividing $p(z_i)$ by
+$\prod_{j \ne i}(z_i - z_j)$ would leave exactly $z_i - r_i$, the error of $z_i$.
 So update every guess with
 $$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$
 Near the roots this converges quadratically, like Newton's method. The denominator is the derivative of $p$ if the other guesses

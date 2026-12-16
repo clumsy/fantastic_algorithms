@@ -47,12 +47,15 @@ symmetry: the old error times the new error.</p>
 <h3 id="the-textbook-formula">The Textbook Formula</h3>
 <p>The sample variance is</p>
 <p>$$
-s^2 = \frac{1}{n - 1} \sum_i (x_i - \bar{x})^2
+s^2 = \frac{1}{n - 1} \sum_i (x_i - \bar{x})^2, \qquad \bar{x} = \frac{1}{n} \sum_i x_i \tag{1}
 $$</p>
 <p>which needs the mean before the sum, so two passes over the data.
-Expanding the square gives a one-pass version:</p>
+Expanding the square gives a one-pass version. Each term of (1) is
+$x_i^2 - 2 \bar{x} x_i + \bar{x}^2$, so the sum is
+$\sum_i x_i^2 - 2 \bar{x} \sum_i x_i + n \bar{x}^2$, and putting in
+$\sum_i x_i = n \bar{x}$ from (1) leaves $\sum_i x_i^2 - n \bar{x}^2$:</p>
 <p>$$
-s^2 = \frac{1}{n-1} \left( \sum_i x_i^2 - \frac{1}{n} \Big(\sum_i x_i\Big)^2 \right)
+s^2 = \frac{1}{n-1} \left( \sum_i x_i^2 - \frac{1}{n} \Big(\sum_i x_i\Big)^2 \right) \tag{2}
 $$</p>
 <p>Algebraically it's identical. Numerically it subtracts two huge,
 nearly equal numbers. Take $4, 7, 13, 16$ (variance $30$) and add a

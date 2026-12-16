@@ -23,7 +23,8 @@ with $\binom{a}{b} = 0$ when $b &gt; a$. For example, $10 = 101_3$ and
 $4 = 011_3$, and the middle digit of $4$ exceeds that of $10$, so $3$
 divides $\binom{10}{4} = 210$. The proof is one identity: modulo $p$,
 $(1 + x)^p \equiv 1 + x^p$, because $p$ divides every
-$\binom{p}{j}$ with $0 &lt; j &lt; p$. So
+$\binom{p}{j}$ with $0 &lt; j &lt; p$. Applying it $i$ times gives $(1 + x)^{p^i} \equiv 1 + x^{p^i}$. Since
+$n = \sum_i n_i p^i$,
 $(1 + x)^n = \prod_i \left((1 + x)^{p^i}\right)^{n_i} \equiv \prod_i (1 + x^{p^i})^{n_i}$,
 and the coefficient of $x^k$ on the right picks out one term from each
 factor, $\binom{n_i}{k_i}$, because base-$p$ digits are unique.</p>
