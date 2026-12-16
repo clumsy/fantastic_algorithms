@@ -80,6 +80,17 @@ a:hover, a:focus-visible {
     text-decoration: underline;
 }
 
+/* links to other posts in Further Reading start with the site's green puzzle piece (the favicon) */
+h3#further-reading + ul a[href^="../"]::before {
+    content: "";
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin-right: 0.3em;
+    vertical-align: -0.08em;
+    background: url("favicon.svg") center / contain no-repeat;
+}
+
 /* Maths in the text, so that "two integers a and b" reads as two names, not an article: an inline formula is
    coloured as a whole, O(log min(a, b)) included, and its variables (MathJax's italic identifiers, mjx-mi.mjx-i)
    are drawn bold. MathJax's own fonts have no bold italic, so the weight comes from a thin stroke of the glyph's own
