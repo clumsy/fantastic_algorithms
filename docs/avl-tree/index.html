@@ -41,10 +41,10 @@ note on organising information. Red-black trees, the balanced trees
 usually behind C++'s <code>std::map</code> and Java's <code>TreeMap</code>, came
 in 1978 and use the same rotations under a looser rule. Several posts here
 either use a balanced search tree, such as the sweep in
-<a href="../segment-intersection/index.html">segment intersection</a>, or
-replace one, such as <a href="../treap/index.html">treaps</a>,
-<a href="../splay-tree/index.html">splay trees</a> and
-<a href="../skip-list/index.html">skip lists</a>. I like the AVL tree
+segment intersection (<a href="../segment-intersection/index.html">Segment Intersection by Sweep</a>), or
+replace one, such as <a href="../treap/index.html">Treaps</a>,
+<a href="../splay-tree/index.html">Splay Trees</a> and
+<a href="../skip-list/index.html">Skip Lists</a>. I like the AVL tree
 because its rule fits in one line and a single local move enforces it.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -93,9 +93,9 @@ from the children after a rotation. With subtree sizes, the tree also
 answers "the $k$-th smallest key" and "how many keys are smaller than
 $x$" in $O(\log n)$; the demo's code does this. With the largest right
 end of the intervals below each node, it becomes the dynamic form of an
-<a href="../interval-tree/index.html">interval tree</a>. If the search
-frequencies are known in advance, an <a href="../optimal-bst/index.html">optimal
-binary search tree</a> does better than any balanced one by putting
+interval tree (<a href="../interval-tree/index.html">Interval Trees</a>). If the search
+frequencies are known in advance, an optimal
+binary search tree (<a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>) does better than any balanced one by putting
 frequent keys near the root.</p>
 <p>AVL trees are more strictly balanced than red-black trees, whose
 height can reach $2 \log_2 n$, so searches are a little faster and updates

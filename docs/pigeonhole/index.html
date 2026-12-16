@@ -39,11 +39,9 @@ birthday paradox: random items start colliding after only about
 $\sqrt{n}$ of them. Dirichlet used the first in 1834 and called it the
 drawer principle. Richard von Mises posed the birthday problem in 1939.
 The principle tells you a repeat exists; an algorithm finds it, often in
-linear time. <a href="../cycle-detection/index.html">Cycle detection</a>
+linear time. Cycle detection (<a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>)
 rests on the first, since a function on a finite set must eventually
-revisit a value, and <a href="../pollard-rho/index.html">Pollard's
-rho</a> rests on the second. In <a href="../top-trading-cycles/index.html">top
-trading cycles</a> it guarantees that a cycle of trades always exists. I
+revisit a value, and <a href="../pollard-rho/index.html">Pollard's Rho</a> rests on the second. In <a href="../top-trading-cycles/index.html">Top Trading Cycles</a> it guarantees that a cycle of trades always exists. I
 like both because an argument that only counts can still point straight
 at the answer.</p>
 
@@ -52,8 +50,8 @@ at the answer.</p>
 
 <h3 id="a-guaranteed-repeat">A Guaranteed Repeat</h3>
 <p>Take any $n$ integers. Some non-empty run of consecutive ones has a
-sum divisible by $n$. The <a href="../prefix-sums/index.html">prefix
-sums</a> $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and modulo $n$
+sum divisible by $n$. The prefix
+sums (<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>) $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and modulo $n$
 they have only $n$ possible remainders, so two of them, $P_l$ and $P_r$,
 are equal mod $n$. The run $a[l..r)$ sums to $P_r - P_l$, which is $0$
 mod $n$. Scanning the prefix sums and remembering the first position of
@@ -66,7 +64,7 @@ once one value repeats, the walk cycles forever. That is the rho shape:
 a tail into a loop. It also says why no lossless compressor can shorten
 every file. There are $2^m$ files of $m$ bits but only $2^m - 1$ shorter
 ones, so two would have to share a compressed form. Every compressor,
-<a href="../huffman-coding/index.html">Huffman coding</a> included,
+<a href="../huffman-coding/index.html">Huffman Coding</a> included,
 makes some inputs longer.</p>
 
 <h3 id="the-birthday-paradox">The Birthday Paradox</h3>

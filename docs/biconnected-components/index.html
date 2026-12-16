@@ -41,8 +41,7 @@ components</em>, the pieces in which no single vertex is critical.
 Networks, power grids and road maps are checked for single points of
 failure this way. The algorithm is Hopcroft and Tarjan's, and it runs
 in linear time. I'm fond of it because one number per vertex, the same
-low-link as in <a href="../tarjan-scc/index.html">Tarjan's strongly
-connected components</a>, answers all three questions.</p>
+low-link as in <a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a>, answers all three questions.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">During a depth-first search, record for each vertex how high up the search tree its descendants can climb using one shortcut edge. If nothing below an edge can climb above it, cutting that edge disconnects the graph. If nothing below a vertex can climb past it, removing that vertex does. One number per vertex reveals every weak point.</p>

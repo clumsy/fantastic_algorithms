@@ -61,7 +61,7 @@ number. With toy values:</p>
 them is the <em>Diffie-Hellman problem</em>, and the only known way for
 well-chosen groups is to solve a <em>discrete logarithm</em>, recovering
 $a$ from $g^a$. Exponentiation itself is fast by
-<a href="../binary-exponentiation/index.html">square-and-multiply</a>:
+square-and-multiply (<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>):
 about $3{,}000$ modular multiplications for $2048$-bit numbers.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
@@ -83,7 +83,7 @@ the number of distinct powers it has, is a product of small primes, the
 Pohlig-Hellman method solves the logarithm one small prime at a time. So
 the standard choice is a <em>safe prime</em> $p = 2q + 1$ with $q$ also
 prime, and a $g$ whose order is $q$; the code finds such primes with the
-<a href="../miller-rabin/index.html">Miller-Rabin</a> test and uses the
+Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) test and uses the
 $2048$-bit prime of RFC 3526 for real-sized exchanges. A received value
 must also be checked: $0$, $1$ and $p - 1$ lie in tiny subgroups and
 would force the shared secret into a handful of values, so the code

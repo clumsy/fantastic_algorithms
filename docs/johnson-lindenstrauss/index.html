@@ -50,7 +50,7 @@ a random matrix, which knows nothing about the points, preserves their geometry 
 <p data-cue="1">Let $A$ be a $k \times d$ matrix of independent normal entries with variance $1/k$. For any fixed vector
 $x$, each coordinate of $Ax$ is a sum of normals, so it is itself normal with variance $|x|^2/k$. Then
 $|Ax|^2 / |x|^2$ is the average of $k$ independent squared standard normals. Its mean is $1$ and its
-standard deviation $\sqrt{2/k}$. The <a href="../tail-bounds/index.html">Chernoff method</a>, applied to
+standard deviation $\sqrt{2/k}$. The Chernoff method (<a href="../tail-bounds/index.html">Tail Bounds and Amplification</a>), applied to
 this average, bounds the chance of a relative error beyond $\varepsilon$ by
 $$P\big(\,\big|\,|Ax|^2 - |x|^2\big| &gt; \varepsilon |x|^2\big) \le 2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2}. \tag{1}$$
 The bound falls exponentially in $k$. The demo's code measured the spread directly. Over all pairs of $100$
@@ -81,8 +81,8 @@ demo's sparse matrices matched the Gaussian ones' spread at every $k$ tested, an
 worst pair moved by $0.18$ and $0.12$.</li>
 <li><em>The fast JL transform</em> (Ailon and Chazelle, 2009): flip signs randomly, apply a Hadamard
 transform, which spreads every vector's mass over all coordinates in $O(d \log d)$ like an
-<a href="../fft/index.html">FFT</a>, and then sample a few coordinates.</li>
-<li><em>Sparse and streaming</em>: the <a href="../count-sketch/index.html">AMS sketch</a> is a projection
+FFT (<a href="../fft/index.html">The Fast Fourier Transform</a>), and then sample a few coordinates.</li>
+<li><em>Sparse and streaming</em>: the AMS sketch (<a href="../count-sketch/index.html">AMS and Count Sketch</a>) is a projection
 by random signs onto a few coordinates, kept up to date as a stream goes by. Its estimate of the sum of
 squared frequencies is the squared length of the projected vector.</li>
 </ul>

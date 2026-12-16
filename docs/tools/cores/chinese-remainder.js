@@ -51,4 +51,25 @@ function primesBelow(limit, count) {              // the largest primes below li
     }
     return out;
 }
+// any moduli, coprime or not: fold the congruences in one at a time. x = r (mod M) and
+// x = r_i (mod m_i) meet when g = gcd(M, m_i) divides r_i - r; then x = r + M t with
+// (M / g) t = (r_i - r) / g (mod m_i / g), solved by the Bezout coefficient of M.
+// Returns [x, lcm] with 0 <= x < lcm, or null when two congruences contradict each other.
+function egcd(a, b) {                             // BigInt: [g, p, q] with a p + b q = g >= 0
+    let [r0, r1, p0, p1, q0, q1] = [a, b, 1n, 0n, 0n, 1n];
+    while (r1 !== 0n) { const k = r0 / r1; [r0, r1] = [r1, r0 - k * r1]; [p0, p1] = [p1, p0 - k * p1]; [q0, q1] = [q1, q0 - k * q1]; }
+    return r0 < 0n ? [-r0, -p0, -q0] : [r0, p0, q0];
+}
+function crt(residues, moduli) {
+    const bmod = (a, m) => ((a % m) + m) % m;
+    let x = 0n, M = 1n;
+    for (let i = 0; i < moduli.length; i++) {
+        const m = BigInt(moduli[i]), r = bmod(BigInt(residues[i]), m);
+        const [g, p] = egcd(M, m);                // M p = g (mod m)
+        if ((r - x) % g !== 0n) return null;
+        x = bmod(x + M * bmod((r - x) / g * p, m / g), M / g * m);
+        M = M / g * m;
+    }
+    return [x, M];
+}
 // END core

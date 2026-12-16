@@ -127,7 +127,7 @@ PAIRS = [
     ("low-discrepancy", "poisson-disk", "random points that keep their distance, the other even pattern", "deterministic points that fill a square evenly"),
     ("low-discrepancy", "gaussian-quadrature", "a few well-chosen points for integrals in one dimension", "well-spread points for integrals in several dimensions"),
     # number theory posts
-    ("chinese-remainder", "extended-euclid", "solving congruences whose moduli are not coprime", "computing in residues and rebuilding the number with Garner's algorithm"),
+    ("chinese-remainder", "extended-euclid", "the Bézout coefficients behind every inverse used here", "an application: solving several congruences at once, coprime moduli or not"),
     ("chinese-remainder", "karatsuba", "multiplying big numbers directly instead", "multiplying big numbers through their residues"),
     ("chinese-remainder", "fft", "the transform that multi-modular multiplication runs in each residue", None),
     ("li-chao-tree", "convex-hull-trick", "the envelope kept explicitly, when slopes arrive sorted", "lines in any order, without keeping the envelope"),

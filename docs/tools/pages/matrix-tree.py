@@ -48,8 +48,7 @@ contain an edge $uv$ is $1 - \tau(G - uv) / \tau(G)$, where $\tau$
 counts spanning trees. Kirchhoff's other result says it equals the
 effective resistance between $u$ and $v$ when every edge is a
 $1$-ohm resistor. It is also the probability that a uniformly random
-spanning tree, as drawn by <a href="../wilson/index.html">Wilson's
-algorithm</a>, uses $uv$.</li>
+spanning tree, as drawn by <a href="../wilson/index.html">Wilson's Algorithm</a>, uses $uv$.</li>
 </ul>
 
 <h3 id="implementation">Implementation</h3>

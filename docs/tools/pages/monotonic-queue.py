@@ -119,7 +119,7 @@ demo_html = r'''
   <div id="mqgrowth"></div>
 </div>'''
 further = [
- '<li><a href="../sliding-window/index.html">Sliding Window</a> - two pointers over a window, the setting this structure works in.</li>',
+ '<li><a href="../sliding-window/index.html">Sliding Windows with k Distinct Values</a> - two pointers over a window, the setting this structure works in.</li>',
  '<li><a href="../largest-rectangle/index.html">Largest Rectangle in a Histogram</a> - the monotonic stack, the same idea without the front end.</li>',
  '<li><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the transitions it speeds up.</li>',
 ]

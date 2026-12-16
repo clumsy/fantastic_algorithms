@@ -31,8 +31,7 @@ bottom edge on some row.</p>
 <p>All three questions need, for each bar, the nearest lower bar on the
 left or right, and a stack of bars with increasing heights gives those
 in one pass, each bar pushed and popped once (see the
-<a href="../largest-rectangle/index.html">largest rectangle in a
-histogram</a>).</p>
+<a href="../largest-rectangle/index.html">Largest Rectangle in a Histogram</a>).</p>
 <p><b>Largest rectangle.</b> When a bar is popped, the bar that popped it
 is its right limit and the bar below it on the stack its left limit; its
 rectangle is its height times that width. The best over all rows is the
@@ -133,6 +132,6 @@ demo_html = r'''
 further = [
  '<li><a href="../largest-rectangle/index.html">Largest Rectangle in a Histogram</a> - the stack on one histogram, step by step.</li>',
  '<li><a href="../monotonic-queue/index.html">The Monotonic Queue</a> - the same discarding of useless values, over a sliding window.</li>',
- '<li><a href="../rectangle-union/index.html">Rectangle Union</a> - another sweep that turns a 2D question into 1D ones.</li>',
+ '<li><a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> - another sweep that turns a 2D question into 1D ones.</li>',
 ]
 page('histogram-method/index.html', 'The Histogram Method', body, 'cores/histogram-method.js', demo_js, demo_html, 'hmRandom(); hmGrowth();', further)

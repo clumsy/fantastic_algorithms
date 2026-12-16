@@ -4,9 +4,9 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the convex hull in three dimensions, the smallest convex polyhedron around a set of points, built incrementally:
 start with a tetrahedron, and add the points one by one, each time cutting away the faces the new point can see and joining it to the edge of
-the hole. The <a href="../convex-hull/index.html">two-dimensional hull</a> has a simple sweep; in three dimensions the incremental method is the
+the hole. The two-dimensional hull (<a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>) has a simple sweep; in three dimensions the incremental method is the
 standard, and with the points in random order it takes $O(n \log n)$ expected time. Collision detection wraps objects in hulls, meshing tools
-use them, and the 3D hull of points lifted onto a paraboloid is the <a href="../delaunay/index.html">Delaunay triangulation</a> of the originals.
+use them, and the 3D hull of points lifted onto a paraboloid is the <a href="../delaunay/index.html">Delaunay Triangulation</a> of the originals.
 I like the method because one orientation test, the sign of a $3 \times 3$ determinant, decides everything, and the structure stays a closed
 surface at every step.</p>
 

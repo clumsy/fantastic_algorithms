@@ -3,7 +3,7 @@ from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes how to intersect a line with a convex polygon in $O(\log n)$ time: find the polygon's farthest vertex in a direction by binary
-search, then the two edges the line crosses by two more. The <a href="../point-in-convex-polygon/index.html">point-in-convex-polygon</a> post does
+search, then the two edges the line crosses by two more. <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> does
 the same for a point. Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
 checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.
 I like it because a convex polygon's corners, in order, behave like a sorted array in two different ways at once, and each search uses one of them.</p>

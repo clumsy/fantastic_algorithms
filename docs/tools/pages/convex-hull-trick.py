@@ -50,7 +50,7 @@ the whole DP takes $O(n)$.</p>
 <h3 id="lines-in-any-order">Lines in Any Order: Li Chao Trees</h3>
 <p>If the slopes arrive in no particular order, a new line may belong in
 the middle of the envelope, and the stack no longer works. A
-<a href="../li-chao-tree/index.html">Li Chao tree</a> handles that case
+Li Chao tree (<a href="../li-chao-tree/index.html">Li Chao Trees</a>) handles that case
 without keeping the envelope at all: a segment tree over the query values
 in which every node keeps the line that wins at its midpoint, with
 insertions and queries in $O(\log U)$. The demo's core includes one, and
@@ -160,7 +160,7 @@ demo_html = r'''
 </div>'''
 further = [
  '<li><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the patterns this trick speeds up.</li>',
- '<li><a href="../convex-hull/index.html">Convex Hulls</a> - the monotone chain that the stack of lines mirrors.</li>',
- '<li><a href="../segment-tree/index.html">Segment Trees</a> - the tree a Li Chao tree is built on.</li>',
+ '<li><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> - the monotone chain that the stack of lines mirrors.</li>',
+ '<li><a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a> - the tree a Li Chao tree is built on.</li>',
 ]
 page('convex-hull-trick/index.html', 'The Convex Hull Trick', body, 'cores/convex-hull-trick.js', demo_js, demo_html, 'chRandom(); chGrowth();', further)

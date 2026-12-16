@@ -3,8 +3,8 @@ from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes asymmetric numeral systems (ANS), Jarek Duda's entropy coder of 2009, in its range form, rANS. Like
-<a href="../arithmetic-coding/index.html">arithmetic coding</a>, it spends $\log_2(1/p)$ bits on a symbol of probability $p$, fractions of a bit
-included, so a symbol that is right $99\%$ of the time costs $0.015$ bits instead of the whole bit <a href="../huffman-coding/index.html">Huffman</a>
+<a href="../arithmetic-coding/index.html">Arithmetic Coding</a>, it spends $\log_2(1/p)$ bits on a symbol of probability $p$, fractions of a bit
+included, so a symbol that is right $99\%$ of the time costs $0.015$ bits instead of the whole bit Huffman (<a href="../huffman-coding/index.html">Huffman Coding</a>)
 needs. Unlike arithmetic coding, it keeps a single integer of state and decodes a symbol with one table lookup, one multiplication and a shift,
 as fast as Huffman decoding. That combination is why Facebook's Zstandard, Apple's LZFSE, JPEG XL and many game and video codecs switched to it
 within a few years. I like it because it is positional notation, the way digits pack a number, generalised so that each digit can take a

@@ -36,7 +36,7 @@ MathJax = {
 <p>This post describes the Bellman-Ford algorithm, which finds shortest
 paths from one vertex when some edges have negative weights, and detects
 the negative cycles that make shortest paths meaningless.
-<a href="../dijkstra/index.html">Dijkstra's algorithm</a> settles each
+<a href="../dijkstra/index.html">Dijkstra's Algorithm</a> settles each
 vertex for good, which a later negative edge can prove wrong. Bellman-Ford
 never settles anything: it relaxes every edge, again and again, $V - 1$
 times. That costs $O(VE)$ instead of $O(E \log V)$, but it is correct for
@@ -90,10 +90,9 @@ same constant $h(a) - h(b)$, so the shortest paths stay the same. Donald
 Johnson's 1977 algorithm finds shortest paths between all pairs this way:
 one Bellman-Ford for the potentials, then Dijkstra from every vertex,
 $O(VE + V E \log V)$, which beats $O(V^3)$ on sparse graphs.
-<a href="../min-cost-flow/index.html">Minimum-cost flow</a> keeps exactly
+<a href="../min-cost-flow/index.html">Minimum-Cost Flow</a> keeps exactly
 such potentials so that it can use Dijkstra on residual graphs with
-negative edges. <a href="../min-mean-cycle/index.html">Karp's minimum mean
-cycle</a> is a Bellman-Ford recurrence over walks of exactly $k$ edges.</p>
+negative edges. <a href="../min-mean-cycle/index.html">Karp's Minimum Mean Cycle</a> is a Bellman-Ford recurrence over walks of exactly $k$ edges.</p>
 <p>The demo's code matched Floyd-Warshall on $3{,}000$ random graphs with
 negative weights, including the $-\infty$ vertices of the $739$ graphs with
 a reachable negative cycle. Every cycle it reported had negative total

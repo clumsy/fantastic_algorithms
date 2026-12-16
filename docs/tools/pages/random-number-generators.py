@@ -29,7 +29,7 @@ $15$ planes:</li>
 <img src="img/planes.svg" alt="left, 4000 triples of RANDU outputs viewed edge-on to the planes 9x - 6y + z = constant, forming 15 horizontal lines; middle, the same view of xoshiro128** triples, an even cloud; right, a 16 by 16 grid of pairs of low 4-bit LCG outputs with only 16 cells filled, in a lattice" style="display: block; width: 95%; margin: 2em auto;"/>
 <p>An LCG can also <em>jump</em>. Applying $x \mapsto a x + c$ twice gives
 $x \mapsto a^2 x + (a c + c)$, which is again affine. So
-<a href="../binary-exponentiation/index.html">square-and-multiply</a> on these pairs jumps $n$ steps ahead
+square-and-multiply (<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>) on these pairs jumps $n$ steps ahead
 in $O(\log n)$. Parallel simulations use this to give each worker its own stretch of one sequence.
 Jumping $2^{32}$ steps of the 32-bit generator gives the identity map, as full period demands.</p>
 
@@ -74,7 +74,7 @@ first $2^{32} \bmod n$ values get one extra chance. For $n = 3 \times 10^9$ the 
 are twice as likely as the rest, and $60.4\%$ of draws landed in that bottom $43\%$ of the range. Lemire's
 method takes the high $32$ bits of the 64-bit product $x \cdot n$ instead. It rejects only the few $x$
 whose low half falls below $2^{32} \bmod n$, so it is exactly uniform and almost never divides. Its draws
-put $43.2\%$ in the bottom $43\%$. <a href="../knuth-yao/index.html">Knuth-Yao</a> and the Fast Dice
+put $43.2\%$ in the bottom $43\%$. Knuth-Yao (<a href="../knuth-yao/index.html">Exact Sampling from Random Bits (Knuth-Yao)</a>) and the Fast Dice
 Roller go further and spend the fewest possible bits.</li>
 <li><em>Seeding</em>: fill a large state from one number with a separate mixer, such as splitmix, so
 that seeds $1$ and $2$ give unrelated states. Never seed with all zeros: a linear generator stays at

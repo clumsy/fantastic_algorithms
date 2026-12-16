@@ -9,7 +9,7 @@ weight. With $b = 1$ everywhere it is ordinary matching. People who may
 each join up to a few teams, servers that each accept a few connections,
 and a lower bound for the travelling salesman (a tour is a set of edges
 with exactly two at every vertex) are all b-matchings. Bipartite
-b-matching is a <a href="../min-cost-flow/index.html">flow problem</a>;
+b-matching is a flow problem (<a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>);
 in a general graph odd cycles return, and a classic exact method is to
 build a larger graph whose ordinary matchings are the b-matchings. Tutte
 used that construction in 1954 to prove his factor theorem. I like it
@@ -34,7 +34,7 @@ never does this.</li>
 <p>Every copy is matched at most once, so each $v$ is on at most $b(v)$
 chosen edges, and a maximum weight matching of the gadget graph is worth
 $4\sum w$ plus twice the best b-matching. The
-<a href="../weighted-matching/index.html">weighted blossom algorithm</a>
+weighted blossom algorithm (<a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a>)
 finds it.</p>
 
 <h3 id="size-and-alternatives">Size and Alternatives</h3>

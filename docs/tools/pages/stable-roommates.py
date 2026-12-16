@@ -5,8 +5,8 @@ body = r'''
 <p>This post describes Irving's algorithm for the stable roommates
 problem. An even number of people each rank all the others, and they
 must be paired so that no two people would both rather be with each
-other than with their partners. In <a href="../gale-shapley/index.html">stable
-marriage</a>, with two sides, such a matching always exists. With one
+other than with their partners. In stable
+marriage (<a href="../gale-shapley/index.html">Gale-Shapley Stable Matching</a>), with two sides, such a matching always exists. With one
 side it may not: if A prefers B, B prefers C and C prefers A, and all
 three rank D last, whoever is paired with D can always find someone who
 prefers them to their partner. Irving showed in 1985 how to find a stable

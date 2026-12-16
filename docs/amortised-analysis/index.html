@@ -41,11 +41,10 @@ than $2n$, so each push costs $O(1)$ <em>amortised</em>. That is a
 worst-case guarantee for the whole sequence, with no averaging over
 random inputs. Robert Tarjan set out the methods in 1985, after using
 them for union-find and, with Daniel Sleator, for splay trees. Several
-posts here state amortised bounds: <a href="../union-find/index.html">union-find</a>,
-<a href="../skew-heap/index.html">skew heaps</a>,
-<a href="../splay-tree/index.html">splay trees</a>, the
-<a href="../monotonic-queue/index.html">monotonic queue</a> and the
-<a href="../suffix-automaton/index.html">suffix automaton</a>. I like the
+posts here state amortised bounds: <a href="../union-find/index.html">Union-Find</a>,
+<a href="../skew-heap/index.html">Skew Heaps</a>,
+<a href="../splay-tree/index.html">Splay Trees</a>, <a href="../monotonic-queue/index.html">The Monotonic Queue</a> and the
+suffix automaton (<a href="../suffix-automaton/index.html">Suffix Automata</a>). I like the
 idea because it explains why so many structures that look slow in the
 worst case are fast in practice.</p>
 
@@ -71,7 +70,7 @@ and divide by $n$, as above. A stack with a <code>multipop(k)</code>
 that pops up to $k$ items can take $O(n)$ in one call, but each item is
 popped at most once after being pushed, so $n$ operations cost at most
 $2n$. The monotonic queue and the
-<a href="../next-permutation/index.html">next permutation</a> step are
+<a href="../next-permutation/index.html">Next Permutation</a> step are
 bounded this way.</li>
 <li><em>Accounting</em>: charge each operation a fixed amount, more than
 it costs when it is cheap, and store the surplus as credit on parts of

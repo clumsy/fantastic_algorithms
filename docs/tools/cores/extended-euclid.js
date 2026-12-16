@@ -1,7 +1,7 @@
 // BEGIN core
 // The extended Euclidean algorithm: gcd(a, b) together with x, y such that
-// a x + b y = gcd(a, b), and from it modular inverses and the Chinese remainder
-// theorem. BigInt throughout, so the numbers can be as large as you like.
+// a x + b y = gcd(a, b), and from it modular inverses. BigInt throughout, so the
+// numbers can be as large as you like.
 const babs = x => (x < 0n ? -x : x);
 const bmod = (a, m) => ((a % m) + m) % m;
 
@@ -23,19 +23,4 @@ function modInverse(a, m) {                      // a^-1 mod m, or null when gcd
     return g === 1n ? bmod(x, m) : null;
 }
 
-// x = r_i (mod m_i) for all i; the moduli need not be coprime. Returns [x, M] with
-// 0 <= x < M = lcm of the moduli, or null when the congruences contradict each other.
-function crt(residues, moduli) {
-    let x = 0n, M = 1n;
-    for (let i = 0; i < moduli.length; i++) {
-        const r = bmod(residues[i], moduli[i]), m = moduli[i];
-        const [g, p] = extendedGcd(M, m);         // M p = g (mod m)
-        if ((r - x) % g !== 0n) return null;
-        const t = bmod((r - x) / g * p, m / g);   // the step that fixes the new congruence
-        x = x + M * t;
-        M = M / g * m;
-        x = bmod(x, M);
-    }
-    return [x, M];
-}
 // END core

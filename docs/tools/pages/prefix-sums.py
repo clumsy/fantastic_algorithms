@@ -9,11 +9,9 @@ totals and running balances are the same thing. In computing it turns
 up under many names: the <em>scan</em> of parallel programming, the
 <em>summed-area table</em> of computer graphics, the cumulative
 distribution of a sampler. Posts on this site read range costs from
-prefix sums in <a href="../divide-and-conquer-dp/index.html">divide and
-conquer DP</a> and <a href="../knuth-optimization/index.html">Knuth's
-optimisation</a>, binary-search them for the usual sampler that the <a href="../alias-method/index.html">alias
-method</a> improves on, and keep them up to date under changes in a
-<a href="../fenwick-tree/index.html">Fenwick tree</a>. I like how much one
+prefix sums in divide and
+conquer DP (<a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a>) and <a href="../knuth-optimization/index.html">Knuth's Optimisation</a>, binary-search them for the usual sampler that <a href="../alias-method/index.html">The Alias Method</a> improves on, and keep them up to date under changes in a
+Fenwick tree (<a href="../fenwick-tree/index.html">Fenwick Trees</a>). I like how much one
 subtraction buys.</p>
 
 <h3 id="range-sums">Range Sums</h3>
@@ -28,7 +26,7 @@ $m$, or products when nothing is zero. The minimum cannot be undone, so
 range minima need a sparse table or a segment tree. With floating point,
 $P[r] - P[l]$ subtracts two large totals that may share many leading
 digits, and it loses the accuracy that
-<a href="../kahan-summation/index.html">Kahan summation</a> protects.</p>
+<a href="../kahan-summation/index.html">Kahan Summation</a> protects.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
 <p>The mile markers along a road are prefix sums. Each marker says how far
@@ -68,7 +66,7 @@ thousands of rectangle features per window in constant time each.</p>
 count the subarrays with sum $k$, walk $r$ from left to right, keep a
 hash map of how often each prefix sum has occurred so far, and add the
 count of $P[r] - k$. That is $O(n)$ and works with negative numbers, where
-a <a href="../sliding-window/index.html">sliding window</a> fails because
+a sliding window (<a href="../sliding-window/index.html">Sliding Windows with k Distinct Values</a>) fails because
 extending a window no longer only increases its sum. The same move finds
 the longest balanced stretch of brackets or of $0$s and $1$s: map each
 item to $\pm 1$ and look for equal prefix sums.</p>

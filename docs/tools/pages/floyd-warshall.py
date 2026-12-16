@@ -10,8 +10,7 @@ detects negative cycles. Robert Floyd published it in 1962, and Stephen
 Warshall's 1962 algorithm for the transitive closure, which pairs reach
 each other, is the same loop over booleans. For dense graphs of a few
 hundred or thousand vertices it is usually the fastest way to get all
-distances, and the simplest. The <a href="../chinese-postman/index.html">Chinese
-postman</a> post uses it to price every pairing of odd vertices. I like it
+distances, and the simplest. <a href="../chinese-postman/index.html">The Chinese Postman Problem</a> uses it to price every pairing of odd vertices. I like it
 because the order of the loops is the whole idea: put the intermediate
 vertex outermost and it works; put it anywhere else and it does not.</p>
 
@@ -37,7 +36,7 @@ one step at a time, $O(\text{length})$ per query.</p>
 otherwise. A negative cycle shows up as a negative entry on the diagonal,
 $D[i][i] &lt; 0$. Every pair $i, j$ with some vertex $k$ on a negative cycle,
 $i$ reaching $k$ and $k$ reaching $j$, has no shortest path, only
-$-\infty$. With $V$ runs of <a href="../bellman-ford/index.html">Bellman-Ford</a>
+$-\infty$. With $V$ runs of Bellman-Ford (<a href="../bellman-ford/index.html">Bellman-Ford and Negative Cycles</a>)
 the same answer costs $O(V^2 E)$, which for dense graphs is $O(V^4)$. On
 sparse graphs Johnson's reweighting, one Bellman-Ford and then
 Dijkstra from every vertex, beats both.</p>

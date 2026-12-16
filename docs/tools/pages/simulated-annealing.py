@@ -12,7 +12,7 @@ where a metal cooled slowly forms larger crystals with less stored energy. It is
 and routing, timetables, and protein and molecule configurations. It is
 also popular in contest "heuristic" rounds, because it needs only a cost function and a
 way to make small changes. Each fixed temperature runs the
-<a href="../metropolis-hastings/index.html">Metropolis chain</a>, and that is why it
+Metropolis chain (<a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>), and that is why it
 works. I like it because the whole method is one line of acceptance rule and a
 cooling schedule, and it often comes within a few percent of the best answer on
 problems that have no good exact algorithm.</p>
@@ -63,7 +63,7 @@ stalls, use the same time differently. Parallel tempering runs chains at several
 swaps states between them.</li>
 </ul>
 <p>Annealing is a heuristic. It gives no bound on how far it is from the optimum, unlike the
-<a href="../approximation-algorithms/index.html">approximation algorithms</a>. For a
+approximation algorithms (<a href="../approximation-algorithms/index.html">Set Cover and Vertex Cover Approximations</a>). For a
 problem with good structure, such as linear programs or matchings, an exact algorithm wins. It
 earns its place on the messy problems in between.</p>
 

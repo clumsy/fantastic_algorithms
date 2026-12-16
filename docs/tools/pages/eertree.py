@@ -8,7 +8,7 @@ built one character at a time in $O(n)$ total. A string of length $n$
 contains at most $n$ distinct non-empty palindromes, so the tree is
 small. It answers how many distinct palindromes there are, how often
 each occurs, and what the longest palindromic suffix of every prefix
-is. <a href="../manacher/index.html">Manacher's algorithm</a> finds
+is. <a href="../manacher/index.html">Manacher's Algorithm</a> finds
 the longest palindrome at each centre, but does not identify which
 palindromes are the same. I'm fond of the eertree because, like a
 suffix automaton, it is built online with suffix links, and it fits in

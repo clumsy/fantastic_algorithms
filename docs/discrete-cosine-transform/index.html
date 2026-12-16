@@ -38,7 +38,7 @@ the H.26x video codecs. It writes a signal of $N$ samples as a sum of $N$ cosine
 $$X_k = \sum_{j=0}^{N-1} x_j \cos\frac{\pi k (2j + 1)}{2N},$$
 and for the smooth signals of photographs and sound, almost all of the energy lands in a few low-frequency
 coefficients. A codec keeps those, rounds the rest coarsely or drops them, and the eye or ear hardly notices. Nasir
-Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one <a href="../fft/index.html">FFT</a> of the
+Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one FFT (<a href="../fft/index.html">The Fast Fourier Transform</a>) of the
 same length. I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
 it far better at compression than the Fourier transform it is built from.</p>
 

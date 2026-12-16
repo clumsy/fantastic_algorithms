@@ -4,8 +4,7 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes arithmetic coding, which compresses a message to
 within about two bits of its information content, however skewed the
-probabilities are. <a href="../huffman-coding/index.html">Huffman
-coding</a> gives every symbol a whole number of bits, so it cannot spend
+probabilities are. <a href="../huffman-coding/index.html">Huffman Coding</a> gives every symbol a whole number of bits, so it cannot spend
 less than one bit on a symbol that comes up $95\%$ of the time.
 Arithmetic coding has no such floor: it turns the whole message into a
 single number, and a symbol of probability $p$ costs $\log_2(1/p)$ bits,
@@ -32,7 +31,7 @@ the message $b, a, c$ ends in an interval of width $0.018$:</p>
 <p>The cost of each symbol is $\log_2(1/p)$ bits, the information it
 carries, so the total is the information content of the whole message
 under the model, plus about two bits to finish. Averaged over a source,
-that is the <a href="../entropy/index.html">entropy</a>, with no rounding
+that is the entropy (<a href="../entropy/index.html">Entropy and Information Lower Bounds</a>), with no rounding
 per symbol and no need to code blocks of symbols together. A coin that
 lands heads $95\%$ of the time has entropy $0.286$ bits per toss. On
 $100{,}000$ tosses the demo's code used $0.289$ bits per toss, where
@@ -73,7 +72,7 @@ in the same order and keeps identical counts, so nothing is sent about
 the statistics, and the code follows changes in the data. The price is
 paid while it learns: on a short text the early symbols are coded with
 poor estimates, which costs about as much as sending a table would. The counts
-live in a <a href="../fenwick-tree/index.html">Fenwick tree</a>, which
+live in a Fenwick tree (<a href="../fenwick-tree/index.html">Fenwick Trees</a>), which
 Peter Fenwick designed in 1994 for exactly this: prefix sums for the
 cumulative range and a descent to find the symbol for a target, both
 $O(\log n)$ for $n$ symbols. Halving every count when the total nears

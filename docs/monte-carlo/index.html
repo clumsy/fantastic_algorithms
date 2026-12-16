@@ -42,12 +42,11 @@ costs a hundred times more samples. Stanislaw Ulam and John von Neumann
 named the method in 1946 at Los Alamos, after the casino, and Nicholas
 Metropolis and Ulam published it in 1949. Many posts on this site
 estimate something this way and quote its error. The
-<a href="../minhash/index.html">MinHash</a> estimate of a Jaccard
+MinHash (<a href="../minhash/index.html">MinHash and LSH</a>) estimate of a Jaccard
 similarity has standard deviation $\sqrt{J(1 - J)/k}$, a
 <a href="../hyperloglog/index.html">HyperLogLog</a>'s error is
 $1.04 / \sqrt m$, <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>
-averages along a random walk, and <a href="../low-discrepancy/index.html">low-discrepancy
-sequences</a> exist to beat $1/\sqrt n$. I like it because one formula
+averages along a random walk, and <a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a> exist to beat $1/\sqrt n$. I like it because one formula
 for the error tells you in advance how much work an answer will cost.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -63,7 +62,7 @@ $\sigma / \sqrt n$. The central limit theorem adds that for large $n$ the
 error is close to normally distributed. So
 $\bar f \pm 1.96\, s / \sqrt n$, with $s$ the sample standard deviation,
 is a $95\%$ confidence interval: it contains $\mu$ in $95\%$ of runs.
-<a href="../welford/index.html">Welford's algorithm</a> keeps $\bar f$ and
+<a href="../welford/index.html">Welford's Algorithm</a> keeps $\bar f$ and
 $s$ in one pass.</p>
 <p>For $\pi$, throw points into the unit square and count the fraction
 inside the quarter circle, which is $\pi / 4$. Five runs of $100{,}000$
@@ -74,11 +73,10 @@ a $95\%$ band should allow:</p>
 <p>The rate does not depend on the dimension, which is why Monte Carlo
 wins for integrals over many variables, where grids need
 exponentially many points. It also needs only a way to sample, not a
-formula. That is how <a href="../monte-carlo-tree-search/index.html">Monte
-Carlo tree search</a> rates a move by the mean result of random
+formula. That is how <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a> rates a move by the mean result of random
 playouts, and its $c\sqrt{\ln N / n}$ bonus is a confidence width of
-exactly this shape. A <a href="../morris-counter/index.html">Morris
-counter</a> is an unbiased estimator too, and averaging several cuts its
+exactly this shape. A Morris
+counter (<a href="../morris-counter/index.html">Morris Counters</a>) is an unbiased estimator too, and averaging several cuts its
 variance in the same way.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
@@ -124,7 +122,7 @@ means was $2.4$ wide for $n = 10$ and still $1.9$ wide for $n = 1{,}000$.
 Heavy tails are common in practice: file sizes, network flows and
 incomes. A few huge samples dominate the mean and the sample variance
 underestimates the truth, which is why
-<a href="../priority-sampling/index.html">priority sampling</a> samples
+<a href="../priority-sampling/index.html">Priority Sampling</a> samples
 large items with certainty. Samples that are not independent, such as
 the steps of a Markov chain, have a larger error than $\sigma / \sqrt n$,
 and confidence intervals must use the effective number of independent

@@ -27,5 +27,13 @@ module.exports = (C, { R }) => {
     }
     let threw = false; try { C.garner([1, 1], [4, 6]); } catch (e) { threw = true; }
     ok(threw, 'non-coprime moduli are rejected');
-    return 'Gauss and Garner reconstruct 2000 random numbers from coprime residues; 12 primes below 2^26 multiply numbers of up to ' + (Mbig.toString().length - 1) + ' digits exactly';
+    const g = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+    // any moduli: the general solver against brute force, including contradictions
+    for (let t = 0; t < 1000; t++) {
+        const k = 1 + R(4), ms = Array.from({ length: k }, () => BigInt(1 + R(30))), rs = ms.map(m => BigInt(R(Number(m))));
+        const res = C.crt(rs, ms), L = ms.reduce((a, b) => a / g(a, b) * b);
+        let brute = null; for (let x = 0n; x < L; x++) if (ms.every((m, i) => x % m === rs[i])) { brute = x; break; }
+        ok(brute === null ? res === null : res && res[0] === brute && res[1] === L, 'crt ' + rs + ' mod ' + ms);
+    }
+    return 'Gauss and Garner reconstruct 2000 random numbers from coprime residues; the general solver matches brute force on 1000 systems with any moduli; 12 primes below 2^26 multiply numbers of up to ' + (Mbig.toString().length - 1) + ' digits exactly';
 };

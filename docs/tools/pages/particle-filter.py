@@ -13,7 +13,7 @@ Gordon, Salmond and Smith introduced the bootstrap filter in 1993, and
 the method now runs robot localisation (Monte Carlo localisation),
 object tracking in video and inference in nonlinear time series. I like
 it because it is
-<a href="../metropolis-hastings/index.html">Monte Carlo</a> sampling
+Monte Carlo (<a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>) sampling
 that keeps up with time: simulate, compare with what was seen, keep the
 plausible simulations.</p>
 

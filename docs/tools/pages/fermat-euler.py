@@ -8,10 +8,10 @@ $a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ coprime to $n$. Pierre de
 Fermat stated the first in a letter in 1640 without proof. Leonhard Euler
 proved it in 1736 and generalised it in 1763 with the function
 $\varphi$ that now bears his name. Together with
-<a href="../binary-exponentiation/index.html">binary exponentiation</a>
+<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
 they are the arithmetic behind much of the cryptography and number
-theory on this site. <a href="../modular-inverse/index.html">Modular
-inverses</a> are $a^{p-2}$, the <a href="../miller-rabin/index.html">Miller-Rabin</a>
+theory on this site. Modular
+inverses (<a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>) are $a^{p-2}$, the Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>)
 test starts from Fermat's congruence, RSA decrypts because of Euler's,
 and Shamir's secret sharing and X25519 divide by the same trick. I like
 the theorem because its proof is a single observation about multiplying
@@ -49,8 +49,8 @@ $2$ groups of $3$. With $4$ beads, which is not prime, the alternating string co
 back after $2$ steps, and the $14$ strings do not split evenly:</p>
 <img src="img/necklaces.svg" alt="left: with 3 beads in 2 colours, the 6 two-colour strings form 2 rotation groups of exactly 3, and the 2 one-colour strings are set aside; right: with 4 beads, the 14 two-colour strings form groups of 4, 4, 4 and 2, because the alternating string repeats after 2 rotations, so 4 does not divide 14" style="display: block; width: 90%; margin: 2em auto;"/>
 <p>Dividing by $a$ gives $a^{p-1} \equiv 1$ when $p$ does not divide $a$. Counting
-the groups instead of the strings is <a href="../burnside/index.html">Burnside's
-lemma</a>: there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
+the groups instead of the strings is Burnside's
+lemma (<a href="../burnside/index.html">Burnside’s Lemma and Pólya Counting</a>): there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
 
 <h3 id="adding-up-phi">Adding Up φ</h3>
 <p>Euler's function has a property that a row of fractions makes plain:

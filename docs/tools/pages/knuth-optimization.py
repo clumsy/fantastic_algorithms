@@ -9,12 +9,12 @@ from $O(n^3)$ to $O(n^2)$. Choosing how to split an interval is the
 expensive part, and when the cost $C$ behaves well, the best split of
 $[i, j]$ lies between the best splits of $[i, j - 1]$ and $[i + 1, j]$,
 so each interval only has to try a few. Knuth found it in 1971 for
-<a href="../optimal-bst/index.html">optimal binary search trees</a>, and
+<a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>, and
 Frances Yao showed in 1980 when it works in general. Merging piles of
 stones, optimal alphabetic codes and breaking a string at given points all
 fit. It is the interval relative of the
-<a href="../divide-and-conquer-dp/index.html">divide and conquer
-optimisation</a>. I like it because a bound that sounds too good to save
+divide and conquer
+optimisation (<a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a>). I like it because a bound that sounds too good to save
 much, one window per cell, adds up to a whole factor of $n$.</p>
 
 <h3 id="merging-piles">Merging Piles</h3>

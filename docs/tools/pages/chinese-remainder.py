@@ -19,10 +19,10 @@ hardware. The theorem is in Sunzi's <em>Mathematical Classic</em> from
 the third to fifth century; Garner published his algorithm in 1959. I
 like it because a number can be taken apart into pieces that do not
 interact at all, and put back together exactly.</p>
-<p>The post on <a href="../extended-euclid/index.html">extended Euclid</a>
-solves a system of congruences with any moduli, coprime or not. This one
-is about the representation itself: computing in residues, and getting
-the number back.</p>
+<p>Moduli that share a factor need one more step, which the last
+section adds: a system then has a solution only when the remainders
+agree on the shared factor, and it is unique modulo the least common
+multiple.</p>
 
 <h3 id="counting-in-two-clocks">Counting in Two Clocks</h3>
 <p>Count $0, 1, 2, \dots$ and write each number in a grid by its
@@ -72,6 +72,33 @@ only one that needs big numbers. With twelve primes just below $2^{26}$
 the product $M$ has $94$ digits, enough for exact products of numbers
 up to $46$ digits each.</p>
 
+<h3 id="any-moduli">Any Moduli</h3>
+<p>Two congruences
+$$x \equiv r_1 \pmod{m_1} \tag{1}$$
+$$x \equiv r_2 \pmod{m_2} \tag{2}$$
+have a common solution exactly when $r_1 \equiv r_2 \pmod g$ for
+$g = \gcd(m_1, m_2)$, and it is unique modulo $\text{lcm}(m_1, m_2)$. To
+find it, read (1) as "$x$ is $r_1$ plus some multiple of $m_1$":
+$$x = r_1 + m_1 t \quad \text{for an integer } t. \tag{3}$$
+Putting (3) into (2) gives $r_1 + m_1 t \equiv r_2 \pmod{m_2}$, and
+subtracting $r_1$ from both sides leaves one congruence in the single
+unknown $t$:
+$$m_1 t \equiv r_2 - r_1 \pmod{m_2}. \tag{4}$$
+Both $m_1 t$ and $m_2$ are multiples of $g$, so (4) can only hold if $g$
+divides $r_2 - r_1$, which is the condition above. Dividing (4) through by
+$g$ gives $\frac{m_1}{g} t \equiv \frac{r_2 - r_1}{g} \pmod{\frac{m_2}{g}}$,
+where $m_1 / g$ and $m_2 / g$ are coprime. So $m_1 / g$ has an inverse
+modulo $m_2 / g$, which
+<a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>
+provides, and multiplying
+by it gives $t$. Putting $t$ back into (3) gives $x$. For
+$x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$, (4) is $3t \equiv 1 \pmod 5$,
+so $t = 2$ and $x = 2 + 3 \cdot 2 = 8$.
+Folding the congruences in one at a time, each into the solution of
+the ones before, solves any number of them, with coprime moduli or not. The puzzle in Sunzi's
+<em>Mathematical Classic</em> asks for a number with remainders $2, 3,
+2$ modulo $3, 5, 7$; the answer is $23$, modulo $105$.</p>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>garner(r[1..k], m[1..k]) {            # m pairwise coprime
   for i in 1 .. k {
@@ -81,11 +108,21 @@ up to $46$ digits each.</p>
   }
   return v[1] + v[2] * m[1] + v[3] * m[1] * m[2] + ...
 }
+
+crt(r[1..k], m[1..k]) {               # any moduli; none when two congruences contradict
+  x <- 0; M <- 1
+  for i in 1 .. k {
+    (g, p, _) <- <a href="../extended-euclid/index.html">extended_gcd</a>(M, m[i])     # M * p = g (mod m[i])
+    if (r[i] - x) mod g != 0: return none
+    x <- x + M * ((r[i] - x) / g * p mod (m[i] / g)); M <- M / g * m[i]
+  }
+  return x mod M                      # unique modulo M = lcm(m[1..k])
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Enter residues and coprime moduli to see Garner's digits and the
-number they make, or multiply two numbers through their residues modulo
+<p>Enter congruences to see Garner's digits and the number they make
+(moduli that share a factor go through the general solver instead), or multiply two numbers through their residues modulo
 twelve primes just below $2^{26}$: each prime's product is computed
 alone, and Garner puts the answer back together.</p>
 '''
@@ -97,7 +134,12 @@ function crSolve() {
         const pairs = document.getElementById('crin').value.split(',').map(s => s.trim()).filter(Boolean).map(s => s.split(/\s*mod\s*/).map(Number));
         if (!pairs.length || pairs.some(p => p.length !== 2 || !Number.isInteger(p[0]) || !Number.isInteger(p[1]) || p[1] < 2 || p[1] > 2 ** 26)) throw new Error('write residue mod modulus pairs, separated by commas, with moduli from 2 to 2^26');
         const rs = pairs.map(p => p[0]), ms = pairs.map(p => p[1]), gcd = (x, y) => y ? gcd(y, x % y) : x;
-        for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) if (gcd(ms[i], ms[j]) > 1) throw new Error(ms[i] + ' and ' + ms[j] + ' share the factor ' + gcd(ms[i], ms[j]) + ': Garner needs pairwise coprime moduli (the extended Euclid post solves the general case)');
+        for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) if (gcd(ms[i], ms[j]) > 1) {
+            const r = crt(rs, ms), f = gcd(ms[i], ms[j]);
+            out.innerHTML = '<p>' + ms[i] + ' and ' + ms[j] + ' share the factor ' + f + ', so Garner does not apply; folding the congruences in one at a time: ' +
+                (r ? 'x ≡ <b>' + r[0] + '</b> (mod ' + r[1] + '), the least common multiple of the moduli.' : 'no solution, two of the congruences disagree on a shared factor.') + '</p>';
+            return;
+        }
         const g = garner(rs, ms), gauss = crtGauss(rs, ms);
         let rows = '<table class="crtab"><tr><th>i</th><th>r</th><th>m</th><th>digit v</th><th>radix</th></tr>';
         let w = 1n;
@@ -134,5 +176,6 @@ demo_html = r'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1109/TEC.1959.5219515">The Residue Number System</a> - Garner (1959).</li>',
  '<li>The Art of Computer Programming, Volume 2, section 4.3.2 - Knuth, modular arithmetic and the mixed-radix conversion.</li>',
+ '<li><a rel="external" href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem">Chinese remainder theorem</a> - Wikipedia, with Sunzi\'s problem and the history.</li>',
 ]
 page('chinese-remainder/index.html', 'The Chinese Remainder Theorem', body, 'cores/chinese-remainder.js', demo_js, demo_html, 'crSolve(); crMultiply();', further)

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Extended Euclid and the Chinese Remainder Theorem</title>
+    <title>The Extended Euclidean Algorithm</title>
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
@@ -28,26 +28,25 @@ MathJax = {
       <nav class="home"><a href="../index.html">← All posts</a></nav>
       <div id="content">
 <article>
-    <h1>Extended Euclid and the Chinese Remainder Theorem</h1>
+    <h1>The Extended Euclidean Algorithm</h1>
     <!-- reading --><p class="reading-order">Leads to: <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>, <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, <a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued Fractions</a>. <a href="../reading-paths.html#extended-euclid">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the extended Euclidean algorithm, which finds the
 greatest common divisor $g$ of two integers $a$ and $b$ together with
-integers $x$ and $y$ such that $ax + by = g$, and the two things it is
-mostly used for: inverses modulo $m$, and the Chinese remainder theorem,
-which solves several congruences at once. Euclid's algorithm needs
-$O(\log \min(a, b))$ divisions, and keeping track of the coefficients
-costs nothing more. Modular inverses are how RSA computes its private
-key, and the Chinese remainder theorem is how it speeds up decryption
-and how big-number libraries multiply by working modulo several small
-primes. I'm fond of it because every remainder the algorithm computes is
+integers $x$ and $y$ such that $ax + by = g$, and what it is mostly used
+for: inverses modulo $m$. Euclid's algorithm needs $O(\log \min(a, b))$
+divisions, and keeping track of the coefficients costs nothing more.
+Modular inverses are how RSA computes its private key, and they are the
+step that solves a system of congruences, as
+<a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>
+shows. I'm fond of it because every remainder the algorithm computes is
 already written as a combination of $a$ and $b$; the algorithm only has
 to remember how.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Euclid's algorithm keeps subtracting multiples of the smaller number from the larger. Every number it produces is therefore some multiple of <span class="maths"><var>a</var></span> plus some multiple of <span class="maths"><var>b</var></span>, and if you carry those two multipliers along, the gcd at the end comes with them. When the gcd is 1, the multiplier of <span class="maths"><var>a</var></span> is its inverse modulo <span class="maths"><var>b</var></span>, and inverses are exactly what is needed to glue two congruences into one.</p>
+<p data-cue="0">Euclid's algorithm keeps subtracting multiples of the smaller number from the larger. Every number it produces is therefore some multiple of <span class="maths"><var>a</var></span> plus some multiple of <span class="maths"><var>b</var></span>, and if you carry those two multipliers along, the gcd at the end comes with them. When the gcd is 1, the multiplier of <span class="maths"><var>a</var></span> is its inverse modulo <span class="maths"><var>b</var></span>.</p>
 
 <h3 id="bezout-coefficients">Bézout Coefficients</h3>
 <p>Euclid's algorithm replaces the pair $(a, b)$ with $(b, a \bmod b)$
@@ -82,38 +81,9 @@ version famous in 1995:</p>
 <p>If $\gcd(a, m) = 1$, the coefficients give $ax + my = 1$, so $ax
 \equiv 1 \pmod m$ and $x \bmod m$ is the inverse of $a$; if the gcd is
 larger, $a$ has no inverse modulo $m$. This is how RSA's private exponent
-is computed. The <a href="../modular-inverse/index.html">modular
-inverses</a> post covers the alternatives: Fermat's $a^{m-2}$ for a prime
+is computed. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> covers the alternatives: Fermat's $a^{m-2}$ for a prime
 $m$, Montgomery's trick for many inverses at once, and tables of inverses
 and inverse factorials.</p>
-
-<h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
-<p data-cue="1">Two congruences
-$$x \equiv r_1 \pmod{m_1} \tag{1}$$
-$$x \equiv r_2 \pmod{m_2} \tag{2}$$
-have a common solution exactly when $r_1 \equiv r_2 \pmod g$ for
-$g = \gcd(m_1, m_2)$, and it is unique modulo $\text{lcm}(m_1, m_2)$. To
-find it, read (1) as "$x$ is $r_1$ plus some multiple of $m_1$":
-$$x = r_1 + m_1 t \quad \text{for an integer } t. \tag{3}$$
-Putting (3) into (2) gives $r_1 + m_1 t \equiv r_2 \pmod{m_2}$, and
-subtracting $r_1$ from both sides leaves one congruence in the single
-unknown $t$:
-$$m_1 t \equiv r_2 - r_1 \pmod{m_2}. \tag{4}$$
-Both $m_1 t$ and $m_2$ are multiples of $g$, so (4) can only hold if $g$
-divides $r_2 - r_1$, which is the condition above. Dividing (4) through by
-$g$ gives $\frac{m_1}{g} t \equiv \frac{r_2 - r_1}{g} \pmod{\frac{m_2}{g}}$,
-where $m_1 / g$ and $m_2 / g$ are coprime. So $m_1 / g$ has an inverse
-modulo $m_2 / g$, which the extended algorithm provides, and multiplying
-by it gives $t$. Putting $t$ back into (3) gives $x$. For
-$x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$, (4) is $3t \equiv 1 \pmod 5$,
-so $t = 2$ and $x = 2 + 3 \cdot 2 = 8$.
-Folding the congruences in one at a time solves any number of
-them, with coprime moduli or not. The puzzle in Sunzi's
-<em>Mathematical Classic</em> asks for a number with remainders $2, 3,
-2$ modulo $3, 5, 7$; the answer is $23$, modulo $105$. When the moduli
-are pairwise coprime, a number can also be computed entirely in
-residues and rebuilt at the end; the <a href="../chinese-remainder/index.html">Chinese
-remainder theorem</a> post does that with Garner's algorithm.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">extended_gcd</span>(a, b) {
@@ -125,34 +95,24 @@ remainder theorem</a> post does that with Garner's algorithm.</p>
   <span class="tk-kw">return</span> (r0, x0, y0)                     <span class="tk-com"># a x0 + b y0 = r0 = gcd(a, b)</span>
 }
 
-<span class="tk-fn">crt</span>([r_i], [m_i]) {
-  x <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; M <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> (r, m) {
-    (g, p, _) <span class="tk-op">&lt;-</span> <span class="tk-fn">extended_gcd</span>(M, m)
-    <span class="tk-kw">if</span> (r - x) mod g <span class="tk-op">!=</span> <span class="tk-num">0</span> <span class="tk-kw">then</span> <span class="tk-kw">return</span> none
-    x <span class="tk-op">&lt;-</span> x + M * ((r - x) / g * p mod (m / g)); M <span class="tk-op">&lt;-</span> <span class="tk-fn">lcm</span>(M, m)
-  }
-  <span class="tk-kw">return</span> x mod M
-}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log \min(a, b))$ steps" data-memory="$O(1)$ numbers">
-<li><strong>Time:</strong> $O(\log \min(a, b))$ division steps, at most about $\log_\varphi \min(a, b)$ by Lamé's theorem, each on numbers of the inputs' size. The Chinese remainder theorem for $k$ congruences takes $k$ such runs.</li>
+<li><strong>Time:</strong> $O(\log \min(a, b))$ division steps, at most about $\log_\varphi \min(a, b)$ by Lamé's theorem, each on numbers of the inputs' size.</li>
 <li><strong>Memory:</strong> $O(1)$ numbers: the last two remainders and coefficients, each no larger than the inputs.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
 <p>Enter two integers of any size to see the steps and the
-coefficients, and a list of congruences <code>r mod m</code> to solve
-them together.</p>
+coefficients.</p>
 
 <script>
 
 // BEGIN core
 // The extended Euclidean algorithm: gcd(a, b) together with x, y such that
-// a x + b y = gcd(a, b), and from it modular inverses and the Chinese remainder
-// theorem. BigInt throughout, so the numbers can be as large as you like.
+// a x + b y = gcd(a, b), and from it modular inverses. BigInt throughout, so the
+// numbers can be as large as you like.
 const babs = x => (x < 0n ? -x : x);
 const bmod = (a, m) => ((a % m) + m) % m;
 
@@ -174,21 +134,6 @@ function modInverse(a, m) {                      // a^-1 mod m, or null when gcd
     return g === 1n ? bmod(x, m) : null;
 }
 
-// x = r_i (mod m_i) for all i; the moduli need not be coprime. Returns [x, M] with
-// 0 <= x < M = lcm of the moduli, or null when the congruences contradict each other.
-function crt(residues, moduli) {
-    let x = 0n, M = 1n;
-    for (let i = 0; i < moduli.length; i++) {
-        const r = bmod(residues[i], moduli[i]), m = moduli[i];
-        const [g, p] = extendedGcd(M, m);         // M p = g (mod m)
-        if ((r - x) % g !== 0n) return null;
-        const t = bmod((r - x) / g * p, m / g);   // the step that fixes the new congruence
-        x = x + M * t;
-        M = M / g * m;
-        x = bmod(x, M);
-    }
-    return [x, M];
-}
 // END core
 
 function escapeHtml(s) {
@@ -205,15 +150,6 @@ function euRun() {
     out.innerHTML = '<p style="word-break: break-all;">gcd = <b>' + g + '</b> = (' + a + ') · (' + x + ') + (' + b + ') · (' + y + '), after ' + Math.max(0, steps.length - 2) + ' division steps.</p>' +
         '<table class="trace" style="word-break: break-all;"><tr><th>r</th><th>q</th><th>x</th><th>y</th></tr>' + rows + '</table>';
 }
-function euCrt() {
-    const out = document.getElementById('crtout'), pairs = document.getElementById('crt').value.split(',').map(s => s.trim()).filter(Boolean).map(s => s.split(/\s*mod\s*|\s+/));
-    try {
-        const rs = pairs.map(p => BigInt(p[0])), ms = pairs.map(p => BigInt(p[1]));
-        if (!ms.length || ms.some(m => m < 1n)) throw 0;
-        const r = crt(rs, ms);
-        out.textContent = r ? 'x = ' + r[0] + ' (mod ' + r[1] + ')' : 'No solution: two of the congruences contradict each other.';
-    } catch (e) { out.textContent = 'Enter congruences like "2 mod 3, 3 mod 5".'; }
-}
 
 </script>
 <div id="demo">
@@ -221,18 +157,15 @@ function euCrt() {
   <label>b <input type="text" id="eub" value="46" size="24" oninput="euRun()" /></label>
   <button onClick="document.getElementById('eua').value = '359579325206583560961765665172189099052367214309267232255589801'; document.getElementById('eub').value = '222232244629420445529739893461909967206666939096499764990979600'; euRun()">Fibonacci worst case</button>
   <div id="euout"></div>
-  <label>congruences <input type="text" id="crt" value="2 mod 3, 3 mod 5, 2 mod 7" size="36" oninput="euCrt()" /></label>
-  <p id="crtout"></p>
 </div>
 <script>
-euRun(); euCrt();
+euRun();
 </script>
 <br />
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm">Extended Euclidean algorithm</a> - Wikipedia, with the table method and polynomial version.</li>
-<li><a rel="external" href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem">Chinese remainder theorem</a> - Wikipedia, with Sunzi's problem and the history.</li>
 <li><a href="../pollard-rho/index.html">Pollard's Rho</a> - finding factors with gcds of differences.</li>
 <li class="related"><a href="../binary-exponentiation/index.html">Binary Exponentiation</a> - the other workhorse of modular arithmetic.</li>
 <li class="related"><a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued Fractions</a> - the quotients of Euclid's algorithm as a continued fraction.</li>
@@ -242,7 +175,6 @@ euRun(); euCrt();
     </div>
 <aside class="cues" hidden>
 <figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="52.0" y="12.0" font-size="12" text-anchor="middle" fill="gray">r</text><text x="110.0" y="12.0" font-size="12" text-anchor="middle" fill="blue">× 240</text><text x="170.0" y="12.0" font-size="12" text-anchor="middle" fill="darkgreen">× 46</text><text x="52.0" y="30.0" font-size="12" text-anchor="middle">240</text><text x="110.0" y="30.0" font-size="12" text-anchor="middle" fill="blue">1</text><text x="170.0" y="30.0" font-size="12" text-anchor="middle" fill="darkgreen">0</text><text x="52.0" y="47.0" font-size="12" text-anchor="middle">46</text><text x="110.0" y="47.0" font-size="12" text-anchor="middle" fill="blue">0</text><text x="170.0" y="47.0" font-size="12" text-anchor="middle" fill="darkgreen">1</text><text x="52.0" y="64.0" font-size="12" text-anchor="middle">10</text><text x="110.0" y="64.0" font-size="12" text-anchor="middle" fill="blue">1</text><text x="170.0" y="64.0" font-size="12" text-anchor="middle" fill="darkgreen">-5</text><text x="52.0" y="81.0" font-size="12" text-anchor="middle">6</text><text x="110.0" y="81.0" font-size="12" text-anchor="middle" fill="blue">-4</text><text x="170.0" y="81.0" font-size="12" text-anchor="middle" fill="darkgreen">21</text><text x="52.0" y="98.0" font-size="12" text-anchor="middle">4</text><text x="110.0" y="98.0" font-size="12" text-anchor="middle" fill="blue">5</text><text x="170.0" y="98.0" font-size="12" text-anchor="middle" fill="darkgreen">-26</text><text x="52.0" y="115.0" font-size="12" text-anchor="middle" fill="red">2</text><text x="110.0" y="115.0" font-size="12" text-anchor="middle" fill="blue">-9</text><text x="170.0" y="115.0" font-size="12" text-anchor="middle" fill="darkgreen">47</text></svg><figcaption>$\gcd(240, 46)$: each remainder is a combination of $240$ and $46$, down to $2 = -9 \cdot 240 + 47 \cdot 46$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-chinese-remainder-theorem"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="14.0" y1="70.0" x2="210.0" y2="70.0" stroke="#999999" stroke-width="1"/><line x1="14.0" y1="67.0" x2="14.0" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="21.6" y1="67.0" x2="21.6" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="29.2" y1="67.0" x2="29.2" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="36.8" y1="67.0" x2="36.8" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="44.4" y1="67.0" x2="44.4" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="52.0" y1="67.0" x2="52.0" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="59.6" y1="67.0" x2="59.6" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="67.2" y1="67.0" x2="67.2" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="74.8" y1="67.0" x2="74.8" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="82.4" y1="67.0" x2="82.4" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="90.0" y1="67.0" x2="90.0" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="97.6" y1="67.0" x2="97.6" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="105.2" y1="67.0" x2="105.2" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="112.8" y1="67.0" x2="112.8" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="120.4" y1="67.0" x2="120.4" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="128.0" y1="67.0" x2="128.0" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="135.6" y1="67.0" x2="135.6" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="143.2" y1="67.0" x2="143.2" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="150.8" y1="67.0" x2="150.8" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="158.4" y1="67.0" x2="158.4" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="166.0" y1="67.0" x2="166.0" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="173.6" y1="67.0" x2="173.6" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="181.2" y1="67.0" x2="181.2" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="188.8" y1="67.0" x2="188.8" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="196.4" y1="67.0" x2="196.4" y2="73.0" stroke="#cccccc" stroke-width="1"/><line x1="204.0" y1="67.0" x2="204.0" y2="73.0" stroke="#cccccc" stroke-width="1"/><circle cx="29.2" cy="30.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="59.6" cy="30.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="90.0" cy="30.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="120.4" cy="30.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="150.8" cy="30.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="181.2" cy="30.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="44.4" cy="50.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="90.0" cy="50.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="135.6" cy="50.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="181.2" cy="50.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><line x1="90.0" y1="22.0" x2="90.0" y2="70.0" stroke="red" stroke-width="1.4" stroke-dasharray="4 3"/><text x="90.0" y="86.0" font-size="12" text-anchor="middle" fill="red">10</text><line x1="181.2" y1="22.0" x2="181.2" y2="70.0" stroke="red" stroke-width="1.4" stroke-dasharray="4 3"/><text x="181.2" y="86.0" font-size="12" text-anchor="middle" fill="red">22</text><text x="212.0" y="34.0" font-size="12" text-anchor="end" fill="blue">≡2 (4)</text><text x="212.0" y="54.0" font-size="12" text-anchor="end" fill="darkgreen">≡4 (6)</text></svg><figcaption>$x \equiv 2 \pmod 4$ and $x \equiv 4 \pmod 6$: $2 \equiv 4 \pmod 2$, so they meet, at $10$ and then every $\text{lcm} = 12$.</figcaption></figure>
 </aside>
 </article>
       </div>

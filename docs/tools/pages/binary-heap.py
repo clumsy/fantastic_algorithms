@@ -8,10 +8,8 @@ $O(1)$. It is a complete binary tree stored in a plain array, with no
 pointers. J. W. J. Williams introduced it in 1964 as part of heapsort,
 and Robert Floyd showed the same year that a heap can be built from $n$
 items in linear time. Many posts on this site use one: to merge the
-lightest trees in <a href="../huffman-coding/index.html">Huffman
-coding</a>, to keep the best $k$ keys in <a href="../weighted-reservoir/index.html">weighted
-reservoir sampling</a>, to order timers before
-<a href="../timing-wheels/index.html">timing wheels</a> replace it. I like
+lightest trees in <a href="../huffman-coding/index.html">Huffman Coding</a>, to keep the best $k$ keys in <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>, to order timers before
+timing wheels (<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a>) replace it. I like
 it because the whole tree structure is two lines of index arithmetic.</p>
 
 <h3 id="the-array-layout">The Array Layout</h3>
@@ -60,24 +58,21 @@ $O(n \log n)$ in the worst case with $O(1)$ extra memory, but it is not
 stable, and it jumps around memory more than quicksort does.</li>
 <li><em>The $k$ largest of a stream</em>: a min-heap of size $k$ holds
 the best $k$ so far, and its root is the one a new item must beat,
-$O(n \log k)$ in all. <a href="../weighted-reservoir/index.html">Weighted
-reservoir sampling</a> and <a href="../priority-sampling/index.html">priority
-sampling</a> do exactly this with random keys.</li>
+$O(n \log k)$ in all. <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a> and <a href="../priority-sampling/index.html">Priority Sampling</a> do exactly this with random keys.</li>
 <li><em>Repeatedly taking the smallest</em>: Huffman coding merges the
-two lightest trees and inserts the result. <a href="../prufer-code/index.html">Prüfer
-codes</a> repeatedly remove the smallest leaf.</li>
+two lightest trees and inserts the result. <a href="../prufer-code/index.html">Prüfer Codes</a> repeatedly remove the smallest leaf.</li>
 <li><em>Decrease-key</em>: Dijkstra's and Prim's algorithms lower the
 key of an item already in the queue. An <em>indexed heap</em> keeps
 each item's position in the array, so the item can be found and sifted
 up in $O(\log n)$. The demo's code includes one.</li>
 </ul>
 <p>A binary heap cannot merge two heaps faster than rebuilding,
-$O(n)$. <a href="../skew-heap/index.html">Skew heaps</a> are a
+$O(n)$. <a href="../skew-heap/index.html">Skew Heaps</a> are a
 pointer-based heap that melds in $O(\log n)$ amortised time. In a
-<a href="../treap/index.html">treap</a> the same heap property holds on
+treap (<a href="../treap/index.html">Treaps</a>) the same heap property holds on
 random priorities while the keys form a search tree. With millions of
-timers, most of them cancelled, <a href="../timing-wheels/index.html">timing
-wheels</a> beat a heap's $O(\log n)$ per operation.</p>
+timers, most of them cancelled, timing
+wheels (<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a>) beat a heap's $O(\log n)$ per operation.</p>
 <p>The demo's code matched a sorted array on $80{,}000$ random pushes
 and pops. Heapify, max-heaps, heapsort and the top $k$ were checked on
 $300$ random arrays, and the indexed heap's decrease-key and remove

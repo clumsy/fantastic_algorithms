@@ -3,7 +3,7 @@ from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the circle computations that contest notebooks and geometry libraries carry next to
-the line tests of the <a href="../dot-and-cross/index.html">dot and cross products</a> post: where a circle
+the line tests of <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>: where a circle
 meets a line, where two circles meet, the tangent lines from a point and the common tangents of two circles,
 and two areas, the lens two circles share and the part of a circle inside a polygon. Each one comes down to a
 right triangle. Drop a perpendicular from the centre, and Pythagoras says how far the answer lies from its
@@ -52,7 +52,7 @@ other.</p>
 A segment of a circle of radius $r$ with half-angle $\alpha$ has area $r^2(\alpha - \sin\alpha\cos\alpha)$, and
 the law of cosines gives $\cos\alpha_1 = (d^2 + r_1^2 - r_2^2)/(2 d r_1)$.</p>
 <p>The part of a circle inside a polygon is a sum over the edges, like the
-<a href="../polygon-area/index.html">shoelace formula</a>. The shoelace formula adds the signed area of the
+shoelace formula (<a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>). The shoelace formula adds the signed area of the
 triangle from the origin to each edge; here, put the origin at the centre and add the signed area the disc
 shares with each triangle $(c, p, q)$. Edges entirely outside the circle contribute a sector,
 $\tfrac12 r^2 \theta$ for the angle $\theta$ the edge spans. An edge that cuts the circle contributes a sector, then a

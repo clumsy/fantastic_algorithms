@@ -328,6 +328,23 @@ def ff_twopass():
     return pic(*out, h=10 + 3 * s + 6)
 
 
+
+# ---------------------------------------------------------------- Chinese remainder theorem, any moduli
+def cr_any():
+    X = lambda v: 14 + v * 7.6
+    assert [x for x in range(24) if x % 4 == 2 and x % 6 == 4] == [10, 22]
+    out = [L(14, 70, 210, 70, color="#999999", w=1)]
+    for v in range(0, 26):
+        out.append(L(X(v), 67, X(v), 73, color="#cccccc", w=1))
+    for v in range(2, 26, 4):
+        out.append(C(X(v), 30, 4, fill=B, stroke=B))
+    for v in range(4, 26, 6):
+        out.append(C(X(v), 50, 4, fill=G, stroke=G))
+    for v in (10, 22):
+        out.append(L(X(v), 22, X(v), 70, color=Rd, w=1.4, dash=True)); out.append(lab(X(v), 86, str(v), Rd))
+    out.append(lab(212, 34, "≡2 (4)", B, anchor="end")); out.append(lab(212, 54, "≡4 (6)", G, anchor="end"))
+    return pic(*out, h=92)
+
 CUES = {
 "polygon-operations": [
     ("the-centroid", po_centroid(), "The $4 \\times 3$ rectangle split into triangles from one point: their centroids weighted by area average to the centroid $(2, 1.5)$."),
@@ -396,5 +413,8 @@ CUES = {
 "flood-fill": [
     ("a-stack-of-pixels", ff_conn(), "A diagonal line of pixels: with four neighbours it is three separate regions, with eight it is one.", "Which pixels count as connected"),
     ("all-regions-at-once", ff_twopass(), "Two-pass labelling: the first pass gives provisional labels and records that $1$ and $3$ meet; union-find then merges them."),
+],
+"chinese-remainder": [
+    ("any-moduli", cr_any(), "$x \\equiv 2 \\pmod 4$ and $x \\equiv 4 \\pmod 6$: $2 \\equiv 4 \\pmod 2$, so they meet, at $10$ and then every $\\text{lcm} = 12$.", "Two congruences"),
 ],
 }

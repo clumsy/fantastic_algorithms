@@ -2,7 +2,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the number-theoretic transform (NTT), the <a href="../fft/index.html">fast Fourier transform</a>
+<p>This post describes the number-theoretic transform (NTT), <a href="../fft/index.html">The Fast Fourier Transform</a>
 done in arithmetic modulo a prime instead of with complex numbers, and the polynomial algorithms built on it: exact
 multiplication, power-series inverses by Newton's method, and division with remainder. The FFT multiplies polynomials
 in $O(n \log n)$, but its floating-point roots of unity round, and products of large coefficients come out wrong in the
@@ -25,7 +25,7 @@ multiply in about half a second.</p>
 
 <h3 id="newton-for-power-series">Newton for Power Series</h3>
 <p>Fast multiplication makes the other operations fast. The inverse of a power series $f$ with $f_0 \ne 0$, the $g$ with
-$f g \equiv 1 \pmod{x^n}$, follows from <a href="../newtons-method/index.html">Newton's method</a> applied to $1/g - f = 0$:
+$f g \equiv 1 \pmod{x^n}$, follows from <a href="../newtons-method/index.html">Newton's Method</a> applied to $1/g - f = 0$:
 $$g \leftarrow g\,(2 - f g) \bmod x^{2m}.$$
 If $g$ is right to $m$ terms, then $f g = 1 - h\, x^m$ for some series $h$. The new $g$ has
 $f \cdot g(2 - fg) = (1 - h x^m)(1 + h x^m) = 1 - h^2 x^{2m}$, so it is right to $2m$ terms: Newton's error
@@ -39,7 +39,7 @@ series, and from them fast counting of partitions, graphs and trees.</p>
 <p>A product modulo a prime that does not have the right form, or an exact product of integers, needs more. The coefficients
 of a product of two length-$n$ polynomials with entries below $M$ are below $n M^2$, which for $n = 10^5$ and $M = 10^9$ is about
 $2^{77}$. Compute the product modulo three NTT primes, $998{,}244{,}353$, $167{,}772{,}161$ and $469{,}762{,}049$, whose product is
-about $2^{88}$, and rebuild each coefficient with the <a href="../chinese-remainder/index.html">Chinese remainder theorem</a>.
+about $2^{88}$, and rebuild each coefficient with <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>.
 The demo's code does this for polynomials of $2{,}000$ terms with coefficients up to a million and checks the results
 against exact sums.</p>
 

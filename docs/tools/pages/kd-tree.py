@@ -31,7 +31,7 @@ at nearly the same distance from each other, and almost every plane is closer th
 On $20{,}000$ uniform points the demo's query visited $22$ nodes in $2$ dimensions, $72$ in $4$, $903$ in $8$, and $19{,}371$ in $16$, which
 is nearly all of them. A rule of thumb is that a $k$-d tree helps when $n$ is much larger than $2^k$. Beyond about $20$ dimensions,
 embeddings and image descriptors are searched approximately instead, with graphs of near neighbours, quantised cells from
-<a href="../k-means/index.html">$k$-means</a>, or locality-sensitive hashing, after reducing the dimension where possible.</p>
+$k$-means (<a href="../k-means/index.html">k-means and k-means++</a>), or locality-sensitive hashing, after reducing the dimension where possible.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>build(points, depth) {

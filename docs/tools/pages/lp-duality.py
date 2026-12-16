@@ -8,15 +8,12 @@ the original's and whose best value is exactly the original's optimum. A
 solution of the dual is a <em>certificate</em>. Anyone can check with one
 multiplication per entry that it proves the answer optimal, without
 trusting the solver. John von Neumann saw the idea in 1947 in a
-conversation with George Dantzig, who had just invented the
-<a href="../simplex/index.html">simplex method</a>, and Gale, Kuhn and
+conversation with George Dantzig, who had just invented <a href="../simplex/index.html">The Simplex Method</a>, and Gale, Kuhn and
 Tucker published the proof in 1951. Many algorithms on this site are
-duality in disguise. The <a href="../hungarian/index.html">Hungarian
-algorithm</a>'s potentials, the <a href="../auction-algorithm/index.html">auction
-algorithm</a>'s prices and the vertex and blossom prices of
-<a href="../weighted-matching/index.html">weighted matching</a> are dual
-solutions, and <a href="../multiplicative-weights/index.html">multiplicative
-weights</a> solves zero-sum games, whose minimax theorem is duality. I like
+duality in disguise. <a href="../hungarian/index.html">The Hungarian Algorithm</a>'s potentials, the auction
+algorithm (<a href="../auction-algorithm/index.html">Bertsekas' Auction Algorithm</a>)'s prices and the vertex and blossom prices of
+weighted matching (<a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a>) are dual
+solutions, and <a href="../multiplicative-weights/index.html">Multiplicative Weights</a> solves zero-sum games, whose minimax theorem is duality. I like
 it because it turns "no better solution exists" into something you can
 write down.</p>
 

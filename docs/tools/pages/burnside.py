@@ -43,7 +43,7 @@ $\gcd(j, d) = 1$, and there are $\varphi(d)$ such $j$ below $d$. So the sum over
 divisors $d$, and the count is $\frac{1}{n} \sum_{d \mid n} \varphi(d)\, k^{n/d}$.
 For a prime $n = p$ every rotation but the identity has one cycle, so the count
 is $(k^p - k)/p + k$; that it is a whole number is
-<a href="../fermat-euler/index.html#alternative-intuition">Fermat's little theorem</a>.
+Fermat's little theorem (<a href="../fermat-euler/index.html#alternative-intuition">Fermat's Little Theorem and Euler's Theorem</a>).
 Bracelets add the $n$ reflections. The $24$ rotations of a cube permute
 its $6$ faces with $6, 3, 4, 3, 2$ cycles in five kinds, and with $3$
 colours the count is $57$. The tests check all of these against

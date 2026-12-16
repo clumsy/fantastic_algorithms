@@ -41,8 +41,7 @@ length. For the Koch snowflake, axiom <code>F--F--F</code> and rule
 $F \to F{+}F{-}{-}F{+}F$ at $60°$, each generation multiplies the number of
 segments by $4$ and shrinks nothing, so the drawing is scaled to fit.
 The demo's code checked that the snowflake has $3 \cdot 4^n$ segments
-and closes up, that the L-system for the
-<a href="../hilbert-curve/index.html">Hilbert curve</a> visits every point
+and closes up, that the L-system for <a href="../hilbert-curve/index.html">The Hilbert Curve</a> visits every point
 of a $2^n \times 2^n$ grid once, that the dragon curve never draws an edge
 twice and ends at distance $2^{n/2}$ from its start, and that brackets
 restore the turtle exactly.</p>

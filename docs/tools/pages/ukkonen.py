@@ -14,8 +14,8 @@ McCreight (1976) built it in linear time first; Ukkonen's version of 1995
 reads the text left to right, one character at a time, which makes it the
 one usually taught. Genome search, data compression and plagiarism
 detection used suffix trees for decades; today
-<a href="../suffix-array/index.html">suffix arrays</a> and the
-<a href="../burrows-wheeler/index.html">FM-index</a> often replace them to
+suffix arrays (<a href="../suffix-array/index.html">Suffix Arrays and LCP</a>) and the
+FM-index (<a href="../burrows-wheeler/index.html">The Burrows-Wheeler Transform</a>) often replace them to
 save memory. I like it because three tricks, none of them deep, turn a
 quadratic structure into a linear one.</p>
 

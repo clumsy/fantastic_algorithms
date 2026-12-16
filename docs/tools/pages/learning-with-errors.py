@@ -3,7 +3,7 @@ from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes encryption from the <em>learning with errors</em> problem, the lattice-based kind that
-fully homomorphic encryption is built on. As with <a href="../paillier/index.html">Paillier</a>, anyone with
+fully homomorphic encryption is built on. As with Paillier (<a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a>), anyone with
 the public key can add ciphertexts and get an encryption of the sum without seeing any of the numbers. Here
 every ciphertext carries a small random error, every addition makes it larger, and decryption works while the
 error stays below a threshold. That error is what makes the scheme hard to break, for quantum computers too,

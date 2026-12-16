@@ -7,7 +7,7 @@ replicas can update at the same time, offline and without locks, and that always
 their updates. Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski named and characterised them in 2011, after
 the collaborative text structures of the 2000s. They are behind the offline editing of Apple Notes, the collaborative
 editing libraries Automerge and Yjs, and the counters and sets of Riak and Redis Enterprise.
-Where <a href="../vector-clocks/index.html">vector clocks</a> detect that two updates conflict, a CRDT is designed so that
+Where vector clocks (<a href="../vector-clocks/index.html">Lamport Clocks and Vector Clocks</a>) detect that two updates conflict, a CRDT is designed so that
 concurrent updates never conflict at all. I like them because the hard part of distributed systems, agreeing, is replaced by
 a bit of algebra that makes agreement unnecessary.</p>
 

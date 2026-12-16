@@ -35,7 +35,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes flood fill, the paint bucket of every drawing program: recolour the connected region of same-coloured pixels around a
 clicked pixel. It is graph search on the grid of pixels, with each pixel joined to its four or eight neighbours, so it is
-<a href="../bfs-dfs/index.html">breadth-first or depth-first search</a> in disguise; the scanline variant makes it fast by filling whole runs of a
+breadth-first or depth-first search (<a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a>) in disguise; the scanline variant makes it fast by filling whole runs of a
 row at once, and labelling all regions at once turns it into connected components. The same algorithm counts islands on a map, finds the
 cells of a game board a move reaches, segments objects in a binary image, and selects regions with the magic wand. I like it because the
 textbook version, a recursive function of four lines, is exactly the one that crashes on a large image, and the fix teaches how to turn recursion
@@ -63,7 +63,7 @@ demo's tests the scanline fill pushed $3{,}183$ runs where the pixel fill pushed
 <h3 id="all-regions-at-once">All Regions at Once</h3>
 <p data-cue="2">To label every region, filling from every unlabelled pixel works, but two passes are enough. The first pass goes row by row and gives each pixel
 the label of its upper or left neighbour of the same colour, or a new label; when both match with different labels, the two labels are the same
-region, which a <a href="../union-find/index.html">union-find</a> structure records. The second pass replaces every label by its union-find root.
+region, which a <a href="../union-find/index.html">Union-Find</a> structure records. The second pass replaces every label by its union-find root.
 This is how connected components are counted in image analysis, and it touches every pixel twice, whatever the shapes of the regions.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>

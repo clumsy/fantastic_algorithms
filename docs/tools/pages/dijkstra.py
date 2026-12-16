@@ -10,7 +10,7 @@ Dijkstra designed it in 1956, he later said in about twenty minutes at a
 café in Amsterdam, to show off a new computer by finding routes between
 Dutch cities, and published it in 1959. Route planners, network routing
 protocols such as OSPF, and many other algorithms are built on it. I like
-it because it is <a href="../bfs-dfs/index.html">breadth-first search</a>
+it because it is breadth-first search (<a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a>)
 with the queue replaced by a priority queue, and the proof that this is
 enough takes three lines.</p>
 
@@ -45,7 +45,7 @@ $s \to a$ of weight $2$, $s \to b$ of weight $3$ and $b \to a$ of weight $-2$,
 $a$ is settled at $2$ although $s, b, a$ costs $1$. The demo's code refuses
 negative weights. Bellman-Ford handles them in $O(VE)$, and Johnson's
 algorithm reweights the edges so that Dijkstra's algorithm can run
-afterwards, as <a href="../min-cost-flow/index.html">minimum-cost flow</a>
+afterwards, as <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>
 does with its potentials.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
@@ -62,7 +62,7 @@ undirected graphs:</p>
 
 <h3 id="the-priority-queue">The Priority Queue</h3>
 <p>The algorithm needs "take the smallest" and "lower a key". The usual
-implementation uses a <a href="../binary-heap/index.html">binary heap</a>
+implementation uses a binary heap (<a href="../binary-heap/index.html">Binary Heaps</a>)
 with <em>lazy deletion</em>: lowering $\text{dist}(v)$ just pushes a new
 entry $(\text{dist}(v), v)$. When an entry for an already settled vertex
 comes off the heap, it is stale and is skipped. The heap holds at most
@@ -77,7 +77,7 @@ heap at all.</p>
 be a plain queue, which is breadth-first search. With weights $0$ and $1$
 it can be a double-ended queue, which is <a href="../zero-one-bfs/index.html">0-1
 BFS</a>. With a good estimate of the distance left to a single target,
-<a href="../a-star/index.html">A*</a> settles vertices in order of distance
+A* (<a href="../a-star/index.html">A* Search</a>) settles vertices in order of distance
 so far plus the estimate, and expands far fewer of them.</p>
 <p>The demo's code, both the heap and the array version, matched
 Bellman-Ford on $1{,}500$ random directed and undirected graphs with zero

@@ -4,8 +4,7 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes retrograde analysis: solving a game completely by
 working backwards from the positions where it ends. Forward search, like
-minimax or <a href="../monte-carlo-tree-search/index.html">Monte Carlo
-tree search</a>, starts at the current position and looks ahead as far as
+minimax or <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a>, starts at the current position and looks ahead as far as
 it can afford; retrograde analysis labels <em>every</em> position as won,
 lost or drawn, with the number of moves to the end, once and for all.
 Bellman proposed it for chess and checkers in 1965, Ströhlein computed the

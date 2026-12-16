@@ -316,7 +316,7 @@ TEXT = {
  "Greedy set cover as written takes $O(k \\cdot N)$ for $k$ chosen sets and $N$ elements over all sets, and $O(N)$ with buckets by current gain; the matching vertex cover is $O(V + E)$, one pass over the edges.",
  "$O(n)$ for the covered flags and the chosen sets or vertices, besides the input."),
 "extended-euclid": (
- "$O(\\log \\min(a, b))$ division steps, at most about $\\log_\\varphi \\min(a, b)$ by Lam\u00e9's theorem, each on numbers of the inputs' size. The Chinese remainder theorem for $k$ congruences takes $k$ such runs.",
+ "$O(\\log \\min(a, b))$ division steps, at most about $\\log_\\varphi \\min(a, b)$ by Lam\u00e9's theorem, each on numbers of the inputs' size.",
  "$O(1)$ numbers: the last two remainders and coefficients, each no larger than the inputs."),
 "miller-rabin": (
  "$O(k \\log n)$ multiplications modulo $n$ for $k$ bases, one modular exponentiation each; that is $O(k \\log^3 n)$ bit operations with schoolbook multiplication.",

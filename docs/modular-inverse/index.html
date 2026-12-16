@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Modular Inverses and Montgomery’s Trick</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../extended-euclid/index.html">Extended Euclid and the Chinese Remainder Theorem</a>, for inverses from Bézout coefficients; <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a>, for Fermat inverses as a^(p−2). Leads to: <a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a>, <a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>, <a href="../catalan-numbers/index.html">Catalan Numbers</a>. <a href="../reading-paths.html#modular-inverse">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>, for inverses from Bézout coefficients; <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a>, for Fermat inverses as a^(p−2). Leads to: <a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a>, <a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>, <a href="../catalan-numbers/index.html">Catalan Numbers</a>. <a href="../reading-paths.html#modular-inverse">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -53,14 +53,12 @@ gets the rest by multiplying.</p>
 <p data-cue="0">Inverting a number modulo <span class="maths"><var>m</var></span> is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
-<p data-cue="1">The <a href="../extended-euclid/index.html">extended Euclidean
-algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
+<p data-cue="1">The <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
 $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
 modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
 theorem $a^{p-1} \equiv 1$ gives $a^{-1} = a^{p-2}$, computed by
-<a href="../binary-exponentiation/index.html">binary
-exponentiation</a> in about $2 \log_2 p$ multiplications. Euler's
+<a href="../binary-exponentiation/index.html">Binary Exponentiation</a> in about $2 \log_2 p$ multiplications. Euler's
 theorem extends that to $a^{\varphi(m) - 1}$ for any $m$, if $\varphi(m)$
 is known. Either way, an inversion costs tens to hundreds of times a
 multiplication.</p>

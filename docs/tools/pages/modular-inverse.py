@@ -19,14 +19,12 @@ with elliptic curves. I like it because it pays for one division and
 gets the rest by multiplying.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
-<p>The <a href="../extended-euclid/index.html">extended Euclidean
-algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
+<p>The <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
 $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
 modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
 theorem $a^{p-1} \equiv 1$ gives $a^{-1} = a^{p-2}$, computed by
-<a href="../binary-exponentiation/index.html">binary
-exponentiation</a> in about $2 \log_2 p$ multiplications. Euler's
+<a href="../binary-exponentiation/index.html">Binary Exponentiation</a> in about $2 \log_2 p$ multiplications. Euler's
 theorem extends that to $a^{\varphi(m) - 1}$ for any $m$, if $\varphi(m)$
 is known. Either way, an inversion costs tens to hundreds of times a
 multiplication.</p>

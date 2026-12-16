@@ -6,15 +6,15 @@ body = r'''
 block and then correct any $t$ wrong bytes in it, wherever they are, or
 fill in $2t$ bytes known to be lost. A scratch that wipes out a run of
 bits on a CD damages only a few bytes, so a byte-level code shrugs it
-off where a bit-level <a href="../hamming-codes/index.html">Hamming
-code</a> would give up. Irving Reed and Gustave Solomon published the
+off where a bit-level Hamming
+code (<a href="../hamming-codes/index.html">Hamming Codes</a>) would give up. Irving Reed and Gustave Solomon published the
 codes in 1960. Elwyn Berlekamp's 1968 decoder, which Massey recast as
-<a href="../berlekamp-massey/index.html">finding the shortest linear
-recurrence</a>, made them practical. They are in QR codes, CDs and DVDs,
+finding the shortest linear
+recurrence (<a href="../berlekamp-massey/index.html">Berlekamp-Massey</a>), made them practical. They are in QR codes, CDs and DVDs,
 RAID 6, DSL and the Voyager probes' downlink. I like them because they
 correct errors by the same polynomial facts that make
-<a href="../shamir-secret-sharing/index.html">Shamir's secret
-sharing</a> work.</p>
+Shamir's secret
+sharing (<a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>) work.</p>
 
 <h3 id="bytes-as-a-field">Bytes as a Field</h3>
 <p>The arithmetic is in GF$(256)$, the field with $256$ elements, one per

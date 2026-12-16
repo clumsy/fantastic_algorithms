@@ -80,8 +80,9 @@ a:hover, a:focus-visible {
     text-decoration: underline;
 }
 
-/* links to other posts in Further Reading start with the site's green puzzle piece (the favicon) */
-h3#further-reading + ul a[href^="../"]::before {
+/* links to other posts start with the site's green puzzle piece (the favicon), in the text and in
+   Further Reading; not in pseudocode, where the link is a function name */
+article a[href^="../"]:not(pre a)::before {
     content: "";
     display: inline-block;
     width: 0.85em;

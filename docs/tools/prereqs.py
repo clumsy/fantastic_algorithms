@@ -84,7 +84,7 @@ PREREQS = [
     ("biconnected-components", "tarjan-scc", "low-link values from a depth-first search"),
     # numbers
     ("stern-brocot", "extended-euclid", "the Euclidean algorithm, whose quotients are the continued fraction"),
-    ("chinese-remainder", "extended-euclid", "inverses from Bézout coefficients"),
+    ("chinese-remainder", "extended-euclid", "the Bézout coefficients that give every inverse and solve congruences with any moduli"),
     ("modular-inverse", "extended-euclid", "inverses from Bézout coefficients"),
     ("pollard-rho", "cycle-detection", "Floyd's tortoise and hare"),
     ("lucas-theorem", "chinese-remainder", "combining prime powers"),

@@ -28,21 +28,6 @@ def ee_table():
     return pic(*out, h=18 + len(rows_) * 17 + 4)
 
 
-def ee_crt():
-    X = lambda v: 14 + v * 7.6
-    out = [L(14, 70, 210, 70, color="#999999", w=1)]
-    for v in range(0, 26):
-        out.append(L(X(v), 67, X(v), 73, color="#cccccc", w=1))
-    for v in range(2, 26, 4):
-        out.append(C(X(v), 30, 4, fill=B, stroke=B))
-    for v in range(4, 26, 6):
-        out.append(C(X(v), 50, 4, fill=G, stroke=G))
-    for v in (10, 22):
-        out.append(L(X(v), 22, X(v), 70, color=Rd, w=1.4, dash=True)); out.append(lab(X(v), 86, str(v), Rd))
-    out.append(lab(212, 34, "≡2 (4)", B, anchor="end")); out.append(lab(212, 54, "≡4 (6)", G, anchor="end"))
-    return pic(*out, h=92)
-
-
 # ---------------------------------------------------------------- Miller-Rabin
 def mr_seq():
     n = 561; d, s = 560, 0
@@ -367,7 +352,6 @@ def hm_pop():
 CUES = {
 "extended-euclid": [
     ("intuition", ee_table(), "$\\gcd(240, 46)$: each remainder is a combination of $240$ and $46$, down to $2 = -9 \\cdot 240 + 47 \\cdot 46$."),
-    ("the-chinese-remainder-theorem", ee_crt(), "$x \\equiv 2 \\pmod 4$ and $x \\equiv 4 \\pmod 6$: $2 \\equiv 4 \\pmod 2$, so they meet, at $10$ and then every $\\text{lcm} = 12$.", "Two congruences"),
 ],
 "miller-rabin": [
     ("intuition", mr_seq(), "$561 - 1 = 35 \\cdot 2^4$: from $2^{35}$ the squares reach $1$ through $67$, a square root of $1$ other than $\\pm 1$, so $561$ is composite."),

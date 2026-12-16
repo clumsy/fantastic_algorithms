@@ -36,7 +36,7 @@ MathJax = {
 <p>This post describes the Haar wavelet transform, the simplest wavelet transform and the oldest, from Alfréd Haar's
 1910 paper. It replaces each pair of samples by their average and their difference, then does the same to the
 averages, and so on, until one number, the overall average, is left beside differences at every scale. Where the
-<a href="../discrete-cosine-transform/index.html">cosine transform</a> describes a signal by frequencies that span the
+cosine transform (<a href="../discrete-cosine-transform/index.html">The Discrete Cosine Transform</a>) describes a signal by frequencies that span the
 whole block, a Haar coefficient describes one place at one scale, so a sudden jump touches only the few coefficients
 whose places contain it. That makes it good for signals with edges: the FBI compresses fingerprints with wavelets,
 JPEG 2000 uses a smoother relative, and thresholding wavelet coefficients removes noise without blurring edges. It takes

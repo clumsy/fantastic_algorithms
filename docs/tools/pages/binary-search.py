@@ -39,11 +39,10 @@ position not less than $x$: where $x$ is, or where it would be inserted.
 With $p(i) = a[i] &gt; x$ it is <em>upper bound</em>, one past the last
 copy of $x$, and the difference of the two counts the copies. Both work
 with duplicates, which "return $mid$ when $a[mid] = x$" does not. Posts on
-this site use exactly these: <a href="../patience-sorting/index.html">patience
-sorting</a> finds the pile for each card by a lower bound over the pile
-tops, a <a href="../suffix-array/index.html">suffix array</a> finds a
+this site use exactly these: <a href="../patience-sorting/index.html">Patience Sorting</a> finds the pile for each card by a lower bound over the pile
+tops, a suffix array (<a href="../suffix-array/index.html">Suffix Arrays and LCP</a>) finds a
 pattern's occurrences as a range of sorted suffixes, and
-<a href="../point-in-convex-polygon/index.html">point in a convex polygon</a>
+point in a convex polygon (<a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a>)
 searches the wedges of a fan by angle.</p>
 
 <h3 id="searching-on-the-answer">Searching on the Answer</h3>

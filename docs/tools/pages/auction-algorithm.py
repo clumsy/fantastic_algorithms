@@ -5,8 +5,7 @@ body = r'''
 <p>This post describes Bertsekas' auction algorithm for the assignment
 problem: $n$ people, $n$ objects, a benefit $a_{ij}$ for giving object $j$
 to person $i$, and the task of choosing a one-to-one assignment with the
-largest total benefit. The <a href="../hungarian/index.html">Hungarian
-algorithm</a> solves it with potentials and augmenting paths in
+largest total benefit. <a href="../hungarian/index.html">The Hungarian Algorithm</a> solves it with potentials and augmenting paths in
 $O(n^3)$. The auction gets there by letting people bid: objects carry
 prices, everyone wants the object with the best benefit minus price, and
 outbid people bid again. It is simple, it parallelises naturally (all

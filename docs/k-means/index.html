@@ -62,7 +62,7 @@ proved that the expected cost of the seeding alone is within a factor $8(\ln k +
 iterations can only lower it.</p>
 <p data-cue="1">In the demo's tests, on $25$ random blobs, the $k$-means++ seeding before any iteration cost $2.7$ times the true clustering, against
 $22$ times for $k$ random points; after Lloyd's algorithm the ratios were $1.37$ and $4.67$. On points on a line, where clusters are
-runs of the sorted points and <a href="../divide-and-conquer-dp/index.html">dynamic programming</a> finds the exact optimum, the best of
+runs of the sorted points and dynamic programming (<a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a>) finds the exact optimum, the best of
 five $k$-means++ runs reached it in $75$ of $100$ cases. Finding the optimum in general is NP-hard, even in the plane, so restarts and
 better seeds are the practical answer.</p>
 

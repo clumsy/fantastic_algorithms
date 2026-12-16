@@ -15,7 +15,7 @@ three are greedy. Greedy algorithms are usually wrong, but here one short
 argument, the cut property, shows every one of them is right. The same trees
 give single-linkage clustering, a factor-2 approximation for the metric
 travelling salesman, and, with random weights, the contractions of
-<a href="../karger-min-cut/index.html">Karger's min cut</a>. I like the topic
+<a href="../karger-min-cut/index.html">Karger's Min Cut</a>. I like the topic
 because the three algorithms look so different and one argument covers them all.</p>
 
 <h3 id="the-cut-property">The Cut Property</h3>
@@ -40,15 +40,15 @@ makes the three algorithms return the same tree.</p>
 <h3 id="three-algorithms">Three Algorithms</h3>
 <ul>
 <li><em>Kruskal</em> sorts the edges by weight and takes each edge whose ends
-are not yet connected. A <a href="../union-find/index.html">union-find</a>
+are not yet connected. A <a href="../union-find/index.html">Union-Find</a>
 structure answers "already connected?" in near-constant time, so sorting
 dominates: $O(E \log E)$. It can stop once it has $V - 1$ edges. On the
 $100{,}000$-edge test graph it stopped after $86{,}617$ edges. Edges that come
 already sorted, or with small integer weights, make it nearly linear.</li>
 <li><em>Prim</em> starts at any vertex and repeatedly takes the lightest edge
-leaving the tree. It is <a href="../dijkstra/index.html">Dijkstra's</a> loop
+leaving the tree. It is Dijkstra's (<a href="../dijkstra/index.html">Dijkstra's Algorithm</a>) loop
 with the edge weight as the key in place of the distance from the source. With a
-<a href="../binary-heap/index.html">binary heap</a> holding the candidate edges
+binary heap (<a href="../binary-heap/index.html">Binary Heaps</a>) holding the candidate edges
 it runs in $O(E \log V)$. The code here uses lazy deletion: edges whose ends
 are both in the tree are discarded when popped. On a dense graph, an array of
 "cheapest edge to each outside vertex" scanned in full each step gives $O(V^2)$, the
@@ -78,7 +78,7 @@ a minimum one by a single swap. For each non-tree edge $(u, v)$, adding it and
 removing the heaviest tree edge on the tree path from $u$ to $v$ is a candidate.
 The best candidate wins. Walking the tree from every vertex gives the path maxima in $O(V^2)$.
 Binary lifting, as in the
-<a href="../lowest-common-ancestor/index.html">lowest common ancestor</a>
+<a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a>
 post, with the heaviest edge stored next to each jump, gives them in
 $O(\log V)$ per edge.</li>
 <li><em>Clustering</em>: run Kruskal and stop when $k$ fragments remain. The
@@ -86,7 +86,7 @@ result is single-linkage clustering, which maximises the smallest gap
 between clusters.</li>
 <li><em>Euclidean MST</em>: for points in the plane, the minimum tree of the
 complete graph uses only edges of the
-<a href="../delaunay/index.html">Delaunay triangulation</a>, at most $3n$
+<a href="../delaunay/index.html">Delaunay Triangulation</a>, at most $3n$
 of them, so $O(n \log n)$ in total.</li>
 <li><em>Travelling salesman</em>: for distances that obey the triangle
 inequality, walking around the minimum tree and skipping repeated cities gives

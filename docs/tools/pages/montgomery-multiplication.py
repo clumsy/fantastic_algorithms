@@ -5,8 +5,8 @@ body = r'''
 <p>This post describes Montgomery multiplication, which computes $a b \bmod n$ without dividing by $n$.
 Public-key cryptography is mostly modular multiplication. A 2048-bit
 <a href="../rsa/index.html">RSA</a> signature or a
-<a href="../diffie-hellman/index.html">Diffie-Hellman</a> exchange is about $3{,}000$ of them, and each
-<a href="../miller-rabin/index.html">Miller-Rabin</a> round is a full exponentiation. The multiplication
+Diffie-Hellman (<a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>) exchange is about $3{,}000$ of them, and each
+Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) round is a full exponentiation. The multiplication
 itself is cheap. Reducing the double-length product modulo $n$ is the slow part, because it needs a
 division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.
 Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
@@ -40,7 +40,7 @@ conditional subtraction finishes the job. For $n = 97$ and $R = 128$:</p>
 <img src="img/redc.svg" alt="a worked Montgomery product for n = 97, R = 128 and n prime = 95: 45 and 78 have Montgomery forms 37 and 90; their product t = 3330; m = 62; m n = 6014; t + m n = 9344, whose low 7 bits are zero; shifted right by 7 it is 73, which is 45 times 78 times 128 mod 97, and 73 times the inverse of R is 18 = 45 times 78 mod 97" style="display: block; width: 95%; margin: 2em auto;"/>
 <p>$n'$ needs no division either. If $x n \equiv 1 \pmod{2^j}$, write $n x = 1 + \delta 2^j$. Then
 $n \cdot x(2 - nx) = (1 + \delta 2^j)(1 - \delta 2^j) = 1 - \delta^2 2^{2j}$, so $x(2 - nx)$ is an inverse modulo
-$2^{2j}$. This is <a href="../newtons-method/index.html">Newton's method</a> for $1/n$ run on the 2-adic integers, and
+$2^{2j}$. This is <a href="../newtons-method/index.html">Newton's Method</a> for $1/n$ run on the 2-adic integers, and
 the number of correct bits doubles each step. Any odd $n$ is its own inverse modulo $8$, so $3$ correct
 bits double to $6$, $12$, $24$, and $2{,}048$ bits take $10$ steps.</p>
 
@@ -67,8 +67,7 @@ runs on $1{,}024$ to $4{,}096$ bits REDC was anywhere from $0.6$ to $1.7$ times 
 <li><em>Constant time</em>: the final conditional subtraction leaks timing. Constant-time code
 subtracts always and selects the result with a mask, or keeps values below $2n$ and skips it.</li>
 <li><em>Odd moduli only</em>: RSA moduli and the primes of Diffie-Hellman and elliptic curves are all
-odd. Even moduli are split into a power of two and an odd part, combined with the
-<a href="../chinese-remainder/index.html">Chinese remainder theorem</a>.</li>
+odd. Even moduli are split into a power of two and an odd part, combined with <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>.</li>
 </ul>
 <p>The demo's code was checked on $4{,}800$ products with random moduli of $3$ to $2{,}048$ bits, on $300$
 exponentiations, and on every product modulo each odd number below $200$. Miller-Rabin rebuilt

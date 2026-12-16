@@ -11,7 +11,7 @@ chords that do not cross, and permutations that one pass through a stack can sor
 book lists over $200$ such families. Each family maps one-to-one onto the others, and the count
 shows up whenever something splits at its first "return" into an inside and an outside part. In
 programming it counts parse trees and the
-<a href="../optimal-bst/index.html">binary search trees</a> on $n$ keys. It also gives the size of
+binary search trees (<a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>) on $n$ keys. It also gives the size of
 a search space before you decide to enumerate it. I like it because the reflection argument
 that proves the formula fits in one picture.</p>
 
@@ -40,12 +40,12 @@ $b \le a$ downs in which ups never fall behind number $\binom{a+b}{b} - \binom{a
 <li><em>Exact values</em>: $C_{k+1} = C_k \cdot \frac{2(2k+1)}{k+2}$, which always divides
 exactly. $C_{1000}$ has $598$ digits. They grow like $4^n / (n^{3/2}\sqrt\pi)$.</li>
 <li><em>Modulo a prime</em> $p &gt; 2n$: factorials and one
-<a href="../modular-inverse/index.html">Fermat inverse</a> for $n!^2 (n+1)$. For a small $p$, use
+Fermat inverse (<a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>) for $n!^2 (n+1)$. For a small $p$, use
 Lucas' theorem on $\binom{2n}{n}$ and $\binom{2n}{n+1}$.</li>
 <li><em>Ranking</em>: list the strings in lexicographic order, "(" before ")". Each ")" at a
 position skips all the strings that would have put "(" there, and a ballot number counts them.
 So string number $r$ is built left to right in $O(n)$ big-number steps, the same idea as
-<a href="../permutation-rank/index.html">permutation ranking</a>.</li>
+permutation ranking (<a href="../permutation-rank/index.html">Ranking Permutations</a>).</li>
 <li><em>Uniform sampling</em>: shuffle $n + 1$ ups and $n$ downs. Of the $2n + 1$ rotations
 of the sequence, exactly one keeps every prefix sum positive: the one starting just after the
 last lowest point. Rotate to it and drop the first up. This is the cycle lemma of Dvoretzky and

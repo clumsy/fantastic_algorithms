@@ -9,9 +9,8 @@ $p_i$ has entropy $H = \sum_i p_i \log_2 (1/p_i)$ bits per symbol, and no
 lossless code can average fewer. Claude Shannon proved this in 1948 in
 the paper that started information theory. The same counting shows that
 sorting $n$ items needs about $n \log_2 n$ comparisons. Several posts on
-this site measure themselves against it: <a href="../huffman-coding/index.html">Huffman
-coding</a> comes within one bit per symbol of the entropy, and
-<a href="../knuth-yao/index.html">Knuth and Yao</a> showed that turning
+this site measure themselves against it: <a href="../huffman-coding/index.html">Huffman Coding</a> comes within one bit per symbol of the entropy, and
+Knuth and Yao (<a href="../knuth-yao/index.html">Exact Sampling from Random Bits (Knuth-Yao)</a>) showed that turning
 fair coin flips into any distribution needs between $H$ and $H + 2$ flips
 on average. Its two relatives measure what a code or a model built for the wrong
 probabilities costs: cross-entropy, the average total bits you pay, and
@@ -107,7 +106,7 @@ something is rare when it is common is the expensive mistake.</li>
 its price $\log_2(1/q_i)$ is infinite: the code has no codeword for it.
 That is why a code built from a sample of text gives every symbol some
 count, with add-one smoothing or an escape code, before
-<a href="../huffman-coding/index.html">Huffman coding</a> text it has not
+<a href="../huffman-coding/index.html">Huffman Coding</a> text it has not
 seen.</li>
 <li><em>Cross-entropy is the loss function of machine learning.</em> A
 model that predicts probabilities $q$ is scored by the average of
@@ -132,8 +131,8 @@ a $p$-coin show heads at least $an$ times, for $a &gt; p$, is
 $e^{-n D(a \| p) + o(n)}$ with $D$ in nats. The likeliest way for the $p$-coin to show
 that many heads is to look like an $a$-coin for the whole run, and each
 toss of that disguise costs a factor $e^{-D(a \| p)}$ in probability. This is
-the exact exponent that the <a href="../tail-bounds/index.html">Chernoff
-bound</a> approximates. For $1{,}000$ tosses at $p = 0.1$,
+the exact exponent that the Chernoff
+bound (<a href="../tail-bounds/index.html">Tail Bounds and Amplification</a>) approximates. For $1{,}000$ tosses at $p = 0.1$,
 $e^{-nD(0.2 \| 0.1)}$ bounds twice the mean by $5.2 \times 10^{-20}$,
 against a true $2.9 \times 10^{-21}$ and $3.3 \times 10^{-15}$ from the
 simpler form.</li>
@@ -159,8 +158,8 @@ merge sort's worst case is $8{,}977$, within about $5\%$. Binary search
 needs $\lceil \log_2(n + 1) \rceil$ probes for $n + 1$ possible answers, and
 that is what it uses. A structure that stores a set of $n$ keys out of a
 universe of $U$ needs at least $\log_2 \binom{U}{n}$ bits. That is why
-filters and <a href="../perfect-hashing/index.html">minimal perfect hash
-functions</a>, which throw the keys away and keep only a few bits per key,
+filters and minimal perfect hash
+functions (<a href="../perfect-hashing/index.html">Minimal Perfect Hashing</a>), which throw the keys away and keep only a few bits per key,
 can be so much smaller than a hash table. Of the $n^n$ functions from $n$
 keys to $n$ slots, $n!$ are one-to-one, so naming a minimal perfect hash
 function takes at least $\log_2(n^n / n!) \approx n \log_2 e$ bits,

@@ -39,7 +39,7 @@ rotation is a canonical form for cyclic data. Two necklaces, ring
 molecules or closed polygons, written as strings from arbitrary
 starting points, are the same exactly when their least rotations are
 equal. Comparing all $n$ rotations takes $O(n^2)$. Booth's algorithm
-does it in one pass over $s + s$ with a <a href="../kmp/index.html">KMP</a>
+does it in one pass over $s + s$ with a KMP (<a href="../kmp/index.html">Knuth-Morris-Pratt</a>)
 failure function. I'm fond of it because it reuses the KMP idea for a
 problem that has nothing to do with searching.</p>
 
@@ -85,8 +85,7 @@ describe, so they stay valid. The usual KMP amortisation bounds the total work b
 $10^6$ random characters the demo's code took $35$ milliseconds in
 Node, and the same on the periodic string "ab" $\times 500{,}000$
 followed by "a".</p>
-<p>The <a href="../lyndon-factorization/index.html">Lyndon
-factorization</a> post computes the same rotation with Duval's
+<p>The <a href="../lyndon-factorization/index.html">Lyndon Factorization</a> post computes the same rotation with Duval's
 algorithm in constant extra space; Booth's needs an array of $2n$
 integers.</p>
 

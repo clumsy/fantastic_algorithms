@@ -6,12 +6,12 @@ body = r'''
 vector $f$ of length $N = 2^n$, indexed by $n$-bit numbers, it computes
 $$\hat f(S) = \sum_{T} (-1)^{|S \,\&\, T|} f(T),$$
 where $|S \,\&\, T|$ counts the bits that $S$ and $T$ share, with $n N$ additions and subtractions and no
-multiplications. As the <a href="../fft/index.html">FFT</a> does for ordinary convolution, it turns the
+multiplications. As the FFT (<a href="../fft/index.html">The Fast Fourier Transform</a>) does for ordinary convolution, it turns the
 <em>XOR convolution</em> $h(S) = \sum_{A \oplus B = S} f(A)\, g(B)$ into a pointwise product, which counts
 pairs, sequences and game positions by their XOR. Cryptographers use it to measure how close a Boolean
 function, such as one output bit of a block cipher's S-box, is to a linear one. It also spreads a vector's
 energy evenly over all coordinates, which the
-<a href="../johnson-lindenstrauss/index.html">fast Johnson-Lindenstrauss transform</a> relies on, and it
+fast Johnson-Lindenstrauss transform (<a href="../johnson-lindenstrauss/index.html">Johnson-Lindenstrauss Random Projections</a>) relies on, and it
 decodes the Reed-Muller codes that carried the Mariner 9 pictures of Mars. I like it because it is the FFT with every
 complex root of unity replaced by $\pm 1$, and so it has nothing left that could round.</p>
 
@@ -36,11 +36,10 @@ loop.</p>
 <p>Powers come almost free. The number of ways to choose $k$ values from a multiset, in order, so that their
 XOR is $S$, is entry $S$ of the $k$-fold XOR power of the multiset's count vector. Raising each transformed entry
 to the $k$-th power, modulo a prime for large counts, gives all of them at once, in $O(N \log N + N \log k)$.
-By the <a href="../sprague-grundy/index.html">Sprague-Grundy theorem</a>, a game of $k$ Nim heaps is lost for the
+By the Sprague-Grundy theorem (<a href="../sprague-grundy/index.html">Nim and the Sprague-Grundy Theorem</a>), a game of $k$ Nim heaps is lost for the
 player to move exactly when the heaps' XOR is $0$, so entry $0$ counts the losing positions.</p>
 <p>The same butterfly with other $2 \times 2$ matrices gives the other bitwise convolutions. $(a, b) \mapsto
-(a,\ a + b)$ sums over subsets, the zeta transform of the
-<a href="../subset-convolution/index.html">subset transforms</a> post, and diagonalises the OR convolution.
+(a,\ a + b)$ sums over subsets, the zeta transform of <a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>, and diagonalises the OR convolution.
 $(a, b) \mapsto (a + b,\ b)$ sums over supersets and diagonalises the AND convolution.</p>
 
 <h3 id="the-walsh-spectrum">The Walsh Spectrum</h3>

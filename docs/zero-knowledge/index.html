@@ -35,7 +35,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes a zero-knowledge proof: a way to convince someone that you know a secret without telling
 them anything about it. The secret here is a discrete logarithm, the private key $x$ behind a public key
-$y = g^x$ in the group of the <a href="../diffie-hellman/index.html">Diffie-Hellman</a> post. Claus Schnorr's
+$y = g^x$ in the group of <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>. Claus Schnorr's
 protocol of 1989 takes three messages, and afterwards the verifier is sure the prover knows $x$, yet everything
 it saw it could have produced by itself. Replacing the verifier by a hash function, Fiat and Shamir's trick of
 1986, turns the proof into the Schnorr signature, the ancestor of EdDSA and of the signatures Bitcoin adopted in

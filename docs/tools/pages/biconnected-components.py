@@ -11,8 +11,7 @@ components</em>, the pieces in which no single vertex is critical.
 Networks, power grids and road maps are checked for single points of
 failure this way. The algorithm is Hopcroft and Tarjan's, and it runs
 in linear time. I'm fond of it because one number per vertex, the same
-low-link as in <a href="../tarjan-scc/index.html">Tarjan's strongly
-connected components</a>, answers all three questions.</p>
+low-link as in <a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a>, answers all three questions.</p>
 
 <h3 id="the-pieces">The Pieces</h3>
 <p>In this graph, the bridges are dashed red and the cut vertices are
