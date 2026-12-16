@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Trapezoidal Map: Vertical Decomposition and Point Location</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Trapezoidal Map: Vertical Decomposition and Point Location</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../planar-faces/index.html">Faces of a Planar Graph and Point Location</a>, for point location by slabs, which this does in linear memory. <a href="../reading-paths.html#trapezoidal-map">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the trapezoidal map, or vertical decomposition, of a set of segments that do not cross,
+and the search structure built with it. From every endpoint, draw a vertical wall up and down until it hits a
+segment or the bounding box. The walls and the segments cut the plane into trapezoids, $3n + 1$ of them for $n$
+segments. Inserting the segments one at a time in random order builds the map and a search structure together,
+in expected $O(n \log n)$ time and $O(n)$ memory, and the structure then finds the trapezoid holding any point
+in expected $O(\log n)$ steps. That answers point location in a planar subdivision, such as which country or
+which room a point is in, with linear memory, where
+<a href="../planar-faces/index.html">Faces of a Planar Graph and Point Location</a> stores slabs that can take
+quadratic memory. Raimund Seidel published the method in 1991, and Ketan Mulmuley found a closely related one
+around the same time. Seidel used the same decomposition to triangulate a simple polygon in expected
+$O(n \log^* n)$ time, and robot motion planning uses it to split free space into cells. I like it because a random
+order, which costs nothing to choose, makes a simple insertion as good as a carefully balanced structure.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Hang a plumb line up and down from the end of every segment until it hits something. The plane falls apart into trapezoids, each with one segment above it and one below, and a point's trapezoid tells you everything about where it is. Add the segments one by one and keep a record of which old pieces each new one cut: that record is a search structure. In a random order, a new segment cuts only a few pieces on average, so the record stays small and shallow.</p>
+
+<h3 id="the-map">The Map</h3>
+<p>Assume that the segments do not touch and that no two endpoints share an $x$-coordinate; ties can be broken by a
+symbolic shear of the plane. Every trapezoid then has a segment, or the box's edge, as its top and as its bottom, and
+an endpoint on each side, its <em>left point</em> and <em>right point</em>, through which its vertical side passes.
+Each new segment adds exactly three trapezoids. Say it crosses $k$ of them. Its left end splits the first into a
+piece to the left and the part it runs through, and its right end does the same with the last. In between, the
+segment crosses $k - 1$ walls, and each wall now stops at the segment, so it survives on one side only: the side
+where its endpoint is. The pieces above the segment and the pieces below it are separated by those walls and by
+nothing else, so together they number $(k - 1) + 2 = k + 1$. The segment removes $k$ trapezoids and creates
+$k + 1 + 2 = k + 3$, a net gain of $3$, and starting from the box alone, $n$ segments make $3n + 1$.</p>
+<img src="img/map.svg" alt="a bounding box with two segments: s1 rising from (2, 6) to (9, 8) and s2 from (4, 2) to (12, 5), and the dashed walls through their endpoints, cutting the box into seven lettered trapezoids A to G; trapezoid E below s2 runs under the right end of s1, whose wall downwards stops at s2" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Here $s_1$ was inserted first, cutting the box into four trapezoids. Then $s_2$ starts below $s_1$ and crosses
+$k = 2$ of them, through the wall under the right end of $s_1$. That right end is above $s_2$, so the wall stays
+above $s_2$, between $D$ and $F$, and below $s_2$ it is gone: $E$ runs on under it. The two old trapezoids
+become five new ones, $B, D, E, F, G$, so the map has $4 - 2 + 5 = 7 = 3 \cdot 2 + 1$.</p>
+
+<h3 id="the-search-structure">The Search Structure</h3>
+<p>The search structure is a directed acyclic graph whose leaves are the trapezoids. An inner node is an
+<em>x-node</em>, holding an endpoint and asking whether the query point is to its left or right, or a
+<em>y-node</em>, holding a segment and asking whether the point is above or below it. A y-node is only reached by
+points whose $x$ lies within its segment, so the question always makes sense. To insert a segment, find the
+trapezoid of its left end by a query, then walk right along the segment from trapezoid to trapezoid, each
+time finding the next one by a query for the point of the segment at the right point's $x$. Each crossed
+trapezoid's leaf is then replaced by a small tree: at the left end an x-node for the left end, with the piece to
+its left on one side and a y-node for the segment on the other, whose children are the pieces above and below;
+in the middle, only the y-node; at the right end an x-node for the right end, with the piece to its right. The
+merged pieces above or below the segment keep a single leaf, which several y-nodes now point to, so the structure
+is a graph and not a tree. For the map above:</p>
+<img src="img/dag.svg" alt="the search structure for s1 and then s2: the root is the x-node p1 with A to its left; to its right the x-node q1, whose left child is the y-node s1 with C above and, below, the x-node p2 with B to its left and to its right the y-node s2 with D above and E below; the right child of q1 is the x-node q2, with the y-node s2 to its left, F above and the same leaf E below, and G to its right" style="display: block; width: 42%; margin: 2em auto;"/>
+<p>A point in $E$ left of $q_1$ takes five steps, through $p_1$, $q_1$, $s_1$, $p_2$ and the first y-node of $s_2$;
+one right of $q_1$ takes four, through $p_1$, $q_1$, $q_2$ and the second. Both y-nodes of $s_2$ lead to the same
+leaf $E$.</p>
+
+<h3 id="why-the-order-is-random">Why the Order Is Random</h3>
+<p>The analysis runs backwards. After $i$ insertions the map has $3i + 1$ trapezoids, and each of them is determined
+by at most four segments: its top, its bottom and the segments of its left and right points. The last segment
+inserted is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> one of the $i$, so a given trapezoid was created in the last step with probability
+at most $4/i$. Summing over the trapezoids, the expected number created in step $i$ is at most
+$4(3i + 1)/i \le 16$, a constant, and the nodes added to the search structure are proportional to it. That makes its
+expected size $O(n)$. For a fixed query point, its search path grows only in a step that creates the trapezoid
+holding it, and then by at most $3$ nodes, which happens with probability at most $4/i$. The expected path length is
+therefore at most
+$$\sum_{i=1}^{n} 3 \cdot \frac{4}{i} = 12 H_n \approx 12 \ln n, \tag{1}$$
+with $H_n = 1 + \frac12 + \dots + \frac1n$. Each insertion makes an expected $O(\log n)$ query plus $O(1)$ expected
+steps across the map, each again a query, so the build takes expected $O(n \log n)$.</p>
+<p>The demo's code builds maps of $1{,}000$ random segments: over $10{,}000$ random query points the search path
+averages $18.8$ nodes and is at most $32$, where (1) allows $89.8$. A bad order makes queries linear. For $300$ segments stacked one above the other,
+inserted from the bottom up, each new segment lies inside the trapezoid just above the previous one, which sits at
+the end of the longest path, so the depth grows by $3$ each time, to $900$. Shuffled, the same segments give a depth of $26$.
+So the order must be random, not merely arbitrary, which is the same lesson as building a binary search tree
+from keys in random order, and the reason for the random priorities of <a href="../treap/index.html">Treaps</a>.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-com"># points are (x, y); a segment s runs from its left end s.p to its right end s.q</span>
+<span class="tk-com"># a trapezoid has top, bottom (segments), leftp, rightp (points) and its leaf in the DAG</span>
+<span class="tk-fn">above</span>(c, s) = (s.q.x - s.p.x) * (c.y - s.p.y) - (s.q.y - s.p.y) * (c.x - s.p.x) &gt; <span class="tk-num">0</span>
+<span class="tk-fn">locate</span>(c) {                                    <span class="tk-com"># c a point; walk the DAG from the root</span>
+  v <span class="tk-op">&lt;-</span> root
+  <span class="tk-kw">while</span> v is <span class="tk-kw">not</span> a leaf:
+    <span class="tk-kw">if</span> v is an x-node: v <span class="tk-op">&lt;-</span> v.left <span class="tk-kw">if</span> c.x &lt; v.p.x <span class="tk-kw">else</span> v.right     <span class="tk-com"># equal x goes right</span>
+    <span class="tk-kw">else</span>: v <span class="tk-op">&lt;-</span> v.above <span class="tk-kw">if</span> <span class="tk-fn">above</span>(c, v.s) <span class="tk-kw">else</span> v.below
+  <span class="tk-kw">return</span> the trapezoid of v
+}
+<span class="tk-fn">insert</span>(s) {
+  D <span class="tk-op">&lt;-</span> [<span class="tk-fn">locate</span>(s.p)]
+  <span class="tk-kw">while</span> s.q.x &gt; <span class="tk-fn">last</span>(D).rightp.x:
+    D.<span class="tk-fn">append</span>(<span class="tk-fn">locate</span>(the point of s at x = <span class="tk-fn">last</span>(D).rightp.x))
+  u <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(top = D[<span class="tk-num">0</span>].top, bottom = s, leftp = s.p)       <span class="tk-com"># the piece above s</span>
+  w <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(top = s, bottom = D[<span class="tk-num">0</span>].bottom, leftp = s.p)    <span class="tk-com"># the piece below s</span>
+  <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span> {
+    U[j] <span class="tk-op">&lt;-</span> u; W[j] <span class="tk-op">&lt;-</span> w
+    <span class="tk-kw">if</span> j &lt; <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span>:
+      r <span class="tk-op">&lt;-</span> D[j].rightp                         <span class="tk-com"># the wall at r survives only on r's side of s</span>
+      <span class="tk-kw">if</span> <span class="tk-fn">above</span>(r, s): u.rightp <span class="tk-op">&lt;-</span> r; u <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(D[j+<span class="tk-num">1</span>].top, s, leftp = r)
+      <span class="tk-kw">else</span>: w.rightp <span class="tk-op">&lt;-</span> r; w <span class="tk-op">&lt;-</span> new <span class="tk-fn">trapezoid</span>(s, D[j+<span class="tk-num">1</span>].bottom, leftp = r)
+  }
+  u.rightp <span class="tk-op">&lt;-</span> s.q; w.rightp <span class="tk-op">&lt;-</span> s.q
+  <span class="tk-kw">for</span> j <span class="tk-kw">in</span> <span class="tk-num">0</span> .. <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span> {                   <span class="tk-com"># the old leaf becomes an inner node</span>
+    node <span class="tk-op">&lt;-</span> y-<span class="tk-fn">node</span>(s, above: U[j], below: W[j])
+    <span class="tk-kw">if</span> j = <span class="tk-fn">len</span>(D) - <span class="tk-num">1</span>: node <span class="tk-op">&lt;-</span> x-<span class="tk-fn">node</span>(s.q, left: node, right: <span class="tk-fn">trapezoid</span>(D[j].top, D[j].bottom, s.q, D[j].rightp))
+    <span class="tk-kw">if</span> j = <span class="tk-num">0</span>: node <span class="tk-op">&lt;-</span> x-<span class="tk-fn">node</span>(s.p, left: <span class="tk-fn">trapezoid</span>(D[j].top, D[j].bottom, D[j].leftp, s.p), right: node)
+    replace the leaf of D[j] by node
+  }
+}
+<span class="tk-fn">build</span>(segments) { root <span class="tk-op">&lt;-</span> the leaf of the bounding box; insert <span class="tk-kw">each</span> segment, <span class="tk-kw">in</span> random order }
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$ expected build, $O(\log n)$ query" data-memory="$O(n)$ expected">
+<li><strong>Time:</strong> Expected $O(n \log n)$ to build the map of $n$ segments in random order, and expected $O(\log n)$ per query, at most $12 H_n$ steps for any fixed point; a bad order can make queries $\Theta(n)$.</li>
+<li><strong>Memory:</strong> Expected $O(n)$ for the search structure; the map itself always has $3n + 1$ trapezoids.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below you can add segments one at a time, new trapezoids in red, and point at the drawing to locate a point:
+its trapezoid turns blue and the length of its search path is shown. The stacked segments show what a bad
+order does to the depth.</p>
+
+<script>
+
+// BEGIN core
+// The trapezoidal map (vertical decomposition) of n segments that do not cross, built by randomised incremental
+// construction with its search structure, a DAG of x-nodes (left or right of an endpoint) and y-nodes (above or
+// below a segment). Assumes general position: integer coordinates, no two endpoints with the same x, no shared
+// endpoints. The map then has exactly 3n + 1 trapezoids; the DAG has expected size O(n), expected query time
+// O(log n), and the build takes expected O(n log n).
+function seg(a, b) { return a[0] < b[0] ? { p: a, q: b } : { p: b, q: a }; }   // p is the left endpoint
+
+// is the point on s at x above the point on t at x? both span x; exact for integer coordinates
+function above(s, x, t) {
+    const dxs = s.q[0] - s.p[0], dxt = t.q[0] - t.p[0];
+    const ys = s.p[1] * dxs + (s.q[1] - s.p[1]) * (x - s.p[0]);   // y on s, times dxs
+    const yt = t.p[1] * dxt + (t.q[1] - t.p[1]) * (x - t.p[0]);   // y on t, times dxt
+    return ys * dxt > yt * dxs;
+}
+function pointAbove(c, t) {                         // the point c above the segment t
+    return (t.q[0] - t.p[0]) * (c[1] - t.p[1]) - (t.q[1] - t.p[1]) * (c[0] - t.p[0]) > 0;
+}
+
+// walk the DAG; where is either a point [x, y] or { x, on: s }, the point on segment s at that x; at an x-node a
+// point with the same x goes right (used to step into the next trapezoid along a new segment). Returns the leaf.
+function descend(root, where, path) {
+    let v = root;
+    while (v.kind !== 'leaf') {
+        if (path) path.push(v);
+        if (v.kind === 'x') {
+            const x = Array.isArray(where) ? where[0] : where.x;
+            v = x < v.p[0] ? v.left : v.right;
+        } else {
+            const up = Array.isArray(where) ? pointAbove(where, v.s) : above(where.on, where.x, v.s);
+            v = up ? v.above : v.below;
+        }
+    }
+    return v;
+}
+
+function trapezoid(top, bottom, leftp, rightp) {
+    const t = { top, bottom, leftp, rightp, node: null };
+    t.node = { kind: 'leaf', t };
+    return t;
+}
+
+function startMap(L, B, R, T) {                    // the empty map: one trapezoid, the bounding box
+    const first = trapezoid(seg([L, T], [R, T]), seg([L, B], [R, B]), [L, B], [R, B]);
+    return { root: first.node, order: [], box: [L, B, R, T] };
+}
+
+function buildMap(segments, random = Math.random) {
+    const S = segments.map(([a, b]) => seg(a, b));
+    for (let i = S.length - 1; i > 0; i--) {        // a random insertion order is what keeps the DAG shallow
+        const j = Math.floor(random() * (i + 1));
+        [S[i], S[j]] = [S[j], S[i]];
+    }
+    let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    for (const s of S) for (const c of [s.p, s.q]) { lo = [Math.min(lo[0], c[0]), Math.min(lo[1], c[1])]; hi = [Math.max(hi[0], c[0]), Math.max(hi[1], c[1])]; }
+    if (!S.length) lo = [0, 0], hi = [1, 1];
+    const map = startMap(lo[0] - 1, lo[1] - 1, hi[0] + 1, hi[1] + 1);
+    map.order = S;
+    for (const s of S) insert(map, s);
+    return map;
+}
+
+// the trapezoids that s crosses, from left to right
+function crossed(map, s) {
+    const out = [descend(map.root, s.p).t];
+    while (s.q[0] > out[out.length - 1].rightp[0]) {
+        const r = out[out.length - 1].rightp;
+        out.push(descend(map.root, { x: r[0], on: s }).t);
+    }
+    return out;
+}
+
+function insert(map, s) {
+    const D = crossed(map, s), k = D.length;
+    // the pieces above and below s: a wall at the right corner r of D[j] survives only on the side of s where r is
+    const U = [], W = [];
+    let u = trapezoid(D[0].top, s, s.p, null), w = trapezoid(s, D[0].bottom, s.p, null);
+    for (let j = 0; j < k; j++) {
+        U.push(u); W.push(w);
+        if (j === k - 1) break;
+        const r = D[j].rightp;
+        if (pointAbove(r, s)) { u.rightp = r; u = trapezoid(D[j + 1].top, s, r, null); }
+        else { w.rightp = r; w = trapezoid(s, D[j + 1].bottom, r, null); }
+    }
+    u.rightp = s.q; w.rightp = s.q;
+    for (let j = 0; j < k; j++) {
+        const d = D[j], v = d.node;                 // the old leaf becomes an inner node, so its parents stay right
+        let sub = { kind: 'y', s, above: U[j].node, below: W[j].node };
+        if (j === k - 1 && d.rightp[0] > s.q[0])
+            sub = { kind: 'x', p: s.q, left: sub, right: trapezoid(d.top, d.bottom, s.q, d.rightp).node };
+        if (j === 0 && d.leftp[0] < s.p[0])
+            sub = { kind: 'x', p: s.p, left: trapezoid(d.top, d.bottom, d.leftp, s.p).node, right: sub };
+        delete v.t;
+        Object.assign(v, sub);
+    }
+}
+
+function locate(map, c, path) { return descend(map.root, c, path).t; }
+
+function trapezoids(map) {                          // every leaf once
+    const seen = new Set(), out = [], stack = [map.root];
+    while (stack.length) {
+        const v = stack.pop();
+        if (seen.has(v)) continue;
+        seen.add(v);
+        if (v.kind === 'leaf') out.push(v.t);
+        else if (v.kind === 'x') stack.push(v.right, v.left);
+        else stack.push(v.below, v.above);
+    }
+    return out;
+}
+
+function dagSize(map) {
+    const seen = new Set(), stack = [map.root];
+    while (stack.length) { const v = stack.pop(); if (seen.has(v)) continue; seen.add(v); if (v.kind === 'x') stack.push(v.left, v.right); else if (v.kind === 'y') stack.push(v.above, v.below); }
+    return seen.size;
+}
+
+function depth(map) {                               // the longest root-to-leaf path, in inner nodes
+    const memo = new Map(), f = v => {
+        if (v.kind === 'leaf') return 0;
+        if (memo.has(v)) return memo.get(v);
+        const d = 1 + Math.max(...(v.kind === 'x' ? [f(v.left), f(v.right)] : [f(v.above), f(v.below)]));
+        memo.set(v, d); return d;
+    };
+    return f(map.root);
+}
+
+function yAt(s, x) { return s.p[1] + (s.q[1] - s.p[1]) * (x - s.p[0]) / (s.q[0] - s.p[0]); }
+function corners(t) {                               // the four corners, for drawing
+    const a = t.leftp[0], b = t.rightp[0];
+    return [[a, yAt(t.bottom, a)], [b, yAt(t.bottom, b)], [b, yAt(t.top, b)], [a, yAt(t.top, a)]];
+}
+
+// random segments in general position, for demos and tests: integer endpoints in [0, size) x [0, height), no two touching
+// (so no crossings, shared endpoints or overlaps), no shared x-coordinates
+function randomSegments(n, size, random = Math.random, maxLen = Math.max(1, Math.floor(size / 3)), height = size) {
+    const out = [], xs = new Set(), R = m => Math.floor(random() * m);
+    const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const meet = (s, t) => cr(s[0], s[1], t[0]) * cr(s[0], s[1], t[1]) <= 0 && cr(t[0], t[1], s[0]) * cr(t[0], t[1], s[1]) <= 0;   // cross or touch
+    for (let tries = 0; out.length < n && tries < 200 * n; tries++) {
+        const a = [R(size), R(height)], b = [Math.min(size - 1, Math.max(0, a[0] + R(2 * maxLen) - maxLen)), Math.min(height - 1, Math.max(0, a[1] + R(2 * maxLen) - maxLen))];
+        if (a[0] === b[0] || xs.has(a[0]) || xs.has(b[0])) continue;
+        if (out.some(t => meet([a, b], t))) continue;
+        out.push([a, b]); xs.add(a[0]); xs.add(b[0]);
+    }
+    return out;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let tmMap, tmAll, tmDone, tmNew = new Set(), tmQ = null;
+function tmReset(kind) {
+    const S = kind === 'random' ? randomSegments(10, 360, Math.random, 170, 270)
+        : Array.from({ length: 14 }, (_, i) => [[20 + 4 * i, 20 + 17 * i], [340 - 4 * i, 26 + 17 * i]]);
+    tmAll = S.map(([a, b]) => seg(a, b));
+    if (kind !== 'stack') for (let i = tmAll.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tmAll[i], tmAll[j]] = [tmAll[j], tmAll[i]]; }
+    tmMap = startMap(-1, -1, 361, 281); tmDone = 0; tmNew = new Set(); tmDraw();
+}
+function tmAdd(all) {
+    if (tmDone >= tmAll.length) return;
+    const before = new Set(trapezoids(tmMap));
+    do insert(tmMap, tmAll[tmDone++]); while (all && tmDone < tmAll.length);
+    tmNew = new Set(trapezoids(tmMap).filter(t => !before.has(t)));
+    tmDraw();
+}
+function tmDraw() {
+    const X = x => 10 + x, Y = y => 290 - y, el = document.getElementById('tmfig'), T = trapezoids(tmMap);
+    let path = [], hit = null;
+    if (tmQ) hit = locate(tmMap, tmQ, path);
+    let svg = '<svg viewBox="0 0 382 300" width="382" height="300" xmlns="http://www.w3.org/2000/svg" style="touch-action: none; cursor: crosshair;">';
+    for (const t of T) {
+        const c = corners(t), fill = t === hit ? '#dde6ff' : tmNew.has(t) ? '#ffe5e5' : 'none';
+        svg += '<path d="M' + c.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' L') + ' Z" fill="' + fill + '" stroke="none"/>';
+        if (t.leftp[0] > -1) svg += '<line x1="' + X(t.leftp[0]) + '" y1="' + Y(c[0][1]).toFixed(1) + '" x2="' + X(t.leftp[0]) + '" y2="' + Y(c[3][1]).toFixed(1) + '" stroke="gray" stroke-dasharray="4,3"/>';
+    }
+    svg += '<rect x="' + X(-1) + '" y="' + Y(281) + '" width="362" height="282" fill="none" stroke="black"/>';
+    tmAll.forEach((s, i) => {
+        const done = i < tmDone;
+        svg += '<line x1="' + X(s.p[0]) + '" y1="' + Y(s.p[1]) + '" x2="' + X(s.q[0]) + '" y2="' + Y(s.q[1]) + '" stroke="' + (done ? 'black' : 'gray') + '" stroke-width="' + (done ? 2.5 : 1) + '"' + (done ? '' : ' stroke-dasharray="2,3"') + '/>';
+        if (done) for (const c of [s.p, s.q]) svg += '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="3" fill="black"/>';
+    });
+    if (tmQ) svg += '<circle cx="' + X(tmQ[0]) + '" cy="' + Y(tmQ[1]) + '" r="4" fill="blue"/>';
+    el.innerHTML = svg + '</svg>';
+    document.getElementById('tmout').textContent = tmDone + ' of ' + tmAll.length + ' segments, ' + T.length + ' trapezoids (3n + 1 = ' + (3 * tmDone + 1) + '), ' +
+        dagSize(tmMap) + ' nodes in the search structure, depth ' + depth(tmMap) + '.' + (tmQ ? ' The point was found in ' + path.length + ' steps.' : '');
+    const s = el.querySelector('svg');
+    s.onpointermove = ev => { const r = s.getBoundingClientRect(), x = (ev.clientX - r.left) * 382 / r.width - 10, y = 290 - (ev.clientY - r.top) * 300 / r.height;
+        if (x > -1 && x < 361 && y > -1 && y < 281) { tmQ = [Math.floor(x) + 0.5, Math.floor(y) + 0.25]; tmDraw(); } };
+}
+
+</script>
+<div id="demo">
+  <p><button onClick="tmAdd(false)">Add one</button>
+  <button onClick="tmAdd(true)">Add all</button>
+  <button onClick="tmReset('random')">Random segments</button>
+  <button onClick="tmReset('stack')">Stacked, bottom up</button>
+  <button onClick="tmReset('shuffled')">Stacked, shuffled</button></p>
+  <div id="tmfig"></div>
+  <p id="tmout"></p>
+</div>
+<script>
+tmReset('random'); tmAdd(true); tmNew.clear(); tmDraw();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li>A Simple and Fast Incremental Randomized Algorithm for Computing Trapezoidal Decompositions and for Triangulating Polygons - Seidel (1991), Computational Geometry: Theory and Applications 1(1).</li>
+<li>Computational Geometry: Algorithms and Applications - de Berg, Cheong, van Kreveld and Overmars (2008), chapter 6, Point Location.</li>
+<li class="related"><a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> - segments that cross, found by a sweep.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="14.0,112.0 210.0,112.0 210.0,12.0 14.0,12.0" fill="none" stroke="black" stroke-width="1"/><line x1="42.0" y1="112.0" x2="42.0" y2="12.0" stroke="#999999" stroke-width="1"/><line x1="70.0" y1="112.0" x2="70.0" y2="46.3" stroke="#999999" stroke-width="1"/><line x1="140.0" y1="73.2" x2="140.0" y2="12.0" stroke="#999999" stroke-width="1"/><line x1="182.0" y1="112.0" x2="182.0" y2="12.0" stroke="#999999" stroke-width="1"/><line x1="42.0" y1="52.0" x2="140.0" y2="32.0" stroke="black" stroke-width="2"/><line x1="70.0" y1="92.0" x2="182.0" y2="62.0" stroke="black" stroke-width="2"/><text x="28.0" y="66.0" font-size="12" text-anchor="middle" fill="blue">A</text><text x="56.0" y="86.0" font-size="12" text-anchor="middle" fill="blue">B</text><text x="91.0" y="26.0" font-size="12" text-anchor="middle" fill="blue">C</text><text x="105.0" y="60.0" font-size="12" text-anchor="middle" fill="blue">D</text><text x="126.0" y="101.0" font-size="12" text-anchor="middle" fill="blue">E</text><text x="161.0" y="41.0" font-size="12" text-anchor="middle" fill="blue">F</text><text x="196.0" y="66.0" font-size="12" text-anchor="middle" fill="blue">G</text></svg><figcaption>Walls up and down from the four endpoints cut the box around $s_1$ and $s_2$ into $3 \cdot 2 + 1 = 7$ trapezoids, $A$ to $G$.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

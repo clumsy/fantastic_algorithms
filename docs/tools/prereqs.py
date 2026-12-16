@@ -240,4 +240,5 @@ PREREQS = [
     ('line-convex-polygon', 'point-in-convex-polygon', 'binary search over the corners of a convex polygon'),
     ('square-roots-mod-p', 'fermat-euler', "Euler's criterion and the Legendre symbol from Fermat's theorem"),
     ('rotating-calipers', 'convex-hull', 'the hull of the points and its diameter by the same pointers'),
+    ('trapezoidal-map', 'planar-faces', 'point location by slabs, which this does in linear memory'),
 ]

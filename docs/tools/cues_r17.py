@@ -358,6 +358,20 @@ def rc_width():
     out.append(lab(16, 112, "width 6.67", B, anchor="start"))
     return pic(*out, h=122)
 
+# ---------------------------------------------------------------- trapezoidal map
+def tm_walls():
+    X = lambda x: 14 + x * 14; Y = lambda y: 112 - y * 10
+    s1, s2 = ((2, 6), (9, 8)), ((4, 2), (12, 5))
+    out = [P([(X(0), Y(0)), (X(14), Y(0)), (X(14), Y(10)), (X(0), Y(10))], color="black", w=1, close=True)]
+    ya = lambda s, x: s[0][1] + (s[1][1] - s[0][1]) * (x - s[0][0]) / (s[1][0] - s[0][0])
+    for x, lo, hi in ((2, 0, 10), (4, 0, ya(s1, 4)), (9, ya(s2, 9), 10), (12, 0, 10)):
+        out.append(L(X(x), Y(lo), X(x), Y(hi), color="#999999", w=1))
+    for sg in (s1, s2):
+        out.append(L(X(sg[0][0]), Y(sg[0][1]), X(sg[1][0]), Y(sg[1][1]), color="black", w=2))
+    for nm, x, y in (("A", 1, 5), ("B", 3, 3), ("C", 5.5, 9), ("D", 6.5, 5.6), ("E", 8, 1.5), ("F", 10.5, 7.5), ("G", 13, 5)):
+        out.append(lab(X(x), Y(y) + 4, nm, B))
+    return pic(*out, h=122)
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -430,5 +444,8 @@ CUES = {
 ],
 "rotating-calipers": [
     ("intuition", rc_width(), "The narrowest strip lies flush with the edge from $(3, 3)$ to $(8, 2)$; the corner $(7, 9)$ farthest from it sets the width, $34/\\sqrt{26} \\approx 6.67$."),
+],
+"trapezoidal-map": [
+    ("intuition", tm_walls(), "Walls up and down from the four endpoints cut the box around $s_1$ and $s_2$ into $3 \\cdot 2 + 1 = 7$ trapezoids, $A$ to $G$."),
 ],
 }

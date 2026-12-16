@@ -1,0 +1,32 @@
+digraph g {
+  ordering=out; nodesep=0.3; ranksep=0.45;
+  node [fontname="Times", fontsize=16]; edge [arrowsize=0.6, fontname="Times", fontsize=11, fontcolor=gray];
+  n0 [label="p₁", shape=circle, width=0.45, fixedsize=true];
+  n1 [label="A", shape=box, color=blue, fontcolor=blue, width=0.35, height=0.35];
+  n2 [label="q₁", shape=circle, width=0.45, fixedsize=true];
+  n3 [label="s₁", shape=hexagon, color=red, fontcolor=red, width=0.5, fixedsize=true];
+  n4 [label="C", shape=box, color=blue, fontcolor=blue, width=0.35, height=0.35];
+  n5 [label="p₂", shape=circle, width=0.45, fixedsize=true];
+  n6 [label="B", shape=box, color=blue, fontcolor=blue, width=0.35, height=0.35];
+  n7 [label="s₂", shape=hexagon, color=red, fontcolor=red, width=0.5, fixedsize=true];
+  n8 [label="D", shape=box, color=blue, fontcolor=blue, width=0.35, height=0.35];
+  n9 [label="E", shape=box, color=blue, fontcolor=blue, width=0.35, height=0.35];
+  n7 -> n8 [xlabel="above"];
+  n7 -> n9 [xlabel="below"];
+  n5 -> n6 [xlabel="left"];
+  n5 -> n7 [xlabel="right"];
+  n3 -> n4 [xlabel="above"];
+  n3 -> n5 [xlabel="below"];
+  n10 [label="q₂", shape=circle, width=0.45, fixedsize=true];
+  n11 [label="s₂", shape=hexagon, color=red, fontcolor=red, width=0.5, fixedsize=true];
+  n12 [label="F", shape=box, color=blue, fontcolor=blue, width=0.35, height=0.35];
+  n11 -> n12 [xlabel="above"];
+  n11 -> n9 [xlabel="below"];
+  n13 [label="G", shape=box, color=blue, fontcolor=blue, width=0.35, height=0.35];
+  n10 -> n11 [xlabel="left"];
+  n10 -> n13 [xlabel="right"];
+  n2 -> n3 [xlabel="left"];
+  n2 -> n10 [xlabel="right"];
+  n0 -> n1 [xlabel="left"];
+  n0 -> n2 [xlabel="right"];
+}

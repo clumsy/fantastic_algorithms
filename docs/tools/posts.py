@@ -767,4 +767,7 @@ POSTS = [
     ('rotating-calipers', 'Rotating Calipers: Width and Bounding Rectangles',
      "Turning two parallel lines or a rectangle around a convex polygon: the width, the least-area and the least-perimeter bounding rectangles are each flush with an edge, and three pointers that only move forward find them all in O(h).",
      ['geometry']),
+    ('trapezoidal-map', 'Trapezoidal Map: Vertical Decomposition and Point Location',
+     "Vertical walls from every endpoint cut the plane around n segments into 3n + 1 trapezoids; inserting the segments in random order builds the map and a search DAG in expected O(n log n), with O(n) memory and O(log n) queries.",
+     ['geometry']),
 ]

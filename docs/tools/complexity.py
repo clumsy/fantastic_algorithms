@@ -762,6 +762,9 @@ TEXT = {
 "rotating-calipers": (
  "$O(h)$ for the width and the least-area and least-perimeter rectangles of a convex polygon of $h$ corners, since each of the three pointers goes round once; $O(n \\log n)$ first to take the hull of $n$ points.",
  "$O(1)$ besides the polygon."),
+"trapezoidal-map": (
+ "Expected $O(n \\log n)$ to build the map of $n$ segments in random order, and expected $O(\\log n)$ per query, at most $12 H_n$ steps for any fixed point; a bad order can make queries $\\Theta(n)$.",
+ "Expected $O(n)$ for the search structure; the map itself always has $3n + 1$ trapezoids."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1020,4 +1023,5 @@ SHORT = {
 "union-of-intervals": ("$O(n \\log n)$", "$O(n)$"),
 "square-roots-mod-p": ("$O(\\log p + s^2)$ mults", "$O(1)$"),
 "rotating-calipers": ("$O(h)$ after the hull", "$O(1)$"),
+"trapezoidal-map": ("$O(n \\log n)$ expected build, $O(\\log n)$ query", "$O(n)$ expected"),
 }

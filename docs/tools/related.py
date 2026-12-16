@@ -416,4 +416,7 @@ PAIRS = [
     ('rotating-calipers', 'convex-hull', 'the hull these calipers turn around, and its diameter', 'the width and least bounding rectangle of the hull'),
     ('rotating-calipers', 'welzl', 'the smallest circle around the same points', 'the smallest rectangle and strip around the same points'),
     ('rotating-calipers', 'minkowski-sum', 'another walk round convex polygons in angular order', None),
+    ('trapezoidal-map', 'planar-faces', 'point location by slabs, with quadratic memory in the worst case', 'point location in expected linear memory'),
+    ('trapezoidal-map', 'treap', 'another structure kept shallow by randomness', 'a geometric search structure kept shallow by a random order'),
+    ('trapezoidal-map', 'segment-intersection', 'segments that cross, found by a sweep', 'a search structure for segments that do not cross'),
 ]
