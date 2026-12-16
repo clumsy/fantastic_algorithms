@@ -33,13 +33,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Burnside's lemma and Pólya's enumeration
+<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|">Burnside's lemma</span> and Pólya's enumeration
 theorem, which count objects up to symmetry: necklaces that are the same
 when rotated, bracelets that may also be turned over, cubes painted in
 $k$ colours, chemical isomers, graphs up to relabelling. Counting
 colourings is easy, $k^n$ for $n$ positions; counting the
 <em>different-looking</em> ones by listing them and removing duplicates
-takes time proportional to $k^n$. Burnside's lemma gets the answer from
+takes time proportional to $k^n$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|">Burnside's lemma</span> gets the answer from
 the symmetries alone, which are usually few: $24$ rotations of a cube,
 $2n$ symmetries of a bracelet. Chemists count isomers this way, which is
 what Pólya developed his theory for in 1937, and it is a standard tool
@@ -53,7 +53,7 @@ popular. I like it because it counts orbits without ever finding one.</p>
 <h3 id="averaging-fixed-points">Averaging Fixed Points</h3>
 <p>Let a group $G$ of symmetries act on a set $X$ of colourings; the
 <em>orbit</em> of a colouring is everything it can be turned into, and
-we want the number of orbits. Burnside's lemma:
+we want the number of orbits. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|">Burnside's lemma</span>:
 $$|X / G| = \frac{1}{|G|} \sum_{g \in G} |\text{Fix}(g)|,$$
 the average number of colourings a symmetry leaves unchanged. The proof
 counts pairs $(g, x)$ with $g x = x$ in two ways. By $g$, that is the sum

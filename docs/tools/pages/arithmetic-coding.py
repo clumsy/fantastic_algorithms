@@ -31,7 +31,7 @@ the message $b, a, c$ ends in an interval of width $0.018$:</p>
 <p>The cost of each symbol is $\log_2(1/p)$ bits, the information it
 carries, so the total is the information content of the whole message
 under the model, plus about two bits to finish. Averaged over a source,
-that is the entropy (<a href="../entropy/index.html">Entropy and Information Lower Bounds</a>), with no rounding
+that is the entropy, the bound of <a href="../entropy/index.html">Entropy and Information Lower Bounds</a>, with no rounding
 per symbol and no need to code blocks of symbols together. A coin that
 lands heads $95\%$ of the time has entropy $0.286$ bits per toss. On
 $100{,}000$ tosses the demo's code used $0.289$ bits per toss, where

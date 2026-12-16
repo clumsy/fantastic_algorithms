@@ -70,7 +70,7 @@ cost changes by $w_i p_j - w_j p_i$. The swap helps exactly when
 $p_j / w_j &lt; p_i / w_i$.</p>
 <p data-cue="2">So in an optimal order, no neighbouring pair can have the larger ratio
 first, or swapping it would make the order cheaper. That means an
-optimal order is sorted by $p / w$, which is <em>Smith's rule</em>. Ties
+optimal order is sorted by $p / w$, which is <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\min \sum_j w_j C_j: \text{ run the jobs in increasing order of } p_j / w_j">Smith's rule</span></em>. Ties
 can be broken either way at no cost. The same swap shows the converse
 constructively: from any order, swapping out-of-order neighbours, as
 bubble sort does, never raises the cost and ends at Smith's order. The
@@ -85,7 +85,7 @@ neighbouring jobs across two machines.</p>
 <h3 id="deadlines">Deadlines</h3>
 <p data-cue="3">With due dates $d_j$, the lateness of job $j$ is $C_j - d_j$. To
 minimise the worst lateness, run the jobs in order of due date:
-<em>Jackson's rule</em>. The swap again touches only two neighbours.
+<em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\min \max_j (C_j - d_j): \text{ run the jobs in increasing order of } d_j">Jackson's rule</span></em>. The swap again touches only two neighbours.
 Suppose $i$ runs before $j$ but $d_j &lt; d_i$, and the pair finishes at
 time $C$. Before the swap, $j$ is late by $C - d_j$. After it, $j$
 finishes earlier, and $i$ finishes at $C$, late by $C - d_i$, which is

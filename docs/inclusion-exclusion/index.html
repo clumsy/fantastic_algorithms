@@ -42,7 +42,7 @@ It is most useful the other way round. To count the things that have
 <em>none</em> of several bad properties, it is often easy to count the things that have
 <em>at least</em> a given set of them. The principle then turns those easy counts into
 the hard one. That counts permutations with no fixed point, onto functions, numbers coprime to $m$, and
-colourings of a graph. It is the 2D formula of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, and its fast version over all subsets is the Möbius transform in
+colourings of a graph. It is the 2D formula of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, and its fast version over all subsets is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|}\, \hat f(T), \quad \text{the inverse of } \hat f(S) = \sum_{T \subseteq S} f(T)">Möbius transform</span> in
 <a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>. I like it because
 the proof is one line about counting a single element.</p>
 
@@ -64,7 +64,7 @@ $$\sum_{S \subseteq \{1..k\}} (-1)^{|S|} N(S).$$
 This is where the work goes in practice: choose properties so that $N(S)$ is a
 simple formula.</p>
 <p>Cutting the sum short gives bounds. Stopping after an odd number of levels overcounts the union,
-and after an even number undercounts it (the Bonferroni inequalities). The first level alone is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P\Big(\bigcup_i A_i\Big) \le \sum_i P(A_i)">union bound</span>
+and after an even number undercounts it (the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_{j=1}^{m} (-1)^{j+1} S_j \;\ge\; P\Big(\bigcup_i A_i\Big) \text{ for odd } m, \;\le \text{ for even } m">Bonferroni inequalities</span>). The first level alone is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P\Big(\bigcup_i A_i\Big) \le \sum_i P(A_i)">union bound</span>
 $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>
 
 <h3 id="classic-counts">Four Counts</h3>
@@ -76,7 +76,7 @@ the nearest integer to $n!/e$. About $37\%$ of random permutations, such as the 
 $n$ is.</li>
 <li><em>Onto functions</em>: maps from $n$ items to $k$ boxes leaving no box empty.
 With property $i$ "box $i$ is empty",
-$\sum_j (-1)^j \binom kj (k-j)^n$. Divided by $k!$ this is the Stirling number
+$\sum_j (-1)^j \binom kj (k-j)^n$. Divided by $k!$ this is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="{n \brace k} = \frac{1}{k!} \sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n">Stirling number</span>
 ${n \brace k}$, the number of ways to split $n$ items into $k$ unlabelled groups.</li>
 <li><em>Coprime numbers</em>: how many of $1..N$ share no factor with $m$? The
 properties are "divisible by $p$" for each prime $p$ of $m$. A set of them holds for

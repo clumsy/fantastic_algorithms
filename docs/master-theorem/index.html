@@ -85,7 +85,7 @@ linear.</li>
 between the cases: the level costs shrink like $1/i$, a harmonic series,
 and $T(n) = \Theta(n \log \log n)$. Uneven splits such as
 $T(n/3) + T(2n/3) + n$ need the recursion tree directly, or the
-Akra-Bazzi theorem. Here every level costs at most $n$ and there are
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} T(n) &amp;= \textstyle\sum_i a_i T(b_i n) + f(n), \quad \sum_i a_i b_i^p = 1 \\ \implies T(n) &amp;= \Theta\Big(n^p \big(1 + \textstyle\int_1^n f(u)\, u^{-p-1}\, du\big)\Big) \end{aligned}">Akra-Bazzi theorem</span>. Here every level costs at most $n$ and there are
 $O(\log n)$ levels, so $\Theta(n \log n)$.</p>
 
 <h3 id="changing-variables">Changing Variables</h3>

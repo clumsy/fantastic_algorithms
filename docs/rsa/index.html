@@ -59,7 +59,7 @@ by <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>. Enc
 It works because $d$ was chosen as the inverse of $e$ modulo $\lambda(n)$, so
 $$ed = 1 + k\lambda(n) \quad \text{for some integer } k. \tag{1}$$
 For $m$ coprime to $n$, $m^{\lambda(n)} \equiv 1$ modulo both $p$ and $q$, since $\lambda(n)$ is a multiple of
-$p - 1$ and $q - 1$ and Fermat's theorem applies to each, so also modulo $n$. Then by (1)
+$p - 1$ and $q - 1$ and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's theorem</span> applies to each, so also modulo $n$. Then by (1)
 $c^d = m^{ed} = m \cdot (m^{\lambda(n)})^k \equiv m \cdot 1^k = m$. The identity holds for the $m$ that share a
 factor with $n$ too, prime by prime. A toy example:</p>
 <img src="img/toy.svg" alt="toy RSA with p = 61 and q = 53: n = 3233, lambda = 780, e = 17, d = 413; the message 65 encrypts to 2790, decrypts back directly, and also by the Chinese remainder theorem via 4 mod 61 and 12 mod 53" style="display: block; width: 92%; margin: 2em auto;"/>

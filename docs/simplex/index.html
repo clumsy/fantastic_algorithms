@@ -80,20 +80,20 @@ the new basis. This is one step along one edge, $O(mn)$ arithmetic.
 When no reduced cost is positive, the vertex is optimal.</p>
 
 <h3 id="cycling-and-blands-rule">Cycling and Bland's Rule</h3>
-<p>Dantzig's rule enters the variable with the largest reduced cost. It
+<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{enter the variable with the largest reduced cost } \bar c_j &gt; 0">Dantzig's rule</span> enters the variable with the largest reduced cost. It
 usually does well, but at a <em>degenerate</em> vertex, where more than
 $n$ constraints are tight, a pivot can move zero distance: the basis
 changes, the point doesn't. A sequence of such pivots can come back to
 a basis it has seen, and then it loops forever. Beale's example of 1955,
 with four variables and three constraints, cycles after six pivots.
-Bland's rule (1977) prevents this: among the improving variables enter
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} &amp;\text{enter the improving variable with the lowest index;} \\ &amp;\text{break ratio-test ties by the lowest index} \end{aligned}">Bland's rule</span> (1977) prevents this: among the improving variables enter
 the one with the lowest index, and break ties in the ratio test by the
 lowest index as well. The proof looks at the largest-index variable that
 enters and leaves during a supposed cycle and derives a contradiction
 from the reduced costs at those two moments.</p>
 <p data-cue="2">Neither rule is polynomial. On the Klee-Minty cube of 1972, a squashed
-$d$-dimensional cube, Dantzig's rule visits all $2^d$ vertices. Bland's
-rule does little better there, 177 pivots for $d = 10$, and similar
+$d$-dimensional cube, <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{enter the variable with the largest reduced cost } \bar c_j &gt; 0">Dantzig's rule</span> visits all $2^d$ vertices. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} &amp;\text{enter the improving variable with the lowest index;} \\ &amp;\text{break ratio-test ties by the lowest index} \end{aligned}">Bland's
+rule</span> does little better there, 177 pivots for $d = 10$, and similar
 constructions defeat every known deterministic rule. Spielman
 and Teng showed in 2001 that a slightly perturbed input takes polynomial
 time on average, which explains why the worst case doesn't show up in

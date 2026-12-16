@@ -34,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Johnson's rule for scheduling jobs on two machines
+<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{jobs with } a_i \le b_i \text{ first, by increasing } a_i; \text{ then the rest, by decreasing } b_i">Johnson's rule</span> for scheduling jobs on two machines
 in sequence. Every job goes first through machine $A$, taking $a_i$, then
 through machine $B$, taking $b_i$, and both machines process the jobs in
 the same order. Which order finishes everything soonest? Trying all
@@ -56,8 +56,8 @@ after $\sum a_i$. Machine $B$ waits at the start, until the first job
 leaves $A$, and whenever it catches up with $A$. The order decides those
 waits. A job that is quick on $A$ and long on $B$ is good to start with:
 $B$ gets work soon and has a backlog. A job that is long on $A$ and quick
-on $B$ is good to end with: once $A$ is done, $B$ has little left. Johnson's
-rule makes this precise: among all jobs, find the smallest time on either
+on $B$ is good to end with: once $A$ is done, $B$ has little left. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{jobs with } a_i \le b_i \text{ first, by increasing } a_i; \text{ then the rest, by decreasing } b_i">Johnson's
+rule</span> makes this precise: among all jobs, find the smallest time on either
 machine. If it is an $a_i$, schedule that job as early as possible; if it
 is a $b_i$, as late as possible. Remove the job and repeat. Sorting the
 two groups as above gives the same order in $O(n \log n)$.</p>

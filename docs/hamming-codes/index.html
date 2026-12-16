@@ -99,7 +99,8 @@ $8$ check bits on each $64$-bit word, a $(72, 64)$ code.</p>
 <p data-cue="2">When errors come in bursts, or whole bytes are lost, one error per block
 is not enough. <a href="../reed-solomon/index.html">Reed-Solomon Codes</a>
 work on bytes instead of bits and correct as many as half their check
-symbols, and modern links use LDPC codes, whose decoding graphs need long shortest cycles (<a href="../shortest-cycle/index.html">Shortest Cycle</a>) to work well.</p>
+symbols, and modern links use LDPC codes, whose decoding graphs work well only when their
+<a href="../shortest-cycle/index.html">Shortest Cycle</a> is long.</p>
 <p>The demo's code corrected every single-bit error in Hamming codes of
 $3$ to $63$ bits, $23{,}800$ cases, with the syndrome naming the position
 each time. The extended code corrected every single error and detected

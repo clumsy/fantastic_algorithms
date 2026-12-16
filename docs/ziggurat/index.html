@@ -37,7 +37,7 @@ MathJax = {
 <p>This post describes the ziggurat method of Marsaglia and Tsang for
 drawing normally distributed random numbers. About $97\%$ of samples
 cost one table lookup, one multiplication and one comparison, with no
-logarithm, square root or cosine. The textbook Box-Muller transform
+logarithm, square root or cosine. The textbook <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="z_1 = \sqrt{-2 \ln u_1} \cos(2\pi u_2), \quad z_2 = \sqrt{-2 \ln u_1} \sin(2\pi u_2)">Box-Muller transform</span>
 needs a logarithm, a square root and a cosine every time. It is how
 NumPy, Julia and many other libraries sample normals. I'm fond of it
 because it makes rejection sampling almost never reject.</p>

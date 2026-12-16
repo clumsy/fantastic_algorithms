@@ -60,7 +60,7 @@ $T \subseteq S$ has reached $S$ along exactly one route, adding the
 missing elements of $S$ in the order of the passes, so it is counted
 once:</p>
 <img src="img/lattice.svg" alt="the eight subsets of a, b, c arranged by size, with arrows for the three passes: blue for a, red for b, green for c; each set receives from the set without the pass's element" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>That is $n$ passes over $2^n$ sets. The Möbius transform runs the
+<p>That is $n$ passes over $2^n$ sets. The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|}\, \hat f(T), \quad \text{the inverse of } \hat f(S) = \sum_{T \subseteq S} f(T)">Möbius transform</span> runs the
 same passes but subtracts, undoing each pass in turn, and gives back $f$
 from $F$: $f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|} F(T)$,
 which is inclusion-exclusion over the elements missing from $T$. Swapping
@@ -77,7 +77,7 @@ which a union cannot tell. Sizes can: $A \cup B = S$ with
 $|A| + |B| = |S|$ holds exactly when $A$ and $B$ are disjoint. So split
 $f$ by the size of its argument into $f_0, \dots, f_n$, likewise $g$,
 take the zeta transform of every piece, and for each $k$ form
-$\sum_{i} \hat f_i \hat g_{k-i}$ pointwise. After the Möbius transform,
+$\sum_{i} \hat f_i \hat g_{k-i}$ pointwise. After the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|}\, \hat f(T), \quad \text{the inverse of } \hat f(S) = \sum_{T \subseteq S} f(T)">Möbius transform</span>,
 its value at a set of size $k$ is the subset convolution there. That is
 $O(n)$ transforms of $O(n 2^n)$ and $O(n^2 2^n)$ products. Values
 modulo a prime keep the numbers small; the demo uses $998{,}244{,}353$.
@@ -97,8 +97,8 @@ time.</p>
 <p>The demo's code checked the zeta, Möbius, OR and subset convolution
 against the direct sums for random functions on up to $10$ elements,
 and its partition counts against a brute-force enumeration of set
-partitions on $150$ random graphs; with no edges they are the Stirling
-numbers of the second kind.</p>
+partitions on $150$ random graphs; with no edges they are the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="{n \brace k} = \frac{1}{k!} \sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n">Stirling
+numbers</span> of the second kind.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">zeta</span>(f) {                  <span class="tk-com"># sum over subsets</span>

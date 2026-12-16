@@ -33,7 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Nim and the Sprague-Grundy theorem, which solve a
+<p>This post describes Nim and the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="g(G_1 + \dots + G_k) = g(G_1) \oplus \dots \oplus g(G_k), \qquad g(x) = \operatorname{mex}\{g(y) : x \to y\}">Sprague-Grundy theorem</span>, which solve a
 whole family of two-player games exactly. In Nim, players take turns
 removing any number of stones from one heap, and whoever takes the last
 stone wins. Bouton showed in 1901 that the player to move loses exactly
@@ -56,8 +56,8 @@ carries.</p>
 <p>Call a position a <em>P-position</em> if the previous player, the one
 who just moved, wins with best play, and an <em>N-position</em> if the
 next player does. The empty position is a P-position. A position is an
-N-position exactly when some move leads to a P-position. Bouton's
-theorem: a Nim position is a P-position exactly when
+N-position exactly when some move leads to a P-position. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{a Nim position is lost for the player to move} \iff h_1 \oplus h_2 \oplus \dots \oplus h_k = 0">Bouton's
+theorem</span>: a Nim position is a P-position exactly when
 $h_1 \oplus h_2 \oplus \dots \oplus h_k = 0$.</p>
 <p>Two facts prove it. From xor $0$, every move changes one heap and so
 changes the xor to something nonzero. From xor $x \ne 0$, take the
@@ -75,7 +75,7 @@ $$g(p) = \operatorname{mex}\{\, g(q) : p \to q \text{ is a move} \,\},$$
 where $\operatorname{mex}$ is the smallest non-negative integer not in the
 set. A position with no moves has $g = 0$. A Nim heap of size $h$ has
 $g = h$, since its moves reach exactly the sizes $0, \dots, h - 1$. The
-Sprague-Grundy theorem says that a position behaves exactly like a Nim
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="g(G_1 + \dots + G_k) = g(G_1) \oplus \dots \oplus g(G_k), \qquad g(x) = \operatorname{mex}\{g(y) : x \to y\}">Sprague-Grundy theorem</span> says that a position behaves exactly like a Nim
 heap of size $g(p)$: from it you can move to positions of every smaller
 value, like reducing a heap, and any move to a larger value can be
 answered by moving back down. In particular $p$ is a P-position exactly

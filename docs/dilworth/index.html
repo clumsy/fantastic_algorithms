@@ -34,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Dilworth's theorem and the matching algorithm
+<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\min \#\{\text{chains covering the order}\} = \max |\text{antichain}|">Dilworth's theorem</span> and the matching algorithm
 that proves it. In a partial order, a <em>chain</em> is a set of
 elements that are all comparable, and an <em>antichain</em> is a set
 in which no two are. Dilworth showed in 1950 that the fewest chains
@@ -56,7 +56,7 @@ which is above and to the right of another. These ten points need three
 chains (colours), and the three dashed points form an antichain:</p>
 <img src="img/chains.svg" alt="ten points covered by three increasing chains; three mutually incomparable points are circled" style="display: block; width: 50%; margin: 2em auto;"/>
 <p>Fewer than three chains is impossible, since no chain can contain two
-of the dashed points. Dilworth's theorem says this kind of certificate
+of the dashed points. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\min \#\{\text{chains covering the order}\} = \max |\text{antichain}|">Dilworth's theorem</span> says this kind of certificate
 always exists: some antichain is as large as the minimum number of
 chains.</p>
 
@@ -69,7 +69,7 @@ matched edges. Each matched edge joins two elements into one chain, so
 the number of chains is $n$ minus the size of the matching, and a
 maximum matching gives the fewest chains.</p>
 <p>A minimum vertex cover of the same graph, read off the matching by
-Kőnig's theorem, picks out the antichain: the elements neither of whose
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\max |\text{matching}| = \min |\text{vertex cover}| \quad \text{in a bipartite graph}">Kőnig's theorem</span>, picks out the antichain: the elements neither of whose
 copies is in the cover. That is how the demo finds the dashed points,
 and it proves the theorem, since the antichain has exactly $n - $
 (matching size) elements.</p>
