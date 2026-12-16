@@ -59,7 +59,7 @@ written $2.2222\ldots$:</p>
 <p data-cue="1">To get the first decimal digit of a number in any base, multiply it
 by $10$ and take the integer part. Multiplying the array by $10$ is
 done digit by digit from the right: each position holds $10 \cdot a_i$
-plus the carry from its right neighbour, keeps the remainder modulo its
+plus the carry from its right neighbour, keeps the remainder <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> its
 own denominator $2i + 1$, and passes the quotient, times $i$, to its
 left. What comes out of the left end is the next decimal digit. Repeat
 $n$ times for $n$ digits.</p>

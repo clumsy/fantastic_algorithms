@@ -41,7 +41,7 @@ whole block, a Haar coefficient describes one place at one scale, so a sudden ju
 whose places contain it. That makes it good for signals with edges: the FBI compresses fingerprints with wavelets,
 JPEG 2000 uses a smoother relative, and thresholding wavelet coefficients removes noise without blurring edges. It takes
 fewer operations than an FFT, $N$ additions and subtractions in all. I like it because it is the transform you would
-invent on a napkin, and it turns out to be an orthonormal basis.</p>
+invent on a napkin, and it turns out to be an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Vectors that are pairwise orthogonal and each of length $1$.">orthonormal</span> basis.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Pair up neighbouring samples and write each pair as its average and how far apart the two are. The averages are the same signal at half the resolution, so do it again to them, and again, until one average is left. Wherever the signal is flat the differences are zero, so a signal made of flat stretches and a few jumps needs only a handful of numbers, and tiny differences, which are mostly noise, can simply be thrown away.</p>
@@ -62,7 +62,7 @@ half of a dyadic interval, $-1$ on the other half, and zero elsewhere.</p>
 coefficients only at the scales and places where an interval contains a jump: about one per level per jump. In the demo's
 tests, a $256$-sample signal with four jumps has $23$ nonzero coefficients, and those $23$ rebuild it exactly, while the best
 $23$ cosine coefficients leave an error of about $2$, ringing around every edge.</p>
-<p>Noise does the opposite: white noise of standard deviation $\sigma$ stays white noise of standard deviation $\sigma$ in
+<p>Noise does the opposite: white noise of <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> $\sigma$ stays white noise of standard deviation $\sigma$ in
 any orthonormal basis, spread evenly over all $N$ coefficients. Among $N$ such coefficients the largest is about
 $\sigma\sqrt{2 \ln N}$. Donoho and Johnstone's <em>wavelet shrinkage</em> sets every detail coefficient below that threshold
 to zero and keeps the rest. The coefficients of the edges are much larger and survive, so the edges stay sharp, while

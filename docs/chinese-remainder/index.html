@@ -37,16 +37,16 @@ MathJax = {
 <p>This post describes the Chinese remainder theorem and the two ways to
 use it as an algorithm: <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M_i = M / m_i">Gauss's formula</span>, and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j &lt; i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}">Garner's algorithm</span>, which
 rebuilds a large number from its remainders using only small-number
-arithmetic. The theorem says that for pairwise coprime moduli
+arithmetic. The theorem says that for pairwise <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> moduli
 $m_1, \dots, m_k$ with product $M$, a number in $[0, M)$ is determined by
-its remainders modulo each $m_i$, and every combination of remainders
+its remainders <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> each $m_i$, and every combination of remainders
 belongs to exactly one such number. That turns one computation modulo a
 huge $M$ into $k$ independent computations modulo small numbers, which
 fit in machine words and can run in parallel. Computer algebra systems
-compute determinants and polynomial gcds this way, multi-modular
+compute <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinants</span> and polynomial gcds this way, multi-modular
 number-theoretic transforms multiply huge integers, RSA implementations
 decrypt about four times faster by working modulo $p$ and $q$
-separately, and residue number systems do carry-free arithmetic in
+separately, and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residue</span> number systems do carry-free arithmetic in
 hardware. The theorem is in Sunzi's <em>Mathematical Classic</em> from
 the third to fifth century; Garner published his algorithm in 1959. I
 like it because a number can be taken apart into pieces that do not
@@ -68,7 +68,7 @@ by both $3$ and $5$, that is $15$: so the first $15$ numbers land in $15$
 different cells, and fill the grid. With moduli $4$ and $6$, which share
 the factor $2$, the walk returns after $\text{lcm}(4, 6) = 12$ steps and
 only half of the $24$ cells are ever reached. Coprimality is exactly
-what makes the map from numbers to remainder pairs a bijection.</p>
+what makes the map from numbers to remainder pairs a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A one-to-one correspondence: a map that pairs every element of one set with exactly one element of the other, missing none on either side, so it can be undone.">bijection</span>.</p>
 <img src="img/grid.svg" alt="left: the numbers 0 to 14 in a 3 by 5 grid by their remainders mod 3 and mod 5, each cell holding one number, 8 highlighted at row 2, column 3; right: 0 to 23 in a 4 by 6 grid by remainders mod 4 and mod 6, with only 12 cells used, two numbers each" style="display: block; width: 75%; margin: 2em auto;"/>
 <p>Since the map respects addition and multiplication, so that the
 remainders of $a + b$ and $ab$ are the sums and products of the
@@ -108,7 +108,7 @@ the product $M$ has $94$ digits, enough for exact products of numbers
 up to $46$ digits each.</p>
 
 <h3 id="any-moduli">Any Moduli</h3>
-<p data-cue="2">Two congruences
+<p data-cue="2">Two <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.">congruences</span>
 $$x \equiv r_1 \pmod{m_1} \tag{1}$$
 $$x \equiv r_2 \pmod{m_2} \tag{2}$$
 have a common solution exactly when $r_1 \equiv r_2 \pmod g$ for

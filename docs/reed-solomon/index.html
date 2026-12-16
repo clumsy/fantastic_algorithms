@@ -46,12 +46,12 @@ correct errors by the same polynomial facts that make
 <a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a> work.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>A polynomial of low degree is pinned down by a few of its values, so sending more values than needed gives redundancy that a few wrong values cannot hide behind. Working with bytes as the elements of a finite field, a block that should be a valid codeword vanishes at a set of known points. Errors leave a fingerprint there, the syndromes, from which a linear-recurrence finder recovers where the errors are and the field arithmetic how large they were.</p>
+<p>A polynomial of low degree is pinned down by a few of its values, so sending more values than needed gives redundancy that a few wrong values cannot hide behind. Working with bytes as the elements of a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A finite set with addition, subtraction, multiplication and division (except by $0$) that obey the usual rules, such as the integers modulo a prime.">finite field</span>, a block that should be a valid codeword vanishes at a set of known points. Errors leave a fingerprint there, the syndromes, from which a linear-recurrence finder recovers where the errors are and the field arithmetic how large they were.</p>
 
 <h3 id="bytes-as-a-field">Bytes as a Field</h3>
 <p data-cue="2">The arithmetic is in GF$(256)$, the field with $256$ elements, one per
 byte. Addition is XOR. Multiplication is multiplication of the bytes as
-polynomials over GF$(2)$, reduced modulo the fixed polynomial
+polynomials over GF$(2)$, reduced <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> the fixed polynomial
 $x^8 + x^4 + x^3 + x^2 + 1$. Every nonzero byte is a power of the element
 $\alpha = 2$, so a table of $255$ powers and their logarithms turns
 multiplication into adding logarithms, and division into subtracting
@@ -88,7 +88,7 @@ $\Lambda(x) = \prod_j (1 - X_j x)$. Its degree is the number of errors.</li>
 <li><em>Chien search</em> tries every position: position $i$ is wrong exactly
 when $\Lambda(\alpha^{-i}) = 0$.</li>
 <li><em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="e_j = \frac{X_j\, \Omega(X_j^{-1})}{\Lambda&#x27;(X_j^{-1})}, \qquad \Omega(x) = S(x)\, \Lambda(x) \bmod x^{n-k}">Forney's formula</span></em> gives each error's value from the error
-evaluator $\Omega(x) = S(x)\Lambda(x) \bmod x^{n-k}$ and the derivative of
+evaluator $\Omega(x) = S(x)\Lambda(x) \bmod x^{n-k}$ and the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of
 $\Lambda$. The decoder XORs the values in, and the syndromes of the result
 must be zero.</li>
 </ul>

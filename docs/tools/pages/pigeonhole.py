@@ -36,9 +36,12 @@ makes some inputs longer.</p>
 <p>If $k$ items land in $n$ boxes at random, all are in different boxes
 with probability
 $$\left(1 - \tfrac{1}{n}\right)\left(1 - \tfrac{2}{n}\right)\cdots\left(1 - \tfrac{k-1}{n}\right) \approx e^{-k(k-1)/2n},$$
-because the $i$-th item must miss the $i - 1$ boxes already used. A
-collision becomes more likely than not once $k \approx 1.18\sqrt{n}$: $23$
-people for $365$ days. The first collision is expected after about
+because the $i$-th item must miss the $i - 1$ boxes already used. The
+approximation is $1 - x \approx e^{-x}$ for each factor, which turns the
+product into $e^{-(1 + 2 + \dots + (k - 1))/n}$, and $1 + 2 + \dots + (k - 1) =
+k(k-1)/2$. Setting that equal to $\frac12$ gives $k^2 \approx 2 n \ln 2$, so a
+collision becomes more likely than not once $k \approx \sqrt{2 \ln 2}\,\sqrt n
+\approx 1.18\sqrt{n}$: $23$ people for $365$ days. The first collision is expected after about
 $\sqrt{\pi n / 2}$ items, $24.6$ for birthdays. Pairs are what matter: $k$
 items make $k(k-1)/2$ pairs, and each pair collides with probability
 $1/n$.</p>

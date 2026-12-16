@@ -47,7 +47,7 @@ string comparison into arithmetic.</p>
 <p data-cue="0">Instead of comparing the pattern with every window letter by letter, compare one number: a hash of each. Sliding the window by one letter updates its hash with a single subtraction, multiplication and addition. Equal hashes are only a hint, so the letters are checked then, and with a randomly chosen hash such false alarms almost never happen.</p>
 
 <h3 id="a-rolling-hash">A Rolling Hash</h3>
-<p>Read a window of $m$ characters as a number in base $b$, modulo a
+<p>Read a window of $m$ characters as a number in base $b$, <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a
 prime $q$:
 $$ h(s_i \ldots s_{i+m-1}) = \left(s_i b^{m-1} + s_{i+1} b^{m-2} + \cdots + s_{i+m-1}\right) \bmod q. $$
 Sliding the window by one drops the leading character and appends a

@@ -39,7 +39,7 @@ two updates: <em>link</em> joins two trees with an edge and
 <em>cut</em> removes one. Between updates they answer whether two
 vertices are connected and aggregate a value along the path between
 them, such as a sum or a minimum. Each operation costs $O(\log n)$
-amortised. They bring the blocking-flow step of Dinic's maximum-flow algorithm
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span>. They bring the blocking-flow step of Dinic's maximum-flow algorithm
 down to $O(m \log n)$ and appear in many dynamic-graph algorithms. I'm fond of
 them because they reduce a hard problem on trees to splay trees on
 paths, plus one pointer.</p>

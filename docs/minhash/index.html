@@ -74,8 +74,8 @@ are equal exactly when that element is in both sets, which happens
 with probability $|A \cap B| / |A \cup B|$.</p>
 <p>One hash gives a yes-or-no answer, which is too noisy. A
 <em>signature</em> of $k$ independent hash functions gives $k$ such
-answers, and the fraction that agree is an unbiased estimate of $J$
-with standard deviation $\sqrt{J(1-J)/k}$:</p>
+answers, and the fraction that agree is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> estimate of $J$
+with <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> $\sqrt{J(1-J)/k}$:</p>
 <img src="img/signatures.svg" alt="two ten-position signatures agreeing in four places" style="display: block; width: 90%; margin: 2em auto;"/>
 <p>Here $4$ of $10$ positions agree, matching $J = 0.4$. That exact
 match is luck: with $k = 10$ the standard deviation is about $0.15$.

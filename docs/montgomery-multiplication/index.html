@@ -38,7 +38,7 @@ MathJax = {
 Public-key cryptography is mostly modular multiplication. A 2048-bit
 <a href="../rsa/index.html">RSA</a> signature or <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> is about $3{,}000$ of them, and each
 <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> round is a full exponentiation. The multiplication
-itself is cheap. Reducing the double-length product modulo $n$ is the slow part, because it needs a
+itself is cheap. Reducing the double-length product <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $n$ is the slow part, because it needs a
 division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.
 Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
 shift. It is how OpenSSL, GMP and hardware crypto engines do modular arithmetic, and how
@@ -54,7 +54,7 @@ difference to cancel.</p>
 $\tilde a = aR \bmod n$, its Montgomery form. The product of two such numbers is
 $\tilde a \tilde b = abR^2$, one factor of $R$ too many. So the basic operation, REDC, takes $t &lt; nR$ and
 returns $tR^{-1} \bmod n$:
-$$\text{REDC}(\tilde a \tilde b) = abR \bmod n = \widetilde{ab}.$$
+$$\text{REDC}(\tilde a \tilde b) = abR^2 \cdot R^{-1} = abR \bmod n = \widetilde{ab}.$$
 Products stay in Montgomery form, as do sums and differences. Converting in costs one REDC of
 $a \cdot (R^2 \bmod n)$, and converting out costs one REDC of $\tilde a$. For an exponentiation, which multiplies
 thousands of times between one conversion in and one out, those two conversions are negligible.</p>
@@ -68,7 +68,7 @@ $$m = (t \bmod R) \cdot n' \bmod R. \tag{2}$$
 By (2), $m n \equiv t\, n' n \pmod R$, and by (1) that is $-t$. So $t + mn \equiv t - t \equiv 0 \pmod R$: the
 low $k$ bits of $t + mn$ are zero, and dividing by $R$ is exact. The result
 $$u = \frac{t + mn}{R} \equiv tR^{-1} \pmod n,$$
-because $uR = t + mn \equiv t \pmod n$, and multiplying by $R^{-1}$ gives the congruence.
+because $uR = t + mn \equiv t \pmod n$, and multiplying by $R^{-1}$ gives the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.">congruence</span>.
 Both "mod $R$" steps are masks of the low $k$ bits. Since $t &lt; nR$ and $m &lt; R$, $u &lt; 2n$, so one
 conditional subtraction finishes the job. For $n = 97$ and $R = 128$:</p>
 <img src="img/redc.svg" alt="a worked Montgomery product for n = 97, R = 128 and n prime = 95: 45 and 78 have Montgomery forms 37 and 90; their product t = 3330; m = 62; m n = 6014; t + m n = 9344, whose low 7 bits are zero; shifted right by 7 it is 73, which is 45 times 78 times 128 mod 97, and 73 times the inverse of R is 18 = 45 times 78 mod 97" style="display: block; width: 95%; margin: 2em auto;"/>
@@ -105,7 +105,7 @@ odd. Even moduli are split into a power of two and an odd part, combined with <a
 </ul>
 <p>The demo's code was checked on $4{,}800$ products with random moduli of $3$ to $2{,}048$ bits, on $300$
 exponentiations, and on every product modulo each odd number below $200$. Miller-Rabin rebuilt
-on it matched trial division below $20{,}000$, rejected the Carmichael numbers and confirmed the Mersenne
+on it matched trial division below $20{,}000$, rejected the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.">Carmichael numbers</span> and confirmed the Mersenne
 primes $2^{127} - 1$ and $2^{521} - 1$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>

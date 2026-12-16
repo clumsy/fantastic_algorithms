@@ -39,7 +39,7 @@ using about $\log_2 \log_2 n$ bits instead of $\log_2 n$. Robert
 Morris invented it at Bell Labs in the 1970s, when he needed to keep
 counts of many different events in $8$-bit registers. I'm fond of it
 because it gives up exactness in a controlled way. The counter is
-off by a random amount, but the expected value is exactly right and
+off by a random amount, but the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expected value</span> is exactly right and
 the error can be tuned.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -85,8 +85,8 @@ $$</p>
 <p data-cue="2">Each event adds exactly $1$ to $\mathbb{E}[2^{C_n}]$, and $2^{C_0} =
 1$, so $\mathbb{E}[2^{C_n}] = n + 1$ and the estimate $2^{C_n} - 1$
 has expected value exactly $n$.</p>
-<p>The same style of argument gives the variance: $n(n-1)/2$. The
-standard deviation is about $0.71n$, which is large. A single base-$2$
+<p>The same style of argument gives the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span>: $n(n-1)/2$. The
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> is about $0.71n$, which is large. A single base-$2$
 Morris counter is more an order-of-magnitude tool than a counter.</p>
 
 <h3 id="a-smaller-base">A Smaller Base</h3>
@@ -95,7 +95,7 @@ with probability $(1+a)^{-c}$ and estimate</p>
 <p>$$
 \hat{n} = \frac{(1+a)^c - 1}{a}
 $$</p>
-<p>This is still unbiased, by the same calculation, and the variance
+<p>This is still <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span>, by the same calculation, and the variance
 becomes $a \, n(n-1)/2$. A smaller $a$ means more, smaller steps, so
 lower variance, but a larger $c$ for the same count, so more bits.
 At $a = 1$ this is the original counter.</p>

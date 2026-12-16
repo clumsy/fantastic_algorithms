@@ -103,7 +103,7 @@ comes off the heap, it is stale and is skipped. The heap holds at most
 $E + 1$ entries, so each operation is $O(\log E) = O(\log V)$ and the total
 is $O((V + E) \log V)$. An indexed heap with a real decrease-key gives the
 same bound with a smaller heap. A Fibonacci heap makes decrease-key
-$O(1)$ amortised, for $O(E + V \log V)$, but its constant factors rarely pay
+$O(1)$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span>, for $O(E + V \log V)$, but its constant factors rarely pay
 off. On a dense graph with $E$ close to $V^2$, the plain array version is
 best: scan all vertices for the closest unsettled one, $O(V^2)$ with no
 heap at all.</p>

@@ -34,7 +34,7 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes iterated function systems and the chaos game: a
-handful of affine maps, each shrinking the plane, define a fractal as
+handful of <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Linear plus a constant: $x \mapsto A x + b$. Affine maps keep straight lines straight and parallel lines parallel.">affine</span> maps, each shrinking the plane, define a fractal as
 the one set that is the union of its own images under all the maps, and
 applying the maps in a random order to a single point draws that set.
 Hutchinson proved in 1981 that such a set always exists and is unique,
@@ -69,7 +69,7 @@ to $A$, so after a few dozen steps the point is within a pixel of the
 attractor and stays there, and with every map chosen with positive
 probability, the point visits every part of $A$. Its long-run frequencies
 are the attractor's invariant measure; probabilities proportional to each
-map's determinant, the area it keeps, fill the attractor about evenly.</p>
+map's <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>, the area it keeps, fill the attractor about evenly.</p>
 <p>The demo's code was checked exactly on the Sierpiński triangle with
 corners $(0, 0)$, $(1, 0)$, $(0, 1)$, where a point belongs to the
 attractor exactly when $x$ and $y$ never have a $1$ in the same binary

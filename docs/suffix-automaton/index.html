@@ -75,7 +75,7 @@ that now end at the new position with longer ones that don't, so $q$ is
 split: a <em>clone</em> takes the shorter strings, and the transitions
 that led to $q$ along the rest of the walk are redirected to the clone.
 At most two states are added per character, which gives the $2n - 1$
-bound, and an amortised argument on the length of the suffix-link path
+bound, and an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> argument on the length of the suffix-link path
 shows the whole construction is $O(n)$ for a fixed alphabet.</p>
 <p>A state $v$ holds $\text{len}(v) - \text{len}(\text{link}(v))$
 substrings, so summing that over all states counts the distinct

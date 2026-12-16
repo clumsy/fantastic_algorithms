@@ -35,10 +35,10 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the Hopcroft-Karp algorithm for maximum matching
-in a bipartite graph: pair up as many left vertices with right vertices
+in a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> graph: pair up as many left vertices with right vertices
 as possible, using only edges of the graph. Assigning workers to jobs,
 students to schools and tasks to machines are all this problem. The
-simple method finds one augmenting path at a time, $O(VE)$ in total.
+simple method finds one <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting path</span> at a time, $O(VE)$ in total.
 Hopcroft and Karp find many shortest ones at once, which needs only
 $O(\sqrt{V})$ rounds, for $O(E\sqrt{V})$ overall. I'm fond of it because
 the speed-up comes from an observation about path lengths, not from any
@@ -59,7 +59,7 @@ edges, and $b$ and $5$ are still free (dashed circles). The only
 augmenting path left is $b, 1, a, 2, c, 5$ (red), with dashed edges
 outside the matching and solid ones inside:</p>
 <img src="img/phase1.svg" alt="a bipartite graph with a matching of size four and one augmenting path" style="display: block; width: 25%; margin: 2em auto;"/>
-<p>Flipping it gives a perfect matching:</p>
+<p>Flipping it gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect matching</span>:</p>
 <img src="img/phase2.svg" alt="the perfect matching after flipping the path" style="display: block; width: 25%; margin: 2em auto;"/>
 
 <h3 id="phases">Phases</h3>
@@ -131,7 +131,7 @@ numbers are always equal; in general graphs they are not.</p>
 <h3 id="demo">Demo</h3>
 <p>Below you can edit the edges (one "left right" pair per line or
 comma-separated), or draw a random graph, and find a maximum matching
-and a minimum vertex cover.</p>
+and a minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices that touches every edge, at least one endpoint of each.">vertex cover</span>.</p>
 
 <script>
 

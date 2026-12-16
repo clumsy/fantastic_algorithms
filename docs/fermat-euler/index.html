@@ -36,19 +36,19 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes Fermat's little theorem, $a^{p-1} \equiv 1 \pmod p$
 for a prime $p$ and any $a$ it does not divide, and Euler's extension
-$a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ coprime to $n$. Pierre de
+$a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to $n$. Pierre de
 Fermat stated the first in a letter in 1640 without proof. Leonhard Euler
 proved it in 1736 and generalised it in 1763 with the function
 $\varphi$ that now bears his name. Together with
 <a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
 they are the arithmetic behind much of the cryptography and number
-theory on this site. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> are $a^{p-2}$, <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> starts from Fermat's congruence, RSA decrypts because of Euler's,
+theory on this site. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> are $a^{p-2}$, <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> starts from Fermat's <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.">congruence</span>, RSA decrypts because of Euler's,
 and Shamir's secret sharing and X25519 divide by the same trick. I like
 the theorem because its proof is a single observation about multiplying
-every residue by $a$.</p>
+every <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residue</span> by $a$.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Multiplying all the nonzero remainders modulo a prime by the same number only shuffles them, so the product of the list is unchanged; cancelling it shows that the number raised to <span class="maths"><var>p</var> − 1</span> is 1. Equivalently, repeated multiplication by a number walks around a cycle of remainders whose length divides <span class="maths"><var>p</var> − 1</span>. That one fact gives inverses as powers, lets huge exponents be reduced, and is the reason RSA decryption undoes encryption.</p>
+<p data-cue="0">Multiplying all the nonzero remainders <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime by the same number only shuffles them, so the product of the list is unchanged; cancelling it shows that the number raised to <span class="maths"><var>p</var> − 1</span> is 1. Equivalently, repeated multiplication by a number walks around a cycle of remainders whose length divides <span class="maths"><var>p</var> − 1</span>. That one fact gives inverses as powers, lets huge exponents be reduced, and is the reason RSA decryption undoes encryption.</p>
 
 <h3 id="why-it-holds">Why It Holds</h3>
 <p>Modulo a prime $p$, multiplying the nonzero residues
@@ -67,7 +67,7 @@ residues, while $2$ only reaches $1, 2, 4$:</p>
 <p>A residue whose order is all of $p - 1$, like $3$ here, is a
 <em>primitive root</em>, and every prime has $\varphi(p - 1)$ of them. The
 order of the base sets the size of the group that Diffie-Hellman works
-in, which is why it uses a generator of a large subgroup.</p>
+in, which is why it uses a generator of a large <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A subset of a group that is a group by itself: it contains the identity and is closed under the operation and inverses.">subgroup</span>.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
 <p>A counting argument proves the theorem in the form $a^p \equiv a \pmod p$, which
@@ -92,7 +92,7 @@ terms. Every denominator is a divisor $d$ of $n$, and the fractions
 with denominator $d$ are exactly $\frac{a}{d}$ with $a$ coprime to $d$,
 $\varphi(d)$ of them. No fraction is lost or counted twice, so
 $\sum_{d \mid n} \varphi(d) = n$. For $n = 12$:
-$1 + 1 + 2 + 2 + 2 + 4 = 12$. Gauss used this to prove that primitive roots
+$1 + 1 + 2 + 2 + 2 + 4 = 12$. Gauss used this to prove that <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number $g$ whose powers modulo a prime $p$ run through all of $1, \dots, p - 1$ before returning to $1$.">primitive roots</span>
 exist. Among the $p - 1$ nonzero residues modulo a prime, at most
 $\varphi(d)$ have order $d$, for each divisor $d$ of $p - 1$. The
 identity says these bounds add up to $p - 1$ exactly, so every bound is
@@ -112,7 +112,7 @@ answers are the same unless both primes are $3$ modulo $4$, and then they
 are opposite.</p>
 <p>Gotthold Eisenstein's proof of 1844 is a picture. Draw the box
 $0 &lt; x &lt; p/2$, $0 &lt; y &lt; q/2$ and the diagonal $y = qx/p$. No
-lattice point lies on the diagonal, because $p$ and $q$ are coprime.
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> lies on the diagonal, because $p$ and $q$ are coprime.
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\left(\tfrac{q}{p}\right) = (-1)^{\sum_{x=1}^{(p-1)/2} \lfloor q x / p \rfloor}">Eisenstein's lemma</span>, which comes from <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span>, says that
 $(q \mid p)$ is $-1$ to the number of lattice points below the diagonal,
 and $(p \mid q)$ is $-1$ to the number above it. Together they are all
@@ -149,7 +149,7 @@ $q = 53$, $e = 17$ has $d = 2{,}753$.</li>
 $a^{p-2}$ for $2{,}000$ random primes and bases, and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1">Euler's theorem</span> with
 the order dividing $\varphi(n)$ for $1{,}231$ coprime pairs. It counted
 $\varphi(p - 1)$ primitive roots for every prime up to $659$. It found the
-seven Carmichael numbers below $10{,}000$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} &amp;n \text{ is a Carmichael number} \iff n \text{ is composite, squarefree, and} \\ &amp;(p - 1) \mid (n - 1) \text{ for every prime } p \mid n \end{aligned}">Korselt's criterion</span>, $561$,
+seven <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.">Carmichael numbers</span> below $10{,}000$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} &amp;n \text{ is a Carmichael number} \iff n \text{ is composite, squarefree, and} \\ &amp;(p - 1) \mid (n - 1) \text{ for every prime } p \mid n \end{aligned}">Korselt's criterion</span>, $561$,
 $1{,}105$, $1{,}729$, $2{,}465$, $2{,}821$, $6{,}601$ and $8{,}911$, and
 confirmed that they fool the Fermat test for every coprime base it
 tried.</p>

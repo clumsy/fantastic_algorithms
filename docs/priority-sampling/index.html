@@ -41,7 +41,7 @@ network flows and their byte counts, so that the total weight of
 subset is not known in advance: all traffic to one port, from one
 country, in one minute. A uniform sample of flows misses the few huge
 ones that carry most of the bytes; priority sampling keeps them, and
-its variance is close to the best any $k$-item sample can achieve. I'm
+its <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span> is close to the best any $k$-item sample can achieve. I'm
 fond of it because the whole estimator is one threshold.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -70,7 +70,7 @@ others, call it $\tau'$, which happens with probability $\min(1, w_i /
 $\max(w_i, \tau')$. The expected contribution is
 $$ \min\!\left(1, \frac{w_i}{\tau'}\right) \cdot \max(w_i, \tau') = w_i. $$
 Since this holds for every value of $\tau'$, it holds on average, and
-adding over the items of any subset gives an unbiased estimate of its
+adding over the items of any subset gives an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> estimate of its
 total. Over $20{,}000$ runs on the test data, the mean estimate was
 within $0.12\%$ of the truth.</p>
 <p>The variance is the real selling point. On $10{,}000$ items with

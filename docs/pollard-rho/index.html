@@ -43,7 +43,7 @@ of it because it factors numbers using the birthday paradox and <a href="../cycl
 never needs to know $p$.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A random-looking walk through the numbers modulo <span class="maths"><var>n</var></span> is, at the same time, a walk modulo the unknown factor <span class="maths"><var>p</var></span>. That smaller walk must repeat soon, after about the square root of <span class="maths"><var>p</var></span> steps, as in the birthday paradox. A repeat modulo <span class="maths"><var>p</var></span> shows up as a difference that <span class="maths"><var>p</var></span> divides, and a gcd with <span class="maths"><var>n</var></span> pulls <span class="maths"><var>p</var></span> out, without ever knowing it.</p>
+<p data-cue="0">A random-looking walk through the numbers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> <span class="maths"><var>n</var></span> is, at the same time, a walk modulo the unknown factor <span class="maths"><var>p</var></span>. That smaller walk must repeat soon, after about the square root of <span class="maths"><var>p</var></span> steps, as in the birthday paradox. A repeat modulo <span class="maths"><var>p</var></span> shows up as a difference that <span class="maths"><var>p</var></span> divides, and a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> with <span class="maths"><var>n</var></span> pulls <span class="maths"><var>p</var></span> out, without ever knowing it.</p>
 
 <h3 id="a-walk-modulo-a-hidden-factor">A Walk Modulo a Hidden Factor</h3>
 <p>Iterate a simple pseudo-random map such as $x \mapsto x^2 + 1 \bmod
@@ -96,7 +96,7 @@ one multiplication each.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="about $\sqrt{p}$ steps, $O(n^{1/4})$" data-memory="$O(1)$">
-<li><strong>Time:</strong> About $\sqrt{p}$ steps to find a factor $p$, so $O(n^{1/4})$ multiplications modulo $n$ for the smallest prime factor, heuristically. Each step is a BigInt multiplication and a gcd on numbers the size of $n$.</li>
+<li><strong>Time:</strong> About $\sqrt{p}$ steps to find a factor $p$, so $O(n^{1/4})$ multiplications modulo $n$ for the smallest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The primes whose product is the number, each as often as it divides it: $360 = 2^3 \cdot 3^2 \cdot 5$.">prime factor</span>, heuristically. Each step is a BigInt multiplication and a gcd on numbers the size of $n$.</li>
 <li><strong>Memory:</strong> $O(1)$ numbers, since Floyd's cycle detection keeps only the tortoise and the hare.</li>
 </ul>
 

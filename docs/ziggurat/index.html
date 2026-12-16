@@ -59,7 +59,7 @@ rectangles of <em>equal area</em>, plus a tail. Each layer's right edge
 touches the curve at its upper corner, so wider layers are lower. Here
 is the idea with $8$ layers; the method uses $128$:</p>
 <img src="img/layers.svg" alt="the right half of the normal curve covered by eight stacked rectangles of equal area" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Because the layers have equal area, picking one uniformly at random
+<p>Because the layers have equal area, picking one <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span>
 is a single random index. A uniform position $x$ along its width is
 then usually inside the part of the layer that lies under the layer
 above (shaded), which is entirely under the curve: accept $x$ at once.

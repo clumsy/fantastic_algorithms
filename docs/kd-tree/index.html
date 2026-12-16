@@ -84,7 +84,7 @@ embeddings and image descriptors are searched approximately instead, with graphs
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log n)$ per query, low dimensions" data-memory="$O(n)$">
-<li><strong>Time:</strong> $O(n \log^2 n)$ to build by sorting at every level; a nearest-neighbour query visits $O(\log n)$ nodes in expectation for random points in a fixed low dimension, approaching $O(n)$ as the dimension grows.</li>
+<li><strong>Time:</strong> $O(n \log^2 n)$ to build by sorting at every level; a nearest-neighbour query visits $O(\log n)$ nodes in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> for random points in a fixed low dimension, approaching $O(n)$ as the dimension grows.</li>
 <li><strong>Memory:</strong> $O(n)$: one node per point.</li>
 </ul>
 

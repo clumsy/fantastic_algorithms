@@ -34,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the simplex method, which solves linear programs:
+<p>This post describes the simplex method, which solves <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear programs</span>:
 maximise a linear function $c^\top x$ of $n$ variables subject to $m$
 linear inequalities $Ax \le b$ and $x \ge 0$. Diets, production plans,
 flows, schedules, the relaxations behind integer programming solvers
@@ -47,7 +47,7 @@ the edges of a polytope uphill, becomes a few lines of row operations on
 a table.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The points that satisfy a set of linear inequalities form a polytope, and a linear objective is best at one of its corners. Start at a corner and keep stepping to a neighbouring corner that is better. Since the polytope is convex, a corner with no better neighbour is the best of all. Each step is a row operation on a table of the constraints: one variable rises from zero until another drops to zero.</p>
+<p data-cue="0">The points that satisfy a set of linear inequalities form a polytope, and a linear objective is best at one of its corners. Start at a corner and keep stepping to a neighbouring corner that is better. Since the polytope is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span>, a corner with no better neighbour is the best of all. Each step is a row operation on a table of the constraints: one variable rises from zero until another drops to zero.</p>
 
 <h3 id="vertices-and-edges">Vertices and Edges</h3>
 <p>The feasible region, the points satisfying all the constraints, is a
@@ -136,7 +136,7 @@ real objective. If it is below zero, the problem is infeasible.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(mn)$ per pivot; exponential pivots in the worst case" data-memory="$O(mn)$">
-<li><strong>Time:</strong> $O(mn)$ per pivot on the dense tableau. The number of pivots is exponential in the worst case (the Klee-Minty cube takes $2^d - 1$ under the largest coefficient rule) but usually a small multiple of $m$ in practice, and polynomial in expectation for slightly perturbed inputs.</li>
+<li><strong>Time:</strong> $O(mn)$ per pivot on the dense tableau. The number of pivots is exponential in the worst case (the Klee-Minty cube takes $2^d - 1$ under the largest coefficient rule) but usually a small multiple of $m$ in practice, and polynomial in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> for slightly perturbed inputs.</li>
 <li><strong>Memory:</strong> $O(mn)$ for the tableau of $m$ rows and $n + m + 1$ columns.</li>
 </ul>
 

@@ -46,7 +46,7 @@ rule by $8.9 \cdot 10^{-3}$. When each evaluation of $f$ is a
 simulation or a solve of some equation, that difference is the whole
 budget. Finite element codes, physics and statistics libraries use it
 for exactly that reason. Gauss published it in 1814; Jacobi explained it
-with orthogonal polynomials in 1826. I like it because the best places to
+with <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="At right angles: two vectors are orthogonal when their dot product is $0$.">orthogonal</span> polynomials in 1826. I like it because the best places to
 sample turn out to be the roots of a polynomial that nobody asked
 about.</p>
 
@@ -77,7 +77,7 @@ add up to $2$, the length of the interval. For $n = 5$:</p>
 <img src="img/nodes.svg" alt="the Legendre polynomial P5 on [-1, 1] crossing zero five times; the crossings are the Gauss points, and stems below them show the weights 0.237, 0.479, 0.569, 0.479, 0.237" style="display: block; width: 60%; margin: 2em auto;"/>
 
 <h3 id="finding-the-points">Finding the Points</h3>
-<p data-cue="1">$P_n$ and its derivative come from the three-term recurrence
+<p data-cue="1">$P_n$ and its <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> come from the three-term recurrence
 $k P_k(x) = (2k - 1)\,x P_{k-1}(x) - (k - 1) P_{k-2}(x)$, starting from
 $P_0 = 1$ and $P_1 = x$, in $O(n)$ operations. The roots are close to
 $\cos\big(\pi (i + 3/4) / (n + 1/2)\big)$, so Newton's method started
@@ -87,7 +87,7 @@ costs $O(n^2)$. It does not depend on $f$, so a program computes it once
 per $n$ and keeps it. For an interval $[a, b]$ the points stretch
 linearly to $\frac{a + b}{2} + \frac{b - a}{2} x_i$ and the sum is
 multiplied by $\frac{b - a}{2}$. Golub and Welsch showed in 1969 that
-the points are also the eigenvalues of a tridiagonal matrix built from
+the points are also the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number $\lambda$ with $A v = \lambda v$ for some nonzero vector $v$: along $v$, the matrix only stretches by $\lambda$.">eigenvalues</span> of a tridiagonal matrix built from
 the recurrence's coefficients, which is how libraries handle the other
 weight functions of the same family: Gauss-Hermite for $e^{-x^2}$ on the
 whole line, Gauss-Laguerre for $e^{-x}$ on $[0, \infty)$.</p>

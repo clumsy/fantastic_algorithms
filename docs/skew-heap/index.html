@@ -36,7 +36,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes skew heaps, a priority queue in which every
 operation is a single recursive <em>meld</em> of two heaps. Unlike a
-binary heap, two skew heaps can be merged in $O(\log n)$ amortised
+binary heap, two skew heaps can be merged in $O(\log n)$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span>
 time, and unlike a leftist heap it stores no balance information at
 all. I'm fond of it because the balancing rule is "always swap the
 children", which sounds like it shouldn't work.</p>

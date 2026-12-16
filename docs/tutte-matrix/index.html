@@ -34,13 +34,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to decide whether a graph has a perfect
-matching, and find the size of a maximum matching, with no augmenting
-paths and no <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>: put random
+<p>This post describes how to decide whether a graph has a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect
+matching</span>, and find the size of a maximum matching, with no <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting
+paths</span> and no <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>: put random
 numbers into a matrix and compute its rank. Tutte showed in 1947 that a
 graph has a perfect matching exactly when a certain symbolic matrix, its
-<em>Tutte matrix</em>, has a nonzero determinant. Lovász observed in 1979
-that substituting random values modulo a large prime keeps a nonzero
+<em>Tutte matrix</em>, has a nonzero <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>. Lovász observed in 1979
+that substituting random values <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a large prime keeps a nonzero
 determinant nonzero with high probability. That turns matching into
 Gaussian elimination: $O(n^3)$ arithmetic, or matrix multiplication time,
 and it parallelises, which gave the first fast parallel matching

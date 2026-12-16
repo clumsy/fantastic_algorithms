@@ -103,7 +103,7 @@ up in $O(\log n)$. The demo's code includes one.</li>
 </ul>
 <p>A binary heap cannot merge two heaps faster than rebuilding,
 $O(n)$. <a href="../skew-heap/index.html">Skew Heaps</a> are a
-pointer-based heap that melds in $O(\log n)$ amortised time. In <a href="../treap/index.html">Treaps</a> the same heap property holds on
+pointer-based heap that melds in $O(\log n)$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> time. In <a href="../treap/index.html">Treaps</a> the same heap property holds on
 random priorities while the keys form a search tree. With millions of
 timers, most of them cancelled, <a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> beat a heap's $O(\log n)$ per operation.</p>
 <p>The demo's code matched a sorted array on $80{,}000$ random pushes

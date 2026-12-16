@@ -37,16 +37,16 @@ MathJax = {
 <p>This post describes Edmonds' weighted blossom algorithm for maximum
 weight matching in a general graph: every edge has a weight, and the
 goal is a set of edges, no two sharing a vertex, of the largest total
-weight. In a bipartite graph this is the assignment problem, solved by
+weight. In a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> graph this is the assignment problem, solved by
 <a href="../hungarian/index.html">Hungarian Algorithm</a>; in a
 general graph odd cycles get in the way, as they do for <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>. Edmonds
 solved it in 1965, in the same year as the unweighted case, by describing
 the matching polytope exactly and running a primal-dual method over it.
 Pairing players by skill, decoding errors in surface-code quantum
-memories and the minimum weight perfect matching step of Christofides'
+memories and the minimum weight <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect matching</span> step of Christofides'
 travelling salesman heuristic all use it. I like it because one extra family of
 inequalities, one for each odd set of vertices, is all that separates a
-linear program with fractional answers from one whose best answers are
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear program</span> with fractional answers from one whose best answers are
 always matchings.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -87,7 +87,7 @@ inner ones lose it. Tight edges inside the trees stay tight, and
 $\delta$ is the largest step that keeps the covering valid. It stops at
 the first of four events. An edge from the tree to a new vertex becomes
 tight. An edge between two outer vertices becomes tight, closing a
-blossom or an augmenting path. An inner blossom's price reaches $0$,
+blossom or an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting path</span>. An inner blossom's price reaches $0$,
 and it is expanded back into its cycle. Or an outer vertex's price
 reaches $0$, and then every unmatched vertex has price $0$, the
 conditions above all hold, and the matching is optimal.</p>

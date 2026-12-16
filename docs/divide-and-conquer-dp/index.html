@@ -51,7 +51,7 @@ not from any data structure.</p>
 <p data-cue="0">When the best place to start the last group only moves right as the sequence grows, finding it for the middle position tells every position to its left where to stop looking and every position to its right where to start. Do the middle first, then the middles of the two halves, and so on. Each level of this recursion looks at about <span class="maths"><var>n</var></span> candidates in all, and there are only <span class="maths">log <var>n</var></span> levels.</p>
 
 <h3 id="k-means-on-a-line">$k$-Means on a Line</h3>
-<p data-cue="1">In general $k$-means clustering is NP-hard, but for numbers on a line
+<p data-cue="1">In general $k$-means clustering is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="At least as hard as every problem in NP: a fast algorithm for it would give fast algorithms for all of them. None is known.">NP-hard</span>, but for numbers on a line
 it can be solved exactly. Sort the points; an optimal clustering cuts the
 sorted order into $k$ runs, since swapping two points between clusters
 that interleave never costs more. The cost of a run is the sum of
@@ -84,7 +84,7 @@ $O(n \log n)$:</p>
 <p>Knuth's optimisation, used for <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>, relies on a stronger monotonicity across both
 indices and brings interval DPs from $O(n^3)$ to $O(n^2)$. <a href="../convex-hull-trick/index.html">Convex Hull Trick</a> applies
 when the cost splits into a product of a term in $j$ and a term in $i$.
-The SMAWK algorithm finds all row minima of a totally monotone matrix in
+The SMAWK algorithm finds all row minima of a totally <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span> matrix in
 $O(n)$ and brings each layer here down to linear time. Aggarwal and
 others showed in 1987 that it applies to many geometric problems too.
 The divide and conquer version is the simplest of these, at the price of

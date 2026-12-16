@@ -40,7 +40,7 @@ capacities. Ford and Fulkerson's method augments one path at a time
 and can be slow; Edmonds and Karp always take a shortest path, giving
 $O(VE^2)$. Dinic groups all shortest paths of the same length into one
 <em>phase</em> and saturates them together, for $O(V^2E)$ in general
-and $O(E\sqrt{V})$ on unit-capacity bipartite graphs, where it becomes
+and $O(E\sqrt{V})$ on unit-capacity <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> graphs, where it becomes
 <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>. It is the max
 flow used in most contest libraries. I'm fond of it because a BFS and
 a DFS with one pointer per vertex are all it takes.</p>
@@ -51,8 +51,8 @@ a DFS with one pointer per vertex are all it takes.</p>
 <h3 id="the-level-graph">The Level Graph</h3>
 <p>Run a breadth-first search from $s$ over edges with spare capacity
 and label every vertex with its distance, its <em>level</em>. Keep only
-edges that go from one level to the next; every shortest augmenting
-path uses only those. Here is the first phase on a small network, with
+edges that go from one level to the next; every shortest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting
+path</span> uses only those. Here is the first phase on a small network, with
 each edge labelled flow/capacity:</p>
 <img src="img/phase1.svg" alt="a network with levels 0 to 3; the first blocking flow sends 14 units" style="display: block; width: 70%; margin: 2em auto;"/>
 <p>The dashed edges, $1 \to 2$ and $4 \to 3$, stay within a level and

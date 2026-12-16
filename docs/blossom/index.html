@@ -35,7 +35,7 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes Edmonds' blossom algorithm for maximum matching
-in a general graph, one that need not be bipartite. Pairing up players,
+in a general graph, one that need not be <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span>. Pairing up players,
 roommates or chemical bonds gives graphs with odd cycles, where the
 bipartite methods such as <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
 fail. Edmonds' 1965 paper solved the problem in polynomial time and is
@@ -61,7 +61,7 @@ directions:</p>
 <img src="img/blossom.svg" alt="a five-cycle with matched edges cd and ef, attached to a path r, a, b" style="display: block; width: 45%; margin: 2em auto;"/>
 <p>Going clockwise, $c$ is reached by an unmatched edge, so the search
 would only continue from $c$ along its matched edge to $d$, and would
-never try the edge $cg$. The augmenting path $r, a, b, f, e, d, c, g$
+never try the edge $cg$. The <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting path</span> $r, a, b, f, e, d, c, g$
 exists, but it reaches $c$ from the other side.</p>
 
 <h3 id="shrinking-blossoms">Shrinking Blossoms</h3>
@@ -75,7 +75,7 @@ contracted graph has an augmenting path exactly when the original one
 does. To lift the path back, enter the cycle at the base and go around
 whichever way leaves through the right vertex with the matching still
 alternating. Here that is $b, f, e, d, c$, and flipping the full path
-gives a perfect matching of $4$ edges:</p>
+gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect matching</span> of $4$ edges:</p>
 <img src="img/augmented.svg" alt="the perfect matching after flipping the lifted path" style="display: block; width: 45%; margin: 2em auto;"/>
 
 <h3 id="implementation">Implementation</h3>

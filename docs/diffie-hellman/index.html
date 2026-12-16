@@ -44,7 +44,7 @@ today begins with a Diffie-Hellman exchange, usually in its
 elliptic-curve form, and the shared secret becomes the key for fast
 symmetric encryption. I like it because the whole protocol is two lines
 of arithmetic, and its security rests on the curious fact that
-exponentiation modulo a prime is easy to do and hard to undo. The code
+exponentiation <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime is easy to do and hard to undo. The code
 here is for learning: it is not constant-time and does not authenticate
 the exchange.</p>
 
@@ -52,7 +52,7 @@ the exchange.</p>
 <p data-cue="0">Raising a number to a power modulo a prime scrambles it in a way that is quick to do and, as far as anyone knows, practically impossible to undo. Each side picks a private exponent and announces the scrambled result. Each then scrambles the other's announcement with its own exponent, and because the order of exponents does not matter, both land on the same number. A listener has both announcements but neither exponent, and getting the shared number from them alone means undoing the scramble.</p>
 
 <h3 id="the-exchange">The Exchange</h3>
-<p>Fix a large prime $p$ and a generator $g$ of a big subgroup of the
+<p>Fix a large prime $p$ and a generator $g$ of a big <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A subset of a group that is a group by itself: it contains the identity and is closed under the operation and inverses.">subgroup</span> of the
 numbers modulo $p$. Alice picks a secret $a$ and sends
 $A = g^a \bmod p$; Bob picks a secret $b$ and sends $B = g^b \bmod p$.
 Alice computes $B^a = g^{ab}$ and Bob computes $A^b = g^{ab}$: the same
@@ -73,7 +73,7 @@ adds their own secret colour to the mixture they received. Both end with
 yellow, red and blue mixed together, the same brown. An eavesdropper has
 the yellow, the orange and the green. Mixing those gives too much yellow,
 and getting the red back out of the orange means unmixing paint. Mixing is
-exponentiation, which is quick, and unmixing is the discrete logarithm.
+exponentiation, which is quick, and unmixing is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Given $g$ and $h = g^x \bmod p$, the exponent $x$. Computing $g^x$ is fast; finding $x$ back is believed to be hard.">discrete logarithm</span>.
 Mixing in any order gives the same paint, which is why
 $(g^a)^b = (g^b)^a$:</p>
 <img src="img/paint.svg" alt="paint pots: a common yellow seen by everyone, Alice's secret red and Bob's secret blue; Alice sends orange, yellow and red, and Bob sends green, yellow and blue; Alice adds red to the green and Bob adds blue to the orange, and both get the same brown" style="display: block; width: 80%; margin: 2em auto;"/>
@@ -104,7 +104,7 @@ real protocols sign the exchanged values or check them against known
 keys.</p>
 <p>The demo's code matched Node's built-in Diffie-Hellman with the RFC
 3526 group, and its Miller-Rabin test matched trial division on every
-number below $3{,}000$ and rejected the Carmichael numbers that fool
+number below $3{,}000$ and rejected the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.">Carmichael numbers</span> that fool
 Fermat's simpler test.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>

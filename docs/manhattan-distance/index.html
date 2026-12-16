@@ -36,7 +36,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes three tricks for the Manhattan distance $|x_1 - x_2| + |y_1 - y_2|$, the distance
 along a street grid: the farthest pair of $n$ points in $O(n)$, a rotation by $45°$ that turns it into the
-Chebyshev distance $\max(|dx|, |dy|)$, and the minimum spanning tree of $n$ points under it in $O(n \log n)$,
+Chebyshev distance $\max(|dx|, |dy|)$, and the minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span> of $n$ points under it in $O(n \log n)$,
 from at most $4n$ candidate edges instead of all $n(n-1)/2$. Manhattan distance measures travel along a
 street grid and the length of wires on a chip, where wires run only horizontally and vertically. The
 spanning tree is the first step in approximating the rectilinear Steiner tree that routes a net of pins. I

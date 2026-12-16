@@ -67,7 +67,7 @@ the answer $C(0, n)$ in $O(n^3)$ time: $O(n^2)$ ranges, and up to $n$
 roots to try for each. A table of the best roots rebuilds the tree.</p>
 
 <h3 id="knuths-speed-up">Knuth's Speed-Up</h3>
-<p data-cue="2">Knuth proved in 1971 that the best roots are monotone: adding a key
+<p data-cue="2">Knuth proved in 1971 that the best roots are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span>: adding a key
 on the right never moves the best root left, and adding one on the left
 never moves it right,
 $$ \text{root}(i, j - 1) \;\le\; \text{root}(i, j) \;\le\; \text{root}(i + 1, j). $$

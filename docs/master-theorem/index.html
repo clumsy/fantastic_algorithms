@@ -48,7 +48,7 @@ as the "master method". Several posts here end with such a recurrence:
 because one picture of the recursion tree explains all three cases.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Draw the recursive calls as a tree and add up the work level by level. Each level has <span class="maths"><var>a</var></span> times more calls, each on a problem <span class="maths"><var>b</var></span> times smaller, so the level totals form a geometric series. Either they grow towards the leaves, and the number of leaves sets the answer; or they stay level, and the answer is one level's work times the number of levels; or they shrink, and the top call's own work is the answer.</p>
+<p data-cue="0">Draw the recursive calls as a tree and add up the work level by level. Each level has <span class="maths"><var>a</var></span> times more calls, each on a problem <span class="maths"><var>b</var></span> times smaller, so the level totals form a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A sum in which each term is a fixed ratio times the previous one, $1 + r + r^2 + \dots$; for $r &lt; 1$ it adds up to $1/(1 - r)$.">geometric series</span>. Either they grow towards the leaves, and the number of leaves sets the answer; or they stay level, and the answer is one level's work times the number of levels; or they shrink, and the top call's own work is the answer.</p>
 
 <h3 id="the-recursion-tree">The Recursion Tree</h3>
 <p>Draw the calls as a tree. The root costs $f(n)$. Level $i$ has $a^i$
@@ -82,7 +82,7 @@ $T(n) = \Theta(f(n))$. Quickselect with a good pivot, $T(n/2) + n$, is
 linear.</li>
 </ul>
 <p data-cue="1">The theorem does not cover everything. $2T(n/2) + n / \log n$ falls
-between the cases: the level costs shrink like $1/i$, a harmonic series,
+between the cases: the level costs shrink like $1/i$, a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$1 + \frac12 + \frac13 + \dots + \frac1n$, which grows like $\ln n$.">harmonic series</span>,
 and $T(n) = \Theta(n \log \log n)$. Uneven splits such as
 $T(n/3) + T(2n/3) + n$ need the recursion tree directly, or the
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} T(n) &amp;= \textstyle\sum_i a_i T(b_i n) + f(n), \quad \sum_i a_i b_i^p = 1 \\ \implies T(n) &amp;= \Theta\Big(n^p \big(1 + \textstyle\int_1^n f(u)\, u^{-p-1}\, du\big)\Big) \end{aligned}">Akra-Bazzi theorem</span>. Here every level costs at most $n$ and there are

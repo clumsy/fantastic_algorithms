@@ -139,7 +139,7 @@ $$</p>
 somewhere. This is Kadane's algorithm: drop the running sum as soon
 as it goes negative.</p>
 <p><b>Longest Increasing Subsequence (300)</b> uses the same trick. Let
-$dp[i]$ be the longest increasing subsequence <em>ending at</em> $i$;
+$dp[i]$ be the longest increasing <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="What is left of a sequence after deleting some elements, keeping the order of the rest; unlike a substring, it need not be contiguous.">subsequence</span> <em>ending at</em> $i$;
 it extends any earlier, smaller element:</p>
 <p>$$
 dp[i] = 1 + \max \lbrace dp[j] : j < i,\; \text{nums}[j] < \text{nums}[i] \rbrace
@@ -300,7 +300,7 @@ downwards.</p>
 about a contiguous range and decisions can happen at either end,
 the state is the range.</p>
 <p><b>State:</b> $dp[i][j]$ is the answer for $s[i..j]$.<br/>
-<b>Why:</b> a palindrome is defined from the outside in, by its
+<b>Why:</b> a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindrome</span> is defined from the outside in, by its
 two ends:</p>
 <p>$$
 dp[i][j] = \begin{cases}

@@ -36,7 +36,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes how to compute modular inverses: for $a$ and $m$
 with $\gcd(a, m) = 1$, the number $a^{-1}$ with $a \cdot a^{-1} \equiv 1
-\pmod m$, which makes division possible modulo $m$. One inverse costs a
+\pmod m$, which makes division possible <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$. One inverse costs a
 run of the extended Euclidean algorithm, or a modular exponentiation
 when $m$ is prime, both $O(\log m)$ steps and both much slower than a
 multiplication. Montgomery's trick inverts $n$ numbers for the price of
@@ -45,7 +45,7 @@ cryptography relies on it, since adding points needs a division
 modulo $p$, and so do batch signature checks and the many fractions of
 combinatorics modulo a prime. For all inverses of $1, \dots, n$ modulo a
 prime there is an even simpler linear recurrence, and inverse
-factorials give binomial coefficients in $O(1)$ each. Peter Montgomery
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> give <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$, the number of ways to choose $k$ items from $n$ when the order does not matter.">binomial coefficients</span> in $O(1)$ each. Peter Montgomery
 described the trick in 1987, in his paper on speeding up factorisation
 with elliptic curves. I like it because it pays for one division and
 gets the rest by multiplying.</p>
@@ -54,7 +54,7 @@ gets the rest by multiplying.</p>
 <p data-cue="0">Inverting a number modulo <span class="maths"><var>m</var></span> is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
-<p data-cue="1">The <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
+<p data-cue="1">The <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> is
 $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
 modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
@@ -94,7 +94,7 @@ $\binom{n}{k} = n! \cdot (1/k!) \cdot (1/(n-k)!)$ costs two
 multiplications. $\binom{1000}{500} \bmod (10^9 + 7) = 159835829$.</p>
 
 <h3 id="wilsons-theorem">Pairing Inverses: Wilson's Theorem</h3>
-<p>Modulo a prime $p$, every nonzero residue has exactly one inverse, so the
+<p>Modulo a prime $p$, every nonzero <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residue</span> has exactly one inverse, so the
 residues $1, \dots, p - 1$ fall into pairs $\{a, a^{-1}\}$ that multiply to
 $1$. A residue is its own inverse only if $a^2 \equiv 1$, that is
 $p \mid (a - 1)(a + 1)$, which leaves $a = 1$ and $a = p - 1$. Multiply

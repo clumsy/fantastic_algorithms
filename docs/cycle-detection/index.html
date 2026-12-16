@@ -135,14 +135,14 @@ Pollard's rho by about $24\%$.</p>
 
 <h3 id="pollard-rho">Pollard's Rho</h3>
 <p>The best-known application is factoring. To find a factor of $N$,
-iterate $x \to x^2 + c \bmod N$. If $p$ is an unknown prime factor of
+iterate $x \to x^2 + c \bmod N$. If $p$ is an unknown <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The primes whose product is the number, each as often as it divides it: $360 = 2^3 \cdot 3^2 \cdot 5$.">prime factor</span> of
 $N$, the same sequence taken mod $p$ is a random-looking walk on only
 $p$ values, so it falls into a cycle after about $\sqrt{p}$ steps.
 When two values $x_i \equiv x_j \pmod p$, $p$ divides $x_i - x_j$,
 and $\gcd(x_i - x_j, N)$ reveals it.</p>
 <p data-cue="1">We can't see the sequence mod $p$, because we don't know $p$, but
 cycle detection doesn't need to: it only compares pairs of values,
-and "equal mod $p$" can be tested with the gcd. That finds a factor
+and "equal mod $p$" can be tested with the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span>. That finds a factor
 around $\sqrt{p} \leq N^{1/4}$ steps, in constant memory. Brent
 published his variant as an improvement to exactly this
 algorithm.</p>

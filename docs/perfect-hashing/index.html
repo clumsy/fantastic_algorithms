@@ -74,7 +74,8 @@ happen with tiny arrays. Level $3$ settles the rest.</p>
 <p>A key is settled at a level with probability about $e^{-1/\gamma}$:
 the chance that none of the other keys hit its position. With $\gamma
 = 2$ that's $61\%$, so each level keeps $39\%$ of the keys and the
-total space is a geometric series:</p>
+total space is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A sum in which each term is a fixed ratio times the previous one, $1 + r + r^2 + \dots$; for $r &lt; 1$ it adds up to $1/(1 - r)$.">geometric series</span>. It sums to $\gamma n / (1 - 0.39)$, and
+$1 - 0.39 = 0.61$ is the settling chance $e^{-1/\gamma}$ itself:</p>
 <p>$$
 \gamma n \left(1 + 0.39 + 0.39^2 + \cdots\right) = \frac{\gamma n}{e^{-1/\gamma}} \approx 3.3\,n \text{ bits}
 $$</p>

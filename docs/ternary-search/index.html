@@ -37,7 +37,7 @@ MathJax = {
 <p>This post describes ternary search, which finds the maximum of a
 <em>unimodal</em> function, one that rises to a single peak and then
 falls, by repeatedly discarding a third of the interval. It needs no
-derivatives, only the ability to evaluate the function. Its refinement,
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivatives</span>, only the ability to evaluate the function. Its refinement,
 golden-section search, gets the same precision with fewer than half as
 many evaluations by reusing one point each step. I'm fond of the
 refinement because the golden ratio appears for a practical reason:
@@ -89,7 +89,7 @@ comparison per halving, $\log_2 n$ steps, and it's the standard
 solution to Find Peak Element (LeetCode 162). Ternary search earns its
 keep on continuous functions, where there is no "next element" to
 compare with.</p>
-<p>Typical uses are finding the best parameter of a convex cost
+<p>Typical uses are finding the best parameter of a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> cost
 (minimise by maximising $-f$): the meeting point that minimises the
 largest distance, the angle that minimises a projection, the time at
 which two moving objects are closest.</p>

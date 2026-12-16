@@ -37,7 +37,7 @@ MathJax = {
 <p>This post describes the linear-time algorithm for 2-SAT: deciding
 whether a formula made of clauses with two literals each, such as $(a
 \lor b) \land (\lnot a \lor c)$, can be satisfied, and finding a
-satisfying assignment. General satisfiability is NP-complete, but with
+satisfying assignment. General satisfiability is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="In NP (a proposed answer can be checked quickly) and at least as hard as every problem in NP; no polynomial-time algorithm is known for any of them.">NP-complete</span>, but with
 two literals per clause it reduces to
 <a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a>.
 Many puzzles and scheduling problems with "either this or that"
@@ -55,7 +55,7 @@ literal, $x$ and $\lnot x$ for every variable, and two edges per
 clause: $\lnot a \to b$ and $\lnot b \to a$. Here is the implication
 graph of
 $$ (a \lor b) \land (\lnot a \lor c) \land (\lnot b \lor \lnot c) \land (\lnot c \lor d) \land (b \lor \lnot d), $$
-with the two strongly connected components of more than one literal in
+with the two <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A directed graph is strongly connected when every vertex can reach every other along directed edges.">strongly connected</span> components of more than one literal in
 colour:</p>
 <img src="img/implications.svg" alt="the implication graph; one component holds b, not a and not c, another holds a, c and not b" style="display: block; width: 75%; margin: 2em auto;"/>
 <p>Literals in one component imply each other, so they must all have the
@@ -67,7 +67,7 @@ and $\lnot x$ implies $x$.</p>
 <p data-cue="1">Otherwise, an assignment comes from the order of the components.
 Contract each component to a vertex; the result is acyclic. For every
 variable, set $x$ true when $x$'s component comes <em>after</em>
-$\lnot x$'s in topological order, and false otherwise. That never makes
+$\lnot x$'s in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An order of the vertices of a directed acyclic graph in which every edge goes from an earlier vertex to a later one.">topological order</span>, and false otherwise. That never makes
 a true literal imply a false one: implications point forward in the
 order, and a literal is true only if it is later than its negation.
 Tarjan's algorithm already outputs components in reverse topological

@@ -35,6 +35,13 @@ window.addEventListener('load', () => setTimeout(async () => { const R = []; con
     check(boxes().length === 0 && document.activeElement === f[0], 'Escape closes it and returns focus');
     f[0].click(); await wait(300); document.querySelector('h1').click(); await wait(100);
     check(boxes().length === 0, 'a click elsewhere closes it');
+    const t = document.querySelector('article .term');
+    check(t && getComputedStyle(t).textDecorationStyle === 'dotted', 'a maths term is marked too');
+    if (t) { t.click(); await wait(1200); const tb = document.querySelector('.formula-box.term-box');
+      check(tb && tb.textContent.length > 20 && t.getAttribute('aria-expanded') === 'true', 'a click on a term opens its definition');
+      t.click(); await wait(100); check(!document.querySelector('.formula-box'), 'and a second click closes it'); }
+    const names = [...document.querySelectorAll('article .term')].map(e => e.getAttribute('data-def'));
+    check(names.length === new Set(names).size, 'each term is marked once per post');
   } catch (e) { R.push('FAIL ' + e); }
   if (window.__err) R.push('FAIL page error ' + window.__err);
   const d = document.createElement('pre'); d.id = '__out'; d.textContent = R.join('\n'); document.body.appendChild(d); }, 2500));</script>" >> "$t"

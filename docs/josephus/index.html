@@ -63,9 +63,12 @@ one addition per person: $O(n)$, with $O(1)$ memory.</p>
 person. If $n = 2m$ is even, the survivors $0, 2, \dots, 2m - 2$ are the
 same problem with $m$ people, doubled: $J(2m) = 2J(m)$. If $n = 2m + 1$,
 the pass also removes person $0$ at the wrap, and $J(2m + 1) = 2J(m) + 2$.
-Unrolling these, $J(n) = 2\,(n - 2^{\lfloor \log_2 n \rfloor})$: at every
-power of two the survivor is $0$, and each extra person moves it two
-places on. In binary, with people numbered from $1$, that is the top bit
+Unrolling these gives $J(n) = 2\,(n - 2^{\lfloor \log_2 n \rfloor})$. To
+check it, write $n = 2^L + l$ with $0 \le l < 2^L$ and suppose $J(m) = 2(m - 2^{L-1})$
+for the smaller $m$. For even $n$, $m = 2^{L-1} + l/2$, and $2J(m) = 2l$; for odd
+$n$, $m = 2^{L-1} + (l - 1)/2$, and $2J(m) + 2 = 2(l - 1) + 2 = 2l$. Both are
+$2(n - 2^L)$. So at every power of two the survivor is $0$, and each extra
+person moves it two places on. In binary, with people numbered from $1$, that is the top bit
 of $n$ moved to the bottom.</p>
 <p>The same pass-at-a-time view works for any small $k$: one trip round
 the circle removes $\lfloor n/k \rfloor$ people, leaving a problem with

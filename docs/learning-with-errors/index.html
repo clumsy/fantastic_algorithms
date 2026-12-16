@@ -49,7 +49,7 @@ engineer knows, a little noise in a linear equation, which ruins Gaussian elimin
 <p data-cue="0">A set of linear equations gives up its unknowns to Gaussian elimination. Add a little random error to each right-hand side and elimination amplifies the errors into nonsense, and no fast method is known even for quantum computers. Hide a message by shifting such an equation far up by a multiple of the message: the key holder subtracts the exact part and rounds the small error away. Adding two ciphertexts adds the messages and the errors, so sums work until the error grows too large to round.</p>
 
 <h3 id="noisy-linear-equations">Noisy Linear Equations</h3>
-<p data-cue="1">Fix a secret vector $s$ of $n$ small numbers and a modulus $q$. A sample is a uniformly random vector $a$ and
+<p data-cue="1">Fix a secret vector $s$ of $n$ small numbers and a modulus $q$. A sample is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> vector $a$ and
 $b = \langle a, s \rangle + e \bmod q$, where $e$ is a small random error, a few units either way. Without the
 errors, $n$ samples would be $n$ linear equations in $n$ unknowns and Gaussian elimination would find $s$ at once;
 the demo's code does exactly that for a $24$-entry secret. With errors of $\pm 2$, elimination returns garbage,
@@ -58,13 +58,13 @@ in a lattice, take time exponential in $n$, and Regev showed that solving random
 worst cases of lattice problems believed hard even for quantum algorithms.</p>
 
 <h3 id="hiding-a-message-in-the-high-bits">Hiding a Message in the High Bits</h3>
-<p>The public key is a list of $m$ samples $(A_j, b_j)$. To encrypt a message $\mu$ modulo a small $t$, combine
+<p>The public key is a list of $m$ samples $(A_j, b_j)$. To encrypt a message $\mu$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a small $t$, combine
 the samples with random coefficients $x_j \in \{-1, 0, 1\}$, which gives another sample
 $(a, b) = (\sum x_j A_j, \sum x_j b_j)$ with error $\sum x_j e_j$, and add $\mu \Delta$ to $b$, where
 $\Delta = \lfloor q / t \rfloor$. Whoever knows $s$ computes the <em>phase</em> $b - \langle a, s \rangle
 = \mu \Delta + \text{error}$ and rounds it to the nearest multiple of $\Delta$. To everyone else $(a, b)$ looks
 like a random sample, so it hides $\mu$. With the demo's parameters, $n = 256$, $q = 2^{26}$ and $t = 256$, a
-slot is $\Delta = 262{,}144$ wide and a fresh ciphertext's error has standard deviation about $60$.</p>
+slot is $\Delta = 262{,}144$ wide and a fresh ciphertext's error has <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> about $60$.</p>
 <img src="img/phase.svg" alt="the residues modulo q split into eight slots, one per message; a fresh ciphertext's phase is a narrow bell in the middle of its slot, a sum of many is a wider bell, and too much noise spreads across slot boundaries so that rounding decodes the wrong message" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="adding-and-the-noise-budget">Adding and the Noise Budget</h3>

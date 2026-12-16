@@ -81,14 +81,15 @@ a:hover, a:focus-visible {
 }
 
 /* named formulas (formula.js): a dotted underline; a click opens the formula in a small box under it */
-.formula {
+.formula, .term {
     text-decoration: underline dotted;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
     cursor: pointer;
 }
 
-.formula:hover, .formula:focus-visible, .formula[aria-expanded="true"] {
+.formula:hover, .formula:focus-visible, .formula[aria-expanded="true"],
+.term:hover, .term:focus-visible, .term[aria-expanded="true"] {
     text-decoration-color: var(--link);
     outline: none;
 }
@@ -106,6 +107,14 @@ a:hover, a:focus-visible {
     border-radius: 4px;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
     font-size: 0.9em;
+}
+
+/* a term's definition is a sentence: narrower, and set in the text's line spacing */
+.formula-box.term-box {
+    max-width: min(94vw, 460px);
+    padding: 0.5em 0.9em;
+    line-height: 1.5;
+    font-size: 0.82em;
 }
 
 /* links to other posts start with the site's green puzzle piece (the favicon), in the text and in

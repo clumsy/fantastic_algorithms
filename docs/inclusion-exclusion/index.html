@@ -41,7 +41,7 @@ $$|A_1 \cup \cdots \cup A_k| = \sum_i |A_i| - \sum_{i &lt; j} |A_i \cap A_j| + \
 It is most useful the other way round. To count the things that have
 <em>none</em> of several bad properties, it is often easy to count the things that have
 <em>at least</em> a given set of them. The principle then turns those easy counts into
-the hard one. That counts permutations with no fixed point, onto functions, numbers coprime to $m$, and
+the hard one. That counts <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> with no fixed point, onto functions, numbers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to $m$, and
 colourings of a graph. It is the 2D formula of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, and its fast version over all subsets is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|}\, \hat f(T), \quad \text{the inverse of } \hat f(S) = \sum_{T \subseteq S} f(T)">Möbius transform</span> in
 <a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>. I like it because
 the proof is one line about counting a single element.</p>
@@ -93,7 +93,7 @@ $6/\pi^2$ to $7$ digits.</li>
 
 <h3 id="colouring">Colouring a Graph in 2^n Steps</h3>
 <p data-cue="1">Can the vertices of a graph be coloured with $k$ colours so that no edge joins two of
-the same colour? Each colour class is an independent set, and the graph is
+the same colour? Each colour class is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices no two of which are joined by an edge.">independent set</span>, and the graph is
 $k$-colourable exactly when $k$ independent sets cover all of $V$. Counting ordered
 $k$-tuples of independent sets with no vertex left uncovered, by inclusion-exclusion
 over the vertices left out, gives
@@ -102,7 +102,7 @@ Here $i(S)$ counts the independent sets inside $S$. All $2^n$ values of $i$ are 
 sum-over-subsets (zeta) transform, so the test runs in $O(2^n n)$ time instead of
 trying all $k^n$ colourings. Björklund, Husfeldt and Koivisto (2009) found this, and it
 is still the fastest known way to find the chromatic number exactly. The demo's code
-works modulo a large prime, because the counts overflow. It matched brute force on $300$ random
+works <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a large prime, because the counts overflow. It matched brute force on $300$ random
 graphs, and a $19$-cycle took $163$ ms.</p>
 <p>The same tests checked union sizes and the Bonferroni bounds on $1{,}000$ random
 families of sets. Derangements matched brute force up to $n = 8$ and $\text{round}(n!/e)$

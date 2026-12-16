@@ -40,7 +40,7 @@ each step and drifts off; Carl Runge (1895) and Wilhelm Kutta (1901) sampled the
 that the errors cancel to high order. The classical fourth-order method, RK4, is a few lines and is accurate enough for most problems, and
 the embedded pairs of Dormand and Prince, behind MATLAB's ode45 and SciPy's default solver, choose their own step sizes. I like these
 methods because a weighted average of four slopes is as accurate as a fourth-order Taylor expansion, without computing a single
-derivative of $f$.</p>
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of $f$.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Following the slope at the start of a step is like steering by looking at your feet: the path curves away and you drift. Peek ahead instead: take a trial half step, look at the slope there, try again from the start with that slope, and look at the end too. A weighted average of these few looks cancels the errors of each one, so a step of RK4 is as good as a much smaller step of the naive method.</p>

@@ -34,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to intersect a line with a convex polygon in $O(\log n)$ time: find the polygon's farthest vertex in a direction by binary
+<p>This post describes how to intersect a line with a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon in $O(\log n)$ time: find the polygon's farthest vertex in a direction by binary
 search, then the two edges the line crosses by two more. <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> does
 the same for a point. Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
 checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.

@@ -35,7 +35,7 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes a zero-knowledge proof: a way to convince someone that you know a secret without telling
-them anything about it. The secret here is a discrete logarithm, the private key $x$ behind a public key
+them anything about it. The secret here is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Given $g$ and $h = g^x \bmod p$, the exponent $x$. Computing $g^x$ is fast; finding $x$ back is believed to be hard.">discrete logarithm</span>, the private key $x$ behind a public key
 $y = g^x$ in the group of <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>. Claus Schnorr's
 protocol of 1989 takes three messages, and afterwards the verifier is sure the prover knows $x$, yet everything
 it saw it could have produced by itself. Replacing the verifier by a hash function, Fiat and Shamir's trick of
@@ -62,7 +62,7 @@ be ready for any challenge with the same $t$.</p>
 <p data-cue="1">Suppose a prover could answer two different challenges $c_1 \ne c_2$ for the same commitment, with $s_1$ and
 $s_2$. Both answers pass the check (1) with the same $t$: $g^{s_1} = t\, y^{c_1}$ and $g^{s_2} = t\, y^{c_2}$.
 Dividing the first by the second cancels $t$ and gives $g^{s_1 - s_2} = y^{c_1 - c_2}$. Since $y = g^x$, the right
-side is $g^{x(c_1 - c_2)}$, and two powers of $g$ are equal exactly when their exponents agree modulo the order $q$:
+side is $g^{x(c_1 - c_2)}$, and two powers of $g$ are equal exactly when their exponents agree <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> the order $q$:
 $s_1 - s_2 \equiv x (c_1 - c_2)$. Dividing by $c_1 - c_2$, which is nonzero modulo the prime $q$, gives
 $x = (s_1 - s_2)/(c_1 - c_2) \bmod q$:
 whoever can answer two challenges can compute the key. A prover without the key can therefore answer at most one

@@ -131,7 +131,7 @@ must each have one queen, while each diagonal may have one or none.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="exponential worst case; $O(1)$ per link change" data-memory="$O(N)$ for $N$ ones">
-<li><strong>Time:</strong> Exponential in the worst case, since exact cover is NP-complete. Removing or restoring a node is $O(1)$, and covering a column takes time proportional to the nodes in its rows.</li>
+<li><strong>Time:</strong> Exponential in the worst case, since exact cover is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="In NP (a proposed answer can be checked quickly) and at least as hard as every problem in NP; no polynomial-time algorithm is known for any of them.">NP-complete</span>. Removing or restoring a node is $O(1)$, and covering a column takes time proportional to the nodes in its rows.</li>
 <li><strong>Memory:</strong> $O(N)$ for the $N$ ones of the matrix plus one header per column: a Sudoku has $729$ rows of $4$ ones, $2{,}916$ nodes.</li>
 </ul>
 

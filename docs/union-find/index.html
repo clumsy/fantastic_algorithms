@@ -37,8 +37,8 @@ MathJax = {
 <p>This post describes the union-find (or "disjoint set") data
 structure. It keeps track of a collection of elements split into
 groups and supports two operations: merge two groups, and ask which
-group an element belongs to. It shows up in Kruskal's minimum spanning
-tree algorithm, in finding connected components, and in the
+group an element belongs to. It shows up in Kruskal's minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning
+tree</span> algorithm, in finding connected components, and in the
 unification step of Hindley-Milner type inference. I'm fond of it
 because two small heuristics, each a couple of lines, take it from
 linear time per operation to effectively constant.</p>
@@ -172,7 +172,7 @@ has the same bound and needs no second loop.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\alpha(n))$ amortised" data-memory="$O(n)$">
-<li><strong>Time:</strong> $O(\alpha(n))$ amortised per operation with union by rank and path compression, where the inverse Ackermann function $\alpha$ is at most $4$ for any practical $n$. With either heuristic alone it is $O(\log n)$; with neither, a find can take $O(n)$.</li>
+<li><strong>Time:</strong> $O(\alpha(n))$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> per operation with union by rank and path compression, where the inverse Ackermann function $\alpha$ is at most $4$ for any practical $n$. With either heuristic alone it is $O(\log n)$; with neither, a find can take $O(n)$.</li>
 <li><strong>Memory:</strong> $O(n)$: a parent and a rank per element.</li>
 </ul>
 

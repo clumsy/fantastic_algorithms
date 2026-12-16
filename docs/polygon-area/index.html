@@ -88,7 +88,7 @@ when subtracted. Drag the corners, click to add one, double-click to
 remove one.</p>
 
 <h3 id="picks-theorem-by-angles">Alternative Intuition for Pick's Theorem</h3>
-<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's formula</span> comes from counting angles. Give every lattice point of
+<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's formula</span> comes from counting angles. Give every <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> of
 the polygon the fraction of a full turn that the polygon fills around it:
 $1$ for a point inside, $\frac12$ for a point in the middle of an edge,
 and the corner's angle divided by $360°$ at a corner. These weights add up
@@ -108,7 +108,7 @@ edges cross it: odd means inside, even means outside. Counting an edge
 only when one end is strictly above the ray and the other is not makes
 the count right when the ray passes exactly through a vertex. Points on
 the boundary are reported separately, by checking whether they lie on an
-edge. The test works for any simple polygon, convex or not, in $O(n)$
+edge. The test works for any simple polygon, <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> or not, in $O(n)$
 time. The demo's test checks Pick's count against the crossing test at
 every grid point of $300$ random polygons.</p>
 
@@ -128,7 +128,7 @@ every grid point of $300$ random polygons.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n)$" data-memory="$O(1)$">
-<li><strong>Time:</strong> $O(n)$ for the area and for the point-in-polygon test of an $n$-vertex polygon. Pick's boundary count adds a gcd per edge, $O(\log C)$ for coordinates up to $C$.</li>
+<li><strong>Time:</strong> $O(n)$ for the area and for the point-in-polygon test of an $n$-vertex polygon. Pick's boundary count adds a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> per edge, $O(\log C)$ for coordinates up to $C$.</li>
 <li><strong>Memory:</strong> $O(1)$ beyond the vertices.</li>
 </ul>
 

@@ -43,7 +43,7 @@ costs a hundred times more samples. Stanislaw Ulam and John von Neumann
 named the method in 1946 at Los Alamos, after the casino, and Nicholas
 Metropolis and Ulam published it in 1949. Many posts on this site
 estimate something this way and quote its error. The <a href="../minhash/index.html">MinHash and LSH</a> estimate of a Jaccard
-similarity has standard deviation $\sqrt{J(1 - J)/k}$, a
+similarity has <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> $\sqrt{J(1 - J)/k}$, a
 <a href="../hyperloglog/index.html">HyperLogLog</a>'s error is
 $1.04 / \sqrt m$, <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>
 averages along a random walk, and <a href="../low-discrepancy/index.html">Low-Discrepancy Sequences</a> exist to beat $1/\sqrt n$. I like it because one formula
@@ -55,13 +55,13 @@ for the error tells you in advance how much work an answer will cost.</p>
 <h3 id="the-mean-and-its-error">The Mean and Its Error</h3>
 <p>To estimate $\mu = E[f(X)]$, draw $X_1, \ldots, X_n$ independently and
 take $\bar f = \frac1n \sum f(X_i)$. It is <em>unbiased</em>: its
-expectation is $\mu$. Variances of independent terms add, so
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> is $\mu$. Variances of independent terms add, so
 $\text{Var}(\sum f(X_i)) = n\sigma^2$ and $\text{Var}(\bar f) = \sigma^2 / n$.
 The spread of the estimate, its <em>standard error</em>, is
 $\sigma / \sqrt n$. The central limit theorem adds that for large $n$ the
 error is close to normally distributed. So
 $\bar f \pm 1.96\, s / \sqrt n$, with $s$ the sample standard deviation,
-is a $95\%$ confidence interval: it contains $\mu$ in $95\%$ of runs.
+is a $95\%$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A range computed from the data that, over repeated experiments, contains the true value a stated fraction of the time, such as $95\%$.">confidence interval</span>: it contains $\mu$ in $95\%$ of runs.
 <a href="../welford/index.html">Welford's Algorithm</a> keeps $\bar f$ and
 $s$ in one pass.</p>
 <p>For $\pi$, throw points into the unit square and count the fraction
@@ -75,8 +75,8 @@ wins for integrals over many variables, where grids need
 exponentially many points. It also needs only a way to sample, not a
 formula. That is how <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a> rates a move by the mean result of random
 playouts, and its $c\sqrt{\ln N / n}$ bonus is a confidence width of
-exactly this shape. <a href="../morris-counter/index.html">Morris Counters</a> are unbiased estimators too, and averaging several cuts its
-variance in the same way.</p>
+exactly this shape. <a href="../morris-counter/index.html">Morris Counters</a> are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> estimators too, and averaging several cuts its
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span> in the same way.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
 <p>Georges-Louis Leclerc, Comte de Buffon, estimated $\pi$ with a floor
@@ -96,7 +96,7 @@ historians know that he stopped at a lucky moment:</p>
 <p>The $\sqrt n$ cannot be avoided with independent samples, but $\sigma$
 can be made smaller:</p>
 <ul data-cue="2">
-<li><em>Antithetic pairs</em>: use $u$ and $1 - u$ together. For a monotone
+<li><em>Antithetic pairs</em>: use $u$ and $1 - u$ together. For a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span>
 $f$ the two errors tend to cancel. For $\int_0^1 e^x\,dx$ the demo's code
 got $30$ times less variance per evaluation.</li>
 <li><em>Control variates</em>: subtract $c\,(g(u) - E[g])$ for a function
@@ -123,7 +123,7 @@ incomes. A few huge samples dominate the mean and the sample variance
 underestimates the truth, which is why
 <a href="../priority-sampling/index.html">Priority Sampling</a> samples
 large items with certainty. Samples that are not independent, such as
-the steps of a Markov chain, have a larger error than $\sigma / \sqrt n$,
+the steps of a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A random process that moves between states, where the next state depends only on the current one, not on the history.">Markov chain</span>, have a larger error than $\sigma / \sqrt n$,
 and confidence intervals must use the effective number of independent
 samples.</p>
 <p>The demo's code checked these claims. One hundred times more samples cut

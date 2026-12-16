@@ -44,7 +44,7 @@ two strings themselves fit in a fraction of a megabyte. Computing only
 the cost needs just two rows, but the walk back needs the whole table.
 Hirschberg's divide and conquer gets the alignment from two-row passes,
 for about twice the work. Hirschberg published it in 1975 for the longest
-common subsequence. Myers and Miller adapted it to biological sequence
+common <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="What is left of a sequence after deleting some elements, keeping the order of the rest; unlike a substring, it need not be contiguous.">subsequence</span>. Myers and Miller adapted it to biological sequence
 alignment in 1988, and it is used in DNA and protein aligners and in
 diff tools. I like it because it recovers a path through a table it
 never stores.</p>
@@ -86,7 +86,7 @@ they cover $mn/2$ cells, whatever $k$ is. The next level covers $mn/4$,
 and so on: $mn (1 + 1/2 + 1/4 + \dots) = 2mn$. Memory is the two rows of
 the current pass plus the recursion stack, $O(n + \log m)$, and the
 output. The same idea works for any alignment scoring that is computed
-row by row, including affine gap penalties with a little more care
+row by row, including <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Linear plus a constant: $x \mapsto A x + b$. Affine maps keep straight lines straight and parallel lines parallel.">affine</span> gap penalties with a little more care
 at the split. It also gives linear-space longest common subsequence and
 diff.</p>
 

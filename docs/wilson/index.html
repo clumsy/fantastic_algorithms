@@ -34,14 +34,14 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Wilson's algorithm, which draws a spanning tree of
-a graph uniformly at random: every one of the graph's spanning trees,
+<p>This post describes Wilson's algorithm, which draws a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span> of
+a graph <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span>: every one of the graph's spanning trees,
 of which there can be astronomically many, comes out with exactly the
 same probability. It builds the tree from random walks with their loops
 erased. Its expected running time is the mean hitting time of the root:
 how long a random walk from a random vertex takes to reach it, which is
 often far less than the time a walk needs to visit every vertex.
-Uniform spanning trees make unbiased mazes, give random samples for
+Uniform spanning trees make <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> mazes, give random samples for
 estimating network reliability, and appear in statistical physics and
 in graph sparsification. Depth-first search or a randomised Kruskal also
 produce random trees, but they favour some trees over others; DFS mazes
@@ -55,7 +55,7 @@ exactly what makes every tree equally likely.</p>
 
 <h3 id="loop-erased-walks">Loop-Erased Walks</h3>
 <p>Choose a root and make it the whole tree. Take any vertex not in the
-tree and walk at random from it, each step to a uniformly random
+tree and walk at random from it, each step to a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span>
 neighbour, until the walk reaches a vertex of the tree. The walk may
 cross itself many times; erase each loop as it closes, in the order they
 close, and what is left is a simple path from the starting vertex to the

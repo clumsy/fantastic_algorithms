@@ -35,7 +35,7 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes reservoir sampling: a way to pick $k$ items
-uniformly at random from a stream whose length you don't know in
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span> from a stream whose length you don't know in
 advance, in a single pass, using $O(k)$ memory. I'm fond of this
 algorithm because the whole thing fits in four lines, yet the reason
 it's correct takes a moment to see.</p>
@@ -95,14 +95,14 @@ on $x_i$'s slot with probability $1/k$. So $x_i$ is evicted at step
 $t$ with probability $\frac{k}{t} \cdot \frac{1}{k} = \frac{1}{t}$,
 and survives with probability $\frac{t-1}{t}$:</p>
 <img src="img/survival.svg" alt="survival probabilities of item x_i across later steps" style="display: block; width: 100%; margin: 2em auto;"/>
-<p>Multiplying along the top path, the product telescopes:</p>
+<p>Multiplying along the top path, the product <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A sum telescopes when consecutive terms cancel, $(a_1 - a_0) + (a_2 - a_1) + \dots = a_n - a_0$, leaving only the ends.">telescopes</span>:</p>
 <p>$$
 \frac{k}{i} \cdot \frac{i}{i+1} \cdot \frac{i+1}{i+2} \cdots \frac{n-1}{n} = \frac{k}{n}
 $$</p>
 <p>For the first $k$ items the argument is the same, except they enter
 with probability $1$ and the product starts at $\frac{k}{k+1}$, which
 also gives $k/n$.</p>
-<p>A useful way to read this: the invariant "the reservoir is a uniform
+<p>A useful way to read this: the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Something that stays true at every step of an algorithm; showing that it holds at the start and survives each step proves it at the end.">invariant</span> "the reservoir is a uniform
 $k$-sample of everything seen so far" holds after every step, not
 only at the end. You can stop the stream at any point and the sample
 is already correct.</p>
@@ -136,12 +136,12 @@ holds all of them.</p>
 <h3 id="skipping-ahead">Skipping Ahead</h3>
 <p>Algorithm R inspects every item and draws a random number for each.
 Late in a long stream, nearly all those draws are rejections: at item
-$i$ the chance of admission is only $k/i$. In expectation only about
+$i$ the chance of admission is only $k/i$. In <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> only about
 $k \ln(n/k)$ items are ever admitted, so most of the random numbers
 are wasted.</p>
 <p>Algorithm L (Li, 1994) instead computes how many items to skip
 before the next admission, and jumps straight there. Each admitted item
-still replaces a uniformly random slot; only the gaps are generated
+still replaces a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> slot; only the gaps are generated
 differently. The gaps grow as the stream gets longer:</p>
 <img src="img/skip.svg" alt="Algorithm L skipping over items between admissions" style="display: block; width: 100%; margin: 2em auto;"/>
 <p>Above, with $k = 3$, the shaded items fill the reservoir, then the

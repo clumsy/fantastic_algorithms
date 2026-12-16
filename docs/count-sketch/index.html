@@ -40,7 +40,7 @@ to which every item adds a random sign, plus or minus one. The AMS
 sketch estimates the sum of squared frequencies, a measure of how
 skewed a stream is, and Count Sketch estimates the count of any single
 item. Unlike <a href="../count-min/index.html">Count-Min Sketch</a>, the
-estimates are unbiased and handle deletions, and their error depends on
+estimates are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> and handle deletions, and their error depends on
 the sum of squared counts instead of the length of the stream. I'm fond
 of it because random signs make collisions cancel instead of pile
 up.</p>
@@ -57,7 +57,7 @@ $s(x) Z$ is exactly $f_x$. Squaring works the same way:
 $$ Z^2 = \sum_x f_x^2 + \sum_{x \neq y} s(x) s(y) f_x f_y, $$
 and the cross terms average to zero, so $Z^2$ is an unbiased estimate
 of $F_2 = \sum_x f_x^2$. That is the AMS sketch of Alon, Matias and
-Szegedy. Averaging several independent counters reduces the variance,
+Szegedy. Averaging several independent counters reduces the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span>,
 and a median of averages turns it into a high-probability bound.</p>
 
 <h3 id="count-sketch">Count Sketch</h3>
@@ -74,8 +74,8 @@ short. The other rows read $+4$, and the median is $4$, the true
 count.</p>
 <p>The two sketches err differently. A count-min row can only
 overestimate, by $N / w$ on average, where $N$ is the length of the
-stream. A Count Sketch row errs in both directions with a standard
-deviation of about $\sqrt{F_2 / w}$. Neither bound is always smaller,
+stream. A Count Sketch row errs in both directions with a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard
+deviation</span> of about $\sqrt{F_2 / w}$. Neither bound is always smaller,
 and they scale differently: halving count-min's error takes twice the
 width, halving Count Sketch's takes four times. In practice the
 medians of signed counters are close for most items, because the

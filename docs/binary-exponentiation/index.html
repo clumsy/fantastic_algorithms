@@ -36,9 +36,9 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes binary exponentiation, also called square and
 multiply: computing $x^n$ with about $2 \log_2 n$ multiplications
-instead of $n - 1$. It works for anything with an associative
-multiplication: integers modulo $m$, matrices, polynomials,
-permutations. RSA and Diffie-Hellman rest on it, since they raise numbers
+instead of $n - 1$. It works for anything with an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is associative when grouping does not matter: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$.">associative</span>
+multiplication: integers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$, matrices, polynomials,
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span>. RSA and Diffie-Hellman rest on it, since they raise numbers
 to exponents with hundreds of digits; <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> needs it for
 every base; and matrix powers turn linear recurrences and many dynamic
 programs from $O(n)$ steps into $O(\log n)$ matrix products. The method
@@ -89,7 +89,7 @@ small. Fibonacci is the smallest case:
 $$\begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}^n = \begin{pmatrix} F_{n+1} & F_n \\ F_n & F_{n-1} \end{pmatrix},$$
 so $F_{10^{18}} \bmod (10^9 + 7) = 209783453$ takes $82$ products of
 $2 \times 2$ matrices. The number of walks with exactly $n$ steps from
-$u$ to $v$ in a graph is entry $(u, v)$ of the adjacency matrix to the
+$u$ to $v$ in a graph is entry $(u, v)$ of the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The $n \times n$ matrix of a graph with a $1$ (or the edge weight) in row $u$, column $v$ when there is an edge from $u$ to $v$, and $0$ otherwise.">adjacency matrix</span> to the
 $n$-th power, which counts tilings, strings avoiding a pattern (the
 states of the automaton in <a href="../kmp/index.html">Knuth-Morris-Pratt</a>), and
 anything else a small automaton can track. Replacing $(+, \times)$ with

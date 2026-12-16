@@ -65,15 +65,15 @@ those points and that value at $0$. Drawn over the real numbers:</p>
 
 <h3 id="finite-fields">Finite Fields</h3>
 <p data-cue="1">Over the real numbers, shares leak: a point's size says something about
-the coefficients, and nothing can be chosen uniformly at random from all
-reals. So the arithmetic is done in a finite field, where every element
+the coefficients, and nothing can be chosen <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span> from all
+reals. So the arithmetic is done in a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A finite set with addition, subtraction, multiplication and division (except by $0$) that obey the usual rules, such as the integers modulo a prime.">finite field</span>, where every element
 is equally likely and the counting argument is exact: for $k - 1$ shares
 and each of the $q$ possible secrets there is exactly one polynomial, so
 the shares are equally consistent with all of them. The demo's tests
 checked this exhaustively in the field of $7$ elements with $k = 3$: each
 of the $49$ possible pairs of shares fits each of the $7$ secrets exactly
 once.</p>
-<p>For numbers the code works modulo the prime $2^{127} - 1$, where
+<p>For numbers the code works <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> the prime $2^{127} - 1$, where
 division is multiplication by an inverse, $a^{q - 2}$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little
 theorem</span>. For byte strings it works in GF($2^8$), the field of $256$
 elements used by AES, sharing each byte with its own polynomial. Its

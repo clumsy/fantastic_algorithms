@@ -39,7 +39,7 @@ mapped into $k = O(\log n / \varepsilon^2)$ dimensions so that every distance be
 by at most a factor $1 \pm \varepsilon$. The surprise is that $k$ does not depend on the original dimension
 at all. A thousand points in a million dimensions and a thousand points in ten thousand need the same $k$.
 And the map is simple: multiply by a random matrix. Johnson and Lindenstrauss proved it in 1984 as a step in
-a question about Lipschitz maps. Since then it has become the standard first step for high-dimensional data. It
+a question about <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A function is Lipschitz with constant $L$ when it never changes faster than $L$: $|f(x) - f(y)| \le L\, |x - y|$.">Lipschitz</span> maps. Since then it has become the standard first step for high-dimensional data. It
 speeds up nearest-neighbour search, clustering and least-squares regression, compresses embeddings before
 indexing them, and underlies compressed sensing and the sketches of numerical linear algebra. I like it because
 a random matrix, which knows nothing about the points, preserves their geometry anyway.</p>
@@ -48,10 +48,10 @@ a random matrix, which knows nothing about the points, preserves their geometry 
 <p data-cue="0">Project a long vector onto one random direction and its squared length comes out right on average but noisy. Project onto <span class="maths"><var>k</var></span> random directions and average, and the noise shrinks like <span class="maths">1/√<var>k</var></span>, exponentially rarely straying far. With <span class="maths"><var>n</var></span> points there are only about <span class="maths"><var>n</var>²</span> distances to protect, so a few times <span class="maths">log <var>n</var></span> directions are enough to keep them all, however many dimensions the points started in.</p>
 
 <h3 id="one-length">One Length</h3>
-<p data-cue="1">Let $A$ be a $k \times d$ matrix of independent normal entries with variance $1/k$. For any fixed vector
+<p data-cue="1">Let $A$ be a $k \times d$ matrix of independent normal entries with <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span> $1/k$. For any fixed vector
 $x$, each coordinate of $Ax$ is a sum of normals, so it is itself normal with variance $|x|^2/k$. Then
 $|Ax|^2 / |x|^2$ is the average of $k$ independent squared standard normals. Its mean is $1$ and its
-standard deviation $\sqrt{2/k}$. <a href="../tail-bounds/index.html">Tail Bounds and Amplification</a>, applied to
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> $\sqrt{2/k}$. <a href="../tail-bounds/index.html">Tail Bounds and Amplification</a>, applied to
 this average, bounds the chance of a relative error beyond $\varepsilon$ by
 $$P\big(\,\big|\,|Ax|^2 - |x|^2\big| &gt; \varepsilon |x|^2\big) \le 2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2}. \tag{1}$$
 The bound falls exponentially in $k$. The demo's code measured the spread directly. Over all pairs of $100$
@@ -90,7 +90,7 @@ squared frequencies is the squared length of the projected vector.</li>
 <h3 id="what-it-keeps">What It Keeps</h3>
 <p>Distances within $1 \pm \varepsilon$ also keep inner products to within $\varepsilon$ times the
 product of the lengths, angles approximately, and any structure stated through distances: clusters, the
-minimum spanning tree's weight, the cost of $k$-means. Nearest neighbours survive if they are clearly nearer
+minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span>'s weight, the cost of $k$-means. Nearest neighbours survive if they are clearly nearer
 than the rest. In $10$ clusters of $1{,}000$-dimensional points, each point's nearest neighbour after projection was
 in its own cluster for $32\%$, $72\%$, $99\%$ and $100\%$ of the points at $k = 2$, $5$, $20$ and $80$. The
 lemma does not keep exact nearest neighbours among points that are all about equally far apart, as random

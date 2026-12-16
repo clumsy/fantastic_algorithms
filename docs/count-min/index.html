@@ -85,7 +85,9 @@ probability at most $e^{-d}$. Choosing</p>
 w = \left\lceil \frac{e}{\varepsilon} \right\rceil, \qquad d = \left\lceil \ln \frac{1}{\delta} \right\rceil
 $$</p>
 <p>gives: the estimate exceeds the true count by more than $\varepsilon
-N$ with probability at most $\delta$. For $\varepsilon = 1\%$ and
+N$ with probability at most $\delta$, because $w \ge e/\varepsilon$ makes the
+error bound $eN/w$ at most $\varepsilon N$, and $d \ge \ln(1/\delta)$ makes the
+chance $e^{-d}$ at most $\delta$. For $\varepsilon = 1\%$ and
 $\delta = 1\%$ that's $272 \times 5$ counters, and it doesn't matter
 whether the stream has a hundred distinct items or a billion.</p>
 <p>The demo's implementation was tested on Zipf-distributed streams of

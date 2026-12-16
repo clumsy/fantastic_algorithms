@@ -49,7 +49,7 @@ nothing covers.</p>
 <p>Walk around the polygon and keep the corners on the left of the directed line $s \to e$, the sign of
 $(e - s) \times (p - s)$. Whenever an edge crosses the line, add the crossing point, at the fraction
 $t = a / (a - b)$ along the edge where $a$ and $b$ are the cross products at its ends. This is one step of
-Sutherland and Hodgman's clipping algorithm. A convex polygon stays convex and in one piece. A concave one
+Sutherland and Hodgman's clipping algorithm. A <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon stays convex and in one piece. A concave one
 may fall apart into several pieces, which come back as one polygon joined along the line by edges of zero
 width, so its area is still right. Intersecting $m$ half-planes this way, cutting a large box by each in turn,
 takes $O(m^2)$ time, a simple alternative to the $O(m \log m)$

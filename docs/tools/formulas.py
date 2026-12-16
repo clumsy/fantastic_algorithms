@@ -87,7 +87,94 @@ FORMULAS = [
     ("Karp's formula", r"\mu = \min_v \max_{0 \le k < n} \frac{D_n(v) - D_k(v)}{n - k}", {}),
 ]
 
-WRAP = re.compile(r'<span class="formula"[^>]*>(.*?)</span>', re.S)
+# Maths terms: (phrase as a regex, definition in words, with $...$ maths allowed, options). Only the first mention in a
+# post is marked, and not where the post itself defines the term (written in <em> or <strong>, the site's convention).
+TERMS = [
+    (r"bijections?", r"A one-to-one correspondence: a map that pairs every element of one set with exactly one element of the other, missing none on either side, so it can be undone.", {}),
+    (r"injective", r"A map is injective (one-to-one) when different inputs always give different outputs: $f(x) = f(y)$ only if $x = y$.", {}),
+    (r"surjective", r"A map is surjective (onto) when every element of the target is the image of at least one input.", {}),
+    (r"coprime", r"Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.", {}),
+    (r"modulo", r"$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.", {}),
+    (r"congruences?", r"A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.", {}),
+    (r"residues?", r"A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.", {"skip": {"discrete-cosine-transform", "fft"}}),
+    (r"gcd", r"The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.", {}),
+    (r"prime factors?", r"The primes whose product is the number, each as often as it divides it: $360 = 2^3 \cdot 3^2 \cdot 5$.", {}),
+    (r"factorials?", r"$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.", {}),
+    (r"binomial coefficients?", r"$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$, the number of ways to choose $k$ items from $n$ when the order does not matter.", {}),
+    (r"permutations?", r"An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.", {}),
+    (r"lexicographic(?:ally)?", r"Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.", {}),
+    (r"subsequences?", r"What is left of a sequence after deleting some elements, keeping the order of the rest; unlike a substring, it need not be contiguous.", {}),
+    (r"palindromes?", r"A string that reads the same forwards and backwards, like racecar or abba.", {}),
+    (r"amortised", r"Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.", {"skip": {"amortised-analysis"}}),
+    (r"NP-complete", r"In NP (a proposed answer can be checked quickly) and at least as hard as every problem in NP; no polynomial-time algorithm is known for any of them.", {}),
+    (r"NP-hard", r"At least as hard as every problem in NP: a fast algorithm for it would give fast algorithms for all of them. None is known.", {}),
+    (r"pseudo-polynomial", r"Polynomial in the numeric values of the input, such as a target sum $S$, but not in the number of digits needed to write them, so it can still be exponential in the input size.", {}),
+    (r"monotone", r"Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.", {}),
+    (r"convex", r"A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.", {}),
+    (r"affine", r"Linear plus a constant: $x \mapsto A x + b$. Affine maps keep straight lines straight and parallel lines parallel.", {}),
+    (r"lattice points?", r"Points whose coordinates are all integers.", {}),
+    (r"determinants?", r"A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.", {}),
+    (r"eigenvalues?", r"A number $\lambda$ with $A v = \lambda v$ for some nonzero vector $v$: along $v$, the matrix only stretches by $\lambda$.", {}),
+    (r"eigenvectors?", r"A nonzero vector $v$ that the matrix only stretches, $A v = \lambda v$, without turning it.", {}),
+    (r"orthogonal", r"At right angles: two vectors are orthogonal when their dot product is $0$.", {}),
+    (r"orthonormal", r"Vectors that are pairwise orthogonal and each of length $1$.", {}),
+    (r"adjacency matrix", r"The $n \times n$ matrix of a graph with a $1$ (or the edge weight) in row $u$, column $v$ when there is an edge from $u$ to $v$, and $0$ otherwise.", {}),
+    (r"Laplacian", r"The matrix $L = D - A$ of a graph: the degrees on the diagonal, minus the adjacency matrix.", {}),
+    (r"derivatives?", r"The rate of change of a function: the slope of its tangent line, $f'(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.", {}),
+    (r"gradients?", r"The vector of partial derivatives of a function of several variables; it points in the direction of steepest increase.", {}),
+    (r"Jacobian", r"The matrix of all first partial derivatives of a vector function: entry $(i, j)$ is $\partial F_i / \partial x_j$. It is the best linear approximation of the function near a point.", {}),
+    (r"Hessian", r"The matrix of second partial derivatives of a function of several variables; it describes its curvature.", {}),
+    (r"Lipschitz", r"A function is Lipschitz with constant $L$ when it never changes faster than $L$: $|f(x) - f(y)| \le L\, |x - y|$.", {}),
+    (r"variance", r"The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.", {}),
+    (r"standard deviation", r"The square root of the variance, a measure of spread in the same units as the values.", {}),
+    (r"expectation", r"The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.", {}),
+    (r"expected value", r"The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.", {}),
+    (r"unbiased", r"An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.", {}),
+    (r"uniformly at random", r"Chosen so that every possible outcome has the same probability.", {}),
+    (r"uniformly random", r"Chosen so that every possible outcome has the same probability.", {}),
+    (r"Markov chains?", r"A random process that moves between states, where the next state depends only on the current one, not on the history.", {}),
+    (r"stationary distribution", r"A distribution over the states of a Markov chain that one more step leaves unchanged; a well-behaved chain settles into it whatever its start.", {}),
+    (r"confidence interval", r"A range computed from the data that, over repeated experiments, contains the true value a stated fraction of the time, such as $95\%$.", {}),
+    (r"quantiles?", r"The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.", {}),
+    (r"linear programs?", r"Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.", {}),
+    (r"augmenting paths?", r"A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.", {}),
+    (r"bipartite", r"A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.", {}),
+    (r"perfect matchings?", r"A set of edges that pairs up every vertex of the graph exactly once.", {}),
+    (r"spanning trees?", r"A tree made of some of the graph's edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.", {}),
+    (r"independent sets?", r"A set of vertices no two of which are joined by an edge.", {}),
+    (r"vertex covers?", r"A set of vertices that touches every edge, at least one endpoint of each.", {}),
+    (r"cliques?", r"A set of vertices every two of which are joined by an edge.", {}),
+    (r"topological order", r"An order of the vertices of a directed acyclic graph in which every edge goes from an earlier vertex to a later one.", {}),
+    (r"strongly connected", r"A directed graph is strongly connected when every vertex can reach every other along directed edges.", {}),
+    (r"Hamiltonian", r"A Hamiltonian path or cycle visits every vertex of the graph exactly once.", {"skip": {"metropolis-hastings"}}),
+    (r"subgroups?", r"A subset of a group that is a group by itself: it contains the identity and is closed under the operation and inverses.", {}),
+    (r"cyclic group", r"A group made of the powers of one element $g$, its generator: $1, g, g^2, \dots$.", {}),
+    (r"primitive roots?", r"A number $g$ whose powers modulo a prime $p$ run through all of $1, \dots, p - 1$ before returning to $1$.", {}),
+    (r"roots? of unity", r"Numbers $\omega$ with $\omega^n = 1$; the complex ones are $e^{2\pi i k / n}$, evenly spaced around the unit circle.", {}),
+    (r"finite fields?", r"A finite set with addition, subtraction, multiplication and division (except by $0$) that obey the usual rules, such as the integers modulo a prime.", {}),
+    (r"discrete logarithms?", r"Given $g$ and $h = g^x \bmod p$, the exponent $x$. Computing $g^x$ is fast; finding $x$ back is believed to be hard.", {}),
+    (r"Legendre symbol", r"$\left(\frac{a}{p}\right)$ is $1$ if $a$ is a nonzero square modulo the prime $p$, $-1$ if it is not, and $0$ if $p$ divides $a$.", {}),
+    (r"quadratic residues?", r"A number that is a square modulo $m$: $a \equiv x^2 \pmod m$ for some $x$.", {}),
+    (r"Carmichael numbers?", r"Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.", {}),
+    (r"convolution", r"The sequence $(f * g)_k = \sum_i f_i\, g_{k - i}$, which is what multiplying two polynomials does to their coefficients.", {}),
+    (r"geometric series", r"A sum in which each term is a fixed ratio times the previous one, $1 + r + r^2 + \dots$; for $r < 1$ it adds up to $1/(1 - r)$.", {}),
+    (r"harmonic series", r"$1 + \frac12 + \frac13 + \dots + \frac1n$, which grows like $\ln n$.", {}),
+    (r"telescop(?:es|ing)", r"A sum telescopes when consecutive terms cancel, $(a_1 - a_0) + (a_2 - a_1) + \dots = a_n - a_0$, leaving only the ends.", {}),
+    (r"invariants?", r"Something that stays true at every step of an algorithm; showing that it holds at the start and survives each step proves it at the end.", {"skip": {"chaos-game"}}),
+    (r"partial orders?", r"A relation $\le$ that is reflexive, antisymmetric and transitive, where some pairs may be incomparable, such as divisibility or subsets.", {}),
+    (r"antichains?", r"A set of elements of a partial order no two of which are comparable.", {}),
+    (r"homomorphisms?", r"A map between structures that respects their operations: $f(a \cdot b) = f(a) \cdot f(b)$.", {}),
+    (r"isomorphisms?", r"A homomorphism that is a bijection: the two structures are the same up to renaming.", {}),
+    (r"associative", r"An operation is associative when grouping does not matter: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$.", {}),
+    (r"commutative", r"An operation is commutative when order does not matter: $a \cdot b = b \cdot a$.", {}),
+    (r"idempotent", r"Applying it twice is the same as once: $f(f(x)) = f(x)$, or $a \cdot a = a$.", {}),
+    (r"orbits?", r"All the objects one object can be turned into by the symmetries of a group; counting objects up to symmetry is counting orbits.", {"only": {"burnside", "fermat-euler", "necklaces"}}),
+    (r"stabilis(?:er|ers)", r"The symmetries that leave a given object unchanged.", {}),
+    (r"hypergraphs?", r"A generalisation of a graph in which an edge can join any number of vertices.", {}),
+]
+
+
+WRAP = re.compile(r'<span class="(?:formula|term)"[^>]*>(.*?)</span>', re.S)
 # elements whose text is never wrapped
 SKIP = re.compile(r'<(a|h[1-6]|pre|code|script|style|figure|aside|button|label|select|textarea|svg|figcaption)\b[^>]*>.*?</\1>'
                   r'|<p class="reading-order">.*?</p>|<div id="demo">.*', re.S)
@@ -141,6 +228,29 @@ def wrap(text, slug):
     return "".join(parts)
 
 
+def mark_terms(parts, slug, seen):
+    """the first mention of each term in this post, outside <em>/<strong> (where a post defines its own terms)"""
+    for i in range(0, len(parts), 2):
+        if i and re.match(r"<(em|strong|b|i)\b", parts[i - 1]):
+            continue
+        seg = parts[i]
+        for k, (pat, d, opt) in enumerate(TERMS):
+            if k in seen or slug in opt.get("skip", ()) or ("only" in opt and slug not in opt["only"]):
+                continue
+            rx = re.compile(r"(?<![\w-])(" + pat.replace(" ", r"\s+") + r")(?![\w-])")
+            bits = re.split(r"(<span class=\"term\".*?</span>)", seg, flags=re.S)   # never inside an earlier term
+            for j in range(0, len(bits), 2):
+                m = rx.search(bits[j])
+                if m:
+                    bits[j] = bits[j][:m.start()] + (f'<span class="term" tabindex="0" role="button" aria-expanded="false" '
+                                                     f'data-def="{html.escape(d, quote=True)}">{m.group(1)}</span>') + bits[j][m.end():]
+                    seen.add(k)
+                    break
+            seg = "".join(bits)
+        parts[i] = seg
+    return parts
+
+
 def process(h, slug):
     h = WRAP.sub(r"\1", h)
     a = h.find('<h3 id="introduction">')
@@ -152,16 +262,25 @@ def process(h, slug):
     for m in SKIP.finditer(body):
         out.append(wrap(body[pos:m.start()], slug)); out.append(m.group(0)); pos = m.end()
     out.append(wrap(body[pos:], slug))
+    body = "".join(out)
+    # terms: a second pass over the same prose, in page order, skipping what is already marked
+    out, pos, seen = [], 0, set()
+    skip2 = re.compile(SKIP.pattern + r'|<span class="formula"[^>]*>.*?</span>', re.S)
+    for m in skip2.finditer(body):
+        parts = re.split(r"(\$\$.*?\$\$|\$[^$]*\$|<[^>]+>)", body[pos:m.start()], flags=re.S)
+        out.append("".join(mark_terms(parts, slug, seen))); out.append(m.group(0)); pos = m.end()
+    parts = re.split(r"(\$\$.*?\$\$|\$[^$]*\$|<[^>]+>)", body[pos:], flags=re.S)
+    out.append("".join(mark_terms(parts, slug, seen)))
     return h[:a] + "".join(out) + h[b:]
 
 
 if __name__ == "__main__":
-    n = 0
+    n = nt = 0
     for f in sorted(glob.glob(os.path.join(DOCS, "*", "index.html"))):
         slug = os.path.basename(os.path.dirname(f))
         h = open(f).read()
         new = process(h, slug)
         if new != h:
             open(f, "w").write(new)
-        n += new.count('class="formula"')
-    print(f"formulas: {n} named formulas wrapped")
+        n += new.count('class="formula"'); nt += new.count('class="term"')
+    print(f"formulas: {n} named formulas and {nt} terms marked")

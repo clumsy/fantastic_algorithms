@@ -54,7 +54,7 @@ definition built only from fairness rules turns out to have one formula.</p>
 <h3 id="the-definition">The Definition</h3>
 <p>A cooperative game gives each coalition $S$ of the $n$ players a
 worth $v(S)$, with $v(\emptyset) = 0$. Imagine the players arriving one
-at a time in a uniformly random order, each receiving what they add to
+at a time in a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> order, each receiving what they add to
 those already there. Player $i$'s expected receipt is
 $$\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!\,(n - |S| - 1)!}{n!}\,\big(v(S \cup \{i\}) - v(S)\big),$$
 since $|S|!\,(n - |S| - 1)!$ of the $n!$ orders have exactly $S$ before
@@ -92,7 +92,7 @@ Owen, 1973).</p>
 <h3 id="sampling">Sampling</h3>
 <p data-cue="1">When nothing is known about $v$, sample: draw random orders, add each
 player's marginal contribution, and average. Each order gives one
-unbiased sample for every player at a cost of $n$ evaluations of $v$,
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> sample for every player at a cost of $n$ evaluations of $v$,
 and the error shrinks like $1/\sqrt{M}$ for $M$ orders (Castro, Gómez
 and Tejada, 2009). SHAP and its relatives refine this with weighted
 regression and model structure, since evaluating a model on "coalitions

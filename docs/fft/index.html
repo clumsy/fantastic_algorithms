@@ -47,7 +47,7 @@ I'm fond of it because choosing the points cleverly makes evaluation and
 interpolation the same algorithm.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="1">Multiplying polynomials is easy if you know their values instead of their coefficients: just multiply the values. Converting is normally the slow part, but at the roots of unity, squaring the points halves their number, so the evaluation splits into two half-size problems again and again. Going back is the same transform run in reverse.</p>
+<p data-cue="1">Multiplying polynomials is easy if you know their values instead of their coefficients: just multiply the values. Converting is normally the slow part, but at the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Numbers $\omega$ with $\omega^n = 1$; the complex ones are $e^{2\pi i k / n}$, evenly spaced around the unit circle.">roots of unity</span>, squaring the points halves their number, so the evaluation splits into two half-size problems again and again. Going back is the same transform run in reverse.</p>
 
 <h3 id="values-instead-of-coefficients">Values Instead of Coefficients</h3>
 <p data-cue="0">A polynomial of degree below $n$ is determined by its values at any
@@ -79,7 +79,7 @@ the rounded coefficients stay well below $2^{53}$: it multiplied two
 $100{,}000$-digit numbers correctly in $60$ milliseconds, and squared a
 polynomial of degree $32{,}767$ in $12$ milliseconds against $1.4$
 seconds for the direct product. Number-theoretic transforms replace
-complex roots of unity by roots modulo a prime and are exact.</p>
+complex roots of unity by roots <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime and are exact.</p>
 
 <h3 id="the-spectrum-of-a-signal">The Spectrum of a Signal</h3>
 <p>For a signal of $n$ samples $x_0, \ldots, x_{n-1}$, the <em>discrete
@@ -110,7 +110,7 @@ bin.</li>
 <li><em>Any length.</em> Radix $2$ needs $n$ to be a power of two, and
 padding with zeros changes the frequencies the bins stand for. Bluestein's
 trick writes $ft = (f^2 + t^2 - (f - t)^2)/2$, which turns the DFT into a
-convolution with the "chirp" $e^{-i\pi k^2/n}$. A convolution is three
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The sequence $(f * g)_k = \sum_i f_i\, g_{k - i}$, which is what multiplying two polynomials does to their coefficients.">convolution</span> with the "chirp" $e^{-i\pi k^2/n}$. A convolution is three
 power-of-two FFTs, so any $n$, even a prime, is still $O(n \log n)$.</li>
 <li><em>Leakage.</em> A tone that does not fit a whole number of cycles
 into the $n$ samples spreads over neighbouring bins, because the transform

@@ -84,25 +84,30 @@ means "yes, or you were unlucky".</p>
 inserting $n$ elements, a particular bit has been missed by all $kn$
 hash evaluations with probability</p>
 <p>$$
-\left(1 - \frac{1}{m}\right)^{kn} \approx e^{-kn/m}
+\left(1 - \frac{1}{m}\right)^{kn} \approx e^{-kn/m} \tag{1}
 $$</p>
 <p>A false positive requires all $k$ positions of a new element to be
 set, so the false positive rate is approximately</p>
 <p>$$
-p \approx \left(1 - e^{-kn/m}\right)^k
+p \approx \left(1 - e^{-kn/m}\right)^k \tag{2}
 $$</p>
 <p>The choice of $k$ is a trade-off. More hash functions mean a query
 checks more bits, which helps. But each insertion also sets more bits,
 which fills the array faster. For $m/n = 10$ bits per element:</p>
 <img src="img/fp.svg" alt="false positive rate against number of hash functions" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>The minimum is at $k = \frac{m}{n} \ln 2$, which is where half the
-bits are set. At that point $p \approx 0.6185^{m/n}$, so each extra
+<p>Write $q = e^{-kn/m}$, the fraction of bits still $0$ by (1), so that
+$k = -\frac{m}{n} \ln q$. Taking the logarithm of (2) then gives
+$\ln p = -\frac{m}{n} \ln q \cdot \ln(1 - q)$, which is symmetric in $q$ and
+$1 - q$ and so smallest at $q = \frac12$. The minimum is therefore at
+$k = \frac{m}{n} \ln 2$, which is where half the bits are set. At that
+point (2) is $p = 2^{-k} = 2^{-(m/n) \ln 2} \approx 0.6185^{m/n}$, so each extra
 bit per element multiplies the error rate by about $0.62$. In
 practice: $10$ bits per element gives about $1\%$ false positives,
 and each further $4.8$ bits divides that by $10$.</p>
-<p>Inverting this gives the sizing rule: for $n$ elements and a target
-rate $p$, use $m = -n \ln p / (\ln 2)^2$ bits and $k = -\log_2 p$
-hash functions.</p>
+<p>Inverting this gives the sizing rule: $p = 2^{-k}$ means
+$k = -\log_2 p$ hash functions, and $k = \frac{m}{n} \ln 2$ means
+$m = \frac{k n}{\ln 2} = -n \ln p / (\ln 2)^2$ bits, for $n$ elements and a
+target rate $p$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <p>Computing $k$ independent hashes is wasteful. Kirsch and

@@ -34,9 +34,9 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to compute a binomial coefficient
-$\binom{n}{k}$ modulo $m$ when $n$ is far too large for a table of
-factorials, say $n = 10^{18}$. For a prime modulus $p$,
+<p>This post describes how to compute a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$, the number of ways to choose $k$ items from $n$ when the order does not matter.">binomial coefficient</span>
+$\binom{n}{k}$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$ when $n$ is far too large for a table of
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span>, say $n = 10^{18}$. For a prime modulus $p$,
 <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits}">Lucas' theorem</span></em> (Édouard Lucas, 1878) reduces it to binomials
 of base-$p$ digits. <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\nu_p\!\left(\tbinom{n}{k}\right) = \text{the number of carries when } k + (n - k) \text{ is added in base } p">Kummer's theorem</span></em> (1852) says how many times
 $p$ divides $\binom{n}{k}$. Together with a factorial formula for prime
@@ -82,7 +82,7 @@ $$n!_p \equiv \big(\textstyle\prod_{j \le p^e,\ p \nmid j} j\big)^{\lfloor n / p
 With a table of the partial products this takes $O(\log_p n)$ steps. Then
 $\binom{n}{k} \equiv p^{v} \cdot n!_p \,/\, (k!_p\,(n-k)!_p) \pmod{p^e}$,
 where $v$ is Kummer's count of carries and the division is by a number
-coprime to $p$. For a general $m$, factor it into prime powers, solve
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to $p$. For a general $m$, factor it into prime powers, solve
 each, and combine with the Chinese remainder theorem.</p>
 
 <h3 id="implementation">Implementation</h3>

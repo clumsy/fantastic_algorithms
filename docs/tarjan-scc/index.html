@@ -34,11 +34,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Tarjan's algorithm for the strongly connected
+<p>This post describes Tarjan's algorithm for the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A directed graph is strongly connected when every vertex can reach every other along directed edges.">strongly connected</span>
 components of a directed graph: the maximal groups of vertices in which
 every vertex can reach every other. It finds all of them in one
 depth-first search, in $O(V + E)$ time, and outputs them in reverse
-topological order of the component graph as a by-product. Compilers
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An order of the vertices of a directed acyclic graph in which every edge goes from an earlier vertex to a later one.">topological order</span> of the component graph as a by-product. Compilers
 use it on call graphs and data-flow graphs, and 2-SAT solvers use it to
 decide satisfiability. I'm fond of it because one integer per vertex,
 the <em>low-link</em>, is enough to see where each component ends.</p>

@@ -58,13 +58,13 @@ through two points meets the curve in a third, and its reflection is the
 sum, with $O$ as the identity; formulas turn this geometry into field
 arithmetic. Adding a point $P$ to itself $k$ times gives $[k]P$, the
 scalar multiple. Starting from a fixed base point $B$, with $x = 9$, the
-multiples $B, [2]B, [3]B, \dots$ cycle through a subgroup of prime order
+multiples $B, [2]B, [3]B, \dots$ cycle through a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A subset of a group that is a group by itself: it contains the identity and is closed under the operation and inverses.">subgroup</span> of prime order
 about $2^{252}$, in an order that looks random. A toy curve of the same
 shape:</p>
 <img src="img/curve.svg" alt="the 91 points of y squared = x cubed + 5 x squared + x over the integers mod 101 scattered in gray, and the first 25 multiples of a point P of order 46 joined in order by red lines that jump all over the plane" style="display: block; width: 90%; margin: 2em auto;"/>
 <p>A secret key is a scalar $a$; the public key is $[a]B$. Alice and Bob
 exchange $[a]B$ and $[b]B$, and both compute $[ab]B$. Recovering $a$ from
-$[a]B$ is the elliptic-curve discrete logarithm problem, for which the best
+$[a]B$ is the elliptic-curve <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Given $g$ and $h = g^x \bmod p$, the exponent $x$. Computing $g^x$ is fast; finding $x$ back is believed to be hard.">discrete logarithm</span> problem, for which the best
 known attacks take about $\sqrt{2^{252}} = 2^{126}$ steps.</p>
 
 <h3 id="the-montgomery-ladder">The Montgomery Ladder</h3>
@@ -109,7 +109,7 @@ with Node's built-in X25519 on $20$ random key pairs.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="255 ladder steps" data-memory="$O(1)$">
-<li><strong>Time:</strong> 255 ladder steps per scalar multiplication, each a few dozen multiplications of 255-bit numbers modulo p, plus one inversion.</li>
+<li><strong>Time:</strong> 255 ladder steps per scalar multiplication, each a few dozen multiplications of 255-bit numbers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> p, plus one inversion.</li>
 <li><strong>Memory:</strong> $O(1)$: a handful of field elements.</li>
 </ul>
 

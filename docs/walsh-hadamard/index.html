@@ -38,13 +38,13 @@ MathJax = {
 vector $f$ of length $N = 2^n$, indexed by $n$-bit numbers, it computes
 $$\hat f(S) = \sum_{T} (-1)^{|S \,\&\, T|} f(T),$$
 where $|S \,\&\, T|$ counts the bits that $S$ and $T$ share, with $n N$ additions and subtractions and no
-multiplications. As <a href="../fft/index.html">Fast Fourier Transform</a> does for ordinary convolution, it turns the
+multiplications. As <a href="../fft/index.html">Fast Fourier Transform</a> does for ordinary <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The sequence $(f * g)_k = \sum_i f_i\, g_{k - i}$, which is what multiplying two polynomials does to their coefficients.">convolution</span>, it turns the
 <em>XOR convolution</em> $h(S) = \sum_{A \oplus B = S} f(A)\, g(B)$ into a pointwise product, which counts
 pairs, sequences and game positions by their XOR. Cryptographers use it to measure how close a Boolean
 function, such as one output bit of a block cipher's S-box, is to a linear one. It also spreads a vector's
 energy evenly over all coordinates, which <a href="../johnson-lindenstrauss/index.html">Johnson-Lindenstrauss Random Projections</a> relies on, and it
 decodes the Reed-Muller codes that carried the Mariner 9 pictures of Mars. I like it because it is the FFT with every
-complex root of unity replaced by $\pm 1$, and so it has nothing left that could round.</p>
+complex <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Numbers $\omega$ with $\omega^n = 1$; the complex ones are $e^{2\pi i k / n}$, evenly spaced around the unit circle.">root of unity</span> replaced by $\pm 1$, and so it has nothing left that could round.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Pair up the entries whose indices differ only in the lowest bit and replace each pair by its sum and its difference. Do the same for the next bit, and the next. After one round per bit, each entry has seen every other with a plus or minus sign, set by the bits their indices share. XOR adds those signs, so a convolution by XOR becomes plain multiplication entry by entry, and the same rounds done again undo it.</p>
@@ -56,7 +56,7 @@ $(a, b)$, with the bit clear in $a$'s index and set in $b$'s, becomes $(a + b,\ 
 transform is the $n$-fold Kronecker power of $\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, Sylvester's
 Hadamard matrix of order $2^n$:</p>
 <img src="img/matrix.svg" alt="the 16 by 16 Hadamard matrix with plus one as white cells and minus one as dark cells; red lines split it into quarters, three of which repeat the 8 by 8 matrix and the bottom right one is its negative" style="display: block; width: 40%; margin: 2em auto;"/>
-<p>Its rows are orthogonal and have length $\sqrt N$, so applying the transform twice multiplies every entry by
+<p>Its rows are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="At right angles: two vectors are orthogonal when their dot product is $0$.">orthogonal</span> and have length $\sqrt N$, so applying the transform twice multiplies every entry by
 $N$: the inverse is the same butterfly followed by a division by $N$. And sums of squares grow by exactly $N$,
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_S \hat f(S)^2 = N \sum_x f(x)^2 \quad \text{for the unnormalised transform of length } N">Parseval's identity</span> for this transform. For integer input every step is exact.</p>
 <img src="img/butterfly.svg" alt="the transform of eight values 1, 0, 1, 0, 0, 1, 1, 0 in three rounds, for bits 0, 1 and 2; in each round blue and red lines join the pairs of entries whose indices differ in that bit, giving the sum and the difference; the result is 4, 2, 0, minus 2, 0, 2, 0, 2" style="display: block; width: 85%; margin: 2em auto;"/>
@@ -69,7 +69,7 @@ FFT. Transform both, multiply pointwise, transform back: $O(N \log N)$ instead o
 loop.</p>
 <p>Powers come almost free. The number of ways to choose $k$ values from a multiset, in order, so that their
 XOR is $S$, is entry $S$ of the $k$-fold XOR power of the multiset's count vector. Raising each transformed entry
-to the $k$-th power, modulo a prime for large counts, gives all of them at once, in $O(N \log N + N \log k)$.
+to the $k$-th power, <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime for large counts, gives all of them at once, in $O(N \log N + N \log k)$.
 By <a href="../sprague-grundy/index.html">Nim and the Sprague-Grundy Theorem</a>, a game of $k$ Nim heaps is lost for the
 player to move exactly when the heaps' XOR is $0$, so entry $0$ counts the losing positions.</p>
 <p>The same butterfly with other $2 \times 2$ matrices gives the other bitwise convolutions. $(a, b) \mapsto
@@ -80,14 +80,14 @@ $(a, b) \mapsto (a + b,\ b)$ sums over supersets and diagonalises the AND convol
 <p data-cue="2">Write a Boolean function $f$ on $n$ bits as the vector of $(-1)^{f(x)}$. Its transform, the <em>Walsh
 spectrum</em>, has $W(a) = \sum_x (-1)^{f(x) \oplus a \cdot x}$: the number of inputs where $f$ agrees with the
 linear function $a \cdot x$ minus the number where it disagrees. A linear function has a single spike of
-height $2^n$. The <em>nonlinearity</em> of $f$, its distance to the nearest affine function, is
+height $2^n$. The <em>nonlinearity</em> of $f$, its distance to the nearest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Linear plus a constant: $x \mapsto A x + b$. Affine maps keep straight lines straight and parallel lines parallel.">affine</span> function, is
 $2^{n-1} - \max_a |W(a)| / 2$. Parseval says the squares of the spectrum always add up to $4^n$, so no
 function can keep every $|W(a)|$ small. The flattest functions, with $|W(a)| = 2^{n/2}$ everywhere, are
 called <em>bent</em>.</p>
 <p>Matsui's linear cryptanalysis of DES (presented in 1993) exploits an S-box output bit that agrees with a linear function of
 its input bits noticeably more often than half the time. AES was designed against it: every output bit of its
 S-box, and every XOR of output bits, has nonlinearity $112$ out of a possible $120$, the largest
-known for a permutation of bytes. The demo's code computes the S-box from its definition, inversion in
+known for a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> of bytes. The demo's code computes the S-box from its definition, inversion in
 GF$(2^8)$ and an affine map, and checks the $112$ with the transform.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>

@@ -35,10 +35,10 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\tau(G) = \det L_0, \quad L = D - A \text{ with one row and column deleted}">Kirchhoff's matrix-tree theorem</span>: the number of
-spanning trees of a graph is a determinant, computable in $O(n^3)$ even
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning trees</span> of a graph is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>, computable in $O(n^3)$ even
 though the count itself can be exponential. Kirchhoff found it in 1847
 while working out the currents in electrical networks. In programming it
-counts spanning trees, possibly modulo a prime, for graphs far too large
+counts spanning trees, possibly <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime, for graphs far too large
 to enumerate; with weights it sums the products of weights over all
 spanning trees, which gives network reliability and partition functions
 of spanning-tree models; and Tutte's directed version counts
@@ -75,13 +75,13 @@ of those edges they use.</li>
 deleting row and column $r$ counts the spanning arborescences rooted at
 $r$: trees with every edge directed away from $r$, so every other vertex
 has exactly one edge coming in. This is Tutte's matrix-tree theorem; the
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\operatorname{ec}(G) = t_w(G) \prod_v (\deg v - 1)!">BEST theorem</span> multiplies it by factorials of degrees to count Eulerian
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\operatorname{ec}(G) = t_w(G) \prod_v (\deg v - 1)!">BEST theorem</span> multiplies it by <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> of degrees to count Eulerian
 circuits.</li>
 <li><strong>Edge shares.</strong> The fraction of spanning trees that
 contain an edge $uv$ is $1 - \tau(G - uv) / \tau(G)$, where $\tau$
 counts spanning trees. Kirchhoff's other result says it equals the
 effective resistance between $u$ and $v$ when every edge is a
-$1$-ohm resistor. It is also the probability that a uniformly random
+$1$-ohm resistor. It is also the probability that a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span>
 spanning tree, as drawn by <a href="../wilson/index.html">Wilson's Algorithm</a>, uses $uv$.</li>
 </ul>
 
@@ -115,7 +115,7 @@ $m^{n-1} n^{m-1}$ for $K_{4,5}$.</p>
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n^3)$" data-memory="$O(n^2)$">
 <li><strong>Time:</strong> $O(n^3)$ arithmetic operations for one determinant; the exact BigInt version also pays for the growing integers, and the edge shares cost one determinant per edge.</li>
-<li><strong>Memory:</strong> $O(n^2)$ for the Laplacian.</li>
+<li><strong>Memory:</strong> $O(n^2)$ for the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The matrix $L = D - A$ of a graph: the degrees on the diagonal, minus the adjacency matrix.">Laplacian</span>.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>

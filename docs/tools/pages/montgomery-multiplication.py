@@ -19,7 +19,7 @@ difference to cancel.</p>
 $\tilde a = aR \bmod n$, its Montgomery form. The product of two such numbers is
 $\tilde a \tilde b = abR^2$, one factor of $R$ too many. So the basic operation, REDC, takes $t &lt; nR$ and
 returns $tR^{-1} \bmod n$:
-$$\text{REDC}(\tilde a \tilde b) = abR \bmod n = \widetilde{ab}.$$
+$$\text{REDC}(\tilde a \tilde b) = abR^2 \cdot R^{-1} = abR \bmod n = \widetilde{ab}.$$
 Products stay in Montgomery form, as do sums and differences. Converting in costs one REDC of
 $a \cdot (R^2 \bmod n)$, and converting out costs one REDC of $\tilde a$. For an exponentiation, which multiplies
 thousands of times between one conversion in and one out, those two conversions are negligible.</p>

@@ -74,7 +74,7 @@ constants $K_t$ are the first $32$ bits of the fractional parts of the cube
 roots of the first $64$ primes, numbers with no room for a hidden
 trapdoor. At the end the working words are added to the state, which is
 the hash after the last block.</p>
-<p>Mixing addition modulo $2^{32}$ with XOR and rotation is what makes it
+<p>Mixing addition <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $2^{32}$ with XOR and rotation is what makes it
 hard to analyse: each is easy alone, but they do not agree on what
 "linear" means. After a few rounds every output bit depends on every
 input bit. In the demo's tests, flipping one input bit changed on average

@@ -42,7 +42,7 @@ you would have to divide each root out and start again, and the rounding errors 
 the next root. Durand-Kerner needs no division of the polynomial and no starting guesses beyond a circle.
 Weierstrass described the iteration in 1891, and Durand (1960) and Kerner (1966) rediscovered it as a
 practical method. Aberth's 1973 version is the core of MPSolve, one of the most reliable polynomial
-solvers. Polynomial roots give the poles of filters and control systems, the eigenvalues of small matrices
+solvers. Polynomial roots give the poles of filters and control systems, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number $\lambda$ with $A v = \lambda v$ for some nonzero vector $v$: along $v$, the matrix only stretches by $\lambda$.">eigenvalues</span> of small matrices
 through their characteristic polynomial, and the intersections of curves. I like it because its update looks
 too simple to work, yet the guesses behave like charges that repel each other into place.</p>
 
@@ -55,7 +55,7 @@ $z_j = r_j$ for $j \ne i$, then $p(z_i) = (z_i - r_i) \prod_{j \ne i}(z_i - z_j)
 $\prod_{j \ne i}(z_i - z_j)$ would leave exactly $z_i - r_i$, the error of $z_i$.
 So update every guess with
 $$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$
-Near the roots this converges quadratically, like Newton's method. The denominator is the derivative of $p$ if the other guesses
+Near the roots this converges quadratically, like Newton's method. The denominator is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of $p$ if the other guesses
 were exact, and it also pushes guesses apart. Two guesses heading for the same root make their
 denominators small, and their steps throw them away from each other.</p>
 <p>Start the guesses spread on a circle that contains all the roots. Fujiwara's bound

@@ -35,8 +35,8 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes coupling from the past, Propp and Wilson's 1996
-method for drawing an <em>exact</em> sample from the stationary
-distribution of a Markov chain. Ordinary Markov chain Monte Carlo, such
+method for drawing an <em>exact</em> sample from the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A distribution over the states of a Markov chain that one more step leaves unchanged; a well-behaved chain settles into it whatever its start.">stationary
+distribution</span> of a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A random process that moves between states, where the next state depends only on the current one, not on the history.">Markov chain</span>. Ordinary Markov chain Monte Carlo, such
 as <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>,
 runs a chain for a while and hopes it has forgotten where it started;
 how long is enough is a guess, and a wrong guess biases everything
@@ -93,7 +93,7 @@ $\exp(\beta \sum_{i \sim j} s_i s_j)$, the sum over neighbouring pairs:
 at large $\beta$ (low temperature) neighbours tend to agree. The
 heat-bath update picks a random site and sets it to $+1$ with probability
 $1/(1 + e^{-2\beta m})$, where $m$ is the sum of its neighbours. More $+$
-neighbours never make $+$ less likely, so the update is monotone, with
+neighbours never make $+$ less likely, so the update is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span>, with
 all $+1$ on top and all $-1$ at the bottom. On the square grid the
 critical point is $\beta_c = \ln(1 + \sqrt 2)/2 \approx 0.4407$. Below
 it the two chains meet quickly. Near it coalescence slows down, and far

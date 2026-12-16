@@ -34,7 +34,7 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes Robert Floyd's algorithm for choosing $k$
-distinct integers uniformly at random from $1 \ldots n$. It makes
+distinct integers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span> from $1 \ldots n$. It makes
 exactly $k$ random draws, never retries, and uses $O(k)$ memory, so
 picking $5$ numbers out of a billion costs the same as picking $5$
 out of ten. I'm fond of it because the loop is three lines, and the
@@ -69,7 +69,7 @@ retrying method would have needed a fifth.</p>
 
 <h3 id="why-its-uniform">Why It's Uniform</h3>
 <p>The claim is that after the step for $j$, the set $S$ is a
-uniformly random $i$-subset of $1 \ldots j$, where $i$ is the number
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> $i$-subset of $1 \ldots j$, where $i$ is the number
 of steps so far. Before the first step it holds trivially: the empty
 set is the only $0$-subset of $1 \ldots n - k$.</p>
 <p data-cue="2">Assume it holds for $1 \ldots j - 1$ with $i - 1$ elements, so

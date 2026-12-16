@@ -58,13 +58,13 @@ $256$; once $|z|$ is large, each step squares it, so $\log\log|z|$
 grows by $\log 2$ per step. The fractional count
 $$\nu = n + 1 - \log_2 \log |z_n|$$
 is then continuous in $c$, and colouring by $\nu$ blends the bands into
-smooth gradients. The demo's tests compared neighbouring points
+smooth <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The vector of partial derivatives of a function of several variables; it points in the direction of steepest increase.">gradients</span>. The demo's tests compared neighbouring points
 $10^{-7}$ apart and found $\nu$ changing by less than $0.0003$ away from
 the boundary.</p>
 
 <h3 id="distance-estimation">Distance Estimation</h3>
 <p>The set's boundary is full of filaments thinner than a pixel; sampled
-at pixel centres they break into dust or vanish. Iterate the derivative
+at pixel centres they break into dust or vanish. Iterate the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span>
 along with $z$, $z'_{n+1} = 2 z_n z'_n + 1$ from $z'_0 = 0$. At escape,
 $$d \approx \frac{2\, |z_n| \log |z_n|}{|z'_n|}$$
 estimates the distance from $c$ to the set, within a factor of $4$ by

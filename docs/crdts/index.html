@@ -47,7 +47,7 @@ a bit of algebra that makes agreement unnecessary.</p>
 <p data-cue="0">Design every update so that it only ever moves the data upwards, and design merging to take the higher of the two. Then it does not matter in which order replicas hear about updates, how often, or through whom: everyone who has heard of the same updates holds the same data. A counter keeps a separate tally per replica and merges by taking the largest of each; a text gives every character a permanent name and a rule for where it goes.</p>
 
 <h3 id="merging-is-a-join">Merging Is a Join</h3>
-<p>A state-based CRDT has a merge operation that is commutative, associative and idempotent: merging $a$ and $b$ is the same
+<p>A state-based CRDT has a merge operation that is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is commutative when order does not matter: $a \cdot b = b \cdot a$.">commutative</span>, <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is associative when grouping does not matter: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$.">associative</span> and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Applying it twice is the same as once: $f(f(x)) = f(x)$, or $a \cdot a = a$.">idempotent</span>: merging $a$ and $b$ is the same
 as merging $b$ and $a$, the grouping does not matter, and merging something with itself changes nothing. Then any two replicas
 that have received the same updates, in any order, any number of times, through any route, hold the same state. Updates
 must only move a state upwards, so that a merge never undoes one.</p>

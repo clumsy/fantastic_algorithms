@@ -34,8 +34,8 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to take square roots modulo an odd prime $p$: given $a$, find $x$ with
-$x^2 \equiv a \pmod p$, or show that there is none. Half of the nonzero residues have two roots and the
+<p>This post describes how to take square roots <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> an odd prime $p$: given $a$, find $x$ with
+$x^2 \equiv a \pmod p$, or show that there is none. Half of the nonzero <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residues</span> have two roots and the
 other half have none, and <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a> tells them apart
 with one exponentiation. When $p \equiv 3 \pmod 4$, the root is a single power of $a$. For the other primes,
 Alberto Tonelli's method of 1891, rediscovered by Daniel Shanks in 1973, and Michele Cipolla's of 1903 take
@@ -79,7 +79,7 @@ $c = z^q$ has order exactly $2^s$, the largest possible: $c^{2^s} = z^{p-1} = 1$
 $c^{2^{s-1}} = z^{(p-1)/2} = -1$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span>. If $t$ has order $2^i$ and $c$ has order $2^m$, starting
 with $m = s$, multiply $x$ by $b = c^{2^{m - i - 1}}$ and replace $c$ by $b^2$. Squaring the new $x$ gives
 $(x b)^2 = a \cdot t b^2$, so (1) still holds with $t$ multiplied by $b^2$. That $b^2$ has order $2^i$ too, and two
-elements of order $2^i$ in a cyclic group multiply to an element of smaller order. So the order of $t$ goes down
+elements of order $2^i$ in a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A group made of the powers of one element $g$, its generator: $1, g, g^2, \dots$.">cyclic group</span> multiply to an element of smaller order. So the order of $t$ goes down
 at every step, and after at most $s$ steps $t = 1$ and $x^2 = a$:</p>
 <img src="img/steps.svg" alt="Tonelli-Shanks for a = 5 modulo 41, where 40 = 5 times 2 cubed: the guess x = 2 has x squared = 5 times 9 with the error 9 of order 4; multiplying x by 38 gives x = 35 with error 40 of order 2; multiplying by 9 gives x = 28 with error 1, and 28 squared = 784 = 5 mod 41" style="display: block; width: 85%; margin: 2em auto;"/>
 <p>Each step costs up to $s$ squarings to find the order of $t$, so the method costs $O(\log p + s^2)$

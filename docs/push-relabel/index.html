@@ -45,7 +45,7 @@ everything that can reach the sink has, and the rest has drained back.
 The FIFO version shown here runs in $O(V^3)$, and with the global and
 gap heuristics push-relabel is among the fastest maximum flow methods in
 practice. It is used for image segmentation with graph cuts, in
-bipartite matching at scale, and in network design. I like it because
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> matching at scale, and in network design. I like it because
 water running downhill is a good enough rule to find a maximum flow.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -64,11 +64,11 @@ send $\min(\text{excess}(u), \text{residual capacity})$.</li>
 lowest height among its residual neighbours.</li>
 </ul>
 <p>Pushes only go one level down, and heights never decrease, which
-keeps an invariant: no residual edge drops by more than one level. Since
+keeps an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Something that stays true at every step of an algorithm; showing that it holds at the start and survives each step proves it at the end.">invariant</span>: no residual edge drops by more than one level. Since
 the source is $V$ levels above the sink and a simple path has at most
 $V - 1$ edges, no residual path leads from source to sink at any time.
 When no vertex has excess, the preflow is a flow, and a flow with no
-augmenting path is maximum. Excess that cannot reach the sink keeps
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting path</span> is maximum. Excess that cannot reach the sink keeps
 being relabelled until it rises above $V$ and flows back to the
 source.</p>
 <img src="img/heights.svg" alt="a six-vertex network drawn with each vertex at its height on a vertical axis, s at height 6, t at 0; edges labelled flow over capacity, saturated ones red; vertices b and d hold excess 5 and 2; t has received 11 so far" style="display: block; width: 70%; margin: 2em auto;"/>

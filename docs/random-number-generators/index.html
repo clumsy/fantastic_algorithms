@@ -63,7 +63,7 @@ $15$ planes:</li>
 </ul>
 <img src="img/planes.svg" alt="left, 4000 triples of RANDU outputs viewed edge-on to the planes 9x - 6y + z = constant, forming 15 horizontal lines; middle, the same view of xoshiro128** triples, an even cloud; right, a 16 by 16 grid of pairs of low 4-bit LCG outputs with only 16 cells filled, in a lattice" style="display: block; width: 95%; margin: 2em auto;"/>
 <p>An LCG can also <em>jump</em>. Applying $x \mapsto a x + c$ twice gives
-$x \mapsto a^2 x + (a c + c)$, which is again affine. So
+$x \mapsto a^2 x + (a c + c)$, which is again <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Linear plus a constant: $x \mapsto A x + b$. Affine maps keep straight lines straight and parallel lines parallel.">affine</span>. So
 <a href="../binary-exponentiation/index.html">Binary Exponentiation</a> on these pairs jumps $n$ steps ahead
 in $O(\log n)$. Parallel simulations use this to give each worker its own stretch of one sequence.
 Jumping $2^{32}$ steps of the 32-bit generator gives the identity map, as full period demands.</p>
@@ -119,7 +119,7 @@ zero for ever.</li>
 <h3 id="not-for-secrets">Not for Secrets</h3>
 <p>Every generator above is predictable from its output. The NR LCG's output is its whole state, so one
 output gives all the following ones. Xoshiro takes slightly more effort. Undo the scrambler by multiplying by the inverses of
-$9$ and $5$ modulo $2^{32}$ and rotating back, and each output gives $32$ linear equations over GF(2) in the
+$9$ and $5$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $2^{32}$ and rotating back, and each output gives $32$ linear equations over GF(2) in the
 $128$ state bits. Four outputs give $128$ equations, and Gaussian elimination solves them. In $40$ of $40$
 runs the demo's code recovered the state from four outputs and predicted the next $1{,}000$. Keys, tokens, nonces and
 shuffles that someone could profit from predicting need a cryptographic generator, such as the operating

@@ -37,7 +37,7 @@ MathJax = {
 <p>This post describes private set intersection: two parties each hold a set, such as contact lists, customer
 lists or lists of compromised passwords, and want to find the items they have in common without showing each
 other anything else. The protocol here, from Catherine Meadows (1986) and later Huberman, Franklin and Hogg (1999),
-is built from the same commutative exponentiation as <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>.
+is built from the same <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is commutative when order does not matter: $a \cdot b = b \cdot a$.">commutative</span> exponentiation as <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>.
 Google's Password Checkup and Apple's password monitoring use protocols like it to check passwords against
 breach lists, and Google's Private Join and Compute uses it to measure how many people who saw an ad bought
 something, without either side handing over its list. I like it because the obvious shortcut, comparing hashes, fails completely,
@@ -54,7 +54,7 @@ phone numbers from their hashes with a dictionary of $10{,}000$. Hashing hides a
 guessed; for real lists, a secret has to go into the computation.</p>
 
 <h3 id="commutative-blinding">Commutative Blinding</h3>
-<p>Map each item to an element $H(x)$ of a group where discrete logarithms are hard. Alice picks a secret exponent
+<p>Map each item to an element $H(x)$ of a group where <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Given $g$ and $h = g^x \bmod p$, the exponent $x$. Computing $g^x$ is fast; finding $x$ back is believed to be hard.">discrete logarithms</span> are hard. Alice picks a secret exponent
 $a$ and Bob a secret $b$. Alice sends $H(x)^a$ for each of her items. Bob raises each of those to $b$ and sends
 back $H(x)^{ab}$, in the same order, together with $H(y)^b$ for each of his own items, shuffled. Alice raises
 Bob's values to $a$, getting $H(y)^{ba}$, and since $H(x)^{ab} = H(y)^{ba}$ exactly when $x = y$, the matches are the

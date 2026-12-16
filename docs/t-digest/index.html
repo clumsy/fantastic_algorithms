@@ -34,7 +34,7 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the t-digest, Ted Dunning's sketch for
-estimating quantiles (the median, the 99th percentile, the 99.9th) of a
+estimating <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.">quantiles</span> (the median, the 99th percentile, the 99.9th) of a
 stream in a few kilobytes. It is accurate where people usually care
 most, at the extreme tails, and two digests can be merged, so
 percentiles can be computed across many machines. I'm fond of it
@@ -71,7 +71,9 @@ to $q_\text{right}$ must satisfy $k(q_\text{right}) - k(q_\text{left})
 are at most about $\delta / 2$ full centroids, plus some slack. The
 arcsine is flat in the middle, so the middle centroids span a large
 range of $q$, and steep at the ends, so a tail centroid holds only
-about $\pi^2 / \delta^2$ of the data. With $\delta = 100$ that's
+about $\pi^2 / \delta^2$ of the data: near $q = 0$,
+$\arcsin(2q - 1) \approx -\frac{\pi}{2} + 2\sqrt q$, so the first centroid's rule
+reads $\frac{\delta}{2\pi} \cdot 2\sqrt q \le 1$, that is $q \le \pi^2 / \delta^2$. With $\delta = 100$ that's
 $0.1\%$: the $99.9$th percentile is resolved at about the level of
 single points.</p>
 
@@ -80,7 +82,7 @@ single points.</p>
 centroids are sorted together and swept left to right, greedily
 merging each item into the current centroid while the $k$-span stays
 within $1$, and starting a new centroid otherwise. That one sweep is
-the whole algorithm; adding a point is amortised $O(\log \delta)$.</p>
+the whole algorithm; adding a point is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> $O(\log \delta)$.</p>
 <p>Merging two digests is the same sweep over the centroids of both,
 treated as weighted points. Because the size bound only depends on
 quantiles, the merged digest obeys it too, so per-server or per-minute

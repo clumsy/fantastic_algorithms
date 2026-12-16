@@ -54,7 +54,7 @@ range $a[l..r)$ is $P[r] - P[l]$: both include everything before $l$, and
 the difference keeps the rest. Starting at $P[0] = 0$ means an empty
 range or a range starting at $0$ needs no special case:</p>
 <img src="img/sums.svg" alt="the array 3, -1, 4, 1, -5, 9, 2, 6 with prefix sums 0, 3, 2, 6, 7, 2, 11, 13, 19 drawn between its cells; the range a[2..6) sums to P[6] - P[2] = 11 - 2 = 9. Below, a difference array D = 0, 5, 0, 2, -5, 0, 0, -2, 0 for adding 5 to a[1..4) and 2 to a[3..7), whose running sum is 0, 5, 5, 7, 2, 2, 2, 0" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Any operation that can be undone works the same way: XOR, sums modulo
+<p>Any operation that can be undone works the same way: XOR, sums <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span>
 $m$, or products when nothing is zero. The minimum cannot be undone, so
 range minima need a sparse table or a segment tree. With floating point,
 $P[r] - P[l]$ subtracts two large totals that may share many leading

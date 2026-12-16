@@ -51,7 +51,7 @@ at the answer.</p>
 
 <h3 id="a-guaranteed-repeat">A Guaranteed Repeat</h3>
 <p>Take any $n$ integers. Some non-empty run of consecutive ones has a
-sum divisible by $n$. The prefix sums of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and modulo $n$
+sum divisible by $n$. The prefix sums of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $n$
 they have only $n$ possible remainders, so two of them, $P_l$ and $P_r$,
 are equal mod $n$. The run $a[l..r)$ sums to $P_r - P_l$, which is $0$
 mod $n$. Scanning the prefix sums and remembering the first position of
@@ -71,9 +71,12 @@ makes some inputs longer.</p>
 <p data-cue="1">If $k$ items land in $n$ boxes at random, all are in different boxes
 with probability
 $$\left(1 - \tfrac{1}{n}\right)\left(1 - \tfrac{2}{n}\right)\cdots\left(1 - \tfrac{k-1}{n}\right) \approx e^{-k(k-1)/2n},$$
-because the $i$-th item must miss the $i - 1$ boxes already used. A
-collision becomes more likely than not once $k \approx 1.18\sqrt{n}$: $23$
-people for $365$ days. The first collision is expected after about
+because the $i$-th item must miss the $i - 1$ boxes already used. The
+approximation is $1 - x \approx e^{-x}$ for each factor, which turns the
+product into $e^{-(1 + 2 + \dots + (k - 1))/n}$, and $1 + 2 + \dots + (k - 1) =
+k(k-1)/2$. Setting that equal to $\frac12$ gives $k^2 \approx 2 n \ln 2$, so a
+collision becomes more likely than not once $k \approx \sqrt{2 \ln 2}\,\sqrt n
+\approx 1.18\sqrt{n}$: $23$ people for $365$ days. The first collision is expected after about
 $\sqrt{\pi n / 2}$ items, $24.6$ for birthdays. Pairs are what matter: $k$
 items make $k(k-1)/2$ pairs, and each pair collides with probability
 $1/n$.</p>

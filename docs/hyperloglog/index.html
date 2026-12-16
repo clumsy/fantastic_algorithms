@@ -47,7 +47,7 @@ bits.</p>
 <p data-cue="0">If you flip coins and once saw ten heads in a row, you have probably flipped about a thousand times. Hash each item and look at how many zeros its hash starts with: the longest run seen says roughly how many different items there were, and repeats change nothing. One run is a noisy guess, so split the items into many groups by their hash, keep the longest run of each, and average the guesses.</p>
 
 <h3 id="leading-zeros">Leading Zeros</h3>
-<p>Hash each element to a string of bits that look uniformly random.
+<p>Hash each element to a string of bits that look <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span>.
 Duplicates hash identically, so they can't change anything we compute
 from the hashes; only distinct elements matter.</p>
 <p>Now look at where the first $1$ bit appears. Call its position
@@ -59,7 +59,7 @@ among all hashes is $R$, a reasonable guess is that we've seen about
 $2^R$ distinct elements. This is the idea behind the Flajolet-Martin
 estimator, and the only state it needs is $R$, a number that fits in
 $5$ or $6$ bits.</p>
-<p>The trouble is variance. One lucky hash with many leading zeros
+<p>The trouble is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span>. One lucky hash with many leading zeros
 doubles the estimate for every extra zero. For the $16$ fruit names
 used in the figures here, the largest $\rho$ over the full hashes is
 $5$, giving an estimate of $32$.</p>

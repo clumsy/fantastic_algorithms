@@ -35,10 +35,10 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the Micali-Vazirani algorithm for maximum
-matching in a general graph in $O(E\sqrt{V})$ time. For bipartite graphs
+matching in a general graph in $O(E\sqrt{V})$ time. For <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> graphs
 <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a> reached that
 bound in 1973 by working in phases, each of which finds many shortest
-augmenting paths at once. In a general graph the odd cycles that
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting paths</span> at once. In a general graph the odd cycles that
 <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a> shrinks
 get in the way of a breadth-first search, and Micali and Vazirani's 1980
 paper was the first to carry the phase idea over. A complete proof

@@ -35,8 +35,8 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes line graphs and how to recognise them. The line graph $L(G)$ of a graph $G$ has one vertex
 for each edge of $G$, and two of them are adjacent when the edges share an endpoint. It turns questions about
-edges into questions about vertices: a matching of $G$ is an independent set of $L(G)$, an edge colouring of $G$ is
-a vertex colouring of $L(G)$, and an Eulerian tour of $G$ gives a Hamiltonian cycle of $L(G)$. Going back is the
+edges into questions about vertices: a matching of $G$ is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices no two of which are joined by an edge.">independent set</span> of $L(G)$, an edge colouring of $G$ is
+a vertex colouring of $L(G)$, and an Eulerian tour of $G$ gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A Hamiltonian path or cycle visits every vertex of the graph exactly once.">Hamiltonian</span> cycle of $L(G)$. Going back is the
 harder direction: given a graph $H$, is it the line graph of some $G$, and which? Independent sets are hard to
 find in general graphs but easy in line graphs, because they are matchings, so recognising one is worth it. I like
 the subject because the answer is a short list of forbidden pictures, and the graph $G$ is determined by $H$ in all
@@ -46,7 +46,7 @@ but one case.</p>
 <p data-cue="0">Turn every edge of a graph into a dot, and join two dots when their edges touch. All the edges at one corner touch each other, so they become a cluster of dots all joined together, and every dot sits in at most two clusters, one for each end of its edge. A graph is made this way exactly when it can be cut into such clusters, and a star with three loose arms can never be.</p>
 
 <h3 id="cliques-at-vertices">Cliques at Vertices</h3>
-<p>The edges of $G$ at one vertex all share it, so they form a clique in $L(G)$. Every edge of $G$ has two endpoints,
+<p>The edges of $G$ at one vertex all share it, so they form a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices every two of which are joined by an edge.">clique</span> in $L(G)$. Every edge of $G$ has two endpoints,
 so every vertex of $L(G)$ lies in at most two of these cliques, and every edge of $L(G)$ lies in exactly one, the clique
 of the endpoint the two edges share:</p>
 <img src="img/pair.svg" alt="left: a graph G of five vertices and five edges, with the three edges at its central vertex drawn red; right: its line graph, with one vertex per edge of G, in which those three edges form a red triangle" style="display: block; width: 85%; margin: 2em auto;"/>
@@ -91,7 +91,7 @@ outwards; Naverniouk's contest code, which this post started from, uses a simple
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n^4)$ test" data-memory="$O(n^2)$">
 <li><strong>Time:</strong> $O(n^4)$ for van Rooij and Wilf's test as written, on $n$ vertices; the clique cover by backtracking is exponential in the worst case. Roussopoulos's and Lehot's algorithms recognise a line graph and rebuild its root in linear time.</li>
-<li><strong>Memory:</strong> $O(n^2)$ for the adjacency matrix.</li>
+<li><strong>Memory:</strong> $O(n^2)$ for the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The $n \times n$ matrix of a graph with a $1$ (or the edge weight) in row $u$, column $v$ when there is an edge from $u$ to $v$, and $0$ otherwise.">adjacency matrix</span>.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>

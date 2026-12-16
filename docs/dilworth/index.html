@@ -35,11 +35,11 @@ MathJax = {
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\min \#\{\text{chains covering the order}\} = \max |\text{antichain}|">Dilworth's theorem</span> and the matching algorithm
-that proves it. In a partial order, a <em>chain</em> is a set of
+that proves it. In a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A relation $\le$ that is reflexive, antisymmetric and transitive, where some pairs may be incomparable, such as divisibility or subsets.">partial order</span>, a <em>chain</em> is a set of
 elements that are all comparable, and an <em>antichain</em> is a set
 in which no two are. Dilworth showed in 1950 that the fewest chains
-needed to cover everything equals the size of the largest antichain.
-Fulkerson turned it into an algorithm: a maximum bipartite matching, by <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>. It
+needed to cover everything equals the size of the largest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of elements of a partial order no two of which are comparable.">antichain</span>.
+Fulkerson turned it into an algorithm: a maximum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> matching, by <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>. It
 schedules jobs with precedence constraints on the fewest machines, or
 counts the fewest trucks that can serve timed deliveries. I'm fond of
 it because a min-max theorem about orders reduces to pairing up
@@ -68,7 +68,7 @@ used as a successor twice: exactly a set of chains, stitched by the
 matched edges. Each matched edge joins two elements into one chain, so
 the number of chains is $n$ minus the size of the matching, and a
 maximum matching gives the fewest chains.</p>
-<p>A minimum vertex cover of the same graph, read off the matching by
+<p>A minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices that touches every edge, at least one endpoint of each.">vertex cover</span> of the same graph, read off the matching by
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\max |\text{matching}| = \min |\text{vertex cover}| \quad \text{in a bipartite graph}">Kőnig's theorem</span>, picks out the antichain: the elements neither of whose
 copies is in the cover. That is how the demo finds the dashed points,
 and it proves the theorem, since the antichain has exactly $n - $

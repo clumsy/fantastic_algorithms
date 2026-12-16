@@ -63,7 +63,7 @@ $(u \times v)^2 + (u \cdot v)^2 = |u|^2 |v|^2$.</p>
 <p data-cue="1">For three points, $\text{orient}(a, b, c) = (b - a) \times (c - a)$ is positive if $c$ lies left of the
 directed line from $a$ to $b$, negative if right, and zero if the three are collinear. It is twice the
 signed area of triangle $abc$, so summing it around a polygon gives <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>. The same sign says whether a path turns left or
-right at $b$, which is the whole test inside the monotone-chain convex hull.</p>
+right at $b$, which is the whole test inside the monotone-chain <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> hull.</p>
 <p>With integer coordinates the sign is exact as long as the products fit. JavaScript numbers hold integers
 exactly up to $2^{53}$, and $|\text{orient}| \le 2D^2$ for coordinate differences up to $D$, so
 coordinates within $\pm 3.3 \times 10^7$ are safe; beyond that, BigInt or 128-bit integers keep the test exact.

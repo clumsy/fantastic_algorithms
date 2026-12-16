@@ -41,7 +41,7 @@ $1 + 1 + 1 + 1$. The usual coin-change DP builds the table up to $N$ in
 $O(N^2)$; Euler's pentagonal number theorem gives a recurrence with only
 about $1.6\sqrt{n}$ terms, so the table costs $O(N \sqrt{N})$. In
 programming, partition counts turn up in counting problems directly and
-as the number of conjugacy classes of permutations (cycle types), and
+as the number of conjugacy classes of <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> (cycle types), and
 the same recurrence trick works for any product of the form
 $\prod_k (1 - x^k)^{\pm 1}$. I like it because a product of infinitely
 many factors multiplies out to almost nothing.</p>
@@ -77,14 +77,14 @@ $$p(n) = p(n - 1) + p(n - 2) - p(n - 5) - p(n - 7) + p(n - 12) + p(n - 15) - \do
 over the pentagonal numbers up to $n$, with $p(0) = 1$. There are about
 $2\sqrt{2n/3}$ of them, so the whole table up to $N$ takes
 $O(N\sqrt{N})$ additions, and only additions, which keeps it simple
-modulo any number. Exact values grow like
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> any number. Exact values grow like
 $e^{\pi\sqrt{2n/3}} / (4n\sqrt{3})$ (Hardy and Ramanujan, 1918):
 $p(1000)$ has $32$ digits, so the demo uses BigInt for exact values. The
 table modulo $998{,}244{,}353$ up to $200{,}000$ took under a second in
 Node.</p>
 <p>The demo's code matched the coin-change DP for every $n$ up to
 $1{,}500$, gave the known $p(100) = 190{,}569{,}292$, and satisfies
-Ramanujan's congruences: $5$ divides $p(5k + 4)$, $7$ divides $p(7k + 5)$
+Ramanujan's <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.">congruences</span>: $5$ divides $p(5k + 4)$, $7$ divides $p(7k + 5)$
 and $11$ divides $p(11k + 6)$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>

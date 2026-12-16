@@ -90,7 +90,7 @@ a query for cat:</p>
 <h3 id="why-1-23">Why $1.23$</h3>
 <p data-cue="0">Peeling fails if at some point every remaining slot is used by two or
 more keys. Those leftover keys and slots form the <em>2-core</em> of a
-random 3-uniform hypergraph, and there's a sharp threshold: with $m$
+random 3-uniform <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A generalisation of a graph in which an edge can join any number of vertices.">hypergraph</span>, and there's a sharp threshold: with $m$
 slots and $n$ keys, the 2-core is almost surely empty when $m / n >
 1.222\ldots$ and almost surely large below it. The xor filter uses
 $m = 1.23n + 32$, just above the threshold; if a build still fails, it

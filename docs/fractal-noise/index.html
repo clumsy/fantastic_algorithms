@@ -38,7 +38,7 @@ MathJax = {
 (fBm), the standard way to make random-looking detail that is smooth,
 repeatable and controllable: terrain heightmaps, clouds, marble and wood
 textures, flickering fire, the wobble of a procedural animation. Ken
-Perlin devised gradient noise after working on the film <em>Tron</em>,
+Perlin devised <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The vector of partial derivatives of a function of several variables; it points in the direction of steepest increase.">gradient</span> noise after working on the film <em>Tron</em>,
 published it in 1985, and received an Academy Award for technical
 achievement for it; and his
 2002 revision fixed its artefacts. One octave of noise is a smooth bumpy
@@ -51,15 +51,15 @@ and a polynomial produce whole landscapes.</p>
 <p data-cue="0">Pin a random slope to every point of a grid, like little tilted tiles, and blend the tiles smoothly between the points: the result is a gentle, random landscape of hills about one grid step apart, the same every time for the same seed. Add a copy at twice the frequency and half the height, then another, and another; big hills get smaller hills on them, which get bumps, which get grit, the way real terrain and clouds look rough at every scale.</p>
 
 <h3 id="gradient-noise">Gradient Noise</h3>
-<p data-cue="1">Place a lattice on the plane and give each lattice point a
+<p data-cue="1">Place a lattice on the plane and give each <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> a
 pseudo-random gradient, a direction chosen by hashing its coordinates
-through a fixed random permutation of $0, \dots, 255$. For a point
+through a fixed random <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> of $0, \dots, 255$. For a point
 $(x, y)$ inside a cell, each of the four corners predicts a value: the
 dot product of the corner's gradient with the offset from the corner to
 $(x, y)$. The noise blends the four predictions with the fade curve
 $f(t) = 6t^5 - 15t^4 + 10t^3$ in each direction. At a lattice point the
 offset is zero, so the noise is zero there, and the gradient sets the
-slope. The fade curve has zero first and second derivatives at $0$ and
+slope. The fade curve has zero first and second <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivatives</span> at $0$ and
 $1$, so the result is smooth across cell edges; Perlin's original curve,
 $3t^2 - 2t^3$, left a visible jump in the second derivative, which his
 2002 paper replaced. Because the hash repeats with period $256$, so does

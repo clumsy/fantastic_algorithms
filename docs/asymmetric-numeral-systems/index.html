@@ -90,7 +90,7 @@ the table; Zstandard's FSE is tANS. Both interleave several states in practice, 
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(1)$ per symbol" data-memory="$O(M)$">
-<li><strong>Time:</strong> $O(1)$ per symbol to encode and decode: a division or multiplication, a table lookup and amortised $O(1)$ byte moves; $O(M)$ to build the slot table.</li>
+<li><strong>Time:</strong> $O(1)$ per symbol to encode and decode: a division or multiplication, a table lookup and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> $O(1)$ byte moves; $O(M)$ to build the slot table.</li>
 <li><strong>Memory:</strong> $O(M)$ for the slot table, with $M = 4096$ here, and one 32-bit state.</li>
 </ul>
 

@@ -34,13 +34,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to number the permutations of $n$ items:
-turning a permutation into its position in lexicographic order
-(<em>ranking</em>) and back (<em>unranking</em>). With the factorial
+<p>This post describes how to number the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> of $n$ items:
+turning a permutation into its position in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.">lexicographic</span> order
+(<em>ranking</em>) and back (<em>unranking</em>). With the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorial</span>
 number system both directions take $n$ steps, and a Fenwick tree makes
 each step $O(\log n)$. A rank is a compact key for a permutation in a
 hash table or a search over puzzle states, and unranking a random number
-gives a uniformly random permutation. I'm fond of it because $n!$
+gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> permutation. I'm fond of it because $n!$
 orderings get a number system of their own.</p>
 
 <h3 id="intuition">Intuition</h3>

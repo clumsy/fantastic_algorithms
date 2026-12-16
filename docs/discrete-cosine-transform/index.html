@@ -62,7 +62,7 @@ transform for compaction, without depending on the data.</p>
 <p data-cue="1">Makhoul's method needs one complex FFT of length $N$. Reorder the samples as the even-indexed ones followed by the
 odd-indexed ones reversed, $v = (x_0, x_2, x_4, \dots, x_5, x_3, x_1)$, take the FFT $V$, and rotate:
 $X_k = \operatorname{Re}\big(e^{-i\pi k / 2N} V_k\big)$. The reordering turns the mirrored $2N$-point signal into an $N$-point
-one with the same cosines. With the scaling $\sqrt{1/N}$ for $X_0$ and $\sqrt{2/N}$ for the rest, the DCT is orthonormal, so its
+one with the same cosines. With the scaling $\sqrt{1/N}$ for $X_0$ and $\sqrt{2/N}$ for the rest, the DCT is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Vectors that are pairwise orthogonal and each of length $1$.">orthonormal</span>, so its
 inverse, the DCT-III, uses the same cosines and the sum of squares is preserved. The demo's code matches the definition
 for lengths up to $256$.</p>
 

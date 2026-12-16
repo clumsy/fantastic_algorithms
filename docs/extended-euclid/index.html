@@ -37,17 +37,17 @@ MathJax = {
 <p>This post describes the extended Euclidean algorithm, which finds the
 greatest common divisor $g$ of two integers $a$ and $b$ together with
 integers $x$ and $y$ such that $ax + by = g$, and what it is mostly used
-for: inverses modulo $m$. Euclid's algorithm needs $O(\log \min(a, b))$
+for: inverses <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$. Euclid's algorithm needs $O(\log \min(a, b))$
 divisions, and keeping track of the coefficients costs nothing more.
 Modular inverses are how RSA computes its private key, and they are the
-step that solves a system of congruences, as
+step that solves a system of <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.">congruences</span>, as
 <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>
 shows. I'm fond of it because every remainder the algorithm computes is
 already written as a combination of $a$ and $b$; the algorithm only has
 to remember how.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Euclid's algorithm keeps subtracting multiples of the smaller number from the larger. Every number it produces is therefore some multiple of <span class="maths"><var>a</var></span> plus some multiple of <span class="maths"><var>b</var></span>, and if you carry those two multipliers along, the gcd at the end comes with them. When the gcd is 1, the multiplier of <span class="maths"><var>a</var></span> is its inverse modulo <span class="maths"><var>b</var></span>.</p>
+<p data-cue="0">Euclid's algorithm keeps subtracting multiples of the smaller number from the larger. Every number it produces is therefore some multiple of <span class="maths"><var>a</var></span> plus some multiple of <span class="maths"><var>b</var></span>, and if you carry those two multipliers along, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> at the end comes with them. When the gcd is 1, the multiplier of <span class="maths"><var>a</var></span> is its inverse modulo <span class="maths"><var>b</var></span>.</p>
 
 <h3 id="bezout-coefficients">Bézout Coefficients</h3>
 <p>Euclid's algorithm replaces the pair $(a, b)$ with $(b, a \bmod b)$
@@ -84,7 +84,7 @@ version famous in 1995:</p>
 larger, $a$ has no inverse modulo $m$. This is how RSA's private exponent
 is computed. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> covers the alternatives: Fermat's $a^{m-2}$ for a prime
 $m$, Montgomery's trick for many inverses at once, and tables of inverses
-and inverse factorials.</p>
+and inverse <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">extended_gcd</span>(a, b) {

@@ -41,7 +41,7 @@ the <em>Möbius</em> transform, which is inclusion-exclusion; and
 <em>fast subset convolution</em>,
 $h(S) = \sum_{T \subseteq S} f(T)\, g(S \setminus T)$. Done directly,
 each costs $O(3^n)$, one term for every pair of a set and a subset of it;
-the transforms take $O(n 2^n)$ and the convolution $O(n^2 2^n)$. They come up wherever a
+the transforms take $O(n 2^n)$ and the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The sequence $(f * g)_k = \sum_i f_i\, g_{k - i}$, which is what multiplying two polynomials does to their coefficients.">convolution</span> $O(n^2 2^n)$. They come up wherever a
 problem is a dynamic program over subsets (bitmask DP): counting
 colourings, covers and partitions, Steiner trees, "sum over submasks"
 contest problems. Björklund, Husfeldt, Kaski and Koivisto gave the fast
@@ -80,11 +80,11 @@ take the zeta transform of every piece, and for each $k$ form
 $\sum_{i} \hat f_i \hat g_{k-i}$ pointwise. After the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|}\, \hat f(T), \quad \text{the inverse of } \hat f(S) = \sum_{T \subseteq S} f(T)">Möbius transform</span>,
 its value at a set of size $k$ is the subset convolution there. That is
 $O(n)$ transforms of $O(n 2^n)$ and $O(n^2 2^n)$ products. Values
-modulo a prime keep the numbers small; the demo uses $998{,}244{,}353$.
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime keep the numbers small; the demo uses $998{,}244{,}353$.
 For $n = 16$, one convolution took $0.6$ seconds in Node, and $2.8$ for
 $n = 18$.</p>
 <p>A classic use counts partitions. Let $f(S) = 1$ when $S$ is a
-nonempty independent set of a graph (no edge inside it). The subset
+nonempty <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices no two of which are joined by an edge.">independent set</span> of a graph (no edge inside it). The subset
 convolution power $f^{*j}$ at the full vertex set counts ordered
 sequences of $j$ disjoint independent sets covering all vertices, so
 $f^{*j}(V) / j!$ is the number of ways to colour the graph with exactly

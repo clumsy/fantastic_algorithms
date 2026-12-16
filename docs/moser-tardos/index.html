@@ -42,7 +42,7 @@ small. For decades it gave no way to find such an outcome. Moser (2009)
 and then Moser and Tardos (2010) gave a startlingly simple one: start
 with a random assignment, and while some bad event holds, re-randomise
 just the variables it depends on. It applies to satisfiability with few
-shared variables, colourings of hypergraphs, frequency assignment and
+shared variables, colourings of <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A generalisation of a graph in which an edge can join any number of vertices.">hypergraphs</span>, frequency assignment and
 packet routing with few collisions. I like it because the proof that it
 stops quickly is a counting argument: a long run would have to compress
 its own random bits.</p>
@@ -64,7 +64,7 @@ total. A random assignment satisfies all of them with probability that
 can be as small as $(1 - 2^{-k})^m$, so simply retrying is hopeless.</p>
 
 <h3 id="resampling">Resampling</h3>
-<p>Moser and Tardos: start from a uniformly random assignment. While
+<p>Moser and Tardos: start from a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> assignment. While
 some clause is false, pick one, in any order, and draw new random values
 for its $k$ variables. Only the clauses that share one of those variables
 can change:</p>

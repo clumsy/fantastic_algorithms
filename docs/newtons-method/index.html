@@ -84,7 +84,7 @@ guess. The gap is roughly squared at each step, so the digits double:</p>
 <p data-cue="0">The squaring needs three things: $f'(r) \ne 0$, $f$ smooth, and a start close
 enough. Remove any of them and the tangent line can send the next guess anywhere:</p>
 <ul>
-<li><em>Double roots.</em> At $f(x) = (x - 1)^2$ the derivative vanishes at the
+<li><em>Double roots.</em> At $f(x) = (x - 1)^2$ the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> vanishes at the
 root, and each step only halves the error, a bit per step like bisection. If the
 multiplicity $m$ is known, the step $x - m f/f'$ restores the speed.</li>
 <li><em>Cycles.</em> For $x^3 - 2x + 2$ from $0$ the tangent leads to $1$ and back
@@ -121,11 +121,11 @@ plus a few, exact with no floating point at all.</li>
 
 <h3 id="several-unknowns">Several Unknowns and Optimisation</h3>
 <p data-cue="1">For $n$ equations $F(x) = 0$ in $n$ unknowns, the tangent line becomes the
-Jacobian matrix $J$ of partial derivatives, and each step solves the linear system
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The matrix of all first partial derivatives of a vector function: entry $(i, j)$ is $\partial F_i / \partial x_j$. It is the best linear approximation of the function near a point.">Jacobian</span> matrix $J$ of partial derivatives, and each step solves the linear system
 $J(x)\,\Delta = -F(x)$ by <a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a>.
 The demo's code finds where the circle $x^2 + y^2 = 4$ meets the curve
 $y = e^x - 1$ in at most $8$ steps. To minimise a smooth function, apply
-Newton to its gradient: the Jacobian is then the Hessian, the matrix of second
+Newton to its <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The vector of partial derivatives of a function of several variables; it points in the direction of steepest increase.">gradient</span>: the Jacobian is then the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The matrix of second partial derivatives of a function of several variables; it describes its curvature.">Hessian</span>, the matrix of second
 derivatives. Quasi-Newton methods such as BFGS build an approximation to the
 Hessian from successive gradients, because the exact one costs $O(n^2)$ to form
 and $O(n^3)$ to solve.</p>

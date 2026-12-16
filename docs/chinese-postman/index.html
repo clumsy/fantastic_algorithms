@@ -41,7 +41,7 @@ sweeper, and a robot inspecting every pipe in a network all face it.
 Meigu Guan (Mei-Ko Kwan) posed and studied it in 1960, and the name was
 coined in his honour at the U.S. National Bureau of Standards. Edmonds
 and Johnson gave the polynomial algorithm in 1973. It looks like the
-travelling salesman problem, which is NP-hard, but asking for every edge
+travelling salesman problem, which is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="At least as hard as every problem in NP: a fast algorithm for it would give fast algorithms for all of them. None is known.">NP-hard</span>, but asking for every edge
 instead of every vertex makes it easy. I like it because the answer is
 a chain of three classic algorithms: shortest paths, weighted matching
 and Euler tours.</p>
@@ -72,7 +72,7 @@ postman walks $ab$ and $cd$ twice, for $16 + 2 = 18$ in all.</p>
 <h3 id="the-algorithm">The Algorithm</h3>
 <p data-cue="1">Compute shortest paths between all vertices, here by Floyd-Warshall
 in $O(V^3)$, keeping the next step of each path. Find a minimum weight
-perfect matching of the odd vertices on the complete graph of their
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect matching</span> of the odd vertices on the complete graph of their
 distances. <a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a> finds maximum weight matchings, so the demo gives each pair the
 weight $C - d$ for a $C$ larger than the sum of all distances: then a
 perfect matching always outweighs a smaller one, and among perfect
@@ -94,7 +94,7 @@ Node.</p>
 matching: each vertex with more edges in than out must send its surplus
 along shortest paths to vertices with more out than in, which is a flow problem,
 <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>; a walk exists
-exactly when the graph is strongly connected. With some edges directed
+exactly when the graph is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A directed graph is strongly connected when every vertex can reach every other along directed edges.">strongly connected</span>. With some edges directed
 and some not (the mixed postman), or with each street costing
 differently in the two directions (the windy postman), the problem is
 NP-hard, and so is the rural postman, who only has to cover some of the

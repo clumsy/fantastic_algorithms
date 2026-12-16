@@ -35,7 +35,11 @@ $\ell_i$ are possible exactly when $\sum_i 2^{-\ell_i} \le 1$, the
 <em>Kraft inequality</em>. Each codeword of length $\ell$ uses up a
 $2^{-\ell}$ share of all infinite bit strings, and the shares cannot
 overlap. Minimising the average length $\sum p_i \ell_i$ under that
-constraint gives $\ell_i = \log_2(1/p_i)$ and an average of exactly $H$.
+constraint gives $\ell_i = \log_2(1/p_i)$ and an average of exactly $H$: for
+any lengths with $\sum_i 2^{-\ell_i} = 1$, the difference
+$\sum p_i \ell_i - H = \sum p_i \log_2 \frac{p_i}{2^{-\ell_i}}$ is a
+Kullback-Leibler divergence, which Gibbs' inequality below shows is never
+negative.
 That is the lower bound. Rounding the lengths up to whole numbers,
 $\lceil \log_2(1/p_i) \rceil$, still satisfies Kraft and costs less than
 one extra bit, so the best code lies between $H$ and $H + 1$.</p>

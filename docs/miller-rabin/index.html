@@ -53,9 +53,9 @@ small as you like.</p>
 <h3 id="square-roots-of-one">Square Roots of One</h3>
 <p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little theorem</span> says $a^{n-1} \equiv 1 \pmod n$ for a prime
 $n$ and any $a$ it doesn't divide, so a base where this fails proves $n$
-composite. But some composites, the Carmichael numbers such as $561 = 3
-\cdot 11 \cdot 17$, satisfy it for every base coprime to them. Miller-Rabin
-adds a second property of primes: modulo a prime, the only square roots
+composite. But some composites, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.">Carmichael numbers</span> such as $561 = 3
+\cdot 11 \cdot 17$, satisfy it for every base <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to them. Miller-Rabin
+adds a second property of primes: <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime, the only square roots
 of $1$ are $1$ and $-1$, since $x^2 - 1 = (x - 1)(x + 1)$ and a prime
 divides a product only by dividing a factor.</p>
 <p>Write $n - 1 = 2^s d$ with $d$ odd, and compute $a^d$, then square

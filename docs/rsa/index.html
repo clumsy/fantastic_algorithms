@@ -49,7 +49,7 @@ learning: real RSA needs constant-time arithmetic and blinding against
 timing attacks.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Multiply two large secret primes. Raising a number to a public power modulo the product scrambles it; raising the result to a second, secret power unscrambles it, because the two powers multiply to one more than a multiple of the cycle length that numbers modulo the product go around. Computing that cycle length needs the two primes, and recovering them from the product is a factoring problem nobody can solve at this size. The bare scheme leaks patterns, so the message is first mixed with randomness in a way that is checked on the way out.</p>
+<p data-cue="0">Multiply two large secret primes. Raising a number to a public power <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> the product scrambles it; raising the result to a second, secret power unscrambles it, because the two powers multiply to one more than a multiple of the cycle length that numbers modulo the product go around. Computing that cycle length needs the two primes, and recovering them from the product is a factoring problem nobody can solve at this size. The bare scheme leaks patterns, so the message is first mixed with randomness in a way that is checked on the way out.</p>
 
 <h3 id="keys">Keys</h3>
 <p>Pick two large random primes $p$ and $q$, with <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a>, and let
@@ -58,7 +58,7 @@ $d = e^{-1} \bmod \lambda(n)$, where $\lambda(n) = \operatorname{lcm}(p - 1, q -
 by <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
 It works because $d$ was chosen as the inverse of $e$ modulo $\lambda(n)$, so
 $$ed = 1 + k\lambda(n) \quad \text{for some integer } k. \tag{1}$$
-For $m$ coprime to $n$, $m^{\lambda(n)} \equiv 1$ modulo both $p$ and $q$, since $\lambda(n)$ is a multiple of
+For $m$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to $n$, $m^{\lambda(n)} \equiv 1$ modulo both $p$ and $q$, since $\lambda(n)$ is a multiple of
 $p - 1$ and $q - 1$ and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's theorem</span> applies to each, so also modulo $n$. Then by (1)
 $c^d = m^{ed} = m \cdot (m^{\lambda(n)})^k \equiv m \cdot 1^k = m$. The identity holds for the $m$ that share a
 factor with $n$ too, prime by prime. A toy example:</p>

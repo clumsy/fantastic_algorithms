@@ -34,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to count lattice points, the points with
+<p>This post describes how to count <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice points</span>, the points with
 integer coordinates, in regions too large to visit: under a line, inside
 a polygon, inside a polygon blown up by a factor $t$. The workhorse is the
 <em>floor sum</em> $\sum_{x=0}^{n-1} \lfloor (ax + b)/m \rfloor$, which
@@ -47,7 +47,7 @@ $t$ is the polynomial $A t^2 + (B/2) t + 1$. Number theory uses floor
 sums for Dedekind sums and counting under curves, competitive
 programming for problems with $n$ up to $10^{18}$, and <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> uses <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's
 theorem</span> for small polygons. I like it because counting points under a
-line turns out to be the same computation as finding a gcd.</p>
+line turns out to be the same computation as finding a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span>.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Count the grid points under a straight line by columns and you get a long sum. Count the same points by rows and you get the same kind of sum, but for the line with its slope turned upside down, and after removing the whole number of steps the slope becomes the remainder of a division. Turning it over again and again is Euclid's algorithm, so even a line across a billion columns takes only a few dozen steps.</p>

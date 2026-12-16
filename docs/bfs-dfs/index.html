@@ -39,7 +39,7 @@ that the graph posts on this site build on. Breadth-first search (BFS)
 visits vertices in order of their distance in edges from a start, and so
 finds shortest paths when every edge counts the same. Depth-first search
 (DFS) goes as deep as it can before backing up, and the times at which
-it enters and leaves each vertex reveal cycles, a topological order and
+it enters and leaves each vertex reveal cycles, a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An order of the vertices of a directed acyclic graph in which every edge goes from an earlier vertex to a later one.">topological order</span> and
 the components that Tarjan's algorithm finds. Both take $O(V + E)$ time.
 Depth-first search is older than computers: Charles Trémaux described it
 in the 19th century as a way out of a maze, marking passages with chalk.
@@ -74,7 +74,7 @@ use the BFS layers to send flow or grow matchings only along shortest
 paths. <a href="../aho-corasick/index.html">Aho-Corasick</a> builds its
 failure links in breadth-first order, so a shorter string's link is
 always ready. <a href="../retrograde-analysis/index.html">Retrograde Analysis</a> runs a BFS backwards from the finished positions of a game.
-A graph is bipartite exactly when no edge joins two vertices of the same
+A graph is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> exactly when no edge joins two vertices of the same
 distance from the start in any of its components.</p>
 
 <h3 id="depth-first-search">Depth-First Search</h3>
@@ -107,7 +107,7 @@ descendant, discovered before $u$, such as $d \to c$ and $e \to d$.</li>
 edge. Without one, every edge $u \to v$ has $\text{fin}(u) &gt;
 \text{fin}(v)$, so listing vertices by decreasing finish time is a
 topological order. In an undirected graph each edge is seen first from
-one end, and only tree and back edges occur. <a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a> finds strongly connected components by tracking how far
+one end, and only tree and back edges occur. <a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a> finds <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A directed graph is strongly connected when every vertex can reach every other along directed edges.">strongly connected</span> components by tracking how far
 back edges reach. <a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a> turns the order a DFS walks a tree into an
 array of ranges.</p>
 <p>Recursion is the natural way to write a DFS, but a path of a million

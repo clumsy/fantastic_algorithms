@@ -90,7 +90,7 @@ exactly $60$ shortest paths, one per worker.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(F \cdot E \log V)$ with a heap" data-memory="$O(V + E)$">
-<li><strong>Time:</strong> One Dijkstra run per augmenting path: $O(V^2)$ with an array, $O(E \log V)$ with a heap, and at most $F$ paths for a flow of $F$ integer units.</li>
+<li><strong>Time:</strong> One Dijkstra run per <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting path</span>: $O(V^2)$ with an array, $O(E \log V)$ with a heap, and at most $F$ paths for a flow of $F$ integer units.</li>
 <li><strong>Memory:</strong> $O(V + E)$ for the residual network with its reverse edges, the potentials and the distances.</li>
 </ul>
 

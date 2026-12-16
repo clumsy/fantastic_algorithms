@@ -79,7 +79,7 @@ attaches the right subtree there.</p>
 <h3 id="why-it-works">Why It Works</h3>
 <p data-cue="1">Sleator and Tarjan give each node a weight and define the potential
 as the sum of $\log_2$ of the subtree weights. A splay to the root
-costs at most $3(\log_2 W - \log_2 w_x) + 1$ amortised rotations,
+costs at most $3(\log_2 W - \log_2 w_x) + 1$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> rotations,
 where $W$ is the total weight and $w_x$ is $x$'s weight. With unit
 weights that is $O(\log n)$. Choosing weights by access frequency
 shows that a splay tree is within a constant factor of the best

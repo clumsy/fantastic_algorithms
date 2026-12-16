@@ -99,8 +99,8 @@ frequent keys near the root.</p>
 <p>AVL trees are more strictly balanced than red-black trees, whose
 height can reach $2 \log_2 n$, so searches are a little faster and updates
 rotate a little more. Treaps and skip lists use randomness to get the
-same bounds in expectation with simpler code. Splay trees store no
-balance at all and get them amortised.</p>
+same bounds in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> with simpler code. Splay trees store no
+balance at all and get them <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span>.</p>
 <p>The demo's code matched a set over $80{,}000$ random insertions and
 deletions, checking search order, balance, stored heights and sizes, the
 $k$-th key and rank after each run, and never needed more than two

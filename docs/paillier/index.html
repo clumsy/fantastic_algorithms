@@ -41,7 +41,7 @@ encrypted votes, sum encrypted salaries or meter readings, or compute a weighted
 features, and hand back one ciphertext that only the key holder can open. Electronic voting schemes, private
 statistics and federated learning's secure aggregation build on this. Pascal Paillier published it in 1999, and
 it is as secure as the
-assumption that one cannot tell $n$-th powers modulo $n^2$ from random numbers, closely tied to factoring
+assumption that one cannot tell $n$-th powers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $n^2$ from random numbers, closely tied to factoring
 $n$. I like it because the arithmetic that hides the numbers is the same arithmetic that adds them.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -49,7 +49,7 @@ $n$. I like it because the arithmetic that hides the numbers is the same arithme
 
 <h3 id="the-scheme">The Scheme</h3>
 <p data-cue="1">Choose two large primes $p$ and $q$ of the same length and let $n = p q$; the public key is $n$. Plaintexts
-are numbers modulo $n$ and ciphertexts are numbers modulo $n^2$. To encrypt $m$, pick a random $r$ coprime to
+are numbers modulo $n$ and ciphertexts are numbers modulo $n^2$. To encrypt $m$, pick a random $r$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to
 $n$ and compute
 $$c = (1 + n)^m \, r^n \bmod n^2. \tag{1}$$
 The factor $r^n$ is the mask. It makes encryption random, so encrypting the same vote twice gives unrelated
@@ -76,7 +76,7 @@ subtract known constants, and multiply by known constants. They can compute any 
 inputs and known weights without learning the inputs:</p>
 <img src="img/flow.svg" alt="Alice encrypts 17 and Bob encrypts 25 under the same public key; a server multiplies the two ciphertexts modulo n squared without reading them; the key holder decrypts the product and gets 42" style="display: block; width: 85%; margin: 2em auto;"/>
 <p>Sums wrap around modulo $n$, a number of about $600$ digits for a $2048$-bit key, which no realistic total
-reaches; residues above $n/2$ can stand for negative numbers. A ciphertext that has gone through additions
+reaches; <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residues</span> above $n/2$ can stand for negative numbers. A ciphertext that has gone through additions
 still carries the masks of its inputs, and the server can multiply it by a fresh encryption of $0$ to make it
 unlinkable to them. What Paillier cannot do is multiply two encrypted numbers by each other. That needs a fully
 homomorphic scheme, built on lattices instead of factoring, which pays for it with much larger ciphertexts.</p>
@@ -84,10 +84,10 @@ homomorphic scheme, built on lattices instead of factoring, which pays for it wi
 <h3 id="other-homomorphisms">Other Homomorphisms</h3>
 <p>Textbook <a href="../rsa/index.html">RSA</a> is homomorphic too, for multiplication:
 $m_1^e \cdot m_2^e = (m_1 m_2)^e$. But it is deterministic, and that same property makes it malleable, which is
-why real RSA encryption pads the message with OAEP and loses the homomorphism. ElGamal encryption in a group
+why real RSA encryption pads the message with OAEP and loses the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A map between structures that respects their operations: $f(a \cdot b) = f(a) \cdot f(b)$.">homomorphism</span>. ElGamal encryption in a group
 where <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> is hard is randomized and multiplicatively
 homomorphic. Putting the message in the exponent, $g^m$, turns that into addition, but decryption then needs a
-discrete logarithm and only works for small sums, which is enough for counting votes. Paillier adds in full
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Given $g$ and $h = g^x \bmod p$, the exponent $x$. Computing $g^x$ is fast; finding $x$ back is believed to be hard.">discrete logarithm</span> and only works for small sums, which is enough for counting votes. Paillier adds in full
 size and decrypts directly.</p>
 <p>Homomorphic encryption is not the only way to add numbers no one sees.
 Secret sharing also adds. In additive sharing, the simplest relative of

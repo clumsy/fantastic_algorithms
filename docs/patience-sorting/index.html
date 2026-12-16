@@ -36,7 +36,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes patience sorting, named after a solitaire game.
 Dealing cards onto piles by one simple rule produces, as a by-product,
-the length of the longest increasing subsequence, plus the
+the length of the longest increasing <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="What is left of a sequence after deleting some elements, keeping the order of the rest; unlike a substring, it need not be contiguous.">subsequence</span>, plus the
 subsequence itself, in $O(n \log n)$ time. Merging the piles also
 sorts the cards. I'm fond of it because the number of piles answering
 the subsequence question looks like a coincidence until you see the
@@ -82,7 +82,7 @@ produces the sorted sequence in another $O(n \log p)$, where $p$ is the
 number of piles. Sorted input is the worst case, one pile per card,
 while reversed input fits on a single pile. Input made of a few long
 decreasing runs gives few piles and a cheap merge.</p>
-<p>The number of piles for a random permutation is about $2\sqrt{n}$, a
+<p>The number of piles for a random <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> is about $2\sqrt{n}$, a
 result connected to the Tracy–Widom distribution and some deep
 combinatorics.</p>
 
