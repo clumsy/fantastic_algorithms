@@ -33,13 +33,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|">Burnside's lemma</span> and Pólya's enumeration
+<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|" data-aka="the Cauchy-Frobenius lemma or the orbit-counting theorem">Burnside's lemma</span> and Pólya's enumeration
 theorem, which count objects up to symmetry: necklaces that are the same
 when rotated, bracelets that may also be turned over, cubes painted in
 $k$ colours, chemical isomers, graphs up to relabelling. Counting
 colourings is easy, $k^n$ for $n$ positions; counting the
 <em>different-looking</em> ones by listing them and removing duplicates
-takes time proportional to $k^n$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|">Burnside's lemma</span> gets the answer from
+takes time proportional to $k^n$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|" data-aka="the Cauchy-Frobenius lemma or the orbit-counting theorem">Burnside's lemma</span> gets the answer from
 the symmetries alone, which are usually few: $24$ rotations of a cube,
 $2n$ symmetries of a bracelet. Chemists count isomers this way, which is
 what Pólya developed his theory for in 1937, and it is a standard tool
@@ -76,7 +76,7 @@ $k^{\gcd(n, r)}$. Group the rotations by that <span class="term" tabindex="0" ro
 $\gcd(j, d) = 1$, and there are $\varphi(d)$ such $j$ below $d$. So the sum over $r$ becomes a sum over the
 divisors $d$, and the count is $\frac{1}{n} \sum_{d \mid n} \varphi(d)\, k^{n/d}$.
 For a prime $n = p$ every rotation but the identity has one cycle, so the count
-is $(k^p - k)/p + k$; that it is a whole number is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little theorem</span>, in <a href="../fermat-euler/index.html#alternative-intuition">Fermat's Little Theorem and Euler's Theorem</a>.
+is $(k^p - k)/p + k$; that it is a whole number is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s theorem">Fermat's little theorem</span>, in <a href="../fermat-euler/index.html#alternative-intuition">Fermat's Little Theorem and Euler's Theorem</a>.
 Bracelets add the $n$ reflections. The $24$ rotations of a cube permute
 its $6$ faces with $6, 3, 4, 3, 2$ cycles in five kinds, and with $3$
 colours the count is $57$. The tests check all of these against

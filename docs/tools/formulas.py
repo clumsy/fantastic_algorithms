@@ -3,7 +3,9 @@ underline, and clicking one opens a small box with the formula itself (docs/form
 
 Each entry is (phrase, TeX, options). The phrase is matched as written, outside links, headings, pseudocode, maths,
 figures, margin cues and the demo. Options: "only" (posts where the phrase means this formula) and "skip" (posts
-where it means something else), or "per" (a different TeX for some posts). Idempotent: old wrappers are removed and
+where it means something else), "per" (a different TeX for some posts), "aka" (other names that are matched too
+and shown in the box) and "also" (other names shown in the box but not matched, when they are ambiguous in the text).
+A name may run across <em>, <i>, <strong> or <b> tags, as in "the <em>Möbius</em> transform". Idempotent: old wrappers are removed and
 the text is wrapped again, so the page text stays the source.
 """
 import glob
@@ -18,19 +20,18 @@ FORMULAS = [
     ("Garner's algorithm", r"x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j < i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}", {"only": {"chinese-remainder"}}),
     ("Garner's formula", r"m = m_2 + q \left( (m_1 - m_2)\, q^{-1} \bmod p \right)", {}),
     ("shoelace formula", r"A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)", {}),
-    ("Pick's theorem", r"A = I + \tfrac{B}{2} - 1", {}),
-    ("Pick's formula", r"A = I + \tfrac{B}{2} - 1", {}),
+    ("Pick's theorem", r"A = I + \tfrac{B}{2} - 1", {"aka": ["Pick's formula"]}),
     ("Ehrhart polynomial", r"L(t) = A\, t^2 + \tfrac{B}{2}\, t + 1", {}),
     ("Euler's criterion", r"a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 & a \text{ a square} \\ -1 & \text{otherwise} \end{cases} \pmod p", {}),
-    ("Fermat's little theorem", r"a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a", {}),
-    ("Euler's theorem", r"a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1", {"skip": {"chinese-postman"}}),
+    ("Fermat's little theorem", r"a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a", {"also": ["Fermat's theorem"]}),
+    ("Euler's theorem", r"a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1", {"skip": {"chinese-postman"}, "also": ["the Fermat-Euler theorem", "Euler's totient theorem"]}),
     ("Wilson's theorem", r"(p - 1)! \equiv -1 \pmod p \quad \text{for a prime } p", {}),
     ("Lagrange's theorem", r"|H| \text{ divides } |G| \text{ for a subgroup } H \text{ of } G\text{; so } \operatorname{ord}(a) \mid \varphi(n)", {}),
     ("Lucas' theorem", r"\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits}", {}),
     ("Kummer's theorem", r"\nu_p\!\left(\tbinom{n}{k}\right) = \text{the number of carries when } k + (n - k) \text{ is added in base } p", {}),
     ("Eisenstein's lemma", r"\left(\tfrac{q}{p}\right) = (-1)^{\sum_{x=1}^{(p-1)/2} \lfloor q x / p \rfloor}", {}),
     ("Korselt's criterion", r"\begin{aligned} &n \text{ is a Carmichael number} \iff n \text{ is composite, squarefree, and} \\ &(p - 1) \mid (n - 1) \text{ for every prime } p \mid n \end{aligned}", {}),
-    ("Bézout's identity", r"a x + b y = \gcd(a, b) \text{ for some integers } x, y", {}),
+    ("Bézout's identity", r"a x + b y = \gcd(a, b) \text{ for some integers } x, y", {"aka": ["Bézout's lemma", "Bezout's identity", "Bezout's lemma"], "hide": ["Bezout's identity", "Bezout's lemma"]}),
     ("Lamé's theorem", r"\text{steps of Euclid's algorithm} \lesssim \log_\varphi \min(a, b), \qquad \varphi = \tfrac{1 + \sqrt 5}{2}", {}),
     ("Cayley's formula", r"\#\{\text{labelled trees on } n \text{ vertices}\} = n^{n-2}", {}),
     ("Euler's formula", r"V - E + F = 2 \quad \text{for a connected plane graph}", {}),
@@ -44,8 +45,7 @@ FORMULAS = [
     ("Parseval's identity", r"\sum_S \hat f(S)^2 = N \sum_x f(x)^2 \quad \text{for the unnormalised transform of length } N", {}),
     ("Schwartz-Zippel lemma", r"P\big[p(r_1, \dots, r_n) = 0\big] \le \frac{d}{|S|} \quad \text{for } p \ne 0 \text{ of degree } d,\ r_i \text{ uniform in } S", {}),
     ("Taylor's theorem", r"f(r) = f(x) + (r - x) f'(x) + \tfrac12 (r - x)^2 f''(\xi) \quad \text{for some } \xi \text{ between } x \text{ and } r", {}),
-    ("Heron's rule", r"x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a", {}),
-    ("Babylonian rule", r"x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a", {}),
+    ("Heron's rule", r"x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a", {"aka": ["Babylonian rule"]}),
     ("Cauchy-Binet formula", r"\det(A B) = \sum_{|S| = m} \det\big(A_{[\cdot,\, S]}\big) \det\big(B_{[S,\, \cdot]}\big) \quad \text{for } A \text{ of size } m \times n", {}),
     ("Kirchhoff's matrix-tree theorem", r"\tau(G) = \det L_0, \quad L = D - A \text{ with one row and column deleted}", {}),
     ("Lagrange interpolation", r"f(x) = \sum_i y_i \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}", {}),
@@ -58,17 +58,17 @@ FORMULAS = [
     ("Simpson's rule", r"\int_a^b f(x)\, dx \approx \frac{b - a}{6} \left( f(a) + 4 f\!\left(\tfrac{a + b}{2}\right) + f(b) \right)", {}),
     ("Metropolis rule", r"\text{accept a move with probability } \min\left(1, e^{-\Delta / T}\right)", {}),
     ("Koksma-Hlawka inequality", r"\left| \frac{1}{n} \sum_{i=1}^{n} f(x_i) - \int_{[0,1]^d} f \right| \le V(f)\, D^*_n", {}),
-    ("Burnside's lemma", r"\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|", {}),
-    ("Fermat's theorem", r"a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a", {"only": {"rsa", "square-roots-mod-p"}}),
+    ("Burnside's lemma", r"\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|", {"also": ["the Cauchy-Frobenius lemma", "the orbit-counting theorem"]}),
+    ("Fermat's theorem", r"a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a", {"only": {"rsa", "square-roots-mod-p"}, "also": ["Fermat's little theorem"]}),
     ("Dilworth's theorem", r"\min \#\{\text{chains covering the order}\} = \max |\text{antichain}|", {}),
-    ("Kőnig's theorem", r"\max |\text{matching}| = \min |\text{vertex cover}| \quad \text{in a bipartite graph}", {}),
+    ("Kőnig's theorem", r"\max |\text{matching}| = \min |\text{vertex cover}| \quad \text{in a bipartite graph}", {"also": ["the Kőnig-Egerváry theorem"]}),
     ("Berge's theorem", r"M \text{ is maximum} \iff \text{there is no augmenting path for } M", {}),
     ("Smith's rule", r"\min \sum_j w_j C_j: \text{ run the jobs in increasing order of } p_j / w_j", {}),
     ("Jackson's rule", r"\min \max_j (C_j - d_j): \text{ run the jobs in increasing order of } d_j", {}),
     ("Johnson's rule", r"\text{jobs with } a_i \le b_i \text{ first, by increasing } a_i; \text{ then the rest, by decreasing } b_i", {}),
     ("Dantzig's rule", r"\text{enter the variable with the largest reduced cost } \bar c_j > 0", {}),
     ("Bland's rule", r"\begin{aligned} &\text{enter the improving variable with the lowest index;} \\ &\text{break ratio-test ties by the lowest index} \end{aligned}", {}),
-    ("Karp's theorem", r"\mu = \min_v \max_{0 \le k < n} \frac{D_n(v) - D_k(v)}{n - k}", {}),
+    ("Karp's theorem", r"\mu = \min_v \max_{0 \le k < n} \frac{D_n(v) - D_k(v)}{n - k}", {"aka": ["Karp's formula"]}),
     ("Yao's theorem", r"\text{quadrangle inequality} \implies \operatorname{opt}(i, j - 1) \le \operatorname{opt}(i, j) \le \operatorname{opt}(i + 1, j)", {}),
     ("Bouton's theorem", r"\text{a Nim position is lost for the player to move} \iff h_1 \oplus h_2 \oplus \dots \oplus h_k = 0", {}),
     ("Sprague-Grundy theorem", r"g(G_1 + \dots + G_k) = g(G_1) \oplus \dots \oplus g(G_k), \qquad g(x) = \operatorname{mex}\{g(y) : x \to y\}", {}),
@@ -79,12 +79,13 @@ FORMULAS = [
     ("Box-Muller transform", r"z_1 = \sqrt{-2 \ln u_1} \cos(2\pi u_2), \quad z_2 = \sqrt{-2 \ln u_1} \sin(2\pi u_2)", {}),
     ("BEST theorem", r"\operatorname{ec}(G) = t_w(G) \prod_v (\deg v - 1)!", {}),
     ("Catalan numbers", r"C_n = \frac{1}{n + 1} \binom{2n}{n}: \ 1, 1, 2, 5, 14, 42, \dots", {"skip": {"catalan-numbers"}}),
-    ("Stirling numbers", r"{n \brace k} = \frac{1}{k!} \sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n", {}),
-    ("Stirling number", r"{n \brace k} = \frac{1}{k!} \sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n", {}),
+    ("Stirling numbers", r"{n \brace k} = \frac{1}{k!} \sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n", {"aka": ["Stirling number"], "hide": True}),
     ("Chernoff bound", r"P\big(X \ge (1 + \delta)\mu\big) \le e^{-\mu \delta^2 / (2 + \delta)} \quad \text{for a sum of independent } [0,1] \text{ variables}", {}),
     ("Chebyshev's inequality", r"P(|X - \mu| \ge k \sigma) \le \frac{1}{k^2}", {}),
     ("law of cosines", r"c^2 = a^2 + b^2 - 2 a b \cos\gamma", {}),
-    ("Karp's formula", r"\mu = \min_v \max_{0 \le k < n} \frac{D_n(v) - D_k(v)}{n - k}", {}),
+    ("max-flow min-cut theorem", r"\max_{\text{flows}} |f| = \min \{\, w(S, \bar S) : s \in S,\ t \notin S \,\}", {"aka": ["max-flow min-cut"], "hide": True}),
+    ("Edmonds' theorem", r"\text{the matching polytope is } \{\, x \ge 0 : x(\delta(v)) \le 1 \ \forall v,\ x(E[B]) \le \tfrac{|B| - 1}{2} \ \forall B,\ |B| \text{ odd} \,\}", {"only": {"weighted-matching", "blossom"}}),
+    ("Knuth's bounds", r"\operatorname{root}(i, j - 1) \le \operatorname{root}(i, j) \le \operatorname{root}(i + 1, j)", {}),
 ]
 
 # Maths terms: (phrase as a regex, definition in words, with $...$ maths allowed, options). Only the first mention in a
@@ -204,15 +205,72 @@ def followed_by_formula(parts, i, end):
     return False
 
 
+SPLIT = re.compile(r"(\$\$.*?\$\$|\$[^$]*\$|<[^>]+>)", re.S)
+INLINE = r"</?(?:em|i|strong|b)>"
+
+
+def other_names(opt, phrase, used):
+    """the names to show as "Also called ...": every name but the one in the text, without spelling variants"""
+    hide = opt.get("hide", [])
+    if hide is True:
+        return []
+    key = lambda n: re.sub(r"['’]", "'", re.sub(r"\s+", " ", n)).lower()
+    names = [phrase] + opt.get("aka", []) + opt.get("also", [])
+    return [n for n in names if key(n) != key(used) and n not in hide]
+
+
+def span(tex, opt, inner, phrase):
+    used = re.sub(INLINE, "", inner)
+    aka = other_names(opt, phrase, used)
+    a = f' data-aka="{html.escape(" or ".join(aka), quote=True)}"' if aka else ""
+    return (f'<span class="formula" tabindex="0" role="button" aria-expanded="false" '
+            f'data-formula="{html.escape(tex, quote=True)}"{a}>{inner}</span>')
+
+
+def wrap_across_tags(text, slug):
+    """names that run across inline tags, "the <em>Möbius</em> transform": wrapped whole when the tags balance"""
+    for phrase, tex, opt in FORMULAS:
+        if slug in opt.get("skip", ()) or ("only" in opt and slug not in opt["only"]):
+            continue
+        t = opt.get("per", {}).get(slug, tex)
+        for name in [phrase] + opt.get("aka", []):
+            ws = [re.escape(w).replace("'", "['’]") for w in name.split(" ")]
+            if len(ws) < 2:
+                continue
+            rx = re.compile(r"(?<![\w>])(?:" + INLINE + r")?" + (r"(?:\s|" + INLINE + r")+").join(ws) + r"(?:" + INLINE + r")?(?![\w<])")
+            out, pos = [], 0
+            for m in rx.finditer(text):
+                g = m.group(0)
+                tags = re.findall(INLINE, g)
+                opens = sorted(x for x in tags if not x.startswith("</")); closes = sorted(x.replace("/", "") for x in tags if x.startswith("</"))
+                core = re.sub(r"^(?:" + INLINE + r")+|(?:" + INLINE + r")+$", "", g)      # a tag between the words
+                if not re.search(INLINE, core) or opens != closes:
+                    continue
+                if followed_by_formula(SPLIT.split(text[m.end():]), 0, 0):
+                    continue
+                out.append(text[pos:m.start()]); out.append(span(t, opt, g, phrase)); pos = m.end()
+            out.append(text[pos:])
+            text = "".join(out)
+    return text
+
+
 def wrap(text, slug):
     """wrap the phrases in one stretch of prose, outside $...$ and $$...$$ and tags, unless the formula itself follows"""
-    parts = re.split(r"(\$\$.*?\$\$|\$[^$]*\$|<[^>]+>)", text, flags=re.S)     # maths and tags stay as they are
+    text = wrap_across_tags(text, slug)
+    parts = SPLIT.split(text)                                              # maths and tags stay as they are
+    inside = 0
     for i in range(0, len(parts), 2):
+        if i:                                                              # not inside a name wrapped across tags
+            tag = parts[i - 1]
+            inside += tag.startswith('<span class="formula"') - (inside > 0 and tag == "</span>")
+        if inside:
+            continue
         for phrase, tex, opt in FORMULAS:
             if slug in opt.get("skip", ()) or ("only" in opt and slug not in opt["only"]):
                 continue
             t = opt.get("per", {}).get(slug, tex)
-            words = re.escape(phrase).replace(r"\ ", r"\s+").replace("'", "['’]")
+            names = sorted([phrase] + opt.get("aka", []), key=len, reverse=True)      # the longest name first
+            words = "|".join(re.escape(n).replace(r"\ ", r"\s+").replace("'", "['’]") for n in names)
             seg, out, pos = parts[i], [], 0
             for m in re.finditer(r"(?<![\w>])(" + words + r")(?![\w<])", seg):
                 out.append(seg[pos:m.start()])
@@ -220,8 +278,7 @@ def wrap(text, slug):
                 if followed_by_formula(parts_view, i, m.end()):
                     out.append(m.group(1))
                 else:
-                    out.append(f'<span class="formula" tabindex="0" role="button" aria-expanded="false" '
-                               f'data-formula="{html.escape(t, quote=True)}">{m.group(1)}</span>')
+                    out.append(span(t, opt, m.group(1), phrase))
                 pos = m.end()
             out.append(seg[pos:])
             parts[i] = "".join(out)

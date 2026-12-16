@@ -45,7 +45,7 @@ lattice polygon from its points, $A = I + B/2 - 1$, and Ehrhart's
 (1962), which says the number of lattice points in the polygon scaled by
 $t$ is the polynomial $A t^2 + (B/2) t + 1$. Number theory uses floor
 sums for Dedekind sums and counting under curves, competitive
-programming for problems with $n$ up to $10^{18}$, and <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> uses <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's
+programming for problems with $n$ up to $10^{18}$, and <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> uses <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula">Pick's
 theorem</span> for small polygons. I like it because counting points under a
 line turns out to be the same computation as finding a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span>.</p>
 
@@ -72,7 +72,7 @@ recursion has $O(\log m)$ levels.</p>
 <h3 id="pick-and-ehrhart">Pick and Ehrhart</h3>
 <p data-cue="1">For a polygon with integer corners, twice its area is an integer from
 the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span>, and the number $B$ of lattice points on its boundary
-is the sum over edges of $\gcd(|\Delta x|, |\Delta y|)$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's theorem</span>
+is the sum over edges of $\gcd(|\Delta x|, |\Delta y|)$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula">Pick's theorem</span>
 then gives the interior count, $I = A - B/2 + 1$, with no search at all.
 Scaling the polygon by an integer $t$ multiplies the area by $t^2$ and the
 boundary count by $t$, so $t P$ contains $A t^2 + (B/2) t + 1$ points:
@@ -100,7 +100,7 @@ sides against Pick through the floor sum.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log m)$" data-memory="$O(1)$">
-<li><strong>Time:</strong> $O(\log m)$ rounds for a floor sum, each a few big-number operations; $O(k \log C)$ for <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1">Pick's theorem</span> on a polygon with $k$ corners and coordinates up to $C$.</li>
+<li><strong>Time:</strong> $O(\log m)$ rounds for a floor sum, each a few big-number operations; $O(k \log C)$ for <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula">Pick's theorem</span> on a polygon with $k$ corners and coordinates up to $C$.</li>
 <li><strong>Memory:</strong> $O(1)$ numbers for the floor sum; $O(1)$ besides the polygon for Pick.</li>
 </ul>
 

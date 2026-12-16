@@ -39,7 +39,7 @@ a directed graph with edge weights: the cycle whose total weight divided
 by its number of edges is smallest. It answers questions like "which
 loop of currency exchanges loses least per trade", "what is the
 throughput limit of a cyclic schedule" or "how fast can this circuit be
-clocked", and it is a subroutine of minimum-cost flow algorithms. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\mu = \min_v \max_{0 \le k &lt; n} \frac{D_n(v) - D_k(v)}{n - k}">Karp's
+clocked", and it is a subroutine of minimum-cost flow algorithms. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\mu = \min_v \max_{0 \le k &lt; n} \frac{D_n(v) - D_k(v)}{n - k}" data-aka="Karp&#x27;s theorem">Karp's
 formula</span> finds the minimum in $O(VE)$ time without enumerating cycles. I'm
 fond of it because the formula looks like it could not possibly be
 right, and yet the proof is a page.</p>
@@ -53,7 +53,7 @@ $D_k(v)$ be the weight of the lightest walk of <em>exactly</em> $k$
 edges from the source to $v$. Those come from a Bellman-Ford-like
 recurrence:
 $$ D_0(v) = 0, \qquad D_k(v) = \min_{(u, v)} \left( D_{k-1}(u) + w(u, v) \right). $$
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\mu = \min_v \max_{0 \le k &lt; n} \frac{D_n(v) - D_k(v)}{n - k}">Karp's theorem</span> says the minimum cycle mean $\mu$ is
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\mu = \min_v \max_{0 \le k &lt; n} \frac{D_n(v) - D_k(v)}{n - k}" data-aka="Karp&#x27;s formula">Karp's theorem</span> says the minimum cycle mean $\mu$ is
 $$ \mu = \min_{v} \; \max_{0 \leq k < n} \; \frac{D_n(v) - D_k(v)}{n - k}. $$
 In this graph, the cycle $0, 1, 3, 4, 2$ (red) has weights $2 + 1 - 1 +
 0 + 1 = 3$ over $5$ edges, mean $0.6$. No other cycle averages less: the

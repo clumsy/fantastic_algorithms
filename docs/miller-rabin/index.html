@@ -51,7 +51,7 @@ small as you like.</p>
 <p data-cue="0">Modulo a prime, the only numbers whose square is 1 are 1 and -1. Take a base, raise it to the odd part of <span class="maths"><var>n</var> − 1</span>, and keep squaring until you reach the base to the <span class="maths"><var>n</var> − 1</span>. If the sequence hits 1 without passing through -1 first, you have found another square root of 1, and <span class="maths"><var>n</var></span> cannot be prime. A composite number can hide this from at most a quarter of the bases, so a few random tries expose it almost surely.</p>
 
 <h3 id="square-roots-of-one">Square Roots of One</h3>
-<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little theorem</span> says $a^{n-1} \equiv 1 \pmod n$ for a prime
+<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s theorem">Fermat's little theorem</span> says $a^{n-1} \equiv 1 \pmod n$ for a prime
 $n$ and any $a$ it doesn't divide, so a base where this fails proves $n$
 composite. But some composites, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Composite numbers $n$ with $a^{n-1} \equiv 1 \pmod n$ for every $a$ coprime to $n$, so they fool the Fermat test; the smallest is $561$.">Carmichael numbers</span> such as $561 = 3
 \cdot 11 \cdot 17$, satisfy it for every base <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to them. Miller-Rabin

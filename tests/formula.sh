@@ -40,6 +40,17 @@ window.addEventListener('load', () => setTimeout(async () => { const R = []; con
     if (t) { t.click(); await wait(1200); const tb = document.querySelector('.formula-box.term-box');
       check(tb && tb.textContent.length > 20 && t.getAttribute('aria-expanded') === 'true', 'a click on a term opens its definition');
       t.click(); await wait(100); check(!document.querySelector('.formula-box'), 'and a second click closes it'); }
+    const hov = matchMedia('(hover: hover) and (pointer: fine)').matches, g = f[f.length - 1];
+    if (hov) {
+      g.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); await wait(1200);
+      check(boxes().length === 1 && g.getAttribute('aria-expanded') === 'true', 'with a mouse, resting on a formula opens its box');
+      g.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.querySelector('h1') })); await wait(600);
+      check(boxes().length === 0, 'and moving away closes it');
+      g.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); await wait(1200); g.click(); await wait(100);
+      g.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.querySelector('h1') })); await wait(600);
+      check(boxes().length === 1, 'a click pins a box opened by hovering');
+      document.querySelector('h1').click(); await wait(100);
+    } else R.push('skip hover checks: no mouse in this browser');
     const names = [...document.querySelectorAll('article .term')].map(e => e.getAttribute('data-def'));
     check(names.length === new Set(names).size, 'each term is marked once per post');
   } catch (e) { R.push('FAIL ' + e); }
@@ -51,5 +62,17 @@ m = re.search(r'<pre id=\"__out\">(.*?)</pre>', sys.stdin.read(), re.S)
 print(html.unescape(m.group(1)) if m else 'FAIL no output')")
 echo "$out"
 bad=$(echo "$out" | grep -c FAIL || true)
+python3 - <<'EOF' || bad=$((bad + 1))
+import re, sys
+h = open("docs/subset-convolution/index.html").read()
+ok1 = re.search(r'<span class="formula"[^>]*><em>Möbius</em> transform</span>', h) is not None
+h = open("docs/polygon-area/index.html").read()
+ok2 = re.search(r'data-aka="Pick&#x27;s formula"', h) is not None
+h = open("docs/newtons-method/index.html").read()
+ok3 = re.search(r'data-aka="[^"]*"[^>]*>(Heron|Babylonian)', h) is not None
+for ok, what in ((ok1, "a name across <em> tags is marked whole"), (ok2, "the box lists the other names"), (ok3, "an alternative name is matched")):
+    print(("ok   " if ok else "FAIL ") + what)
+sys.exit(0 if ok1 and ok2 and ok3 else 1)
+EOF
 echo "formula boxes on $post: $bad failed"
 [ "$bad" -eq 0 ]

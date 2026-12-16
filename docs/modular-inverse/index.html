@@ -59,7 +59,7 @@ $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
 modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
 theorem $a^{p-1} \equiv 1$ gives $a^{-1} = a^{p-2}$, computed by
-<a href="../binary-exponentiation/index.html">Binary Exponentiation</a> in about $2 \log_2 p$ multiplications. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1">Euler's
+<a href="../binary-exponentiation/index.html">Binary Exponentiation</a> in about $2 \log_2 p$ multiplications. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1" data-aka="the Fermat-Euler theorem or Euler&#x27;s totient theorem">Euler's
 theorem</span> extends that to $a^{\varphi(m) - 1}$ for any $m$, if $\varphi(m)$
 is known. Either way, an inversion costs tens to hundreds of times a
 multiplication.</p>

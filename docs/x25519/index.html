@@ -78,7 +78,7 @@ for a $1$ bit $(R_0 + R_1,\ [2]R_1)$. Each step is one doubling and one
 addition whatever the bit, and a conditional swap chooses which is which,
 so a careful implementation runs in the same time for every key. Working
 in projective coordinates $(X : Z)$ avoids division until a single
-inversion at the end, by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little theorem</span>.</p>
+inversion at the end, by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s theorem">Fermat's little theorem</span>.</p>
 <p>The rest of X25519's design serves the same goal. Clamping the secret,
 clearing its lowest three bits and setting bit $254$, makes every scalar
 a multiple of the curve's cofactor $8$, so a malicious point in a small

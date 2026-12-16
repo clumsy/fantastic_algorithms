@@ -53,7 +53,7 @@ why it sometimes goes wildly wrong.</p>
 <p data-cue="2">Near a root, a smooth curve looks almost like a straight line. So pretend it is one: draw the tangent at your guess and walk to where it hits zero. The line is off only by the curve's bend, which shrinks with the square of the distance, so each step roughly doubles the number of correct digits.</p>
 
 <h3 id="digits-double">The Digits Double</h3>
-<p>For $f(x) = x^2 - 2$ the step is $x \leftarrow (x + 2/x)/2$, the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a">Babylonian
+<p>For $f(x) = x^2 - 2$ the step is $x \leftarrow (x + 2/x)/2$, the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a" data-aka="Heron&#x27;s rule">Babylonian
 rule</span> for $\sqrt 2$, the average of a guess and $2$ divided by it. From $x_0 = 3$:</p>
 <img src="img/tangents.svg" alt="the curve f(x) = x squared minus 2 from 0.8 to 3.2; from x0 = 3 a tangent runs down to the axis at x1 = 1.833, from there a second tangent to x2 = 1.462, close to the root square root of 2; a table lists x0 to x5 with errors 1.6, 0.42, 0.048, 7.8e-4, 2.2e-7 and 1.7e-14" style="display: block; width: 95%; margin: 2em auto;"/>
 <p>Why the squaring: write the root as $r$ and the error of the guess $x_k$ as $e_k = x_k - r$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(r) = f(x) + (r - x) f&#x27;(x) + \tfrac12 (r - x)^2 f&#x27;&#x27;(\xi) \quad \text{for some } \xi \text{ between } x \text{ and } r">Taylor's
@@ -70,7 +70,7 @@ For $\sqrt 2$ the constant is about $1/(2\sqrt 2)$, and the errors above go
 $10^{-4}, 10^{-7}, 10^{-14}$.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>Newton's step for a square root is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a">Heron's rule</span>, about two thousand years
+<p>Newton's step for a square root is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x \leftarrow \tfrac12 \left(x + \frac{a}{x}\right) \quad \text{converges to } \sqrt a" data-aka="Babylonian rule">Heron's rule</span>, about two thousand years
 old, and it has a picture that needs no tangents. A rectangle with area $2$
 and width $x$ has height $2/x$. If it is not a square, one side is too long
 and the other too short, and $\sqrt 2$ lies between them. So take their

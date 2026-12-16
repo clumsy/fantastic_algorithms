@@ -74,7 +74,7 @@ checked this exhaustively in the field of $7$ elements with $k = 3$: each
 of the $49$ possible pairs of shares fits each of the $7$ secrets exactly
 once.</p>
 <p>For numbers the code works <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> the prime $2^{127} - 1$, where
-division is multiplication by an inverse, $a^{q - 2}$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a">Fermat's little
+division is multiplication by an inverse, $a^{q - 2}$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s theorem">Fermat's little
 theorem</span>. For byte strings it works in GF($2^8$), the field of $256$
 elements used by AES, sharing each byte with its own polynomial. Its
 addition is XOR and multiplication is done with logarithm tables, so a

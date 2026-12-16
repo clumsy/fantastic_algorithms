@@ -62,7 +62,7 @@ matching. On a triangle with weight $1$ everywhere, $1/2$ on each edge
 meets every vertex constraint and is worth $3/2$, while any matching has
 one edge (right).</p>
 <img src="img/weighted.svg" alt="left: the path a, b, c, d with weights 2, 3, 2, where greedy takes the middle edge for 3 and the optimum takes the outer two for 4; right: a triangle u, v, w with 1/2 on each edge, worth 3/2, more than any matching" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Edmonds' theorem is that adding, for every set $B$ of an odd number
+<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{the matching polytope is } \{\, x \ge 0 : x(\delta(v)) \le 1 \ \forall v,\ x(E[B]) \le \tfrac{|B| - 1}{2} \ \forall B,\ |B| \text{ odd} \,\}">Edmonds' theorem</span> is that adding, for every set $B$ of an odd number
 of vertices, the constraint that the edges inside $B$ carry at most
 $(|B| - 1)/2$ in total cuts away exactly the fractional corners: the
 optimum of the larger program is attained at a matching. The triangle's
