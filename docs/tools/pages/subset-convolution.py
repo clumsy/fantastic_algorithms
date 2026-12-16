@@ -15,7 +15,7 @@ problem is a dynamic program over subsets (bitmask DP): counting
 colourings, covers and partitions, Steiner trees, "sum over submasks"
 contest problems. Björklund, Husfeldt, Kaski and Koivisto gave the fast
 subset convolution in 2007. I like these because they are the subset
-version of <a href="../fft/index.html">The Fast Fourier Transform</a>:
+version of <a href="../fft/index.html">Fast Fourier Transform</a>:
 turn a hard product into a pointwise one, multiply, and turn back.</p>
 
 <h3 id="sums-over-subsets">Sums over Subsets</h3>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>The Discrete Cosine Transform</title>
+    <title>Discrete Cosine Transform</title>
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
@@ -28,8 +28,8 @@ MathJax = {
       <nav class="home"><a href="../index.html">← All posts</a></nav>
       <div id="content">
 <article>
-    <h1>The Discrete Cosine Transform</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../fft/index.html">The Fast Fourier Transform</a>, for the FFT it is computed with, and the spectrum of a block. Leads to: <a href="../haar-wavelet/index.html">The Haar Wavelet Transform</a>. <a href="../reading-paths.html#discrete-cosine-transform">Reading paths →</a></p><!-- /reading -->
+    <h1>Discrete Cosine Transform</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../fft/index.html">Fast Fourier Transform</a>, for the FFT it is computed with, and the spectrum of a block. Leads to: <a href="../haar-wavelet/index.html">Haar Wavelet Transform</a>. <a href="../reading-paths.html#discrete-cosine-transform">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -38,8 +38,8 @@ the H.26x video codecs. It writes a signal of $N$ samples as a sum of $N$ cosine
 $$X_k = \sum_{j=0}^{N-1} x_j \cos\frac{\pi k (2j + 1)}{2N},$$
 and for the smooth signals of photographs and sound, almost all of the energy lands in a few low-frequency
 coefficients. A codec keeps those, rounds the rest coarsely or drops them, and the eye or ear hardly notices. Nasir
-Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one FFT (<a href="../fft/index.html">The Fast Fourier Transform</a>) of the
-same length. I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
+Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one transform of the same length by
+<a href="../fft/index.html">Fast Fourier Transform</a>. I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
 it far better at compression than the Fourier transform it is built from.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -213,7 +213,7 @@ dcRun();
 <li><a rel="external" href="https://doi.org/10.1109/T-C.1974.223784">Discrete Cosine Transform</a> - Ahmed, Natarajan and Rao (1974), IEEE Transactions on Computers.</li>
 <li><a rel="external" href="https://doi.org/10.1109/TASSP.1980.1163351">A Fast Cosine Transform in One and Two Dimensions</a> - Makhoul (1980), IEEE Transactions on Acoustics, Speech, and Signal Processing.</li>
 <li><a rel="external" href="https://doi.org/10.1145/103085.103089">The JPEG Still Picture Compression Standard</a> - Wallace (1991), Communications of the ACM.</li>
-<li class="related"><a href="../number-theoretic-transform/index.html">The Number-Theoretic Transform</a> - another transform built from the FFT.</li>
+<li class="related"><a href="../number-theoretic-transform/index.html">Number-Theoretic Transform</a> - another transform built from the FFT.</li>
 <li class="related"><a href="../lz77-deflate/index.html">LZ77 and DEFLATE</a> - lossless compression, which JPEG does not attempt.</li>
 </ul>
 

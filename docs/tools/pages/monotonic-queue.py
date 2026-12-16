@@ -123,4 +123,4 @@ further = [
  '<li><a href="../largest-rectangle/index.html">Largest Rectangle in a Histogram</a> - the monotonic stack, the same idea without the front end.</li>',
  '<li><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the transitions it speeds up.</li>',
 ]
-page('monotonic-queue/index.html', 'The Monotonic Queue', body, 'cores/monotonic-queue.js', demo_js, demo_html, 'mqRandom(); mqGrowth();', further)
+page('monotonic-queue/index.html', 'Monotonic Queue', body, 'cores/monotonic-queue.js', demo_js, demo_html, 'mqRandom(); mqGrowth();', further)

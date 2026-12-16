@@ -8,7 +8,7 @@ birthday paradox: random items start colliding after only about
 $\sqrt{n}$ of them. Dirichlet used the first in 1834 and called it the
 drawer principle. Richard von Mises posed the birthday problem in 1939.
 The principle tells you a repeat exists; an algorithm finds it, often in
-linear time. Cycle detection (<a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>)
+linear time. <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>
 rests on the first, since a function on a finite set must eventually
 revisit a value, and <a href="../pollard-rho/index.html">Pollard's Rho</a> rests on the second. In <a href="../top-trading-cycles/index.html">Top Trading Cycles</a> it guarantees that a cycle of trades always exists. I
 like both because an argument that only counts can still point straight
@@ -16,8 +16,7 @@ at the answer.</p>
 
 <h3 id="a-guaranteed-repeat">A Guaranteed Repeat</h3>
 <p>Take any $n$ integers. Some non-empty run of consecutive ones has a
-sum divisible by $n$. The prefix
-sums (<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>) $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and modulo $n$
+sum divisible by $n$. The prefix sums of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and modulo $n$
 they have only $n$ possible remainders, so two of them, $P_l$ and $P_r$,
 are equal mod $n$. The run $a[l..r)$ sums to $P_r - P_l$, which is $0$
 mod $n$. Scanning the prefix sums and remembering the first position of
@@ -134,4 +133,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1007/BF01933667">A Monte Carlo Method for Factorization</a> - Pollard (1975), the rho method and its square-root running time.</li>',
  '<li>Proofs from THE BOOK - Aigner and Ziegler (sixth edition 2018), chapter "Pigeon-hole and double counting".</li>',
 ]
-page('pigeonhole/index.html', 'The Pigeonhole Principle and the Birthday Paradox', body, 'cores/pigeonhole.js', demo_js, demo_html, 'phRun(); phBirthday(); phCollide();', further)
+page('pigeonhole/index.html', 'Pigeonhole Principle and the Birthday Paradox', body, 'cores/pigeonhole.js', demo_js, demo_html, 'phRun(); phBirthday(); phCollide();', further)

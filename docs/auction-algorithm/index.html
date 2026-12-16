@@ -29,14 +29,14 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Bertsekas' Auction Algorithm</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../hungarian/index.html">The Hungarian Algorithm</a>, for the assignment problem and its prices. <a href="../reading-paths.html#auction-algorithm">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../hungarian/index.html">Hungarian Algorithm</a>, for the assignment problem and its prices. <a href="../reading-paths.html#auction-algorithm">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
 <p data-cue="0">This post describes Bertsekas' auction algorithm for the assignment
 problem: $n$ people, $n$ objects, a benefit $a_{ij}$ for giving object $j$
 to person $i$, and the task of choosing a one-to-one assignment with the
-largest total benefit. <a href="../hungarian/index.html">The Hungarian Algorithm</a> solves it with potentials and augmenting paths in
+largest total benefit. <a href="../hungarian/index.html">Hungarian Algorithm</a> solves it with potentials and augmenting paths in
 $O(n^3)$. The auction gets there by letting people bid: objects carry
 prices, everyone wants the object with the best benefit minus price, and
 outbid people bid again. It is simple, it parallelises naturally (all
@@ -186,7 +186,7 @@ auRun();
 <li><a rel="external" href="https://doi.org/10.1007/BF02186476">The Auction Algorithm: A Distributed Relaxation Method for the Assignment Problem</a> - Bertsekas (1988).</li>
 <li><a rel="external" href="https://doi.org/10.1287/inte.20.4.133">The Auction Algorithm for Assignment and Other Network Flow Problems: A Tutorial</a> - Bertsekas (1990).</li>
 <li class="related"><a href="../min-cost-flow/index.html">Minimum-Cost Flow</a> - assignment as a minimum-cost flow.</li>
-<li class="related"><a href="../simplex/index.html">The Simplex Method</a> - the linear program whose duals the prices are.</li>
+<li class="related"><a href="../simplex/index.html">Simplex Method</a> - the linear program whose duals the prices are.</li>
 </ul>
 
     </div>

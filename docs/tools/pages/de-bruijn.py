@@ -12,16 +12,14 @@ the shortest string containing every word: $10{,}003$ digits try every
 programming the binary ones index bits (below), and de Bruijn graphs
 are how genome assemblers stitch together overlapping DNA reads. Nicolaas
 de Bruijn counted them in 1946; Camille Flye Sainte-Marie had already
-counted the binary ones in 1894. I like them because the smallest one is just the
-Lyndon words (<a href="../lyndon-factorization/index.html">Lyndon Factorization</a>) written in
-order.</p>
+counted the binary ones in 1894. I like them because the smallest one is just the Lyndon words of
+<a href="../lyndon-factorization/index.html">Lyndon Factorization</a> written in order.</p>
 
 <h3 id="the-de-bruijn-graph">The de Bruijn Graph</h3>
 <p>Make a vertex for each word of length $n - 1$ and, for each word of
 length $n$, an edge from its first $n - 1$ symbols to its last $n - 1$.
 Every vertex has $k$ edges out (append a symbol) and $k$ in (prepend
-one), and the graph is connected, so it has an
-Eulerian circuit (<a href="../eulerian-tour/index.html">Eulerian Tours</a>). Walking it
+one), and the graph is connected, so it has an Eulerian circuit, as in <a href="../eulerian-tour/index.html">Eulerian Tours</a>. Walking it
 and writing down the symbol each edge appends gives every length-$n$ word
 once, as consecutive windows:</p>
 <img src="img/graph.svg" alt="the de Bruijn graph on 00, 01, 10, 11 with an edge for each 3-bit word, and the sequence 00010111 with its eight cyclic windows 000, 001, 010, 101, 011, 111, 110, 100" style="display: block; width: 92%; margin: 2em auto;"/>

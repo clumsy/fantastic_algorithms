@@ -31,7 +31,7 @@ bit, and the evaluator must not get the other label, which would let it compute 
 A 1-out-of-2 <em>oblivious transfer</em> does exactly this. In Chou and Orlandi's version the garbler sends
 $A = g^a$; the evaluator with bit $b$ answers $B = g^k$ for $b = 0$ or $B = A g^k$ for $b = 1$, which look the same;
 the garbler encrypts the two labels under $H(B^a)$ and $H((B/A)^a)$, and the evaluator can compute only $H(A^k)$,
-the key for its choice. It is a Diffie-Hellman (<a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>) exchange in which the
+the key for its choice. It is <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> in which the
 receiver secretly decides which of two keys it shares.</p>
 
 <h3 id="what-it-costs">What It Costs</h3>

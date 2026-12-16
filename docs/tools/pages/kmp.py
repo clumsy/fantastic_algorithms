@@ -165,7 +165,7 @@ demo_html = r'''
 </div>'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1137/0206024">Fast Pattern Matching in Strings</a> - Knuth, Morris and Pratt (1977), the original paper.</li>',
- '<li><a href="../z-algorithm/index.html">The Z-Algorithm</a> - the same linear-time matching from a different array.</li>',
+ '<li><a href="../z-algorithm/index.html">Z-Algorithm</a> - the same linear-time matching from a different array.</li>',
  '<li><a rel="external" href="https://cp-algorithms.com/string/prefix-function.html">Prefix function</a> - cp-algorithms, with applications such as counting prefix occurrences and string compression.</li>',
 ]
 page('kmp/index.html', 'Knuth-Morris-Pratt', body, 'cores/kmp.js', demo_js, demo_html, 'kmpRun(); kmpPlay(); kmpGrowth();', further)

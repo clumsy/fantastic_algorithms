@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Diffie-Hellman Key Exchange</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>, for finding safe primes. Leads to: <a href="../x25519/index.html">X25519: Elliptic-Curve Diffie-Hellman</a>, <a href="../zero-knowledge/index.html">Zero-Knowledge Proofs and Schnorr Signatures</a>, <a href="../garbled-circuits/index.html">Garbled Circuits and Oblivious Transfer</a>, <a href="../private-set-intersection/index.html">Private Set Intersection</a>. <a href="../reading-paths.html#diffie-hellman">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a>, for finding safe primes. Leads to: <a href="../x25519/index.html">X25519: Elliptic-Curve Diffie-Hellman</a>, <a href="../zero-knowledge/index.html">Zero-Knowledge Proofs and Schnorr Signatures</a>, <a href="../garbled-circuits/index.html">Garbled Circuits and Oblivious Transfer</a>, <a href="../private-set-intersection/index.html">Private Set Intersection</a>. <a href="../reading-paths.html#diffie-hellman">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -61,7 +61,7 @@ number. With toy values:</p>
 them is the <em>Diffie-Hellman problem</em>, and the only known way for
 well-chosen groups is to solve a <em>discrete logarithm</em>, recovering
 $a$ from $g^a$. Exponentiation itself is fast by
-square-and-multiply (<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>):
+<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>:
 about $3{,}000$ modular multiplications for $2048$-bit numbers.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
@@ -82,8 +82,7 @@ $(g^a)^b = (g^b)^a$:</p>
 the number of distinct powers it has, is a product of small primes, the
 Pohlig-Hellman method solves the logarithm one small prime at a time. So
 the standard choice is a <em>safe prime</em> $p = 2q + 1$ with $q$ also
-prime, and a $g$ whose order is $q$; the code finds such primes with the
-Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) test and uses the
+prime, and a $g$ whose order is $q$; the code finds such primes with <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> and uses the
 $2048$-bit prime of RFC 3526 for real-sized exchanges. A received value
 must also be checked: $0$, $1$ and $p - 1$ lie in tiny subgroups and
 would force the shared secret into a handful of values, so the code

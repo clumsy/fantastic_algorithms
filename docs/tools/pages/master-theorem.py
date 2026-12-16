@@ -10,11 +10,9 @@ reads the answer off by comparing $f(n)$ with $n^{\log_b a}$. Jon
 Bentley, Dorothea Haken and James Saxe stated it in this general form in
 1980, and the textbook by Cormen, Leiserson and Rivest made it standard
 as the "master method". Several posts here end with such a recurrence:
-Karatsuba (<a href="../karatsuba/index.html">Karatsuba Multiplication</a>) multiplication,
+<a href="../karatsuba/index.html">Karatsuba Multiplication</a>,
 <a href="../closest-pair/index.html">Closest Pair of Points</a>,
-<a href="../counting-inversions/index.html">Counting Inversions</a>, the
-FFT (<a href="../fft/index.html">The Fast Fourier Transform</a>) and the
-van Emde Boas tree (<a href="../van-emde-boas/index.html">van Emde Boas Trees</a>). I like it
+<a href="../counting-inversions/index.html">Counting Inversions</a>, <a href="../fft/index.html">Fast Fourier Transform</a> and <a href="../van-emde-boas/index.html">van Emde Boas Trees</a>. I like it
 because one picture of the recursion tree explains all three cases.</p>
 
 <h3 id="the-recursion-tree">The Recursion Tree</h3>

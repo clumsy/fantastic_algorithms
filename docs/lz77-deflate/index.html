@@ -36,12 +36,10 @@ MathJax = {
 <p>This post describes LZ77 and DEFLATE, the compression inside zip,
 gzip, PNG and HTTP's <code>Content-Encoding: gzip</code>. LZ77 replaces
 each repeated stretch of bytes with a short instruction, "copy $L$ bytes
-from $D$ bytes back". DEFLATE then Huffman
-codes (<a href="../huffman-coding/index.html">Huffman Coding</a>) the remaining literals and the copy instructions. Jacob Ziv
+from $D$ bytes back". DEFLATE then codes the remaining literals and the copy instructions. Jacob Ziv
 and Abraham Lempel published the sliding-window method in 1977. Phil Katz
 designed DEFLATE for PKZIP 2, released in 1993, and Peter Deutsch wrote it
-down as RFC 1951 in 1996. Where a Huffman or arithmetic
-coder (<a href="../arithmetic-coding/index.html">Arithmetic Coding</a>) needs a model of symbol frequencies, LZ77 needs none: the data
+down as RFC 1951 in 1996. Where <a href="../arithmetic-coding/index.html">Arithmetic Coding</a> or Huffman coding needs a model of symbol frequencies, LZ77 needs none: the data
 it has already seen is the model. I like it because a decoder that only
 knows "append this byte" and "copy from earlier" is enough to undo a
 compressor that runs everywhere.</p>
@@ -103,8 +101,7 @@ xz, keeps a window of megabytes and replaces Huffman by arithmetic coding
 with context models. Zstandard uses large windows and asymmetric numeral
 systems, a faster relative of arithmetic coding. Brotli adds a built-in
 dictionary of common web text. For very large repetitions, such as
-versions of the same file, a suffix
-array (<a href="../suffix-array/index.html">Suffix Arrays and LCP</a>) or <a href="../burrows-wheeler/index.html">The Burrows-Wheeler Transform</a> finds matches that a window never sees.</p>
+versions of the same file, <a href="../suffix-array/index.html">Suffix Arrays and LCP</a> or <a href="../burrows-wheeler/index.html">Burrows-Wheeler Transform</a> finds matches that a window never sees.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">lz77</span>(data) {

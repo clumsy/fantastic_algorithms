@@ -210,4 +210,4 @@ further = [
  '<li><a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a> - the row operations every pivot performs.</li>',
  '<li><a href="../min-cost-flow/index.html">Minimum-Cost Flow</a> - a linear program with a faster special-purpose method.</li>',
 ]
-page('simplex/index.html', 'The Simplex Method', body, 'cores/simplex.js', demo_js, demo_html, 'sxTextbook();', further)
+page('simplex/index.html', 'Simplex Method', body, 'cores/simplex.js', demo_js, demo_html, 'sxTextbook();', further)

@@ -51,8 +51,7 @@ other.</p>
 <p>The lens two crossing circles share is two circular segments, one cut from each circle by the common chord.
 A segment of a circle of radius $r$ with half-angle $\alpha$ has area $r^2(\alpha - \sin\alpha\cos\alpha)$, and
 the law of cosines gives $\cos\alpha_1 = (d^2 + r_1^2 - r_2^2)/(2 d r_1)$.</p>
-<p>The part of a circle inside a polygon is a sum over the edges, like the
-shoelace formula (<a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>). The shoelace formula adds the signed area of the
+<p>The part of a circle inside a polygon is a sum over the edges, like <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>. The shoelace formula adds the signed area of the
 triangle from the origin to each edge; here, put the origin at the centre and add the signed area the disc
 shares with each triangle $(c, p, q)$. Edges entirely outside the circle contribute a sector,
 $\tfrac12 r^2 \theta$ for the angle $\theta$ the edge spans. An edge that cuts the circle contributes a sector, then a

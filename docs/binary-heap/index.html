@@ -40,7 +40,7 @@ pointers. J. W. J. Williams introduced it in 1964 as part of heapsort,
 and Robert Floyd showed the same year that a heap can be built from $n$
 items in linear time. Many posts on this site use one: to merge the
 lightest trees in <a href="../huffman-coding/index.html">Huffman Coding</a>, to keep the best $k$ keys in <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>, to order timers before
-timing wheels (<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a>) replace it. I like
+<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> replace it. I like
 it because the whole tree structure is two lines of index arithmetic.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -102,11 +102,9 @@ up in $O(\log n)$. The demo's code includes one.</li>
 </ul>
 <p>A binary heap cannot merge two heaps faster than rebuilding,
 $O(n)$. <a href="../skew-heap/index.html">Skew Heaps</a> are a
-pointer-based heap that melds in $O(\log n)$ amortised time. In a
-treap (<a href="../treap/index.html">Treaps</a>) the same heap property holds on
+pointer-based heap that melds in $O(\log n)$ amortised time. In <a href="../treap/index.html">Treaps</a> the same heap property holds on
 random priorities while the keys form a search tree. With millions of
-timers, most of them cancelled, timing
-wheels (<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a>) beat a heap's $O(\log n)$ per operation.</p>
+timers, most of them cancelled, <a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> beat a heap's $O(\log n)$ per operation.</p>
 <p>The demo's code matched a sorted array on $80{,}000$ random pushes
 and pops. Heapify, max-heaps, heapsort and the top $k$ were checked on
 $300$ random arrays, and the indexed heap's decrease-key and remove

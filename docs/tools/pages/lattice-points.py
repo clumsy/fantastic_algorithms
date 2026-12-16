@@ -101,6 +101,6 @@ demo_html = r'''
 further = [
  '<li>Geometrisches zur Zahlenlehre - Georg Pick (1899), the theorem.</li>',
  '<li>Sur les polyèdres rationnels homothétiques à n dimensions - Eugène Ehrhart, Comptes rendus 254 (1962).</li>',
- '<li><a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a> - the same recursion on a pair of numbers.</li>',
+ '<li><a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> - the same recursion on a pair of numbers.</li>',
 ]
 page('lattice-points/index.html', 'Counting Lattice Points: Floor Sums, Pick and Ehrhart', body, 'cores/lattice-points.js', demo_js, demo_html, 'lpFloor(); lpPick();', further)

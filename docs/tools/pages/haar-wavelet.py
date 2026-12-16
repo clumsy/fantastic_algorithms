@@ -4,8 +4,7 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the Haar wavelet transform, the simplest wavelet transform and the oldest, from Alfréd Haar's
 1910 paper. It replaces each pair of samples by their average and their difference, then does the same to the
-averages, and so on, until one number, the overall average, is left beside differences at every scale. Where the
-cosine transform (<a href="../discrete-cosine-transform/index.html">The Discrete Cosine Transform</a>) describes a signal by frequencies that span the
+averages, and so on, until one number, the overall average, is left beside differences at every scale. Where <a href="../discrete-cosine-transform/index.html">Discrete Cosine Transform</a> describes a signal by frequencies that span the
 whole block, a Haar coefficient describes one place at one scale, so a sudden jump touches only the few coefficients
 whose places contain it. That makes it good for signals with edges: the FBI compresses fingerprints with wavelets,
 JPEG 2000 uses a smoother relative, and thresholding wavelet coefficients removes noise without blurring edges. It takes
@@ -94,4 +93,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1093/biomet/81.3.425">Ideal Spatial Adaptation by Wavelet Shrinkage</a> - Donoho and Johnstone (1994), Biometrika.</li>',
  '<li><a rel="external" href="https://doi.org/10.1002/cpa.3160410705">Orthonormal Bases of Compactly Supported Wavelets</a> - Daubechies (1988), Communications on Pure and Applied Mathematics.</li>',
 ]
-page('haar-wavelet/index.html', 'The Haar Wavelet Transform', body, 'cores/haar-wavelet.js', demo_js, demo_html, 'hwNew();', further)
+page('haar-wavelet/index.html', 'Haar Wavelet Transform', body, 'cores/haar-wavelet.js', demo_js, demo_html, 'hwNew();', further)

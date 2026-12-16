@@ -62,7 +62,7 @@ programs and to multicommodity flow.</p>
 drifting and adversarial loss sequences, and on $20$ random games its
 gap was within the bound and shrank about $4$ times as $T$ grew $16$
 times, as $1/\sqrt{T}$ predicts. Compared with
-regret matching (<a href="../regret-matching/index.html">Regret Matching and CFR</a>), Hedge has a
+<a href="../regret-matching/index.html">Regret Matching and CFR</a>, Hedge has a
 learning rate to choose but a better dependence on the number of
 options, $\sqrt{\ln n}$ instead of $\sqrt{n}$.</p>
 

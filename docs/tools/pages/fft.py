@@ -175,4 +175,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1090/S0025-5718-1965-0178586-1">An Algorithm for the Machine Calculation of Complex Fourier Series</a> - Cooley and Tukey (1965).</li>',
  '<li><a href="../karatsuba/index.html">Karatsuba Multiplication</a> - the first step below $n^2$.</li>',
 ]
-page('fft/index.html', 'The Fast Fourier Transform', body, 'cores/fft.js', demo_js, demo_html, 'ffSpectrum(); ffRun(); ffGrowth();', further)
+page('fft/index.html', 'Fast Fourier Transform', body, 'cores/fft.js', demo_js, demo_html, 'ffSpectrum(); ffRun(); ffGrowth();', further)

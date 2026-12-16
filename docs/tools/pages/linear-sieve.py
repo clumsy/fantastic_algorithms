@@ -88,4 +88,4 @@ further = [
  '<li><a rel="external" href="https://cp-algorithms.com/algebra/prime-sieve-linear.html">Linear sieve</a> - cp-algorithms.</li>',
  '<li><a href="../pollard-rho/index.html">Pollard\'s Rho</a> - factoring numbers far too large for a table.</li>',
 ]
-page('linear-sieve/index.html', 'The Linear Sieve', body, 'cores/linear-sieve.js', demo_js, demo_html, 'lsSieve(); lsGrowth();', further)
+page('linear-sieve/index.html', 'Linear Sieve', body, 'cores/linear-sieve.js', demo_js, demo_html, 'lsSieve(); lsGrowth();', further)

@@ -8,7 +8,7 @@ factorials, say $n = 10^{18}$. For a prime modulus $p$,
 <em>Lucas' theorem</em> (Édouard Lucas, 1878) reduces it to binomials
 of base-$p$ digits. <em>Kummer's theorem</em> (1852) says how many times
 $p$ divides $\binom{n}{k}$. Together with a factorial formula for prime
-powers and <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>, they give $\binom{n}{k} \bmod m$ for any $m$.
+powers and <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>, they give $\binom{n}{k} \bmod m$ for any $m$.
 Contest problems ask for this constantly, often with a small or composite
 modulus where the usual "factorials and inverses mod a large prime"
 breaks down. I like Lucas' theorem because one line of algebra explains

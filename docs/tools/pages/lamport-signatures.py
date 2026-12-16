@@ -4,8 +4,7 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes digital signatures built from nothing but a hash
 function: Lamport's one-time signatures (1979) and Merkle's scheme that
-turns many one-time keys into one public key using a
-Merkle tree (<a href="../merkle-tree/index.html">Merkle Trees</a>). Most signatures in use
+turns many one-time keys into one public key using <a href="../merkle-tree/index.html">Merkle Trees</a>. Most signatures in use
 today, RSA and elliptic-curve ones, rest on factoring or discrete
 logarithms, which a large quantum computer would break. Hash-based
 signatures rest only on the hash being hard to invert, which quantum

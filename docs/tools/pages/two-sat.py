@@ -6,8 +6,8 @@ body = r'''
 whether a formula made of clauses with two literals each, such as $(a
 \lor b) \land (\lnot a \lor c)$, can be satisfied, and finding a
 satisfying assignment. General satisfiability is NP-complete, but with
-two literals per clause it reduces to <a
-href="../tarjan-scc/index.html">strongly connected components</a>.
+two literals per clause it reduces to
+<a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a>.
 Many puzzles and scheduling problems with "either this or that"
 constraints, such as placing labels on a map so that none overlap or
 choosing one of two time slots per meeting, are 2-SAT. I'm fond of it

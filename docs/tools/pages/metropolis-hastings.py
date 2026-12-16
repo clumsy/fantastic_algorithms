@@ -116,6 +116,6 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1063/1.1699114">Equation of State Calculations by Fast Computing Machines</a> - Metropolis, Rosenbluth, Rosenbluth, Teller and Teller (1953).</li>',
  '<li><a rel="external" href="https://doi.org/10.1093/biomet/57.1.97">Monte Carlo Sampling Methods Using Markov Chains and Their Applications</a> - Hastings (1970), proposals that are not symmetric.</li>',
  '<li><a rel="external" href="https://doi.org/10.1214/aoap/1034625254">Weak Convergence and Optimal Scaling of Random Walk Metropolis Algorithms</a> - Roberts, Gelman and Gilks (1997), the 0.234 acceptance rate.</li>',
- '<li><a href="../ziggurat/index.html">The Ziggurat Algorithm</a> - exact, independent draws when the density is simple enough.</li>',
+ '<li><a href="../ziggurat/index.html">Ziggurat Algorithm</a> - exact, independent draws when the density is simple enough.</li>',
 ]
 page('metropolis-hastings/index.html', 'Metropolis-Hastings', body, 'cores/metropolis-hastings.js', demo_js, demo_html, 'mhRun();', further)

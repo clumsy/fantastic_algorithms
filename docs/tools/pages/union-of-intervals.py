@@ -5,8 +5,7 @@ body = r'''
 <p>This post describes a handful of questions about intervals on a line that one sweep answers: the total length covered by their union, the
 merged list of non-overlapping pieces, the largest number of intervals that share a point, and the fewest points that hit every interval. Booking
 systems ask how many rooms a day's meetings need, calendars merge busy times, genome tools merge overlapping reads, and logs add up the time a server
-was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and the
-union of rectangles (<a href="../rectangle-union/index.html">Area of a Union of Rectangles</a>) is the same sweep one dimension up. I like these because the same few lines, a sort and a
+was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> is the same sweep one dimension up. I like these because the same few lines, a sort and a
 counter, solve every one of them.</p>
 
 <h3 id="one-sweep">One Sweep</h3>
@@ -20,7 +19,7 @@ needed:</p>
 intervals, including empty intervals and intervals sharing endpoints.</p>
 
 <h3 id="the-fewest-stabbing-points">The Fewest Stabbing Points</h3>
-<p>To place the fewest points so that every interval contains one, the greedy (<a href="../greedy-exchange/index.html">Greedy Algorithms and Exchange Arguments</a>) rule is to sort the intervals by
+<p>To place the fewest points so that every interval contains one, the rule of <a href="../greedy-exchange/index.html">Greedy Algorithms and Exchange Arguments</a> is to sort the intervals by
 their right ends and, whenever an interval contains no point yet, put a point at its right end. Some optimal solution has a point in the first interval;
 moving that point to the interval's right end still hits it and can only hit more of the later ones, which all end further right; repeating the argument
 shows the greedy choice is optimal. The tests confirm it against all subsets of right ends. The number of points equals the largest number of pairwise

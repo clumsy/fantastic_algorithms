@@ -7,8 +7,7 @@ multiply: computing $x^n$ with about $2 \log_2 n$ multiplications
 instead of $n - 1$. It works for anything with an associative
 multiplication: integers modulo $m$, matrices, polynomials,
 permutations. RSA and Diffie-Hellman rest on it, since they raise numbers
-to exponents with hundreds of digits; the
-Miller-Rabin test (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) needs it for
+to exponents with hundreds of digits; <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> needs it for
 every base; and matrix powers turn linear recurrences and many dynamic
 programs from $O(n)$ steps into $O(\log n)$ matrix products. The method
 is old: Pingala's treatise on Sanskrit prosody, more than two thousand
@@ -57,7 +56,7 @@ so $F_{10^{18}} \bmod (10^9 + 7) = 209783453$ takes $82$ products of
 $2 \times 2$ matrices. The number of walks with exactly $n$ steps from
 $u$ to $v$ in a graph is entry $(u, v)$ of the adjacency matrix to the
 $n$-th power, which counts tilings, strings avoiding a pattern (the
-states of a KMP (<a href="../kmp/index.html">Knuth-Morris-Pratt</a>) automaton), and
+states of the automaton in <a href="../kmp/index.html">Knuth-Morris-Pratt</a>), and
 anything else a small automaton can track. Replacing $(+, \times)$ with
 $(\min, +)$ gives shortest paths with exactly $n$ edges the same way.</p>
 
@@ -133,8 +132,8 @@ demo_html = r'''
   <div id="beplayer"></div>
 </div>'''
 further = [
- '<li><a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a> - one modular exponentiation per base.</li>',
- '<li><a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a> - the other workhorse of modular arithmetic.</li>',
+ '<li><a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> - one modular exponentiation per base.</li>',
+ '<li><a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> - the other workhorse of modular arithmetic.</li>',
  '<li><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the state machine DPs that matrix powers speed up.</li>',
 ]
 page('binary-exponentiation/index.html', 'Binary Exponentiation', body, 'cores/binary-exponentiation.js', demo_js, demo_html, 'beRun();', further)

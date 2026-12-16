@@ -7,9 +7,8 @@ body = r'''
 weight matching in a general graph: every edge has a weight, and the
 goal is a set of edges, no two sharing a vertex, of the largest total
 weight. In a bipartite graph this is the assignment problem, solved by
-<a href="../hungarian/index.html">The Hungarian Algorithm</a>; in a
-general graph odd cycles get in the way, as they do for the
-unweighted blossom algorithm (<a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>). Edmonds
+<a href="../hungarian/index.html">Hungarian Algorithm</a>; in a
+general graph odd cycles get in the way, as they do for <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>. Edmonds
 solved it in 1965, in the same year as the unweighted case, by describing
 the matching polytope exactly and running a primal-dual method over it.
 Pairing players by skill, decoding errors in surface-code quantum

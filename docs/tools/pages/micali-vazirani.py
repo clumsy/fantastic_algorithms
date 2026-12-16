@@ -5,7 +5,7 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the Micali-Vazirani algorithm for maximum
 matching in a general graph in $O(E\sqrt{V})$ time. For bipartite graphs
-Hopcroft-Karp (<a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>) reached that
+<a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a> reached that
 bound in 1973 by working in phases, each of which finds many shortest
 augmenting paths at once. In a general graph the odd cycles that
 <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a> shrinks

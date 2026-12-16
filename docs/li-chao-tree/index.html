@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Li Chao Trees</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a>, for the tree over x it stores lines in; <a href="../convex-hull-trick/index.html">The Convex Hull Trick</a>, for the line queries it answers in any order. <a href="../reading-paths.html#li-chao-tree">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a>, for the tree over x it stores lines in; <a href="../convex-hull-trick/index.html">Convex Hull Trick</a>, for the line queries it answers in any order. <a href="../reading-paths.html#li-chao-tree">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -37,7 +37,7 @@ MathJax = {
 lines and answers "which line is lowest at $x$?" for integer $x$ in a
 range of $U$ values, with insertions and queries in any order, each in
 $O(\log U)$. It also takes segments, lines that exist only on part of the
-range, in $O(\log^2 U)$. <a href="../convex-hull-trick/index.html">The Convex Hull Trick</a> keeps the
+range, in $O(\log^2 U)$. <a href="../convex-hull-trick/index.html">Convex Hull Trick</a> keeps the
 lower envelope of the lines explicitly, which is simplest when the lines
 arrive sorted by slope; when they do not, the envelope needs a balanced
 tree with awkward deletions. The Li Chao tree avoids keeping the envelope

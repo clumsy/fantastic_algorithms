@@ -10,10 +10,9 @@ the variance, and the Chernoff and Hoeffding bounds independence, and
 each step buys a much smaller bound. Chebyshev published his inequality
 in 1867, Herman Chernoff his bound in 1952 and Wassily Hoeffding his in
 1963. Randomised algorithms on this site use exactly these steps.
-Count-min (<a href="../count-min/index.html">Count-Min Sketch</a>) bounds one row's error by
-Markov and takes the minimum over rows. Karger's (<a href="../karger-min-cut/index.html">Karger's Min Cut</a>)
-min cut, Freivalds' (<a href="../freivalds/index.html">Freivalds' Algorithm</a>) check and
-Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) repeat a test until
+<a href="../count-min/index.html">Count-Min Sketch</a> bounds one row's error by
+Markov and takes the minimum over rows. <a href="../karger-min-cut/index.html">Karger's Min Cut</a>, <a href="../freivalds/index.html">Freivalds' Algorithm</a> and
+<a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> repeat a test until
 failure is negligible. I like these bounds because each one is a single
 line of algebra, and together they explain how a test that is often
 wrong becomes one that is almost never wrong.</p>
@@ -63,8 +62,7 @@ wrong with probability $2.7 \times 10^{-4}$.</li>
 <li><em>Estimates</em>: if Chebyshev shows that one estimate is within
 the target with probability $3/4$, the median of $r$ independent copies is
 outside only if half of them are. That is again exponentially unlikely,
-the <em>median trick</em>. Count
-sketch (<a href="../count-sketch/index.html">AMS and Count Sketch</a>) and the AMS sketch use it. Count-min needs only the minimum,
+the <em>median trick</em>. <a href="../count-sketch/index.html">AMS and Count Sketch</a> uses it. Count-min needs only the minimum,
 because its errors all go the same way.</li>
 </ul>
 <p>The demo's code checked every bound against exact binomial tails, and

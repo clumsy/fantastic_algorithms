@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>The Pigeonhole Principle and the Birthday Paradox</title>
+    <title>Pigeonhole Principle and the Birthday Paradox</title>
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
@@ -28,7 +28,7 @@ MathJax = {
       <nav class="home"><a href="../index.html">← All posts</a></nav>
       <div id="content">
 <article>
-    <h1>The Pigeonhole Principle and the Birthday Paradox</h1>
+    <h1>Pigeonhole Principle and the Birthday Paradox</h1>
     <!-- reading --><p class="reading-order">Read first: <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, for the prefix sums whose remainders must collide. Leads to: <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>, <a href="../top-trading-cycles/index.html">Top Trading Cycles</a>. <a href="../reading-paths.html#pigeonhole">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
@@ -39,7 +39,7 @@ birthday paradox: random items start colliding after only about
 $\sqrt{n}$ of them. Dirichlet used the first in 1834 and called it the
 drawer principle. Richard von Mises posed the birthday problem in 1939.
 The principle tells you a repeat exists; an algorithm finds it, often in
-linear time. Cycle detection (<a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>)
+linear time. <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>
 rests on the first, since a function on a finite set must eventually
 revisit a value, and <a href="../pollard-rho/index.html">Pollard's Rho</a> rests on the second. In <a href="../top-trading-cycles/index.html">Top Trading Cycles</a> it guarantees that a cycle of trades always exists. I
 like both because an argument that only counts can still point straight
@@ -50,8 +50,7 @@ at the answer.</p>
 
 <h3 id="a-guaranteed-repeat">A Guaranteed Repeat</h3>
 <p>Take any $n$ integers. Some non-empty run of consecutive ones has a
-sum divisible by $n$. The prefix
-sums (<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>) $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and modulo $n$
+sum divisible by $n$. The prefix sums of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, $P_0 = 0, P_1, \ldots, P_n$ are $n + 1$ numbers, and modulo $n$
 they have only $n$ possible remainders, so two of them, $P_l$ and $P_r$,
 are equal mod $n$. The run $a[l..r)$ sums to $P_r - P_l$, which is $0$
 mod $n$. Scanning the prefix sums and remembering the first position of

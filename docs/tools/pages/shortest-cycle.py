@@ -83,4 +83,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1137/0207033">Finding a Minimum Circuit in a Graph</a> - Itai and Rodeh (1978), the BFS method and faster ones using matrix multiplication.</li>',
  '<li><a rel="external" href="https://en.wikipedia.org/wiki/Petersen_graph">Petersen graph</a> - Wikipedia.</li>',
 ]
-page('shortest-cycle/index.html', 'The Shortest Cycle', body, 'cores/shortest-cycle.js', demo_js, demo_html, 'scRun();', further)
+page('shortest-cycle/index.html', 'Shortest Cycle', body, 'cores/shortest-cycle.js', demo_js, demo_html, 'scRun();', further)

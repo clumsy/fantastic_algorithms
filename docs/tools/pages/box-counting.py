@@ -47,8 +47,7 @@ game, at $1.61$ against $\log 3/\log 2 \approx 1.585$, and the trace of a
 long random walk at $1.78$, on its way to the plane-filling $2$ of
 Brownian motion.</p>
 <p>Fractal terrain can be checked the same way. A height profile made by
-midpoint displacement, the one-dimensional form of the
-diamond-square (<a href="../diamond-square/index.html">Diamond-Square Terrain</a>) algorithm, has
+midpoint displacement, the one-dimensional form of <a href="../diamond-square/index.html">Diamond-Square Terrain</a>, has
 roughness $H$ and a graph of dimension $2 - H$. Averaged over four profiles
 of $4{,}097$ heights, box counting measured $1.61$, $1.43$ and $1.22$ for
 $H = 0.2$, $0.5$ and $0.8$, against $1.8$, $1.5$ and $1.2$. The rough

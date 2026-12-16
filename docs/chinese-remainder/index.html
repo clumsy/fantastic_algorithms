@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>The Chinese Remainder Theorem</title>
+    <title>Chinese Remainder Theorem</title>
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
@@ -28,8 +28,8 @@ MathJax = {
       <nav class="home"><a href="../index.html">← All posts</a></nav>
       <div id="content">
 <article>
-    <h1>The Chinese Remainder Theorem</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>, for the Bézout coefficients that give every inverse and solve congruences with any moduli. Leads to: <a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a>, <a href="../rsa/index.html">RSA</a>. <a href="../reading-paths.html#chinese-remainder">Reading paths →</a></p><!-- /reading -->
+    <h1>Chinese Remainder Theorem</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>, for the Bézout coefficients that give every inverse and solve congruences with any moduli. Leads to: <a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a>, <a href="../rsa/index.html">RSA</a>. <a href="../reading-paths.html#chinese-remainder">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -123,7 +123,7 @@ divides $r_2 - r_1$, which is the condition above. Dividing (4) through by
 $g$ gives $\frac{m_1}{g} t \equiv \frac{r_2 - r_1}{g} \pmod{\frac{m_2}{g}}$,
 where $m_1 / g$ and $m_2 / g$ are coprime. So $m_1 / g$ has an inverse
 modulo $m_2 / g$, which
-<a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>
+<a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>
 provides, and multiplying
 by it gives $t$. Putting $t$ back into (3) gives $x$. For
 $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$, (4) is $3t \equiv 1 \pmod 5$,
@@ -304,10 +304,10 @@ crSolve(); crMultiply();
 <li>The Art of Computer Programming, Volume 2, section 4.3.2 - Knuth, modular arithmetic and the mixed-radix conversion.</li>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem">Chinese remainder theorem</a> - Wikipedia, with Sunzi's problem and the history.</li>
 <li class="related"><a href="../karatsuba/index.html">Karatsuba Multiplication</a> - multiplying big numbers directly instead.</li>
-<li class="related"><a href="../fft/index.html">The Fast Fourier Transform</a> - the transform that multi-modular multiplication runs in each residue.</li>
+<li class="related"><a href="../fft/index.html">Fast Fourier Transform</a> - the transform that multi-modular multiplication runs in each residue.</li>
 <li class="related"><a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a> - an application: binomials modulo any m from prime powers.</li>
 <li class="related"><a href="../rsa/index.html">RSA</a> - an application: RSA decryption in half-size pieces.</li>
-<li class="related"><a href="../number-theoretic-transform/index.html">The Number-Theoretic Transform</a> - the primes an exact polynomial product runs in.</li>
+<li class="related"><a href="../number-theoretic-transform/index.html">Number-Theoretic Transform</a> - the primes an exact polynomial product runs in.</li>
 </ul>
 
     </div>

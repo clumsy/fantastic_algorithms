@@ -46,9 +46,8 @@ dominates: $O(E \log E)$. It can stop once it has $V - 1$ edges. On the
 $100{,}000$-edge test graph it stopped after $86{,}617$ edges. Edges that come
 already sorted, or with small integer weights, make it nearly linear.</li>
 <li><em>Prim</em> starts at any vertex and repeatedly takes the lightest edge
-leaving the tree. It is Dijkstra's (<a href="../dijkstra/index.html">Dijkstra's Algorithm</a>) loop
-with the edge weight as the key in place of the distance from the source. With a
-binary heap (<a href="../binary-heap/index.html">Binary Heaps</a>) holding the candidate edges
+leaving the tree. It is the loop of <a href="../dijkstra/index.html">Dijkstra's Algorithm</a>
+with the edge weight as the key in place of the distance from the source. With <a href="../binary-heap/index.html">Binary Heaps</a> holding the candidate edges
 it runs in $O(E \log V)$. The code here uses lazy deletion: edges whose ends
 are both in the tree are discarded when popped. On a dense graph, an array of
 "cheapest edge to each outside vertex" scanned in full each step gives $O(V^2)$, the
@@ -77,9 +76,9 @@ algorithms return a minimum tree per component, as the code here does.</li>
 a minimum one by a single swap. For each non-tree edge $(u, v)$, adding it and
 removing the heaviest tree edge on the tree path from $u$ to $v$ is a candidate.
 The best candidate wins. Walking the tree from every vertex gives the path maxima in $O(V^2)$.
-Binary lifting, as in the
-<a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a>
-post, with the heaviest edge stored next to each jump, gives them in
+Binary lifting, as in
+<a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a>,
+with the heaviest edge stored next to each jump, gives them in
 $O(\log V)$ per edge.</li>
 <li><em>Clustering</em>: run Kruskal and stop when $k$ fragments remain. The
 result is single-linkage clustering, which maximises the smallest gap

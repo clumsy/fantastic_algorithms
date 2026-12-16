@@ -91,4 +91,4 @@ further = [
  '<li>Concrete Mathematics, section 1.3 - Graham, Knuth and Patashnik, the Josephus problem and the binary trick.</li>',
  '<li><a href="../fenwick-tree/index.html">Fenwick Trees</a> - finding the k-th person still in the circle in O(log n).</li>',
 ]
-page('josephus/index.html', 'The Josephus Problem', body, 'cores/josephus.js', demo_js, demo_html, 'joRun();', further)
+page('josephus/index.html', 'Josephus Problem', body, 'cores/josephus.js', demo_js, demo_html, 'joRun();', further)

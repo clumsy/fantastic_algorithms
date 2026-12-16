@@ -95,4 +95,4 @@ further = [
  '<li><a href="../meet-in-the-middle/index.html">Meet in the Middle</a> - another exhaustive search over subsets, made fast by combining halves.</li>',
  '<li><a href="../held-karp/index.html">Held-Karp</a> - dynamic programming over subsets for the travelling salesman.</li>',
 ]
-page('countdown/index.html', 'The Countdown Numbers Game', body, 'cores/countdown.js', demo_js, demo_html, 'cdRun();', further)
+page('countdown/index.html', 'Countdown Numbers Game', body, 'cores/countdown.js', demo_js, demo_html, 'cdRun();', further)

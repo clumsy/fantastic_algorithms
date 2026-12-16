@@ -98,4 +98,4 @@ further = [
  '<li><a rel="external" href="https://www.doornik.com/research/ziggurat.pdf">An Improved Ziggurat Method to Generate Normal Random Samples</a> - Doornik (2005), the independence flaw and its fix.</li>',
  '<li><a rel="external" href="https://en.wikipedia.org/wiki/Ziggurat_algorithm">Ziggurat algorithm</a> - Wikipedia, including the exponential distribution.</li>',
 ]
-page('ziggurat/index.html', 'The Ziggurat Algorithm', body, 'cores/ziggurat.js', demo_js, demo_html, 'zgRun();', further)
+page('ziggurat/index.html', 'Ziggurat Algorithm', body, 'cores/ziggurat.js', demo_js, demo_html, 'zgRun();', further)

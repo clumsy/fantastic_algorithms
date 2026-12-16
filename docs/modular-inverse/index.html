@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Modular Inverses and Montgomery’s Trick</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>, for inverses from Bézout coefficients; <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a>, for Fermat inverses as a^(p−2). Leads to: <a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a>, <a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>, <a href="../catalan-numbers/index.html">Catalan Numbers</a>. <a href="../reading-paths.html#modular-inverse">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>, for inverses from Bézout coefficients; <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a>, for Fermat inverses as a^(p−2). Leads to: <a href="../lucas-theorem/index.html">Lucas' Theorem and Binomials Modulo m</a>, <a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>, <a href="../catalan-numbers/index.html">Catalan Numbers</a>. <a href="../reading-paths.html#modular-inverse">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -53,7 +53,7 @@ gets the rest by multiplying.</p>
 <p data-cue="0">Inverting a number modulo <span class="maths"><var>m</var></span> is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
-<p data-cue="1">The <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
+<p data-cue="1">The <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
 $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
 modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
@@ -237,8 +237,8 @@ miRun(); miGrowth();
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1090/S0025-5718-1987-0866113-7">Speeding the Pollard and Elliptic Curve Methods of Factorization</a> - Montgomery (1987), where the trick appears.</li>
-<li><a href="../linear-sieve/index.html">The Linear Sieve</a> - another table over 1..n filled in one pass.</li>
-<li class="related"><a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a> - the inverses Garner's algorithm needs.</li>
+<li><a href="../linear-sieve/index.html">Linear Sieve</a> - another table over 1..n filled in one pass.</li>
+<li class="related"><a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a> - the inverses Garner's algorithm needs.</li>
 <li class="related"><a href="../pollard-rho/index.html">Pollard's Rho</a> - factoring, where Montgomery introduced the trick.</li>
 <li class="related"><a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a> - an application: secret sharing.</li>
 <li class="related"><a href="../montgomery-multiplication/index.html">Montgomery Multiplication</a> - Montgomery's other trick, multiplication without division.</li>

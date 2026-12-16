@@ -4,7 +4,7 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the push-relabel algorithm for maximum flow, by
 Goldberg and Tarjan (1988). The augmenting-path methods, Ford-Fulkerson,
-Edmonds-Karp and Dinic (<a href="../dinic/index.html">Dinic's Maximum Flow</a>), always keep a
+Edmonds-Karp and <a href="../dinic/index.html">Dinic's Maximum Flow</a>, always keep a
 valid flow and improve it along whole paths from source to sink.
 Push-relabel works locally instead. It floods the network from the
 source, lets vertices hold more flow than they pass on, and moves that

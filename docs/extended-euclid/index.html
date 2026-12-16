@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>The Extended Euclidean Algorithm</title>
+    <title>Extended Euclidean Algorithm</title>
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
@@ -28,8 +28,8 @@ MathJax = {
       <nav class="home"><a href="../index.html">← All posts</a></nav>
       <div id="content">
 <article>
-    <h1>The Extended Euclidean Algorithm</h1>
-    <!-- reading --><p class="reading-order">Leads to: <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>, <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, <a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued Fractions</a>. <a href="../reading-paths.html#extended-euclid">Reading paths →</a></p><!-- /reading -->
+    <h1>Extended Euclidean Algorithm</h1>
+    <!-- reading --><p class="reading-order">Leads to: <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>, <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, <a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued Fractions</a>. <a href="../reading-paths.html#extended-euclid">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -40,7 +40,7 @@ for: inverses modulo $m$. Euclid's algorithm needs $O(\log \min(a, b))$
 divisions, and keeping track of the coefficients costs nothing more.
 Modular inverses are how RSA computes its private key, and they are the
 step that solves a system of congruences, as
-<a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>
+<a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>
 shows. I'm fond of it because every remainder the algorithm computes is
 already written as a combination of $a$ and $b$; the algorithm only has
 to remember how.</p>

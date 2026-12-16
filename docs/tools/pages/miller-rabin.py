@@ -106,4 +106,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1090/mcom/3134">Strong Pseudoprimes to Twelve Prime Bases</a> - Sorenson and Webster (2016), the deterministic range for small prime bases.</li>',
  '<li><a href="../pollard-rho/index.html">Pollard\'s Rho</a> - once a number is known to be composite, finding a factor.</li>',
 ]
-page('miller-rabin/index.html', 'The Miller-Rabin Primality Test', body, 'cores/miller-rabin.js', demo_js, demo_html, 'mrRun(); mrLiars();', further)
+page('miller-rabin/index.html', 'Miller-Rabin Primality Test', body, 'cores/miller-rabin.js', demo_js, demo_html, 'mrRun(); mrLiars();', further)

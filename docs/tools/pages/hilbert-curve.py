@@ -104,4 +104,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1109/69.908985">Analysis of the Clustering Properties of the Hilbert Space-Filling Curve</a> - Moon, Jagadish, Faloutsos and Saltz (2001).</li>',
  '<li><a rel="external" href="https://doi.org/10.1063/1.1751381">Programming the Hilbert Curve</a> - Skilling (2004), in any number of dimensions.</li>',
 ]
-page('hilbert-curve/index.html', 'The Hilbert Curve', body, 'cores/hilbert-curve.js', demo_js, demo_html, 'hcRun();', further)
+page('hilbert-curve/index.html', 'Hilbert Curve', body, 'cores/hilbert-curve.js', demo_js, demo_html, 'hcRun();', further)

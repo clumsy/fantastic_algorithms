@@ -94,4 +94,4 @@ further = [
  '<li><a rel="external" href="https://sourceware.org/bzip2/">bzip2</a> - the compressor built on the transform.</li>',
  '<li><a href="../suffix-array/index.html">Suffix Arrays and LCP</a> - the sorted suffixes behind the transform.</li>',
 ]
-page('burrows-wheeler/index.html', 'The Burrows-Wheeler Transform', body, 'cores/burrows-wheeler.js', demo_js, demo_html, 'bwRun();', further)
+page('burrows-wheeler/index.html', 'Burrows-Wheeler Transform', body, 'cores/burrows-wheeler.js', demo_js, demo_html, 'bwRun();', further)

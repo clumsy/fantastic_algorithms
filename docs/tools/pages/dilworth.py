@@ -7,8 +7,7 @@ that proves it. In a partial order, a <em>chain</em> is a set of
 elements that are all comparable, and an <em>antichain</em> is a set
 in which no two are. Dilworth showed in 1950 that the fewest chains
 needed to cover everything equals the size of the largest antichain.
-Fulkerson turned it into an algorithm: a maximum
-bipartite matching (<a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>). It
+Fulkerson turned it into an algorithm: a maximum bipartite matching, by <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>. It
 schedules jobs with precedence constraints on the fewest machines, or
 counts the fewest trucks that can serve timed deliveries. I'm fond of
 it because a min-max theorem about orders reduces to pairing up

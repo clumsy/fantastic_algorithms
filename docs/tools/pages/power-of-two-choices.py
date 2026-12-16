@@ -38,8 +38,7 @@ jobs arrive and leave over time, which Mitzenmacher analysed as the
 "supermarket model". It is why "pick two servers, send to the less
 busy one" works well in distributed systems where asking every server
 would be too slow.</p>
-<p>The same idea gives two hash functions per key in <a
-href="../cuckoo-hashing/index.html">cuckoo hashing</a>, where each key
+<p>The same idea gives two hash functions per key in <a href="../cuckoo-hashing/index.html">Cuckoo Hashing</a>, where each key
 may also move. A <a href="../rendezvous-hashing/index.html">Rendezvous Hashing</a> client can use it too, by sending each request to the less
 loaded of its top two servers.</p>
 
@@ -82,4 +81,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1137/S0097539795288490">Balanced Allocations</a> - Azar, Broder, Karlin and Upfal (1999), the $\\ln \\ln n / \\ln d$ theorem.</li>',
  '<li><a rel="external" href="https://doi.org/10.1109/71.963420">The Power of Two Choices in Randomized Load Balancing</a> - Mitzenmacher (2001), including the supermarket model of arriving and departing jobs.</li>',
 ]
-page('power-of-two-choices/index.html', 'The Power of Two Choices', body, 'cores/power-of-two-choices.js', demo_js, demo_html, 'ptRun();', further)
+page('power-of-two-choices/index.html', 'Power of Two Choices', body, 'cores/power-of-two-choices.js', demo_js, demo_html, 'ptRun();', further)

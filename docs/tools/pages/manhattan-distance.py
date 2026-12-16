@@ -20,7 +20,7 @@ with $2^{d-1}$ sign patterns.</p>
 <p>It also says that the map $(x, y) \mapsto (x + y,\ x - y)$ turns Manhattan distance into Chebyshev
 distance: $|dx| + |dy| = \max(|ds|, |dt|)$. The points within distance $r$ of a centre, a diamond, become
 an axis-parallel square. Questions about diamonds become questions about boxes, which sorting and
-prefix sums (<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>) handle. For example, counting the points within Manhattan
+<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a> handle. For example, counting the points within Manhattan
 distance $r$ of a query is a rectangle count after the rotation.</p>
 <img src="img/rotate.svg" alt="left: the points at Manhattan distance 1 from a centre form a diamond; right: after the map to x + y, x minus y they form an axis-parallel square, the points at Chebyshev distance 1" style="display: block; width: 80%; margin: 2em auto;"/>
 
@@ -29,7 +29,7 @@ distance $r$ of a query is a rectangle count after the rotation.</p>
 octant, any two points $q$ and $q'$ satisfy $|q - q'| \le \max(|p - q|, |p - q'|)$, with Manhattan
 distance. So if $q$ is the nearest point to $p$ in that octant, the edge from $p$ to any other point $q'$ of the
 octant is the longest edge of the triangle $p\,q\,q'$, and the cycle property of
-minimum spanning trees (<a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal, Prim and Borůvka</a>) lets it be dropped. Only the nearest
+<a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal, Prim and Borůvka</a> lets it be dropped. Only the nearest
 neighbour in each octant can be needed: at most $8n$ edges, and $4n$ by symmetry, since the edge from $p$ to
 its neighbour in one octant is the edge from that neighbour to $p$ in the opposite octant.</p>
 <img src="img/octants.svg" alt="a blue point with the plane around it split into eight octants by dashed lines along the axes and diagonals; a red edge goes to the nearest other point in each octant" style="display: block; width: 55%; margin: 2em auto;"/>

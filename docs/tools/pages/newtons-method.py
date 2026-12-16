@@ -8,9 +8,9 @@ crosses zero:
 $$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}. \tag{1}$$
 Near a simple root the number of correct digits roughly doubles with each step,
 so five or six steps take a rough guess to full double precision.
-Bisection (<a href="../binary-search/index.html">Binary Search on a Predicate</a>) gains one bit per step and
+<a href="../binary-search/index.html">Binary Search on a Predicate</a> gains one bit per step and
 needs about $50$. Newton's method computes square roots and reciprocals in hardware and big-number
-libraries. It polishes the guess in <a href="../fast-inverse-sqrt/index.html">The Fast Inverse Square Root</a>, finds
+libraries. It polishes the guess in <a href="../fast-inverse-sqrt/index.html">Fast Inverse Square Root</a>, finds
 the points of <a href="../gaussian-quadrature/index.html">Gaussian Quadrature</a>,
 and solves the nonlinear equations in physics simulations and optimisers. Newton
 described it in 1669 for polynomials, and Raphson gave the iterative form in 1690.
@@ -87,7 +87,7 @@ plus a few, exact with no floating point at all.</li>
 <h3 id="several-unknowns">Several Unknowns and Optimisation</h3>
 <p>For $n$ equations $F(x) = 0$ in $n$ unknowns, the tangent line becomes the
 Jacobian matrix $J$ of partial derivatives, and each step solves the linear system
-$J(x)\,\Delta = -F(x)$ by elimination (<a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a>).
+$J(x)\,\Delta = -F(x)$ by <a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a>.
 The demo's code finds where the circle $x^2 + y^2 = 4$ meets the curve
 $y = e^x - 1$ in at most $8$ steps. To minimise a smooth function, apply
 Newton to its gradient: the Jacobian is then the Hessian, the matrix of second

@@ -88,4 +88,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1137/S1052623496303482">Convergence of the Nelder-Mead Simplex Method to a Nonstationary Point</a> - McKinnon (1998), SIAM Journal on Optimization.</li>',
  '<li><a rel="external" href="https://doi.org/10.1137/S1052623496303470">Convergence Properties of the Nelder-Mead Simplex Method in Low Dimensions</a> - Lagarias, Reeds, Wright and Wright (1998), SIAM Journal on Optimization.</li>',
 ]
-page('nelder-mead/index.html', 'The Nelder-Mead Method', body, 'cores/nelder-mead.js', demo_js, demo_html, 'nmStart([-1.2, 1]); nmStep(25);', further)
+page('nelder-mead/index.html', 'Nelder-Mead Method', body, 'cores/nelder-mead.js', demo_js, demo_html, 'nmStart([-1.2, 1]); nmStep(25);', further)

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>The Convex Hull Trick</title>
+    <title>Convex Hull Trick</title>
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
@@ -28,7 +28,7 @@ MathJax = {
       <nav class="home"><a href="../index.html">← All posts</a></nav>
       <div id="content">
 <article>
-    <h1>The Convex Hull Trick</h1>
+    <h1>Convex Hull Trick</h1>
     <!-- reading --><p class="reading-order">Read first: <a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>, for DP transitions that are minima of lines; <a href="../binary-search/index.html">Binary Search on a Predicate</a>, for the binary search over the hull for a query. Leads to: <a href="../li-chao-tree/index.html">Li Chao Trees</a>. <a href="../reading-paths.html#convex-hull-trick">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
@@ -83,8 +83,7 @@ the whole DP takes $O(n)$.</p>
 
 <h3 id="lines-in-any-order">Lines in Any Order: Li Chao Trees</h3>
 <p>If the slopes arrive in no particular order, a new line may belong in
-the middle of the envelope, and the stack no longer works. A
-Li Chao tree (<a href="../li-chao-tree/index.html">Li Chao Trees</a>) handles that case
+the middle of the envelope, and the stack no longer works. <a href="../li-chao-tree/index.html">Li Chao Trees</a> handles that case
 without keeping the envelope at all: a segment tree over the query values
 in which every node keeps the line that wins at its midpoint, with
 insertions and queries in $O(\log U)$. The demo's core includes one, and

@@ -36,7 +36,7 @@ MathJax = {
 <p>This post describes private set intersection: two parties each hold a set, such as contact lists, customer
 lists or lists of compromised passwords, and want to find the items they have in common without showing each
 other anything else. The protocol here, from Catherine Meadows (1986) and later Huberman, Franklin and Hogg (1999),
-is built from the same commutative exponentiation as Diffie-Hellman (<a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>).
+is built from the same commutative exponentiation as <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>.
 Google's Password Checkup and Apple's password monitoring use protocols like it to check passwords against
 breach lists, and Google's Private Join and Compute uses it to measure how many people who saw an ad bought
 something, without either side handing over its list. I like it because the obvious shortcut, comparing hashes, fails completely,
@@ -70,9 +70,9 @@ measuring a campaign wants.</p>
 <p>Each item costs two exponentiations on each side, about a millisecond each with the short $256$-bit exponents
 the code uses, and the messages are one group element per item. On elliptic curves the elements are $32$ bytes
 and the protocol handles millions of items. Faster protocols replace most exponentiations by symmetric
-cryptography, using oblivious transfer (<a href="../garbled-circuits/index.html">Garbled Circuits and Oblivious Transfer</a>) extension to give one side a
+cryptography, using <a href="../garbled-circuits/index.html">Garbled Circuits and Oblivious Transfer</a> extension to give one side a
 pseudorandom function of its items keyed by the other side; and when one set is large and public-ish, as with a
-breach list, the server can publish a Bloom filter (<a href="../bloom-filter/index.html">Bloom Filters</a>) of its blinded items once.
+breach list, the server can publish <a href="../bloom-filter/index.html">Bloom Filters</a> of its blinded items once.
 All of these assume parties who follow the protocol. A party that lies about its set, putting in every phone number,
 can only be stopped by limits outside the cryptography, such as rate limits or signed inputs.</p>
 

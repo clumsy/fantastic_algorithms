@@ -65,9 +65,8 @@ the subset sum closest to the target without going over, for example,
 which is the 0/1 knapsack with equal weights and values. The space,
 $2^{n/2}$ sums, is the limit in practice; Schroeppel and Shamir showed
 how to bring it down to $2^{n/4}$ while keeping the time. When the
-numbers are small integers, the <a
-href="../dynamic-programming/index.html">dynamic programming</a> table
-over sums is faster still.</p>
+numbers are small integers, a table over sums, as in
+<a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>, is faster still.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">subset_sum</span>(xs, target) {

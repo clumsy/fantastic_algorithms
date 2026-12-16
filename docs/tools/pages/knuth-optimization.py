@@ -12,9 +12,7 @@ so each interval only has to try a few. Knuth found it in 1971 for
 <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>, and
 Frances Yao showed in 1980 when it works in general. Merging piles of
 stones, optimal alphabetic codes and breaking a string at given points all
-fit. It is the interval relative of the
-divide and conquer
-optimisation (<a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a>). I like it because a bound that sounds too good to save
+fit. It is the interval relative of <a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a>. I like it because a bound that sounds too good to save
 much, one window per cell, adds up to a whole factor of $n$.</p>
 
 <h3 id="merging-piles">Merging Piles</h3>

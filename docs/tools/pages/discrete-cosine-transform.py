@@ -7,8 +7,8 @@ the H.26x video codecs. It writes a signal of $N$ samples as a sum of $N$ cosine
 $$X_k = \sum_{j=0}^{N-1} x_j \cos\frac{\pi k (2j + 1)}{2N},$$
 and for the smooth signals of photographs and sound, almost all of the energy lands in a few low-frequency
 coefficients. A codec keeps those, rounds the rest coarsely or drops them, and the eye or ear hardly notices. Nasir
-Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one FFT (<a href="../fft/index.html">The Fast Fourier Transform</a>) of the
-same length. I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
+Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one transform of the same length by
+<a href="../fft/index.html">Fast Fourier Transform</a>. I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
 it far better at compression than the Fourier transform it is built from.</p>
 
 <h3 id="what-happens-at-the-edges">What Happens at the Edges</h3>
@@ -94,4 +94,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1109/TASSP.1980.1163351">A Fast Cosine Transform in One and Two Dimensions</a> - Makhoul (1980), IEEE Transactions on Acoustics, Speech, and Signal Processing.</li>',
  '<li><a rel="external" href="https://doi.org/10.1145/103085.103089">The JPEG Still Picture Compression Standard</a> - Wallace (1991), Communications of the ACM.</li>',
 ]
-page('discrete-cosine-transform/index.html', 'The Discrete Cosine Transform', body, 'cores/discrete-cosine-transform.js', demo_js, demo_html, 'dcRun();', further)
+page('discrete-cosine-transform/index.html', 'Discrete Cosine Transform', body, 'cores/discrete-cosine-transform.js', demo_js, demo_html, 'dcRun();', further)

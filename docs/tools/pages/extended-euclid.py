@@ -9,7 +9,7 @@ for: inverses modulo $m$. Euclid's algorithm needs $O(\log \min(a, b))$
 divisions, and keeping track of the coefficients costs nothing more.
 Modular inverses are how RSA computes its private key, and they are the
 step that solves a system of congruences, as
-<a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>
+<a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>
 shows. I'm fond of it because every remainder the algorithm computes is
 already written as a combination of $a$ and $b$; the algorithm only has
 to remember how.</p>
@@ -91,4 +91,4 @@ further = [
  '<li><a rel="external" href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm">Extended Euclidean algorithm</a> - Wikipedia, with the table method and polynomial version.</li>',
  '<li><a href="../pollard-rho/index.html">Pollard\'s Rho</a> - finding factors with gcds of differences.</li>',
 ]
-page('extended-euclid/index.html', 'The Extended Euclidean Algorithm', body, 'cores/extended-euclid.js', demo_js, demo_html, 'euRun();', further)
+page('extended-euclid/index.html', 'Extended Euclidean Algorithm', body, 'cores/extended-euclid.js', demo_js, demo_html, 'euRun();', further)

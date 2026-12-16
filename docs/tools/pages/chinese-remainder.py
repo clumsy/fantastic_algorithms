@@ -89,7 +89,7 @@ divides $r_2 - r_1$, which is the condition above. Dividing (4) through by
 $g$ gives $\frac{m_1}{g} t \equiv \frac{r_2 - r_1}{g} \pmod{\frac{m_2}{g}}$,
 where $m_1 / g$ and $m_2 / g$ are coprime. So $m_1 / g$ has an inverse
 modulo $m_2 / g$, which
-<a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>
+<a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>
 provides, and multiplying
 by it gives $t$. Putting $t$ back into (3) gives $x$. For
 $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$, (4) is $3t \equiv 1 \pmod 5$,
@@ -178,4 +178,4 @@ further = [
  '<li>The Art of Computer Programming, Volume 2, section 4.3.2 - Knuth, modular arithmetic and the mixed-radix conversion.</li>',
  '<li><a rel="external" href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem">Chinese remainder theorem</a> - Wikipedia, with Sunzi\'s problem and the history.</li>',
 ]
-page('chinese-remainder/index.html', 'The Chinese Remainder Theorem', body, 'cores/chinese-remainder.js', demo_js, demo_html, 'crSolve(); crMultiply();', further)
+page('chinese-remainder/index.html', 'Chinese Remainder Theorem', body, 'cores/chinese-remainder.js', demo_js, demo_html, 'crSolve(); crMultiply();', further)

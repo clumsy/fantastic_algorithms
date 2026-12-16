@@ -50,7 +50,7 @@ above or next to it, so that removing it leaves a connected image. The best seam
 ending at one of the three pixels above it:
 $$M[i][j] = e[i][j] + \min(M[i-1][j-1],\ M[i-1][j],\ M[i-1][j+1]).$$
 Fill $M$ row by row, take the smallest entry of the last row, and walk back up through the choices: $O(WH)$ for the whole image, the same
-shape of dynamic program (<a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>) as edit distance. The demo's tests check it against every seam of
+shape of <a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> as edit distance. The demo's tests check it against every seam of
 $300$ small tables:</p>
 <img src="img/table.svg" alt="left: a 5 by 6 grid of pixel energies; right: the table M where each entry is the pixel's energy plus the smallest of the three entries above it; the cheapest seam, with total 10, is traced in red from the bottom-left corner up through the entries 8, 5, 3 and 2" style="display: block; width: 85%; margin: 2em auto;"/>
 

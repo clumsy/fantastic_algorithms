@@ -10,10 +10,10 @@ processing time divided by weight minimises the weighted sum of
 completion times, and James Jackson showed in 1955 that earliest due
 date first minimises the worst lateness. Both rules are one sort and
 both proofs are one swap. Other posts here rest on the same reasoning:
-<a href="../huffman-coding/index.html">Huffman Coding</a>'s "merge the two
-rarest", Johnson's rule (<a href="../johnson-scheduling/index.html">Johnson's Rule for Two-Machine Scheduling</a>)
-for two machines, greedy set cover in <a href="../approximation-algorithms/index.html">Set Cover and Vertex Cover Approximations</a>, and the greedy baseline of
-online matching (<a href="../online-matching/index.html">Online Bipartite Matching by Ranking</a>). I like the
+the "merge the two rarest" of
+<a href="../huffman-coding/index.html">Huffman Coding</a>, <a href="../johnson-scheduling/index.html">Johnson's Rule for Two-Machine Scheduling</a>,
+ greedy set cover in <a href="../approximation-algorithms/index.html">Set Cover and Vertex Cover Approximations</a>, and the greedy baseline of
+<a href="../online-matching/index.html">Online Bipartite Matching by Ranking</a>. I like the
 exchange argument because it turns "this looks right" into a proof that
 fits in two lines.</p>
 
@@ -64,7 +64,7 @@ largest coin first is optimal for euro and US coins, but with coins
 $1$, $3$ and $4$ it pays $6$ as $4 + 1 + 1$ instead of $3 + 3$. A
 denomination of $25$ with $10$ and $1$ fails at $30$: $25$ plus five $1$s
 against three $10$s. The general case needs
-dynamic programming (<a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>).
+<a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>.
 Greedy can still be the right tool when it is not optimal. Greedy set
 cover is within a factor $1 + \ln d$ of the best, and that is about the
 best any fast algorithm can do. Online matching's greedy gets half of

@@ -101,6 +101,6 @@ demo_html = r'''
 </div>'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1109/SFCS.1976.16">Geometric Intersection Problems</a> - Shamos and Hoey (1976).</li>',
- '<li><a href="../simplex/index.html">The Simplex Method</a> - linear programs in any dimension, of which this is the two-variable feasible region.</li>',
+ '<li><a href="../simplex/index.html">Simplex Method</a> - linear programs in any dimension, of which this is the two-variable feasible region.</li>',
 ]
 page('half-plane-intersection/index.html', 'Half-Plane Intersection', body, 'cores/half-plane-intersection.js', demo_js, demo_html, 'hpInit();', further)

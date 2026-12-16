@@ -17,8 +17,7 @@ and Euler tours.</p>
 
 <h3 id="odd-vertices">Odd Vertices</h3>
 <p>Euler's theorem settles the easy case: a connected graph has a closed
-walk using every edge exactly once (an
-Eulerian tour (<a href="../eulerian-tour/index.html">Eulerian Tours</a>)) exactly when
+walk using every edge exactly once (<a href="../eulerian-tour/index.html">Eulerian Tours</a>) exactly when
 every vertex has even degree. Then that tour is the answer, and its
 length is the total weight. Otherwise some edges must be walked twice.
 Walking an edge again is like adding a parallel copy of it, and the walk
@@ -40,8 +39,7 @@ postman walks $ab$ and $cd$ twice, for $16 + 2 = 18$ in all.</p>
 <p>Compute shortest paths between all vertices, here by Floyd-Warshall
 in $O(V^3)$, keeping the next step of each path. Find a minimum weight
 perfect matching of the odd vertices on the complete graph of their
-distances. The weighted blossom
-code (<a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a>) finds maximum weight matchings, so the demo gives each pair the
+distances. <a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a> finds maximum weight matchings, so the demo gives each pair the
 weight $C - d$ for a $C$ larger than the sum of all distances: then a
 perfect matching always outweighs a smaller one, and among perfect
 matchings the lightest wins. Add a copy of each matched pair's shortest
@@ -60,7 +58,7 @@ Node.</p>
 <h3 id="variants">Variants</h3>
 <p>On a directed graph the same idea works with flow instead of
 matching: each vertex with more edges in than out must send its surplus
-along shortest paths to vertices with more out than in, which is a
+along shortest paths to vertices with more out than in, which is a flow problem,
 <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>; a walk exists
 exactly when the graph is strongly connected. With some edges directed
 and some not (the mixed postman), or with each street costing
@@ -120,4 +118,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.4171/dms/6/10">Euler, Mei-Ko Kwan, Königsberg, and a Chinese Postman</a> - Grötschel and Yuan (2012), the history.</li>',
  '<li>Graphic Programming Using Odd or Even Points - Kwan (1960), in Acta Mathematica Sinica 10, translated in Chinese Mathematics 1 (1962).</li>',
 ]
-page('chinese-postman/index.html', 'The Chinese Postman Problem', body, 'cores/chinese-postman.js', demo_js, demo_html, 'cpRun();', further)
+page('chinese-postman/index.html', 'Chinese Postman Problem', body, 'cores/chinese-postman.js', demo_js, demo_html, 'cpRun();', further)

@@ -8,9 +8,8 @@ intersect and where, how far a point is from a segment, and how to sort directio
 <em>dot product</em> $u \cdot v = u_x v_x + u_y v_y$ measures how far $v$ goes along $u$. The
 <em>cross product</em> $u \times v = u_x v_y - u_y v_x$ is the signed area of the parallelogram they span. Both
 use only multiplications and additions, so with integer coordinates every test below is exact, and no
-angle, square root or division is needed until an actual intersection point has to be written down. The
-convex hull (<a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>), polygon area (<a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>) and
-sweep line (<a href="../segment-intersection/index.html">Segment Intersection by Sweep</a>) posts all use these tests. I like them because two
+angle, square root or division is needed until an actual intersection point has to be written down. <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>, <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> and
+<a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> posts all use these tests. I like them because two
 lines of arithmetic replace all the trigonometry, and the special cases that make geometry code fragile come
 out as plain sign checks.</p>
 
@@ -28,8 +27,7 @@ $(u \times v)^2 + (u \cdot v)^2 = |u|^2 |v|^2$.</p>
 <h3 id="left-or-right">Left or Right</h3>
 <p>For three points, $\text{orient}(a, b, c) = (b - a) \times (c - a)$ is positive if $c$ lies left of the
 directed line from $a$ to $b$, negative if right, and zero if the three are collinear. It is twice the
-signed area of triangle $abc$, so summing it around a polygon gives the
-shoelace formula (<a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>). The same sign says whether a path turns left or
+signed area of triangle $abc$, so summing it around a polygon gives <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>. The same sign says whether a path turns left or
 right at $b$, which is the whole test inside the monotone-chain convex hull.</p>
 <p>With integer coordinates the sign is exact as long as the products fit. JavaScript numbers hold integers
 exactly up to $2^{53}$, and $|\text{orient}| \le 2D^2$ for coordinate differences up to $D$, so
@@ -75,7 +73,7 @@ distances.</p>
 <h3 id="sorting-by-angle">Sorting by Angle</h3>
 <p>Sorting directions around a point is the first step of the angular sweep in
 <a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>, of
-Minkowski sums (<a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a>) and of Graham's hull. $\operatorname{atan2}$ works,
+<a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a> and of Graham's hull. $\operatorname{atan2}$ works,
 but it rounds, and two nearly equal angles can come out in either order. The exact comparison splits the
 plane in two halves first: directions with angle in $[0, \pi)$, that is $y > 0$, or $y = 0$ and $x > 0$, come
 before the rest. Within one half, $u$ comes before $v$ exactly when $u \times v > 0$. Comparing across

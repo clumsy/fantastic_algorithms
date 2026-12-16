@@ -126,4 +126,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1016/j.cor.2008.04.004">Polynomial Calculation of the Shapley Value Based on Sampling</a> - Castro, Gómez and Tejada (2009).</li>',
  '<li><a rel="external" href="https://arxiv.org/abs/1705.07874">A Unified Approach to Interpreting Model Predictions</a> - Lundberg and Lee (2017), SHAP.</li>',
 ]
-page('shapley-value/index.html', 'The Shapley Value', body, 'cores/shapley-value.js', demo_js, demo_html, 'shRun();', further)
+page('shapley-value/index.html', 'Shapley Value', body, 'cores/shapley-value.js', demo_js, demo_html, 'shRun();', further)

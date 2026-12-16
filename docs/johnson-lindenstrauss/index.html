@@ -50,7 +50,7 @@ a random matrix, which knows nothing about the points, preserves their geometry 
 <p data-cue="1">Let $A$ be a $k \times d$ matrix of independent normal entries with variance $1/k$. For any fixed vector
 $x$, each coordinate of $Ax$ is a sum of normals, so it is itself normal with variance $|x|^2/k$. Then
 $|Ax|^2 / |x|^2$ is the average of $k$ independent squared standard normals. Its mean is $1$ and its
-standard deviation $\sqrt{2/k}$. The Chernoff method (<a href="../tail-bounds/index.html">Tail Bounds and Amplification</a>), applied to
+standard deviation $\sqrt{2/k}$. <a href="../tail-bounds/index.html">Tail Bounds and Amplification</a>, applied to
 this average, bounds the chance of a relative error beyond $\varepsilon$ by
 $$P\big(\,\big|\,|Ax|^2 - |x|^2\big| &gt; \varepsilon |x|^2\big) \le 2 e^{-k(\varepsilon^2/2 - \varepsilon^3/3)/2}. \tag{1}$$
 The bound falls exponentially in $k$. The demo's code measured the spread directly. Over all pairs of $100$
@@ -80,9 +80,8 @@ $\sqrt{3/k}$ times $+1$, $0$, $-1$ with probabilities $1/6$, $2/3$, $1/6$, which
 demo's sparse matrices matched the Gaussian ones' spread at every $k$ tested, and at the proof's $k$ the
 worst pair moved by $0.18$ and $0.12$.</li>
 <li><em>The fast JL transform</em> (Ailon and Chazelle, 2009): flip signs randomly, apply a Hadamard
-transform, which spreads every vector's mass over all coordinates in $O(d \log d)$ like an
-FFT (<a href="../fft/index.html">The Fast Fourier Transform</a>), and then sample a few coordinates.</li>
-<li><em>Sparse and streaming</em>: the AMS sketch (<a href="../count-sketch/index.html">AMS and Count Sketch</a>) is a projection
+transform, which spreads every vector's mass over all coordinates in $O(d \log d)$ like <a href="../fft/index.html">Fast Fourier Transform</a>, and then sample a few coordinates.</li>
+<li><em>Sparse and streaming</em>: <a href="../count-sketch/index.html">AMS and Count Sketch</a> is a projection
 by random signs onto a few coordinates, kept up to date as a stream goes by. Its estimate of the sum of
 squared frequencies is the squared length of the projected vector.</li>
 </ul>
@@ -196,7 +195,7 @@ jlRun();
 <li><a rel="external" href="https://doi.org/10.1137/060673096">The Fast Johnson-Lindenstrauss Transform and Approximate Nearest Neighbors</a> - Ailon and Chazelle (2009).</li>
 <li><a rel="external" href="https://doi.org/10.1109/FOCS.2017.64">Optimality of the Johnson-Lindenstrauss Lemma</a> - Larsen and Nelson (2017).</li>
 <li class="related"><a href="../minhash/index.html">MinHash and LSH</a> - similarity sketches for sets instead of Euclidean distances.</li>
-<li class="related"><a href="../walsh-hadamard/index.html">The Walsh-Hadamard Transform</a> - the Hadamard transform behind the fast JL transform.</li>
+<li class="related"><a href="../walsh-hadamard/index.html">Walsh-Hadamard Transform</a> - the Hadamard transform behind the fast JL transform.</li>
 </ul>
 
     </div>

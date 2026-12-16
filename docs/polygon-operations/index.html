@@ -33,8 +33,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes three operations on polygons that contest notebooks keep next to the
-shoelace formula (<a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>), each one pass over the edges with cross products:
+<p>This post describes three operations on polygons that contest notebooks keep next to <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, each one pass over the edges with cross products:
 cutting a polygon by a line, finding its centroid, and the area of a union of overlapping polygons. Cutting
 is the step inside clipping a drawing to a window and inside the simple $O(n^2)$ way to intersect
 half-planes. The centroid is the balance point of a flat plate, where a crane would lift it. The union area
@@ -53,7 +52,7 @@ Sutherland and Hodgman's clipping algorithm. A convex polygon stays convex and i
 may fall apart into several pieces, which come back as one polygon joined along the line by edges of zero
 width, so its area is still right. Intersecting $m$ half-planes this way, cutting a large box by each in turn,
 takes $O(m^2)$ time, a simple alternative to the $O(m \log m)$
-angular sweep (<a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>).</p>
+<a href="../half-plane-intersection/index.html">Half-Plane Intersection</a>.</p>
 <img src="img/cut-union.svg" alt="left: a polygon with a deep notch cut by a red directed line, the part above the line shaded as one polygon of two lobes; right: three overlapping polygons with the stretches of their edges that no other polygon covers drawn thick in orange" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="the-centroid">The Centroid</h3>

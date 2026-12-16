@@ -7,8 +7,7 @@ $p$ of a composite number $n$ in about $\sqrt{p}$ steps, using almost no
 memory. Trial division needs about $p$ steps to reach the same factor.
 For a $64$-bit number whose smallest factor has $31$ bits, that is
 tens of thousands of steps instead of two billion divisions. I'm fond
-of it because it factors numbers using the birthday paradox and the
-tortoise and hare (<a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>), and
+of it because it factors numbers using the birthday paradox and <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>, and
 never needs to know $p$.</p>
 
 <h3 id="a-walk-modulo-a-hidden-factor">A Walk Modulo a Hidden Factor</h3>

@@ -107,7 +107,7 @@ demo_html = r'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1145/321694.321699">Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems</a> - Edmonds and Karp (1972), shortest augmenting paths with potentials.</li>',
  '<li><a rel="external" href="https://cp-algorithms.com/graph/min_cost_flow.html">Minimum-cost flow</a> - cp-algorithms, successive shortest paths in code.</li>',
- '<li><a href="../hungarian/index.html">The Hungarian Algorithm</a> - the assignment problem by potentials directly.</li>',
+ '<li><a href="../hungarian/index.html">Hungarian Algorithm</a> - the assignment problem by potentials directly.</li>',
  '<li><a href="../dinic/index.html">Dinic\'s Maximum Flow</a> - the maximum flow, without costs.</li>',
 ]
 page('min-cost-flow/index.html', 'Minimum-Cost Flow', body, 'cores/min-cost-flow.js', demo_js, demo_html, 'mcRun(); mcAssign();', further)

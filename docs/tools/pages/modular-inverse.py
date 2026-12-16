@@ -19,7 +19,7 @@ with elliptic curves. I like it because it pays for one division and
 gets the rest by multiplying.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
-<p>The <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
+<p>The <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the gcd is
 $1$, reducing modulo $m$ leaves $ax \equiv 1$, so $x \bmod m$ is the
 inverse, and if the gcd is larger no inverse exists. That works for any
 modulus in $O(\log m)$ divisions. For a prime $p$, Fermat's little
@@ -136,6 +136,6 @@ demo_html = r'''
 </div>'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1090/S0025-5718-1987-0866113-7">Speeding the Pollard and Elliptic Curve Methods of Factorization</a> - Montgomery (1987), where the trick appears.</li>',
- '<li><a href="../linear-sieve/index.html">The Linear Sieve</a> - another table over 1..n filled in one pass.</li>',
+ '<li><a href="../linear-sieve/index.html">Linear Sieve</a> - another table over 1..n filled in one pass.</li>',
 ]
 page('modular-inverse/index.html', 'Modular Inverses and Montgomery\u2019s Trick', body, 'cores/modular-inverse.js', demo_js, demo_html, 'miRun(); miGrowth();', further)

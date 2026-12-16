@@ -11,9 +11,8 @@ It is most useful the other way round. To count the things that have
 <em>none</em> of several bad properties, it is often easy to count the things that have
 <em>at least</em> a given set of them. The principle then turns those easy counts into
 the hard one. That counts permutations with no fixed point, onto functions, numbers coprime to $m$, and
-colourings of a graph. It is the 2D prefix sum (<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>)
-formula, and its fast version over all subsets is the Möbius transform in
-subset convolution (<a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>). I like it because
+colourings of a graph. It is the 2D formula of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, and its fast version over all subsets is the Möbius transform in
+<a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>. I like it because
 the proof is one line about counting a single element.</p>
 
 <h3 id="each-element-once">Each Element Counted Once</h3>
@@ -39,8 +38,7 @@ $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>
 <li><em>Derangements</em>: permutations of $n$ items with no item left in place. Let property $i$ be
 "$i$ stays put". Fixing any $j$ chosen items leaves $(n - j)!$ permutations, so
 $$D_n = \sum_{j=0}^n (-1)^j \binom nj (n-j)! = n! \sum_{j=0}^n \frac{(-1)^j}{j!},$$
-the nearest integer to $n!/e$. About $37\%$ of random permutations, such as the ones
-Fisher-Yates (<a href="../sattolo/index.html">Fisher-Yates and Sattolo</a>) draws, leave nobody in place, whatever
+the nearest integer to $n!/e$. About $37\%$ of random permutations, such as the ones of <a href="../sattolo/index.html">Fisher-Yates and Sattolo</a>, leave nobody in place, whatever
 $n$ is.</li>
 <li><em>Onto functions</em>: maps from $n$ items to $k$ boxes leaving no box empty.
 With property $i$ "box $i$ is empty",
@@ -53,7 +51,7 @@ so at most $512$ terms. With $N = m$ this is Euler's
 $\varphi(m) = m \prod (1 - 1/p)$.</li>
 <li><em>Coprime pairs</em>: summing over every $d$ instead of every set of primes, the
 sign of $d$ is the Möbius function $\mu(d)$: $(-1)^k$ for a product of $k$
-distinct primes, $0$ if a square divides $d$. <a href="../linear-sieve/index.html">The Linear Sieve</a> computes it for every $d$ up to $N$. The pairs
+distinct primes, $0$ if a square divides $d$. <a href="../linear-sieve/index.html">Linear Sieve</a> computes it for every $d$ up to $N$. The pairs
 $a, b \le N$ with $\gcd(a, b) = 1$ number $\sum_d \mu(d) \lfloor N/d\rfloor^2$.
 Up to $10^6$ they are a share $0.6079271$ of all pairs, matching the limit
 $6/\pi^2$ to $7$ digits.</li>

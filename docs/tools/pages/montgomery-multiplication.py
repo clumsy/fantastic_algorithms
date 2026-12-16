@@ -4,9 +4,8 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes Montgomery multiplication, which computes $a b \bmod n$ without dividing by $n$.
 Public-key cryptography is mostly modular multiplication. A 2048-bit
-<a href="../rsa/index.html">RSA</a> signature or a
-Diffie-Hellman (<a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>) exchange is about $3{,}000$ of them, and each
-Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) round is a full exponentiation. The multiplication
+<a href="../rsa/index.html">RSA</a> signature or <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> is about $3{,}000$ of them, and each
+<a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> round is a full exponentiation. The multiplication
 itself is cheap. Reducing the double-length product modulo $n$ is the slow part, because it needs a
 division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.
 Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
@@ -67,7 +66,7 @@ runs on $1{,}024$ to $4{,}096$ bits REDC was anywhere from $0.6$ to $1.7$ times 
 <li><em>Constant time</em>: the final conditional subtraction leaks timing. Constant-time code
 subtracts always and selects the result with a mask, or keeps values below $2n$ and skips it.</li>
 <li><em>Odd moduli only</em>: RSA moduli and the primes of Diffie-Hellman and elliptic curves are all
-odd. Even moduli are split into a power of two and an odd part, combined with <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>.</li>
+odd. Even moduli are split into a power of two and an odd part, combined with <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>.</li>
 </ul>
 <p>The demo's code was checked on $4{,}800$ products with random moduli of $3$ to $2{,}048$ bits, on $300$
 exponentiations, and on every product modulo each odd number below $200$. Miller-Rabin rebuilt

@@ -11,8 +11,7 @@ as happy as with their own house, no group could do better by trading
 only among themselves, and nobody can gain by misreporting what they
 want. Abdulkadiroğlu and Sönmez adapted it to assigning school places, and
 Roth, Sönmez and Ünver to kidney exchange, where patients with willing
-but incompatible donors swap donors around a cycle. It complements the
-Gale-Shapley algorithm (<a href="../gale-shapley/index.html">Gale-Shapley Stable Matching</a>): that
+but incompatible donors swap donors around a cycle. It complements <a href="../gale-shapley/index.html">Gale-Shapley Stable Matching</a>: that
 one matches two sides with preferences over each other, while TTC
 reallocates goods that agents already own. I like it because every round
 is just "follow the arrows until they loop".</p>

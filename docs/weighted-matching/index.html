@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Maximum Weight Matching (Weighted Blossom)</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../hungarian/index.html">The Hungarian Algorithm</a>, for prices on vertices; <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>, for the search and blossom shrinking it reuses. Leads to: <a href="../b-matching/index.html">b-Matching</a>, <a href="../chinese-postman/index.html">The Chinese Postman Problem</a>. <a href="../reading-paths.html#weighted-matching">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../hungarian/index.html">Hungarian Algorithm</a>, for prices on vertices; <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>, for the search and blossom shrinking it reuses. Leads to: <a href="../b-matching/index.html">b-Matching</a>, <a href="../chinese-postman/index.html">Chinese Postman Problem</a>. <a href="../reading-paths.html#weighted-matching">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -37,9 +37,8 @@ MathJax = {
 weight matching in a general graph: every edge has a weight, and the
 goal is a set of edges, no two sharing a vertex, of the largest total
 weight. In a bipartite graph this is the assignment problem, solved by
-<a href="../hungarian/index.html">The Hungarian Algorithm</a>; in a
-general graph odd cycles get in the way, as they do for the
-unweighted blossom algorithm (<a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>). Edmonds
+<a href="../hungarian/index.html">Hungarian Algorithm</a>; in a
+general graph odd cycles get in the way, as they do for <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>. Edmonds
 solved it in 1965, in the same year as the unweighted case, by describing
 the matching polytope exactly and running a primal-dual method over it.
 Pairing players by skill, decoding errors in surface-code quantum
@@ -351,9 +350,9 @@ wmRun();
 <li><a rel="external" href="https://doi.org/10.6028/jres.069B.013">Maximum Matching and a Polyhedron with 0,1-Vertices</a> - Edmonds (1965), the weighted algorithm and the odd-set constraints.</li>
 <li><a rel="external" href="https://doi.org/10.1145/6462.6502">Efficient Algorithms for Finding Maximum Matching in Graphs</a> - Galil (1986), a survey of the weighted and unweighted algorithms.</li>
 <li class="related"><a href="../auction-algorithm/index.html">Bertsekas' Auction Algorithm</a> - another price-based method, for bipartite graphs.</li>
-<li class="related"><a href="../simplex/index.html">The Simplex Method</a> - the linear program and dual behind the prices.</li>
+<li class="related"><a href="../simplex/index.html">Simplex Method</a> - the linear program and dual behind the prices.</li>
 <li class="related"><a href="../b-matching/index.html">b-Matching</a> - matching with capacities, reduced to this one by a gadget.</li>
-<li class="related"><a href="../chinese-postman/index.html">The Chinese Postman Problem</a> - an application: pairing odd vertices for the postman.</li>
+<li class="related"><a href="../chinese-postman/index.html">Chinese Postman Problem</a> - an application: pairing odd vertices for the postman.</li>
 </ul>
 
     </div>

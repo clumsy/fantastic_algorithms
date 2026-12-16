@@ -131,7 +131,7 @@ demo_html = r'''
 </div>'''
 further = [
  '<li><a href="../largest-rectangle/index.html">Largest Rectangle in a Histogram</a> - the stack on one histogram, step by step.</li>',
- '<li><a href="../monotonic-queue/index.html">The Monotonic Queue</a> - the same discarding of useless values, over a sliding window.</li>',
+ '<li><a href="../monotonic-queue/index.html">Monotonic Queue</a> - the same discarding of useless values, over a sliding window.</li>',
  '<li><a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> - another sweep that turns a 2D question into 1D ones.</li>',
 ]
-page('histogram-method/index.html', 'The Histogram Method', body, 'cores/histogram-method.js', demo_js, demo_html, 'hmRandom(); hmGrowth();', further)
+page('histogram-method/index.html', 'Histogram Method', body, 'cores/histogram-method.js', demo_js, demo_html, 'hmRandom(); hmGrowth();', further)

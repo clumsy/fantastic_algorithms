@@ -88,4 +88,4 @@ further = [
  '<li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/blob/main/content/geometry/LineHullIntersection.h">LineHullIntersection.h</a> - the KTH contest notebook\'s extrVertex and lineHull, which this code follows.</li>',
  '<li><a rel="external" href="https://doi.org/10.1145/7531.24036">Intersection of Convex Objects in Two and Three Dimensions</a> - Chazelle and Dobkin (1987), Journal of the ACM: logarithmic-time tests on convex polygons.</li>',
 ]
-page('line-convex-polygon/index.html', 'A Line Through a Convex Polygon in O(log n)', body, 'cores/line-convex-polygon.js', demo_js, demo_html, 'lhInit();', further)
+page('line-convex-polygon/index.html', 'Line Through a Convex Polygon in O(log n)', body, 'cores/line-convex-polygon.js', demo_js, demo_html, 'lhInit();', further)

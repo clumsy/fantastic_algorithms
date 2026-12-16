@@ -106,7 +106,7 @@ in the same order and keeps identical counts, so nothing is sent about
 the statistics, and the code follows changes in the data. The price is
 paid while it learns: on a short text the early symbols are coded with
 poor estimates, which costs about as much as sending a table would. The counts
-live in a Fenwick tree (<a href="../fenwick-tree/index.html">Fenwick Trees</a>), which
+live in <a href="../fenwick-tree/index.html">Fenwick Trees</a>, which
 Peter Fenwick designed in 1994 for exactly this: prefix sums for the
 cumulative range and a descent to find the symbol for a target, both
 $O(\log n)$ for $n$ symbols. Halving every count when the total nears

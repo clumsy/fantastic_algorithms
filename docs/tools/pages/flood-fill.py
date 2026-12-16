@@ -4,7 +4,7 @@ body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>This post describes flood fill, the paint bucket of every drawing program: recolour the connected region of same-coloured pixels around a
 clicked pixel. It is graph search on the grid of pixels, with each pixel joined to its four or eight neighbours, so it is
-breadth-first or depth-first search (<a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a>) in disguise; the scanline variant makes it fast by filling whole runs of a
+<a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a> in disguise; the scanline variant makes it fast by filling whole runs of a
 row at once, and labelling all regions at once turns it into connected components. The same algorithm counts islands on a map, finds the
 cells of a game board a move reaches, segments objects in a binary image, and selects regions with the magic wand. I like it because the
 textbook version, a recursive function of four lines, is exactly the one that crashes on a large image, and the fix teaches how to turn recursion

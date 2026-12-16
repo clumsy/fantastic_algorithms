@@ -45,9 +45,7 @@ sample of the same size, scaled up, gave $33\%$. Szegedy proved that
 no other scheme with $k$ items does better than priority sampling with
 $k + 1$.</p>
 <p>In a stream, keep the $k + 1$ highest priorities in a min-heap; the
-smallest of them is $\tau$. That is the same shape of algorithm as <a
-href="../weighted-reservoir/index.html">weighted reservoir
-sampling</a>, with a different key and an estimator attached.</p>
+smallest of them is $\tau$. That is the same shape of algorithm as <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>, with a different key and an estimator attached.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>priority_sample(stream, k) {

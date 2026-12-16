@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>White, Pink and Brown Noise</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../fft/index.html">The Fast Fourier Transform</a>, for the power spectrum and spectral synthesis. Leads to: <a href="../poisson-disk/index.html">Poisson Disk Sampling</a>, <a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a>. <a href="../reading-paths.html#coloured-noise">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../fft/index.html">Fast Fourier Transform</a>, for the power spectrum and spectral synthesis. Leads to: <a href="../poisson-disk/index.html">Poisson Disk Sampling</a>, <a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a>. <a href="../reading-paths.html#coloured-noise">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -42,8 +42,8 @@ except brown, which is named after Robert Brown, who watched pollen
 grains jiggle in 1827. Pink noise turns up in electronics, heartbeats,
 river levels and, as Richard Voss and John Clarke found in 1975, the
 loudness and pitch of music. Audio engineers test speakers with it, and
-fractal noise (<a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a>) and
-diamond-square (<a href="../diamond-square/index.html">Diamond-Square Terrain</a>) terrain are
+<a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a> and
+<a href="../diamond-square/index.html">Diamond-Square Terrain</a> are
 its two-dimensional relatives. I like it because one number, the slope of
 a line in a log-log plot, says how a random signal will look and
 sound.</p>
@@ -52,7 +52,7 @@ sound.</p>
 <p data-cue="0">Listen to rain, surf and a radio between stations and you hear the same idea with different weights. Noise can be split into slow and fast wiggles, and its colour is how the power is shared between them. White gives every frequency the same, brown piles it on the slow ones because each sample is the last one plus a random step, and pink shares it equally per octave, which is what so many natural signals do.</p>
 
 <h3 id="the-spectrum-as-a-fingerprint">The Spectrum as a Fingerprint</h3>
-<p>Take the Fourier transform (<a href="../fft/index.html">The Fast Fourier Transform</a>) of a stretch
+<p>Take <a href="../fft/index.html">Fast Fourier Transform</a> of a stretch
 of noise and square the magnitudes: the <em>power spectrum</em> $P(f)$. For
 each colour it follows a power law $P(f) \propto 1/f^\beta$, a straight
 line of slope $-\beta$ on log-log axes:</p>
@@ -80,7 +80,7 @@ multiplies each frequency component by about $1/(2\pi f)$, because
 summing is integration, so the power falls as $1/f^2$. As a walk it
 spreads like $\sqrt n$: after $100$ steps its standard deviation is $10$,
 after $400$ it is $20$. That is the same $\sqrt n$ as in
-Monte Carlo (<a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a>) errors, for the same
+<a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a>, for the same
 reason, because variances of independent steps add. A pure sum wanders off
 without bound, so audio uses a leaky integrator, $y_t = a\,y_{t-1} + w_t$
 with $a$ just below $1$. It is brown above a corner frequency of about
@@ -116,8 +116,7 @@ Brownian motion</em>, as Benoit Mandelbrot and John Van Ness defined it in
 by about $d^H$. Brown noise is $H = 1/2$. Rougher terrain has smaller $H$
 and smoother terrain larger, which is what the gain of fractal noise and
 the roughness of diamond-square control. At the other end, the blue
-spectrum, no low frequencies, is why Poisson-disk (<a href="../poisson-disk/index.html">Poisson Disk Sampling</a>)
-sample points look evenly spread without looking regular. The same
+spectrum, no low frequencies, is why the points of <a href="../poisson-disk/index.html">Poisson Disk Sampling</a> look evenly spread without looking regular. The same
 property makes blue-noise dithering, which spreads quantisation error into
 high frequencies where the eye barely sees it.</p>
 

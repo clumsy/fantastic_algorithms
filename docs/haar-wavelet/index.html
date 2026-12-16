@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>The Haar Wavelet Transform</title>
+    <title>Haar Wavelet Transform</title>
     <link rel="stylesheet" href="../style.css" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
@@ -28,15 +28,14 @@ MathJax = {
       <nav class="home"><a href="../index.html">← All posts</a></nav>
       <div id="content">
 <article>
-    <h1>The Haar Wavelet Transform</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../discrete-cosine-transform/index.html">The Discrete Cosine Transform</a>, for an orthonormal transform for compression, and what it does at edges. <a href="../reading-paths.html#haar-wavelet">Reading paths →</a></p><!-- /reading -->
+    <h1>Haar Wavelet Transform</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../discrete-cosine-transform/index.html">Discrete Cosine Transform</a>, for an orthonormal transform for compression, and what it does at edges. <a href="../reading-paths.html#haar-wavelet">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the Haar wavelet transform, the simplest wavelet transform and the oldest, from Alfréd Haar's
 1910 paper. It replaces each pair of samples by their average and their difference, then does the same to the
-averages, and so on, until one number, the overall average, is left beside differences at every scale. Where the
-cosine transform (<a href="../discrete-cosine-transform/index.html">The Discrete Cosine Transform</a>) describes a signal by frequencies that span the
+averages, and so on, until one number, the overall average, is left beside differences at every scale. Where <a href="../discrete-cosine-transform/index.html">Discrete Cosine Transform</a> describes a signal by frequencies that span the
 whole block, a Haar coefficient describes one place at one scale, so a sudden jump touches only the few coefficients
 whose places contain it. That makes it good for signals with edges: the FBI compresses fingerprints with wavelets,
 JPEG 2000 uses a smoother relative, and thresholding wavelet coefficients removes noise without blurring edges. It takes
@@ -197,7 +196,7 @@ hwNew();
 <li><a rel="external" href="https://doi.org/10.1007/BF01456326">Zur Theorie der orthogonalen Funktionensysteme</a> - Haar (1910), Mathematische Annalen.</li>
 <li><a rel="external" href="https://doi.org/10.1093/biomet/81.3.425">Ideal Spatial Adaptation by Wavelet Shrinkage</a> - Donoho and Johnstone (1994), Biometrika.</li>
 <li><a rel="external" href="https://doi.org/10.1002/cpa.3160410705">Orthonormal Bases of Compactly Supported Wavelets</a> - Daubechies (1988), Communications on Pure and Applied Mathematics.</li>
-<li class="related"><a href="../walsh-hadamard/index.html">The Walsh-Hadamard Transform</a> - the same sums and differences, applied to every pair at every level.</li>
+<li class="related"><a href="../walsh-hadamard/index.html">Walsh-Hadamard Transform</a> - the same sums and differences, applied to every pair at every level.</li>
 </ul>
 
     </div>

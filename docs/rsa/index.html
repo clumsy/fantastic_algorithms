@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>RSA</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>, for finding the primes; <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>, for decryption in half-size pieces. Leads to: <a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a>. <a href="../reading-paths.html#rsa">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a>, for finding the primes; <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>, for decryption in half-size pieces. Leads to: <a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a>. <a href="../reading-paths.html#rsa">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -51,11 +51,10 @@ timing attacks.</p>
 <p data-cue="0">Multiply two large secret primes. Raising a number to a public power modulo the product scrambles it; raising the result to a second, secret power unscrambles it, because the two powers multiply to one more than a multiple of the cycle length that numbers modulo the product go around. Computing that cycle length needs the two primes, and recovering them from the product is a factoring problem nobody can solve at this size. The bare scheme leaks patterns, so the message is first mixed with randomness in a way that is checked on the way out.</p>
 
 <h3 id="keys">Keys</h3>
-<p>Pick two large random primes $p$ and $q$, with the
-Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) test, and let
+<p>Pick two large random primes $p$ and $q$, with <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a>, and let
 $n = pq$. Take $e = 65537$ and compute
 $d = e^{-1} \bmod \lambda(n)$, where $\lambda(n) = \operatorname{lcm}(p - 1, q - 1)$,
-by <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
+by <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
 It works because $d$ was chosen as the inverse of $e$ modulo $\lambda(n)$, so
 $$ed = 1 + k\lambda(n) \quad \text{for some integer } k. \tag{1}$$
 For $m$ coprime to $n$, $m^{\lambda(n)} \equiv 1$ modulo both $p$ and $q$, since $\lambda(n)$ is a multiple of
@@ -66,15 +65,14 @@ factor with $n$ too, prime by prime. A toy example:</p>
 <p>Knowing $\lambda(n)$ or $d$ is as hard as factoring $n$; the largest
 RSA modulus factored publicly has $829$ bits (RSA-250, in 2020), and
 $2048$-bit keys are the minimum in use today. Shor's algorithm on a large
-quantum computer would factor them, which is the reason for the
-hash-based (<a href="../lamport-signatures/index.html">Lamport and Merkle Signatures</a>) and other
+quantum computer would factor them, which is the reason for <a href="../lamport-signatures/index.html">Lamport and Merkle Signatures</a> and other
 post-quantum schemes.</p>
 
 <h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
 <p data-cue="1">Decryption can work modulo $p$ and $q$ separately, with exponents
 $d_p = d \bmod (p-1)$ and $d_q = d \bmod (q-1)$, on numbers half the size,
 and the two results $m_1, m_2$ are recombined by Garner's formula
-$m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>.
+$m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>.
 Each half-size exponentiation costs about an eighth as much, so the whole
 is about four times faster in theory; the demo's BigInt code measured
 $2.9$ times on $2048$-bit keys. The same split, done carelessly, is

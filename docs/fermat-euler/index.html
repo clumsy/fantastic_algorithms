@@ -29,7 +29,7 @@ MathJax = {
       <div id="content">
 <article>
     <h1>Fermat's Little Theorem and Euler's Theorem</h1>
-    <!-- reading --><p class="reading-order">Read first: <a href="../binary-exponentiation/index.html">Binary Exponentiation</a>, for the square and multiply that makes the powers cheap. Leads to: <a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>, <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, <a href="../square-roots-mod-p/index.html">Square Roots Modulo a Prime</a>. <a href="../reading-paths.html#fermat-euler">Reading paths →</a></p><!-- /reading -->
+    <!-- reading --><p class="reading-order">Read first: <a href="../binary-exponentiation/index.html">Binary Exponentiation</a>, for the square and multiply that makes the powers cheap. Leads to: <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a>, <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, <a href="../square-roots-mod-p/index.html">Square Roots Modulo a Prime</a>. <a href="../reading-paths.html#fermat-euler">Reading paths →</a></p><!-- /reading -->
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
@@ -41,9 +41,7 @@ proved it in 1736 and generalised it in 1763 with the function
 $\varphi$ that now bears his name. Together with
 <a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
 they are the arithmetic behind much of the cryptography and number
-theory on this site. Modular
-inverses (<a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>) are $a^{p-2}$, the Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>)
-test starts from Fermat's congruence, RSA decrypts because of Euler's,
+theory on this site. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> are $a^{p-2}$, <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> starts from Fermat's congruence, RSA decrypts because of Euler's,
 and Shamir's secret sharing and X25519 divide by the same trick. I like
 the theorem because its proof is a single observation about multiplying
 every residue by $a$.</p>
@@ -83,8 +81,7 @@ $2$ groups of $3$. With $4$ beads, which is not prime, the alternating string co
 back after $2$ steps, and the $14$ strings do not split evenly:</p>
 <img src="img/necklaces.svg" alt="left: with 3 beads in 2 colours, the 6 two-colour strings form 2 rotation groups of exactly 3, and the 2 one-colour strings are set aside; right: with 4 beads, the 14 two-colour strings form groups of 4, 4, 4 and 2, because the alternating string repeats after 2 rotations, so 4 does not divide 14" style="display: block; width: 90%; margin: 2em auto;"/>
 <p>Dividing by $a$ gives $a^{p-1} \equiv 1$ when $p$ does not divide $a$. Counting
-the groups instead of the strings is Burnside's
-lemma (<a href="../burnside/index.html">Burnside’s Lemma and Pólya Counting</a>): there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
+the groups instead of the strings is <a href="../burnside/index.html">Burnside’s Lemma and Pólya Counting</a>: there are $(a^p - a)/p + a$ necklaces of $p$ beads in $a$ colours.</p>
 
 <h3 id="adding-up-phi">Adding Up φ</h3>
 <p>Euler's function has a property that a row of fractions makes plain:

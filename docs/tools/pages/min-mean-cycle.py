@@ -81,6 +81,6 @@ demo_html = r'''
 </div>'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1016/0012-365X(78)90011-0">A Characterization of the Minimum Cycle Mean in a Digraph</a> - Karp (1978), the theorem and the algorithm.</li>',
- '<li><a href="../hungarian/index.html">The Hungarian Algorithm</a> - another place where shifting all weights by a constant changes nothing.</li>',
+ '<li><a href="../hungarian/index.html">Hungarian Algorithm</a> - another place where shifting all weights by a constant changes nothing.</li>',
 ]
 page('min-mean-cycle/index.html', "Karp's Minimum Mean Cycle", body, 'cores/min-mean-cycle.js', demo_js, demo_html, 'mmRun();', further)

@@ -13,7 +13,7 @@ Gordon, Salmond and Smith introduced the bootstrap filter in 1993, and
 the method now runs robot localisation (Monte Carlo localisation),
 object tracking in video and inference in nonlinear time series. I like
 it because it is
-Monte Carlo (<a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>) sampling
+<a href="../metropolis-hastings/index.html">Metropolis-Hastings</a> sampling
 that keeps up with time: simulate, compare with what was seen, keep the
 plausible simulations.</p>
 
@@ -147,4 +147,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1049/ip-f-2.1993.0015">Novel Approach to Nonlinear/Non-Gaussian Bayesian State Estimation</a> - Gordon, Salmond and Smith (1993).</li>',
  '<li>Probabilistic Robotics - Thrun, Burgard and Fox (2005), with Monte Carlo localisation.</li>',
 ]
-page('particle-filter/index.html', 'The Particle Filter', body, 'cores/particle-filter.js', demo_js, demo_html, 'pfReset();', further)
+page('particle-filter/index.html', 'Particle Filter', body, 'cores/particle-filter.js', demo_js, demo_html, 'pfReset();', further)

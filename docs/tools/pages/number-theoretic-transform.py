@@ -2,7 +2,7 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the number-theoretic transform (NTT), <a href="../fft/index.html">The Fast Fourier Transform</a>
+<p>This post describes the number-theoretic transform (NTT), <a href="../fft/index.html">Fast Fourier Transform</a>
 done in arithmetic modulo a prime instead of with complex numbers, and the polynomial algorithms built on it: exact
 multiplication, power-series inverses by Newton's method, and division with remainder. The FFT multiplies polynomials
 in $O(n \log n)$, but its floating-point roots of unity round, and products of large coefficients come out wrong in the
@@ -39,7 +39,7 @@ series, and from them fast counting of partitions, graphs and trees.</p>
 <p>A product modulo a prime that does not have the right form, or an exact product of integers, needs more. The coefficients
 of a product of two length-$n$ polynomials with entries below $M$ are below $n M^2$, which for $n = 10^5$ and $M = 10^9$ is about
 $2^{77}$. Compute the product modulo three NTT primes, $998{,}244{,}353$, $167{,}772{,}161$ and $469{,}762{,}049$, whose product is
-about $2^{88}$, and rebuild each coefficient with <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>.
+about $2^{88}$, and rebuild each coefficient with <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>.
 The demo's code does this for polynomials of $2{,}000$ terms with coefficients up to a million and checks the results
 against exact sums.</p>
 
@@ -93,4 +93,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1017/CBO9781139856065">Modern Computer Algebra</a> - von zur Gathen and Gerhard (third edition, 2013), chapters 8 and 9 on fast multiplication and Newton iteration.</li>',
  '<li><a rel="external" href="https://cp-algorithms.com/algebra/fft.html">Fast Fourier Transform</a> and <a rel="external" href="https://cp-algorithms.com/algebra/polynomial.html">Operations on Polynomials and Series</a> - cp-algorithms (e-maxx).</li>',
 ]
-page('number-theoretic-transform/index.html', 'The Number-Theoretic Transform', body, 'cores/number-theoretic-transform.js', demo_js, demo_html, 'ntRun();', further)
+page('number-theoretic-transform/index.html', 'Number-Theoretic Transform', body, 'cores/number-theoretic-transform.js', demo_js, demo_html, 'ntRun();', further)

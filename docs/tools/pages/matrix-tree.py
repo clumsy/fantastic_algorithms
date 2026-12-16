@@ -123,4 +123,4 @@ further = [
  '<li><a rel="external" href="https://doi.org/10.1002/andp.18471481202">Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird</a> - Kirchhoff (1847).</li>',
  '<li><a rel="external" href="https://doi.org/10.1017/S030500410002449X">The Dissection of Equilateral Triangles into Equilateral Triangles</a> - Tutte (1948), with the directed version.</li>',
 ]
-page('matrix-tree/index.html', 'The Matrix-Tree Theorem', body, 'cores/matrix-tree.js', demo_js, demo_html, 'mtRun();', further)
+page('matrix-tree/index.html', 'Matrix-Tree Theorem', body, 'cores/matrix-tree.js', demo_js, demo_html, 'mtRun();', further)

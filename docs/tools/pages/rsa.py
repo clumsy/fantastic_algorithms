@@ -17,11 +17,10 @@ learning: real RSA needs constant-time arithmetic and blinding against
 timing attacks.</p>
 
 <h3 id="keys">Keys</h3>
-<p>Pick two large random primes $p$ and $q$, with the
-Miller-Rabin (<a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a>) test, and let
+<p>Pick two large random primes $p$ and $q$, with <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a>, and let
 $n = pq$. Take $e = 65537$ and compute
 $d = e^{-1} \bmod \lambda(n)$, where $\lambda(n) = \operatorname{lcm}(p - 1, q - 1)$,
-by <a href="../extended-euclid/index.html">The Extended Euclidean Algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
+by <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
 It works because $d$ was chosen as the inverse of $e$ modulo $\lambda(n)$, so
 $$ed = 1 + k\lambda(n) \quad \text{for some integer } k. \tag{1}$$
 For $m$ coprime to $n$, $m^{\lambda(n)} \equiv 1$ modulo both $p$ and $q$, since $\lambda(n)$ is a multiple of
@@ -32,15 +31,14 @@ factor with $n$ too, prime by prime. A toy example:</p>
 <p>Knowing $\lambda(n)$ or $d$ is as hard as factoring $n$; the largest
 RSA modulus factored publicly has $829$ bits (RSA-250, in 2020), and
 $2048$-bit keys are the minimum in use today. Shor's algorithm on a large
-quantum computer would factor them, which is the reason for the
-hash-based (<a href="../lamport-signatures/index.html">Lamport and Merkle Signatures</a>) and other
+quantum computer would factor them, which is the reason for <a href="../lamport-signatures/index.html">Lamport and Merkle Signatures</a> and other
 post-quantum schemes.</p>
 
 <h3 id="the-chinese-remainder-theorem">The Chinese Remainder Theorem</h3>
 <p>Decryption can work modulo $p$ and $q$ separately, with exponents
 $d_p = d \bmod (p-1)$ and $d_q = d \bmod (q-1)$, on numbers half the size,
 and the two results $m_1, m_2$ are recombined by Garner's formula
-$m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, <a href="../chinese-remainder/index.html">The Chinese Remainder Theorem</a>.
+$m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>.
 Each half-size exponentiation costs about an eighth as much, so the whole
 is about four times faster in theory; the demo's BigInt code measured
 $2.9$ times on $2048$-bit keys. The same split, done carelessly, is

@@ -175,7 +175,7 @@ demo_html = r'''
 </div>'''
 further = [
  '<li><a rel="external" href="https://doi.org/10.1090/S0025-5718-69-99647-1">Calculation of Gauss Quadrature Rules</a> - Golub and Welsch (1969), the points and weights as an eigenvalue problem.</li>',
- '<li><a href="../fft/index.html">The Fast Fourier Transform</a> - another place where the roots of a polynomial are the right points to sample.</li>',
+ '<li><a href="../fft/index.html">Fast Fourier Transform</a> - another place where the roots of a polynomial are the right points to sample.</li>',
  '<li><a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a> - Gauss\'s other algorithm on this site.</li>',
 ]
 page('gaussian-quadrature/index.html', 'Gaussian Quadrature', body, 'cores/gaussian-quadrature.js', demo_js, demo_html, 'gqInit();', further)

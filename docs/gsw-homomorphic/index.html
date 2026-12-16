@@ -35,7 +35,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes the GSW scheme of Gentry, Sahai and Waters (2013), which multiplies encrypted bits as well
 as adding them. <a href="../learning-with-errors/index.html">Learning with Errors and Homomorphic Encryption</a> could only add, and
-Paillier (<a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a>) likewise: with both operations a ciphertext can go through any Boolean
+<a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a> likewise: with both operations a ciphertext can go through any Boolean
 circuit, so a server can run any program on data it cannot read. GSW is the simplest scheme in which that works, and
 its descendants, FHEW and TFHE, evaluate a single encrypted gate in milliseconds and are used to sort, search and
 run small neural networks on encrypted inputs. I like it because the multiplication is nothing more than writing
@@ -49,8 +49,7 @@ one ciphertext in binary and multiplying matrices, and the reason it works fits 
 are $1, 2, 4, \dots, 2^{\ell - 1}$ times each unit vector, $N = (n + 1)\ell$ rows for a modulus $q = 2^\ell$. A ciphertext of a
 bit $\mu$ is an $N \times (n + 1)$ matrix $C$ with
 $$C v = \mu\, G v + e \pmod q$$
-for a small error vector $e$. To encrypt, add up random subsets of the public key's
-LWE samples (<a href="../learning-with-errors/index.html">Learning with Errors and Homomorphic Encryption</a>), whose rows satisfy $A v \approx 0$, and add $\mu G$. To decrypt,
+for a small error vector $e$. To encrypt, add up random subsets of the public key's samples from <a href="../learning-with-errors/index.html">Learning with Errors and Homomorphic Encryption</a>, whose rows satisfy $A v \approx 0$, and add $\mu G$. To decrypt,
 look at the row where $G v$ is $2^{\ell - 2} = q/4$: it holds about $q/4$ for a $1$ and about $0$ for a $0$.</p>
 <p data-cue="1">The gadget has an inverse of sorts. For any matrix $C$, let $G^{-1}(C)$ be the $N \times N$ matrix of the binary digits of
 $C$'s entries. Then $G^{-1}(C)\, G = C$, and $G^{-1}(C)$ has entries $0$ and $1$ only, which is what keeps errors small.</p>

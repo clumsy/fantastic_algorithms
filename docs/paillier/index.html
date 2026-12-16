@@ -84,13 +84,13 @@ homomorphic scheme, built on lattices instead of factoring, which pays for it wi
 <p>Textbook <a href="../rsa/index.html">RSA</a> is homomorphic too, for multiplication:
 $m_1^e \cdot m_2^e = (m_1 m_2)^e$. But it is deterministic, and that same property makes it malleable, which is
 why real RSA encryption pads the message with OAEP and loses the homomorphism. ElGamal encryption in a group
-where Diffie-Hellman (<a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>) is hard is randomized and multiplicatively
+where <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> is hard is randomized and multiplicatively
 homomorphic. Putting the message in the exponent, $g^m$, turns that into addition, but decryption then needs a
 discrete logarithm and only works for small sums, which is enough for counting votes. Paillier adds in full
 size and decrypts directly.</p>
 <p>Homomorphic encryption is not the only way to add numbers no one sees.
 Secret sharing also adds. In additive sharing, the simplest relative of
-Shamir's scheme (<a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>), every party splits its number into random
+<a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a>, every party splits its number into random
 shares that sum to it and hands one to each of the others; the parties add up the shares they hold,
 and the totals add up to the sum of all the numbers. That needs no keys but several parties who do not collude.
 Paillier needs one key holder who does not collude with the server.</p>

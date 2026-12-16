@@ -54,7 +54,7 @@ the range as well as the sum:</p>
 <p>The divide and conquer that Bentley's column described first splits the array in half. The best run lies in
 the left half, in the right half, or crosses the middle, and the crossing one is the best suffix of the left half
 plus the best prefix of the right, found in linear time, so the whole takes $O(n \log n)$. It is slower, but it
-combines: a segment tree (<a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a>) that stores for each node its total, best prefix, best
+combines: <a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a> that stores for each node its total, best prefix, best
 suffix and best run answers the question for any range of the array, under updates, in $O(\log n)$.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
@@ -73,7 +73,7 @@ previous low:</p>
 the wrapping run's sum is the total minus that complement, so the best wrapping run is the total minus the
 <em>worst</em> non-wrapping run, another Kadane scan on the negated array. The one exception is when every number is
 negative, and the complement would be the whole array.</p>
-<p>With a minimum length $L$, use prefix sums (<a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>) $P$: the best run ending at
+<p>With a minimum length $L$, use <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a> $P$: the best run ending at
 $r$ is $P_r - \min_{l \le r - L} P_l$, and the minimum can be carried along as $r$ grows. With a maximum length
 instead, the minimum is over a sliding window, which a monotonic queue maintains in $O(1)$ per step.</p>
 <p>In two dimensions, fix the top and bottom rows of the rectangle, add up each column between them, and run
@@ -213,7 +213,7 @@ kdRun();
 <ul>
 <li><a rel="external" href="https://doi.org/10.1145/358234.381162">Programming Pearls: Algorithm Design Techniques</a> - Bentley (1984), Communications of the ACM: the problem's history from cubic to linear.</li>
 <li><a rel="external" href="https://naverniouk.com/tools/">Igor Naverniouk's code archive</a> - maximumSum() in library.cpp.</li>
-<li class="related"><a href="../histogram-method/index.html">The Histogram Method</a> - the largest rectangle of ones, another best-rectangle problem.</li>
+<li class="related"><a href="../histogram-method/index.html">Histogram Method</a> - the largest rectangle of ones, another best-rectangle problem.</li>
 </ul>
 
     </div>

@@ -35,7 +35,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes how to take square roots modulo an odd prime $p$: given $a$, find $x$ with
 $x^2 \equiv a \pmod p$, or show that there is none. Half of the nonzero residues have two roots and the
-other half have none, and Fermat's little theorem (<a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a>) tells them apart
+other half have none, and <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a> tells them apart
 with one exponentiation. When $p \equiv 3 \pmod 4$, the root is a single power of $a$. For the other primes,
 Alberto Tonelli's method of 1891, rediscovered by Daniel Shanks in 1973, and Michele Cipolla's of 1903 take
 $O(\log p)$ multiplications for most primes and $O(\log^2 p)$ at worst. Square roots modulo a prime recover an elliptic-curve point from its
@@ -53,7 +53,7 @@ squares, the <em>quadratic residues</em>. <em>Euler's criterion</em> tells them 
 $a^{(p-1)/2} \equiv 1$ for a square and $-1$ for a non-square. For a square $a = x^2$ that is $x^{p-1} \equiv 1$,
 Fermat's theorem. The $(p - 1)/2$ squares are also all the roots of $y^{(p-1)/2} - 1$, which has no other roots,
 so the non-squares give $-1$, the only other square root of $1$. The value is the <em>Legendre symbol</em>
-$(a \mid p)$. The Fermat post (<a href="../fermat-euler/index.html#squares-and-reciprocity">Fermat's Little Theorem and Euler's Theorem</a>) shows quadratic
+$(a \mid p)$. <a href="../fermat-euler/index.html#squares-and-reciprocity">Fermat's Little Theorem and Euler's Theorem</a> shows quadratic
 reciprocity, which relates $(p \mid q)$ to $(q \mid p)$. Applied repeatedly, as in Euclid's algorithm, it gives
 the <em>Jacobi symbol</em>, which computes $(a \mid p)$ without any exponentiation. It is defined for odd
 composite moduli too, though there a value of $1$ no longer proves that $a$ is a square. Modulo $13$ the squares are $1, 3, 4, 9, 10, 12$:</p>
@@ -279,8 +279,8 @@ sqRun();
 <li>Un metodo per la risoluzione della congruenza di secondo grado - Cipolla (1903), Rendiconto dell'Accademia delle Scienze Fisiche e Matematiche di Napoli.</li>
 <li><a rel="external" href="https://cr.yp.to/papers.html#sqroot">Faster Square Roots in Annoying Finite Fields</a> - Bernstein (2001), Tonelli-Shanks with tables for large powers of two.</li>
 <li>A Course in Computational Algebraic Number Theory - Cohen (1993), section 1.5, square roots modulo p and the Jacobi symbol.</li>
-<li class="related"><a href="../miller-rabin/index.html">The Miller-Rabin Primality Test</a> - the primality test built on square roots of 1.</li>
-<li class="related"><a href="../number-theoretic-transform/index.html">The Number-Theoretic Transform</a> - the prime 998244353, whose long power-of-two tower is the hard case here.</li>
+<li class="related"><a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> - the primality test built on square roots of 1.</li>
+<li class="related"><a href="../number-theoretic-transform/index.html">Number-Theoretic Transform</a> - the prime 998244353, whose long power-of-two tower is the hard case here.</li>
 <li class="related"><a href="../x25519/index.html">X25519: Elliptic-Curve Diffie-Hellman</a> - a curve modulo 2^255 - 19, where a point is recovered from x by a square root.</li>
 </ul>
 

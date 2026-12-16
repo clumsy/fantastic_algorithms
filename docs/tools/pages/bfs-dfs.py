@@ -32,11 +32,10 @@ dashed edges are the rest:</p>
 <p>Every edge joins two vertices whose distances differ by at most one,
 so the dashed edges stay within a column or join neighbouring columns.
 This structure is what other algorithms use.
-<a href="../shortest-cycle/index.html">The Shortest Cycle</a> is found
+<a href="../shortest-cycle/index.html">Shortest Cycle</a> is found
 from the dashed edges of a BFS from every vertex.
 <a href="../zero-one-bfs/index.html">0-1 BFS</a> keeps the queue sorted
-by distance when some edges are free. Dinic's
-algorithm (<a href="../dinic/index.html">Dinic's Maximum Flow</a>) and Hopcroft-Karp (<a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>)
+by distance when some edges are free. <a href="../dinic/index.html">Dinic's Maximum Flow</a> and <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
 use the BFS layers to send flow or grow matchings only along shortest
 paths. <a href="../aho-corasick/index.html">Aho-Corasick</a> builds its
 failure links in breadth-first order, so a shorter string's link is
@@ -74,9 +73,8 @@ descendant, discovered before $u$, such as $d \to c$ and $e \to d$.</li>
 edge. Without one, every edge $u \to v$ has $\text{fin}(u) &gt;
 \text{fin}(v)$, so listing vertices by decreasing finish time is a
 topological order. In an undirected graph each edge is seen first from
-one end, and only tree and back edges occur. Tarjan's
-algorithm (<a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a>) finds strongly connected components by tracking how far
-back edges reach. The <a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a> post turns the order a DFS walks a tree into an
+one end, and only tree and back edges occur. <a href="../tarjan-scc/index.html">Tarjan's Strongly Connected Components</a> finds strongly connected components by tracking how far
+back edges reach. <a href="../lowest-common-ancestor/index.html">Lowest Common Ancestor</a> turns the order a DFS walks a tree into an
 array of ranges.</p>
 <p>Recursion is the natural way to write a DFS, but a path of a million
 vertices overflows the call stack of most languages. The code here

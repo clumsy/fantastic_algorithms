@@ -12,8 +12,7 @@ random inputs. Robert Tarjan set out the methods in 1985, after using
 them for union-find and, with Daniel Sleator, for splay trees. Several
 posts here state amortised bounds: <a href="../union-find/index.html">Union-Find</a>,
 <a href="../skew-heap/index.html">Skew Heaps</a>,
-<a href="../splay-tree/index.html">Splay Trees</a>, <a href="../monotonic-queue/index.html">The Monotonic Queue</a> and the
-suffix automaton (<a href="../suffix-automaton/index.html">Suffix Automata</a>). I like the
+<a href="../splay-tree/index.html">Splay Trees</a>, <a href="../monotonic-queue/index.html">Monotonic Queue</a> and <a href="../suffix-automaton/index.html">Suffix Automata</a>. I like the
 idea because it explains why so many structures that look slow in the
 worst case are fast in practice.</p>
 
