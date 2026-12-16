@@ -36,7 +36,7 @@ MathJax = {
 <h3 id="introduction">Introduction</h3>
 <p>This post describes three small polygon formulas: the
 <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span></em> for the area of any simple polygon from its
-vertices, <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula">Pick's theorem</span></em> relating the area of a polygon on a
+vertices, <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's theorem</span></em> relating the area of a polygon on a
 grid to the grid points it contains, and the <em>crossing-number
 test</em> for whether a point lies inside. Each is a single loop over
 the edges. Surveyors used the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> on plots of land long
@@ -88,7 +88,7 @@ when subtracted. Drag the corners, click to add one, double-click to
 remove one.</p>
 
 <h3 id="picks-theorem-by-angles">Alternative Intuition for Pick's Theorem</h3>
-<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s theorem">Pick's formula</span> comes from counting angles. Give every <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> of
+<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s theorem" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's formula</span> comes from counting angles. Give every <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> of
 the polygon the fraction of a full turn that the polygon fills around it:
 $1$ for a point inside, $\frac12$ for a point in the middle of an edge,
 and the corner's angle divided by $360°$ at a corner. These weights add up
@@ -111,7 +111,7 @@ As with the triangles of the <span class="formula" tabindex="0" role="button" ar
 $[0, 2] \times [0, 3] \times [0, 4]$ the three faces through the origin give flat tetrahedra, and each of the
 other three faces is the base of a pyramid with its tip at the origin. The face $x = 2$ is a $3 \times 4$
 rectangle at height $2$, a pyramid of volume $12 \cdot 2 / 3 = 8$. The faces $y = 3$ and $z = 4$ give $8$ each,
-and $8 + 8 + 8 = 24 = 2 \cdot 3 \cdot 4$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula">Pick's theorem</span> has no such extension. Reeve's tetrahedra, with corners
+and $8 + 8 + 8 = 24 = 2 \cdot 3 \cdot 4$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's theorem</span> has no such extension. Reeve's tetrahedra, with corners
 $(0, 0, 0)$, $(1, 0, 0)$, $(0, 1, 0)$ and $(1, 1, r)$, have no lattice points besides their corners for any
 $r \ge 1$, yet their volume is $r / 6$ by (1). So no count of the points inside and on the boundary gives the
 volume of a lattice polyhedron. The demo's code checks (1) on random boxes, moved anywhere in space, and on

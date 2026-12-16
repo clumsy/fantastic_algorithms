@@ -50,7 +50,7 @@ answer whose error it can measure, and then removes the error one bit at a time.
 <h3 id="which-numbers-are-squares">Which Numbers Are Squares</h3>
 <p>The squares of $1, \dots, p - 1$ come in pairs, $x^2 = (p - x)^2$, and no residue is the square of more than two
 numbers, since $x^2 - a$ has at most two roots modulo a prime. So exactly $(p - 1)/2$ nonzero residues are
-squares, the <em>quadratic residues</em>. <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span></em> tells them apart:
+squares, the <em>quadratic residues</em>. <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span></em> tells them apart:
 $a^{(p-1)/2} \equiv 1$ for a square and $-1$ for a non-square. For a square $a = x^2$ that is $x^{p-1} \equiv 1$,
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s little theorem">Fermat's theorem</span>. The $(p - 1)/2$ squares are also all the roots of $y^{(p-1)/2} - 1$, which has no other roots,
 so the non-squares give $-1$, the only other square root of $1$. The value is the <em>Legendre symbol</em>
@@ -62,7 +62,7 @@ composite moduli too, though there a value of $1$ no longer proves that $a$ is a
 
 <h3 id="the-easy-primes">The Easy Primes</h3>
 <p>If $p \equiv 3 \pmod 4$, then $(p + 1)/4$ is a whole number, and $x = a^{(p+1)/4}$ is a root of any square
-$a$: $x^2 = a^{(p+1)/2} = a \cdot a^{(p-1)/2} \equiv a$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span>. That covers half of all primes,
+$a$: $x^2 = a^{(p+1)/2} = a \cdot a^{(p-1)/2} \equiv a$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>. That covers half of all primes,
 including the Mersenne primes $2^{127} - 1$ and $2^{61} - 1$. For $p \equiv 5 \pmod 8$ there is a similar
 formula with one correction, which Ed25519 uses for $2^{255} - 19$. The remaining primes, $p \equiv 1 \pmod 8$,
 are the ones that need an algorithm, and they include the primes used for the number-theoretic transform, such
@@ -73,10 +73,10 @@ as $998244353 = 119 \cdot 2^{23} + 1$.</p>
 so with $t = a^q$
 $$x^2 \equiv a \cdot t. \tag{1}$$
 The error $t$ is $1$ when the guess is right, and in any case its order divides $2^{s-1}$, because
-$t^{2^{s-1}} = a^{q 2^{s-1}} = a^{(p-1)/2} = 1$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span>. Now find a non-square $z$ by trying
+$t^{2^{s-1}} = a^{q 2^{s-1}} = a^{(p-1)/2} = 1$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>. Now find a non-square $z$ by trying
 $2, 3, 4, \dots$. Half of all residues are non-squares, so this almost always ends after a few tries. Its power
 $c = z^q$ has order exactly $2^s$, the largest possible: $c^{2^s} = z^{p-1} = 1$, while
-$c^{2^{s-1}} = z^{(p-1)/2} = -1$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span>. If $t$ has order $2^i$ and $c$ has order $2^m$, starting
+$c^{2^{s-1}} = z^{(p-1)/2} = -1$ by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>. If $t$ has order $2^i$ and $c$ has order $2^m$, starting
 with $m = s$, multiply $x$ by $b = c^{2^{m - i - 1}}$ and replace $c$ by $b^2$. Squaring the new $x$ gives
 $(x b)^2 = a \cdot t b^2$, so (1) still holds with $t$ multiplied by $b^2$. That $b^2$ has order $2^i$ too, and two
 elements of order $2^i$ in a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A group made of the powers of one element $g$, its generator: $1, g, g^2, \dots$.">cyclic group</span> multiply to an element of smaller order. So the order of $t$ goes down
@@ -95,7 +95,7 @@ $(r + \omega)^{p+1} = (r + \omega)(r - \omega) = r^2 - \omega^2 = a$, and $x = (
 root of $a$. Its $\omega$ part always comes out $0$, so it is an ordinary residue. That is one exponentiation
 with pairs, about $\log_2 p$ squarings, each costing a few ordinary multiplications. Modulo $13$, $a = 10$ and
 $r = 2$ give $\omega^2 = 7$, and $(2 + \omega)^7 = 6$, with $6^2 = 36 \equiv 10$.</p>
-<p>The demo's code checked all three methods and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span> against squaring every residue modulo every
+<p>The demo's code checked all three methods and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span> against squaring every residue modulo every
 odd prime below $1{,}500$, $165{,}038$ residues in all. It checked the Jacobi symbol against products of
 Legendre symbols for odd moduli below $600$. Roots of random squares modulo $2^{127} - 1$, $2^{255} - 19$,
 $998244353$, $10^9 + 7$ and $2^{61} - 1$ all squared back to the input.</p>
@@ -125,7 +125,7 @@ $998244353$, $10^9 + 7$ and $2^{61} - 1$ all squared back to the input.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log p + s^2)$ mults" data-memory="$O(1)$">
-<li><strong>Time:</strong> $O(\log p)$ multiplications for <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span> and for a root when $p \equiv 3 \pmod 4$; $O(\log p + s^2)$ for Tonelli-Shanks with $p - 1 = q \cdot 2^s$; $O(\log p)$ multiplications of pairs for Cipolla; $O(\log a + \log p)$ divisions for the Jacobi symbol. Finding a non-square by trying $2, 3, 4, \dots$ takes a few tries in practice.</li>
+<li><strong>Time:</strong> $O(\log p)$ multiplications for <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span> and for a root when $p \equiv 3 \pmod 4$; $O(\log p + s^2)$ for Tonelli-Shanks with $p - 1 = q \cdot 2^s$; $O(\log p)$ multiplications of pairs for Cipolla; $O(\log a + \log p)$ divisions for the Jacobi symbol. Finding a non-square by trying $2, 3, 4, \dots$ takes a few tries in practice.</li>
 <li><strong>Memory:</strong> $O(1)$ numbers of the size of $p$.</li>
 </ul>
 

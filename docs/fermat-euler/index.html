@@ -59,7 +59,7 @@ is coprime to $p$. The same argument with only the $\varphi(n)$ residues
 coprime to $n$ gives <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{\varphi(n)} \equiv 1 \pmod n \quad \text{for } \gcd(a, n) = 1" data-aka="the Fermat-Euler theorem or Euler&#x27;s totient theorem">Euler's theorem</span>.</p>
 <p>A second view explains more. The powers $1, a, a^2, \ldots$ eventually
 return to $1$. The least $k$ with $a^k \equiv 1$ is the <em>order</em> of
-$a$, and the powers form a cycle of that length. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="|H| \text{ divides } |G| \text{ for a subgroup } H \text{ of } G\text{; so } \operatorname{ord}(a) \mid \varphi(n)">Lagrange's theorem</span> says
+$a$, and the powers form a cycle of that length. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="|H| \text{ divides } |G| \text{ for a subgroup } H \text{ of } G\text{; so } \operatorname{ord}(a) \mid \varphi(n)" data-where="$\operatorname{ord}(a)$ the least $k \ge 1$ with $a^k \equiv 1 \pmod n$, $\varphi(n)$ the number of units modulo $n$">Lagrange's theorem</span> says
 the order divides the number of units, $p - 1$, so $a^{p-1}$ is a whole
 number of trips around the cycle. Modulo $7$, $3$ visits all six nonzero
 residues, while $2$ only reaches $1, 2, 4$:</p>
@@ -103,7 +103,7 @@ reached, including $\varphi(p - 1)$ elements of order $p - 1$:</p>
 <p>Fermat also decides which residues are squares. For an odd prime $p$
 and $a$ not divisible by $p$, the number $a^{(p-1)/2}$ squares to
 $a^{p-1} \equiv 1$, so it is $\pm 1$. It is $+1$ exactly when $a$ is a
-square modulo $p$. That is <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span></em>, and its value is
+square modulo $p$. That is <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span></em>, and its value is
 the <em>Legendre symbol</em> $(a \mid p)$, computed by one fast
 exponentiation. Squares turn up in square roots modulo $p$ and in primality tests.
 Quadratic reciprocity links the two questions "is $q$ a square modulo
@@ -113,7 +113,7 @@ are opposite.</p>
 <p>Gotthold Eisenstein's proof of 1844 is a picture. Draw the box
 $0 &lt; x &lt; p/2$, $0 &lt; y &lt; q/2$ and the diagonal $y = qx/p$. No
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice point</span> lies on the diagonal, because $p$ and $q$ are coprime.
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\left(\tfrac{q}{p}\right) = (-1)^{\sum_{x=1}^{(p-1)/2} \lfloor q x / p \rfloor}">Eisenstein's lemma</span>, which comes from <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span>, says that
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="(q \mid p) = (-1)^{\sum_{x=1}^{(p-1)/2} \lfloor q x / p \rfloor} \quad \text{for distinct odd primes } p, q">Eisenstein's lemma</span>, which comes from <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span>, says that
 $(q \mid p)$ is $-1$ to the number of lattice points below the diagonal,
 and $(p \mid q)$ is $-1$ to the number above it. Together they are all
 $\frac{p-1}{2} \cdot \frac{q-1}{2}$ points of the box, so
@@ -121,7 +121,7 @@ $$(p \mid q)(q \mid p) = (-1)^{\frac{p-1}{2} \cdot \frac{q-1}{2}},$$
 which is $-1$ only when both halves are odd. For $p = 7$ and $q = 11$,
 $8$ points lie below and $7$ above. So $11$ is a square modulo $7$,
 since $11 \equiv 4 = 2^2$, and $7$ is not a square modulo $11$. The script
-that draws the figure checked <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv \left(\tfrac{a}{p}\right) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p">Euler's criterion</span> against squaring for every residue modulo
+that draws the figure checked <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{(p-1)/2} \equiv (a \mid p) = \begin{cases} 1 &amp; a \text{ a square} \\ -1 &amp; \text{otherwise} \end{cases} \pmod p \quad \text{for an odd prime } p \nmid a">Euler's criterion</span> against squaring for every residue modulo
 every odd prime below $200$, and both counts against the Legendre
 symbols for every pair of those primes:</p>
 <img src="img/reciprocity.svg" alt="the box 0 < x < 7/2, 0 < y < 11/2 with its 15 lattice points and the diagonal y = 11x/7; 8 points below it in blue give (11 | 7) = +1, and 7 points above it in red give (7 | 11) = -1" style="display: block; width: 85%; margin: 2em auto;"/>

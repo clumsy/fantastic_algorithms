@@ -87,7 +87,7 @@ the syndromes, the <em>error locator</em>
 $\Lambda(x) = \prod_j (1 - X_j x)$. Its degree is the number of errors.</li>
 <li><em>Chien search</em> tries every position: position $i$ is wrong exactly
 when $\Lambda(\alpha^{-i}) = 0$.</li>
-<li><em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="e_j = \frac{X_j\, \Omega(X_j^{-1})}{\Lambda&#x27;(X_j^{-1})}, \qquad \Omega(x) = S(x)\, \Lambda(x) \bmod x^{n-k}">Forney's formula</span></em> gives each error's value from the error
+<li><em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="e_j = \frac{X_j\, \Omega(X_j^{-1})}{\Lambda&#x27;(X_j^{-1})}, \qquad \Omega(x) = S(x)\, \Lambda(x) \bmod x^{n-k}" data-where="$e_j$ the error value at $X_j = \alpha^{i_j}$; $\Lambda$ the error locator, $S$ the syndrome polynomial, $n - k$ check symbols, syndromes at $\alpha^0, \alpha^1, \dots$">Forney's formula</span></em> gives each error's value from the error
 evaluator $\Omega(x) = S(x)\Lambda(x) \bmod x^{n-k}$ and the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of
 $\Lambda$. The decoder XORs the values in, and the syndromes of the result
 must be zero.</li>

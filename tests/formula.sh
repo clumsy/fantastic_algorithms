@@ -70,9 +70,11 @@ h = open("docs/polygon-area/index.html").read()
 ok2 = re.search(r'data-aka="Pick&#x27;s formula"', h) is not None
 h = open("docs/newtons-method/index.html").read()
 ok3 = re.search(r'data-aka="[^"]*"[^>]*>(Heron|Babylonian)', h) is not None
-for ok, what in ((ok1, "a name across <em> tags is marked whole"), (ok2, "the box lists the other names"), (ok3, "an alternative name is matched")):
+h = open("docs/matrix-tree/index.html").read()
+ok4 = re.search(r'data-where="[^"]*Laplacian', h) is not None
+for ok, what in ((ok1, "a name across <em> tags is marked whole"), (ok2, "the box lists the other names"), (ok3, "an alternative name is matched"), (ok4, "a formula says what its symbols are")):
     print(("ok   " if ok else "FAIL ") + what)
-sys.exit(0 if ok1 and ok2 and ok3 else 1)
+sys.exit(0 if ok1 and ok2 and ok3 and ok4 else 1)
 EOF
 echo "formula boxes on $post: $bad failed"
 [ "$bad" -eq 0 ]

@@ -1,7 +1,7 @@
 // Named formulas and maths terms in the text (tools/formulas.py wraps them in <span class="formula" data-formula="TeX">
 // or <span class="term" data-def="words with $maths$">): a dotted underline, and a click, Enter or Space opens a small
-// box under the phrase with the formula, or the term's definition, typeset by MathJax; data-aka adds the formula's
-// other names. A second click, Escape, or a click anywhere else closes it. One box is open at a time.
+// box under the phrase with the formula, or the term's definition, typeset by MathJax; data-where says what the
+// formula's symbols are and data-aka adds its other names. A second click, Escape, or a click anywhere else closes it. One box is open at a time.
 // With a mouse (hover: hover), resting on the phrase for a moment opens the box too, and moving away closes it again
 // unless it was opened, or pinned, by a click.
 (function () {
@@ -34,6 +34,13 @@
         box.setAttribute('role', 'dialog');
         box.setAttribute('aria-label', el.textContent);
         box.textContent = def !== null ? def : '\\[' + el.getAttribute('data-formula') + '\\]';
+        var where = el.getAttribute('data-where');
+        if (where) {                                   // what the formula's symbols are, in words with $maths$
+            var w = document.createElement('div');
+            w.className = 'formula-where';
+            w.textContent = where;
+            box.appendChild(w);
+        }
         if (aka) {
             var p = document.createElement('div');
             p.className = 'formula-aka';

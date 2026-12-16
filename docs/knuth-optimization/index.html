@@ -61,7 +61,7 @@ every $k$ for every interval is $O(n^3)$.</p>
 
 <h3 id="the-monotone-split">The Monotone Split</h3>
 <p>Let $\text{opt}(i, j)$ be the best $k$ (the smallest, if there are ties).
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{quadrangle inequality} \implies \operatorname{opt}(i, j - 1) \le \operatorname{opt}(i, j) \le \operatorname{opt}(i + 1, j)">Yao's theorem</span>: if $C$ satisfies the <em>quadrangle inequality</em>
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{quadrangle inequality} \implies \operatorname{opt}(i, j - 1) \le \operatorname{opt}(i, j) \le \operatorname{opt}(i + 1, j)" data-where="$\operatorname{opt}(i, j)$ the best split point of the interval $[i, j]$">Yao's theorem</span>: if $C$ satisfies the <em>quadrangle inequality</em>
 $$C(a, c) + C(b, d) \le C(a, d) + C(b, c) \quad \text{for } a \le b \le c \le d$$
 and is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span>, $C(b, c) \le C(a, d)$, then so does $dp$, and
 $$\text{opt}(i, j - 1) \le \text{opt}(i, j) \le \text{opt}(i + 1, j).$$

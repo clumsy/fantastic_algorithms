@@ -34,7 +34,7 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\tau(G) = \det L_0, \quad L = D - A \text{ with one row and column deleted}">Kirchhoff's matrix-tree theorem</span>: the number of
+<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\tau(G) = \det L_0" data-where="$\tau(G)$ the number of spanning trees, $L = D - A$ the Laplacian, $L_0$ the matrix $L$ with one row and the same column deleted">Kirchhoff's matrix-tree theorem</span>: the number of
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning trees</span> of a graph is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>, computable in $O(n^3)$ even
 though the count itself can be exponential. Kirchhoff found it in 1847
 while working out the currents in electrical networks. In programming it
@@ -56,7 +56,7 @@ to zero, so $L$ is singular. The theorem says that deleting any one row
 and the same column leaves a matrix whose determinant is the number of
 spanning trees:</p>
 <img src="img/diamond.svg" alt="the diamond graph a, b, c, d with the chord ac; its Laplacian with row and column a struck out has determinant 8; below, its 8 spanning trees in red" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>A short proof goes through the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\det(A B) = \sum_{|S| = m} \det\big(A_{[\cdot,\, S]}\big) \det\big(B_{[S,\, \cdot]}\big) \quad \text{for } A \text{ of size } m \times n">Cauchy-Binet formula</span>. Write $L = B B^T$
+<p>A short proof goes through the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\det(A B) = \sum_{|S| = m} \det\big(A_{[\cdot,\, S]}\big) \det\big(B_{[S,\, \cdot]}\big)" data-where="for $A$ of size $m \times n$ and $B$ of size $n \times m$; $S$ runs over the $m$-element sets of columns of $A$ (rows of $B$)">Cauchy-Binet formula</span>. Write $L = B B^T$
 where $B$ is the vertex-by-edge incidence matrix with the edges given any
 orientation ($+1$ at one end, $-1$ at the other). Deleting a row of $B$
 gives $B_0$, and Cauchy-Binet expands $\det(B_0 B_0^T)$ as the sum of
@@ -75,7 +75,7 @@ of those edges they use.</li>
 deleting row and column $r$ counts the spanning arborescences rooted at
 $r$: trees with every edge directed away from $r$, so every other vertex
 has exactly one edge coming in. This is Tutte's matrix-tree theorem; the
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\operatorname{ec}(G) = t_w(G) \prod_v (\deg v - 1)!">BEST theorem</span> multiplies it by <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> of degrees to count Eulerian
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\operatorname{ec}(G) = t_w(G) \prod_v (\deg v - 1)!" data-where="$\operatorname{ec}(G)$ the Eulerian circuits of a directed graph, $t_w(G)$ its spanning trees directed towards any vertex $w$, $\deg v$ the out-degree">BEST theorem</span> multiplies it by <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> of degrees to count Eulerian
 circuits.</li>
 <li><strong>Edge shares.</strong> The fraction of spanning trees that
 contain an edge $uv$ is $1 - \tau(G - uv) / \tau(G)$, where $\tau$
