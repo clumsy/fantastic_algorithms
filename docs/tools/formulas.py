@@ -16,7 +16,7 @@ import re
 DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FORMULAS = [
-    ("Gauss's formula", r"x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M_i = M / m_i", {}),
+    ("Gauss's formula", r"x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M = m_1 \cdots m_k, \quad M_i = M / m_i", {}),
     ("Garner's algorithm", r"x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j < i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}", {"only": {"chinese-remainder"}}),
     ("Garner's formula", r"m = m_2 + q \left( (m_1 - m_2)\, q^{-1} \bmod p \right)", {}),
     ("shoelace formula", r"A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)", {}),

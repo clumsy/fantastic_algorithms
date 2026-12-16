@@ -43,7 +43,8 @@ reconstructed, and it must be known to lie in $[0, M)$, or in a symmetric
 range for signed results.</p>
 
 <h3 id="gausss-formula">Gauss's Formula</h3>
-<p>Let $M_i = M / m_i$, the product of all the other moduli. Then
+<p>With $M = m_1 m_2 \cdots m_k$ the product of all the moduli, let $M_i = M / m_i$, the product of all of them
+except $m_i$. Then
 $e_i = M_i \cdot (M_i^{-1} \bmod m_i)$ is $1$ modulo $m_i$ and $0$
 modulo every other $m_j$, and
 $$x = \sum_i r_i e_i \bmod M$$

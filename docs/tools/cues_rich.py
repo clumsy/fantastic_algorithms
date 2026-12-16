@@ -201,6 +201,6 @@ CUES = {
 ],
 "chinese-remainder": [
     ("intuition", crt_grid(), "Each pair of remainders mod $3$ and mod $5$ belongs to exactly one $x < 15$."),
-    ("gausss-formula", crt_basis(), "$x = \\sum r_i e_i$, where $e_i$ is $1$ mod $m_i$ and $0$ mod the rest.", "the product of all the other moduli"),
+    ("gausss-formula", crt_basis(), "$x = \\sum r_i e_i$, where $e_i$ is $1$ mod $m_i$ and $0$ mod the rest.", "the product of all of them except"),
 ],
 }
