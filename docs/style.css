@@ -589,7 +589,8 @@ nav.toc a.current {
     border-left: 1px solid var(--rule);
 }
 
-.cue-column svg, .cue-column img {
+/* the drawing only: maths in the captions may be SVG too (MathJax's SVG renderer) and keeps its own size */
+.cue-column figure > svg, .cue-column figure > img {
     display: block;
     width: 100%;
     height: auto;
@@ -598,7 +599,7 @@ nav.toc a.current {
     margin: 0 auto;
 }
 
-.cue-column img {
+.cue-column figure > img {
     filter: var(--fig-filter);
 }
 
@@ -621,7 +622,7 @@ nav.toc a.current {
     max-width: 340px;
 }
 
-.cue-inline figure svg, .cue-inline figure img {
+.cue-inline figure > svg, .cue-inline figure > img {
     display: block;
     width: 100%;
     height: auto;
