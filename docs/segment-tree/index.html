@@ -58,6 +58,16 @@ block misses the range is skipped, and only nodes that straddle an end
 of the range look at their children. At most two such nodes exist on
 each level, one per end, so a query touches $O(\log n)$ nodes.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>For minima, the tree is a knockout tournament. Each leaf is a player, every node
+holds the winner of the match between its two children, and the root holds the
+overall winner, the smallest value. A question about positions $1$ to $5$ does not
+replay any matches: the winners of the sub-brackets that exactly cover that range,
+here position $1$ alone, positions $2$ and $3$, and positions $4$ and $5$, have
+already been decided, and the smallest of those three is the answer. A change at one
+position replays only the matches on its way to the final, one per level:</p>
+<img src="img/tournament.svg" alt="the eight values 5, 2, 7, 1, 4, 6, 3, 8 as a knockout bracket in which the smaller value of each pair goes up; the query for positions 1 to 5 reads the three marked sub-bracket winners 2, 1 and 4 and answers 1" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="lazy-notes">Lazy Notes</h3>
 <p>Adding $v$ to a range walks the same nodes. A node whose block lies
 inside the range can update its own summary without looking below: its

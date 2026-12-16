@@ -42,3 +42,39 @@ for c, p in path:
 s.text(60, 289, "a:", size=13, color="gray", anchor="end")
 print(path, b)
 s.save("img/siftup.svg")
+
+# promotions: the heap as an organisation in which every boss outranks (is smaller than) their staff. When the top
+# leaves, the better of the two deputies steps up, then the better of that deputy's staff, down to the bottom; the
+# last-hired person (the last array item) fills the one desk left empty.
+h = a[:]                                   # the heap of the figure above, before the insert
+hole, moves = 0, []
+while 2 * hole + 1 < len(h):
+    c = 2 * hole + 1
+    if c + 1 < len(h) and h[c + 1] < h[c]: c += 1
+    moves.append((c, hole)); h[hole] = h[c]; hole = c
+last = len(a) - 1
+if hole != last:
+    h[hole] = h[last]
+h = h[:last]
+# the result is a heap holding the original keys but the minimum
+assert all(h[(i - 1) // 2] <= h[i] for i in range(1, len(h))) and sorted(h) == sorted(a)[1:]
+assert [a[c] for c, _ in moves] == [2, 6]
+import math
+p = SVG(640, 270)
+def tp(i, n=len(a)):
+    d = int(math.log2(i + 1)); j = i - (2 ** d - 1); w = 600 / 2 ** d
+    return 20 + w * (j + 0.5), 36 + d * 62
+for i in range(1, len(a)):
+    p.line(*tp((i - 1) // 2), *tp(i), color="gray", arrow=False)
+on = {c for c, _ in moves}
+for i, v in enumerate(a):
+    x, y = tp(i)
+    col = "red" if i == 0 else "blue" if i in on else "darkorange" if i == last else "black"
+    p.circle(x, y, 17, stroke=col, fill="white", sw=2.2 if col != "black" else 1.5)
+    p.text(x, y + 6, v, size=17, color=col)
+for c, par in moves:
+    (x1, y1), (x2, y2) = tp(c), tp(par)
+    p.path(f"M{x1 + 20},{y1 - 6} Q{(x1 + x2) / 2 + 40},{(y1 + y2) / 2} {x2 + 20},{y2 + 8}", color="blue", sw=1.8)
+p.text(320, 256, "1 leaves: 2 steps up, then 6; the last hire, 12, takes the empty desk", size=16, color="gray")
+p.save("img/promotion.svg")
+print("promotion", moves, h)

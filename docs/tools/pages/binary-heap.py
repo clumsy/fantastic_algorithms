@@ -38,6 +38,17 @@ item once at the end instead of swapping at every level, as the demo's
 code does. A max-heap is the same with the comparison reversed, and
 keys can be pairs such as (priority, item).</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Read the heap as an organisation chart in which every boss outranks their two
+staff. Nothing says how the staff of different bosses compare, so the chart is far
+from a full ranking, but the top is always the best. When the top leaves, the better
+of the two deputies steps up, then the better of that deputy's staff takes the
+empty desk, and so on down one line of the chart. Only $\log_2 n$ people move. The
+empty desk left at the bottom goes to the most recently hired person, the last item
+of the array, who sifts up if they outrank their new boss. Here $1$ leaves, $2$ and
+then $6$ step up, and $12$ fills the gap:</p>
+<img src="img/promotion.svg" alt="the heap 1, 4, 2, 7, 5, 6, 9, 8, 10, 12 drawn as a tree; the root 1 leaves, 2 moves up into its place and 6 into 2's place, and 12, the last item, takes the empty position" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="building-a-heap-in-linear-time">Building a Heap in Linear Time</h3>
 <p>Inserting $n$ items one at a time costs $O(n \log n)$ in the worst
 case, which happens when they arrive in decreasing order. Floyd's method

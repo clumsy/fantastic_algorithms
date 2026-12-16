@@ -43,6 +43,17 @@ odd amount. The film <em>Die Hard with a Vengeance</em> made the $3$ and $5$
 version famous in 1995:</p>
 <img src="img/jugs.svg" alt="two jugs of 5 and 3 litres over eight steps: start, fill 5, pour 5 into 3, empty 3, pour, fill 5, pour, empty 3; the large jug holds 0, 5, 2, 2, 0, 5, 4, 4 and the small one 0, 0, 3, 0, 2, 2, 3, 0; the 5 is filled twice and the 3 emptied twice, so 4 = 2 times 5 minus 2 times 3" style="display: block; width: 90%; margin: 2em auto;"/>
 
+<h3 id="alternative-intuition-squares">Alternative Intuition: Squares in a Rectangle</h3>
+<p>Euclid's algorithm is a way of cutting a rectangle into squares. From a $26 \times 10$
+rectangle cut as many $10 \times 10$ squares as fit, two, leaving a $6 \times 10$ strip.
+From that cut one $6 \times 6$ square, leaving $6 \times 4$, then one $4 \times 4$,
+leaving $2 \times 4$, which two $2 \times 2$ squares fill exactly. The number of
+squares of each size is a quotient, $26 = 2 \cdot 10 + 6$ and so on, and the side of the
+last square is the gcd: a $2 \times 2$ square tiles every piece cut off before it, so it
+tiles the whole rectangle, and no larger square can, because it would have to tile the
+last strip too:</p>
+<img src="img/squares.svg" alt="a 26 by 10 rectangle cut into two 10 by 10 squares, one 6 by 6, one 4 by 4 and two 2 by 2 squares; the counts 2, 1, 1, 2 are the quotients of Euclid's algorithm and the last side, 2, is the gcd" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="inverses">Inverses</h3>
 <p>If $\gcd(a, m) = 1$, the coefficients give $ax + my = 1$, so $ax
 \equiv 1 \pmod m$ and $x \bmod m$ is the inverse of $a$; if the gcd is

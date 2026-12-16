@@ -50,3 +50,31 @@ for i, (what, x, y) in enumerate(steps):
 s.text(320, 226, f"filled {fills} times, emptied {empties} times: 4 = 2 · 5 − 2 · 3", size=17, color="red")
 s.save("img/jugs.svg")
 print("jugs", steps)
+
+# squares: cut the largest possible squares off a 26 x 10 rectangle, then off what is left, and so on. The numbers of
+# squares of each size are Euclid's quotients 2, 1, 1, 2, and the last square, 2 x 2, tiles everything: the gcd.
+W, H = 26, 10
+cuts, a, b = [], W, H
+while b:
+    q = a // b
+    cuts.append((b, q)); a, b = b, a - q * b
+assert [q for _, q in cuts] == [2, 1, 1, 2] and cuts[-1][0] == 2
+s = SVG(640, 300)
+U, X0, Y0 = 20, 40, 30
+cols = ["#dde6ff", "#dff2dd", "#ffe2d9", "#f3e0ff"]
+x, y, w, h, k = 0, 0, W, H, 0          # the remaining rectangle, wider (k even) or taller (k odd)
+for side, q in cuts:
+    for j in range(q):
+        if w >= h:
+            s.rect(X0 + (x + j * side) * U, Y0 + y * U, side * U, side * U, stroke="black", fill=cols[k % 4], sw=1.5)
+            s.text(X0 + (x + j * side + side / 2) * U, Y0 + (y + side / 2) * U + 6, side, size=17)
+        else:
+            s.rect(X0 + x * U, Y0 + (y + j * side) * U, side * U, side * U, stroke="black", fill=cols[k % 4], sw=1.5)
+            s.text(X0 + (x + side / 2) * U, Y0 + (y + j * side + side / 2) * U + 6, side, size=17)
+    if w >= h: x += q * side; w -= q * side
+    else: y += q * side; h -= q * side
+    k += 1
+s.text(X0, Y0 + H * U + 32, "26 = 2 · 10 + 6,  10 = 1 · 6 + 4,  6 = 1 · 4 + 2,  4 = 2 · 2", size=17, anchor="start")
+s.text(X0, Y0 + H * U + 58, "the smallest square, 2 × 2, tiles the whole rectangle: gcd(26, 10) = 2", size=16, color="gray", anchor="start")
+s.save("img/squares.svg")
+print("squares", cuts)

@@ -71,6 +71,15 @@ for $3$, and set $\text{parent}[1] = 3$. Element $0$ came along
 without being touched. Now $\text{find}(0) = \text{find}(2) = 3$,
 so $0$ and $2$ are in the same group.</p>
 
+<h3 id="alternative-intuition">Alternative Intuition</h3>
+<p>Think of each set as a company with a chain of command. Everyone reports to a boss,
+and the chief at the top, who reports to no one, stands for the whole company: two
+people are in the same company exactly when their chains end at the same chief. A
+merger needs no reorganisation, only one chief starting to report to the other.
+Finding your chief means climbing the chain, and once you know the answer you may as
+well report to the chief directly, which is path compression:</p>
+<img src="img/companies.svg" alt="two companies drawn as trees with chiefs 0 and 8; the merger makes 8 report to 0, and find(7) climbs 7, 6, 4, 2 to 0, after which 7, 6 and 4 report to 0 directly" style="display: block; width: 85%; margin: 2em auto;"/>
+
 <h3 id="the-problem">The Problem</h3>
 <p>Nothing so far stops the trees from becoming long chains. Running
 $\text{union}(0, 1), \text{union}(1, 2), \ldots, \text{union}(4, 5)$

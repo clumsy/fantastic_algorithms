@@ -47,3 +47,38 @@ s.text(14, Y0 + 4 * LH + 32, f"add({L}, {R}, +{V}) on 5 2 7 1 4 6 3 8: it splits
 s.text(14, Y0 + 4 * LH + 48, "their sums are already right, and the note reaches the leaves below only when a later operation goes there", anchor="start", size=11, color="gray")
 s.save("img/lazy.svg")
 print({k: v for k, v in kind.items()}, sums[1])
+
+# tournament: the minimum tree as a knockout bracket over the same 8 values. Every match sends the smaller value up.
+# The query for the minimum of positions 1..5 needs only the winners of three sub-brackets: [1], [2..3] and [4..5].
+import math
+from svg import SVG as _S
+win = {}
+def play(k, lo, hi):
+    win[k] = A[lo] if lo == hi else min(play(2 * k, lo, (lo + hi) // 2), play(2 * k + 1, (lo + hi) // 2 + 1, hi))
+    win[(k, "r")] = (lo, hi)
+    return win[k]
+play(1, 0, N - 1)
+need = []
+def cover(k, lo, hi, l, r):
+    if r < lo or hi < l: return
+    if l <= lo and hi <= r: need.append(k); return
+    m = (lo + hi) // 2; cover(2 * k, lo, m, l, r); cover(2 * k + 1, m + 1, hi, l, r)
+cover(1, 0, N - 1, 1, 5)
+assert sorted(win[(k, "r")] for k in need) == [(1, 1), (2, 3), (4, 5)] and min(win[k] for k in need) == min(A[1:6]) == 1
+t = _S(640, 300)
+lev = lambda k: int(math.log2(k))
+def pos(k):
+    d = lev(k); i = k - 2 ** d; w = 600 / 2 ** d
+    return 20 + w * (i + 0.5), 40 + d * 66
+for k in range(2, 2 * N):
+    (x1, y1), (x2, y2) = pos(k), pos(k // 2)
+    t.line(x1, y1 - 16, x1, y2 + 18, color="gray", arrow=False); t.line(x1, y2 + 18, x2, y2 + 18, color="gray", arrow=False)
+for k in range(1, 2 * N):
+    x, y = pos(k); hit = k in need
+    t.circle(x, y, 17, stroke="red" if hit else "black", fill="#ffe5e5" if hit else "white", sw=2.5 if hit else 1.5)
+    t.text(x, y + 6, win[k], size=17, color="red" if hit else "black")
+for i in range(N):
+    x, _ = pos(N + i); t.text(x, 300 - 8, f"pos {i}", size=15, color="blue" if 1 <= i <= 5 else "gray")
+t.text(320, 18, "every match sends the smaller value up", size=16, color="gray")
+t.save("img/tournament.svg")
+print("tournament", need)
