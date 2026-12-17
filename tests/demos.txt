@@ -234,3 +234,4 @@ trapezoidal-map|tmReset('stack');tmAdd(true);R.push(document.getElementById('tmo
 conformal-prediction|R.push(document.getElementById('cpout').textContent.replace(/[0-9.]+/g,'N'));document.getElementById('cpdeg').value='9';cpDraw();R.push(document.getElementById('cpout').textContent.replace(/[0-9.]+/g,'N'))
 expression-parsing|R.push(document.getElementById('epout').textContent);document.getElementById('epin').value='-2 ^ 2 - 2 - 3 * -(4 + 1)';epRun();R.push(document.getElementById('epout').textContent);document.getElementById('epin').value='(1 + 2';epRun();R.push(document.getElementById('epout').textContent)
 bron-kerbosch|R.push(document.getElementById('bkout').textContent.replace(/[0-9]+/g,'N'));bkNext();R.push(document.getElementById('bkout').textContent.replace(/[0-9]+/g,'N'))
+directed-mst|R.push(document.getElementById('dmout').textContent.replace(/[0-9]+/g,'N'));dmNew();R.push(document.getElementById('dmout').textContent.replace(/[0-9]+/g,'N'))

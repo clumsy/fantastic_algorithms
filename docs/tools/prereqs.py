@@ -243,4 +243,5 @@ PREREQS = [
     ('trapezoidal-map', 'planar-faces', 'point location by slabs, which this does in linear memory'),
     ('conformal-prediction', 'monte-carlo', 'confidence intervals from repeated samples, which this makes distribution-free'),
     ('bron-kerbosch', 'bfs-dfs', 'the depth-first search the recursion is'),
+    ('directed-mst', 'minimum-spanning-tree', 'the undirected minimum spanning tree and why greedy works there'),
 ]

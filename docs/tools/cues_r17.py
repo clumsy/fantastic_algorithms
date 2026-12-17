@@ -398,6 +398,15 @@ def bk_moonmoser():
     return pic(*out, h=96)
 
 
+# ---------------------------------------------------------------- directed MST
+def dm_cycle():
+    pos = {"r": (30, 60), "a": (100, 20), "b": (100, 100), "c": (180, 100), "d": (180, 20)}
+    out = [arrow(42, 53, 88, 27, B), arrow(180, 88, 180, 33, B), arrow(168, 94, 113, 94, Rd), arrow(113, 106, 168, 106, Rd)]
+    out += [lab(60, 32, "4", B), lab(192, 62, "5", B), lab(140, 88, "1", Rd), lab(140, 122, "2", Rd)]
+    out += [node(x, y, v, r=12) for v, (x, y) in pos.items()]
+    return pic(*out, h=128)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -482,5 +491,8 @@ CUES = {
 ],
 'bron-kerbosch': [
     ("intuition", bk_moonmoser(), 'The Moon-Moser graph for $n = 9$: three groups, each vertex joined to all vertices outside its group; a maximal clique takes one vertex from each group, $3^3 = 27$ of them (one in blue).'),
+],
+'directed-mst': [
+    ("intuition", dm_cycle(), "Each vertex's cheapest incoming edge: $b$ and $c$ choose each other (red), a cycle the root $r$ never enters, so it is contracted and re-priced."),
 ],
 }

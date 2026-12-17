@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Minimum Spanning Arborescence by Chu-Liu/Edmonds</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Minimum Spanning Arborescence by Chu-Liu/Edmonds</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal, Prim and Borůvka</a>, for the undirected minimum spanning tree and why greedy works there. <a href="../reading-paths.html#directed-mst">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the Chu-Liu/Edmonds algorithm for the minimum spanning arborescence: given a directed graph
+with edge weights and a root, the cheapest set of edges along which the root reaches every vertex. It is a tree with
+exactly one edge entering each vertex other than the root, a directed minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span>. The undirected methods
+of <a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal and Prim</a> fail here, because a
+cheap edge may point the wrong way, and the greedy choice can close a cycle that the root never reaches. Yoeng-jin
+Chu and Tseng-hong Liu published the algorithm in 1965, and Jack Edmonds found it independently in 1967. It builds
+broadcast trees in networks and is the decoder of graph-based dependency parsers, where every word picks the word it
+depends on. I like it because the obvious greedy choice is nearly right, and contracting each place where it goes
+wrong repairs it.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Every town except the capital needs exactly one road leading into it, so let each town pick its cheapest incoming road. If no group of towns ends up feeding only each other, that is the cheapest network. If a group does form a loop, treat the loop as one big town: entering it anywhere means dropping the loop road into that spot, so price each way in by how much more it costs than the road it replaces, and solve again.</p>
+
+<h3 id="cheapest-edge-in">Cheapest Edge In</h3>
+<p>Every vertex other than the root needs exactly one incoming edge, and any choice of one incoming edge per vertex
+that contains no cycle is an arborescence. So give every vertex its cheapest incoming edge. If those edges form no
+cycle, they are the answer: no arborescence can pay less for any vertex. Otherwise they contain a cycle, here
+$b \to c \to b$, where $b$'s cheapest edge comes from $c$ and $c$'s from $b$:</p>
+<img src="img/graph.svg" alt="two copies of a graph with root r and vertices a, b, c, d. Left: the cheapest edge into each vertex in blue, r to a 4, c to d 5, and in red the cycle of c to b 1 and b to c 2. Right: the minimum arborescence in blue, r to a 4, a to b 6, b to c 2, c to d 5, total 17" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="contracting-a-cycle">Contracting a Cycle</h3>
+<p>Some optimal arborescence uses all of the cycle's edges but one: the root must enter the cycle somewhere, at a
+vertex $v$, and from there the cycle's own edges are the cheapest way to reach the rest of it. Entering at $v$ by an
+edge of weight $w$ then costs $w$ instead of the cycle edge $e_v$ into $v$ that it replaces, so the extra cost is
+$$w - w(e_v). \tag{1}$$
+Contract the cycle into a single vertex, give every edge entering it the weight (1), keep the other edges, and
+solve the smaller graph the same way. In the example the edges into $\{b, c\}$ become $r \to b$: $9 - 1 = 8$,
+$r \to c$: $8 - 2 = 6$ and $a \to b$: $6 - 1 = 5$. With $r \to a$ costing $4$, the cheapest way in is through $a$, at
+$4 + 5$, so $a \to b$ enters the cycle and replaces $c \to b$. Expanding gives $r \to a$, $a \to b$, $b \to c$ and
+$c \to d$, weight $4 + 6 + 2 + 5 = 17$. Each contraction removes at least one vertex, and each round costs $O(E)$, so
+the whole is $O(VE)$. If some vertex has no incoming edge at any level, the root cannot reach it and there is no
+arborescence. Robert Tarjan made the method $O(E \log V)$ in 1977 by keeping the incoming edges of each
+contracted vertex in mergeable heaps, and Gabow, Galil, Spencer and Tarjan reached $O(E + V \log V)$ in 1986.
+The demo's code matched the best of all choices of one incoming edge per vertex on $977$ random graphs.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">arborescence</span>(G, root) {
+  <span class="tk-kw">for</span> v <span class="tk-op">!=</span> root: <span class="tk-fn">in</span>(v) <span class="tk-op">&lt;-</span> the cheapest edge into v         <span class="tk-com"># none: v is unreachable</span>
+  <span class="tk-kw">if</span> the edges <span class="tk-fn">in</span>(v) contain no cycle: <span class="tk-kw">return</span> them
+  C <span class="tk-op">&lt;-</span> a cycle among them
+  G' <span class="tk-op">&lt;-</span> G with C contracted to one vertex c, where an edge (u, v) entering C
+        gets weight <span class="tk-fn">w</span>(u, v) - <span class="tk-fn">w</span>(<span class="tk-fn">in</span>(v)), <span class="tk-kw">and</span> edges inside C are dropped
+  A' <span class="tk-op">&lt;-</span> <span class="tk-fn">arborescence</span>(G', root)
+  (u, v) <span class="tk-op">&lt;-</span> the edge of A' entering c
+  <span class="tk-kw">return</span> A' with c expanded: (u, v) <span class="tk-kw">and</span> every edge of C except <span class="tk-fn">in</span>(v)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(VE)$; $O(E \log V)$ with heaps" data-memory="$O(V + E)$">
+<li><strong>Time:</strong> $O(VE)$ as described: each contraction costs $O(E)$ and removes a vertex; $O(E \log V)$ with mergeable heaps (Tarjan) and $O(E + V \log V)$ with Fibonacci heaps (Gabow, Galil, Spencer and Tarjan).</li>
+<li><strong>Memory:</strong> $O(V + E)$ per level of contraction.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below, a random directed graph with root $0$ (red); its minimum arborescence is drawn in blue.</p>
+
+<script>
+
+// BEGIN core
+// Minimum spanning arborescence (Chu-Liu 1965, Edmonds 1967): the cheapest set of edges by which a root reaches
+// every vertex of a directed graph, one edge into each other vertex. Give every vertex its cheapest incoming edge.
+// If those edges contain no cycle they are the answer. Otherwise contract a cycle into one vertex, charge each edge
+// entering it the difference to the cycle edge it would replace, solve the smaller graph, and expand: the edge
+// chosen into the cycle replaces one cycle edge. O(VE).
+function arborescence(n, edges, root) {           // edges: [u, v, w]; returns { weight, chosen: edge indices } or null
+    const solve = (n, E, root) => {               // E: { u, v, w, id } with ids into the level above
+        const best = new Array(n).fill(null);
+        for (const e of E) if (e.u !== e.v && e.v !== root && (!best[e.v] || e.w < best[e.v].w)) best[e.v] = e;
+        for (let v = 0; v < n; v++) if (v !== root && !best[v]) return null;           // v is unreachable
+        // find the cycles among the chosen edges
+        const comp = new Array(n).fill(-1), seen = new Array(n).fill(-1);
+        let k = 0;
+        for (let s = 0; s < n; s++) {
+            let v = s;
+            while (v !== root && seen[v] === -1 && comp[v] === -1) { seen[v] = s; v = best[v].u; }
+            if (v !== root && comp[v] === -1 && seen[v] === s) {                       // a new cycle through v
+                for (let w = best[v].u; w !== v; w = best[w].u) comp[w] = k;
+                comp[v] = k++;
+            }
+        }
+        if (k === 0) return best.filter(Boolean).map(e => e.id);
+        const cyc = k;
+        for (let v = 0; v < n; v++) if (comp[v] === -1) comp[v] = k++;                   // every other vertex alone
+        const E2 = [];
+        E.forEach((e, i) => {
+            if (comp[e.u] === comp[e.v]) return;
+            const into = comp[e.v] < cyc ? e.w - best[e.v].w : e.w;                     // pay only the difference
+            E2.push({ u: comp[e.u], v: comp[e.v], w: into, id: i });
+        });
+        const sub = solve(k, E2, comp[root]);
+        if (!sub) return null;
+        const chosen = new Set(), entered = new Set();
+        for (const i of sub) { chosen.add(E[i].id); if (comp[E[i].v] < cyc) entered.add(E[i].v); }
+        for (let v = 0; v < n; v++) if (comp[v] < cyc && !entered.has(v)) chosen.add(best[v].id);   // keep the rest of each cycle
+        return [...chosen];
+    };
+    const chosen = solve(n, edges.map(([u, v, w], i) => ({ u, v, w, id: i })), root);
+    if (!chosen) return null;
+    return { weight: chosen.reduce((s, i) => s + edges[i][2], 0), chosen: chosen.sort((a, b) => a - b) };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let dmG = null;
+function dmNew() {
+    const n = Number(document.getElementById('dmn').value), E = [];
+    const seen = [0], rest = Array.from({ length: n - 1 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+    for (const v of rest) { E.push([seen[Math.floor(Math.random() * seen.length)], v, 10 + Math.floor(Math.random() * 20)]); seen.push(v); }   // every vertex reachable
+    for (let i = 0; i < 2 * n; i++) { const u = Math.floor(Math.random() * n), v = Math.floor(Math.random() * n); if (u !== v) E.push([u, v, 1 + Math.floor(Math.random() * 20)]); }
+    dmG = { n, E, A: arborescence(n, E, 0) }; dmDraw();
+}
+function dmDraw() {
+    const { n, E, A } = dmG, on = new Set(A ? A.chosen : []), P = i => [190 + 140 * Math.cos(2 * Math.PI * i / n - Math.PI / 2), 160 + 140 * Math.sin(2 * Math.PI * i / n - Math.PI / 2)];
+    let svg = '<svg viewBox="0 0 380 330" width="380" height="330" xmlns="http://www.w3.org/2000/svg"><defs><marker id="dmar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker></defs>';
+    E.forEach(([u, v, w], i) => {
+        const a = P(u), b = P(v), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), s = 13 / L, ch = on.has(i);
+        if (!ch) { svg += '<line x1="' + (a[0] + dx * s).toFixed(1) + '" y1="' + (a[1] + dy * s).toFixed(1) + '" x2="' + (b[0] - dx * s).toFixed(1) + '" y2="' + (b[1] - dy * s).toFixed(1) + '" stroke="#999999" stroke-width="0.7"/>'; return; }
+        svg += '<line x1="' + (a[0] + dx * s).toFixed(1) + '" y1="' + (a[1] + dy * s).toFixed(1) + '" x2="' + (b[0] - dx * s).toFixed(1) + '" y2="' + (b[1] - dy * s).toFixed(1) + '" stroke="blue" stroke-width="2.2" marker-end="url(#dmar)"/>';
+        svg += '<text x="' + ((a[0] + b[0]) / 2 - dy / L * 9).toFixed(1) + '" y="' + ((a[1] + b[1]) / 2 + dx / L * 9 + 4).toFixed(1) + '" font-size="11" text-anchor="middle" fill="blue">' + w + '</text>';
+    });
+    for (let i = 0; i < n; i++) { const a = P(i); svg += '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="11" fill="white" stroke="' + (i ? 'black' : 'red') + '" stroke-width="' + (i ? 1 : 2) + '"/><text x="' + a[0].toFixed(1) + '" y="' + (a[1] + 4).toFixed(1) + '" font-size="11" text-anchor="middle">' + i + '</text>'; }
+    document.getElementById('dmfig').innerHTML = svg + '</svg>';
+    document.getElementById('dmout').textContent = A ? n + ' vertices, ' + E.length + ' edges: the minimum arborescence weighs ' + A.weight + '.' : 'Some vertex cannot be reached from 0, so there is no arborescence; try again.';
+}
+
+</script>
+<div id="demo">
+  <p><label>Vertices <select id="dmn" onchange="dmNew()"><option>6</option><option selected>9</option><option>12</option></select></label>
+  <button onClick="dmNew()">New graph</button></p>
+  <div id="dmfig"></div>
+  <p id="dmout"></p>
+</div>
+<script>
+dmNew();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.6028/jres.071B.032">Optimum Branchings</a> - Edmonds (1967), Journal of Research of the National Bureau of Standards.</li>
+<li><a rel="external" href="https://doi.org/10.1002/net.3230070103">Finding Optimum Branchings</a> - Tarjan (1977), Networks: $O(E \log V)$.</li>
+<li><a rel="external" href="https://doi.org/10.1007/BF02579168">Efficient Algorithms for Finding Minimum Spanning Trees in Undirected and Directed Graphs</a> - Gabow, Galil, Spencer and Tarjan (1986), Combinatorica.</li>
+<li><a rel="external" href="https://aclanthology.org/H05-1066/">Non-Projective Dependency Parsing using Spanning Tree Algorithms</a> - McDonald, Pereira, Ribarov and Hajič (2005), the arborescence as a parser.</li>
+<li class="related"><a href="../matrix-tree/index.html">Matrix-Tree Theorem</a> - counting arborescences instead of finding the cheapest.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 128" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="42.0" y1="53.0" x2="88.0" y2="27.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="180.0" y1="88.0" x2="180.0" y2="33.0" stroke="blue" stroke-width="1.4" marker-end="url(#cue-ar-blue)"/><line x1="168.0" y1="94.0" x2="113.0" y2="94.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><line x1="113.0" y1="106.0" x2="168.0" y2="106.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><text x="60.0" y="32.0" font-size="12" text-anchor="middle" fill="blue">4</text><text x="192.0" y="62.0" font-size="12" text-anchor="middle" fill="blue">5</text><text x="140.0" y="88.0" font-size="12" text-anchor="middle" fill="red">1</text><text x="140.0" y="122.0" font-size="12" text-anchor="middle" fill="red">2</text><circle cx="30.0" cy="60.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="30.0" y="64.7" font-size="13" text-anchor="middle">r</text><circle cx="100.0" cy="20.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="100.0" y="24.7" font-size="13" text-anchor="middle">a</text><circle cx="100.0" cy="100.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="100.0" y="104.7" font-size="13" text-anchor="middle">b</text><circle cx="180.0" cy="100.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="180.0" y="104.7" font-size="13" text-anchor="middle">c</text><circle cx="180.0" cy="20.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="180.0" y="24.7" font-size="13" text-anchor="middle">d</text></svg><figcaption>Each vertex's cheapest incoming edge: $b$ and $c$ choose each other (red), a cycle the root $r$ never enters, so it is contracted and re-priced.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

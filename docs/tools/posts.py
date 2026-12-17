@@ -779,4 +779,7 @@ POSTS = [
     ('bron-kerbosch', 'Maximal Cliques by Bron-Kerbosch',
      'Every maximal clique of a graph from three sets of vertices, the pivot that makes it $O(3^{n/3})$, matching the most cliques a graph can have, and maximum cliques and independent sets from the same search.',
      ['graphs']),
+    ('directed-mst', 'Minimum Spanning Arborescence by Chu-Liu/Edmonds',
+     'The cheapest tree of directed edges by which a root reaches every vertex: take the cheapest edge into each vertex, contract every cycle this closes with reweighted entering edges, and expand, in $O(VE)$.',
+     ['graphs']),
 ]
