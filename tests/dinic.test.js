@@ -19,5 +19,16 @@ module.exports = (C, { R }) => {
     const L = 2000, g = new C.Dinic(2 * L + 2), s = 2 * L, t = 2 * L + 1, st = { phases: 0, paths: 0 };
     for (let i = 0; i < L; i++) { g.addEdge(s, i, 1); g.addEdge(L + i, t, 1); for (let k = 0; k < 3; k++) g.addEdge(i, L + R(L), 1); }
     const f = g.maxFlow(s, t, st).flow;
-    return 'bipartite 2000 + 2000, 3 edges each: matching ' + f + ' in ' + st.phases + ' phases';
+    // Edmonds-Karp finds the same flow, one shortest path at a time
+    for (let t = 0; t < 300; t++) {
+        const n = 2 + R(12), E = Array.from({ length: R(4 * n) }, () => [R(n), R(n), R(20)]).filter(([u, v]) => u !== v);
+        const g2 = new C.Dinic(n); E.forEach(([u, v, c]) => g2.addEdge(u, v, c));
+        ok(C.edmondsKarp(n, E, 0, n - 1).flow === g2.maxFlow(0, n - 1).flow, 'Edmonds-Karp agrees');
+    }
+    const N = 2000, E2 = []; for (let i = 0; i < 20000; i++) { const u = R(N), v = R(N); if (u !== v) E2.push([u, v, 1 + R(100)]); }
+    const g3 = new C.Dinic(N), st3 = { phases: 0, paths: 0 }; E2.forEach(([u, v, c]) => g3.addEdge(u, v, c));
+    const r3 = g3.maxFlow(0, N - 1, st3), ek = C.edmondsKarp(N, E2, 0, N - 1);
+    ok(ek.flow === r3.flow, 'big network');
+    return 'bipartite 2000 + 2000, 3 edges each: matching ' + f + ' in ' + st.phases + ' phases; a random network of 2000 vertices and ' + E2.length +
+        ' edges: flow ' + r3.flow + ', Dinic ' + st3.phases + ' phases and ' + st3.paths + ' paths, Edmonds-Karp ' + ek.augmentations + ' augmentations, each a full BFS';
 };

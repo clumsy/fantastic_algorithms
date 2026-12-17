@@ -48,6 +48,19 @@ a DFS with one pointer per vertex are all it takes.</p>
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Instead of pushing flow along one path at a time, push along all the shortest paths together. A breadth-first search sorts the vertices into layers by distance, and a depth-first search fills every route that steps one layer forward until each has a full pipe. Then the shortest remaining route is longer, so only a few such rounds are ever needed.</p>
 
+<h3 id="augmenting-paths">Augmenting Paths</h3>
+<p>Every maximum-flow method here works on the <em>residual graph</em>: an edge with capacity $c$ carrying flow
+$f$ can take $c - f$ more forward, and can give back $f$ by a reverse edge. Ford and Fulkerson's method finds any
+path from $s$ to $t$ in it, sends as much as the path's narrowest edge allows, and repeats until $t$ is
+unreachable. With integer capacities each path adds at least $1$, so it ends, but the number of paths can grow
+with the capacities: in a diamond with two routes of capacity $10^6$ and a middle edge of capacity $1$, paths that
+keep crossing the middle edge send $1$ unit each, $2 \cdot 10^6$ times. With irrational capacities it may not
+end at all. Edmonds and Karp take a shortest path each time, found by breadth-first search. Then each edge can
+be the narrowest one only $O(V)$ times, which bounds the paths by $O(VE)$ and the time by $O(VE^2)$, whatever
+the capacities. Dinic's step is to send flow along all the shortest paths of one length before searching again.
+On a random network of $2{,}000$ vertices and $19{,}990$ edges, Edmonds-Karp ran a breadth-first search for each
+of its $42$ paths, while Dinic found the same $42$ paths with $4$.</p>
+
 <h3 id="the-level-graph">The Level Graph</h3>
 <p>Run a breadth-first search from $s$ over edges with spare capacity
 and label every vertex with its distance, its <em>level</em>. Keep only
@@ -97,6 +110,16 @@ $100$ needed $3$ phases and $6$ milliseconds.</p>
     }
   }
   <span class="tk-kw">return</span> <span class="tk-num">0</span>
+}
+
+<span class="tk-fn">edmonds_karp</span>(s, t) {                           <span class="tk-com"># for comparison: one shortest path per search</span>
+  flow <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">while</span> bfs finds a path P from s to t <span class="tk-kw">in</span> the residual graph {
+    d <span class="tk-op">&lt;-</span> the smallest residual capacity on P
+    <span class="tk-kw">for</span> e <span class="tk-kw">in</span> P: <span class="tk-fn">cap</span>(e) -= d; <span class="tk-fn">cap</span>(reverse e) += d
+    flow <span class="tk-op">&lt;-</span> flow + d
+  }
+  <span class="tk-kw">return</span> flow
 }
 </code></pre>
 
@@ -160,6 +183,20 @@ class Dinic {
         return { flow, side };
     }
     flowOn(e) { return this.cap[e ^ 1]; }          // flow currently on edge e (as returned by addEdge)
+}
+// Edmonds-Karp, for comparison: augment along one shortest residual path (BFS) at a time, O(V E^2).
+function edmondsKarp(n, edges, s, t) {           // edges: [u, v, capacity]; returns { flow, augmentations }
+    const g = new Dinic(n); for (const [u, v, c] of edges) g.addEdge(u, v, c);
+    let flow = 0, augmentations = 0;
+    for (;;) {
+        const prev = new Int32Array(n).fill(-1); prev[s] = -2; const q = [s];
+        for (let i = 0; i < q.length && prev[t] === -1; i++) for (let e = g.head[q[i]]; e >= 0; e = g.next[e])
+            if (g.cap[e] > 0 && prev[g.to[e]] === -1) { prev[g.to[e]] = e; q.push(g.to[e]); }
+        if (prev[t] === -1) return { flow, augmentations };
+        let f = Infinity; for (let v = t; v !== s; v = g.to[prev[v] ^ 1]) f = Math.min(f, g.cap[prev[v]]);
+        for (let v = t; v !== s; v = g.to[prev[v] ^ 1]) { g.cap[prev[v]] -= f; g.cap[prev[v] ^ 1] += f; }
+        flow += f; augmentations++;
+    }
 }
 // END core
 
