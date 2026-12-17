@@ -783,6 +783,9 @@ TEXT = {
 'counting-intervals': (
  '$O(n)$ for the binomial probabilities behind an order-statistic interval; $O(1)$ for Wald, Wilson and the rule of three; $O(n \\log(1/\\varepsilon))$ for Clopper-Pearson by bisection on the binomial distribution.',
  '$O(n)$ for the binomial probabilities, $O(1)$ otherwise.'),
+'edge-colouring': (
+ '$O(nm)$ for $n$ vertices and $m$ edges: each edge builds one fan and inverts one path, $O(n)$ each.',
+ '$O(n + m)$ for the colours and, per vertex, which colour leads to which neighbour.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1048,4 +1051,5 @@ SHORT = {
 'directed-mst': ('$O(VE)$; $O(E \\log V)$ with heaps', '$O(V + E)$'),
 'bootstrap': ('$O(B\\, T(n))$ for $B$ resamples', '$O(n + B)$'),
 'counting-intervals': ('$O(n)$, or $O(1)$ for Wilson', '$O(n)$'),
+'edge-colouring': ('$O(nm)$', '$O(n + m)$'),
 }

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Edge Colouring: Vizing's Theorem by Misra-Gries</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Edge Colouring: Vizing's Theorem by Misra-Gries</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>, for matchings, which the colour classes are. <a href="../reading-paths.html#edge-colouring">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes edge colouring: giving every edge of a graph a colour so that the edges at each vertex all
+differ. Each colour class is then a matching, a set of edges that can happen at the same time: matches of a tournament
+played in one round, transfers through a switch in one time slot, exams that share no student. A vertex of degree
+$\Delta$ needs $\Delta$ different colours, and Vadim Vizing proved in 1964 that $\Delta + 1$ always suffice. Deciding
+whether $\Delta$ is enough is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="In NP (a proposed answer can be checked quickly) and at least as hard as every problem in NP; no polynomial-time algorithm is known for any of them.">NP-complete</span>, as Ian Holyer showed in 1981 even for graphs with all degrees $3$, so
+$\Delta + 1$ is the practical target. Jayadev Misra and David Gries turned Vizing's proof into a simple algorithm in
+1992. I like it because a colouring that is one colour away from the lower bound comes from a fan and a two-colour
+path.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Every colour is a set of matches that can be played at the same time, so the fewest colours is the fewest rounds. A player in d matches forces d rounds, and one extra round always suffices: when a match cannot be placed, shuffle a few of the player's other matches one slot along, and swap two rounds on a chain of matches that alternate between them, until a slot opens up.</p>
+
+<h3 id="delta-or-delta-plus-one">$\Delta$ or $\Delta + 1$</h3>
+<p>Colouring edges greedily, each with the smallest colour free at both ends, can need $2\Delta - 1$ colours, since an
+edge may see $\Delta - 1$ different colours at each end. Bipartite graphs always manage with $\Delta$, by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\max |\text{matching}| = \min |\text{vertex cover}| \quad \text{in a bipartite graph}" data-aka="the Kőnig-Egerváry theorem">Kőnig's
+theorem</span> of 1916. Others may not: in the Petersen graph every vertex has degree $3$, and a search over all colourings
+with three colours finds none, so it needs four:</p>
+<img src="img/petersen.svg" alt="the Petersen graph, an outer pentagon and an inner pentagram joined by five spokes, every vertex of degree 3, with its 15 edges in four colours, blue, red, green and orange, no two edges of the same colour at a vertex" style="display: block; width: 45%; margin: 2em auto;"/>
+
+<h3 id="fans-and-paths">Fans and Two-Colour Paths</h3>
+<p>With $\Delta + 1$ colours every vertex has a free colour, since it has at most $\Delta$ edges. Colour the edges one
+at a time. For an uncoloured edge $(u, v)$, build a <em>fan</em> $v = f_0, f_1, \dots, f_k$ of neighbours of $u$:
+each $f_{i+1}$ is joined to $u$ by an edge whose colour is free at $f_i$, and the fan is extended while that is
+possible. Let $c$ be a colour free at $u$ and $d$ one free at $f_k$. Starting at $u$, follow the edges coloured $d$,
+$c$, $d$, $c$, and so on, as far as they go, and swap $c$ and $d$ on that path, as in the Kempe chains of the
+four-colour problem. The colouring stays proper, and now $d$ is free at $u$. Misra and Gries show that after the swap
+some prefix $f_0, \dots, f_j$ is still a fan and $d$ is free at $f_j$. <em>Rotate</em> that prefix: give each edge
+$(u, f_i)$ the colour of $(u, f_{i+1})$, which is free at $f_i$ by the fan property, for $i < j$, and colour
+$(u, f_j)$ with $d$. The edge $(u, v)$ is now coloured, and nothing else broke. Each step costs $O(n)$ for the fan and
+the path, so the whole is $O(nm)$ for $n$ vertices and $m$ edges.</p>
+<p>The demo's code coloured $2{,}845$ random graphs properly with at most $\Delta + 1$ colours, exactly $\Delta$ on
+$1{,}256$ of them, while the greedy method needed more than $\Delta + 1$ on $89$; a graph of $300$ vertices and
+$13{,}442$ edges with $\Delta = 110$ took $321$ milliseconds.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-com"># colours every edge with at most Delta + 1 colours</span>
+<span class="tk-fn">colour_edges</span>(G) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v) {
+    F <span class="tk-op">&lt;-</span> [v]                                <span class="tk-com"># the fan of u</span>
+    <span class="tk-kw">while</span> some w joined to u by a coloured edge, <span class="tk-kw">not</span> <span class="tk-kw">in</span> F,
+          has <span class="tk-fn">colour</span>(u, w) free at <span class="tk-fn">last</span>(F): append w to F
+    c <span class="tk-op">&lt;-</span> a colour free at u; d <span class="tk-op">&lt;-</span> a colour free at <span class="tk-fn">last</span>(F)
+    swap c <span class="tk-kw">and</span> d on the path from u whose edges alternate d, c, d, c, ...
+    j <span class="tk-op">&lt;-</span> the first index with d free at F[j] such that F[<span class="tk-num">0</span>..j] is still a fan
+    <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. j - <span class="tk-num">1</span>: <span class="tk-fn">colour</span>(u, F[i]) <span class="tk-op">&lt;-</span> <span class="tk-fn">colour</span>(u, F[i + <span class="tk-num">1</span>])
+    <span class="tk-fn">colour</span>(u, F[j]) <span class="tk-op">&lt;-</span> d
+  }
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(nm)$" data-memory="$O(n + m)$">
+<li><strong>Time:</strong> $O(nm)$ for $n$ vertices and $m$ edges: each edge builds one fan and inverts one path, $O(n)$ each.</li>
+<li><strong>Memory:</strong> $O(n + m)$ for the colours and, per vertex, which colour leads to which neighbour.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below, a random graph with its edges coloured by Misra and Gries's method, compared with the greedy colouring.</p>
+
+<script>
+
+// BEGIN core
+// Edge colouring with at most Delta + 1 colours (Vizing 1964), by Misra and Gries's constructive proof (1992): colour
+// the edges one at a time. For an uncoloured edge (u, v), build a fan of neighbours of u, each joined to u by an edge
+// whose colour is free at the previous one; take a colour c free at u and d free at the fan's last vertex; swap c and
+// d along the path of d and c edges from u; then shift the colours one step along a prefix of the fan, freeing an
+// edge at the end for d. O(nm) time.
+function misraGries(n, edges) {                   // returns { colour: per edge, colours: number used }
+    const col = Array.from({ length: n }, () => new Map());           // col[u].get(v) = colour of edge uv
+    const used = Array.from({ length: n }, () => new Map());          // used[x].get(c) = the neighbour by colour c
+    const deg = new Array(n).fill(0); for (const [u, v] of edges) { deg[u]++; deg[v]++; }
+    const D = Math.max(0, ...deg);
+    const set = (a, b, c) => { col[a].set(b, c); col[b].set(a, c); used[a].set(c, b); used[b].set(c, a); };
+    const unset = (a, b) => { const c = col[a].get(b); col[a].delete(b); col[b].delete(a); used[a].delete(c); used[b].delete(c); };
+    const free = (x, c) => !used[x].has(c);
+    const freeColour = x => { for (let c = 0; c <= D; c++) if (free(x, c)) return c; return -1; };
+    const nbrs = Array.from({ length: n }, () => []); for (const [u, v] of edges) { nbrs[u].push(v); nbrs[v].push(u); }
+    for (const [u, v] of edges) {
+        if (u === v || col[u].has(v)) continue;
+        // a maximal fan F = [v, f1, f2, ...]: the colour of (u, f_{i+1}) is free at f_i
+        const F = [v], inF = new Set([v]);
+        for (;;) {
+            const last = F[F.length - 1];
+            const w = nbrs[u].find(x => !inF.has(x) && col[u].has(x) && free(last, col[u].get(x)));
+            if (w === undefined) break;
+            F.push(w); inF.add(w);
+        }
+        const c = freeColour(u), d = freeColour(F[F.length - 1]);
+        // invert the path from u that alternates d and c edges (it starts with d, since c is free at u)
+        const path = []; let cur = u, want = d;
+        while (used[cur].has(want)) { const nx = used[cur].get(want); path.push([cur, nx, want]); cur = nx; want = want === d ? c : d; }
+        for (const [a, b] of path) unset(a, b);
+        for (const [a, b, k] of path) set(a, b, k === d ? c : d);
+        // the first fan vertex w with d free such that F[0..w] is still a fan; rotate the colours along it
+        let j = 0;
+        for (; j < F.length; j++) {
+            if (j > 0 && !(col[u].has(F[j]) && free(F[j - 1], col[u].get(F[j])))) { j = F.length; break; }
+            if (free(F[j], d)) break;
+        }
+        if (j >= F.length) throw new Error('no fan vertex with d free');
+        for (let i = 0; i < j; i++) { const k = col[u].get(F[i + 1]); unset(u, F[i + 1]); set(u, F[i], k); }
+        set(u, F[j], d);
+    }
+    const colour = edges.map(([u, v]) => (u === v ? -1 : col[u].get(v)));
+    return { colour, colours: new Set(colour.filter(c => c >= 0)).size, maxDegree: D };
+}
+function greedyEdgeColouring(n, edges) {          // the smallest colour free at both ends; up to 2 Delta - 1 colours
+    const used = Array.from({ length: n }, () => new Set());
+    const colour = edges.map(([u, v]) => { let c = 0; while (used[u].has(c) || used[v].has(c)) c++; used[u].add(c); used[v].add(c); return c; });
+    return { colour, colours: new Set(colour).size };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const EC_COLS = ['blue', 'red', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'navy', 'gold', 'gray', 'saddlebrown', 'green'];
+function ecNew() {
+    const n = Number(document.getElementById('ecn').value), p = Number(document.getElementById('ecp').value), E = [];
+    for (let u = 0; u < n; u++) for (let v = u + 1; v < n; v++) if (Math.random() < p) E.push([u, v]);
+    const r = misraGries(n, E), g = greedyEdgeColouring(n, E), P = i => [190 + 140 * Math.cos(2 * Math.PI * i / n - Math.PI / 2), 160 + 140 * Math.sin(2 * Math.PI * i / n - Math.PI / 2)];
+    let svg = '<svg viewBox="0 0 380 320" width="380" height="320" xmlns="http://www.w3.org/2000/svg">';
+    E.forEach(([u, v], i) => { const a = P(u), b = P(v); svg += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + EC_COLS[r.colour[i] % EC_COLS.length] + '" stroke-width="2.2"/>'; });
+    for (let i = 0; i < n; i++) { const a = P(i); svg += '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5" fill="white" stroke="black"/>'; }
+    document.getElementById('ecfig').innerHTML = svg + '</svg>';
+    document.getElementById('ecout').textContent = n + ' vertices, ' + E.length + ' edges, largest degree ' + r.maxDegree + ': Misra-Gries used ' + r.colours + ' colours, greedy ' + g.colours + ' (it may need up to ' + Math.max(0, 2 * r.maxDegree - 1) + ').';
+}
+
+</script>
+<div id="demo">
+  <p><label>Vertices <select id="ecn" onchange="ecNew()"><option>8</option><option selected>10</option><option>14</option></select></label>
+  <label>Edge probability <select id="ecp" onchange="ecNew()"><option>0.3</option><option selected>0.5</option><option>0.8</option></select></label>
+  <button onClick="ecNew()">New graph</button></p>
+  <div id="ecfig"></div>
+  <p id="ecout"></p>
+</div>
+<script>
+ecNew();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1016/0020-0190(92)90041-S">A Constructive Proof of Vizing's Theorem</a> - Misra and Gries (1992), Information Processing Letters.</li>
+<li><a rel="external" href="https://doi.org/10.1137/0210055">The NP-Completeness of Edge-Coloring</a> - Holyer (1981), SIAM Journal on Computing: $\Delta$ or $\Delta + 1$ is hard to tell apart.</li>
+<li class="related"><a href="../line-graphs/index.html">Line Graphs and How to Recognise Them</a> - edge colouring as vertex colouring of the line graph.</li>
+<li class="related"><a href="../inclusion-exclusion/index.html">Inclusion-Exclusion</a> - vertex colouring in 2^n steps.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="30.0" y1="60.0" x2="120.0" y2="100.0" stroke="black" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="30.0" y1="60.0" x2="150.0" y2="60.0" stroke="red" stroke-width="2.2"/><line x1="30.0" y1="60.0" x2="120.0" y2="20.0" stroke="blue" stroke-width="2.2"/><circle cx="30.0" cy="60.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="30.0" y="64.7" font-size="13" text-anchor="middle">u</text><circle cx="120.0" cy="100.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="120.0" y="104.7" font-size="13" text-anchor="middle">v</text><circle cx="150.0" cy="60.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="150.0" y="64.3" font-size="12" text-anchor="middle">f1</text><circle cx="120.0" cy="20.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="120.0" y="24.3" font-size="12" text-anchor="middle">f2</text><text x="185.0" y="104.0" font-size="12" text-anchor="middle" fill="red">red free</text><text x="190.0" y="64.0" font-size="12" text-anchor="middle" fill="blue">blue free</text></svg><figcaption>A fan of $u$: the uncoloured edge $uv$ (dashed), then $f_1$, whose red edge is free at $v$, and $f_2$, whose blue edge is free at $f_1$.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

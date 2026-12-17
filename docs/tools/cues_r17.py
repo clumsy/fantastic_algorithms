@@ -429,6 +429,15 @@ def ci_order():
     return pic(*out, h=86)
 
 
+# ---------------------------------------------------------------- edge colouring
+def ec_fan():
+    u, fan = (30, 60), [(120, 100), (150, 60), (120, 20)]
+    out = [L(*u, *fan[0], color="black", w=1.2, dash=True), L(*u, *fan[1], color=Rd, w=2.2), L(*u, *fan[2], color=B, w=2.2)]
+    out += [node(*u, "u", r=12), node(*fan[0], "v", r=12), node(*fan[1], "f1", r=12, size=12), node(*fan[2], "f2", r=12, size=12)]
+    out += [lab(185, 104, "red free", Rd), lab(190, 64, "blue free", B)]
+    return pic(*out, h=120)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -522,5 +531,8 @@ CUES = {
 ],
 'counting-intervals': [
     ("intuition", ci_order(), 'Twenty sorted values from any distribution: the 6th and 15th (red) bracket the true median with probability $1 - 2\\,P(K \\le 5) = 95.9\\%$, $K$ binomial.'),
+],
+'edge-colouring': [
+    ("intuition", ec_fan(), 'A fan of $u$: the uncoloured edge $uv$ (dashed), then $f_1$, whose red edge is free at $v$, and $f_2$, whose blue edge is free at $f_1$.'),
 ],
 }

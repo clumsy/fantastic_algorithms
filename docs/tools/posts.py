@@ -788,4 +788,7 @@ POSTS = [
     ('counting-intervals', 'Confidence Intervals by Counting: Medians, Rare Events, Proportions',
      'Intervals from the binomial distribution alone: two order statistics that bracket the median of any distribution, the rule of three for events never seen, and why Wilson and Clopper-Pearson beat the textbook interval for a proportion.',
      ['randomized', 'sampling']),
+    ('edge-colouring', "Edge Colouring: Vizing's Theorem by Misra-Gries",
+     'Colour the edges so no two at a vertex match, with at most $\\Delta + 1$ colours: fans of neighbours, a two-colour path swap and a rotation colour one edge at a time in $O(nm)$, while greedy may need $2\\Delta - 1$.',
+     ['graphs']),
 ]

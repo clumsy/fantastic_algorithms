@@ -246,4 +246,5 @@ PREREQS = [
     ('directed-mst', 'minimum-spanning-tree', 'the undirected minimum spanning tree and why greedy works there'),
     ('bootstrap', 'monte-carlo', 'estimates from random samples and their standard error'),
     ('counting-intervals', 'monte-carlo', 'confidence intervals from the central limit theorem, which these replace for small or skewed samples'),
+    ('edge-colouring', 'hopcroft-karp', 'matchings, which the colour classes are'),
 ]
