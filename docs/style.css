@@ -1224,3 +1224,8 @@ ul.reading-alone {
     columns: 2;
     font-size: 0.8em;
 }
+
+/* the home page's descriptions: TeX waits, invisible but in place, until MathJax has typeset it (index.py) */
+html:not(.mj-ready) .desc .tex {
+    visibility: hidden;
+}

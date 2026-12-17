@@ -39,10 +39,16 @@ def plain(t):
     return re.sub(r"\s+", " ", re.sub(r"\$([^$]+)\$", one, t)).strip()
 
 
+def tex_spans(t):
+    """each $TeX$ in a span that stays invisible, keeping its place, until MathJax has typeset the page, so the
+    raw TeX never shows; style.css shows the spans once <html> has the class mj-ready (or after a few seconds)"""
+    return re.sub(r"(\$[^$]+\$)", r'<span class="tex">\1</span>', t)
+
+
 items = []
 for slug, title, desc, tags in POSTS:
     items.append(f'          <li><a href="{slug}/index.html">{title}</a>\n'
-                 f'            <p class="desc" data-search="{html.escape((title + " " + plain(desc) + " " + " ".join(tags)).lower(), quote=True)}">{desc}</p>\n'
+                 f'            <p class="desc" data-search="{html.escape((title + " " + plain(desc) + " " + " ".join(tags)).lower(), quote=True)}">{tex_spans(desc)}</p>\n'
                  f'            <p class="tags">{" ".join(tag_link(t) for t in tags)}</p></li>')
 chips = " ".join(tag_link(t, f' title="{counts[t]} posts"') for t in sorted(counts))
 
@@ -58,7 +64,9 @@ out = f"""<!doctype html>
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <script src="theme.js"></script>
     <script>
-      MathJax = {{ tex: {{ inlineMath: [['$', '$'], ['\\\\(', '\\\\)']] }} }};
+      MathJax = {{ tex: {{ inlineMath: [['$', '$'], ['\\\\(', '\\\\)']] }},
+                  startup: {{ pageReady: function () {{ return MathJax.startup.defaultPageReady().then(function () {{ document.documentElement.classList.add('mj-ready'); }}); }} }} }};
+      setTimeout(function () {{ document.documentElement.classList.add('mj-ready'); }}, 4000);   // without MathJax, show the TeX
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   </head>
