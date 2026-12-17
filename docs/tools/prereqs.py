@@ -247,4 +247,5 @@ PREREQS = [
     ('bootstrap', 'monte-carlo', 'estimates from random samples and their standard error'),
     ('counting-intervals', 'monte-carlo', 'confidence intervals from the central limit theorem, which these replace for small or skewed samples'),
     ('edge-colouring', 'hopcroft-karp', 'matchings, which the colour classes are'),
+    ('xor-basis', 'gauss-jordan', 'Gaussian elimination over the reals'),
 ]

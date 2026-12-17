@@ -238,3 +238,4 @@ directed-mst|R.push(document.getElementById('dmout').textContent.replace(/[0-9]+
 bootstrap|R.push(document.getElementById('bsout').textContent.replace(/[0-9.]+/g,'N'));document.getElementById('bss').value='maximum';bsOnce();R.push(document.getElementById('bsout').textContent.replace(/[0-9.]+/g,'N'))
 counting-intervals|R.push(document.getElementById('ciout').textContent);document.getElementById('cix').value='7';document.getElementById('cin').value='50';ciRun();R.push(document.getElementById('ciout').textContent)
 edge-colouring|R.push(document.getElementById('ecout').textContent.replace(/[0-9]+/g,'N'));ecNew();R.push(document.getElementById('ecout').textContent.replace(/[0-9]+/g,'N'))
+xor-basis|R.push(document.getElementById('xbout').textContent);loRandom();loSolve();R.push(document.getElementById('loout').textContent.replace(/[0-9]+/g,'N'))

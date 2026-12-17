@@ -438,6 +438,18 @@ def ec_fan():
     return pic(*out, h=120)
 
 
+# ---------------------------------------------------------------- XOR basis
+def xb_basis():
+    rows = [("9", "1001"), ("5", "0101"), ("3", "0011")]
+    out = []
+    for k, (v, bits) in enumerate(rows):
+        y = 12 + k * 30
+        out.append(lab(28, y + 15, v, "black"))
+        out.append(boxes(48, y, list(bits), w=22, h=22, hi={k: B}))
+    out.append(lab(170, 60, "rank 3", B))
+    return pic(*out, h=104)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -534,5 +546,8 @@ CUES = {
 ],
 'edge-colouring': [
     ("intuition", ec_fan(), 'A fan of $u$: the uncoloured edge $uv$ (dashed), then $f_1$, whose red edge is free at $v$, and $f_2$, whose blue edge is free at $f_1$.'),
+],
+'xor-basis': [
+    ("intuition", xb_basis(), 'The basis of $5, 9, 12, 6$: one number per leading bit (blue); $12 = 9 \\oplus 5$ adds nothing, so there are $2^3 = 8$ distinct XORs.'),
 ],
 }

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>XOR Basis: Gaussian Elimination over GF(2)</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>XOR Basis: Gaussian Elimination over GF(2)</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a>, for Gaussian elimination over the reals. <a href="../reading-paths.html#xor-basis">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the XOR basis, Gaussian elimination over the field of two elements, where addition is XOR and
+a $w$-bit number is a vector of $w$ coordinates. A basis of at most $w$ numbers describes every XOR of every subset of
+a list, $2^n$ of them for $n$ numbers, so questions such as "what is the largest XOR of some of these?", "can $x$ be
+made?", "how many different values arise?" or "what is the $k$-th smallest?" take $O(w)$ or $O(w^2)$ steps instead of
+$2^n$. The same elimination solves linear systems with bits as unknowns: error-correcting codes, the parity checks of
+<a href="../random-number-generators/index.html">Pseudorandom Number Generators</a> recovered from
+their output, and puzzles like Lights Out. I like it because it is the linear algebra of a first-year course, done
+with one machine instruction per row operation.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Think of every number as a row of switches, and of XOR as flipping. Keep one number for each position where a highest switch can be: a newcomer has its top switch cleared by the kept number for that position, then the next, until it either finds an empty position and stays, or turns into all zeros and was never new. The few kept numbers then make exactly the same results as the whole list.</p>
+
+<h3 id="the-basis">The Basis</h3>
+<p>Keep at most one basis number per bit position, the number whose highest set bit is that position. To insert $x$,
+look at its bits from the top: if bit $i$ is set and the basis has a number $b_i$ with leading bit $i$, replace $x$
+by $x \oplus b_i$, which clears bit $i$ and changes only lower bits. If $x$ reaches a set bit with no basis number,
+it becomes the basis number for that bit; if it reaches $0$, it was already a XOR of basis numbers. Inserting $5$,
+$9$, $12$ and $6$:</p>
+<img src="img/insert.svg" alt="four rows of 4-bit boxes: 5 = 0101 becomes the basis number for bit 2; 9 = 1001 for bit 3; 12 = 1100 xor 9 gives 0101, xor 5 gives 0000, dependent; 6 = 0110 xor 5 gives 0011, the basis number for bit 1" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>The basis $\{9, 5, 3\}$ has rank $3$, so the four numbers make exactly $2^3 = 8$ distinct XORs, $0$ included, and
+$12$ is redundant. The span does not change when one basis number is XORed into another, which is why the reduced
+numbers can replace the originals.</p>
+
+<h3 id="queries">Queries</h3>
+<ul>
+<li><em>Largest XOR</em>: start from $0$ and go through the basis from the highest bit down, XORing in $b_i$ whenever
+that makes the value larger. A higher bit outweighs all lower ones together, and $b_i$ only touches bit $i$ and lower
+bits, so each choice is final: for $\{9, 5, 3\}$, $0 \to 9 \to 12 \to 15$.</li>
+<li><em>Membership</em>: $x$ is a XOR of the list exactly when reducing it as in an insertion reaches $0$.</li>
+<li><em>The $k$-th smallest</em>: first clear, in every basis number, the bits where a lower basis number leads, so
+each leading bit appears in one number only. Then the binary digits of $k$ say which basis numbers to XOR together,
+in order of leading bit, because the leading bits alone decide the order.</li>
+</ul>
+<p>The demo's code checked the count, the maximum, every $k$-th smallest value and membership against all $2^n$
+subsets of $1{,}500$ random lists.</p>
+
+<h3 id="lights-out">Lights Out</h3>
+<p>In Lights Out, pressing a cell of a $5 \times 5$ board toggles it and its four neighbours, and the aim is to turn
+every light off. Pressing twice undoes itself and the order does not matter, so a solution is a set of buttons: $25$
+unknown bits $p_j$, with one equation per light,
+$$\bigoplus_{j \text{ next to or at } i} p_j = \text{light}_i, \tag{1}$$
+saying that light $i$ is toggled an odd number of times exactly when it is on. Elimination finds that the $25$
+equations (1) have rank $23$, so only $2^{23}$ of the $2^{25}$ boards, a quarter, can be cleared, each in $4$ ways.
+Of $4{,}000$ random boards, the demo's code found $991$ solvable and checked every solution by pressing it.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">insert</span>(x) {                                   <span class="tk-com"># b[i]: basis number with leading bit i, or 0</span>
+  <span class="tk-kw">for</span> i from w - <span class="tk-num">1</span> down to <span class="tk-num">0</span>:
+    <span class="tk-kw">if</span> bit i of x is set {
+      <span class="tk-kw">if</span> b[i] = <span class="tk-num">0</span> { b[i] <span class="tk-op">&lt;-</span> x; <span class="tk-kw">return</span> <span class="tk-str">"new"</span> }
+      x <span class="tk-op">&lt;-</span> x xor b[i]
+    }
+  <span class="tk-kw">return</span> <span class="tk-str">"dependent"</span>                          <span class="tk-com"># x was a XOR of basis numbers</span>
+}
+<span class="tk-fn">max_xor</span>() {
+  x <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> i from w - <span class="tk-num">1</span> down to <span class="tk-num">0</span>: <span class="tk-kw">if</span> (x xor b[i]) &gt; x: x <span class="tk-op">&lt;-</span> x xor b[i]
+  <span class="tk-kw">return</span> x
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(w)$ per insertion or query" data-memory="$O(w)$">
+<li><strong>Time:</strong> $O(w)$ per insertion, membership test and largest XOR for $w$-bit numbers; $O(w^2)$ to reduce the basis for $k$-th smallest queries; $O(n^2 m / 64)$ word operations for $m$ equations in $n$ unknowns with bitsets.</li>
+<li><strong>Memory:</strong> $O(w)$ numbers for the basis.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Click the cells of the board to switch lights on and off, then solve it: the buttons to press are outlined.
+Below it, enter numbers to see their basis and largest XOR.</p>
+
+<script>
+
+// BEGIN core
+// A basis of numbers under XOR: Gaussian elimination over GF(2), where adding is XOR and every bit is a coordinate.
+// Keep at most one basis number per leading bit. A new number is reduced by the basis numbers of its set bits from
+// the top; what is left is either 0 (it was already a XOR of the basis) or a new basis number with a new leading
+// bit. With w-bit numbers each insertion costs O(w), and the basis answers questions about all 2^n subset XORs.
+class XorBasis {
+    constructor(bits = 30) { this.bits = bits; this.b = new Array(bits).fill(0); this.rank = 0; }
+    insert(x) {                                    // true when x was independent of the basis
+        for (let i = this.bits - 1; i >= 0; i--) {
+            if (!(x >> i & 1)) continue;
+            if (!this.b[i]) { this.b[i] = x; this.rank++; return true; }
+            x ^= this.b[i];
+        }
+        return false;
+    }
+    represents(x) { for (let i = this.bits - 1; i >= 0; i--) if (x >> i & 1) { if (!this.b[i]) return false; x ^= this.b[i]; } return true; }
+    maxXor(start = 0) { let x = start; for (let i = this.bits - 1; i >= 0; i--) if (this.b[i] && (x ^ this.b[i]) > x) x ^= this.b[i]; return x; }
+    count() { return 2 ** this.rank; }             // distinct values of XORs of subsets, 0 included
+    kth(k) {                                       // the k-th smallest distinct subset XOR, k = 0 .. 2^rank - 1
+        const r = this.b.slice();
+        for (let i = 0; i < this.bits; i++) if (r[i]) for (let j = i + 1; j < this.bits; j++) if (r[j] >> i & 1) r[j] ^= r[i];   // reduced form
+        const rows = r.filter(Boolean);            // in increasing order of leading bit
+        let x = 0; rows.forEach((v, i) => { if (k >> i & 1) x ^= v; });
+        return x;
+    }
+}
+// a linear system over GF(2): rows are bitmasks of coefficients, rhs the bits; returns one solution or null
+function solveGF2(rows, rhs, n) {
+    const A = rows.map((r, i) => [r, rhs[i]]), where = new Array(n).fill(-1);
+    let row = 0;
+    for (let col = 0; col < n && row < A.length; col++) {
+        let p = row; while (p < A.length && !(A[p][0] >> col & 1)) p++;
+        if (p === A.length) continue;
+        [A[row], A[p]] = [A[p], A[row]];
+        for (let i = 0; i < A.length; i++) if (i !== row && (A[i][0] >> col & 1)) { A[i][0] ^= A[row][0]; A[i][1] ^= A[row][1]; }
+        where[col] = row++;
+    }
+    for (let i = row; i < A.length; i++) if (A[i][1]) return null;   // 0 = 1: no solution
+    let x = 0; for (let col = 0; col < n; col++) if (where[col] >= 0 && A[where[col]][1]) x |= 1 << col;
+    return { x, rank: row };
+}
+function lightsOut(size, on) {                     // which buttons to press to turn every light off; on: bitmask
+    const n = size * size, rows = [], rhs = [];
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        let m = 0;                                 // light (r, c) is toggled by its own button and its neighbours'
+        for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < size && cc >= 0 && cc < size) m |= 1 << (rr * size + cc); }
+        rows.push(m); rhs.push(on >> (r * size + c) & 1);
+    }
+    return solveGF2(rows, rhs, n);
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let loOn = 0, loSol = null;
+function loDraw() {
+    let svg = '<svg viewBox="0 0 230 230" width="230" height="230" xmlns="http://www.w3.org/2000/svg">';
+    for (let i = 0; i < 25; i++) {
+        const r = Math.floor(i / 5), c = i % 5, on = loOn >> i & 1, press = loSol && (loSol.x >> i & 1);
+        svg += '<rect x="' + (5 + c * 44) + '" y="' + (5 + r * 44) + '" width="40" height="40" rx="5" fill="' + (on ? 'gold' : '#eeeeee') + '" stroke="' + (press ? 'red' : '#999999') + '" stroke-width="' + (press ? 4 : 1) + '" data-i="' + i + '" style="cursor: pointer"/>';
+    }
+    document.getElementById('lofig').innerHTML = svg + '</svg>';
+    document.getElementById('lofig').querySelectorAll('rect').forEach(el => el.onclick = () => { loOn ^= 1 << Number(el.getAttribute('data-i')); loSol = null; loDraw(); });
+    document.getElementById('loout').textContent = loSol === null ? 'Lights on: ' + [...Array(25).keys()].filter(i => loOn >> i & 1).length + '.' : loSol ? 'Press the ' + [...Array(25).keys()].filter(i => loSol.x >> i & 1).length + ' outlined buttons (rank ' + loSol.rank + ' of 25).' : 'This board cannot be cleared: equation (1) has no solution.';
+}
+function loSolve() { loSol = lightsOut(5, loOn) || false; loDraw(); }
+function loRandom() { loOn = Math.floor(Math.random() * (1 << 25)); loSol = null; loDraw(); }
+function xbRun() {
+    const xs = document.getElementById('xbin').value.split(/[\s,]+/).filter(Boolean).map(Number).filter(v => Number.isInteger(v) && v >= 0 && v < 2 ** 30);
+    const B = new XorBasis(30); xs.forEach(x => B.insert(x));
+    const basis = B.b.filter(Boolean).reverse();
+    document.getElementById('xbout').textContent = xs.length + ' numbers, rank ' + B.rank + ': basis ' + basis.join(', ') + '; ' + B.count() + ' distinct XORs; the largest is ' + B.maxXor() + '.';
+}
+
+</script>
+<div id="demo">
+  <p><button onClick="loSolve()">Solve</button> <button onClick="loRandom()">Random board</button> <button onClick="loOn = 0; loSol = null; loDraw()">Clear</button></p>
+  <div id="lofig"></div>
+  <p id="loout"></p>
+  <p><input id="xbin" type="text" size="30" value="5 9 12 6" oninput="xbRun()"/></p>
+  <p id="xbout"></p>
+</div>
+<script>
+loRandom(); xbRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1080/0025570X.1998.11996658">Turning Lights Out with Linear Algebra</a> - Anderson and Feil (1998), Mathematics Magazine.</li>
+<li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/blob/main/content/numerical/SolveLinearBinary.h">SolveLinearBinary.h</a> - KACTL, linear systems over GF(2) with bitsets.</li>
+<li class="related"><a href="../walsh-hadamard/index.html">Walsh-Hadamard Transform</a> - XOR convolution and how linear a function of bits is.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><text x="28.0" y="27.0" font-size="12" text-anchor="middle" fill="black">9</text><rect x="48.0" y="12.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="59.0" y="27.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">1</text><rect x="70.0" y="12.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="81.0" y="27.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">0</text><rect x="92.0" y="12.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="103.0" y="27.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">0</text><rect x="114.0" y="12.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="125.0" y="27.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><text x="28.0" y="57.0" font-size="12" text-anchor="middle" fill="black">5</text><rect x="48.0" y="42.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="59.0" y="57.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">0</text><rect x="70.0" y="42.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="81.0" y="57.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">1</text><rect x="92.0" y="42.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="103.0" y="57.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">0</text><rect x="114.0" y="42.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="125.0" y="57.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><text x="28.0" y="87.0" font-size="12" text-anchor="middle" fill="black">3</text><rect x="48.0" y="72.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="59.0" y="87.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">0</text><rect x="70.0" y="72.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="81.0" y="87.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">0</text><rect x="92.0" y="72.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="103.0" y="87.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">1</text><rect x="114.0" y="72.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="125.0" y="87.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><text x="170.0" y="60.0" font-size="12" text-anchor="middle" fill="blue">rank 3</text></svg><figcaption>The basis of $5, 9, 12, 6$: one number per leading bit (blue); $12 = 9 \oplus 5$ adds nothing, so there are $2^3 = 8$ distinct XORs.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

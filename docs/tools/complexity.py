@@ -786,6 +786,9 @@ TEXT = {
 'edge-colouring': (
  '$O(nm)$ for $n$ vertices and $m$ edges: each edge builds one fan and inverts one path, $O(n)$ each.',
  '$O(n + m)$ for the colours and, per vertex, which colour leads to which neighbour.'),
+'xor-basis': (
+ '$O(w)$ per insertion, membership test and largest XOR for $w$-bit numbers; $O(w^2)$ to reduce the basis for $k$-th smallest queries; $O(n^2 m / 64)$ word operations for $m$ equations in $n$ unknowns with bitsets.',
+ '$O(w)$ numbers for the basis.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1052,4 +1055,5 @@ SHORT = {
 'bootstrap': ('$O(B\\, T(n))$ for $B$ resamples', '$O(n + B)$'),
 'counting-intervals': ('$O(n)$, or $O(1)$ for Wilson', '$O(n)$'),
 'edge-colouring': ('$O(nm)$', '$O(n + m)$'),
+'xor-basis': ('$O(w)$ per insertion or query', '$O(w)$'),
 }

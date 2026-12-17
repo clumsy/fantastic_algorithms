@@ -791,4 +791,7 @@ POSTS = [
     ('edge-colouring', "Edge Colouring: Vizing's Theorem by Misra-Gries",
      'Colour the edges so no two at a vertex match, with at most $\\Delta + 1$ colours: fans of neighbours, a two-colour path swap and a rotation colour one edge at a time in $O(nm)$, while greedy may need $2\\Delta - 1$.',
      ['graphs']),
+    ('xor-basis', 'XOR Basis: Gaussian Elimination over GF(2)',
+     'Every XOR of every subset of a list from at most $w$ basis numbers: insertion by leading bits, the largest XOR, membership, the $k$-th smallest and how many there are, and Lights Out as a linear system of rank $23$.',
+     ['numeric']),
 ]

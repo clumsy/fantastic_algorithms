@@ -433,4 +433,6 @@ PAIRS = [
     ('counting-intervals', 'bootstrap', 'intervals for any statistic by resampling', 'exact intervals where counting suffices'),
     ('edge-colouring', 'line-graphs', 'edge colouring as vertex colouring of the line graph', 'colouring the vertices of a line graph by colouring edges'),
     ('edge-colouring', 'inclusion-exclusion', 'vertex colouring in 2^n steps', None),
+    ('xor-basis', 'random-number-generators', 'recovering a xorshift state by elimination over GF(2)', 'the linear algebra that breaks xorshift'),
+    ('xor-basis', 'walsh-hadamard', 'XOR convolution and how linear a function of bits is', None),
 ]
