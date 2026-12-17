@@ -765,6 +765,9 @@ TEXT = {
 "trapezoidal-map": (
  "Expected $O(n \\log n)$ to build the map of $n$ segments in random order, and expected $O(\\log n)$ per query, at most $12 H_n$ steps for any fixed point; a bad order can make queries $\\Theta(n)$.",
  "Expected $O(n)$ for the search structure; the map itself always has $3n + 1$ trapezoids."),
+'conformal-prediction': (
+ 'One model fit plus $O(n \\log n)$ to sort the $n$ calibration scores; each new prediction costs one model evaluation.',
+ '$O(n)$ for the calibration scores, besides the model.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1024,4 +1027,5 @@ SHORT = {
 "square-roots-mod-p": ("$O(\\log p + s^2)$ mults", "$O(1)$"),
 "rotating-calipers": ("$O(h)$ after the hull", "$O(1)$"),
 "trapezoidal-map": ("$O(n \\log n)$ expected build, $O(\\log n)$ query", "$O(n)$ expected"),
+'conformal-prediction': ('$O(n \\log n)$ calibration, one model call per prediction', '$O(n)$'),
 }

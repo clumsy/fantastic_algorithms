@@ -372,6 +372,13 @@ def tm_walls():
         out.append(lab(X(x), Y(y) + 4, nm, B))
     return pic(*out, h=122)
 
+# ---------------------------------------------------------------- conformal prediction
+def cp_scores():
+    vals = [0.04, 0.06, 0.07, 0.07, 0.08, 0.1, 0.12, 0.2, 0.25, 0.26, 0.26, 0.28, 0.29, 0.3, 0.33, 0.34, 0.41, 0.42, 1.62]
+    assert len(vals) == 19
+    return vbars([min(v, 0.6) for v in vals], hi={17: Rd}, h=110, top=0.6, show=False, line=0.42)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -447,5 +454,8 @@ CUES = {
 ],
 "trapezoidal-map": [
     ("intuition", tm_walls(), "Walls up and down from the four endpoints cut the box around $s_1$ and $s_2$ into $3 \\cdot 2 + 1 = 7$ trapezoids, $A$ to $G$."),
+],
+'conformal-prediction': [
+    ("intuition", cp_scores(), "The $19$ calibration scores sorted (the largest, $1.62$, cut off): with $\\alpha = 0.1$ the band's half-width is the $\\lceil 20 \\cdot 0.9 \\rceil = 18$th, $q = 0.42$ (red)."),
 ],
 }

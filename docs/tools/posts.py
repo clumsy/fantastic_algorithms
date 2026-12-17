@@ -770,4 +770,7 @@ POSTS = [
     ('trapezoidal-map', 'Trapezoidal Map: Vertical Decomposition and Point Location',
      "Vertical walls from every endpoint cut the plane around $n$ segments into $3n + 1$ trapezoids; inserting the segments in random order builds the map and a search DAG in expected $O(n \\log n)$, with $O(n)$ memory and $O(\\log n)$ queries.",
      ['geometry']),
+    ('conformal-prediction', 'Conformal Prediction: Intervals for Any Model',
+     'Prediction intervals with guaranteed coverage for any model and any distribution: score the model on calibration data and widen by the $\\lceil (n + 1)(1 - \\alpha) \\rceil$-th smallest score, why one ranking argument proves it, and what marginal coverage does not promise.',
+     ['randomized', 'numeric']),
 ]

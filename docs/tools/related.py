@@ -419,4 +419,6 @@ PAIRS = [
     ('trapezoidal-map', 'planar-faces', 'point location by slabs, with quadratic memory in the worst case', 'point location in expected linear memory'),
     ('trapezoidal-map', 'treap', 'another structure kept shallow by randomness', 'a geometric search structure kept shallow by a random order'),
     ('trapezoidal-map', 'segment-intersection', 'segments that cross, found by a sweep', 'a search structure for segments that do not cross'),
+    ('conformal-prediction', 'monte-carlo', 'intervals from the central limit theorem, which need many samples and a finite variance', 'intervals with exact finite-sample coverage for any model'),
+    ('conformal-prediction', 't-digest', 'quantiles of a stream, the same ranks over many more points', None),
 ]

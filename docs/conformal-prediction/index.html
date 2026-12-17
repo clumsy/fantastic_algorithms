@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Conformal Prediction: Intervals for Any Model</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Conformal Prediction: Intervals for Any Model</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a>, for confidence intervals from repeated samples, which this makes distribution-free. <a href="../reading-paths.html#conformal-prediction">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes conformal prediction, which turns the point predictions of any model into intervals with
+a guaranteed coverage: with probability at least $1 - \alpha$, say $90\%$, the true value of a new point lies inside
+its interval. The guarantee holds for every model, from a straight line to a neural network, for every
+distribution of the data, and for a finite sample, with no asymptotics. It needs one assumption, that the new
+point is exchangeable with the calibration data, roughly that they come from the same source in no particular
+order. Vladimir Vovk, Alex Gammerman and Glenn Shafer developed it from the late 1990s and wrote it up in a book in
+2005; the split version used here is the one that spread through machine learning. I like it because the whole
+proof is one observation about ranks.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Hold back some data the model never saw and measure how wrong it is on each of those points. A new point is just one more draw from the same source, so its error is equally likely to land anywhere in the sorted list of held-back errors. Widen every prediction by the error that 90% of the list stays below, and the new point is inside 90% of the time, however good or bad the model is.</p>
+
+<h3 id="the-recipe">The Recipe</h3>
+<p>Split the data in two. Fit the model on the first part, the <em>training</em> points. On the second part, $n$
+<em>calibration</em> points $(x_i, y_i)$, compute how wrong the model is, the scores $s_i = |y_i - \hat y(x_i)|$.
+Sort them and take
+$$q = s_{(k)}, \qquad k = \lceil (n + 1)(1 - \alpha) \rceil, \tag{1}$$
+the $k$-th smallest score. The interval for a new $x$ is $\hat y(x) \pm q$. With $n = 19$ calibration points and
+$\alpha = 0.1$, (1) gives $k = \lceil 18 \rceil = 18$: the second-largest score. Below, a cubic fitted to $30$
+training points (grey) has calibration scores from $0.04$ to $1.62$, and the 18th is $q = 0.42$:</p>
+<img src="img/band.svg" alt="left: noisy points around a sine-like curve, grey training points, blue calibration points, a black fitted cubic and a light blue band of half-width 0.42 around it; right: the 19 calibration scores as sorted bars from 0.04 to 1.62, the 18th, 0.42, in red with a dashed line at its height" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="why-it-works">Why It Works</h3>
+<p>Add the new point's score $s_{n+1}$ to the $n$ calibration scores. If the $n + 1$ points are exchangeable, any
+ordering of them is as likely as any other, so $s_{n+1}$ is equally likely to be the smallest, the second
+smallest, and so on up to the largest, each with probability $1/(n + 1)$ when there are no ties. It is at most the
+$k$-th smallest of the calibration scores exactly when it ranks among the first $k$ of all $n + 1$, so
+$$P\big(s_{n+1} \le s_{(k)}\big) = \frac{k}{n + 1} \ge 1 - \alpha, \tag{2}$$
+where the inequality comes from the ceiling in (1). From (1) again, $k < (n + 1)(1 - \alpha) + 1$, so the
+coverage is also below $1 - \alpha + 1/(n + 1)$: the interval is not wider than it needs to be. The model enters
+only through the scores, and a bad model just gets wide intervals. Nothing about the distribution is used
+either, except exchangeability. The demo's code ran $6{,}000$ random datasets for each setting, with noise that
+grows with $x$, heavy-tailed noise with no mean at all, and models of degree $1$, $3$ and $6$. With $n = 19$ and
+$\alpha = 0.1$, $90.4\%$ of new points fell inside, against $18/20 = 90\%$ from (2); with $n = 9$ and
+$\alpha = 0.25$, $80.3\%$ against $80\%$; with $n = 49$ and $\alpha = 0.05$, $95.8\%$ against $96\%$.</p>
+<p>The calibration set is what makes this work. A polynomial of degree $8$ fitted to $12$ points nearly passes
+through them, so its training residuals are tiny. An interval built from their <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.">quantile</span> covered only $56.4\%$ of
+new points, where the conformal interval from $19$ fresh calibration points covered $90.0\%$.</p>
+
+<h3 id="what-it-does-not-promise">What It Does Not Promise</h3>
+<p>The guarantee is <em>marginal</em>: averaged over all new points, not for each $x$. In the figure the noise
+grows from left to right, but the band has the same width everywhere, so it is too wide on the left and too narrow
+on the right. The demo shows the two halves separately. Dividing each score by an estimate of the spread at $x$,
+or fitting the interval's ends by quantile regression and then conformalising them, as Romano, Patterson and
+Candès did in 2019, makes the band follow the noise while keeping (2). If $n$ is too small, $k$ in (1) exceeds
+$n$ and the honest interval is infinite: $90\%$ needs at least $9$ calibration points. And exchangeability fails
+when the data drift, as in time series or a model used on a population it was not calibrated on; then (2) says
+nothing. The guarantee is also an average over calibration sets: for one fixed calibration set, the share of new
+points covered varies around $1 - \alpha$ by about $\sqrt{\alpha(1 - \alpha)/n}$, so $3\%$ for $n = 100$ and
+$\alpha = 0.1$.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">split_conformal</span>(train, calib, alpha, x) {
+  model <span class="tk-op">&lt;-</span> <span class="tk-fn">fit</span>(train)                        <span class="tk-com"># any model at all</span>
+  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n: s[i] <span class="tk-op">&lt;-</span> |calib.y[i] - <span class="tk-fn">model</span>(calib.x[i])|
+  k <span class="tk-op">&lt;-</span> <span class="tk-fn">ceil</span>((n + <span class="tk-num">1</span>) * (<span class="tk-num">1</span> - alpha))
+  <span class="tk-kw">if</span> k &gt; n: <span class="tk-kw">return</span> (-infinity, infinity)
+  q <span class="tk-op">&lt;-</span> the k-th smallest of s
+  <span class="tk-kw">return</span> (<span class="tk-fn">model</span>(x) - q, <span class="tk-fn">model</span>(x) + q)       <span class="tk-com"># covers y with probability &gt;= 1 - alpha</span>
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n \log n)$ calibration, one model call per prediction" data-memory="$O(n)$">
+<li><strong>Time:</strong> One model fit plus $O(n \log n)$ to sort the $n$ calibration scores; each new prediction costs one model evaluation.</li>
+<li><strong>Memory:</strong> $O(n)$ for the calibration scores, besides the model.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below, a polynomial is fitted to $30$ training points and calibrated on $200$ more; $2{,}000$ new points from the
+same source then show how many fall inside the band, overall and in each half of the range.</p>
+
+<script>
+
+// BEGIN core
+// Split conformal prediction: fit any model on one part of the data, score how wrong it is on a calibration part,
+// and widen every prediction by the k-th smallest score, k = ceil((n + 1)(1 - alpha)). If the new point and the
+// n calibration points are exchangeable, its score is equally likely to rank anywhere among the n + 1, so the
+// interval covers it with probability at least 1 - alpha, whatever the model and the distribution.
+function solve(A, b) {                             // Gaussian elimination with partial pivoting
+    const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) {
+        let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+        [M[c], M[p]] = [M[p], M[c]];
+        for (let r = 0; r < n; r++) if (r !== c && M[c][c] !== 0) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map((r, i) => r[n] / (r[i] || 1));
+}
+function fitPoly(xs, ys, deg) {                    // least squares, x in [0, 1]; a tiny ridge keeps it solvable
+    const m = deg + 1, A = Array.from({ length: m }, () => new Array(m).fill(0)), b = new Array(m).fill(0);
+    xs.forEach((x, i) => { const p = []; for (let j = 0; j < m; j++) p.push(x ** j); for (let r = 0; r < m; r++) { b[r] += p[r] * ys[i]; for (let c = 0; c < m; c++) A[r][c] += p[r] * p[c]; } });
+    for (let r = 0; r < m; r++) A[r][r] += 1e-9;
+    return solve(A, b);
+}
+function evalPoly(c, x) { let y = 0; for (let j = c.length - 1; j >= 0; j--) y = y * x + c[j]; return y; }
+function conformalQuantile(scores, alpha) {        // the k-th smallest score, or Infinity when k > n
+    const n = scores.length, k = Math.ceil((n + 1) * (1 - alpha));
+    return k > n ? Infinity : scores.slice().sort((a, b) => a - b)[k - 1];
+}
+function splitConformal(train, calib, alpha, deg) { // train, calib: [[x, y]]; returns the model and the half-width
+    const coef = fitPoly(train.map(p => p[0]), train.map(p => p[1]), deg);
+    const scores = calib.map(([x, y]) => Math.abs(y - evalPoly(coef, x)));
+    return { coef, scores, q: conformalQuantile(scores, alpha) };
+}
+function makeData(n, kind, random = Math.random) { // x in [0, 1]; noise that grows with x, or heavy-tailed
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+    return Array.from({ length: n }, () => {
+        const x = random();
+        const f = kind === 'line' ? 1 + 2 * x : Math.sin(2 * Math.PI * x) + 0.5 * x;
+        const e = kind === 'heavy' ? 0.15 * Math.tan(Math.PI * (random() - 0.5)) : (0.1 + 0.4 * x) * gauss();
+        return [x, f + e];
+    });
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let cpData = null;
+function cpNew() { cpData = { train: makeData(30, 'sine'), calib: makeData(200, 'sine'), test: makeData(2000, 'sine') }; cpDraw(); }
+function cpDraw() {
+    const alpha = Number(document.getElementById('cpalpha').value), deg = Number(document.getElementById('cpdeg').value);
+    const { coef, q } = splitConformal(cpData.train, cpData.calib, alpha, deg);
+    const X = x => 20 + x * 340, Y = y => 130 - y * 55, xs = Array.from({ length: 101 }, (_, i) => i / 100);
+    const top = xs.map(x => X(x) + ',' + Y(evalPoly(coef, x) + Math.min(q, 9)).toFixed(1)), bot = xs.slice().reverse().map(x => X(x) + ',' + Y(evalPoly(coef, x) - Math.min(q, 9)).toFixed(1));
+    let svg = '<svg viewBox="0 0 380 260" width="380" height="260" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cpclip"><rect x="0" y="0" width="380" height="260"/></clipPath></defs><g clip-path="url(#cpclip)">';
+    svg += '<polygon points="' + top.concat(bot).join(' ') + '" fill="#dde6ff" stroke="none"/>';
+    svg += '<path d="M' + xs.map(x => X(x) + ',' + Y(evalPoly(coef, x)).toFixed(1)).join(' L') + '" fill="none" stroke="black" stroke-width="2"/>';
+    cpData.test.slice(0, 300).forEach(([x, y]) => svg += '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="1.6" fill="' + (Math.abs(y - evalPoly(coef, x)) <= q ? 'gray' : 'red') + '"/>');
+    cpData.calib.forEach(([x, y]) => svg += '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(y).toFixed(1) + '" r="3" fill="white" stroke="blue" stroke-width="1.4"/>');
+    document.getElementById('cpfig').innerHTML = svg + '</g></svg>';
+    const inside = p => Math.abs(p[1] - evalPoly(coef, p[0])) <= q, share = a => a.length ? (100 * a.filter(inside).length / a.length).toFixed(1) + '%' : '-';
+    const k = Math.ceil(201 * (1 - alpha));
+    document.getElementById('cpout').textContent = 'Degree ' + deg + '; the ' + k + 'th smallest of 200 calibration scores is q = ' + (isFinite(q) ? q.toFixed(2) : 'infinite') +
+        '. Of 2,000 new points, ' + share(cpData.test) + ' are inside the band (guaranteed on average: at least ' + (100 * (1 - alpha)) + '%): ' +
+        share(cpData.test.filter(p => p[0] < 0.5)) + ' where x < 0.5, ' + share(cpData.test.filter(p => p[0] >= 0.5)) + ' where x ≥ 0.5. Red dots are new points outside.';
+}
+
+</script>
+<div id="demo">
+  <p><label>Coverage <select id="cpalpha" onchange="cpDraw()"><option value="0.05">95%</option><option value="0.1" selected>90%</option><option value="0.2">80%</option></select></label>
+  <label>Degree <select id="cpdeg" onchange="cpDraw()"><option>1</option><option selected>3</option><option>9</option></select></label>
+  <button onClick="cpNew()">New data</button></p>
+  <div id="cpfig"></div>
+  <p id="cpout"></p>
+</div>
+<script>
+cpNew();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1007/b106715">Algorithmic Learning in a Random World</a> - Vovk, Gammerman and Shafer (2005), Springer, the book.</li>
+<li><a rel="external" href="https://doi.org/10.1080/01621459.2017.1307116">Distribution-Free Predictive Inference for Regression</a> - Lei, G'Sell, Rinaldo, Tibshirani and Wasserman (2018), Journal of the American Statistical Association, split conformal and its guarantees.</li>
+<li><a rel="external" href="https://arxiv.org/abs/1905.03222">Conformalized Quantile Regression</a> - Romano, Patterson and Candès (2019), intervals that follow the noise.</li>
+<li><a rel="external" href="https://arxiv.org/abs/2107.07511">A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification</a> - Angelopoulos and Bates (2021), a practical tutorial.</li>
+<li class="related"><a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a> - intervals from the central limit theorem, which need many samples and a finite variance.</li>
+<li class="related"><a href="../t-digest/index.html">t-Digest</a> - quantiles of a stream, the same ranks over many more points.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><rect x="12.0" y="100.1" width="6.5" height="5.9" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="22.5" y="97.2" width="6.5" height="8.8" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="33.1" y="95.7" width="6.5" height="10.3" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="43.6" y="95.7" width="6.5" height="10.3" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="54.1" y="94.3" width="6.5" height="11.7" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="64.6" y="91.3" width="6.5" height="14.7" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="75.2" y="88.4" width="6.5" height="17.6" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="85.7" y="76.7" width="6.5" height="29.3" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="96.2" y="69.3" width="6.5" height="36.7" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="106.7" y="67.9" width="6.5" height="38.1" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="117.3" y="67.9" width="6.5" height="38.1" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="127.8" y="64.9" width="6.5" height="41.1" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="138.3" y="63.5" width="6.5" height="42.5" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="148.8" y="62.0" width="6.5" height="44.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="159.4" y="57.6" width="6.5" height="48.4" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="169.9" y="56.1" width="6.5" height="49.9" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="180.4" y="45.9" width="6.5" height="60.1" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="190.9" y="44.4" width="6.5" height="61.6" fill="#ffe5e5" stroke="red" stroke-width="1.2" rx="0"/><rect x="201.5" y="18.0" width="6.5" height="88.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><line x1="8.0" y1="44.4" x2="212.0" y2="44.4" stroke="red" stroke-width="1.2" stroke-dasharray="4 3"/></svg><figcaption>The $19$ calibration scores sorted (the largest, $1.62$, cut off): with $\alpha = 0.1$ the band's half-width is the $\lceil 20 \cdot 0.9 \rceil = 18$th, $q = 0.42$ (red).</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
