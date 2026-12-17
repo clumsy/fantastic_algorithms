@@ -780,6 +780,9 @@ TEXT = {
 'bootstrap': (
  '$O(B \\cdot T(n))$ for $B$ resamples and a statistic that takes $T(n)$ on $n$ values; $O(B \\log B)$ more for the quantiles.',
  '$O(n + B)$: one resample at a time and the $B$ statistics.'),
+'counting-intervals': (
+ '$O(n)$ for the binomial probabilities behind an order-statistic interval; $O(1)$ for Wald, Wilson and the rule of three; $O(n \\log(1/\\varepsilon))$ for Clopper-Pearson by bisection on the binomial distribution.',
+ '$O(n)$ for the binomial probabilities, $O(1)$ otherwise.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1044,4 +1047,5 @@ SHORT = {
 'bron-kerbosch': ('$O(3^{n/3})$, optimal in the worst case', '$O(n^2)$'),
 'directed-mst': ('$O(VE)$; $O(E \\log V)$ with heaps', '$O(V + E)$'),
 'bootstrap': ('$O(B\\, T(n))$ for $B$ resamples', '$O(n + B)$'),
+'counting-intervals': ('$O(n)$, or $O(1)$ for Wilson', '$O(n)$'),
 }

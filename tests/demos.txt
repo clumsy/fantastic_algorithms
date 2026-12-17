@@ -236,3 +236,4 @@ expression-parsing|R.push(document.getElementById('epout').textContent);document
 bron-kerbosch|R.push(document.getElementById('bkout').textContent.replace(/[0-9]+/g,'N'));bkNext();R.push(document.getElementById('bkout').textContent.replace(/[0-9]+/g,'N'))
 directed-mst|R.push(document.getElementById('dmout').textContent.replace(/[0-9]+/g,'N'));dmNew();R.push(document.getElementById('dmout').textContent.replace(/[0-9]+/g,'N'))
 bootstrap|R.push(document.getElementById('bsout').textContent.replace(/[0-9.]+/g,'N'));document.getElementById('bss').value='maximum';bsOnce();R.push(document.getElementById('bsout').textContent.replace(/[0-9.]+/g,'N'))
+counting-intervals|R.push(document.getElementById('ciout').textContent);document.getElementById('cix').value='7';document.getElementById('cin').value='50';ciRun();R.push(document.getElementById('ciout').textContent)

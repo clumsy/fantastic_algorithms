@@ -428,4 +428,7 @@ PAIRS = [
     ('directed-mst', 'matrix-tree', 'counting arborescences instead of finding the cheapest', 'the cheapest of the arborescences it counts'),
     ('bootstrap', 'conformal-prediction', 'intervals for new observations with exact coverage', 'intervals for a statistic by resampling'),
     ('bootstrap', 'reservoir-sampling', 'sampling without replacement from a stream', None),
+    ('counting-intervals', 't-digest', 'quantiles of streams too large to sort', 'intervals for those quantiles from order statistics'),
+    ('counting-intervals', 'conformal-prediction', 'the same rank argument, for predictions', 'ranks of sorted values as intervals'),
+    ('counting-intervals', 'bootstrap', 'intervals for any statistic by resampling', 'exact intervals where counting suffices'),
 ]

@@ -417,6 +417,18 @@ def bs_resample():
     return pic(*out, h=118)
 
 
+# ---------------------------------------------------------------- counting intervals
+def ci_order():
+    xs = [3, 9, 14, 18, 22, 25, 27, 31, 33, 36, 38, 41, 45, 47, 52, 58, 63, 70, 84, 97]
+    assert len(xs) == 20 and xs == sorted(xs)
+    out = [L(10, 40, 210, 40, color="#999999", w=1)]
+    for i, v in enumerate(xs):
+        x = 10 + v * 2; col = Rd if i in (5, 14) else ("black" if 5 < i < 14 else "#999999")
+        out.append(C(x, 40, 4 if i in (5, 14) else 3, fill=col, stroke=col))
+    out += [lab(10 + 25 * 2, 24, "6th", Rd), lab(10 + 52 * 2, 24, "15th", Rd), brace(60, 114, 54, "95.9%", Rd)]
+    return pic(*out, h=86)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -507,5 +519,8 @@ CUES = {
 ],
 'bootstrap': [
     ("intuition", bs_resample(), 'A sample $3, 7, 1, 4, 9$ (mean $4.8$) and two resamples with replacement, repeats in blue; their means $4.6$ and $4.0$ start the bootstrap distribution.'),
+],
+'counting-intervals': [
+    ("intuition", ci_order(), 'Twenty sorted values from any distribution: the 6th and 15th (red) bracket the true median with probability $1 - 2\\,P(K \\le 5) = 95.9\\%$, $K$ binomial.'),
 ],
 }

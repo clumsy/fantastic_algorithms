@@ -785,4 +785,7 @@ POSTS = [
     ('bootstrap', 'Bootstrap: Confidence Intervals by Resampling',
      'How much would a median, a correlation or any statistic change with new data? Resample the data you have, with replacement, thousands of times: standard errors, percentile and basic intervals, how well they cover, and why the maximum breaks them.',
      ['randomized', 'sampling']),
+    ('counting-intervals', 'Confidence Intervals by Counting: Medians, Rare Events, Proportions',
+     'Intervals from the binomial distribution alone: two order statistics that bracket the median of any distribution, the rule of three for events never seen, and why Wilson and Clopper-Pearson beat the textbook interval for a proportion.',
+     ['randomized', 'sampling']),
 ]

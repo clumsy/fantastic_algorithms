@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Confidence Intervals by Counting: Medians, Rare Events, Proportions</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Confidence Intervals by Counting: Medians, Rare Events, Proportions</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a>, for confidence intervals from the central limit theorem, which these replace for small or skewed samples. <a href="../reading-paths.html#counting-intervals">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes confidence intervals that come from counting, with no assumption about the shape of the data:
+two sorted sample values that bracket the true median, or any <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.">quantile</span>, with a known probability; the "rule of
+three" for an event never seen in $n$ trials; and, for a proportion, Edwin Wilson's interval of 1927 and the exact one
+of Charles Clopper and Egon Pearson from 1934, which fix the textbook interval where it fails worst. All of them rest
+on the binomial distribution: how many of $n$ independent trials succeed. They answer questions such as "how slow is
+the median request?", "how likely is a failure we have not seen in $3{,}000$ tests?" and "what share of users
+clicked?", and they are exact or close to it even for small samples. I like them because the hardest-looking cases,
+an unknown distribution and zero observed events, turn out to be the easiest.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Each value in a sample is a coin flip: below the true median or above it, half and half, whatever the data look like. So the count below the median follows the same law as heads in 20 tosses, and the 6th and 15th smallest values catch the median about 96% of the time. Coin-flip counting also says how rare an event you have never seen can be: about 3 divided by the number of tries.</p>
+
+<h3 id="quantiles-from-order-statistics">Quantiles from Order Statistics</h3>
+<p>Sort a sample of $n$ values, $x_{(1)} \le \dots \le x_{(n)}$. Each value falls below the true median $m$ with
+probability $\frac12$, independently, whatever the distribution, so the number $K$ of values below $m$ is binomial
+with $n$ trials and probability $\frac12$. The $i$-th smallest value is below $m$ exactly when $K \ge i$, and the
+$j$-th is above it exactly when $K < j$, so
+$$P\big(x_{(i)} \le m \le x_{(j)}\big) = P(i \le K \le j - 1). \tag{1}$$
+For $n = 20$, $P(K \le 5) = 0.0207$, so taking $i = 6$ and, by symmetry, $j = 15$ gives
+$1 - 2 \cdot 0.0207 = 95.9\%$: the 6th and 15th smallest of any $20$ values bracket the median that often. The
+same works for any quantile $q$ with probability $q$ in place of $\frac12$, which is how the $99$th percentile of
+latencies gets an honest interval. The demo's code drew $20{,}000$ samples of $20$ from uniform, exponential and
+Cauchy distributions, the last with no mean at all, and the bracket held $96.0\%$ of the time against (1)'s $95.9\%$.</p>
+
+<h3 id="the-rule-of-three">The Rule of Three</h3>
+<p>If an event has probability $p$ per trial, it fails to appear in $n$ independent trials with probability
+$(1 - p)^n$. After seeing it zero times, the largest $p$ that is not ruled out at the $95\%$ level is the one with
+$(1 - p)^n = 0.05$, so
+$$p \le 1 - 0.05^{1/n} \approx \frac{-\ln 0.05}{n} \approx \frac{3}{n}, \tag{2}$$
+using $\ln(1 - p) \approx -p$ for small $p$ and $-\ln 0.05 = 2.996$. No adverse reactions in $100$ patients means
+the rate is below $1 - 0.05^{1/100} = 2.95\%$, and the rule of three says $3\%$; no crash in $3{,}000$ test runs
+bounds the crash rate by $1$ in $1{,}000$. Hanley and Lippman-Hand made it popular in medicine in 1983 under the title
+"If nothing goes wrong, is everything all right?".</p>
+
+<h3 id="proportions">Proportions: Wald, Wilson, Clopper-Pearson</h3>
+<p>The interval in most textbooks for $x$ successes in $n$ trials is Wald's, $\hat p \pm 1.96 \sqrt{\hat p (1 -
+\hat p)/n}$ with $\hat p = x/n$. It plugs the estimate into the standard error, and near $0$ or $1$ that goes badly
+wrong: with $x = 0$ the interval is $[0, 0]$, certainty from no information. Wilson instead keeps the unknown $p$ in
+the standard error and solves $|\hat p - p| \le z \sqrt{p (1 - p) / n}$ for $p$, a quadratic whose two roots are
+$$\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \tag{3}$$
+with $z = 1.96$ for $95\%$. For $0$ of $20$, (3) gives $[0, 0.161]$. Clopper and Pearson invert the exact binomial
+test: the lower end is the $p$ at which $P(X \ge x) = 2.5\%$, the upper the $p$ at which $P(X \le x) = 2.5\%$, so its
+coverage is never below $95\%$, at the price of being wider; for $0$ of $20$ it is $[0, 0.168]$. Coverage can be
+computed exactly, summing the binomial probabilities of the $x$ whose interval contains $p$:</p>
+<img src="img/coverage.svg" alt="exact coverage of nominal 95% intervals for n = 40 against the true p from 0 to 1: Wald in red drops below 80% near both ends and is mostly below 95%; Wilson in blue zigzags around 95%; Clopper-Pearson in green stays above 95%" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>The zigzags come from $x$ being a whole number. For $n = 40$, averaged over $p$, Wald covers $89.4\%$, Wilson
+$95.3\%$, and Clopper-Pearson never less than $95.2\%$; at $p = 0.02$ with $n = 50$, Wald covers only $63.5\%$, Wilson
+$92.2\%$ and Clopper-Pearson $98.2\%$. Brown, Cai and DasGupta's 2001 survey recommends Wilson for most uses.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">median_interval</span>(x sorted, n, alpha) {          <span class="tk-com"># any continuous distribution</span>
+  i <span class="tk-op">&lt;-</span> the largest i with <span class="tk-fn">P</span>(K <span class="tk-op">&lt;=</span> i - <span class="tk-num">1</span>) <span class="tk-op">&lt;=</span> alpha / <span class="tk-num">2</span>,  K ~ <span class="tk-fn">binomial</span>(n, <span class="tk-num">1</span>/<span class="tk-num">2</span>)
+  <span class="tk-kw">return</span> (x[i], x[n + <span class="tk-num">1</span> - i])
+}
+<span class="tk-fn">zero_events_upper</span>(n, alpha) = <span class="tk-num">1</span> - alpha ^ (<span class="tk-num">1</span> / n)   <span class="tk-com"># about 3 / n for alpha = 0.05</span>
+<span class="tk-fn">wilson</span>(x, n, z) {
+  p <span class="tk-op">&lt;-</span> x / n; d <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> + z^<span class="tk-num">2</span> / n
+  c <span class="tk-op">&lt;-</span> (p + z^<span class="tk-num">2</span> / (<span class="tk-num">2</span> * n)) / d
+  h <span class="tk-op">&lt;-</span> z * <span class="tk-fn">sqrt</span>(p * (<span class="tk-num">1</span> - p) / n + z^<span class="tk-num">2</span> / (<span class="tk-num">4</span> * n^<span class="tk-num">2</span>)) / d
+  <span class="tk-kw">return</span> (c - h, c + h)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$, or $O(1)$ for Wilson" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n)$ for the binomial probabilities behind an order-statistic interval; $O(1)$ for Wald, Wilson and the rule of three; $O(n \log(1/\varepsilon))$ for Clopper-Pearson by bisection on the binomial distribution.</li>
+<li><strong>Memory:</strong> $O(n)$ for the binomial probabilities, $O(1)$ otherwise.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Enter successes and trials to compare the three $95\%$ intervals for a proportion and their exact coverage at the
+estimate, or a sample size to see which order statistics bracket the median.</p>
+
+<script>
+
+// BEGIN core
+// Confidence intervals from counting alone. A sample's quantiles: the number of values below the true median is
+// binomial(n, 1/2) whatever the distribution, so two order statistics bracket it with a known probability. A rate
+// from successes in trials: Wilson's interval inverts the normal test instead of plugging in the estimate, and
+// Clopper-Pearson inverts the exact binomial test. Zero successes in n trials: the rule of three, about 3/n.
+function binomPmf(n, p) {                          // [P(X = 0), ..., P(X = n)] for X ~ binomial(n, p)
+    const out = new Array(n + 1).fill(0);
+    if (p <= 0 || p >= 1) { out[p <= 0 ? 0 : n] = 1; return out; }
+    let lg = n * Math.log(1 - p); out[0] = Math.exp(lg);
+    for (let k = 1; k <= n; k++) { lg += Math.log((n - k + 1) / k) + Math.log(p / (1 - p)); out[k] = Math.exp(lg); }
+    return out;
+}
+function binomCdf(k, n, p) { const f = binomPmf(n, p); let s = 0; for (let i = 0; i <= Math.min(k, n); i++) s += f[i]; return s; }
+function quantileInterval(n, q = 0.5, alpha = 0.05) {   // ranks [i, j] (1-based) with P(x_(i) <= true q-quantile <= x_(j)) >= 1 - alpha
+    const f = binomPmf(n, q), cdf = []; let s = 0; for (let k = 0; k <= n; k++) { s += f[k]; cdf.push(s); }
+    let i = 0; while (i < n && cdf[i] <= alpha / 2) i++;                    // values below the quantile: fewer than i with prob <= alpha/2
+    let j = n; while (j > 1 && 1 - cdf[j - 2] <= alpha / 2) j--;            // values below it: at least j with prob <= alpha/2
+    const cover = (j >= 1 ? cdf[j - 1] : 0) - (i >= 1 ? cdf[i - 1] : 0);
+    return { lo: i, hi: j, cover };                                         // lo = 0 or hi = n + 1 would mean unbounded
+}
+function wald(x, n, z = 1.96) { const p = x / n, h = z * Math.sqrt(p * (1 - p) / n); return [p - h, p + h]; }
+function wilson(x, n, z = 1.96) {
+    const p = x / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+    return [c - h, c + h];
+}
+function clopperPearson(x, n, alpha = 0.05) {      // exact: the p at which each one-sided binomial test just rejects
+    const solve = (f, target) => { let lo = 0, hi = 1; for (let it = 0; it < 60; it++) { const m = (lo + hi) / 2; if (f(m) > target) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const lo = x === 0 ? 0 : solve(p => 1 - (1 - binomCdf(x - 1, n, p)), 1 - alpha / 2);
+    const hi = x === n ? 1 : solve(p => binomCdf(x, n, p), alpha / 2);
+    return [lo, hi];
+}
+function zeroEventUpper(n, alpha = 0.05) { return 1 - Math.pow(alpha, 1 / n); }   // no events in n trials; about 3/n for 95%
+function exactCoverage(interval, n, p) {           // P(the interval from X ~ binomial(n, p) contains p)
+    const f = binomPmf(n, p); let s = 0;
+    for (let x = 0; x <= n; x++) { const [a, b] = interval(x, n); if (a <= p && p <= b) s += f[x]; }
+    return s;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function ciRun() {
+    const x = Math.max(0, Number(document.getElementById('cix').value) | 0), n = Math.max(1, Number(document.getElementById('cin').value) | 0), out = document.getElementById('ciout');
+    if (x > n || n > 5000) { out.innerHTML = '<p style="color: red;">Need 0 ≤ successes ≤ trials ≤ 5000.</p>'; return; }
+    const f = v => (100 * v).toFixed(2) + '%', I = [['Wald', wald(x, n)], ['Wilson', wilson(x, n)], ['Clopper-Pearson', clopperPearson(x, n)]];
+    const p = Math.min(Math.max(x / n, 0.001), 0.999);
+    let html = '<p>' + x + ' of ' + n + ' (' + f(x / n) + '):</p><ul>';
+    for (const [name, [a, b]] of I) html += '<li>' + name + ': [' + f(Math.max(0, a)) + ', ' + f(Math.min(1, b)) + '], exact coverage if p were ' + f(p) + ': ' + f(exactCoverage((xx, nn) => ({ Wald: wald, Wilson: wilson, 'Clopper-Pearson': clopperPearson })[name](xx, nn), n, p)) + '</li>';
+    html += '</ul>';
+    if (x === 0) html += '<p>Zero events: the one-sided 95% upper bound is ' + f(zeroEventUpper(n)) + ', and the rule of three gives ' + f(3 / n) + '.</p>';
+    const m = quantileInterval(Math.min(n, 1000));
+    html += '<p>For a sample of ' + Math.min(n, 1000) + ' values, the median lies between the ' + m.lo + 'th and ' + m.hi + 'th smallest with probability ' + f(m.cover) + ', for any distribution.</p>';
+    out.innerHTML = html;
+}
+
+</script>
+<div id="demo">
+  <p><label>Successes <input id="cix" type="number" value="0" min="0" style="width: 5em" oninput="ciRun()"/></label>
+  <label>Trials <input id="cin" type="number" value="20" min="1" style="width: 5em" oninput="ciRun()"/></label></p>
+  <div id="ciout"></div>
+</div>
+<script>
+ciRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1080/01621459.1927.10502953">Probable Inference, the Law of Succession, and Statistical Inference</a> - Wilson (1927), Journal of the American Statistical Association.</li>
+<li><a rel="external" href="https://doi.org/10.1093/biomet/26.4.404">The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial</a> - Clopper and Pearson (1934), Biometrika.</li>
+<li><a rel="external" href="https://doi.org/10.1001/jama.1983.03330370053031">If Nothing Goes Wrong, Is Everything All Right?</a> - Hanley and Lippman-Hand (1983), JAMA: the rule of three.</li>
+<li><a rel="external" href="https://doi.org/10.1214/ss/1009213286">Interval Estimation for a Binomial Proportion</a> - Brown, Cai and DasGupta (2001), Statistical Science: how badly Wald does.</li>
+<li class="related"><a href="../t-digest/index.html">t-Digest</a> - quantiles of streams too large to sort.</li>
+<li class="related"><a href="../conformal-prediction/index.html">Conformal Prediction: Intervals for Any Model</a> - the same rank argument, for predictions.</li>
+<li class="related"><a href="../bootstrap/index.html">Bootstrap: Confidence Intervals by Resampling</a> - intervals for any statistic by resampling.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="10.0" y1="40.0" x2="210.0" y2="40.0" stroke="#999999" stroke-width="1"/><circle cx="16.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="28.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="38.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="46.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="54.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="60.0" cy="40.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="64.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="72.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="76.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="82.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="86.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="92.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="100.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="104.0" cy="40.0" r="3.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="114.0" cy="40.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="126.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="136.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="150.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="178.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="204.0" cy="40.0" r="3.0" fill="#999999" stroke="#999999" stroke-width="1.2"/><text x="60.0" y="24.0" font-size="12" text-anchor="middle" fill="red">6th</text><text x="114.0" y="24.0" font-size="12" text-anchor="middle" fill="red">15th</text><polyline points="60.0,54.0 60.0,58.0 114.0,58.0 114.0,54.0" fill="none" stroke="red" stroke-width="1.2"/><text x="87.0" y="70.0" font-size="12" text-anchor="middle" fill="red">95.9%</text></svg><figcaption>Twenty sorted values from any distribution: the 6th and 15th (red) bracket the true median with probability $1 - 2\,P(K \le 5) = 95.9\%$, $K$ binomial.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
