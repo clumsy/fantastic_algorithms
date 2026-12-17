@@ -35,6 +35,19 @@ function surjections(n, k) {
     for (let j = 0; j <= k; j++) s += (j % 2 ? -1n : 1n) * C[k][j] * BigInt(k - j) ** BigInt(n);
     return s;
 }
+// stars and bars: x_1 + ... + x_k = n in integers 0 <= x_i <= u. Without the upper bound, C(n + k - 1, k - 1):
+// n stars and k - 1 bars in a row. Bad property "x_i >= u + 1": take u + 1 from each of j chosen x_i first.
+function boundedCompositions(n, k, u = Infinity) {
+    const choose = (a, b) => { if (b < 0 || a < b) return 0n; let r = 1n; for (let i = 0; i < b; i++) r = r * BigInt(a - i) / BigInt(i + 1); return r; };
+    if (k === 0) return n === 0 ? 1n : 0n;
+    let s = 0n;
+    for (let j = 0; j <= k; j++) {
+        const left = j === 0 ? n : n - j * (u + 1);   // with no upper bound, 0 * (u + 1) would be NaN
+        if (left < 0) break;
+        s += (j % 2 ? -1n : 1n) * choose(k, j) * choose(left + k - 1, k - 1);
+    }
+    return s;
+}
 function distinctPrimes(n) { const p = []; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p.push(d); while (n % d === 0) n /= d; } if (n > 1) p.push(n); return p; }
 // how many of 1..N are coprime to m: properties "divisible by p" for each prime p of m; a set of primes is
 // all present in floor(N / product) numbers. At most 2^9 terms for any m below 2^32.

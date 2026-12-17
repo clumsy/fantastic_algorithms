@@ -67,7 +67,7 @@ simple formula.</p>
 and after an even number undercounts it (the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_{j=1}^{m} (-1)^{j+1} S_j \;\ge\; P\Big(\bigcup_i A_i\Big) \text{ for odd } m, \;\le \text{ for even } m" data-where="$S_j$ the sum of the probabilities of all intersections of $j$ of the events">Bonferroni inequalities</span>). The first level alone is the union bound
 $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>
 
-<h3 id="classic-counts">Four Counts</h3>
+<h3 id="classic-counts">Five Counts</h3>
 <ul>
 <li><em>Derangements</em>: permutations of $n$ items with no item left in place. Let property $i$ be
 "$i$ stays put". Fixing any $j$ chosen items leaves $(n - j)!$ permutations, so
@@ -89,6 +89,14 @@ distinct primes, $0$ if a square divides $d$. <a href="../linear-sieve/index.htm
 $a, b \le N$ with $\gcd(a, b) = 1$ number $\sum_d \mu(d) \lfloor N/d\rfloor^2$.
 Up to $10^6$ they are a share $0.6079271$ of all pairs, matching the limit
 $6/\pi^2$ to $7$ digits.</li>
+<li><em>Stars and bars</em>: the solutions of $x_1 + \dots + x_k = n$ in integers $x_i \ge 0$. Write $n$ stars
+in a row and place $k - 1$ bars among them; the stars before the first bar are $x_1$, those between the first
+two bars are $x_2$, and so on, so there are $\binom{n + k - 1}{k - 1}$ solutions. With an upper bound
+$x_i \le u$, let property $i$ be "$x_i \ge u + 1$". Taking $u + 1$ from each of $j$ chosen variables first
+leaves a sum of $n - j(u + 1)$, so the count is
+$\sum_j (-1)^j \binom kj \binom{n - j(u + 1) + k - 1}{k - 1}$. Three dice show a total of $10$ when
+$x_i = $ face $- 1$ adds up to $7$ with $x_i \le 5$: $\binom 92 - 3 \binom 32 = 36 - 9 = 27$ of the
+$216$ throws.</li>
 </ul>
 
 <h3 id="colouring">Colouring a Graph in 2^n Steps</h3>
@@ -170,6 +178,19 @@ function derangements(n) {
 function surjections(n, k) {
     const C = binomTable(k); let s = 0n;
     for (let j = 0; j <= k; j++) s += (j % 2 ? -1n : 1n) * C[k][j] * BigInt(k - j) ** BigInt(n);
+    return s;
+}
+// stars and bars: x_1 + ... + x_k = n in integers 0 <= x_i <= u. Without the upper bound, C(n + k - 1, k - 1):
+// n stars and k - 1 bars in a row. Bad property "x_i >= u + 1": take u + 1 from each of j chosen x_i first.
+function boundedCompositions(n, k, u = Infinity) {
+    const choose = (a, b) => { if (b < 0 || a < b) return 0n; let r = 1n; for (let i = 0; i < b; i++) r = r * BigInt(a - i) / BigInt(i + 1); return r; };
+    if (k === 0) return n === 0 ? 1n : 0n;
+    let s = 0n;
+    for (let j = 0; j <= k; j++) {
+        const left = j === 0 ? n : n - j * (u + 1);   // with no upper bound, 0 * (u + 1) would be NaN
+        if (left < 0) break;
+        s += (j % 2 ? -1n : 1n) * choose(k, j) * choose(left + k - 1, k - 1);
+    }
     return s;
 }
 function distinctPrimes(n) { const p = []; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p.push(d); while (n % d === 0) n /= d; } if (n > 1) p.push(n); return p; }

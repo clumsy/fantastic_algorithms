@@ -33,7 +33,7 @@ simple formula.</p>
 and after an even number undercounts it (the Bonferroni inequalities). The first level alone is the union bound
 $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>
 
-<h3 id="classic-counts">Four Counts</h3>
+<h3 id="classic-counts">Five Counts</h3>
 <ul>
 <li><em>Derangements</em>: permutations of $n$ items with no item left in place. Let property $i$ be
 "$i$ stays put". Fixing any $j$ chosen items leaves $(n - j)!$ permutations, so
@@ -55,6 +55,14 @@ distinct primes, $0$ if a square divides $d$. <a href="../linear-sieve/index.htm
 $a, b \le N$ with $\gcd(a, b) = 1$ number $\sum_d \mu(d) \lfloor N/d\rfloor^2$.
 Up to $10^6$ they are a share $0.6079271$ of all pairs, matching the limit
 $6/\pi^2$ to $7$ digits.</li>
+<li><em>Stars and bars</em>: the solutions of $x_1 + \dots + x_k = n$ in integers $x_i \ge 0$. Write $n$ stars
+in a row and place $k - 1$ bars among them; the stars before the first bar are $x_1$, those between the first
+two bars are $x_2$, and so on, so there are $\binom{n + k - 1}{k - 1}$ solutions. With an upper bound
+$x_i \le u$, let property $i$ be "$x_i \ge u + 1$". Taking $u + 1$ from each of $j$ chosen variables first
+leaves a sum of $n - j(u + 1)$, so the count is
+$\sum_j (-1)^j \binom kj \binom{n - j(u + 1) + k - 1}{k - 1}$. Three dice show a total of $10$ when
+$x_i = $ face $- 1$ adds up to $7$ with $x_i \le 5$: $\binom 92 - 3 \binom 32 = 36 - 9 = 27$ of the
+$216$ throws.</li>
 </ul>
 
 <h3 id="colouring">Colouring a Graph in 2^n Steps</h3>

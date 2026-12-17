@@ -11,6 +11,12 @@ module.exports = (C, { R }) => {
         ok(b[k - 1] === real, 'all levels give the union');
         b.forEach((s, j) => ok(j % 2 === 0 ? s >= real : s <= real, 'Bonferroni ' + JSON.stringify([sets, b, real])));
     }
+    // bounded stars and bars against counting every tuple
+    for (let k = 0; k <= 5; k++) for (let u = 0; u <= 6; u++) for (let n = 0; n <= 20; n++) {
+        let cnt = 0; const go = (i, left) => { if (i === k) { if (left === 0) cnt++; return; } for (let x = 0; x <= Math.min(u, left); x++) go(i + 1, left - x); }; go(0, n);
+        ok(C.boundedCompositions(n, k, u) === BigInt(cnt), 'compositions ' + [n, k, u]);
+    }
+    ok(C.boundedCompositions(7, 3, 5) === 27n && C.boundedCompositions(7, 3) === 36n, 'three dice to 10');
     // derangements against brute force, and the nearest integer to n!/e
     const perms = n => { const out = []; const go = (a, used) => { if (a.length === n) { out.push(a.slice()); return; } for (let i = 0; i < n; i++) if (!used[i]) { used[i] = 1; a.push(i); go(a, used); a.pop(); used[i] = 0; } }; go([], []); return out; };
     for (let n = 0; n <= 8; n++) ok(C.derangements(n) === BigInt(perms(n).filter(p => p.every((v, i) => v !== i)).length), 'derangements ' + n);
