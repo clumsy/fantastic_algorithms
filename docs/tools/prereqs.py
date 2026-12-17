@@ -244,4 +244,5 @@ PREREQS = [
     ('conformal-prediction', 'monte-carlo', 'confidence intervals from repeated samples, which this makes distribution-free'),
     ('bron-kerbosch', 'bfs-dfs', 'the depth-first search the recursion is'),
     ('directed-mst', 'minimum-spanning-tree', 'the undirected minimum spanning tree and why greedy works there'),
+    ('bootstrap', 'monte-carlo', 'estimates from random samples and their standard error'),
 ]

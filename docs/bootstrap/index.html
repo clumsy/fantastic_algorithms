@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Bootstrap: Confidence Intervals by Resampling</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Bootstrap: Confidence Intervals by Resampling</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a>, for estimates from random samples and their standard error. <a href="../reading-paths.html#bootstrap">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes the bootstrap, Bradley Efron's 1979 method for measuring how much a statistic would change if
+the data were collected again. It draws new samples from the one sample there is, $n$ values with replacement,
+recomputes the statistic on each, and reads the standard error or a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A range computed from the data that, over repeated experiments, contains the true value a stated fraction of the time, such as $95\%$.">confidence interval</span> off the spread of the results.
+It works for the median, a correlation, a ratio of means, the area under a curve or the output of a whole pipeline,
+none of which has a simple formula for its uncertainty, and so it is how A/B tests report intervals for
+complicated metrics, how machine-learning scores get error bars, and how biologists rate the branches of an
+evolutionary tree. I like it because it seems to get something from nothing, and then mostly works.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">You cannot collect the data again, but you can pretend your sample is the whole population and draw new samples from it, each the same size, some values twice and some not at all. Recompute your number on each pretend sample. How much it jumps around tells you how much it would jump around if you could really sample again, and the middle 95% of the jumps is a confidence interval.</p>
+
+<h3 id="the-plug-in-idea">The Plug-In Idea</h3>
+<p>A statistic $\hat\theta$ computed from $n$ values drawn from an unknown distribution $F$ varies from sample to
+sample, and that variation is what an interval must capture. The bootstrap replaces $F$ by the sample itself, the
+distribution that puts probability $1/n$ on each observed value, and draws from it instead: a <em>resample</em> of
+$n$ values with replacement, in which some values appear twice and about $1/e \approx 37\%$ of them not at all.
+The statistic of each of $B$ resamples gives $\hat\theta^*_1, \dots, \hat\theta^*_B$, and their spread around
+$\hat\theta$ estimates the spread of $\hat\theta$ around $\theta$. For the mean of $100$ exponential values the
+demo's code got a bootstrap standard error of $0.0961$ where the formula $s/\sqrt n$ gives $0.0960$. A few thousand
+resamples are usually enough for intervals; the remaining error comes from the one real sample, not from $B$.</p>
+
+<h3 id="intervals">Two Intervals</h3>
+<p>The <em>percentile interval</em> takes the middle $1 - \alpha$ of the bootstrap values directly,
+$$\big[\, q^*_{\alpha/2},\ q^*_{1 - \alpha/2} \,\big], \tag{1}$$
+where $q^*_p$ is the $p$-quantile of $\hat\theta^*_1, \dots, \hat\theta^*_B$. The <em>basic interval</em> instead
+treats $\hat\theta^* - \hat\theta$ as a stand-in for the error $\hat\theta - \theta$ and solves for $\theta$:
+$$\big[\, 2\hat\theta - q^*_{1 - \alpha/2},\ 2\hat\theta - q^*_{\alpha/2} \,\big]. \tag{2}$$
+The two agree when the bootstrap values are symmetric around $\hat\theta$. Below, one sample of $30$ values from an
+exponential distribution has median $0.59$; its $2{,}000$ bootstrap medians give the $95\%$ percentile interval
+$[0.35, 1.09]$, which contains the true median $\ln 2 \approx 0.69$. The bootstrap distribution is lumpy, because the
+median of a resample can only be one of the $30$ values or the midpoint of two:</p>
+<img src="img/hist.svg" alt="top: 30 grey dots, the sample, from 0 to about 1.5. Bottom: a lumpy histogram of 2,000 bootstrap medians, most between 0.35 and 1.09 in red, with dashed red lines at 0.35 and 1.09 and a blue line at the true median ln 2 = 0.69" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="where-it-fails">How Well It Works, and Where It Fails</h3>
+<p>The guarantee is only approximate and improves with $n$. Over $400$ samples of $30$ exponential values, the $95\%$
+percentile interval for the mean contained the true mean $91.3\%$ of the time, against $90.0\%$ for the textbook $t$
+interval; for the median, $93.8\%$. Skewed data make both bootstrap intervals too short on the long side, and Efron's
+BCa interval of 1987 corrects for bias and skewness with two extra constants. The bootstrap fails outright when the
+statistic depends on the extremes. For the maximum of $30$ values from the uniform distribution on $[0, 1]$, every
+resample's maximum is at most the sample's, which is below $1$, so the percentile interval (1) never contains the
+true maximum: it covered none of $300$ samples, while the basic interval (2) covered $86.3\%$. Bickel and
+Freedman worked out in 1981 when the bootstrap is reliable, roughly for smooth statistics such as means and their
+functions. And resampling single values assumes they are independent; time series need blocks of consecutive
+values resampled together.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">bootstrap_interval</span>(x[<span class="tk-num">1</span>..n], stat, B, alpha) {
+  <span class="tk-kw">for</span> b <span class="tk-kw">in</span> <span class="tk-num">1</span> .. B {
+    y <span class="tk-op">&lt;-</span> n values drawn from x with replacement
+    t[b] <span class="tk-op">&lt;-</span> <span class="tk-fn">stat</span>(y)
+  }
+  sort t
+  <span class="tk-kw">return</span> (t at quantile alpha / <span class="tk-num">2</span>, t at quantile <span class="tk-num">1</span> - alpha / <span class="tk-num">2</span>)   <span class="tk-com"># percentile</span>
+}
+basic interval: (<span class="tk-num">2</span> * <span class="tk-fn">stat</span>(x) - upper, <span class="tk-num">2</span> * <span class="tk-fn">stat</span>(x) - lower)
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(B\, T(n))$ for $B$ resamples" data-memory="$O(n + B)$">
+<li><strong>Time:</strong> $O(B \cdot T(n))$ for $B$ resamples and a statistic that takes $T(n)$ on $n$ values; $O(B \log B)$ more for the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.">quantiles</span>.</li>
+<li><strong>Memory:</strong> $O(n + B)$: one resample at a time and the $B$ statistics.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below, a sample from the chosen distribution, the histogram of its bootstrap statistics and both $95\%$ intervals;
+the true value is in blue. "Repeat" draws $200$ samples and counts how often each interval contains it.</p>
+
+<script>
+
+// BEGIN core
+// The bootstrap (Efron 1979): to see how much a statistic would vary over new samples, draw new samples from the
+// one you have, n values with replacement, and recompute the statistic each time. The spread of those values
+// stands in for the unknown sampling distribution; its percentiles give a confidence interval for almost any
+// statistic, with no formula for its standard error.
+function resample(a, random = Math.random) { return Array.from(a, () => a[Math.floor(random() * a.length)]); }
+function bootstrap(a, stat, B = 2000, random = Math.random) { return Array.from({ length: B }, () => stat(resample(a, random))); }
+function quantile(sorted, p) {                     // linear interpolation between order statistics
+    const h = (sorted.length - 1) * p, i = Math.floor(h);
+    return i + 1 < sorted.length ? sorted[i] + (h - i) * (sorted[i + 1] - sorted[i]) : sorted[i];
+}
+function percentileInterval(boot, alpha = 0.05) {  // the middle 1 - alpha of the bootstrap values
+    const s = boot.slice().sort((x, y) => x - y);
+    return [quantile(s, alpha / 2), quantile(s, 1 - alpha / 2)];
+}
+function basicInterval(estimate, boot, alpha = 0.05) {   // reflected: estimate minus the bootstrap errors
+    const [lo, hi] = percentileInterval(boot, alpha);
+    return [2 * estimate - hi, 2 * estimate - lo];
+}
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+function median(a) { const s = a.slice().sort((x, y) => x - y); return quantile(s, 0.5); }
+function maximum(a) { return a.reduce((m, x) => (x > m ? x : m), -Infinity); }
+function stdev(a) { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); }
+function tInterval95(a) {                          // the textbook interval for a mean, for comparison (t quantiles for 95%)
+    const T = { 9: 2.262, 19: 2.093, 29: 2.045, 49: 2.010, 99: 1.984 }, t = T[a.length - 1] || 1.96;
+    const m = mean(a), h = t * stdev(a) / Math.sqrt(a.length);
+    return [m - h, m + h];
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const BS_DIST = { exponential: [() => -Math.log(1 - Math.random()), { mean: 1, median: Math.LN2, maximum: Infinity }],
+                  uniform: [() => Math.random(), { mean: 0.5, median: 0.5, maximum: 1 }],
+                  normal: [() => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), { mean: 0, median: 0, maximum: Infinity }] };
+const BS_STAT = { mean, median, maximum };
+function bsOpts() { return { d: document.getElementById('bsd').value, s: document.getElementById('bss').value, n: Number(document.getElementById('bsn').value) }; }
+function bsOnce() {
+    const { d, s, n } = bsOpts(), gen = BS_DIST[d][0], stat = BS_STAT[s], truth = BS_DIST[d][1][s];
+    const a = Array.from({ length: n }, gen), boot = bootstrap(a, stat, 2000), est = stat(a);
+    const P = percentileInterval(boot), Bi = basicInterval(est, boot), s2 = boot.slice().sort((x, y) => x - y);
+    const lo = Math.min(s2[0], Bi[0], isFinite(truth) ? truth : s2[0]), hi = Math.max(s2[s2.length - 1], Bi[1], isFinite(truth) ? truth : s2[0]), X = v => 20 + 340 * (v - lo) / (hi - lo || 1);
+    const bins = new Array(50).fill(0); boot.forEach(v => bins[Math.min(49, Math.floor((v - lo) / (hi - lo || 1) * 50))]++);
+    const top = Math.max(...bins);
+    let svg = '<svg viewBox="0 0 380 210" width="380" height="210" xmlns="http://www.w3.org/2000/svg">';
+    bins.forEach((c, i) => svg += '<rect x="' + (20 + i * 6.8).toFixed(1) + '" y="' + (170 - 130 * c / top).toFixed(1) + '" width="5.8" height="' + (130 * c / top).toFixed(1) + '" fill="#eeeeee" stroke="gray" stroke-width="0.5"/>');
+    const mark = (v, col, y, t) => svg += '<line x1="' + X(v).toFixed(1) + '" y1="' + y + '" x2="' + X(v).toFixed(1) + '" y2="172" stroke="' + col + '" stroke-dasharray="4,3"/><text x="' + X(v).toFixed(1) + '" y="' + (y - 3) + '" font-size="11" text-anchor="middle" fill="' + col + '">' + t + '</text>';
+    mark(P[0], 'red', 30, 'pct'); mark(P[1], 'red', 30, 'pct'); mark(Bi[0], 'darkgreen', 50, 'basic'); mark(Bi[1], 'darkgreen', 50, 'basic');
+    if (isFinite(truth)) svg += '<line x1="' + X(truth).toFixed(1) + '" y1="20" x2="' + X(truth).toFixed(1) + '" y2="172" stroke="blue" stroke-width="2"/>';
+    svg += '<line x1="20" y1="172" x2="360" y2="172" stroke="black"/><text x="20" y="190" font-size="11">' + lo.toFixed(2) + '</text><text x="360" y="190" font-size="11" text-anchor="end">' + hi.toFixed(2) + '</text>';
+    document.getElementById('bsfig').innerHTML = svg + '</svg>';
+    document.getElementById('bsout').textContent = s + ' of the sample: ' + est.toFixed(3) + '; percentile interval [' + P[0].toFixed(3) + ', ' + P[1].toFixed(3) + '], basic [' + Bi[0].toFixed(3) + ', ' + Bi[1].toFixed(3) + ']' + (isFinite(truth) ? '; true value ' + truth.toFixed(3) + '.' : '; this distribution has no finite maximum.');
+}
+function bsRepeat() {
+    const { d, s, n } = bsOpts(), gen = BS_DIST[d][0], stat = BS_STAT[s], truth = BS_DIST[d][1][s];
+    if (!isFinite(truth)) { document.getElementById('bsout').textContent = 'No finite true value to cover here.'; return; }
+    let p = 0, b = 0;
+    for (let t = 0; t < 200; t++) { const a = Array.from({ length: n }, gen), boot = bootstrap(a, stat, 500), P = percentileInterval(boot), Bi = basicInterval(stat(a), boot); if (P[0] <= truth && truth <= P[1]) p++; if (Bi[0] <= truth && truth <= Bi[1]) b++; }
+    document.getElementById('bsout').textContent = 'Of 200 samples of ' + n + ', the 95% percentile interval contained the true ' + s + ' ' + (p / 2).toFixed(1) + '% of the time, the basic interval ' + (b / 2).toFixed(1) + '%.';
+}
+
+</script>
+<div id="demo">
+  <p><label>Data <select id="bsd" onchange="bsOnce()"><option>exponential</option><option selected>uniform</option><option>normal</option></select></label>
+  <label>Statistic <select id="bss" onchange="bsOnce()"><option>mean</option><option selected>median</option><option>maximum</option></select></label>
+  <label>n <select id="bsn" onchange="bsOnce()"><option>10</option><option selected>30</option><option>100</option></select></label>
+  <button onClick="bsOnce()">New sample</button> <button onClick="bsRepeat()">Repeat 200 times</button></p>
+  <div id="bsfig"></div>
+  <p id="bsout"></p>
+</div>
+<script>
+bsOnce();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://doi.org/10.1214/aos/1176344552">Bootstrap Methods: Another Look at the Jackknife</a> - Efron (1979), Annals of Statistics.</li>
+<li><a rel="external" href="https://doi.org/10.1214/aos/1176345637">Some Asymptotic Theory for the Bootstrap</a> - Bickel and Freedman (1981), Annals of Statistics: when it works.</li>
+<li><a rel="external" href="https://doi.org/10.1080/01621459.1987.10478410">Better Bootstrap Confidence Intervals</a> - Efron (1987), Journal of the American Statistical Association: the BCa interval.</li>
+<li><a rel="external" href="https://doi.org/10.1007/978-1-4899-4541-9">An Introduction to the Bootstrap</a> - Efron and Tibshirani (1993), the standard book.</li>
+<li class="related"><a href="../conformal-prediction/index.html">Conformal Prediction: Intervals for Any Model</a> - intervals for new observations with exact coverage.</li>
+<li class="related"><a href="../reservoir-sampling/index.html">Reservoir Sampling</a> - sampling without replacement from a stream.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="52.0" y="25.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">3</text><rect x="64.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="76.0" y="25.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">7</text><rect x="88.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="100.0" y="25.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="112.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="124.0" y="25.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">4</text><rect x="136.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="148.0" y="25.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">9</text><rect x="40.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="52.0" y="65.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">7</text><rect x="64.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="76.0" y="65.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">7</text><rect x="88.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="100.0" y="65.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">4</text><rect x="112.0" y="50.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="124.0" y="65.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="136.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="148.0" y="65.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">4</text><rect x="40.0" y="84.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="52.0" y="99.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">9</text><rect x="64.0" y="84.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="76.0" y="99.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">3</text><rect x="88.0" y="84.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="100.0" y="99.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">3</text><rect x="112.0" y="84.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="124.0" y="99.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="136.0" y="84.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="148.0" y="99.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">4</text><text x="190.0" y="25.0" font-size="12" text-anchor="middle" fill="gray">4.8</text><text x="190.0" y="65.0" font-size="12" text-anchor="middle" fill="blue">4.6</text><text x="190.0" y="99.0" font-size="12" text-anchor="middle" fill="blue">4.0</text></svg><figcaption>A sample $3, 7, 1, 4, 9$ (mean $4.8$) and two resamples with replacement, repeats in blue; their means $4.6$ and $4.0$ start the bootstrap distribution.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

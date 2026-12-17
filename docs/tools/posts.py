@@ -782,4 +782,7 @@ POSTS = [
     ('directed-mst', 'Minimum Spanning Arborescence by Chu-Liu/Edmonds',
      'The cheapest tree of directed edges by which a root reaches every vertex: take the cheapest edge into each vertex, contract every cycle this closes with reweighted entering edges, and expand, in $O(VE)$.',
      ['graphs']),
+    ('bootstrap', 'Bootstrap: Confidence Intervals by Resampling',
+     'How much would a median, a correlation or any statistic change with new data? Resample the data you have, with replacement, thousands of times: standard errors, percentile and basic intervals, how well they cover, and why the maximum breaks them.',
+     ['randomized', 'sampling']),
 ]

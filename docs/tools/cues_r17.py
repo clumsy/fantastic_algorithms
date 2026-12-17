@@ -407,6 +407,16 @@ def dm_cycle():
     return pic(*out, h=128)
 
 
+# ---------------------------------------------------------------- bootstrap
+def bs_resample():
+    rows = [["3", "7", "1", "4", "9"], ["7", "7", "4", "1", "4"], ["9", "3", "3", "1", "4"]]
+    out = [boxes(40, 10, rows[0], w=24, h=22, size=13)]
+    for k, r in enumerate(rows[1:]):
+        out.append(boxes(40, 50 + 34 * k, r, w=24, h=22, size=13, hi={i: B for i in range(5) if r.count(r[i]) > 1}))
+    out += [lab(190, 25, "4.8", Gy), lab(190, 65, "4.6", B), lab(190, 99, "4.0", B)]
+    return pic(*out, h=118)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -494,5 +504,8 @@ CUES = {
 ],
 'directed-mst': [
     ("intuition", dm_cycle(), "Each vertex's cheapest incoming edge: $b$ and $c$ choose each other (red), a cycle the root $r$ never enters, so it is contracted and re-priced."),
+],
+'bootstrap': [
+    ("intuition", bs_resample(), 'A sample $3, 7, 1, 4, 9$ (mean $4.8$) and two resamples with replacement, repeats in blue; their means $4.6$ and $4.0$ start the bootstrap distribution.'),
 ],
 }

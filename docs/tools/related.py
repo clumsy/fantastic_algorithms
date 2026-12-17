@@ -426,4 +426,6 @@ PAIRS = [
     ('bron-kerbosch', 'dilworth', 'antichains and Kőnig: when independent sets are easy', None),
     ('bron-kerbosch', 'line-graphs', 'turning questions about edges into questions about vertices, such as independent sets', None),
     ('directed-mst', 'matrix-tree', 'counting arborescences instead of finding the cheapest', 'the cheapest of the arborescences it counts'),
+    ('bootstrap', 'conformal-prediction', 'intervals for new observations with exact coverage', 'intervals for a statistic by resampling'),
+    ('bootstrap', 'reservoir-sampling', 'sampling without replacement from a stream', None),
 ]

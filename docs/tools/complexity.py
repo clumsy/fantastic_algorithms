@@ -777,6 +777,9 @@ TEXT = {
 'directed-mst': (
  '$O(VE)$ as described: each contraction costs $O(E)$ and removes a vertex; $O(E \\log V)$ with mergeable heaps (Tarjan) and $O(E + V \\log V)$ with Fibonacci heaps (Gabow, Galil, Spencer and Tarjan).',
  '$O(V + E)$ per level of contraction.'),
+'bootstrap': (
+ '$O(B \\cdot T(n))$ for $B$ resamples and a statistic that takes $T(n)$ on $n$ values; $O(B \\log B)$ more for the quantiles.',
+ '$O(n + B)$: one resample at a time and the $B$ statistics.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1040,4 +1043,5 @@ SHORT = {
 'expression-parsing': ('$O(n)$', '$O(n)$'),
 'bron-kerbosch': ('$O(3^{n/3})$, optimal in the worst case', '$O(n^2)$'),
 'directed-mst': ('$O(VE)$; $O(E \\log V)$ with heaps', '$O(V + E)$'),
+'bootstrap': ('$O(B\\, T(n))$ for $B$ resamples', '$O(n + B)$'),
 }
