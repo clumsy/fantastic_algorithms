@@ -28,8 +28,24 @@ the linear sieve writes $921{,}501$ times, once per composite. In
 practice the classic sieve's simple inner loop is just as fast for
 finding primes: both took about $45$ milliseconds up to $10^7$ in
 Node. The linear sieve wins when you also want the factor table, or
-values of multiplicative functions such as Euler's $\varphi$, which it
-can fill in the same loop.</p>
+values of multiplicative functions, which it fills in the same loop.</p>
+
+<h3 id="multiplicative-functions">Multiplicative Functions</h3>
+<p>A function is multiplicative when $f(mn) = f(m) f(n)$ for coprime $m$ and $n$. Euler's $\varphi(n)$, the
+count of numbers up to $n$ coprime to it, is one, and so are the number of divisors $d(n)$ and their sum
+$\sigma(n)$. The sieve meets each composite once, as $m = p \cdot i$ with $p$ its smallest prime. If $p$ does
+not divide $i$, the two are coprime and
+$$f(p\, i) = f(p)\, f(i), \tag{1}$$
+with $\varphi(p) = p - 1$, $d(p) = 2$ and $\sigma(p) = p + 1$. If $p$ divides $i$, write $i = p^e r$ with $p$
+not dividing $r$. Then $m = p^{e+1} r$, only the power of $p$ grows, and from the formulas for a prime power,
+$\varphi(p^e) = p^e - p^{e-1}$, $d(p^e) = e + 1$ and $\sigma(p^e) = 1 + p + \dots + p^e$,
+$$\begin{gathered} \varphi(p\, i) = p\, \varphi(i), \qquad d(p\, i) = d(i) \frac{e + 2}{e + 1}, \\
+\sigma(p\, i) = \sigma(i) \frac{1 + p + \dots + p^{e+1}}{1 + p + \dots + p^e}. \end{gathered} \tag{2}$$
+So the sieve also keeps, for every number, the exponent $e$ of its smallest prime and the sum
+$1 + p + \dots + p^e$. For $12 = 2 \cdot 6$, $p = 2$ divides $6$ with $e = 1$, and (2) gives
+$\varphi(12) = 2 \cdot 2 = 4$, $d(12) = 4 \cdot \frac32 = 6$ and $\sigma(12) = 12 \cdot \frac73 = 28$. The
+demo's code checked all three against direct counts up to $6{,}000$. Below $10^6$, the number with the most
+divisors is $720{,}720$, with $240$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>linear_sieve(n) {
@@ -42,6 +58,11 @@ can fill in the same loop.</p>
 }
 
 factor(m) = while m > 1: output spf[m]; m <- m / spf[m]
+
+# in the same loop, for m = p * i:
+#   p < spf[i]: f(m) <- f(p) * f(i);  e[m] <- 1;  s[m] <- 1 + p
+#   p = spf[i]: phi[m] <- p * phi[i];  e[m] <- e[i] + 1;  s[m] <- s[i] * p + 1
+#               d[m] <- d[i] / (e[i] + 1) * (e[i] + 2);  sigma[m] <- sigma[i] / s[i] * s[m]
 </code></pre>
 
 <h3 id="demo">Demo</h3>

@@ -62,8 +62,24 @@ the linear sieve writes $921{,}501$ times, once per composite. In
 practice the classic sieve's simple inner loop is just as fast for
 finding primes: both took about $45$ milliseconds up to $10^7$ in
 Node. The linear sieve wins when you also want the factor table, or
-values of multiplicative functions such as Euler's $\varphi$, which it
-can fill in the same loop.</p>
+values of multiplicative functions, which it fills in the same loop.</p>
+
+<h3 id="multiplicative-functions">Multiplicative Functions</h3>
+<p>A function is multiplicative when $f(mn) = f(m) f(n)$ for <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> $m$ and $n$. Euler's $\varphi(n)$, the
+count of numbers up to $n$ coprime to it, is one, and so are the number of divisors $d(n)$ and their sum
+$\sigma(n)$. The sieve meets each composite once, as $m = p \cdot i$ with $p$ its smallest prime. If $p$ does
+not divide $i$, the two are coprime and
+$$f(p\, i) = f(p)\, f(i), \tag{1}$$
+with $\varphi(p) = p - 1$, $d(p) = 2$ and $\sigma(p) = p + 1$. If $p$ divides $i$, write $i = p^e r$ with $p$
+not dividing $r$. Then $m = p^{e+1} r$, only the power of $p$ grows, and from the formulas for a prime power,
+$\varphi(p^e) = p^e - p^{e-1}$, $d(p^e) = e + 1$ and $\sigma(p^e) = 1 + p + \dots + p^e$,
+$$\begin{gathered} \varphi(p\, i) = p\, \varphi(i), \qquad d(p\, i) = d(i) \frac{e + 2}{e + 1}, \\
+\sigma(p\, i) = \sigma(i) \frac{1 + p + \dots + p^{e+1}}{1 + p + \dots + p^e}. \end{gathered} \tag{2}$$
+So the sieve also keeps, for every number, the exponent $e$ of its smallest prime and the sum
+$1 + p + \dots + p^e$. For $12 = 2 \cdot 6$, $p = 2$ divides $6$ with $e = 1$, and (2) gives
+$\varphi(12) = 2 \cdot 2 = 4$, $d(12) = 4 \cdot \frac32 = 6$ and $\sigma(12) = 12 \cdot \frac73 = 28$. The
+demo's code checked all three against direct counts up to $6{,}000$. Below $10^6$, the number with the most
+divisors is $720{,}720$, with $240$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">linear_sieve</span>(n) {
@@ -76,6 +92,11 @@ can fill in the same loop.</p>
 }
 
 <span class="tk-fn">factor</span>(m) = <span class="tk-kw">while</span> m &gt; <span class="tk-num">1</span>: output spf[m]; m <span class="tk-op">&lt;-</span> m / spf[m]
+
+<span class="tk-com"># in the same loop, for m = p * i:</span>
+<span class="tk-com">#   p &lt; spf[i]: f(m) &lt;- f(p) * f(i);  e[m] &lt;- 1;  s[m] &lt;- 1 + p</span>
+<span class="tk-com">#   p = spf[i]: phi[m] &lt;- p * phi[i];  e[m] &lt;- e[i] + 1;  s[m] &lt;- s[i] * p + 1</span>
+<span class="tk-com">#               d[m] &lt;- d[i] / (e[i] + 1) * (e[i] + 2);  sigma[m] &lt;- sigma[i] / s[i] * s[m]</span>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -103,6 +124,29 @@ function linearSieve(n) {
         }
     }
     return { primes, spf };
+}
+
+// multiplicative functions in the same loop: Euler's phi, the number of divisors d and their sum sigma. For
+// m = p * i with p the smallest prime of m: if p does not divide i, f(m) = f(p) f(i); if it does, only the power
+// of p changes, so keep its exponent e and 1 + p + ... + p^e for the smallest prime of every number.
+function multiplicativeSieve(n) {
+    const phi = new Float64Array(n + 1), d = new Float64Array(n + 1), sigma = new Float64Array(n + 1);
+    const e = new Int32Array(n + 1), pp = new Float64Array(n + 1), spf = new Int32Array(n + 1), primes = [];
+    if (n >= 1) { phi[1] = 1; d[1] = 1; sigma[1] = 1; }
+    for (let i = 2; i <= n; i++) {
+        if (spf[i] === 0) { spf[i] = i; primes.push(i); phi[i] = i - 1; d[i] = 2; sigma[i] = i + 1; e[i] = 1; pp[i] = i + 1; }
+        for (const p of primes) {
+            if (p > spf[i] || p * i > n) break;
+            const m = p * i; spf[m] = p;
+            if (p < spf[i]) {                          // p does not divide i
+                phi[m] = phi[p] * phi[i]; d[m] = 2 * d[i]; sigma[m] = (p + 1) * sigma[i]; e[m] = 1; pp[m] = p + 1;
+            } else {                                   // p divides i: the power of p grows by one
+                phi[m] = p * phi[i]; e[m] = e[i] + 1; d[m] = d[i] / (e[i] + 1) * (e[i] + 2);
+                pp[m] = pp[i] * p + 1; sigma[m] = sigma[i] / pp[i] * pp[m];
+            }
+        }
+    }
+    return { phi, d, sigma };
 }
 
 function factorize(m, spf) {                       // prime factors from the smallest-factor table, O(log m)
