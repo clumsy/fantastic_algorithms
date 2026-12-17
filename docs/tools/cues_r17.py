@@ -491,6 +491,25 @@ def vt_compress():
     return pic(*out, h=110)
 
 
+# ---------------------------------------------------------------- confidence sequences
+def cs_wealth():
+    import math
+    s = [11]
+    def rnd():
+        s[0] = (s[0] * 1103515245 + 12345) % 2147483648; return s[0] / 2147483648
+    xs = [1.0 if rnd() < 0.5 else 0.0 for _ in range(60)]
+    def path(m):
+        w, out = 1.0, [1.0]
+        for x in xs: w *= 1 + 0.4 * (x - m) if m < 0.5 else 1 - 0.4 * (x - m); out.append(w)
+        return out
+    right, wrong = path(0.5), path(0.3)
+    Y = lambda v: 100 - math.log10(max(v, 0.05)) * 40
+    out = [L(10, Y(20), 210, Y(20), color=Rd, w=1, dash=True), lab(190, Y(20) - 4, "1/α", Rd)]
+    out.append(P([(10 + i * 200 / 60, Y(v)) for i, v in enumerate(right)], color=B, w=1.5))
+    out.append(P([(10 + i * 200 / 60, Y(min(v, 30))) for i, v in enumerate(wrong)], color="black", w=1.5))
+    return pic(*out, h=156)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -602,5 +621,8 @@ CUES = {
 ],
 'virtual-tree': [
     ("intuition", vt_compress(), 'The virtual tree of $4, 7, 9, 12$: the keys (blue), their pairwise ancestors $0, 1, 2$ (red), and paths of length $3$ shrunk to one edge.'),
+],
+'confidence-sequences': [
+    ("intuition", cs_wealth(), 'Wealth of a gambler betting against the true mean $0.5$ (blue) stays low; against the wrong $0.3$ (black) it soon passes $1/\\alpha = 20$ (red) and $0.3$ leaves the sequence.'),
 ],
 }

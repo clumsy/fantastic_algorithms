@@ -253,4 +253,5 @@ PREREQS = [
     ('offline-dynamic-connectivity', 'segment-tree', 'cutting an interval into O(log n) nodes'),
     ('pell-equation', 'stern-brocot', 'continued fractions and their convergents'),
     ('virtual-tree', 'lowest-common-ancestor', 'the ancestor queries that add the branching points'),
+    ('confidence-sequences', 'tail-bounds', "Markov's inequality, which Ville's extends to every time at once"),
 ]

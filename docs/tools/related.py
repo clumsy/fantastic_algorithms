@@ -443,4 +443,7 @@ PAIRS = [
     ('pell-equation', 'extended-euclid', 'the continued fraction of a rational number, by the same divisions', None),
     ('virtual-tree', 'centroid-decomposition', 'another way to answer many path questions on one tree', None),
     ('virtual-tree', 'heavy-light', 'paths of a tree laid out in an array for range queries', None),
+    ('confidence-sequences', 'monte-carlo', 'the fixed-sample interval from the central limit theorem', 'intervals that stay valid when you keep looking'),
+    ('confidence-sequences', 'multiplicative-weights', 'wealth that grows by a factor per round', None),
+    ('confidence-sequences', 'counting-intervals', 'exact fixed-sample intervals for proportions', None),
 ]

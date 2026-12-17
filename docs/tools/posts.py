@@ -806,4 +806,7 @@ POSTS = [
     ('virtual-tree', 'Virtual Trees: A Tree Compressed to k Vertices',
      'The $k$ chosen vertices of a huge tree and their pairwise lowest common ancestors, at most $2k - 1$, linked by a stack in entry order in $O(k \\log k)$, so per-query tree DPs cost $O(k)$ instead of $O(n)$.',
      ['graphs', 'data structures']),
+    ('confidence-sequences', 'Confidence Sequences: Intervals You Can Watch',
+     "Intervals for a mean that stay valid however often you look and whenever you stop: why peeking breaks the usual 95% interval, and a betting game per candidate mean whose wealth Ville's inequality keeps below $1/\\alpha$.",
+     ['randomized', 'streaming']),
 ]

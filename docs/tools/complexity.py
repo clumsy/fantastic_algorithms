@@ -801,6 +801,9 @@ TEXT = {
 'virtual-tree': (
  '$O(n \\log n)$ once to prepare the tree; then $O(k \\log k)$ per set of $k$ vertices: sorting, $k - 1$ lowest-common-ancestor queries of $O(\\log n)$, and a linear stack pass.',
  '$O(n \\log n)$ for binary lifting; $O(k)$ per virtual tree.'),
+'confidence-sequences': (
+ '$O(G)$ per new value for a grid of $G$ candidate means; $O(t)$ in total per candidate over $t$ values.',
+ "$O(G)$ for the wealth of each candidate's two bettors."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1072,4 +1075,5 @@ SHORT = {
 'offline-dynamic-connectivity': ('$O(q \\log q \\log n)$', '$O(q \\log q)$'),
 'pell-equation': ('$O(L)$ for a period of length $L$', '$O(L)$'),
 'virtual-tree': ('$O(k \\log k)$ per set of $k$ vertices', '$O(n \\log n)$ prepared, $O(k)$ per tree'),
+'confidence-sequences': ('$O(G)$ per value for $G$ candidates', '$O(G)$'),
 }
