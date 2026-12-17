@@ -789,6 +789,9 @@ TEXT = {
 'xor-basis': (
  '$O(w)$ per insertion, membership test and largest XOR for $w$-bit numbers; $O(w^2)$ to reduce the basis for $k$-th smallest queries; $O(n^2 m / 64)$ word operations for $m$ equations in $n$ unknowns with bitsets.',
  '$O(w)$ numbers for the basis.'),
+'flows-with-lower-bounds': (
+ "One maximum-flow computation on the network plus two vertices and $O(V)$ edges, so $O(V^2 E)$ with Dinic's algorithm; a second one for the largest or smallest feasible flow.",
+ '$O(V + E)$ for the extended network.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1056,4 +1059,5 @@ SHORT = {
 'counting-intervals': ('$O(n)$, or $O(1)$ for Wilson', '$O(n)$'),
 'edge-colouring': ('$O(nm)$', '$O(n + m)$'),
 'xor-basis': ('$O(w)$ per insertion or query', '$O(w)$'),
+'flows-with-lower-bounds': ('two max-flow calls', '$O(V + E)$'),
 }

@@ -794,4 +794,7 @@ POSTS = [
     ('xor-basis', 'XOR Basis: Gaussian Elimination over GF(2)',
      'Every XOR of every subset of a list from at most $w$ basis numbers: insertion by leading bits, the largest XOR, membership, the $k$-th smallest and how many there are, and Lights Out as a linear system of rank $23$.',
      ['numeric']),
+    ('flows-with-lower-bounds', 'Flows with Lower Bounds: Circulations and Demands',
+     'Edges that must carry at least $\\ell$ and at most $c$: send the lower bounds up front, settle the surpluses through a new source and sink with one max-flow call, then find the largest or smallest feasible flow.',
+     ['graphs']),
 ]

@@ -450,6 +450,15 @@ def xb_basis():
     return pic(*out, h=104)
 
 
+# ---------------------------------------------------------------- flows with lower bounds
+def fl_reduce():
+    out = [node(20, 70, "u", r=12), node(95, 70, "v", r=12), arrow(33, 70, 82, 70, "black"), lab(57, 60, "[2, 5]", "black")]
+    out += [node(140, 90, "u", r=12), node(200, 90, "v", r=12), arrow(153, 90, 187, 90, "black"), lab(170, 82, "3", "black")]
+    out += [node(200, 30, "S", stroke=Rd, r=12), node(140, 30, "T", stroke=Rd, r=12), arrow(200, 43, 200, 77, Rd), arrow(140, 77, 140, 43, Rd)]
+    out += [lab(210, 64, "2", Rd), lab(130, 64, "2", Rd)]
+    return pic(*out, h=110)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -549,5 +558,8 @@ CUES = {
 ],
 'xor-basis': [
     ("intuition", xb_basis(), 'The basis of $5, 9, 12, 6$: one number per leading bit (blue); $12 = 9 \\oplus 5$ adds nothing, so there are $2^3 = 8$ distinct XORs.'),
+],
+'flows-with-lower-bounds': [
+    ("intuition", fl_reduce(), 'An edge that must carry $2$ to $5$ units: send $2$ first, leave capacity $3$, and let the new source $S$ and sink $T$ settle the $2$ (red).'),
 ],
 }

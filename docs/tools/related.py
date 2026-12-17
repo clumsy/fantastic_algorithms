@@ -435,4 +435,6 @@ PAIRS = [
     ('edge-colouring', 'inclusion-exclusion', 'vertex colouring in 2^n steps', None),
     ('xor-basis', 'random-number-generators', 'recovering a xorshift state by elimination over GF(2)', 'the linear algebra that breaks xorshift'),
     ('xor-basis', 'walsh-hadamard', 'XOR convolution and how linear a function of bits is', None),
+    ('flows-with-lower-bounds', 'min-cost-flow', 'flows with a price per unit', None),
+    ('flows-with-lower-bounds', 'gomory-hu', 'all minimum cuts of a graph from max-flow calls', None),
 ]

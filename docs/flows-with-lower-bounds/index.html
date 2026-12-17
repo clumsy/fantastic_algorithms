@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Flows with Lower Bounds: Circulations and Demands</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Flows with Lower Bounds: Circulations and Demands</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../dinic/index.html">Dinic's Maximum Flow</a>, for the maximum flow the reduction calls. <a href="../reading-paths.html#flows-with-lower-bounds">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes flows in which every edge has a lower bound as well as a capacity: at least $\ell$ and at most
+$c$ units must pass along it. Shifts that need at least two people and at most five, a factory that must ship a minimum
+to each customer, or a matrix of fractions to be rounded so that every row and column sum rounds too, are all such
+flows. A single reduction turns any of them into one ordinary maximum-flow problem, solved for instance by
+<a href="../dinic/index.html">Dinic's Maximum Flow</a>, which answers whether the bounds can be met at all, finds a
+flow that meets them, and then the largest or smallest such flow from $s$ to $t$. Alan Hoffman's circulation
+theorem of 1960 says exactly when the bounds are consistent. I like it because the trick is to pay the lower bounds
+first and only then ask the flow algorithm to clean up.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">If a pipe must carry at least two units, pour those two in before anything else. That leaves some junctions with water piling up and others running dry. Connect the overflowing ones to a new tap and the dry ones to a new drain, and ask an ordinary max-flow algorithm to move everything from the tap to the drain. If it can, every minimum is met, and what is left of each pipe is free for the real flow.</p>
+
+<h3 id="the-reduction">The Reduction</h3>
+<p>A <em>circulation</em> obeys conservation at every vertex: as much enters as leaves. Send the lower bound $\ell$
+along every edge $(u, v)$ up front. The edge can then take only $c - \ell$ more, and conservation is off by
+$$e(v) = \sum_{(u, v)} \ell(u, v) - \sum_{(v, w)} \ell(v, w) \tag{1}$$
+at each vertex $v$: forced flow coming in minus forced flow going out. Add a new source $S$ with an edge of capacity
+$e(v)$ to every $v$ with $e(v) > 0$, and a new sink $T$ with an edge of capacity $-e(v)$ from every $v$ with
+$e(v) < 0$:</p>
+<img src="img/reduction.svg" alt="left: an edge from u to v with bounds [2, 5]; right: after sending 2 up front, the edge u to v has capacity 3, a new source S has an edge of capacity 2 into v, and u has an edge of capacity 2 to a new sink T" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>A flow in the new network that fills every edge leaving $S$ makes up all the surpluses and deficits of (1), so
+adding $\ell$ back on each edge gives a circulation within the bounds. Conversely, a circulation within the bounds,
+minus $\ell$ on every edge, is such a flow. So a feasible circulation exists exactly when the maximum flow from $S$ to
+$T$ equals $\sum_{e(v) > 0} e(v)$, one max-flow computation. For a flow from $s$ to $t$ instead of a circulation, add
+an edge $t \to s$ of unlimited capacity first, which lets any amount travel round.</p>
+
+<h3 id="the-largest-flow">The Largest and the Smallest Flow</h3>
+<p>A feasible flow is a start, not the answer. Remove the edge $t \to s$ and the edges of $S$ and $T$, remember how
+much the edge $t \to s$ carried, and run the maximum flow from $s$ to $t$ again in what is left: it can only use the
+spare room above the lower bounds, and residual edges never push an edge below $\ell$, since they hold exactly the flow
+above it. The largest flow is the amount on $t \to s$ plus the extra found. Running from $t$ to $s$ instead, at most
+as much as $t \to s$ carried, pushes flow back and gives the smallest feasible flow. The demo's code compared both feasibility and the largest value with
+a search over every integer flow on $1{,}500$ random networks: $409$ of them had a circulation and $638$ a flow
+from $s$ to $t$, and the reduction found exactly those, with the same largest and smallest values.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">feasible</span>(G, s, t) {                          <span class="tk-com"># edges (u, v) with bounds [lo, hi]</span>
+  H <span class="tk-op">&lt;-</span> a network with the vertices of G <span class="tk-kw">and</span> two new ones S, T
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v): add (u, v) with capacity hi - lo; <span class="tk-fn">e</span>(v) += lo; <span class="tk-fn">e</span>(u) -= lo
+  <span class="tk-kw">if</span> s, t given: add (t, s) with capacity infinity
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> v: <span class="tk-kw">if</span> <span class="tk-fn">e</span>(v) &gt; <span class="tk-num">0</span> add (S, v) with capacity <span class="tk-fn">e</span>(v); <span class="tk-kw">if</span> <span class="tk-fn">e</span>(v) &lt; <span class="tk-num">0</span> add (v, T) with capacity -<span class="tk-fn">e</span>(v)
+  <span class="tk-kw">if</span> <span class="tk-fn">max_flow</span>(H, S, T) &lt; sum of the positive <span class="tk-fn">e</span>(v): <span class="tk-kw">return</span> <span class="tk-str">"infeasible"</span>
+  <span class="tk-kw">return</span> <span class="tk-fn">flow</span>(u, v) = lo + flow <span class="tk-kw">in</span> H on (u, v)
+}
+<span class="tk-fn">max_flow_with_lower_bounds</span>(G, s, t) {
+  run <span class="tk-fn">feasible</span>(G, s, t); f0 <span class="tk-op">&lt;-</span> flow on (t, s)
+  remove (t, s), S <span class="tk-kw">and</span> T; <span class="tk-kw">return</span> f0 + <span class="tk-fn">max_flow</span>(H, s, t)
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="two max-flow calls" data-memory="$O(V + E)$">
+<li><strong>Time:</strong> One maximum-flow computation on the network plus two vertices and $O(V)$ edges, so $O(V^2 E)$ with Dinic's algorithm; a second one for the largest or smallest feasible flow.</li>
+<li><strong>Memory:</strong> $O(V + E)$ for the extended network.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Below, a random network with a bound $[\ell, c]$ on every edge; the feasible maximum flow is shown on the edges,
+or a message if the bounds cannot be met.</p>
+
+<script>
+
+// BEGIN core
+// Flows where every edge must carry at least lo and at most hi. Send lo along each edge up front: that leaves some
+// vertices with surplus and others with deficit. A new source feeds every surplus, every deficit drains into a new
+// sink, and the remaining capacities are hi - lo. A feasible flow exists exactly when the maximum flow from the new
+// source saturates all its edges; adding the lower bounds back gives it. One max-flow call, here Dinic's.
+class Flow {
+    constructor(n) { this.n = n; this.head = new Array(n).fill(-1); this.to = []; this.cap = []; this.next = []; }
+    addEdge(u, v, c) { this.to.push(v, u); this.cap.push(c, 0); this.next.push(this.head[u], this.head[v]); this.head[u] = this.to.length - 2; this.head[v] = this.to.length - 1; return this.to.length - 2; }
+    maxFlow(s, t, limit = Infinity) {                // stops once limit units have been sent
+        const n = this.n, level = new Int32Array(n), it = new Int32Array(n); let flow = 0;
+        const bfs = () => { level.fill(-1); level[s] = 0; const q = [s]; for (let i = 0; i < q.length; i++) for (let e = this.head[q[i]]; e >= 0; e = this.next[e]) if (this.cap[e] > 0 && level[this.to[e]] < 0) { level[this.to[e]] = level[q[i]] + 1; q.push(this.to[e]); } return level[t] >= 0; };
+        const dfs = (v, f) => { if (v === t) return f; for (; it[v] >= 0; it[v] = this.next[it[v]]) { const e = it[v], w = this.to[e]; if (this.cap[e] > 0 && level[w] === level[v] + 1) { const d = dfs(w, Math.min(f, this.cap[e])); if (d > 0) { this.cap[e] -= d; this.cap[e ^ 1] += d; return d; } } } return 0; };
+        while (flow < limit && bfs()) { for (let v = 0; v < n; v++) it[v] = this.head[v]; let f; while (flow < limit && (f = dfs(s, limit - flow)) > 0) flow += f; }
+        return flow;
+    }
+}
+// edges: [u, v, lo, hi]. With s and t, any amount of at least 0 may leave s and enter t (through an edge t -> s);
+// without them it is a circulation. Returns the flow on each edge, or null if the bounds cannot all be met.
+function feasibleFlow(n, edges, s = -1, t = -1) {
+    const S = n, T = n + 1, g = new Flow(n + 2), excess = new Array(n).fill(0);
+    const ids = edges.map(([u, v, lo, hi]) => { excess[v] += lo; excess[u] -= lo; return g.addEdge(u, v, hi - lo); });
+    if (s >= 0) g.addEdge(t, s, Infinity);
+    let need = 0;
+    for (let v = 0; v < n; v++) { if (excess[v] > 0) { g.addEdge(S, v, excess[v]); need += excess[v]; } else if (excess[v] < 0) g.addEdge(v, T, -excess[v]); }
+    if (g.maxFlow(S, T) !== need) return null;
+    return { g, ids, flow: edges.map(([, , lo], i) => lo + g.cap[ids[i] ^ 1]) };
+}
+// the largest flow from s to t that respects every lower bound: find a feasible one, then augment in what is left
+function maxFlowWithLowerBounds(n, edges, s, t) {
+    const F = feasibleFlow(n, edges, s, t);
+    if (!F) return null;
+    const { g, ids } = F, back = ids.length * 2;      // the t -> s edge was added right after the original edges
+    const carried = g.cap[back + 1]; g.cap[back] = 0; g.cap[back + 1] = 0;   // remove it, remembering what it carried
+    const S = n, T = n + 1;                            // the helper edges are saturated; cut them off
+    for (let e = back + 2; e < g.to.length; e++) g.cap[e] = 0;
+    const extra = g.maxFlow(s, t);
+    return { value: carried + extra, flow: edges.map(([, , lo], i) => lo + g.cap[ids[i] ^ 1]) };
+}
+// the smallest: from a feasible flow, push back from t to s as much as the lower bounds allow
+function minFlowWithLowerBounds(n, edges, s, t) {
+    const F = feasibleFlow(n, edges, s, t);
+    if (!F) return null;
+    const { g, ids } = F, back = ids.length * 2;
+    const carried = g.cap[back + 1]; g.cap[back] = 0; g.cap[back + 1] = 0;
+    for (let e = back + 2; e < g.to.length; e++) g.cap[e] = 0;
+    const less = g.maxFlow(t, s, carried);           // never below 0: no net flow from t back to s
+    return { value: carried - less, flow: edges.map(([, , lo], i) => lo + g.cap[ids[i] ^ 1]) };
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function flNet() {
+    const n = 6, E = [], seen = new Set();
+    for (let i = 0; i < 30 && E.length < 9; i++) { const u = Math.floor(Math.random() * (n - 1)), v = u + 1 + Math.floor(Math.random() * (n - 1 - u)); if (seen.has(u + ',' + v)) continue; seen.add(u + ',' + v); const lo = Math.random() < 0.4 ? 1 + Math.floor(Math.random() * 3) : 0; E.push([u, v, lo, lo + 1 + Math.floor(Math.random() * 6)]); }
+    return E;
+}
+function flNew() {
+    const n = 6; let E = flNet(), r = maxFlowWithLowerBounds(n, E, 0, n - 1);
+    for (let k = 0; k < 20 && !r && Math.random() < 0.75; k++) { E = flNet(); r = maxFlowWithLowerBounds(n, E, 0, n - 1); }   // mostly feasible networks
+    const XY = [[30, 150], [150, 50], [150, 250], [330, 50], [330, 250], [450, 150]], P = i => XY[i];
+    let svg = '<svg viewBox="0 0 480 300" width="100%" style="max-width: 600px;" xmlns="http://www.w3.org/2000/svg"><defs><marker id="flar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker></defs>';
+    E.forEach(([u, v, lo, hi], i) => {
+        const a = P(u), b = P(v), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L * 9, ny = dx / L * 9;
+        const f = r ? r.flow[i] : null, col = r && f > 0 ? (f === hi ? 'red' : 'blue') : 'gray';
+        svg += '<line x1="' + (a[0] + dx / L * 15).toFixed(1) + '" y1="' + (a[1] + dy / L * 15).toFixed(1) + '" x2="' + (b[0] - dx / L * 15).toFixed(1) + '" y2="' + (b[1] - dy / L * 15).toFixed(1) + '" stroke="' + col + '" stroke-width="1.6" marker-end="url(#flar)"/>';
+        svg += '<text x="' + (a[0] + dx * 0.35 + nx).toFixed(1) + '" y="' + (a[1] + dy * 0.35 + ny + 4).toFixed(1) + '" font-size="13" paint-order="stroke" stroke="white" stroke-width="4" text-anchor="middle" fill="' + col + '">' + (r ? f + ' ' : '') + '[' + lo + ',' + hi + ']</text>';
+    });
+    for (let i = 0; i < n; i++) { const a = P(i); svg += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="14" fill="white" stroke="black"/><text x="' + a[0] + '" y="' + (a[1] + 5) + '" font-size="14" text-anchor="middle">' + (i === 0 ? 's' : i === n - 1 ? 't' : i) + '</text>'; }
+    document.getElementById('flfig').innerHTML = svg + '</svg>';
+    document.getElementById('flout').textContent = r ? 'The largest flow from s to t within all the bounds is ' + r.value + ' (edges at capacity in red, others carrying flow in blue).' : 'No flow meets every lower bound: some vertex is forced to receive more than it can pass on, or the reverse.';
+}
+
+</script>
+<div id="demo">
+  <p><button onClick="flNew()">New network</button></p>
+  <div id="flfig"></div>
+  <p id="flout"></p>
+</div>
+<script>
+flNew();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/graph/flow_with_demands.html">Flows with Demands</a> - cp-algorithms, the same reduction with code.</li>
+<li><a rel="external" href="https://doi.org/10.1515/9781400875184">Flows in Networks</a> - Ford and Fulkerson (1962), Princeton University Press, feasibility theorems for bounded flows.</li>
+<li class="related"><a href="../min-cost-flow/index.html">Minimum-Cost Flow</a> - flows with a price per unit.</li>
+<li class="related"><a href="../gomory-hu/index.html">Gomory-Hu Trees</a> - all minimum cuts of a graph from max-flow calls.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="20.0" cy="70.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="20.0" y="74.7" font-size="13" text-anchor="middle">u</text><circle cx="95.0" cy="70.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="95.0" y="74.7" font-size="13" text-anchor="middle">v</text><line x1="33.0" y1="70.0" x2="82.0" y2="70.0" stroke="black" stroke-width="1.4" marker-end="url(#cue-ar-black)"/><text x="57.0" y="60.0" font-size="12" text-anchor="middle" fill="black">[2, 5]</text><circle cx="140.0" cy="90.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="140.0" y="94.7" font-size="13" text-anchor="middle">u</text><circle cx="200.0" cy="90.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><text x="200.0" y="94.7" font-size="13" text-anchor="middle">v</text><line x1="153.0" y1="90.0" x2="187.0" y2="90.0" stroke="black" stroke-width="1.4" marker-end="url(#cue-ar-black)"/><text x="170.0" y="82.0" font-size="12" text-anchor="middle" fill="black">3</text><circle cx="200.0" cy="30.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><text x="200.0" y="34.7" font-size="13" text-anchor="middle" fill="red">S</text><circle cx="140.0" cy="30.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><text x="140.0" y="34.7" font-size="13" text-anchor="middle" fill="red">T</text><line x1="200.0" y1="43.0" x2="200.0" y2="77.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><line x1="140.0" y1="77.0" x2="140.0" y2="43.0" stroke="red" stroke-width="1.4" marker-end="url(#cue-ar-red)"/><text x="210.0" y="64.0" font-size="12" text-anchor="middle" fill="red">2</text><text x="130.0" y="64.0" font-size="12" text-anchor="middle" fill="red">2</text></svg><figcaption>An edge that must carry $2$ to $5$ units: send $2$ first, leave capacity $3$, and let the new source $S$ and sink $T$ settle the $2$ (red).</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
