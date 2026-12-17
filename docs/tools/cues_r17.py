@@ -480,6 +480,17 @@ def pe_sqrt7():
     return pic(*out, h=98)
 
 
+# ---------------------------------------------------------------- virtual tree
+def vt_compress():
+    pos = {0: (110, 16), 1: (60, 50), 2: (160, 50), 4: (30, 90), 7: (90, 90), 9: (140, 90), 12: (190, 90)}
+    keys = {4, 7, 9, 12}
+    out = []
+    for v, p in ((1, 0), (2, 0), (4, 1), (7, 1), (9, 2), (12, 2)): out.append(L(*pos[p], *pos[v], color="black", w=1.4))
+    out += [lab(68, 76, "3", Gy), lab(176, 76, "3", Gy)]
+    out += [node(x, y, str(v), stroke=B if v in keys else Rd, r=12, size=12) for v, (x, y) in pos.items()]
+    return pic(*out, h=110)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -588,5 +599,8 @@ CUES = {
 ],
 'pell-equation': [
     ("intuition", pe_sqrt7(), '$\\sqrt 7 = [2; 1, 1, 1, 4, \\dots]$ and $p^2 - 7q^2$ for its convergents: at the end of the period, $8/3$ gives $1$ (blue), so $8^2 - 7 \\cdot 3^2 = 1$.'),
+],
+'virtual-tree': [
+    ("intuition", vt_compress(), 'The virtual tree of $4, 7, 9, 12$: the keys (blue), their pairwise ancestors $0, 1, 2$ (red), and paths of length $3$ shrunk to one edge.'),
 ],
 }

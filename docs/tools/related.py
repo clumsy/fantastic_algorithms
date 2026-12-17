@@ -441,4 +441,6 @@ PAIRS = [
     ('offline-dynamic-connectivity', 'biconnected-components', 'bridges and cut vertices in a fixed graph', None),
     ('pell-equation', 'lattice-points', 'lattice points under a line, another use of continued fractions', None),
     ('pell-equation', 'extended-euclid', 'the continued fraction of a rational number, by the same divisions', None),
+    ('virtual-tree', 'centroid-decomposition', 'another way to answer many path questions on one tree', None),
+    ('virtual-tree', 'heavy-light', 'paths of a tree laid out in an array for range queries', None),
 ]

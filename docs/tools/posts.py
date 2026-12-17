@@ -803,4 +803,7 @@ POSTS = [
     ('pell-equation', "Pell's Equation by Continued Fractions",
      'The smallest integers with $x^2 - n y^2 = 1$ from the periodic continued fraction of $\\sqrt n$, exactly with integers: $8^2 - 7 \\cdot 3^2 = 1$, $n = 61$ in 11 steps, every solution a power of the first, and when $-1$ works too.',
      ['numeric']),
+    ('virtual-tree', 'Virtual Trees: A Tree Compressed to k Vertices',
+     'The $k$ chosen vertices of a huge tree and their pairwise lowest common ancestors, at most $2k - 1$, linked by a stack in entry order in $O(k \\log k)$, so per-query tree DPs cost $O(k)$ instead of $O(n)$.',
+     ['graphs', 'data structures']),
 ]

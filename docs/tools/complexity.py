@@ -798,6 +798,9 @@ TEXT = {
 'pell-equation': (
  '$O(L)$ steps of (2) for a period of length $L$, which is $O(\\sqrt n \\log n)$, plus big-number arithmetic for the convergents, whose digits grow linearly with $L$.',
  '$O(L)$ for the period and the digits of the solution.'),
+'virtual-tree': (
+ '$O(n \\log n)$ once to prepare the tree; then $O(k \\log k)$ per set of $k$ vertices: sorting, $k - 1$ lowest-common-ancestor queries of $O(\\log n)$, and a linear stack pass.',
+ '$O(n \\log n)$ for binary lifting; $O(k)$ per virtual tree.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1068,4 +1071,5 @@ SHORT = {
 'flows-with-lower-bounds': ('two max-flow calls', '$O(V + E)$'),
 'offline-dynamic-connectivity': ('$O(q \\log q \\log n)$', '$O(q \\log q)$'),
 'pell-equation': ('$O(L)$ for a period of length $L$', '$O(L)$'),
+'virtual-tree': ('$O(k \\log k)$ per set of $k$ vertices', '$O(n \\log n)$ prepared, $O(k)$ per tree'),
 }
