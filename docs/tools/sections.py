@@ -25,10 +25,15 @@ for name, texts in [("intuition.py", INTUITION), ("complexity.py TEXT", COMPLEXI
 
 
 def maths(m):
-    """`n - k` in intuition.py: a small expression in plain prose, coloured like inline maths, its letters bold
-    italic as variables (<var>) and a hyphen turned into a minus sign; log stays upright."""
-    inner = re.sub(r"(?<![A-Za-z])(log2|log|C)(?![A-Za-z])|([A-Za-z])", lambda v: v.group(0) if v.group(1) else f"<var>{v.group(2)}</var>", m.group(1))
-    return '<span class="maths">' + inner.replace(" - ", " \u2212 ") + "</span>"
+    """`n - k` in intuition.py: a small expression in plain prose, typeset by MathJax like the posts' other inline
+    maths ($\\log_2(1/p)$ and not log2(1/p)): the plain-text spellings become TeX."""
+    t = m.group(1)
+    for a, b in (("−", "-"), ("…", r"\dots"), ("ⁿ", "^n"), ("²", "^2"), ("√k", r"\sqrt k")):
+        t = t.replace(a, b)
+    t = re.sub(r"C\((\w+),\s*(\w+)\)", r"\\binom{\1}{\2}", t)
+    t = re.sub(r"(?<![A-Za-z\\])log2(?![A-Za-z])", r"\\log_2", t)
+    t = re.sub(r"(?<![A-Za-z\\])log(?![A-Za-z_])", r"\\log", t)
+    return "$" + t + "$"
 
 
 def cap(t):

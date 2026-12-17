@@ -43,7 +43,7 @@ far from the best. I like $k$-means++ because a one-line change to how the first
 proven guarantee.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Put <span class="maths"><var>k</var></span> flags on the map, send every point to its nearest flag, then move each flag to the middle of its points, and repeat: the total squared walking distance only ever goes down. But if two flags start in the same crowd, neither will ever leave it. So place the flags one at a time, each at a point drawn with a chance that grows with its squared distance from the flags already placed: crowds that have no flag yet are far away and almost always get one.</p>
+<p data-cue="0">Put $k$ flags on the map, send every point to its nearest flag, then move each flag to the middle of its points, and repeat: the total squared walking distance only ever goes down. But if two flags start in the same crowd, neither will ever leave it. So place the flags one at a time, each at a point drawn with a chance that grows with its squared distance from the flags already placed: crowds that have no flag yet are far away and almost always get one.</p>
 
 <h3 id="lloyds-algorithm">Lloyd's Algorithm</h3>
 <p>Start with $k$ centres. Assign every point to its nearest centre, then move every centre to the mean of the points assigned to it,

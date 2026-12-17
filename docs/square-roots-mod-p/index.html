@@ -45,7 +45,7 @@ sieve needs one for every prime in its factor base. I like Tonelli-Shanks becaus
 answer whose error it can measure, and then removes the error one bit at a time.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Modulo a prime, <span class="maths"><var>x</var></span> and <span class="maths"><var>p</var> − <var>x</var></span> have the same square, so half the nonzero numbers are squares and half are not, and raising a number to the power <span class="maths">(<var>p</var> − 1)/2</span> says which: 1 for a square, −1 otherwise. To find a root, start from a guess whose square is off by a known factor, and measure how far that factor is from 1 by how many squarings it takes to reach 1. Multiplying the guess by a suitable power of a non-square cuts that number every time, so a few dozen steps reach an exact root.</p>
+<p data-cue="0">Modulo a prime, $x$ and $p - x$ have the same square, so half the nonzero numbers are squares and half are not, and raising a number to the power $(p - 1)/2$ says which: 1 for a square, −1 otherwise. To find a root, start from a guess whose square is off by a known factor, and measure how far that factor is from 1 by how many squarings it takes to reach 1. Multiplying the guess by a suitable power of a non-square cuts that number every time, so a few dozen steps reach an exact root.</p>
 
 <h3 id="which-numbers-are-squares">Which Numbers Are Squares</h3>
 <p>The squares of $1, \dots, p - 1$ come in pairs, $x^2 = (p - x)^2$, and no residue is the square of more than two

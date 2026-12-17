@@ -113,7 +113,7 @@ count, with add-one smoothing or an escape code, before
 seen.</li>
 <li><em>Cross-entropy is the loss function of machine learning.</em> A
 model that predicts probabilities $q$ is scored by the average of
-$\log(1/q_i)$ over the true outcomes, the log loss, which is the
+$\log_2(1/q_i)$ over the true outcomes, the log loss, which is the
 cross-entropy of the data under the model: the bits it would take to
 compress the data with the model's predictions. The data's own entropy
 does not depend on the model, so lowering the loss lowers exactly the KL

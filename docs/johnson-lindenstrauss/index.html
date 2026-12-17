@@ -45,7 +45,7 @@ indexing them, and underlies compressed sensing and the sketches of numerical li
 a random matrix, which knows nothing about the points, preserves their geometry anyway.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Project a long vector onto one random direction and its squared length comes out right on average but noisy. Project onto <span class="maths"><var>k</var></span> random directions and average, and the noise shrinks like <span class="maths">1/√<var>k</var></span>, exponentially rarely straying far. With <span class="maths"><var>n</var></span> points there are only about <span class="maths"><var>n</var>²</span> distances to protect, so a few times <span class="maths">log <var>n</var></span> directions are enough to keep them all, however many dimensions the points started in.</p>
+<p data-cue="0">Project a long vector onto one random direction and its squared length comes out right on average but noisy. Project onto $k$ random directions and average, and the noise shrinks like $1/\sqrt k$, exponentially rarely straying far. With $n$ points there are only about $n^2$ distances to protect, so a few times $\log n$ directions are enough to keep them all, however many dimensions the points started in.</p>
 
 <h3 id="one-length">One Length</h3>
 <p data-cue="1">Let $A$ be a $k \times d$ matrix of independent normal entries with <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span> $1/k$. For any fixed vector

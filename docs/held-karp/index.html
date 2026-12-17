@@ -45,7 +45,7 @@ base is known for general instances. I'm fond of it because the trick is to
 forget the order of the cities already visited.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">To continue a partial tour, you only need to know which cities it has already visited and where it stands now, not the order it took. So store the best path for every set of visited cities and every end point, and build bigger sets from smaller ones. There are only <span class="maths">2ⁿ</span> sets, far fewer than the <span class="maths"><var>n</var>!</span> orders.</p>
+<p data-cue="0">To continue a partial tour, you only need to know which cities it has already visited and where it stands now, not the order it took. So store the best path for every set of visited cities and every end point, and build bigger sets from smaller ones. There are only $2^n$ sets, far fewer than the $n!$ orders.</p>
 
 <h3 id="forgetting-the-order">Forgetting the Order</h3>
 <p>To extend a partial tour, it is enough to know which cities it has

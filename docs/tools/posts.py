@@ -750,7 +750,7 @@ POSTS = [
      "The paint bucket: recolouring a connected region with a stack or a queue of pixels instead of deep recursion, 4- and 8-connectivity, Heckbert's scanline fill that pushes whole runs, and labelling every region in two passes with union-find.",
      ['graphs']),
     ('asymmetric-numeral-systems', 'Asymmetric Numeral Systems',
-     "Duda's entropy coder behind Zstandard and JPEG XL: one integer of state that grows by log2(1/p) bits per symbol, slots in proportion to probabilities, byte-wise renormalisation in rANS, and coding as tightly as arithmetic coding at Huffman's speed.",
+     "Duda's entropy coder behind Zstandard and JPEG XL: one integer of state that grows by log₂(1/p) bits per symbol, slots in proportion to probabilities, byte-wise renormalisation in rANS, and coding as tightly as arithmetic coding at Huffman's speed.",
      ['strings', 'numeric']),
     ('convex-hull-3d', 'Convex Hulls in Three Dimensions',
      'The incremental 3D hull: one exact orientation test per face, deleting the faces a new point sees, joining the horizon to it, a surface that stays closed with V − E + F = 2, conflict graphs for O(n log n), and volumes from signed tetrahedra.',

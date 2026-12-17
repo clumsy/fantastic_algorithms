@@ -46,7 +46,7 @@ because the proof that it is linear is just that neither pointer ever
 moves back.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Keep a window between two markers and a tally of what is inside. Push the right marker forward while the window still has at most <span class="maths"><var>k</var></span> different values, and when it cannot go further, the window is as large as it can be. Then move the left marker forward until one value disappears completely, and push the right one again. Neither marker ever goes back, so the whole sequence is crossed twice at most.</p>
+<p data-cue="0">Keep a window between two markers and a tally of what is inside. Push the right marker forward while the window still has at most $k$ different values, and when it cannot go further, the window is as large as it can be. Then move the left marker forward until one value disappears completely, and push the right one again. Neither marker ever goes back, so the whole sequence is crossed twice at most.</p>
 
 <h3 id="two-pointers">Two Pointers</h3>
 <p>The window is $x[i..j)$. Moving $j$ right takes in one element:

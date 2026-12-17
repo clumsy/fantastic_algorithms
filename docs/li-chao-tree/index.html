@@ -50,7 +50,7 @@ like it because each node only ever remembers one line, and the tree as
 a whole still knows the envelope.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Split the range of <span class="maths"><var>x</var></span> in half again and again, and let each piece remember a single line: the one that is lowest at its middle. When a new line arrives, it fights the line stored at a piece; the loser is beaten in the middle, and since two lines cross only once, it can only still win on one side, so it moves down to that half and fights again. To find the lowest line at some <span class="maths"><var>x</var></span>, look at the pieces that contain <span class="maths"><var>x</var></span>, from the whole range down.</p>
+<p data-cue="0">Split the range of $x$ in half again and again, and let each piece remember a single line: the one that is lowest at its middle. When a new line arrives, it fights the line stored at a piece; the loser is beaten in the middle, and since two lines cross only once, it can only still win on one side, so it moves down to that half and fights again. To find the lowest line at some $x$, look at the pieces that contain $x$, from the whole range down.</p>
 
 <h3 id="one-line-per-node">One Line per Node</h3>
 <p>The tree is a segment tree over $x \in [lo, hi]$: the root covers the

@@ -51,7 +51,7 @@ with elliptic curves. I like it because it pays for one division and
 gets the rest by multiplying.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Inverting a number modulo <span class="maths"><var>m</var></span> is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
+<p data-cue="0">Inverting a number modulo $m$ is slow compared with multiplying, so do it as rarely as possible. Multiply all the numbers together, invert that one product, and then peel the numbers off one at a time from the end: the inverse of the whole times the product of all but the last is the inverse of the last, and the inverse of the whole times the last is the inverse of all but the last. Three multiplications per number replace an inversion each.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
 <p data-cue="1">The <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> finds $x, y$ with $ax + my = \gcd(a, m)$. When the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> is

@@ -50,7 +50,7 @@ entropy. I like it because one formula measures both how
 much a message can be squeezed and how many questions an answer takes.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A surprising event tells you more than an expected one: something with probability <span class="maths"><var>p</var></span> carries <span class="maths">log2(1/<var>p</var>)</span> bits. Entropy is the average surprise of a source, and it is the least number of bits per symbol that any lossless code can average. A code built for the wrong probabilities charges each symbol by the probability it believed, and its average bill is the cross-entropy: the entropy you needed to pay plus the KL divergence, the extra bits the wrong belief cost. Fitting a model by maximum likelihood is choosing the code that would make the data shortest. The same counting bounds questions: telling apart <span class="maths"><var>N</var></span> possible answers with yes-or-no questions takes at least <span class="maths">log2 <var>N</var></span> of them, which is why sorting needs about <span class="maths"><var>n</var> log2 <var>n</var></span> comparisons.</p>
+<p data-cue="0">A surprising event tells you more than an expected one: something with probability $p$ carries $\log_2(1/p)$ bits. Entropy is the average surprise of a source, and it is the least number of bits per symbol that any lossless code can average. A code built for the wrong probabilities charges each symbol by the probability it believed, and its average bill is the cross-entropy: the entropy you needed to pay plus the KL divergence, the extra bits the wrong belief cost. Fitting a model by maximum likelihood is choosing the code that would make the data shortest. The same counting bounds questions: telling apart $N$ possible answers with yes-or-no questions takes at least $\log_2 N$ of them, which is why sorting needs about $n \log_2 n$ comparisons.</p>
 
 <h3 id="surprise-and-entropy">Surprise and Entropy</h3>
 <p>An event of probability $p$ carries $\log_2(1/p)$ bits of
@@ -148,7 +148,7 @@ count, with add-one smoothing or an escape code, before
 seen.</li>
 <li><em>Cross-entropy is the loss function of machine learning.</em> A
 model that predicts probabilities $q$ is scored by the average of
-$\log(1/q_i)$ over the true outcomes, the log loss, which is the
+$\log_2(1/q_i)$ over the true outcomes, the log loss, which is the
 cross-entropy of the data under the model: the bits it would take to
 compress the data with the model's predictions. The data's own entropy
 does not depend on the model, so lowering the loss lowers exactly the KL

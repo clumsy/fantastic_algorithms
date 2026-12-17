@@ -45,7 +45,7 @@ lightest trees in <a href="../huffman-coding/index.html">Huffman Coding</a>, to 
 it because the whole tree structure is two lines of index arithmetic.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Keep the items in a tree where every parent is no larger than its children, so the smallest is always at the top. A new item starts at the bottom and swaps with its parent while it is smaller; to remove the top, move the last item up there and let it sink below its smaller child until it fits. Filling the tree level by level means it can live in an array, with the children of position <span class="maths"><var>i</var></span> at <span class="maths">2<var>i</var> + 1</span> and <span class="maths">2<var>i</var> + 2</span>, and every change touches only one path from the top to the bottom.</p>
+<p data-cue="0">Keep the items in a tree where every parent is no larger than its children, so the smallest is always at the top. A new item starts at the bottom and swaps with its parent while it is smaller; to remove the top, move the last item up there and let it sink below its smaller child until it fits. Filling the tree level by level means it can live in an array, with the children of position $i$ at $2i + 1$ and $2i + 2$, and every change touches only one path from the top to the bottom.</p>
 
 <h3 id="the-array-layout">The Array Layout</h3>
 <p data-cue="1">Fill a binary tree level by level, left to right, and number the

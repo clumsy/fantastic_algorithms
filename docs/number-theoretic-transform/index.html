@@ -45,7 +45,7 @@ codes use the same transform. I like it because nothing in the FFT needed the co
 and number theory supplies one.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The FFT needs only one thing from the complex numbers: a number whose powers come back to 1 after exactly <span class="maths"><var>n</var></span> steps, and whose square does so after <span class="maths"><var>n</var>/2</span>. Modulo a prime like 998,244,353, whose predecessor is divisible by a large power of two, such numbers exist too. Using them instead, every butterfly is integer arithmetic and the product of two polynomials comes out exact, with no rounding to worry about.</p>
+<p data-cue="0">The FFT needs only one thing from the complex numbers: a number whose powers come back to 1 after exactly $n$ steps, and whose square does so after $n/2$. Modulo a prime like 998,244,353, whose predecessor is divisible by a large power of two, such numbers exist too. Using them instead, every butterfly is integer arithmetic and the product of two polynomials comes out exact, with no rounding to worry about.</p>
 
 <h3 id="roots-of-unity-modulo-a-prime">Roots of Unity Modulo a Prime</h3>
 <p>The FFT evaluates a polynomial at the $n$-th roots of unity $\omega^0, \dots, \omega^{n-1}$ and splits into two half-size
