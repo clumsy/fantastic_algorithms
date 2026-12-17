@@ -251,4 +251,5 @@ PREREQS = [
     ('flows-with-lower-bounds', 'dinic', 'the maximum flow the reduction calls'),
     ('offline-dynamic-connectivity', 'union-find', 'the structure that is undone'),
     ('offline-dynamic-connectivity', 'segment-tree', 'cutting an interval into O(log n) nodes'),
+    ('pell-equation', 'stern-brocot', 'continued fractions and their convergents'),
 ]

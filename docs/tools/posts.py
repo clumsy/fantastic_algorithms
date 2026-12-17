@@ -800,4 +800,7 @@ POSTS = [
     ('offline-dynamic-connectivity', 'Offline Dynamic Connectivity: Union-Find with Rollback',
      'Edges added and removed, connectivity asked in between, all known in advance: each edge lives on $O(\\log q)$ segment-tree nodes over time, and a union-find that undoes instead of deleting answers everything in $O(q \\log q \\log n)$.',
      ['graphs', 'data structures']),
+    ('pell-equation', "Pell's Equation by Continued Fractions",
+     'The smallest integers with $x^2 - n y^2 = 1$ from the periodic continued fraction of $\\sqrt n$, exactly with integers: $8^2 - 7 \\cdot 3^2 = 1$, $n = 61$ in 11 steps, every solution a power of the first, and when $-1$ works too.',
+     ['numeric']),
 ]

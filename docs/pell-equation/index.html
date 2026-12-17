@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Pell's Equation by Continued Fractions</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Pell's Equation by Continued Fractions</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued Fractions</a>, for continued fractions and their convergents. <a href="../reading-paths.html#pell-equation">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes how to solve Pell's equation
+$$x^2 - n\, y^2 = 1 \tag{1}$$
+in positive integers, for an $n$ that is not a square, from the continued fraction of $\sqrt n$. The smallest
+solution can be enormous: for $n = 61$ it is $x = 1{,}766{,}319{,}049$ and $y = 226{,}153{,}980$, which Bhāskara II
+found in the twelfth century and Fermat set as a challenge in 1657. Searching for it would take a long time, while
+the continued fraction finds it in $11$ steps. Every other solution is a power of the smallest one. The equation
+appears whenever $\sqrt n$ is approximated by fractions, in counting <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice points</span> under a slope, and in problems
+such as finding all square triangular numbers. I like it because the solution is hidden in the repeating pattern of
+$\sqrt n$'s digits, written as a continued fraction.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Fractions that approximate the square root of n very well have a top squared almost exactly n times the bottom squared. The continued fraction of a square root produces the best such fractions one after another, and its terms repeat with a fixed period. At the end of each period the difference comes out as exactly plus or minus one, so the answer is waiting there, however large it is.</p>
+
+<h3 id="the-period-of-sqrt-n">The Period of the Square Root</h3>
+<p>The continued fraction $[a_0; a_1, a_2, \dots]$ of a number takes its integer part, then the integer part of the
+reciprocal of what is left, and so on, as in <a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued
+Fractions</a>. For $\sqrt n$ it can be computed exactly with integers. Write each remainder as $(\sqrt n + m)/d$,
+starting from $m = 0$, $d = 1$ and $a = a_0 = \lfloor \sqrt n \rfloor$; then
+$$m' = d\,a - m, \qquad d' = \frac{n - m'^2}{d}, \qquad a' = \left\lfloor \frac{a_0 + m'}{d'} \right\rfloor, \tag{2}$$
+and $d'$ always divides exactly. Lagrange proved in 1770 that the terms of a quadratic irrational repeat, and for
+$\sqrt n$ the period ends with $2 a_0$: $\sqrt 7 = [2; 1, 1, 1, 4, 1, 1, 1, 4, \dots]$. The convergents $p/q$, the
+fractions obtained by stopping early, approximate $\sqrt n$ so well that $p^2 - n q^2$ stays small:</p>
+<img src="img/sqrt7.svg" alt="the terms of the continued fraction of the square root of 7, 2 then 1, 1, 1, 4 repeating, the convergents 2/1, 3/1, 5/2, 8/3, 37/14, 45/17, 82/31, 127/48, 590/223 below them, and p squared minus 7 q squared: -3, 2, -3, 1, -3, 2, -3, 1, -3, with the 1s in blue at 8/3 and 127/48" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="the-solution">The Solution</h3>
+<p>The convergent just before the end of a period has $p^2 - n q^2 = (-1)^k$, where $k$ is the length of the period.
+If the period is even, that convergent solves (1) and is its smallest solution; for $\sqrt 7$, whose period has
+length $4$, it is $8/3$: $64 - 63 = 1$. If the period is odd, it solves $x^2 - n y^2 = -1$ instead, the
+<em>negative</em> Pell equation, and the end of the second period gives (1). For $n = 61$ the period has length $11$,
+so the end of the first period gives the solution of $x^2 - 61 y^2 = -1$, $x = 29{,}718$, $y = 3{,}805$, and the end
+of the second gives the large solution above. Every solution is a power of the smallest one $(x_1, y_1)$:
+$$x_k + y_k \sqrt n = \big(x_1 + y_1 \sqrt n\big)^k, \tag{3}$$
+because multiplying $x + y\sqrt n$ by $x_1 + y_1\sqrt n$ multiplies their norms $x^2 - n y^2$, and both are $1$.
+For $n = 7$, squaring $8 + 3\sqrt 7$ gives $127 + 48\sqrt 7$, the next blue entry in the figure. The demo's code
+solved (1) for all $186$ non-square $n$ up to $200$, checked that no smaller solution exists for the $164$ of them
+whose $y$ is below $200{,}000$, and for $n$ up to $60$ that every solution with $y \le 3{,}000$ is one of the powers
+(3), and that the negative equation is solvable exactly when the period is odd.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">pell</span>(n) {                                     <span class="tk-com"># n not a square</span>
+  a0 <span class="tk-op">&lt;-</span> <span class="tk-fn">floor</span>(<span class="tk-fn">sqrt</span>(n)); (m, d, a) <span class="tk-op">&lt;-</span> (<span class="tk-num">0</span>, <span class="tk-num">1</span>, a0); period <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">repeat</span> {                                    <span class="tk-com"># the period of sqrt(n), exactly</span>
+    m <span class="tk-op">&lt;-</span> d * a - m; d <span class="tk-op">&lt;-</span> (n - m * m) / d; a <span class="tk-op">&lt;-</span> <span class="tk-fn">floor</span>((a0 + m) / d)
+    append a to period
+  } <span class="tk-kw">until</span> a = <span class="tk-num">2</span> * a0
+  terms <span class="tk-op">&lt;-</span> a0 followed by the period, twice <span class="tk-kw">if</span> its length is odd, without the last term
+  (p, q) <span class="tk-op">&lt;-</span> the last convergent of terms       <span class="tk-com"># p_k = a_k * p_{k-1} + p_{k-2}, the same for q</span>
+  <span class="tk-kw">return</span> (p, q)                               <span class="tk-com"># p^2 - n * q^2 = 1</span>
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(L)$ for a period of length $L$" data-memory="$O(L)$">
+<li><strong>Time:</strong> $O(L)$ steps of (2) for a period of length $L$, which is $O(\sqrt n \log n)$, plus big-number arithmetic for the convergents, whose digits grow linearly with $L$.</li>
+<li><strong>Memory:</strong> $O(L)$ for the period and the digits of the solution.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Enter $n$ to see the period of $\sqrt n$ and the smallest solutions of $x^2 - n y^2 = 1$ and, if it exists,
+of $x^2 - n y^2 = -1$.</p>
+
+<script>
+
+// BEGIN core
+// Pell's equation x^2 - n y^2 = 1 for a non-square n. The continued fraction of sqrt(n) is periodic: a0, then a
+// period that ends with 2 a0. Its convergents p/q have p^2 - n q^2 small, and the one just before the end of the
+// period, or of the second period when the period is odd, gives exactly 1: the smallest solution. All others are
+// its powers, x + y sqrt(n) = (x1 + y1 sqrt(n))^k.
+function convergents(a) {                         // [[p0, q0], [p1, q1], ...] as BigInt
+    let [p2, p1, q2, q1] = [0n, 1n, 1n, 0n];
+    return a.map(t => { t = BigInt(t); const p = t * p1 + p2, q = t * q1 + q2; [p2, p1, q2, q1] = [p1, p, q1, q]; return [p, q]; });
+}
+function sqrtCF(n) {                              // sqrt(n) = [a0; period...], exactly, with integers m, d, a
+    const a0 = Math.floor(Math.sqrt(n)); if (a0 * a0 === n) return { a0, period: [] };
+    const period = []; let m = 0, d = 1, a = a0;
+    do { m = d * a - m; d = (n - m * m) / d; a = Math.floor((a0 + m) / d); period.push(a); } while (a !== 2 * a0);
+    return { a0, period };
+}
+function pell(n) {                                // the smallest x, y > 0 with x^2 - n y^2 = 1 (n not a square)
+    const { a0, period } = sqrtCF(n);
+    const len = period.length, terms = [a0];
+    for (let i = 0; i < (len % 2 ? 2 * len : len) - 1; i++) terms.push(period[i % len]);   // one period, or two if it is odd
+    const [x, y] = convergents(terms)[terms.length - 1];
+    return [x, y];
+}
+function pellPower(n, [x1, y1], k) {             // the k-th solution, from (x1 + y1 sqrt n)^k
+    let x = 1n, y = 0n; const N = BigInt(n);
+    for (let i = 0; i < k; i++) [x, y] = [x * x1 + N * y * y1, x * y1 + y * x1];
+    return [x, y];
+}
+function negativePell(n) {                        // x^2 - n y^2 = -1, solvable exactly when the period is odd
+    const { a0, period } = sqrtCF(n);
+    if (!period.length || period.length % 2 === 0) return null;
+    const [x, y] = convergents([a0, ...period.slice(0, -1)]).pop();
+    return [x, y];
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function peRun() {
+    const n = Number(document.getElementById('pen').value), out = document.getElementById('peout');
+    if (!Number.isInteger(n) || n < 2 || n > 1e6) { out.textContent = 'Enter an integer from 2 to 1,000,000.'; return; }
+    const r = Math.round(Math.sqrt(n));
+    if (r * r === n) { out.textContent = n + ' is a square, so x² − ' + n + ' y² = 1 has only x = 1, y = 0.'; return; }
+    const { a0, period } = sqrtCF(n), [x, y] = pell(n), neg = negativePell(n);
+    const per = period.length > 24 ? period.slice(0, 24).join(', ') + ', ...' : period.join(', ');
+    out.textContent = '√' + n + ' = [' + a0 + '; ' + per + '], a period of ' + period.length + '. Smallest solution of x² − ' + n + ' y² = 1: x = ' + x + ', y = ' + y +
+        ' (' + x.toString().length + ' digits). ' + (neg ? 'Of x² − ' + n + ' y² = −1: x = ' + neg[0] + ', y = ' + neg[1] + '.' : 'The period is even, so x² − ' + n + ' y² = −1 has no solution.');
+}
+
+</script>
+<div id="demo">
+  <p><label>n <input id="pen" type="number" value="61" min="2" style="width: 7em" oninput="peRun()"/></label>
+  <button onClick="document.getElementById('pen').value = 991; peRun()">n = 991</button></p>
+  <p id="peout"></p>
+</div>
+<script>
+peRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/algebra/continued-fractions.html">Continued Fractions</a> - cp-algorithms, convergents, quadratic irrationals and their periods.</li>
+<li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/blob/main/content/number-theory/ContinuedFractions.h">ContinuedFractions.h</a> - KACTL, best rational approximations.</li>
+<li class="related"><a href="../lattice-points/index.html">Counting Lattice Points: Floor Sums, Pick and Ehrhart</a> - lattice points under a line, another use of continued fractions.</li>
+<li class="related"><a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> - the continued fraction of a rational number, by the same divisions.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="20.0" y="12.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="38.0" y="29.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">2</text><rect x="56.0" y="12.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="74.0" y="29.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="92.0" y="12.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="110.0" y="29.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="128.0" y="12.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="146.0" y="29.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="164.0" y="12.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="182.0" y="29.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">4</text><rect x="20.0" y="60.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="38.0" y="77.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">−3</text><rect x="56.0" y="60.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="74.0" y="77.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">2</text><rect x="92.0" y="60.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="110.0" y="77.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">−3</text><rect x="128.0" y="60.0" width="36.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="146.0" y="77.0" font-size="14" text-anchor="middle" fill="blue" font-family="Menlo, monospace">1</text><rect x="164.0" y="60.0" width="36.0" height="24.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="182.0" y="77.0" font-size="14" text-anchor="middle" font-family="Menlo, monospace">−3</text><text x="110.0" y="50.0" font-size="12" text-anchor="middle" fill="gray">p² − 7q²</text></svg><figcaption>$\sqrt 7 = [2; 1, 1, 1, 4, \dots]$ and $p^2 - 7q^2$ for its convergents: at the end of the period, $8/3$ gives $1$ (blue), so $8^2 - 7 \cdot 3^2 = 1$.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

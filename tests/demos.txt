@@ -241,3 +241,4 @@ edge-colouring|R.push(document.getElementById('ecout').textContent.replace(/[0-9
 xor-basis|R.push(document.getElementById('xbout').textContent);loRandom();loSolve();R.push(document.getElementById('loout').textContent.replace(/[0-9]+/g,'N'))
 flows-with-lower-bounds|R.push(document.getElementById('flout').textContent.replace(/[0-9]+/g,'N'));flNew();R.push(document.getElementById('flout').textContent.replace(/[0-9]+/g,'N'))
 offline-dynamic-connectivity|R.push(document.getElementById('odout').textContent);document.getElementById('odin').value='add 0 1\nquery 0 2\nadd 1 2\nquery 0 2\nremove 0 1\ncount';odRun();R.push(document.getElementById('odout').textContent)
+pell-equation|R.push(document.getElementById('peout').textContent);document.getElementById('pen').value='991';peRun();R.push(document.getElementById('peout').textContent);document.getElementById('pen').value='13';peRun();R.push(document.getElementById('peout').textContent)

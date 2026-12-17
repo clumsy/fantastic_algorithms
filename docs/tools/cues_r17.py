@@ -471,6 +471,15 @@ def od_spans():
     return pic(*out, h=124)
 
 
+# ---------------------------------------------------------------- Pell
+def pe_sqrt7():
+    terms = ["2", "1", "1", "1", "4"]
+    vals = ["−3", "2", "−3", "1", "−3"]
+    out = [boxes(20, 12, terms, w=36, h=24, size=14), boxes(20, 60, vals, w=36, h=24, size=14, hi={3: B})]
+    out += [lab(110, 50, "p² − 7q²", Gy)]
+    return pic(*out, h=98)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -576,5 +585,8 @@ CUES = {
 ],
 'offline-dynamic-connectivity': [
     ("intuition", od_spans(), 'When each edge is present over seven steps, cut into segment-tree nodes; the three queries of $1$ and $3$ answer yes, no, yes (red).'),
+],
+'pell-equation': [
+    ("intuition", pe_sqrt7(), '$\\sqrt 7 = [2; 1, 1, 1, 4, \\dots]$ and $p^2 - 7q^2$ for its convergents: at the end of the period, $8/3$ gives $1$ (blue), so $8^2 - 7 \\cdot 3^2 = 1$.'),
 ],
 }

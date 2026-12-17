@@ -795,6 +795,9 @@ TEXT = {
 'offline-dynamic-connectivity': (
  '$O(q \\log q \\log n)$ for $q$ operations on $n$ vertices: each edge is stored at $O(\\log q)$ nodes, and each union or find costs $O(\\log n)$ with union by size and no path compression.',
  '$O(q \\log q)$ for the edges at the tree nodes, $O(n + q)$ for the union-find and its undo stack.'),
+'pell-equation': (
+ '$O(L)$ steps of (2) for a period of length $L$, which is $O(\\sqrt n \\log n)$, plus big-number arithmetic for the convergents, whose digits grow linearly with $L$.',
+ '$O(L)$ for the period and the digits of the solution.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1064,4 +1067,5 @@ SHORT = {
 'xor-basis': ('$O(w)$ per insertion or query', '$O(w)$'),
 'flows-with-lower-bounds': ('two max-flow calls', '$O(V + E)$'),
 'offline-dynamic-connectivity': ('$O(q \\log q \\log n)$', '$O(q \\log q)$'),
+'pell-equation': ('$O(L)$ for a period of length $L$', '$O(L)$'),
 }

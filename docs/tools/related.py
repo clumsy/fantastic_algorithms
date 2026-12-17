@@ -439,4 +439,6 @@ PAIRS = [
     ('flows-with-lower-bounds', 'gomory-hu', 'all minimum cuts of a graph from max-flow calls', None),
     ('offline-dynamic-connectivity', 'link-cut-tree', 'connectivity in a changing forest, online', 'connectivity in a changing graph, offline'),
     ('offline-dynamic-connectivity', 'biconnected-components', 'bridges and cut vertices in a fixed graph', None),
+    ('pell-equation', 'lattice-points', 'lattice points under a line, another use of continued fractions', None),
+    ('pell-equation', 'extended-euclid', 'the continued fraction of a rational number, by the same divisions', None),
 ]
