@@ -24,6 +24,19 @@ tags = {s: tg for s, _, _, tg in POSTS}
 order = [s for s, *_ in POSTS]
 esc = lambda s: html.escape(s, quote=False)
 
+
+def plain(t):
+    """a reason with $TeX$ maths as plain text, for the drawings' tooltips, which MathJax does not typeset"""
+    def one(m):
+        x = m.group(1)
+        x = re.sub(r"\\sqrt\{([^}]*)\}", r"√(\1)", x)
+        x = re.sub(r"\\sqrt\s*", "√", x)
+        x = re.sub(r"\^\{([^}]*)\}", r"^(\1)", x)
+        x = re.sub(r"_\{([^}]*)\}|_(\w)", lambda v: v.group(1) or v.group(2), x)
+        x = x.replace("\\log", "log").replace("\\lambda", "λ").replace("\\binom", "C")
+        return x
+    return re.sub(r"\$([^$]+)\$", one, t)
+
 # 1. checks
 before, after, why = defaultdict(list), defaultdict(list), {}
 for post, first, reason in PREREQS:
@@ -184,7 +197,7 @@ def draw(g):
             mx = (x1 + x2) / 2
             d += f" C{mx:.0f},{y1:.0f} {mx:.0f},{y2:.0f} {x2 - (6 if isinstance(b, str) else 20):.0f},{y2:.0f}"
         x2, y2 = x(s), mid(s)
-        out.append(f'<g class="link" data-from="{f}" data-to="{s}"><path class="edge" d="{d}"><title>{esc(titles[s])} needs {esc(why[(s, f)])}</title></path>'
+        out.append(f'<g class="link" data-from="{f}" data-to="{s}"><path class="edge" d="{d}"><title>{esc(titles[s])} needs {esc(plain(why[(s, f)]))}</title></path>'
                    f'<path class="arrow" d="M{x2 - 7:.0f},{y2 - 4:.0f} L{x2:.0f},{y2:.0f} L{x2 - 7:.0f},{y2 + 4:.0f} z"/></g>')
     for s in g:
         lines = wrap(titles[s])

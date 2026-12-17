@@ -108,7 +108,7 @@ demo_html = r'''
 </div>'''
 further = [
  '<li>Solving Geometric Problems with the Rotating Calipers - Toussaint (1983), Proceedings of IEEE MELECON.</li>',
- '<li>Determining the Minimum-Area Encasing Rectangle for an Arbitrary Closed Curve - Freeman and Shapira (1975), Communications of the ACM 18(7).</li>',
+ '<li><a rel="external" href="https://doi.org/10.1145/360881.360919">Determining the Minimum-Area Encasing Rectangle for an Arbitrary Closed Curve</a> - Freeman and Shapira (1975), Communications of the ACM 18(7).</li>',
  '<li>Computational Geometry - Shamos (1978), PhD thesis, Yale University, the diameter by antipodal pairs.</li>',
 ]
 page('rotating-calipers/index.html', 'Rotating Calipers: Width and Bounding Rectangles', body, 'cores/rotating-calipers.js', demo_js, demo_html, 'rcDraw();', further)

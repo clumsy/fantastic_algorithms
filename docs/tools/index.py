@@ -4,6 +4,7 @@ so a filtered list can be linked and the back button works.
 """
 import html
 import os
+import re
 import sys
 from collections import Counter
 
@@ -29,10 +30,19 @@ def tag_link(t, extra=""):
     return f'<a href="#tag={tag_id(t)}" data-tag="{tag_id(t)}"{extra}>{html.escape(t)}</a>'
 
 
+def plain(t):
+    """a description's $TeX$ maths as plain words for the search box, which runs before MathJax typesets"""
+    def one(m):
+        x = re.sub(r"\\(?:binom)\{([^}]*)\}\{([^}]*)\}", r"C(\1, \2)", m.group(1))
+        x = re.sub(r"\\[a-zA-Z]+\s*", lambda v: {"\\log": "log ", "\\sqrt": "sqrt "}.get(v.group(0).strip(), " "), x)
+        return re.sub(r"[{}^_]", "", x)
+    return re.sub(r"\s+", " ", re.sub(r"\$([^$]+)\$", one, t)).strip()
+
+
 items = []
 for slug, title, desc, tags in POSTS:
     items.append(f'          <li><a href="{slug}/index.html">{title}</a>\n'
-                 f'            <p class="desc">{desc}</p>\n'
+                 f'            <p class="desc" data-search="{html.escape((title + " " + plain(desc) + " " + " ".join(tags)).lower(), quote=True)}">{desc}</p>\n'
                  f'            <p class="tags">{" ".join(tag_link(t) for t in tags)}</p></li>')
 chips = " ".join(tag_link(t, f' title="{counts[t]} posts"') for t in sorted(counts))
 
@@ -47,6 +57,10 @@ out = f"""<!doctype html>
     <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <script src="theme.js"></script>
+    <script>
+      MathJax = {{ tex: {{ inlineMath: [['$', '$'], ['\\\\(', '\\\\)']] }} }};
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -76,7 +90,7 @@ out = f"""<!doctype html>
       (function () {{
         var search = document.getElementById('search'), shown = document.getElementById('shown');
         var posts = [].slice.call(document.querySelectorAll('#posts li'));
-        var text = posts.map(function (li) {{ return li.textContent.toLowerCase(); }});
+        var text = posts.map(function (li) {{ return li.querySelector('[data-search]').getAttribute('data-search'); }});
         function currentTag() {{ var m = /^#tag=([\\w-]+)$/.exec(window.location.hash); return m ? m[1] : ''; }}
         function update() {{
           var tag = currentTag(), words = search.value.toLowerCase().split(/\\s+/).filter(Boolean), n = 0;

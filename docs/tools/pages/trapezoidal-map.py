@@ -160,7 +160,7 @@ demo_html = r'''
   <p id="tmout"></p>
 </div>'''
 further = [
- '<li>A Simple and Fast Incremental Randomized Algorithm for Computing Trapezoidal Decompositions and for Triangulating Polygons - Seidel (1991), Computational Geometry: Theory and Applications 1(1).</li>',
- '<li>Computational Geometry: Algorithms and Applications - de Berg, Cheong, van Kreveld and Overmars (2008), chapter 6, Point Location.</li>',
+ '<li><a rel="external" href="https://doi.org/10.1016/0925-7721(91)90012-4">A Simple and Fast Incremental Randomized Algorithm for Computing Trapezoidal Decompositions and for Triangulating Polygons</a> - Seidel (1991), Computational Geometry: Theory and Applications 1(1).</li>',
+ '<li><a rel="external" href="https://doi.org/10.1007/978-3-540-77974-2">Computational Geometry: Algorithms and Applications</a> - de Berg, Cheong, van Kreveld and Overmars (2008), chapter 6, Point Location.</li>',
 ]
 page('trapezoidal-map/index.html', 'Trapezoidal Map: Vertical Decomposition and Point Location', body, 'cores/trapezoidal-map.js', demo_js, demo_html, "tmReset('random'); tmAdd(true); tmNew.clear(); tmDraw();", further)
