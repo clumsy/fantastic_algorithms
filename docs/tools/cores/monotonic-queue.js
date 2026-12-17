@@ -15,6 +15,34 @@ class MonoQueue {
     size() { return this.q.length - this.head; }
 }
 
+// A queue that answers "the op of everything in it" for any associative op (min, gcd, matrix product...), where
+// a monotonic queue only works for min and max. Two stacks: new items go on the back stack, each storing the op of
+// itself and everything below it; the front stack stores the op of itself and everything above it towards the
+// back. When the front stack runs out, the back stack is moved over in one go, so each item moves once.
+class TwoStackQueue {
+    constructor(op) { this.op = op; this.front = []; this.back = []; }   // entries are [value, aggregate]
+    push(v) { const b = this.back; b.push([v, b.length ? this.op(b[b.length - 1][1], v) : v]); }
+    pop() {
+        if (!this.front.length) while (this.back.length) {
+            const v = this.back.pop()[0], f = this.front;
+            f.push([v, f.length ? this.op(v, f[f.length - 1][1]) : v]);
+        }
+        return this.front.pop()[0];
+    }
+    size() { return this.front.length + this.back.length; }
+    query() {                                      // op over the queue, oldest first
+        const f = this.front, b = this.back;
+        if (!f.length) return b[b.length - 1][1];
+        if (!b.length) return f[f.length - 1][1];
+        return this.op(f[f.length - 1][1], b[b.length - 1][1]);
+    }
+}
+function windowOp(a, k, op) {                      // op over every window a[i - k + 1 .. i]
+    const Q = new TwoStackQueue(op), out = [];
+    for (let i = 0; i < a.length; i++) { Q.push(a[i]); if (Q.size() > k) Q.pop(); if (i >= k - 1) out.push(Q.query()); }
+    return out;
+}
+
 function windowMax(a, k, onStep = null) {         // the maximum of every window a[i - k + 1 .. i]
     const Q = new MonoQueue(), out = [];
     for (let i = 0; i < a.length; i++) {

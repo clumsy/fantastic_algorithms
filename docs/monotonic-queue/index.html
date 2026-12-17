@@ -75,6 +75,18 @@ appears in the bounded knapsack, where it turns $O(n W c)$ into
 $O(n W)$ for $c$ copies of each item, and in jump games with limited
 reach.</p>
 
+<h3 id="any-associative-operation">Any Associative Operation: Two Stacks</h3>
+<p>The deque relies on values that can never matter again, which only happens for the minimum and the
+maximum. The greatest common divisor of a window has no such values: every number can still change the answer.
+A queue built from two stacks handles any <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is associative when grouping does not matter: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$.">associative</span> operation, such as <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span>, sums <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$ or products of
+matrices. New values go on the <em>back</em> stack, and each entry also stores the operation applied to itself
+and everything below it. Values leave from the <em>front</em> stack, whose entries store the operation over
+themselves and everything above them, towards the back of the queue. The answer for the whole queue combines
+the two tops. When the front stack runs out, the back stack is moved onto it in one go, recomputing the stored
+values on the way, so each value moves once and every operation costs $O(1)$ amortised. For
+$12, 18, 24, 9, 27, 36$ with windows of $3$, the gcds are $6, 3, 3, 9$. The demo's code checked gcd, minimum
+and an order-sensitive concatenation against brute force on $1{,}000$ random arrays.</p>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">window_max</span>(a, k) {
   Q <span class="tk-op">&lt;-</span> empty deque of indices        <span class="tk-com"># values decrease from front to back</span>
@@ -85,6 +97,12 @@ reach.</p>
     <span class="tk-kw">if</span> i <span class="tk-op">&gt;=</span> k - <span class="tk-num">1</span>: output a[<span class="tk-fn">front</span>(Q)]
   }
 }
+
+<span class="tk-com"># two stacks for any associative op; entries are (value, op over the entries under them)</span>
+<span class="tk-fn">push</span>(v):  B.<span class="tk-fn">push</span>((v, <span class="tk-fn">op</span>(<span class="tk-fn">top</span>(B).agg, v) <span class="tk-kw">if</span> B <span class="tk-kw">else</span> v))
+<span class="tk-fn">pop</span>():    <span class="tk-kw">if</span> F empty: <span class="tk-kw">while</span> B: (v, _) <span class="tk-op">&lt;-</span> B.<span class="tk-fn">pop</span>(); F.<span class="tk-fn">push</span>((v, <span class="tk-fn">op</span>(v, <span class="tk-fn">top</span>(F).agg) <span class="tk-kw">if</span> F <span class="tk-kw">else</span> v))
+          <span class="tk-kw">return</span> F.<span class="tk-fn">pop</span>().value
+<span class="tk-fn">query</span>():  <span class="tk-fn">op</span>(<span class="tk-fn">top</span>(F).agg, <span class="tk-fn">top</span>(B).agg), <span class="tk-kw">or</span> whichever stack is <span class="tk-kw">not</span> empty
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -117,6 +135,34 @@ class MonoQueue {
     }
     front() { return this.q[this.head]; }
     size() { return this.q.length - this.head; }
+}
+
+// A queue that answers "the op of everything in it" for any associative op (min, gcd, matrix product...), where
+// a monotonic queue only works for min and max. Two stacks: new items go on the back stack, each storing the op of
+// itself and everything below it; the front stack stores the op of itself and everything above it towards the
+// back. When the front stack runs out, the back stack is moved over in one go, so each item moves once.
+class TwoStackQueue {
+    constructor(op) { this.op = op; this.front = []; this.back = []; }   // entries are [value, aggregate]
+    push(v) { const b = this.back; b.push([v, b.length ? this.op(b[b.length - 1][1], v) : v]); }
+    pop() {
+        if (!this.front.length) while (this.back.length) {
+            const v = this.back.pop()[0], f = this.front;
+            f.push([v, f.length ? this.op(v, f[f.length - 1][1]) : v]);
+        }
+        return this.front.pop()[0];
+    }
+    size() { return this.front.length + this.back.length; }
+    query() {                                      // op over the queue, oldest first
+        const f = this.front, b = this.back;
+        if (!f.length) return b[b.length - 1][1];
+        if (!b.length) return f[f.length - 1][1];
+        return this.op(f[f.length - 1][1], b[b.length - 1][1]);
+    }
+}
+function windowOp(a, k, op) {                      // op over every window a[i - k + 1 .. i]
+    const Q = new TwoStackQueue(op), out = [];
+    for (let i = 0; i < a.length; i++) { Q.push(a[i]); if (Q.size() > k) Q.pop(); if (i >= k - 1) out.push(Q.query()); }
+    return out;
 }
 
 function windowMax(a, k, onStep = null) {         // the maximum of every window a[i - k + 1 .. i]

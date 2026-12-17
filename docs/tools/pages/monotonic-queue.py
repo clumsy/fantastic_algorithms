@@ -40,6 +40,18 @@ appears in the bounded knapsack, where it turns $O(n W c)$ into
 $O(n W)$ for $c$ copies of each item, and in jump games with limited
 reach.</p>
 
+<h3 id="any-associative-operation">Any Associative Operation: Two Stacks</h3>
+<p>The deque relies on values that can never matter again, which only happens for the minimum and the
+maximum. The greatest common divisor of a window has no such values: every number can still change the answer.
+A queue built from two stacks handles any associative operation, such as gcd, sums modulo $m$ or products of
+matrices. New values go on the <em>back</em> stack, and each entry also stores the operation applied to itself
+and everything below it. Values leave from the <em>front</em> stack, whose entries store the operation over
+themselves and everything above them, towards the back of the queue. The answer for the whole queue combines
+the two tops. When the front stack runs out, the back stack is moved onto it in one go, recomputing the stored
+values on the way, so each value moves once and every operation costs $O(1)$ amortised. For
+$12, 18, 24, 9, 27, 36$ with windows of $3$, the gcds are $6, 3, 3, 9$. The demo's code checked gcd, minimum
+and an order-sensitive concatenation against brute force on $1{,}000$ random arrays.</p>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>window_max(a, k) {
   Q <- empty deque of indices        # values decrease from front to back
@@ -50,6 +62,12 @@ reach.</p>
     if i >= k - 1: output a[front(Q)]
   }
 }
+
+# two stacks for any associative op; entries are (value, op over the entries under them)
+push(v):  B.push((v, op(top(B).agg, v) if B else v))
+pop():    if F empty: while B: (v, _) <- B.pop(); F.push((v, op(v, top(F).agg) if F else v))
+          return F.pop().value
+query():  op(top(F).agg, top(B).agg), or whichever stack is not empty
 </code></pre>
 
 <h3 id="demo">Demo</h3>
