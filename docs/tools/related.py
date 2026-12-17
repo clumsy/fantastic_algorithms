@@ -421,4 +421,6 @@ PAIRS = [
     ('trapezoidal-map', 'segment-intersection', 'segments that cross, found by a sweep', 'a search structure for segments that do not cross'),
     ('conformal-prediction', 'monte-carlo', 'intervals from the central limit theorem, which need many samples and a finite variance', 'intervals with exact finite-sample coverage for any model'),
     ('conformal-prediction', 't-digest', 'quantiles of a stream, the same ranks over many more points', None),
+    ('expression-parsing', 'aho-corasick', 'finding many keywords at once, the other half of reading a language', None),
+    ('expression-parsing', 'monotonic-queue', 'another stack that keeps only what can still matter', None),
 ]

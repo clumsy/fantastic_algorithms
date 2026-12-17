@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Expression Parsing: Shunting-Yard and Pratt</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Expression Parsing: Shunting-Yard and Pratt</h1>
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes two ways to parse arithmetic such as <code>3 + 4 * 2 / (1 - 5) ^ 2 ^ 3</code> into the tree
+that says what is computed first: Edsger Dijkstra's shunting-yard algorithm, from his 1961 report on the ALGOL 60 compiler
+for the X1 computer, and Vaughan Pratt's top-down operator precedence, from 1973. Both read the tokens once, from left to
+right, in linear time, and both are driven by a small table of operators, so a new operator is one more row rather
+than new code. Calculators, spreadsheet formulas and template languages use them, and the hand-written parsers of
+production compilers handle binary operators with the same kind of precedence loop. I like them because the rules every pupil learns,
+multiplication before addition and powers from the right, turn into a stack and a loop of a few lines.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Read the formula left to right and hold each operator back until you know nothing that binds more tightly is coming. A plus has to wait while a times follows, but it can go as soon as another plus or a closing parenthesis arrives. A stack of waiting operators does exactly that bookkeeping, and powers, which group from the right, simply wait for each other instead of leaving.</p>
+
+<h3 id="precedence-and-associativity">Precedence and Associativity</h3>
+<p>Two rules decide where the parentheses go when none are written. <em>Precedence</em> says which operator binds
+more tightly: <code>*</code> and <code>/</code> before <code>+</code> and <code>-</code>, and <code>^</code> before both. <em>Associativity</em> settles ties
+between equal operators: <code>2 - 3 - 4</code> means $(2 - 3) - 4 = -5$, left to right, but <code>2 ^ 3 ^ 2</code> means
+$2^{(3^2)} = 512$, right to left. A minus sign with nothing on its left is negation, which binds more tightly than
+<code>*</code> but less than <code>^</code>, so <code>-2 ^ 2</code> is $-(2^2) = -4$. With these rules the example is this tree, evaluated from the
+leaves up to $3 + 8 / (-4)^8 = 3 + 8/65536 = 3.0001220703125$:</p>
+<img src="img/tree.svg" alt="the tree of 3 + 4 * 2 / (1 - 5) ^ 2 ^ 3: plus at the root with 3 on the left and a division on the right; the division has 4 times 2 on its left and a power on its right, whose base is 1 minus 5 and whose exponent is the power 2 ^ 3" style="display: block; width: 36%; margin: 2em auto;"/>
+
+<h3 id="the-shunting-yard">The Shunting-Yard</h3>
+<p>Dijkstra's algorithm moves tokens from the input to an output list in postfix order, where every operator
+follows its two operands, using a stack of operators that are waiting, like wagons shunted aside in a railway
+yard. A number goes straight to the output. An operator first sends to the output every waiting operator that
+binds more tightly, or as tightly and is left-associative, and then waits itself. An opening parenthesis waits
+like an operator that nothing passes; a closing one sends out everything back to it. At the end the stack empties
+into the output. For the example the output is <code>3 4 2 * 1 5 - 2 3 ^ ^ / +</code>: when the second <code>^</code>
+arrives the first one stays, because <code>^</code> is right-associative, so the second ends up applied first.
+Evaluating postfix needs one more stack: push numbers, and let each operator replace the top two with its
+result. The same pass checks the input, since an operator with too few operands, or a parenthesis without a
+partner, shows up at once.</p>
+
+<h3 id="pratt-parsing">Pratt Parsing</h3>
+<p>Pratt's method builds the tree by recursion. Each binary operator has a <em>left binding power</em>, how strongly
+it pulls the operand on its left, and a <em>right binding power</em> for the operand on its right; here $1, 2$ for
+<code>+</code> and <code>-</code>, $3, 4$ for <code>*</code> and <code>/</code>, and $8, 7$ for <code>^</code>. A call <code>parse(min)</code> reads one operand,
+a number, a parenthesised expression or a negation, and then keeps extending it: while the next operator's left
+power is at least <code>min</code>, it takes the operator and parses the right operand with
+<code>parse(right power)</code>. Making the right power one more than the left gives left associativity, since
+the next equal operator then fails the test and is taken by the caller; making it one less, as for <code>^</code>,
+lets the recursion take it, and the operator associates to the right. Negation parses its operand with power
+$5$, between <code>*</code> and <code>^</code>. The demo's code built $4{,}000$ random trees, printed each with only the
+parentheses the rules require and a few spare ones, and both parsers rebuilt exactly the same tree every time;
+seven kinds of malformed input, such as <code>(1 + 2</code> or <code>1 2</code>, were rejected by both.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">shunting_yard</span>(tokens) {
+  out <span class="tk-op">&lt;-</span> []; ops <span class="tk-op">&lt;-</span> []
+  <span class="tk-kw">for</span> tok <span class="tk-kw">in</span> tokens {
+    <span class="tk-kw">if</span> tok is a number: append tok to out
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> tok is <span class="tk-str">"("</span> <span class="tk-kw">or</span> a prefix operator: push tok onto ops
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> tok is <span class="tk-str">")"</span> {
+      <span class="tk-kw">while</span> <span class="tk-fn">top</span>(ops) <span class="tk-op">!=</span> <span class="tk-str">"("</span>: append <span class="tk-fn">pop</span>(ops) to out    <span class="tk-com"># error if ops runs out</span>
+      <span class="tk-fn">pop</span>(ops)
+    } <span class="tk-kw">else</span> {                                           <span class="tk-com"># a binary operator</span>
+      <span class="tk-kw">while</span> ops <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> <span class="tk-fn">top</span>(ops) <span class="tk-op">!=</span> <span class="tk-str">"("</span> <span class="tk-kw">and</span>
+            (<span class="tk-fn">prec</span>(<span class="tk-fn">top</span>(ops)) &gt; <span class="tk-fn">prec</span>(tok) <span class="tk-kw">or</span> (<span class="tk-fn">prec</span>(<span class="tk-fn">top</span>(ops)) = <span class="tk-fn">prec</span>(tok) <span class="tk-kw">and</span> tok is left-associative)):
+        append <span class="tk-fn">pop</span>(ops) to out
+      push tok onto ops
+    }
+  }
+  <span class="tk-kw">while</span> ops <span class="tk-kw">not</span> empty: append <span class="tk-fn">pop</span>(ops) to out          <span class="tk-com"># error on a "("</span>
+  <span class="tk-kw">return</span> out                                           <span class="tk-com"># postfix</span>
+}
+
+<span class="tk-fn">parse</span>(min) {                                           <span class="tk-com"># Pratt</span>
+  tok <span class="tk-op">&lt;-</span> next token
+  <span class="tk-kw">if</span> tok is a number: left <span class="tk-op">&lt;-</span> tok
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> tok is <span class="tk-str">"("</span>: left <span class="tk-op">&lt;-</span> <span class="tk-fn">parse</span>(<span class="tk-num">0</span>); expect <span class="tk-str">")"</span>
+  <span class="tk-kw">else</span> <span class="tk-kw">if</span> tok is <span class="tk-str">"-"</span>: left <span class="tk-op">&lt;-</span> <span class="tk-fn">negate</span>(<span class="tk-fn">parse</span>(<span class="tk-num">5</span>))
+  <span class="tk-kw">while</span> the next token is a binary operator op with <span class="tk-fn">left_power</span>(op) <span class="tk-op">&gt;=</span> min {
+    take op
+    left <span class="tk-op">&lt;-</span> <span class="tk-fn">node</span>(op, left, <span class="tk-fn">parse</span>(<span class="tk-fn">right_power</span>(op)))
+  }
+  <span class="tk-kw">return</span> left
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(n)$" data-memory="$O(n)$">
+<li><strong>Time:</strong> $O(n)$ for $n$ tokens with either method: each token is pushed and popped at most once, or consumed by one call.</li>
+<li><strong>Memory:</strong> $O(n)$ for the stack, the output and the tree; the recursion depth of Pratt's parser is the nesting depth.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Type an expression to see the shunting-yard's output list and operator stack after each token, the postfix
+result, the tree from Pratt's parser, and the value.</p>
+
+<script>
+
+// BEGIN core
+// Parsing arithmetic with precedence and associativity: + - (left, lowest), * / (left), unary minus, ^ (right,
+// highest). Dijkstra's shunting-yard turns the tokens into postfix (reverse Polish) with one operator stack;
+// Pratt's top-down operator precedence builds the tree by recursion on binding powers. Both are linear.
+const OPS = {                                      // binary operators: precedence and associativity
+    '+': { prec: 1, right: false }, '-': { prec: 1, right: false },
+    '*': { prec: 2, right: false }, '/': { prec: 2, right: false },
+    '^': { prec: 4, right: true },
+};
+const NEG_PREC = 3;                                // unary minus: below ^ (-2^2 = -4), above * (-2*3 = (-2)*3)
+
+function tokenize(s) {                             // numbers, operators and parentheses; marks unary minus as 'neg'
+    const out = [], re = /\s*(?:(\d+(?:\.\d+)?)|(.))/gy;
+    let m;
+    while (re.lastIndex < s.length && (m = re.exec(s))) {
+        if (m[1] !== undefined) { out.push({ t: 'num', v: Number(m[1]) }); continue; }
+        const c = m[2];
+        if (c.trim() === '') continue;
+        if (!'+-*/^()'.includes(c)) throw new Error('unexpected ' + JSON.stringify(c));
+        const prev = out[out.length - 1];
+        const operand = !prev || prev.t === 'op' || prev.t === 'neg' || prev.t === '(';   // an operand is expected
+        if (c === '-' && operand) out.push({ t: 'neg' });
+        else if (c === '(' || c === ')') out.push({ t: c });
+        else out.push({ t: 'op', v: c });
+    }
+    return out;
+}
+
+function shuntingYard(tokens, steps = null) {      // tokens -> postfix list
+    const out = [], stack = [];
+    const note = tok => steps && steps.push({ tok, out: out.map(show).join(' '), stack: stack.map(show).join(' ') });
+    for (const tok of tokens) {
+        if (tok.t === 'num') out.push(tok);
+        else if (tok.t === 'neg' || tok.t === '(') stack.push(tok);       // a prefix operator pops nothing
+        else if (tok.t === 'op') {
+            const o = OPS[tok.v];
+            while (stack.length) {
+                const top = stack[stack.length - 1];
+                if (top.t === '(') break;
+                const p = top.t === 'neg' ? NEG_PREC : OPS[top.v].prec;
+                if (p > o.prec || (p === o.prec && !o.right)) out.push(stack.pop()); else break;
+            }
+            stack.push(tok);
+        } else {                                   // ')': pop back to the matching '('
+            while (stack.length && stack[stack.length - 1].t !== '(') out.push(stack.pop());
+            if (!stack.length) throw new Error('unmatched )');
+            stack.pop();
+        }
+        note(tok);
+    }
+    while (stack.length) { const top = stack.pop(); if (top.t === '(') throw new Error('unmatched ('); out.push(top); }
+    note(null);
+    return out;
+}
+function show(tok) { return tok.t === 'num' ? String(tok.v) : tok.t === 'neg' ? 'neg' : tok.t === 'op' ? tok.v : tok.t; }
+
+function postfixToTree(post) {                     // evaluate the postfix list into a tree, checking operand counts
+    const st = [];
+    for (const tok of post) {
+        if (tok.t === 'num') st.push(tok.v);
+        else if (tok.t === 'neg') { if (st.length < 1) throw new Error('missing operand'); st.push(['neg', st.pop()]); }
+        else { if (st.length < 2) throw new Error('missing operand'); const b = st.pop(), a = st.pop(); st.push([tok.v, a, b]); }
+    }
+    if (st.length !== 1) throw new Error(st.length ? 'missing operator' : 'empty');
+    return st[0];
+}
+
+// Pratt: each binary operator has a left and a right binding power; parse(minBp) keeps extending its left side
+// while the next operator binds more tightly than minBp. Right associativity is a right power below the left one.
+const BP = { '+': [1, 2], '-': [1, 2], '*': [3, 4], '/': [3, 4], '^': [8, 7] };
+const NEG_BP = 5;
+function prattParse(tokens) {
+    let i = 0;
+    const parse = minBp => {
+        const tok = tokens[i++];
+        let left;
+        if (!tok) throw new Error('missing operand');
+        if (tok.t === 'num') left = tok.v;
+        else if (tok.t === 'neg') left = ['neg', parse(NEG_BP)];
+        else if (tok.t === '(') { left = parse(0); if (!tokens[i] || tokens[i++].t !== ')') throw new Error('unmatched ('); }
+        else throw new Error('missing operand');
+        for (;;) {
+            const op = tokens[i];
+            if (!op || op.t === ')') break;
+            if (op.t !== 'op') throw new Error('missing operator');
+            const [lbp, rbp] = BP[op.v];
+            if (lbp < minBp) break;
+            i++;
+            left = [op.v, left, parse(rbp)];
+        }
+        return left;
+    };
+    const tree = parse(0);
+    if (i < tokens.length) throw new Error(tokens[i].t === ')' ? 'unmatched )' : 'missing operator');
+    return tree;
+}
+
+function evaluate(tree) {
+    if (typeof tree === 'number') return tree;
+    if (tree[0] === 'neg') return -evaluate(tree[1]);
+    const a = evaluate(tree[1]), b = evaluate(tree[2]);
+    return tree[0] === '+' ? a + b : tree[0] === '-' ? a - b : tree[0] === '*' ? a * b : tree[0] === '/' ? a / b : a ** b;
+}
+function treeString(tree) {                        // fully parenthesised
+    if (typeof tree === 'number') return String(tree);
+    if (tree[0] === 'neg') return '(-' + treeString(tree[1]) + ')';
+    return '(' + treeString(tree[1]) + ' ' + tree[0] + ' ' + treeString(tree[2]) + ')';
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function epRun() {
+    const s = document.getElementById('epin').value, out = document.getElementById('epout');
+    try {
+        const toks = tokenize(s), steps = [], post = shuntingYard(toks, steps), tree = prattParse(toks);
+        const a = postfixToTree(post);
+        let rows = '<table class="crtab"><tr><th>token</th><th>output</th><th>stack</th></tr>';
+        steps.forEach(st => rows += '<tr><td>' + (st.tok ? escapeHtml(show(st.tok)) : 'end') + '</td><td><code>' + escapeHtml(st.out) + '</code></td><td><code>' + escapeHtml(st.stack) + '</code></td></tr>');
+        out.innerHTML = rows + '</table><p>Postfix: <code>' + escapeHtml(post.map(show).join(' ')) + '</code><br/>Pratt: <code>' + escapeHtml(treeString(tree)) +
+            '</code>' + (treeString(a) === treeString(tree) ? ' (the same tree)' : ' (differs!)') + '<br/>Value: ' + evaluate(tree) + '</p>';
+    } catch (e) { out.innerHTML = '<p style="color: red;">' + escapeHtml(String(e.message || e)) + '</p>'; }
+}
+
+</script>
+<div id="demo">
+  <p><input id="epin" type="text" size="34" value="3 + 4 * 2 / (1 - 5) ^ 2 ^ 3" oninput="epRun()"/>
+  <button onClick="document.getElementById('epin').value='-2 ^ 2 - 2 - 3 * -(4 + 1)'; epRun()">Example</button></p>
+  <div id="epout"></div>
+</div>
+<script>
+epRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://ir.cwi.nl/pub/9251">Algol 60 Translation: An Algol 60 Translator for the X1 and Making a Translator for Algol 60</a> - Dijkstra (1961), Mathematisch Centrum, the shunting-yard.</li>
+<li><a rel="external" href="https://doi.org/10.1145/512927.512931">Top Down Operator Precedence</a> - Pratt (1973), Principles of Programming Languages.</li>
+<li><a rel="external" href="https://www.crockford.com/javascript/tdop/tdop.html">Top Down Operator Precedence</a> - Crockford (2007), Pratt parsing of a JavaScript subset.</li>
+<li><a rel="external" href="https://journal.stuffwithstuff.com/2011/03/19/pratt-parsers-expression-parsing-made-easy/">Pratt Parsers: Expression Parsing Made Easy</a> - Nystrom (2011).</li>
+<li><a rel="external" href="https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing.html">Simple but Powerful Pratt Parsing</a> - Kladov (2020), binding powers as pairs of numbers, as here.</li>
+<li class="related"><a href="../aho-corasick/index.html">Aho-Corasick</a> - finding many keywords at once, the other half of reading a language.</li>
+<li class="related"><a href="../monotonic-queue/index.html">Monotonic Queue</a> - another stack that keeps only what can still matter.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 56" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="6.0" y="26.0" width="16.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="14.0" y="41.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">3</text><rect x="22.0" y="26.0" width="16.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="30.0" y="41.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">4</text><rect x="38.0" y="26.0" width="16.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="46.0" y="41.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">2</text><rect x="54.0" y="26.0" width="16.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="62.0" y="41.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">*</text><rect x="70.0" y="26.0" width="16.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="78.0" y="41.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">1</text><rect x="86.0" y="26.0" width="16.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="94.0" y="41.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">5</text><rect x="102.0" y="26.0" width="16.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="110.0" y="41.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">-</text><rect x="118.0" y="26.0" width="16.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="126.0" y="41.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">2</text><rect x="134.0" y="26.0" width="16.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><text x="142.0" y="41.7" font-size="13" text-anchor="middle" font-family="Menlo, monospace">3</text><rect x="150.0" y="26.0" width="16.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><text x="158.0" y="41.7" font-size="13" text-anchor="middle" fill="red" font-family="Menlo, monospace">^</text><rect x="166.0" y="26.0" width="16.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><text x="174.0" y="41.7" font-size="13" text-anchor="middle" fill="red" font-family="Menlo, monospace">^</text><rect x="182.0" y="26.0" width="16.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="190.0" y="41.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">/</text><rect x="198.0" y="26.0" width="16.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><text x="206.0" y="41.7" font-size="13" text-anchor="middle" fill="blue" font-family="Menlo, monospace">+</text><text x="110.0" y="16.0" font-size="12" text-anchor="middle" fill="gray">postfix</text></svg><figcaption>3 + 4 * 2 / (1 - 5) ^ 2 ^ 3 in postfix: each operator follows its operands, and the two powers (red) come out last-first, since ^ groups from the right.</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

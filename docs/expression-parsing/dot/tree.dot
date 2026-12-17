@@ -1,0 +1,28 @@
+digraph g {
+  node [fontname="Times", fontsize=18, shape=circle, width=0.45, fixedsize=true]; edge [arrowhead=none];
+  n0 [label="+", color=blue, fontcolor=blue];
+  n1 [label="3", shape=box, width=0.4, height=0.4, color=gray];
+  n0 -> n1;
+  n2 [label="/", color=blue, fontcolor=blue];
+  n3 [label="*", color=blue, fontcolor=blue];
+  n4 [label="4", shape=box, width=0.4, height=0.4, color=gray];
+  n3 -> n4;
+  n5 [label="2", shape=box, width=0.4, height=0.4, color=gray];
+  n3 -> n5;
+  n2 -> n3;
+  n6 [label="^", color=red, fontcolor=red];
+  n7 [label="-", color=blue, fontcolor=blue];
+  n8 [label="1", shape=box, width=0.4, height=0.4, color=gray];
+  n7 -> n8;
+  n9 [label="5", shape=box, width=0.4, height=0.4, color=gray];
+  n7 -> n9;
+  n6 -> n7;
+  n10 [label="^", color=red, fontcolor=red];
+  n11 [label="2", shape=box, width=0.4, height=0.4, color=gray];
+  n10 -> n11;
+  n12 [label="3", shape=box, width=0.4, height=0.4, color=gray];
+  n10 -> n12;
+  n6 -> n10;
+  n2 -> n6;
+  n0 -> n2;
+}

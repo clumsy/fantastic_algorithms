@@ -768,6 +768,9 @@ TEXT = {
 'conformal-prediction': (
  'One model fit plus $O(n \\log n)$ to sort the $n$ calibration scores; each new prediction costs one model evaluation.',
  '$O(n)$ for the calibration scores, besides the model.'),
+'expression-parsing': (
+ '$O(n)$ for $n$ tokens with either method: each token is pushed and popped at most once, or consumed by one call.',
+ "$O(n)$ for the stack, the output and the tree; the recursion depth of Pratt's parser is the nesting depth."),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1028,4 +1031,5 @@ SHORT = {
 "rotating-calipers": ("$O(h)$ after the hull", "$O(1)$"),
 "trapezoidal-map": ("$O(n \\log n)$ expected build, $O(\\log n)$ query", "$O(n)$ expected"),
 'conformal-prediction': ('$O(n \\log n)$ calibration, one model call per prediction', '$O(n)$'),
+'expression-parsing': ('$O(n)$', '$O(n)$'),
 }

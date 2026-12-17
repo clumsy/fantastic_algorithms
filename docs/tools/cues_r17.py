@@ -379,6 +379,15 @@ def cp_scores():
     return vbars([min(v, 0.6) for v in vals], hi={17: Rd}, h=110, top=0.6, show=False, line=0.42)
 
 
+# ---------------------------------------------------------------- expression parsing
+def ep_postfix():
+    toks = "3 4 2 * 1 5 - 2 3 ^ ^ / +".split()
+    assert len(toks) == 13
+    ops = {i: (Rd if t == "^" else B) for i, t in enumerate(toks) if not t.isdigit()}
+    out = [boxes(6, 26, toks, w=16, h=22, hi=ops, size=13), lab(110, 16, "postfix", Gy)]
+    return pic(*out, h=56)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -457,5 +466,8 @@ CUES = {
 ],
 'conformal-prediction': [
     ("intuition", cp_scores(), "The $19$ calibration scores sorted (the largest, $1.62$, cut off): with $\\alpha = 0.1$ the band's half-width is the $\\lceil 20 \\cdot 0.9 \\rceil = 18$th, $q = 0.42$ (red)."),
+],
+'expression-parsing': [
+    ("intuition", ep_postfix(), '3 + 4 * 2 / (1 - 5) ^ 2 ^ 3 in postfix: each operator follows its operands, and the two powers (red) come out last-first, since ^ groups from the right.'),
 ],
 }

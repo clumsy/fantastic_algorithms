@@ -773,4 +773,7 @@ POSTS = [
     ('conformal-prediction', 'Conformal Prediction: Intervals for Any Model',
      'Prediction intervals with guaranteed coverage for any model and any distribution: score the model on calibration data and widen by the $\\lceil (n + 1)(1 - \\alpha) \\rceil$-th smallest score, why one ranking argument proves it, and what marginal coverage does not promise.',
      ['randomized', 'numeric']),
+    ('expression-parsing', 'Expression Parsing: Shunting-Yard and Pratt',
+     "Turning 3 + 4 * 2 / (1 - 5) ^ 2 ^ 3 into the right tree in one left-to-right pass: Dijkstra's shunting-yard with one operator stack and postfix output, and Pratt's binding powers, where associativity is one number.",
+     ['strings']),
 ]
