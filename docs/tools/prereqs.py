@@ -242,4 +242,5 @@ PREREQS = [
     ('rotating-calipers', 'convex-hull', 'the hull of the points and its diameter by the same pointers'),
     ('trapezoidal-map', 'planar-faces', 'point location by slabs, which this does in linear memory'),
     ('conformal-prediction', 'monte-carlo', 'confidence intervals from repeated samples, which this makes distribution-free'),
+    ('bron-kerbosch', 'bfs-dfs', 'the depth-first search the recursion is'),
 ]

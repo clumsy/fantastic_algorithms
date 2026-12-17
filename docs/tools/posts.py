@@ -776,4 +776,7 @@ POSTS = [
     ('expression-parsing', 'Expression Parsing: Shunting-Yard and Pratt',
      "Turning 3 + 4 * 2 / (1 - 5) ^ 2 ^ 3 into the right tree in one left-to-right pass: Dijkstra's shunting-yard with one operator stack and postfix output, and Pratt's binding powers, where associativity is one number.",
      ['strings']),
+    ('bron-kerbosch', 'Maximal Cliques by Bron-Kerbosch',
+     'Every maximal clique of a graph from three sets of vertices, the pivot that makes it $O(3^{n/3})$, matching the most cliques a graph can have, and maximum cliques and independent sets from the same search.',
+     ['graphs']),
 ]

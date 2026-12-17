@@ -388,6 +388,16 @@ def ep_postfix():
     return pic(*out, h=56)
 
 
+# ---------------------------------------------------------------- Bron-Kerbosch
+def bk_moonmoser():
+    out = []
+    for g in range(3):
+        for i in range(3):
+            x, y = 40 + g * 70, 24 + i * 30
+            out.append(node(x, y, "abc"[g] + str(i + 1), stroke=B if i == 0 else "black", r=13, size=12))
+    return pic(*out, h=96)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -469,5 +479,8 @@ CUES = {
 ],
 'expression-parsing': [
     ("intuition", ep_postfix(), '3 + 4 * 2 / (1 - 5) ^ 2 ^ 3 in postfix: each operator follows its operands, and the two powers (red) come out last-first, since ^ groups from the right.'),
+],
+'bron-kerbosch': [
+    ("intuition", bk_moonmoser(), 'The Moon-Moser graph for $n = 9$: three groups, each vertex joined to all vertices outside its group; a maximal clique takes one vertex from each group, $3^3 = 27$ of them (one in blue).'),
 ],
 }

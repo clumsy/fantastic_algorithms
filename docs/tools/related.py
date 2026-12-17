@@ -423,4 +423,6 @@ PAIRS = [
     ('conformal-prediction', 't-digest', 'quantiles of a stream, the same ranks over many more points', None),
     ('expression-parsing', 'aho-corasick', 'finding many keywords at once, the other half of reading a language', None),
     ('expression-parsing', 'monotonic-queue', 'another stack that keeps only what can still matter', None),
+    ('bron-kerbosch', 'dilworth', 'antichains and Kőnig: when independent sets are easy', None),
+    ('bron-kerbosch', 'line-graphs', 'turning questions about edges into questions about vertices, such as independent sets', None),
 ]

@@ -771,6 +771,9 @@ TEXT = {
 'expression-parsing': (
  '$O(n)$ for $n$ tokens with either method: each token is pushed and popped at most once, or consumed by one call.',
  "$O(n)$ for the stack, the output and the tree; the recursion depth of Pratt's parser is the nesting depth."),
+'bron-kerbosch': (
+ '$O(3^{n/3})$ in the worst case with the pivot, which is optimal because a graph can have $3^{n/3}$ maximal cliques; $O(d\\, n\\, 3^{d/3})$ with a degeneracy order for degeneracy $d$.',
+ '$O(n^2)$ for the sets along one branch of the recursion, besides the cliques reported.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1032,4 +1035,5 @@ SHORT = {
 "trapezoidal-map": ("$O(n \\log n)$ expected build, $O(\\log n)$ query", "$O(n)$ expected"),
 'conformal-prediction': ('$O(n \\log n)$ calibration, one model call per prediction', '$O(n)$'),
 'expression-parsing': ('$O(n)$', '$O(n)$'),
+'bron-kerbosch': ('$O(3^{n/3})$, optimal in the worst case', '$O(n^2)$'),
 }
