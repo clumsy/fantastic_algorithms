@@ -72,6 +72,14 @@ second=$(run "
   check(bg() === 'rgb(255, 255, 255)', 'values that are not #rrggbb are ignored');
   localStorage.setItem('colours', 'not json'); window.dispatchEvent(new StorageEvent('storage', { key: 'colours' })); await wait(50);
   check(bg() === 'rgb(255, 255, 255)' && !window.__err, 'a broken saved value is ignored');
+  localStorage.setItem('colours', '{\"light\": {\"bg\": \"#000000\"}, \"dark\": {\"heading\": \"#ff0000\"}}');
+  window.dispatchEvent(new StorageEvent('storage', { key: 'colours' })); await wait(50);
+  check(bg() === 'rgb(255, 255, 255)', 'a saved background the text cannot be read on is dropped');
+  const pk = document.querySelector('#reader-colours input[data-colour=bg]'); pk.value = '#ffffff'; pk.dispatchEvent(new Event('input'));
+  check(!JSON.parse(localStorage.getItem('colours') || '{}').light, 'a picker that sends the current colour saves nothing');
+  const faces = await document.fonts.load(\"22px 'Charis SIL'\", 'Dijkstra');
+  check([...document.querySelectorAll('.reader-bar select option')].some(o => o.value === 'charis' && o.textContent === 'Charis SIL'), 'Charis SIL is in the font menu');
+  check(faces.length >= 1 && document.fonts.check(\"22px 'Charis SIL'\", 'Dijkstra'), 'Charis SIL loads from Google Fonts for readers without Iowan Old Style');
   localStorage.clear();
 ")
 printf '%s\n%s\n' "$first" "$second"

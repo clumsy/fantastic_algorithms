@@ -1,7 +1,12 @@
+/* Charis SIL, from Google Fonts, for readers without Iowan Old Style (it ships only with macOS and iOS, and no
+   free source serves it): of the free serifs, the closest to it in weight, width and x-height. The browser fetches
+   this small stylesheet everywhere, but a font file only where it draws with Charis SIL. */
+@import url("https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
 /* Themes: light (default), dark and nord. theme.js sets data-theme on <html>,
    and the reading settings below as inline CSS variables. */
 :root {
-    --font: 'Iowan Old Style', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif;
+    --font: 'Iowan Old Style', 'Charis SIL', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif;
     --font-size: 22px;
     --letter-spacing: 0em;
     --line-width: 60;                /* percent of the window */

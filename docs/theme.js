@@ -4,10 +4,11 @@
 (function () {
     var THEMES = ['light', 'dark', 'nord'];
     var FONTS = {
-        iowan: { label: 'Iowan Old Style', css: "'Iowan Old Style', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif" },   // ships with macOS and iOS; Palatino elsewhere
+        iowan: { label: 'Iowan Old Style', css: "'Iowan Old Style', 'Charis SIL', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif" },   // ships with macOS and iOS; elsewhere Charis SIL, from Google Fonts (style.css)
+        charis: { label: 'Charis SIL', css: "'Charis SIL', Charter, 'Bitstream Charter', serif" },   // from Google Fonts (style.css), on every system
         palatino: { label: 'Palatino', css: "'TeX Gyre Pagella', 'Palatino Linotype', Palatino, 'Book Antiqua', serif" },
         georgia: { label: 'Georgia', css: "Georgia, 'DejaVu Serif', serif" },
-        charter: { label: 'Charter', css: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif" },
+        charter: { label: 'Charter', css: "Charter, 'Bitstream Charter', 'Charis SIL', 'Sitka Text', Cambria, serif" },   // Charis SIL is Charter extended
         sans: { label: 'Sans', css: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
         mono: { label: 'Mono', css: "'Source Code Pro', Menlo, Consolas, monospace" },
         ember: { label: 'Ember Modern Mono', css: "'Ember Modern Mono', 'Amazon Ember Mono', 'Source Code Pro', Menlo, Consolas, monospace" }   // shows only where installed; not served by the site
@@ -63,7 +64,28 @@
         try { c = JSON.parse(load('colours') || '{}') || {}; } catch (e) { c = {}; }
         return typeof c === 'object' && !Array.isArray(c) ? c : {};
     }
-    var colours = readColours();
+    // a saved background and text the eye can't tell apart (a picker that sent black, say) would leave a page blank
+    // for good: such a theme's saved colours are dropped when they are read, so the theme's own come back
+    function luminance(hex) {
+        return [1, 3, 5].map(function (i) {
+            var c = parseInt(hex.substr(i, 2), 16) / 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        }).reduce(function (s, c, i) { return s + c * [0.2126, 0.7152, 0.0722][i]; }, 0);
+    }
+    function contrast(a, b) { var x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+    var DEFAULT_BG = { light: '#ffffff', dark: '#1e1e22', nord: '#2e3440' }, DEFAULT_FG = { light: '#111111', dark: '#e2e2e2', nord: '#d8dee9' };
+    function readable(all) {
+        var dropped = false;
+        Object.keys(all).forEach(function (t) {
+            var c = all[t];
+            if (!c || typeof c !== 'object' || !DEFAULT_BG[t]) return;
+            var bg = HEX.test(c.bg) ? c.bg : DEFAULT_BG[t], fg = HEX.test(c.fg) ? c.fg : DEFAULT_FG[t];
+            if (contrast(bg, fg) < 2) { delete all[t]; dropped = true; }
+        });
+        if (dropped) save('colours', Object.keys(all).length ? JSON.stringify(all) : null);
+        return all;
+    }
+    var colours = readable(readColours());
     function themeColours() {
         var t = colours[root.getAttribute('data-theme')];
         return t && typeof t === 'object' ? t : {};
@@ -113,7 +135,7 @@
     // they were left with, and other tabs may change them: apply the saved ones again.
     var syncControls = null;
     function refresh() {
-        colours = readColours();
+        colours = readable(readColours());
         applyTheme(pickTheme());
         prefs = readPrefs();
         applyPrefs();
@@ -201,6 +223,7 @@
             input.setAttribute('aria-label', c[1] + ' colour');
             input.addEventListener('input', function () {
                 var t = root.getAttribute('data-theme');
+                if (!HEX.test(input.value) || input.value === hex(getComputedStyle(root).getPropertyValue(c[2][0]).trim())) return;
                 colours[t] = themeColours();
                 colours[t][c[0]] = input.value;
                 applyColours();
@@ -237,6 +260,7 @@
             COLOURS.forEach(function (c) { pickers[c[0]].value = hex(cs.getPropertyValue(c[2][0]).trim()); });
         }
         document.addEventListener('themechange', syncPickers);
+        syncPickers();                             // a picker starts at #000000: show the real colours before any click
 
         syncControls = function () {               // after settings changed elsewhere: show the new values
             font.value = prefs.font;
