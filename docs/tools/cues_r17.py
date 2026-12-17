@@ -459,6 +459,18 @@ def fl_reduce():
     return pic(*out, h=110)
 
 
+# ---------------------------------------------------------------- offline dynamic connectivity
+def od_spans():
+    X = lambda t: 16 + t * 27
+    out = [L(X(t), 8, X(t), 100, color="#999999", w=0.8, dash=True) for t in range(8)]
+    for k, (name, ps) in enumerate((("1-2", [(0, 3)]), ("2-3", [(1, 3), (3, 7)]), ("1-3", [(5, 7)]))):
+        y = 14 + k * 28
+        for a, b in ps: out.append(R(X(a) + 2, y, X(b) - X(a) - 4, 18, fill=LB, stroke=B))
+        out.append(lab(X(ps[0][0]) + 14, y + 13, name, B))
+    out += [lab(X(2) + 13, 116, "yes", Rd), lab(X(4) + 13, 116, "no", Rd), lab(X(6) + 13, 116, "yes", Rd)]
+    return pic(*out, h=124)
+
+
 CUES = {
 "zero-knowledge": [
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
@@ -561,5 +573,8 @@ CUES = {
 ],
 'flows-with-lower-bounds': [
     ("intuition", fl_reduce(), 'An edge that must carry $2$ to $5$ units: send $2$ first, leave capacity $3$, and let the new source $S$ and sink $T$ settle the $2$ (red).'),
+],
+'offline-dynamic-connectivity': [
+    ("intuition", od_spans(), 'When each edge is present over seven steps, cut into segment-tree nodes; the three queries of $1$ and $3$ answer yes, no, yes (red).'),
 ],
 }

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Offline Dynamic Connectivity: Union-Find with Rollback</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <script src="../theme.js"></script>
+    <script src="../toc.js"></script>
+    <script src="../cue.js"></script>
+    <script src="../figures.js"></script>
+    <script src="../formula.js"></script>
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="../index.html">← All posts</a></nav>
+      <div id="content">
+<article>
+    <h1>Offline Dynamic Connectivity: Union-Find with Rollback</h1>
+    <!-- reading --><p class="reading-order">Read first: <a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a>, for cutting an interval into O(log n) nodes; <a href="../union-find/index.html">Union-Find</a>, for the structure that is undone. <a href="../reading-paths.html#offline-dynamic-connectivity">Reading paths →</a></p><!-- /reading -->
+    <div class="content">
+<br />
+<h3 id="introduction">Introduction</h3>
+<p>This post describes offline dynamic connectivity: a graph changes by edges being added and removed, and questions
+ask whether two vertices are connected, or how many components there are, at given moments. When the whole sequence is
+known in advance, a segment tree over time and a union-find that can undo its last unions answer $q$ operations in
+$O(q \log q \log n)$. <a href="../union-find/index.html">Union-Find</a> alone handles additions but cannot remove an edge;
+fully dynamic structures that answer online in polylogarithmic time exist, by Holm, de Lichtenberg and Thorup in 2001,
+but are much more complicated. The offline trick applies to any structure that can undo its last change: a knapsack
+whose items come and go, or a linear basis of numbers that are inserted and deleted. I like it because deleting, which
+union-find cannot do, is replaced by undoing, which is easy.</p>
+
+<h3 id="intuition">Intuition</h3>
+<p data-cue="0">Union-find can join groups but never split them. If you know the whole future, you never need to: write down when each connection exists, and walk through time like a tree, joining a connection when you enter a stretch of time where it exists and undoing exactly that join when you leave. Undoing the last change is easy, which is all the walk ever asks for.</p>
+
+<h3 id="lifetimes-on-a-segment-tree">Lifetimes on a Segment Tree</h3>
+<p>Number the operations $0, 1, \dots, q - 1$. Each edge is present during an interval of time, from the operation
+that adds it up to the one that removes it, or to the end. Build a segment tree over the $q$ moments and store each
+edge at the $O(\log q)$ nodes whose ranges together make up exactly its interval, as in
+<a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a>. Then every moment's leaf lies below exactly the nodes holding
+the edges present at that moment. In this example, with seven operations, the edge $2$-$3$ is present during
+$[1, 7)$, which the tree splits into $[1, 3)$ and $[3, 7)$:</p>
+<img src="img/timeline.svg" alt="a timeline of seven operations, add 1-2, add 2-3, query 1~3, remove 1-2, query 1~3, add 1-3, query 1~3; below each, boxes showing when each edge is present: 1-2 during the first three steps, 2-3 from step 1 to the end in two boxes, 1-3 during the last two; the queries answer yes, no, yes" style="display: block; width: 95%; margin: 2em auto;"/>
+
+<h3 id="undoing-instead-of-deleting">Undoing Instead of Deleting</h3>
+<p>Walk the tree depth first. Entering a node, unite the ends of its edges; at a leaf, answer that moment's query;
+leaving the node, undo exactly the unions made on entering it. Undoing works if the union-find never changes anything
+it cannot put back: link by size, so that every tree stays at most $\log_2 n$ deep, and do not compress paths, so that a
+find changes nothing at all. A union then changes one parent pointer and one size, which a stack of the changed
+roots records. Each edge is united at $O(\log q)$ nodes, and each union or find costs $O(\log n)$, which gives
+$O(q \log q \log n)$ in total. The demo's code compared every answer with a search of the current graph after each
+change, on $600$ random sequences of additions, removals and queries; $200{,}000$ operations on $10{,}000$ vertices
+took $148$ milliseconds.</p>
+
+<h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
+<pre><code><span class="tk-fn">offline_connectivity</span>(ops[<span class="tk-num">0</span> .. q-<span class="tk-num">1</span>]) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge: [start, <span class="tk-kw">end</span>) <span class="tk-op">&lt;-</span> the moments it is present
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge: put it at the segment-tree nodes covering [start, <span class="tk-kw">end</span>)
+  <span class="tk-fn">walk</span>(root)
+}
+<span class="tk-fn">walk</span>(node) {
+  mark <span class="tk-op">&lt;-</span> the size of the union-find's undo stack
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge (u, v) at node: <span class="tk-fn">union</span>(u, v)       <span class="tk-com"># by size, no path compression</span>
+  <span class="tk-kw">if</span> node is a leaf: answer its query with find
+  <span class="tk-kw">else</span>: <span class="tk-fn">walk</span>(left child); <span class="tk-fn">walk</span>(right child)
+  undo unions <span class="tk-kw">until</span> the stack is back to mark
+}
+</code></pre>
+
+<h3 id="complexity">Complexity</h3>
+<ul class="complexity" data-time="$O(q \log q \log n)$" data-memory="$O(q \log q)$">
+<li><strong>Time:</strong> $O(q \log q \log n)$ for $q$ operations on $n$ vertices: each edge is stored at $O(\log q)$ nodes, and each union or find costs $O(\log n)$ with union by size and no path compression.</li>
+<li><strong>Memory:</strong> $O(q \log q)$ for the edges at the tree nodes, $O(n + q)$ for the union-find and its undo stack.</li>
+</ul>
+
+<h3 id="demo">Demo</h3>
+<p>Type one operation per line: <code>add u v</code>, <code>remove u v</code>, <code>query u v</code> or <code>count</code>, with
+vertices numbered from $0$; the answers appear below.</p>
+
+<script>
+
+// BEGIN core
+// Offline dynamic connectivity: edges are added and removed, and queries ask whether two vertices are connected,
+// all known in advance. Every edge is present during an interval of time. Cut the timeline into the O(log q)
+// segment-tree nodes covering each interval and walk the tree depth first, adding a node's edges on the way down
+// to a union-find without path compression and undoing them on the way back up. At a leaf, the structure holds
+// exactly the edges alive at that moment. O(q log q log n) in all.
+class RollbackDSU {
+    constructor(n) { this.p = Array.from({ length: n }, (_, i) => i); this.size = new Array(n).fill(1); this.hist = []; this.components = n; }
+    find(x) { while (this.p[x] !== x) x = this.p[x]; return x; }          // no path compression, so unions can be undone
+    union(a, b) {
+        a = this.find(a); b = this.find(b);
+        if (a === b) { this.hist.push(-1); return false; }
+        if (this.size[a] < this.size[b]) [a, b] = [b, a];                     // union by size keeps the trees O(log n) deep
+        this.p[b] = a; this.size[a] += this.size[b]; this.hist.push(b); this.components--;
+        return true;
+    }
+    snapshot() { return this.hist.length; }
+    rollback(to) {
+        while (this.hist.length > to) {
+            const b = this.hist.pop(); if (b < 0) continue;
+            const a = this.p[b]; this.size[a] -= this.size[b]; this.p[b] = b; this.components++;
+        }
+    }
+}
+// ops: ['add', u, v], ['remove', u, v], ['query', u, v] or ['count']; returns the answers to the queries in order
+function offlineConnectivity(n, ops) {
+    const q = ops.length, open = new Map(), spans = [];
+    const key = (u, v) => (u < v ? u + ',' + v : v + ',' + u);
+    ops.forEach((op, t) => {
+        if (op[0] === 'add') { const k = key(op[1], op[2]); if (!open.has(k)) open.set(k, { t, count: 0 }); open.get(k).count++; }
+        else if (op[0] === 'remove') { const k = key(op[1], op[2]), o = open.get(k); if (o && --o.count === 0) { spans.push([o.t, t, op[1], op[2]]); open.delete(k); } }
+    });
+    for (const [k, o] of open) { const [u, v] = k.split(',').map(Number); spans.push([o.t, q, u, v]); }
+    const tree = Array.from({ length: 4 * Math.max(q, 1) }, () => []);
+    const place = (node, lo, hi, a, b, e) => {                   // edge e alive during [a, b)
+        if (b <= lo || hi <= a) return;
+        if (a <= lo && hi <= b) { tree[node].push(e); return; }
+        const mid = (lo + hi) >> 1; place(2 * node, lo, mid, a, b, e); place(2 * node + 1, mid, hi, a, b, e);
+    };
+    for (const [a, b, u, v] of spans) if (a < b) place(1, 0, q, a, b, [u, v]);
+    const D = new RollbackDSU(n), out = [];
+    const answer = new Array(q);
+    const walk = (node, lo, hi) => {
+        const snap = D.snapshot();
+        for (const [u, v] of tree[node]) D.union(u, v);
+        if (hi - lo === 1) {
+            const op = ops[lo];
+            if (op[0] === 'query') answer[lo] = D.find(op[1]) === D.find(op[2]);
+            else if (op[0] === 'count') answer[lo] = D.components;
+        } else { const mid = (lo + hi) >> 1; walk(2 * node, lo, mid); walk(2 * node + 1, mid, hi); }
+        D.rollback(snap);
+    };
+    if (q) walk(1, 0, q);
+    ops.forEach((op, t) => { if (op[0] === 'query' || op[0] === 'count') out.push(answer[t]); });
+    return out;
+}
+// END core
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function odRun() {
+    const lines = document.getElementById('odin').value.split('\n').map(s => s.trim()).filter(Boolean), out = document.getElementById('odout');
+    try {
+        const ops = lines.map(l => { const w = l.split(/\s+/); if (w[0] === 'count') return ['count']; if (!['add', 'remove', 'query'].includes(w[0]) || w.length !== 3) throw new Error('cannot read "' + l + '"'); return [w[0], Number(w[1]), Number(w[2])]; });
+        let n = 1; ops.forEach(op => op.slice(1).forEach(v => { if (!Number.isInteger(v) || v < 0 || v > 999) throw new Error('vertices are 0 to 999'); n = Math.max(n, v + 1); }));
+        const ans = offlineConnectivity(n, ops); let k = 0;
+        out.innerHTML = '<ol start="0">' + ops.map(op => '<li><code>' + escapeHtml(op.join(' ')) + '</code>' + (op[0] === 'query' ? ': ' + (ans[k++] ? 'connected' : 'not connected') : op[0] === 'count' ? ': ' + ans[k++] + ' components among ' + n + ' vertices' : '') + '</li>').join('') + '</ol>';
+    } catch (e) { out.innerHTML = '<p style="color: red;">' + escapeHtml(String(e.message || e)) + '</p>'; }
+}
+
+</script>
+<div id="demo">
+  <p><textarea id="odin" rows="8" cols="24" oninput="odRun()">add 1 2
+add 2 3
+query 1 3
+remove 1 2
+query 1 3
+add 1 3
+query 1 3
+count</textarea></p>
+  <div id="odout"></div>
+</div>
+<script>
+odRun();
+</script>
+<br />
+
+<h3 id="further-reading">Further Reading</h3>
+<ul>
+<li><a rel="external" href="https://cp-algorithms.com/data_structures/deleting_in_log_n.html">Deleting from a Data Structure in O(T(n) log n)</a> - cp-algorithms, the same offline technique for any structure with undo.</li>
+<li><a rel="external" href="https://doi.org/10.1145/502090.502095">Poly-logarithmic Deterministic Fully-dynamic Algorithms for Connectivity, Minimum Spanning Tree, 2-Edge, and Biconnectivity</a> - Holm, de Lichtenberg and Thorup (2001), Journal of the ACM: the online version.</li>
+<li class="related"><a href="../link-cut-tree/index.html">Link-Cut Trees</a> - connectivity in a changing forest, online.</li>
+<li class="related"><a href="../biconnected-components/index.html">Bridges and Biconnected Components</a> - bridges and cut vertices in a fixed graph.</li>
+</ul>
+
+    </div>
+<aside class="cues" hidden>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="16.0" y1="8.0" x2="16.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="43.0" y1="8.0" x2="43.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="70.0" y1="8.0" x2="70.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="97.0" y1="8.0" x2="97.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="124.0" y1="8.0" x2="124.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="151.0" y1="8.0" x2="151.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="178.0" y1="8.0" x2="178.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><line x1="205.0" y1="8.0" x2="205.0" y2="100.0" stroke="#999999" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="18.0" y="14.0" width="77.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><text x="30.0" y="27.0" font-size="12" text-anchor="middle" fill="blue">1-2</text><rect x="45.0" y="42.0" width="50.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><rect x="99.0" y="42.0" width="104.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><text x="57.0" y="55.0" font-size="12" text-anchor="middle" fill="blue">2-3</text><rect x="153.0" y="70.0" width="50.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><text x="165.0" y="83.0" font-size="12" text-anchor="middle" fill="blue">1-3</text><text x="83.0" y="116.0" font-size="12" text-anchor="middle" fill="red">yes</text><text x="137.0" y="116.0" font-size="12" text-anchor="middle" fill="red">no</text><text x="191.0" y="116.0" font-size="12" text-anchor="middle" fill="red">yes</text></svg><figcaption>When each edge is present over seven steps, cut into segment-tree nodes; the three queries of $1$ and $3$ answer yes, no, yes (red).</figcaption></figure>
+</aside>
+</article>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>

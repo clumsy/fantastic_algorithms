@@ -240,3 +240,4 @@ counting-intervals|R.push(document.getElementById('ciout').textContent);document
 edge-colouring|R.push(document.getElementById('ecout').textContent.replace(/[0-9]+/g,'N'));ecNew();R.push(document.getElementById('ecout').textContent.replace(/[0-9]+/g,'N'))
 xor-basis|R.push(document.getElementById('xbout').textContent);loRandom();loSolve();R.push(document.getElementById('loout').textContent.replace(/[0-9]+/g,'N'))
 flows-with-lower-bounds|R.push(document.getElementById('flout').textContent.replace(/[0-9]+/g,'N'));flNew();R.push(document.getElementById('flout').textContent.replace(/[0-9]+/g,'N'))
+offline-dynamic-connectivity|R.push(document.getElementById('odout').textContent);document.getElementById('odin').value='add 0 1\nquery 0 2\nadd 1 2\nquery 0 2\nremove 0 1\ncount';odRun();R.push(document.getElementById('odout').textContent)

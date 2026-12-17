@@ -797,4 +797,7 @@ POSTS = [
     ('flows-with-lower-bounds', 'Flows with Lower Bounds: Circulations and Demands',
      'Edges that must carry at least $\\ell$ and at most $c$: send the lower bounds up front, settle the surpluses through a new source and sink with one max-flow call, then find the largest or smallest feasible flow.',
      ['graphs']),
+    ('offline-dynamic-connectivity', 'Offline Dynamic Connectivity: Union-Find with Rollback',
+     'Edges added and removed, connectivity asked in between, all known in advance: each edge lives on $O(\\log q)$ segment-tree nodes over time, and a union-find that undoes instead of deleting answers everything in $O(q \\log q \\log n)$.',
+     ['graphs', 'data structures']),
 ]

@@ -792,6 +792,9 @@ TEXT = {
 'flows-with-lower-bounds': (
  "One maximum-flow computation on the network plus two vertices and $O(V)$ edges, so $O(V^2 E)$ with Dinic's algorithm; a second one for the largest or smallest feasible flow.",
  '$O(V + E)$ for the extended network.'),
+'offline-dynamic-connectivity': (
+ '$O(q \\log q \\log n)$ for $q$ operations on $n$ vertices: each edge is stored at $O(\\log q)$ nodes, and each union or find costs $O(\\log n)$ with union by size and no path compression.',
+ '$O(q \\log q)$ for the edges at the tree nodes, $O(n + q)$ for the union-find and its undo stack.'),
 }
 
 # one-line headline bounds for the cheat sheet: (time, memory), for the post's main operations
@@ -1060,4 +1063,5 @@ SHORT = {
 'edge-colouring': ('$O(nm)$', '$O(n + m)$'),
 'xor-basis': ('$O(w)$ per insertion or query', '$O(w)$'),
 'flows-with-lower-bounds': ('two max-flow calls', '$O(V + E)$'),
+'offline-dynamic-connectivity': ('$O(q \\log q \\log n)$', '$O(q \\log q)$'),
 }

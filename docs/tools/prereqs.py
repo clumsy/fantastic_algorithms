@@ -249,4 +249,6 @@ PREREQS = [
     ('edge-colouring', 'hopcroft-karp', 'matchings, which the colour classes are'),
     ('xor-basis', 'gauss-jordan', 'Gaussian elimination over the reals'),
     ('flows-with-lower-bounds', 'dinic', 'the maximum flow the reduction calls'),
+    ('offline-dynamic-connectivity', 'union-find', 'the structure that is undone'),
+    ('offline-dynamic-connectivity', 'segment-tree', 'cutting an interval into O(log n) nodes'),
 ]
