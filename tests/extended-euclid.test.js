@@ -8,9 +8,27 @@ module.exports = (C, { R }) => {
         const m = BigInt(2 + R(200)), v = BigInt(R(1000)), inv = C.modInverse(v, m);
         ok((inv === null) === (g(v, m) !== 1n) && (inv === null || (v * inv) % m === 1n), 'inverse');
     }
+    // a x + b y = c: a solution exactly when brute force finds one, and the family covers every small solution
+    let solvable = 0;
+    for (let t = 0; t < 3000; t++) {
+        const a = BigInt(R(41) - 20), b = BigInt(R(41) - 20), c = BigInt(R(81) - 40), D = C.diophantine(a, b, c);
+        const brute = [];
+        for (let x = -60n; x <= 60n; x++) for (let y = -60n; y <= 60n; y++) if (a * x + b * y === c) brute.push([x, y]);
+        if (a === 0n && b === 0n) { ok((D !== null) === (c === 0n), 'zero equation'); continue; }
+        ok((D !== null) === (brute.length > 0), 'solvable ' + [a, b, c]);
+        if (!D) continue;
+        solvable++;
+        ok(a * D.x + b * D.y === c && a * D.dx + b * D.dy === 0n, 'solution and step');
+        for (const [x, y] of brute) {
+            const k = D.dx !== 0n ? (x - D.x) / D.dx : (y - D.y) / D.dy;
+            ok(D.x + k * D.dx === x && D.y + k * D.dy === y, 'every solution in the family ' + [a, b, c, x, y]);
+        }
+    }
+    const E = C.diophantine(6n, 10n, 14n);
+    ok(E.x === 14n && E.y === -7n && E.dx === 5n && E.dy === -3n, '6x + 10y = 14: ' + JSON.stringify(E, (k, v) => typeof v === 'bigint' ? String(v) : v));
     // big numbers: consecutive Fibonacci numbers make the most steps
     let f0 = 0n, f1 = 1n; for (let i = 0; i < 300; i++) [f0, f1] = [f1, f0 + f1];
     const steps = []; const [d] = C.extendedGcd(f1, f0, steps);
     ok(d === 1n, 'Fibonacci gcd');
-    return 'F(301) and F(300), ' + f1.toString().length + ' digits: ' + (steps.length - 2) + ' division steps, the worst case (Lamé)';
+    return solvable + ' solvable equations a x + b y = c match brute force, every small solution in the family; F(301) and F(300), ' + f1.toString().length + ' digits: ' + (steps.length - 2) + ' division steps, the worst case (Lamé)';
 };

@@ -23,4 +23,12 @@ function modInverse(a, m) {                      // a^-1 mod m, or null when gcd
     return g === 1n ? bmod(x, m) : null;
 }
 
+// a x + b y = c in integers: solvable exactly when g = gcd(a, b) divides c. Scaling the Bezout coefficients by
+// c / g gives one solution; every solution is (x + k * dx, y + k * dy) with dx = b / g, dy = -a / g.
+function diophantine(a, b, c) {                  // null, or { x, y, dx, dy }
+    if (a === 0n && b === 0n) return c === 0n ? { x: 0n, y: 0n, dx: 1n, dy: 0n } : null;   // 0 = c: any x, y
+    const [g, x0, y0] = extendedGcd(a, b);
+    if (c % g !== 0n) return null;
+    return { x: x0 * (c / g), y: y0 * (c / g), dx: b / g, dy: -a / g };
+}
 // END core

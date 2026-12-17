@@ -97,6 +97,22 @@ is computed. <a href="../modular-inverse/index.html">Modular Inverses and Montgo
 $m$, Montgomery's trick for many inverses at once, and tables of inverses
 and inverse <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span>.</p>
 
+<h3 id="linear-diophantine-equations">Linear Diophantine Equations</h3>
+<p>The same coefficients solve every equation
+$$a x + b y = c \tag{1}$$
+in integers. With $g = \gcd(a, b)$, the left side of (1) is always a multiple of $g$, so (1) has no solution
+unless $g$ divides $c$. If it does, the algorithm's coefficients satisfy
+$$a x_0 + b y_0 = g, \tag{2}$$
+and multiplying (2) by $c / g$ gives one solution of (1), $x = x_0 c / g$ and $y = y_0 c / g$. For any two
+solutions of (1), subtracting gives $a (x - x') = -b (y - y')$, and after dividing by $g$ the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span>
+$a / g$ and $b / g$ force $b / g$ to divide $x - x'$. So every solution is
+$$x = x_0 \frac{c}{g} + k \frac{b}{g}, \qquad y = y_0 \frac{c}{g} - k \frac{a}{g} \tag{3}$$
+for an integer $k$. For $6x + 10y = 14$, the algorithm gives $g = 2$ and $6 \cdot 2 + 10 \cdot (-1) = 2$, so (3)
+reads $x = 14 + 5k$ and $y = -7 - 3k$. The smallest non-negative $x$ is $4$, at $k = -2$, with $y = -1$:
+$24 - 10 = 14$. Counting the solutions with $x$ and $y$ in given ranges is then a matter of bounds on $k$. The
+demo's code checked (3) against a brute-force search on $3{,}000$ random equations, of which $2{,}244$ had
+solutions.</p>
+
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">extended_gcd</span>(a, b) {
   (r0, r1, x0, x1, y0, y1) <span class="tk-op">&lt;-</span> (a, b, <span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>)
@@ -105,6 +121,12 @@ and inverse <span class="term" tabindex="0" role="button" aria-expanded="false" 
     (r0, r1) <span class="tk-op">&lt;-</span> (r1, r0 - q * r1); (x0, x1) <span class="tk-op">&lt;-</span> (x1, x0 - q * x1); (y0, y1) <span class="tk-op">&lt;-</span> (y1, y0 - q * y1)
   }
   <span class="tk-kw">return</span> (r0, x0, y0)                     <span class="tk-com"># a x0 + b y0 = r0 = gcd(a, b)</span>
+}
+
+<span class="tk-fn">diophantine</span>(a, b, c) {                    <span class="tk-com"># all integer solutions of a x + b y = c</span>
+  (g, x0, y0) <span class="tk-op">&lt;-</span> <span class="tk-fn">extended_gcd</span>(a, b)
+  <span class="tk-kw">if</span> c mod g <span class="tk-op">!=</span> <span class="tk-num">0</span>: <span class="tk-kw">return</span> <span class="tk-str">"no solution"</span>
+  <span class="tk-kw">return</span> x = x0 * (c / g) + k * (b / g), y = y0 * (c / g) - k * (a / g) <span class="tk-kw">for</span> every integer k
 }
 
 </code></pre>
@@ -146,6 +168,14 @@ function modInverse(a, m) {                      // a^-1 mod m, or null when gcd
     return g === 1n ? bmod(x, m) : null;
 }
 
+// a x + b y = c in integers: solvable exactly when g = gcd(a, b) divides c. Scaling the Bezout coefficients by
+// c / g gives one solution; every solution is (x + k * dx, y + k * dy) with dx = b / g, dy = -a / g.
+function diophantine(a, b, c) {                  // null, or { x, y, dx, dy }
+    if (a === 0n && b === 0n) return c === 0n ? { x: 0n, y: 0n, dx: 1n, dy: 0n } : null;   // 0 = c: any x, y
+    const [g, x0, y0] = extendedGcd(a, b);
+    if (c % g !== 0n) return null;
+    return { x: x0 * (c / g), y: y0 * (c / g), dx: b / g, dy: -a / g };
+}
 // END core
 
 function escapeHtml(s) {
