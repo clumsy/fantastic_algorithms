@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -333,6 +334,7 @@ nwRun(); nwStep(3); nwBasins();
 <p>The curve only touches the axis there, so its tangents get flatter and flatter. Each step then only halves the distance.</p></details>
 <details class="recall"><summary>Newton can run away. How do you make it safe?</summary>
 <p>Keep two points between which the sign changes. If a step lands outside, halve the interval instead. Then you are never slower than bisection.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#bisection-or-newton">Bisection</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

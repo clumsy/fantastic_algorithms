@@ -11,6 +11,17 @@ intuition, a complexity summary and a demo that runs in the page. The
 [complexity cheat sheet](https://clumsy.github.io/fantastic_algorithms/complexity.html)
 collects the bounds of every post on one page.
 
+Some pages around the posts help to find and to remember them:
+[yes-or-no questions](https://clumsy.github.io/fantastic_algorithms/find.html)
+lead from a problem to the posts that solve it, a
+[daily review](https://clumsy.github.io/fantastic_algorithms/review.html)
+asks a few questions about what you have read,
+[reading paths](https://clumsy.github.io/fantastic_algorithms/reading-paths.html)
+show what to read next, and
+[look-alikes](https://clumsy.github.io/fantastic_algorithms/lookalikes.html)
+tell apart algorithms that are easily mixed up. What you have read is
+kept in your browser only.
+
 ## How the site is built
 
 The site is plain HTML in [`docs/`](docs/), served by GitHub Pages from
@@ -29,7 +40,12 @@ one-line caption to help the intuition, shown beside their paragraphs by `docs/c
 `docs/tools/cues.py`, drawn with `docs/tools/cuelib.py`, the complexity cheat sheet
 (`docs/complexity.html`) from `complexity.py`, and the reading-order map
 (`docs/reading-paths.html`) from `prereqs.py`, which must stay a DAG with no
-edge implied by a longer path. Edit those sources, not
+edge implied by a longer path. The questions of `docs/find.html` come from
+`docs/tools/finder.py`, which must lead to every post, and the pairs of
+`docs/lookalikes.html` from `docs/tools/lookalikes.py`. The review
+(`docs/review.html`) takes its questions from `recall.py`;
+`docs/progress.js` remembers in the browser what was read and picks what to
+ask and to suggest. Edit those sources, not
 the generated HTML: CI regenerates the posts and fails if they differ
 from the committed ones.
 
@@ -49,8 +65,9 @@ python3 docs/tools/pages.py [post ...]
 The index (`docs/index.html`), with its tags and search, is written from
 `docs/tools/posts.py`. To add a post, add it there with its title,
 description and tags, add its texts to `intuition.py` and
-`complexity.py`, its links to `related.py` and any posts to read first to
-`prereqs.py`, and run `pages.py`.
+`complexity.py`, its questions to `recall.py`, its links to `related.py`,
+any posts to read first to `prereqs.py` and at least one place among the
+answers of `finder.py`, and run `pages.py`.
 
 ## Tests
 
@@ -61,6 +78,14 @@ site's links and structure:
 node tests/run.js
 sh tests/demos.sh
 python3 tests/check_site.py
+```
+
+To test the review, the suggestions, the reading paths and the yes-or-no
+questions, first their logic and then the pages in headless Chrome:
+
+```sh
+node tests/progress.js
+python3 tests/pages.py
 ```
 
 To check the margins of a post, the contents list on the left and the cues on the right (both shown

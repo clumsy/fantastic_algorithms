@@ -48,5 +48,8 @@ jobs:
       - name: Test the demo code of every post
         run: node tests/run.js
 
+      - name: Test the daily review and the suggestions
+        run: node tests/progress.js
+
       - name: Check links, index and page structure
         run: python3 tests/check_site.py

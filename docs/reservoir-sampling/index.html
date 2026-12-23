@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -352,6 +353,7 @@ trials();
 <p>Yes. After every item the reservoir is a uniform sample of everything seen so far, so any moment is a good moment to stop.</p></details>
 <details class="recall"><summary>What does skipping ahead save, and what doesn't it save?</summary>
 <p>It saves random numbers, because it draws the length of the gap and not one number per item. On a true stream every skipped item still has to be read.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#reservoir-sampling-or-floyd-s-sampling">Floyd's sampling</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

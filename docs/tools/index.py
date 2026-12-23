@@ -68,6 +68,8 @@ out = f"""<!doctype html>
       setTimeout(function () {{ document.documentElement.classList.add('mj-ready'); }}, 4000);   // without MathJax, show the TeX
     </script>
     <script src="mathjax.js"></script>
+    <script src="posts-data.js"></script>
+    <script src="progress.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -75,7 +77,8 @@ out = f"""<!doctype html>
       <div id="content">
         <h1>Fantastic Algorithms</h1>
         <p>Short, illustrated posts on algorithms and data structures, each with a demo you can run in the page.</p>
-        <p><a href="#" id="random-post">Random post →</a> · <a href="complexity.html">Complexity cheat sheet →</a> · <a href="reading-paths.html">Reading paths →</a></p>
+        <p class="site-links"><a href="find.html">Which algorithm do I need? →</a> · <a href="review.html">Daily review →</a> · <a href="reading-paths.html">Reading paths →</a> · <a href="lookalikes.html">Look-alikes →</a> · <a href="complexity.html">Complexity cheat sheet →</a> · <a href="#" id="random-post">Random post →</a></p>
+        <p id="today" hidden></p>
         <div id="filter">
           <input type="search" id="search" placeholder="Search the posts" aria-label="Search the posts" autocomplete="off" />
           <p class="tag-filter"><a href="#" data-tag="" class="current">all</a> {chips}</p>

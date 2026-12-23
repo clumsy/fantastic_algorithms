@@ -344,6 +344,10 @@ table.steps.words td:first-child {
     font-style: italic;
 }
 
+p.remember em {                         /* stressed inside italics: upright */
+    font-style: normal;
+}
+
 details.recall {
     margin: 0.7em 0;
     line-height: var(--line-height);
@@ -1297,4 +1301,208 @@ ul.reading-alone {
 /* the home page's descriptions: TeX waits, invisible but in place, until MathJax has typeset it (index.py) */
 html:not(.mj-ready) .desc .tex {
     visibility: hidden;
+}
+
+/* The pages around the posts: the daily review (review.js), the questions that lead to a post (find.js), look-alikes
+   (tools/lookalikes.py), and the reader's own marks on posts and on the reading paths (progress.js, map.js) */
+.choices button, .choices .button, #my-map button {
+    font: inherit;
+    font-size: 0.9em;
+    line-height: 1.6;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    padding: 0.1em 1em;
+    margin: 0 0.4em 0.4em 0;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.choices button:hover, .choices .button:hover, .choices .button:focus-within, #my-map button:hover {
+    border-color: var(--link);
+    color: var(--link);
+}
+
+#finder .choices button {
+    min-width: 5em;
+}
+
+.choices .button input {                /* the file picker: its label is the button */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+#review .card, #finder {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.8em 1.1em 0.4em;
+    margin: 1.2em 0;
+}
+
+#content p.asked {
+    font-size: 1.15em;
+    line-height: 1.45;
+    margin: 0.3em 0 0.8em;
+    outline: none;
+}
+
+#content p.answer {
+    border-left: 3px solid var(--heading);
+    padding-left: 0.9em;
+}
+
+#content p.left, #content p.news {
+    font-size: 0.85em;
+    color: var(--muted);
+    margin: 0 0 0.4em;
+}
+
+#finder ol.trail {                      /* the answers so far; each leads back to its question */
+    font-size: 0.85em;
+    line-height: 1.6;
+    margin: 0.8em 0 0.4em;
+    padding-top: 0.6em;
+    border-top: 1px solid var(--rule);
+}
+
+#content ol.trail li {
+    list-style: none;
+}
+
+ol.trail a, ol.trail a:visited {
+    color: var(--muted);
+}
+
+#content ul.answers {
+    margin: 0 0 0.8em 1.2em;
+}
+
+ul.answers li {
+    line-height: 1.5;
+    margin-bottom: 0.3em;
+}
+
+.whole-tree {
+    font-size: 0.85em;
+    line-height: 1.6;
+    margin-top: 1.5em;
+}
+
+.whole-tree summary {
+    cursor: pointer;
+}
+
+.whole-tree .ask {
+    margin-left: 0.4em;
+}
+
+.whole-tree .yes, .whole-tree .no {
+    margin-left: 0.5em;
+    padding-left: 0.8em;
+    border-left: 1px solid var(--rule);
+}
+
+.either {                               /* two look-alikes side by side: when to take which */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8em;
+    margin: 0.8em 0;
+}
+
+.either > div {
+    flex: 1 1 13em;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.5em 0.9em;
+}
+
+#content .either p {
+    margin: 0 0 0.2em;
+    line-height: 1.5;
+}
+
+.either p.name {
+    font-weight: bold;
+}
+
+#content h2 {
+    margin: 1.6em 0 0.4em;
+}
+
+.either-menu {
+    font-size: 0.85em;
+    line-height: 1.7;
+}
+
+p.progress-line, p.alike {
+    font-size: 0.85em;
+    color: var(--muted);
+}
+
+article .progress-line a[href^="../"]::before, article .alike a[href^="../"]::before {
+    content: none;                      /* no puzzle piece: these lead to pages around the posts */
+}
+
+.site-links a {
+    white-space: nowrap;
+}
+
+.progress-line input, .reading-alone input {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.25em;
+    vertical-align: -0.1em;
+    accent-color: var(--link);
+}
+
+.reading-map .tick {
+    cursor: pointer;
+    outline: none;
+}
+
+.reading-map .tick circle {
+    fill: var(--bg);
+    stroke: var(--muted);
+    stroke-width: 1.2;
+}
+
+.reading-map .tick .reach {
+    fill: transparent;
+    stroke: none;
+}
+
+.reading-map .tick path {
+    fill: none;
+    stroke: none;
+    stroke-width: 2;
+}
+
+.reading-map .tick:hover circle:not(.reach), .reading-map .tick:focus-visible circle:not(.reach) {
+    stroke: var(--link);
+    stroke-width: 2.2;
+}
+
+.reading-map .tick.on circle:not(.reach) {
+    fill: var(--link);
+    stroke: var(--link);
+}
+
+.reading-map .tick.on path {
+    stroke: var(--bg);
+}
+
+.reading-map .node.known rect {         /* known: filled and ticked; ready to read: a thick warm outline */
+    fill: var(--code-inline-bg);
+}
+
+.reading-map .node.ready rect {
+    stroke: var(--heading);
+    stroke-width: 3;
+}
+
+@media print {
+    p.progress-line, #today { display: none; }
 }

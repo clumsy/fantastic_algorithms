@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../growth.js"></script>
     <script src="../mathjax.js"></script>
   </head>
@@ -248,6 +249,7 @@ saGrowth();
 <p>A repeat is a common prefix of two suffixes. In sorted order, neighbours share at least as much as suffixes further apart, so looking at neighbours is enough.</p></details>
 <details class="recall"><summary>Why does Kasai's algorithm go through the suffixes in text order?</summary>
 <p>The next suffix in the text is the current one without its first letter, so it keeps all but one of the shared letters. Neighbours in sorted order have no such connection.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#suffix-array-or-suffix-automaton">Suffix automaton</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

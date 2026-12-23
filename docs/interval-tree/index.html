@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -191,6 +192,7 @@ itRandom(40); itGrowth();
 <p>If the query lies left of the centre, everything in the right subtree starts beyond the centre. None of it can reach back to the query.</p></details>
 <details class="recall"><summary>Why does every node keep two sorted lists of the same intervals?</summary>
 <p>Queries on the left stop at the first interval that starts too late, and queries on the right at the first that ends too early. Each needs its own order.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#segment-tree-or-interval-tree">Segment tree</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

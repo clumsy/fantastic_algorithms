@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site consistency checks: every relative link and image resolves, the index
 lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a complexity section with time and memory and
-a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet and the reading paths list every post, and no post links to the repository's code branches."""
+a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet, the reading paths and the which-algorithm questions list every post, and no post links to the repository's code branches."""
 import os
 import re
 import sys
@@ -38,7 +38,7 @@ for r, _, files in os.walk(DOCS):
 
 for slug in listed:
     s = open(os.path.join(DOCS, slug, "index.html")).read()
-    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../mathjax.js"></script>', "MathJax loader"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<script src="../formula.js"></script>', "formula script"), ('<h3 id="intuition">', "intuition section"), ('<h3 id="complexity">', "complexity section"), ('<li><strong>Time:</strong>', "time complexity"), ('<li><strong>Memory:</strong>', "memory complexity"), ("// BEGIN core", "core block")]:
+    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../mathjax.js"></script>', "MathJax loader"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<script src="../formula.js"></script>', "formula script"), ('<script src="../progress.js"></script>', "progress script"), ('<h3 id="recall">', "check-yourself section"), ('<h3 id="intuition">', "intuition section"), ('<h3 id="complexity">', "complexity section"), ('<li><strong>Time:</strong>', "time complexity"), ('<li><strong>Memory:</strong>', "memory complexity"), ("// BEGIN core", "core block")]:
         if needle not in s:
             problems.append(f"{slug}: missing {what}")
     if 'class="pager"' in s or "<!-- pager -->" in s:
@@ -60,8 +60,15 @@ else:
     drawn = set(re.findall(r'<a href="([^"/]+)/index.html"', open(paths).read()))
     if drawn != set(listed):
         problems.append(f"reading-paths.html does not show every post: {sorted(set(listed) ^ drawn)[:5]}")
-if 'href="reading-paths.html"' not in index:
-    problems.append("the index does not link to reading-paths.html")
+for page in ["reading-paths.html", "find.html", "review.html", "lookalikes.html"]:
+    if not os.path.exists(os.path.join(DOCS, page)):
+        problems.append(f"{page} is missing (run tools/pages.py)")
+    if f'href="{page}"' not in index:
+        problems.append(f"the index does not link to {page}")
+if os.path.exists(os.path.join(DOCS, "find.html")):
+    named = set(re.findall(r'<a href="([^"/]+)/index.html"', open(os.path.join(DOCS, "find.html")).read()))
+    if named != set(listed):
+        problems.append(f"find.html does not lead to every post: {sorted(set(listed) ^ named)[:5]}")
 
 for p in problems:
     print("FAIL", p)

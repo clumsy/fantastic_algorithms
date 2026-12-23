@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Daily Review - Fantastic Algorithms</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <script src="theme.js"></script>
+    <script src="mathjax.js"></script>
+    <script src="posts-data.js"></script>
+    <script src="recall-data.js"></script>
+    <script src="progress.js"></script>
+    <script src="review.js"></script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="index.html">← All posts</a></nav>
+      <div id="content">
+        <h1>Daily Review</h1>
+        <p>Five questions a day, from the posts you have read. What you knew comes back after a few days, then after a few weeks, and what you had forgotten comes back tomorrow. Remembering something just before it slips away is what makes it stay.</p>
+        <div id="review"><noscript><p>The review needs JavaScript.</p></noscript></div>
+        <div id="review-data" hidden>
+        <h3>Your progress</h3>
+        <p id="review-known"></p>
+        <p>It is kept in this browser and sent nowhere. Some browsers delete such data when you haven't visited a site for a while (Safari after a week), so save a copy now and then. You can also load it on another device.</p>
+        <p class="choices"><button type="button" id="save-progress">Save a copy</button> <label class="button">Load a copy<input type="file" id="load-progress" accept="application/json,.json"/></label> <button type="button" id="forget-progress">Forget everything</button></p>
+        <p id="review-message" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

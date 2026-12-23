@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -292,6 +293,7 @@ rsGen();
 <p>The result is always the same, so an attacker encrypts both words with your public key and compares. Padding adds randomness, and then every ciphertext is different.</p></details>
 <details class="recall"><summary>Someone multiplies your ciphertext by $2^e$. What do you decrypt?</summary>
 <p>Twice your message, because $2^e m^e = (2m)^e$. He has changed it without reading it. The check inside OAEP notices.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#diffie-hellman-or-rsa">Diffie-Hellman</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

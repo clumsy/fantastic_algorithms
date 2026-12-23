@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -253,6 +254,7 @@ many();
 <p>The result would be biased. For two numbers out of three, $\lbrace 1, 2 \rbrace$ would come up half of the time and the other two pairs a quarter each. Taking $j$ gives the newest number the extra chance it needs.</p></details>
 <details class="recall"><summary>The set is fair. Why isn't the order in which the numbers were added?</summary>
 <p>Late numbers can only be added late: $n$ is only ever added in the last step. The variant that inserts $j$ right after $t$ makes the order fair too.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#reservoir-sampling-or-floyd-s-sampling">Reservoir sampling</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

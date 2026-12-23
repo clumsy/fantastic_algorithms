@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -278,6 +279,7 @@ kmpRun(); kmpPlay(); kmpGrowth();
 <p>$0, 0, 0, 1, 2, 0$. After abcab the border ab has length $2$. The d doesn't continue it, and no shorter border does either.</p></details>
 <details class="recall"><summary>One letter of the text can cause several fallbacks. Why is the search still linear?</summary>
 <p>Every fallback lowers $k$ by at least one, and $k$ rises by at most one per letter. Over the whole text there can't be more fallbacks than letters.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#kmp-or-z-algorithm">Z-algorithm</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

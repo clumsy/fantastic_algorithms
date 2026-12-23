@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../player.js"></script>
     <script src="../mathjax.js"></script>
   </head>
@@ -251,6 +252,7 @@ search();
 <p>Every successful comparison moves the right edge $r$ forward, and $r$ never moves back or passes $n$. Every position also has at most one failed comparison. That makes at most $2n$.</p></details>
 <details class="recall"><summary>What does the separator do in the pattern search?</summary>
 <p>It stops every match at the length of the pattern, because it occurs in neither string. So $Z[i] = m$ means the pattern occurs there, and no value can be larger.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#kmp-or-z-algorithm">KMP</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../player.js"></script>
     <script src="../growth.js"></script>
     <script src="../mathjax.js"></script>
@@ -422,6 +423,7 @@ fenGrowth();
 <p>$t_3$, $t_4$, $t_8$ and $t_{16}$. Each step adds the lowest bit: $3 + 1 = 4$, $4 + 4 = 8$, $8 + 8 = 16$.</p></details>
 <details class="recall"><summary>Why does it give the sum of any range, but not the minimum?</summary>
 <p>A range sum is one prefix sum minus another. A minimum can't be subtracted: the smallest of the first ten and the smallest of the first five don't, in general, tell you the smallest of the five in between.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#prefix-sums-or-fenwick-tree">Prefix sums</a> and <a href="../lookalikes.html#fenwick-tree-or-segment-tree">Segment tree</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

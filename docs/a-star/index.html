@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -228,6 +229,7 @@ asNewGrid('wall');
 <p>It never overstates anything, so the result is right. But it gives no direction either: this is Dijkstra's algorithm.</p></details>
 <details class="recall"><summary>Diagonal steps are now allowed and cost $1$ as well. Can you keep the Manhattan distance?</summary>
 <p>No. A diagonal step covers two of its units at once, so it overstates the rest. The larger of the two differences is a safe estimate.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#dijkstra-or-a-star">Dijkstra</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

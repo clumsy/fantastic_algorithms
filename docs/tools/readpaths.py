@@ -5,7 +5,7 @@
 2. Under each post's title, writes "Read first" (its prerequisites, with what it needs from each) and "Leads
    to" (the posts that list it), between <!-- reading --> markers, replaced on every run.
 3. Writes reading-paths.html: one left-to-right drawing per group of connected posts, largest first, and the
-   list of posts that stand alone.
+   list of posts that stand alone. map.js adds the reader's own marks to it.
 """
 import html
 import os
@@ -231,6 +231,9 @@ page = f"""<!doctype html>
     <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <script src="theme.js"></script>
+    <script src="posts-data.js"></script>
+    <script src="progress.js"></script>
+    <script src="map.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -238,6 +241,7 @@ page = f"""<!doctype html>
       <div id="content">
         <h1>Reading Paths</h1>
         <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over a post to highlight everything to read before it and what it leads to, or over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
+        <p id="my-map" aria-live="polite"></p>
 {chr(10).join(sections)}
         <h3>Posts that stand alone</h3>
         <p>These posts need nothing else from this site.</p>

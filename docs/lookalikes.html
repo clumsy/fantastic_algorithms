@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Look-Alikes - Fantastic Algorithms</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <script src="theme.js"></script>
+    <script src="mathjax.js"></script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <nav class="home"><a href="index.html">← All posts</a></nav>
+      <div id="content">
+        <h1>Look-Alikes</h1>
+        <p>Some algorithms are easy to mix up, because they look the same or answer nearly the same question. For each pair there is one difference that decides which you need, when to take which, and a small case to try before you open the answer.</p>
+        <ul class="either-menu"><li>Networks: <a href="#dijkstra-or-prim">Dijkstra or Prim</a>, <a href="#dijkstra-or-bellman-ford">Dijkstra or Bellman-Ford</a>, <a href="#dijkstra-or-a-star">Dijkstra or A*</a>, <a href="#strong-components-or-biconnected-components">Strong components or Biconnected components</a>, <a href="#spanning-tree-or-spanning-arborescence">Spanning tree or Spanning arborescence</a>, <a href="#dinic-or-push-relabel">Dinic or Push-relabel</a>, <a href="#karger-or-stoer-wagner">Karger or Stoer-Wagner</a>, <a href="#stable-matching-or-hungarian">Stable matching or Hungarian</a></li><li>Keeping data: <a href="#prefix-sums-or-fenwick-tree">Prefix sums or Fenwick tree</a>, <a href="#fenwick-tree-or-segment-tree">Fenwick tree or Segment tree</a>, <a href="#segment-tree-or-interval-tree">Segment tree or Interval tree</a>, <a href="#avl-tree-or-treap">AVL tree or Treap</a>, <a href="#bloom-filter-or-xor-filter">Bloom filter or Xor filter</a></li><li>Text: <a href="#kmp-or-z-algorithm">KMP or Z-algorithm</a>, <a href="#suffix-array-or-suffix-automaton">Suffix array or Suffix automaton</a>, <a href="#huffman-or-arithmetic-coding">Huffman or Arithmetic coding</a></li><li>Streams and chance: <a href="#reservoir-sampling-or-floyd-s-sampling">Reservoir sampling or Floyd's sampling</a>, <a href="#count-min-or-count-sketch">Count-Min or Count Sketch</a>, <a href="#misra-gries-or-space-saving">Misra-Gries or Space-Saving</a>, <a href="#monte-carlo-or-low-discrepancy-points">Monte Carlo or Low-discrepancy points</a>, <a href="#bootstrap-or-conformal-prediction">Bootstrap or Conformal prediction</a></li><li>The best of many: <a href="#greedy-or-dynamic-programming">Greedy or Dynamic programming</a>, <a href="#convex-hull-trick-or-li-chao-tree">Convex hull trick or Li Chao tree</a>, <a href="#divide-and-conquer-dp-or-knuth-s-optimisation">Divide and conquer DP or Knuth's optimisation</a>, <a href="#sliding-window-or-monotonic-queue">Sliding window or Monotonic queue</a></li><li>Numbers, codes and machines: <a href="#bisection-or-newton">Bisection or Newton</a>, <a href="#fft-or-ntt">FFT or NTT</a>, <a href="#hamming-or-reed-solomon">Hamming or Reed-Solomon</a>, <a href="#diffie-hellman-or-rsa">Diffie-Hellman or RSA</a>, <a href="#raft-or-crdt">Raft or CRDT</a></li></ul>
+<h2>Networks</h2>
+<h3 id="dijkstra-or-prim">Dijkstra or Prim?</h3>
+<p>Both grow a tree from one place and always add the closest place outside it. The two loops differ in a single number.</p>
+<p class="remember">Dijkstra measures from the start, Prim from the nearest place already in the tree.</p>
+<div class="either"><div><p class="name">Take <a href="dijkstra/index.html">Dijkstra</a></p><p>You want the shortest way from one place to all others.</p></div><div><p class="name">Take <a href="minimum-spanning-tree/index.html">Prim</a></p><p>You want to connect all places with as little cable as possible, whatever the way from one to another.</p></div></div>
+<details class="recall"><summary>Three towns: $s$ and $a$ are $2$ apart, $a$ and $b$ are $2$ apart, and $s$ and $b$ are $3$ apart. Which roads does each of them take, starting at $s$?</summary>
+<p>Both begin with $s$ to $a$. Then Prim takes $a$ to $b$, because $2$ is less than $3$: $4$ in all, but from $s$ to $b$ it is $4$ as well. Dijkstra takes the direct road from $s$ to $b$, because $3$ is less than $2 + 2$. That makes $5$ in all, and $b$ is only $3$ away.</p></details>
+<h3 id="dijkstra-or-bellman-ford">Dijkstra or Bellman-Ford?</h3>
+<p>Both find the shortest ways from one place to all others, by improving a guess until nothing gets better.</p>
+<p class="remember">Dijkstra calls a place finished and never looks back. Bellman-Ford never calls anything finished.</p>
+<div class="either"><div><p class="name">Take <a href="dijkstra/index.html">Dijkstra</a></p><p>No step has a negative cost. It is much faster.</p></div><div><p class="name">Take <a href="bellman-ford/index.html">Bellman-Ford</a></p><p>Some steps have a negative cost, or you want to know whether going round in a circle pays.</p></div></div>
+<details class="recall"><summary>From $s$ it costs $2$ to $a$ and $3$ to $b$, and from $b$ to $a$ it costs $-2$. How far is it to $a$?</summary>
+<p>$1$, by way of $b$. Dijkstra finishes $a$ at $2$, before it has looked at $b$, and gets it wrong. Bellman-Ford corrects it.</p></details>
+<h3 id="dijkstra-or-a-star">Dijkstra or A*?</h3>
+<p>Both always continue from the most promising place, and both find the shortest way.</p>
+<p class="remember">A* also counts what is still to come. With no idea of that, it is Dijkstra.</p>
+<div class="either"><div><p class="name">Take <a href="dijkstra/index.html">Dijkstra</a></p><p>You want the way to every place, or you have no idea how far the goal is.</p></div><div><p class="name">Take <a href="a-star/index.html">A*</a></p><p>You have one goal and an estimate that is never too high, such as the straight line on a map.</p></div></div>
+<details class="recall"><summary>You are planning a drive from Munich to Hamburg. Which one looks at roads in Austria?</summary>
+<p>Dijkstra. Salzburg is closer to Munich than Hamburg is, so it comes first. A* sees that every road there leads away from the goal, and leaves most of them alone.</p></details>
+<h3 id="strong-components-or-biconnected-components">Strong components or Biconnected components?</h3>
+<p>Both are by Tarjan's method: one depth-first search and one number per place, how far back it can climb.</p>
+<p class="remember">Strong components are about one-way links, bridges and biconnected components about links that may break.</p>
+<div class="either"><div><p class="name">Take <a href="tarjan-scc/index.html">Strong components</a></p><p>Links have a direction, and you ask who can get to whom and back.</p></div><div><p class="name">Take <a href="biconnected-components/index.html">Biconnected components</a></p><p>Links work both ways, and you ask which single failure would split the network.</p></div></div>
+<details class="recall"><summary>Which one finds the streets that a town must not close, if everyone still has to get everywhere on foot?</summary>
+<p>The biconnected components, or rather the bridges that come with them. On foot, every street works in both directions.</p></details>
+<h3 id="spanning-tree-or-spanning-arborescence">Spanning tree or Spanning arborescence?</h3>
+<p>Both connect everything as cheaply as possible, without a single link too many.</p>
+<p class="remember">With one-way links, the cheapest link into a place may come from the wrong side.</p>
+<div class="either"><div><p class="name">Take <a href="minimum-spanning-tree/index.html">Spanning tree</a></p><p>Links work in both directions. Taking the cheapest one is then always safe.</p></div><div><p class="name">Take <a href="directed-mst/index.html">Spanning arborescence</a></p><p>Links go one way, and everything must be reached from one place.</p></div></div>
+<details class="recall"><summary>The link between $r$ and $b$ costs $1$, but runs only from $b$ to $r$. Can you use it to reach $b$ from $r$?</summary>
+<p>No. Kruskal would take it first and be content. The directed algorithm asks for each place what the cheapest link <em>into</em> it is.</p></details>
+<h3 id="dinic-or-push-relabel">Dinic or Push-relabel?</h3>
+<p>Both find the largest flow from one place to another, and with it the smallest cut.</p>
+<p class="remember">Dinic sends whole paths from start to end. Push-relabel floods the network and lets every place pass on what it has too much of.</p>
+<div class="either"><div><p class="name">Take <a href="dinic/index.html">Dinic</a></p><p>The usual choice, and very fast when every link carries just one unit, as in matching.</p></div><div><p class="name">Take <a href="push-relabel/index.html">Push-relabel</a></p><p>The network is dense, with links between most pairs.</p></div></div>
+<details class="recall"><summary>You stop both halfway. Which one already shows a flow that you could use?</summary>
+<p>Dinic. Everything it has sent has arrived. In push-relabel, some places still hold more than they have passed on.</p></details>
+<h3 id="karger-or-stoer-wagner">Karger or Stoer-Wagner?</h3>
+<p>Both look for the lightest cut of the whole network by merging places until two are left.</p>
+<p class="remember">Karger merges at random and has to try again and again. Stoer-Wagner merges in a fixed order and is right the first time.</p>
+<div class="either"><div><p class="name">Take <a href="karger-min-cut/index.html">Karger</a></p><p>You want the shortest program, or all the smallest cuts.</p></div><div><p class="name">Take <a href="stoer-wagner/index.html">Stoer-Wagner</a></p><p>You want the answer for certain, on a network of moderate size.</p></div></div>
+<details class="recall"><summary>One run of each has ended with a cut of $5$ links. Do you know the answer?</summary>
+<p>From Stoer-Wagner, yes. From Karger you know only that the smallest cut has at most $5$ links.</p></details>
+<h3 id="stable-matching-or-hungarian">Stable matching or Hungarian?</h3>
+<p>Both pair two sides, such as people and jobs, so that the result is the best in some sense.</p>
+<p class="remember">A stable matching leaves no two who would rather have each other. The Hungarian algorithm makes the total as large as possible, whatever anyone wants.</p>
+<div class="either"><div><p class="name">Take <a href="gale-shapley/index.html">Stable matching</a></p><p>Everyone decides for themselves and could walk away.</p></div><div><p class="name">Take <a href="hungarian/index.html">Hungarian</a></p><p>One person decides for all, and only the total counts.</p></div></div>
+<details class="recall"><summary>$A$ is worth $10$ in job $X$ and $9$ in $Y$, and $B$ is worth $9$ in $X$ and $1$ in $Y$. Everyone prefers the larger number. What do the two choose?</summary>
+<p>The stable matching gives $X$ to $A$, since both want that most, and leaves $Y$ for $B$: $11$ in all. The Hungarian algorithm swaps them and gets $18$.</p></details>
+<h2>Keeping data</h2>
+<h3 id="prefix-sums-or-fenwick-tree">Prefix sums or Fenwick tree?</h3>
+<p>Both give the sum of any stretch as the difference of two totals.</p>
+<p class="remember">Prefix sums are for data that stays as it is. A Fenwick tree is for data that changes.</p>
+<div class="either"><div><p class="name">Take <a href="prefix-sums/index.html">Prefix sums</a></p><p>The values are fixed. A sum is one subtraction.</p></div><div><p class="name">Take <a href="fenwick-tree/index.html">Fenwick tree</a></p><p>Values change between the questions. Changing and asking both take about $\log_2 n$ steps.</p></div></div>
+<details class="recall"><summary>A shop asks for the sales between two days, once a minute, and corrects an old day once a year. What do you take?</summary>
+<p>Prefix sums. Once a year you add up everything again, and that costs less than making every question slower.</p></details>
+<h3 id="fenwick-tree-or-segment-tree">Fenwick tree or Segment tree?</h3>
+<p>Both answer questions about stretches of a row whose values change, in about $\log_2 n$ steps.</p>
+<p class="remember">A Fenwick tree has to subtract. A segment tree only has to combine.</p>
+<div class="either"><div><p class="name">Take <a href="fenwick-tree/index.html">Fenwick tree</a></p><p>Sums, or anything else that can be undone. It is one array and a few lines.</p></div><div><p class="name">Take <a href="segment-tree/index.html">Segment tree</a></p><p>Minimum, maximum, or changing a whole stretch at once.</p></div></div>
+<details class="recall"><summary>You want the largest value between places $3$ and $7$, and the values change. Which one?</summary>
+<p>The segment tree. From the largest value of the first seven you can't take away the first two.</p></details>
+<h3 id="segment-tree-or-interval-tree">Segment tree or Interval tree?</h3>
+<p>Both are trees over a line, and both names are about stretches of it.</p>
+<p class="remember">In a segment tree you ask about a stretch of values. In an interval tree the stretches themselves are the data.</p>
+<div class="either"><div><p class="name">Take <a href="segment-tree/index.html">Segment tree</a></p><p>You have a row of numbers and want the sum or the largest from here to there.</p></div><div><p class="name">Take <a href="interval-tree/index.html">Interval tree</a></p><p>You have many stretches, such as appointments, and want all that contain a given moment.</p></div></div>
+<details class="recall"><summary>Which meetings are going on at $11$ o'clock?</summary>
+<p>The interval tree. The meetings are stored, each with its beginning and its end.</p></details>
+<h3 id="avl-tree-or-treap">AVL tree or Treap?</h3>
+<p>Both keep a sorted set in a tree that stays short, so that searching is fast.</p>
+<p class="remember">An AVL tree is balanced by a rule, a treap by chance.</p>
+<div class="either"><div><p class="name">Take <a href="avl-tree/index.html">AVL tree</a></p><p>No single search may be slow, not even with bad luck.</p></div><div><p class="name">Take <a href="treap/index.html">Treap</a></p><p>You want to cut the set in two and join it again, or write as little code as possible.</p></div></div>
+<details class="recall"><summary>Somebody adds the numbers from $1$ to $100{,}000$ in order. Which of the two turns into a long chain?</summary>
+<p>Neither. The AVL tree turns itself back after each one. The treap doesn't care about the order, because its shape depends only on the random priorities.</p></details>
+<h3 id="bloom-filter-or-xor-filter">Bloom filter or Xor filter?</h3>
+<p>Both say "certainly not" or "probably" in a few bits per entry, and are never wrong about "certainly not".</p>
+<p class="remember">A Bloom filter can take in new entries at any time. An xor filter is built once and is smaller.</p>
+<div class="either"><div><p class="name">Take <a href="bloom-filter/index.html">Bloom filter</a></p><p>Entries keep arriving.</p></div><div><p class="name">Take <a href="xor-filter/index.html">Xor filter</a></p><p>The list is finished before you begin. It needs about $15\%$ less space, and each question reads just three places.</p></div></div>
+<details class="recall"><summary>A browser gets a list of dangerous addresses once a day. Which one?</summary>
+<p>The xor filter. A new list means a new filter, and nothing is added in between.</p></details>
+<h2>Text</h2>
+<h3 id="kmp-or-z-algorithm">KMP or Z-algorithm?</h3>
+<p>Both find a word in a text in one pass, by first comparing the word with its own beginning.</p>
+<p class="remember">KMP asks at each place how much of the beginning <em>ends</em> here. The Z-algorithm asks how much of it <em>starts</em> here.</p>
+<div class="either"><div><p class="name">Take <a href="kmp/index.html">KMP</a></p><p>The text comes letter by letter and you can't go back.</p></div><div><p class="name">Take <a href="z-algorithm/index.html">Z-algorithm</a></p><p>The whole text is there. Many find it easier to write from memory.</p></div></div>
+<details class="recall"><summary>The word is <code>aabaaab</code>. What do the two say about the fifth letter?</summary>
+<p>KMP says $2$: <code>aa</code> ends there, and the word begins with it. The Z-algorithm says $3$: <code>aab</code> starts there, and the word begins with that too.</p></details>
+<h3 id="suffix-array-or-suffix-automaton">Suffix array or Suffix automaton?</h3>
+<p>Both prepare a text so that any word can be found in it without reading the text again.</p>
+<p class="remember">The array sorts the endings of a finished text. The automaton grows with every letter.</p>
+<div class="either"><div><p class="name">Take <a href="suffix-array/index.html">Suffix array</a></p><p>The text is fixed. It is one list of numbers, and small.</p></div><div><p class="name">Take <a href="suffix-automaton/index.html">Suffix automaton</a></p><p>The text keeps growing, or you ask how many different pieces it has.</p></div></div>
+<details class="recall"><summary>You have a whole genome, and it won't change. Which one?</summary>
+<p>The suffix array. One number per letter is a great advantage when there are three thousand million of them.</p></details>
+<h3 id="huffman-or-arithmetic-coding">Huffman or Arithmetic coding?</h3>
+<p>Both give frequent symbols less room than rare ones.</p>
+<p class="remember">Huffman pays in whole bits. Arithmetic coding also pays in fractions of a bit.</p>
+<div class="either"><div><p class="name">Take <a href="huffman-coding/index.html">Huffman</a></p><p>No symbol is very frequent, and reading should be as simple as possible.</p></div><div><p class="name">Take <a href="arithmetic-coding/index.html">Arithmetic coding</a></p><p>One symbol is far more frequent than the others, or the frequencies change on the way.</p></div></div>
+<details class="recall"><summary>A sensor says "all is well" $95$ times out of $100$. How long do $1{,}000$ reports become?</summary>
+<p>With Huffman $1{,}000$ bits, because no report can be shorter than one. With arithmetic coding about $290$.</p></details>
+<h2>Streams and chance</h2>
+<h3 id="reservoir-sampling-or-floyd-s-sampling">Reservoir sampling or Floyd's sampling?</h3>
+<p>Both pick $k$ things out of many, so that each selection is equally likely.</p>
+<p class="remember">The reservoir doesn't need to know how many there are. Floyd needs to know, and then looks only at the $k$ it takes.</p>
+<div class="either"><div><p class="name">Take <a href="reservoir-sampling/index.html">Reservoir sampling</a></p><p>They come one after another, and nobody knows when it ends.</p></div><div><p class="name">Take <a href="floyd-sampling/index.html">Floyd's sampling</a></p><p>You know how many there are, and can reach each of them directly.</p></div></div>
+<details class="recall"><summary>Ten random pages out of a book with $800$?</summary>
+<p>Floyd's. Ten random numbers and you are done. The reservoir would turn over all $800$ pages.</p></details>
+<h3 id="count-min-or-count-sketch">Count-Min or Count Sketch?</h3>
+<p>Both estimate how often something occurred from a small table of counters, with the same few hash functions.</p>
+<p class="remember">Count-Min only ever adds, so it is never too low. Count Sketch adds and subtracts, so its errors cancel on average.</p>
+<div class="either"><div><p class="name">Take <a href="count-min/index.html">Count-Min</a></p><p>Too high is harmless, but too low is not.</p></div><div><p class="name">Take <a href="count-sketch/index.html">Count Sketch</a></p><p>The estimate should be right on average and not always a little too high, or things are also taken back.</p></div></div>
+<details class="recall"><summary>Somebody may send $100$ messages a day, and you want to stop everyone who sends more. Which one never lets anybody slip through?</summary>
+<p>Count-Min. It never counts too few. In rare cases it stops somebody who has sent less.</p></details>
+<h3 id="misra-gries-or-space-saving">Misra-Gries or Space-Saving?</h3>
+<p>Both find the most frequent things with only $k$ counters.</p>
+<p class="remember">When all counters are taken, Misra-Gries lowers them all. Space-Saving gives the smallest one to the newcomer.</p>
+<div class="either"><div><p class="name">Take <a href="majority-vote/index.html">Misra-Gries</a></p><p>You want counts that are never too high.</p></div><div><p class="name">Take <a href="space-saving/index.html">Space-Saving</a></p><p>You want counts that are never too low, and a list of the top ten.</p></div></div>
+<details class="recall"><summary>There are two counters, and <code>a a b a c</code> comes along. What do they show at the end?</summary>
+<p>Misra-Gries: $a$ has $2$, although it came three times. Space-Saving: $a$ has $3$ and $c$ has $2$, although $c$ came only once.</p></details>
+<h3 id="monte-carlo-or-low-discrepancy-points">Monte Carlo or Low-discrepancy points?</h3>
+<p>Both estimate an average by trying many points.</p>
+<p class="remember">Random points leave gaps and form clumps. Low-discrepancy points fill the gaps on purpose.</p>
+<div class="either"><div><p class="name">Take <a href="monte-carlo/index.html">Monte Carlo</a></p><p>There are very many variables, or you want to know how large the error may be.</p></div><div><p class="name">Take <a href="low-discrepancy/index.html">Low-discrepancy points</a></p><p>There are few variables and the function is smooth. The error falls almost like $1/n$ and not like $1/\sqrt n$.</p></div></div>
+<details class="recall"><summary>You need one more correct digit. How many more points does that take?</summary>
+<p>A hundred times as many random ones, but only a little more than ten times as many of the others.</p></details>
+<h3 id="bootstrap-or-conformal-prediction">Bootstrap or Conformal prediction?</h3>
+<p>Both turn data into a range, without assuming anything about its distribution.</p>
+<p class="remember">The bootstrap gives a range for a figure about all of them. Conformal prediction gives one for the next single case.</p>
+<div class="either"><div><p class="name">Take <a href="bootstrap/index.html">Bootstrap</a></p><p>How far off could this median be?</p></div><div><p class="name">Take <a href="conformal-prediction/index.html">Conformal prediction</a></p><p>Between which values will the next one lie?</p></div></div>
+<details class="recall"><summary>You know how long $1{,}000$ people waited. Which range is wider, that for the average or that for the next person?</summary>
+<p>The one for the next person. With more data the average gets more and more certain, but people stay as different as they are.</p></details>
+<h2>The best of many</h2>
+<h3 id="greedy-or-dynamic-programming">Greedy or Dynamic programming?</h3>
+<p>Both put a solution together step by step.</p>
+<p class="remember">Greedy decides once and never looks back. Dynamic programming keeps the best result for every situation it could still need.</p>
+<div class="either"><div><p class="name">Take <a href="greedy-exchange/index.html">Greedy</a></p><p>You can show that swapping towards the greedy choice never makes things worse.</p></div><div><p class="name">Take <a href="dynamic-programming/index.html">Dynamic programming</a></p><p>A choice that looks good now can hurt later.</p></div></div>
+<details class="recall"><summary>Pay $6$ with coins of $1$, $3$ and $4$, using as few as possible.</summary>
+<p>Greedy takes $4 + 1 + 1$, three coins. Dynamic programming finds $3 + 3$.</p></details>
+<h3 id="convex-hull-trick-or-li-chao-tree">Convex hull trick or Li Chao tree?</h3>
+<p>Both keep many straight lines and say which one is the lowest at a given place.</p>
+<p class="remember">The convex hull trick wants the lines sorted by slope. The Li Chao tree takes them in any order.</p>
+<div class="either"><div><p class="name">Take <a href="convex-hull-trick/index.html">Convex hull trick</a></p><p>The slopes only rise or only fall, as in many dynamic programs. It is a simple stack.</p></div><div><p class="name">Take <a href="li-chao-tree/index.html">Li Chao tree</a></p><p>Lines come in any order, or hold only on a part of the range.</p></div></div>
+<details class="recall"><summary>The slopes arrive as $3$, $-1$, $5$. Which one?</summary>
+<p>The Li Chao tree. The $5$ would belong at one end of the list and the $-1$ at the other.</p></details>
+<h3 id="divide-and-conquer-dp-or-knuth-s-optimisation">Divide and conquer DP or Knuth's optimisation?</h3>
+<p>Both speed up a dynamic program by knowing that the best cut moves only one way.</p>
+<p class="remember">The first cuts a row into $k$ groups. The second keeps splitting an interval in two.</p>
+<div class="either"><div><p class="name">Take <a href="divide-and-conquer-dp/index.html">Divide and conquer DP</a></p><p>The row is cut into groups that stand one after another.</p></div><div><p class="name">Take <a href="knuth-optimization/index.html">Knuth's optimisation</a></p><p>The result for a stretch comes from the best split into two smaller stretches.</p></div></div>
+<details class="recall"><summary>Stones lie in a row, and you may only merge neighbours. In which order is it cheapest?</summary>
+<p>Knuth's. The last merge splits the row into a left and a right part, and each of them is the same problem again.</p></details>
+<h3 id="sliding-window-or-monotonic-queue">Sliding window or Monotonic queue?</h3>
+<p>In both, two ends move to the right and never back.</p>
+<p class="remember">A sliding window looks for the best stretch. A monotonic queue knows the largest value in a stretch whose length is given.</p>
+<div class="either"><div><p class="name">Take <a href="sliding-window/index.html">Sliding window</a></p><p>The question is how long the stretch may be.</p></div><div><p class="name">Take <a href="monotonic-queue/index.html">Monotonic queue</a></p><p>The length is fixed, and you want the maximum or minimum inside.</p></div></div>
+<details class="recall"><summary><code>abaccab</code>: how long is the longest stretch with at most two different letters?</summary>
+<p>$4$, <code>acca</code>. The length is what you are looking for, so it is a case for the sliding window.</p></details>
+<h2>Numbers, codes and machines</h2>
+<h3 id="bisection-or-newton">Bisection or Newton?</h3>
+<p>Both close in on the place where a function is zero.</p>
+<p class="remember">Bisection asks only for the sign and always arrives. Newton also uses the slope, and is much faster if you start close enough.</p>
+<div class="either"><div><p class="name">Take <a href="binary-search/index.html">Bisection</a></p><p>You know two places with different signs, and nothing may go wrong.</p></div><div><p class="name">Take <a href="newtons-method/index.html">Newton</a></p><p>You have a good guess and can calculate the slope.</p></div></div>
+<details class="recall"><summary>The square root of $2$ to twelve digits. How many steps does each of them take?</summary>
+<p>Bisection about $40$, starting from $1$ and $2$. Newton $3$, starting from $1.5$.</p></details>
+<h3 id="fft-or-ntt">FFT or NTT?</h3>
+<p>It is the same algorithm. Only the circle is different on which it calculates.</p>
+<p class="remember">The FFT calculates with complex numbers and rounds. The NTT calculates with remainders and is exact.</p>
+<div class="either"><div><p class="name">Take <a href="fft/index.html">FFT</a></p><p>Sound, images and measurements, where the last digit doesn't matter.</p></div><div><p class="name">Take <a href="number-theoretic-transform/index.html">NTT</a></p><p>Whole numbers, where every digit must be right.</p></div></div>
+<details class="recall"><summary>Which frequencies are in this recording?</summary>
+<p>The FFT. The numbers of the NTT are exact, but they don't stand for any frequency.</p></details>
+<h3 id="hamming-or-reed-solomon">Hamming or Reed-Solomon?</h3>
+<p>Both add a little extra so that mistakes can be found and put right.</p>
+<p class="remember">Hamming repairs one bit. Reed-Solomon repairs whole bytes.</p>
+<div class="either"><div><p class="name">Take <a href="hamming-codes/index.html">Hamming</a></p><p>Mistakes are rare and come alone, as in memory.</p></div><div><p class="name">Take <a href="reed-solomon/index.html">Reed-Solomon</a></p><p>Mistakes come in groups, such as a scratch on a disc.</p></div></div>
+<details class="recall"><summary>Eight bits in a row are wrong. What happens?</summary>
+<p>A Hamming code can't repair that. For Reed-Solomon it is one wrong byte, or two if it lies across a border.</p></details>
+<h3 id="diffie-hellman-or-rsa">Diffie-Hellman or RSA?</h3>
+<p>Both are about secrets between people who have never met, and both raise numbers to powers.</p>
+<p class="remember">With Diffie-Hellman both sides make a new secret together. With RSA one side sends something that only the other can open.</p>
+<div class="either"><div><p class="name">Take <a href="diffie-hellman/index.html">Diffie-Hellman</a></p><p>Two sides are talking right now and need a key.</p></div><div><p class="name">Take <a href="rsa/index.html">RSA</a></p><p>You want to sign something, or send a secret to someone who isn't there at the moment.</p></div></div>
+<details class="recall"><summary>Somebody steals your private RSA key next year. Can they read what was sent to you today?</summary>
+<p>Yes, everything that was encrypted for this key. With Diffie-Hellman and a new secret every time, the old secrets have long been thrown away.</p></details>
+<h3 id="raft-or-crdt">Raft or CRDT?</h3>
+<p>Both keep the same data on several machines.</p>
+<p class="remember">Raft makes sure there is one order for everything. CRDTs make sure the order doesn't matter.</p>
+<div class="either"><div><p class="name">Take <a href="raft/index.html">Raft</a></p><p>There must be only one answer, for example who got the last seat.</p></div><div><p class="name">Take <a href="crdts/index.html">CRDT</a></p><p>Everyone should be able to go on working, even without a connection.</p></div></div>
+<details class="recall"><summary>The connection breaks, with two machines on one side and three on the other. Who can still write?</summary>
+<p>With Raft only the three. With CRDTs everyone, and later it all fits together again.</p></details>
+      </div>
+    </div>
+  </body>
+</html>

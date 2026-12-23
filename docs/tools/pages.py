@@ -9,7 +9,8 @@
    margin.py writes the margin cues (from cues.py) into each post;
    formulas.py marks the named formulas in the prose (formula.js shows them on a click);
 3. nav.py adds the scripts and icons;
-4. cheatsheet.py writes complexity.html.
+4. cheatsheet.py writes complexity.html, finder.py find.html (yes-or-no questions that lead to a post), lookalikes.py
+   lookalikes.html (pairs that are easily mixed up) and review.py review.html with its data (posts-data.js, recall-data.js).
 
 Posts without a script in pages/ are edited in place: their index.html is the source.
 Usage: python3 docs/tools/pages.py [post ...]   (default: every scripted post)
@@ -35,5 +36,5 @@ subprocess.run([sys.executable, os.path.join(TOOLS, "index.py")], check=True, en
 for s in scripts:
     subprocess.run([sys.executable, os.path.join(PAGES, s)], check=True, env=env)
 print(f"pages: {len(scripts)} posts regenerated")
-for tool in ["sections.py", "crosslinks.py", "readpaths.py", "margin.py", "formulas.py", "nav.py", "cheatsheet.py"]:
+for tool in ["sections.py", "crosslinks.py", "readpaths.py", "margin.py", "formulas.py", "nav.py", "cheatsheet.py", "finder.py", "lookalikes.py", "review.py"]:
     subprocess.run([sys.executable, os.path.join(TOOLS, tool)], check=True, env=env)

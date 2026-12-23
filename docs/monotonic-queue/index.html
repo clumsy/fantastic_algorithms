@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -269,6 +270,7 @@ mqRandom(); mqGrowth();
 <p>Every value is thrown out at most once. A thousand can only go at one stroke if a thousand came in before.</p></details>
 <details class="recall"><summary>Why doesn't this work for the sum of a window?</summary>
 <p>No value becomes useless, since each one counts until it leaves. For a sum, add the new value and subtract the old one. For a gcd, where nothing can be subtracted, use the two stacks.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#sliding-window-or-monotonic-queue">Sliding window</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

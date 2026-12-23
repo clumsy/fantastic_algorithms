@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -229,6 +230,7 @@ hmEncode(); hmFlip(4);
 <p>The XOR of their two places names a third, innocent place, and the decoder flips that one too. An extra parity bit over everything notices that the number of errors was even.</p></details>
 <details class="recall"><summary>How many check bits does a block of $120$ data bits need?</summary>
 <p>Seven. Seven bits have $128$ values. Zero says that nothing is wrong, and the other $127$ each name a place, just enough for $120 + 7 = 127$.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#hamming-or-reed-solomon">Reed-Solomon</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

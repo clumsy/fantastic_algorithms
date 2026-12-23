@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -274,6 +275,7 @@ threshold();
 <p>Its three cells XOR to some value that has nothing to do with it. With $8$-bit fingerprints that value equals the key's own fingerprint one time in $256$.</p></details>
 <details class="recall"><summary>Why can't you add one more key later?</summary>
 <p>Its three cells may all be part of other keys' equations already, and changing any of them would break those. The filter has to be built again.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#bloom-filter-or-xor-filter">Bloom filter</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -14,6 +14,8 @@
       setTimeout(function () { document.documentElement.classList.add('mj-ready'); }, 4000);   // without MathJax, show the TeX
     </script>
     <script src="mathjax.js"></script>
+    <script src="posts-data.js"></script>
+    <script src="progress.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -21,7 +23,8 @@
       <div id="content">
         <h1>Fantastic Algorithms</h1>
         <p>Short, illustrated posts on algorithms and data structures, each with a demo you can run in the page.</p>
-        <p><a href="#" id="random-post">Random post →</a> · <a href="complexity.html">Complexity cheat sheet →</a> · <a href="reading-paths.html">Reading paths →</a></p>
+        <p class="site-links"><a href="find.html">Which algorithm do I need? →</a> · <a href="review.html">Daily review →</a> · <a href="reading-paths.html">Reading paths →</a> · <a href="lookalikes.html">Look-alikes →</a> · <a href="complexity.html">Complexity cheat sheet →</a> · <a href="#" id="random-post">Random post →</a></p>
+        <p id="today" hidden></p>
         <div id="filter">
           <input type="search" id="search" placeholder="Search the posts" aria-label="Search the posts" autocomplete="off" />
           <p class="tag-filter"><a href="#" data-tag="" class="current">all</a> <a href="#tag=combinatorics" data-tag="combinatorics" title="33 posts">combinatorics</a> <a href="#tag=cryptography" data-tag="cryptography" title="17 posts">cryptography</a> <a href="#tag=data-structures" data-tag="data-structures" title="46 posts">data structures</a> <a href="#tag=distributed-systems" data-tag="distributed-systems" title="3 posts">distributed systems</a> <a href="#tag=dynamic-programming" data-tag="dynamic-programming" title="24 posts">dynamic programming</a> <a href="#tag=geometry" data-tag="geometry" title="38 posts">geometry</a> <a href="#tag=graphs" data-tag="graphs" title="58 posts">graphs</a> <a href="#tag=hashing" data-tag="hashing" title="17 posts">hashing</a> <a href="#tag=logic" data-tag="logic" title="3 posts">logic</a> <a href="#tag=numeric" data-tag="numeric" title="65 posts">numeric</a> <a href="#tag=randomized" data-tag="randomized" title="38 posts">randomized</a> <a href="#tag=sampling" data-tag="sampling" title="21 posts">sampling</a> <a href="#tag=sorting-and-searching" data-tag="sorting-and-searching" title="18 posts">sorting and searching</a> <a href="#tag=streaming" data-tag="streaming" title="14 posts">streaming</a> <a href="#tag=strings" data-tag="strings" title="28 posts">strings</a> <a href="#tag=transforms" data-tag="transforms" title="6 posts">transforms</a></p>

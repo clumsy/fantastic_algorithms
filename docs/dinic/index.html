@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -273,6 +274,7 @@ dnRun();
 <p>After a phase, every route of the old length has a full pipe. The only new edges are reverse ones, and they lead back to an earlier layer, so they can't make a route that is just as short.</p></details>
 <details class="recall"><summary>How can you prove that no larger flow is possible?</summary>
 <p>Take everything still reachable from $s$. Every pipe leading out of that set is full, and all water has to pass through those pipes. Their total capacity is the flow you have.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#dinic-or-push-relabel">Push-relabel</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

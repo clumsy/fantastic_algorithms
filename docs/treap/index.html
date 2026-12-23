@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -270,6 +271,7 @@ render('the treap from the figures');
 <p>The highest priority has to be the root. That decides which keys go left and which go right, and the same argument then applies to each side.</p></details>
 <details class="recall"><summary>What does an AVL tree promise that a treap doesn't?</summary>
 <p>A height of $O(\log n)$ every time. A treap's height is logarithmic in expectation, so an unlucky draw of priorities can make it taller.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#avl-tree-or-treap">AVL tree</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

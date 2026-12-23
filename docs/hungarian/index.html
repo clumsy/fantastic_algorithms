@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -237,6 +238,7 @@ solve();
 <p>In the reduced matrix no cost is negative and all the chosen cells are $0$. No assignment can total less than $0$ there, and the reduced matrix ranks the assignments in the same order as the original.</p></details>
 <details class="recall"><summary>The search runs out of zeros before it reaches a free column. What now?</summary>
 <p>Shift the potentials by the smallest reduced cost that leads out of the explored part. The zeros inside stay, a new one appears at the edge, and the search goes on.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#stable-matching-or-hungarian">Stable matching</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -277,6 +278,7 @@ bfRun(); bfArb();
 <p>Without such a cycle, everything is final after $V - 1$ rounds. If something still gets smaller, the way there has at least $V$ edges, so it visits a place twice, and going round paid off.</p></details>
 <details class="recall"><summary>Dijkstra is faster. When do you use this one anyway?</summary>
 <p>When weights can be negative. Dijkstra declares a place finished, and a later negative edge would prove it wrong. Bellman-Ford never declares anything finished.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#dijkstra-or-bellman-ford">Dijkstra</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

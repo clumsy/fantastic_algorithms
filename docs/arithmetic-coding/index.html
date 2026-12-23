@@ -13,6 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
+    <script src="../progress.js"></script>
     <script src="../mathjax.js"></script>
   </head>
   <body>
@@ -336,6 +337,7 @@ acRun(); acCoin();
 <p>$b, a, c$. $0.762$ lies in $b$'s slice $[0.6, 0.9)$, there in the first part, which is $a$'s, and there in the last tenth, which is $c$'s. And $0.3 \cdot 0.6 \cdot 0.1 = 0.018$.</p></details>
 <details class="recall"><summary>How does the decoder know the probabilities if nobody sends them?</summary>
 <p>Both sides start with the same counts and update them after each symbol in the same way. The decoder has seen the same symbols, so its counts are the same.</p></details>
+<p class="alike">Easily mixed up with <a href="../lookalikes.html#huffman-or-arithmetic-coding">Huffman</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

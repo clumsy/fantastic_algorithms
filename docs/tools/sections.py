@@ -3,7 +3,8 @@
 - Intuition, right after the Introduction, from intuition.py
 - Complexity, time and memory, right before the Demo, from complexity.py,
   with the one-line bounds for the cheat sheet in data attributes
-- Check Yourself, right before Further Reading, from recall.py, for the posts it lists
+- Check Yourself, right before Further Reading, from recall.py, for the posts it lists, with links to
+  the look-alikes page (lookalikes.py) from the posts that are easily mixed up with another
 
 Idempotent: an existing section is replaced, so the texts here are the source.
 """
@@ -18,6 +19,7 @@ sys.path.insert(0, TOOLS)
 from intuition import TEXT as INTUITION            # noqa: E402
 from complexity import TEXT as COMPLEXITY, SHORT   # noqa: E402
 from recall import RECALL                          # noqa: E402
+from lookalikes import links                       # noqa: E402
 
 index = open(os.path.join(DOCS, "index.html")).read()
 slugs = re.findall(r'<li><a href="([^"/]+)/index.html">', index)
@@ -72,7 +74,11 @@ for slug in slugs:
     if slug in RECALL:
         line, questions = RECALL[slug]
         block = f'<h3 id="recall">Check Yourself</h3>\n<p class="remember">{html.escape(line, quote=False)}</p>\n' + ''.join(
-            f'<details class="recall"><summary>{html.escape(q, quote=False)}</summary>\n<p>{html.escape(a, quote=False)}</p></details>\n' for q, a in questions) + '\n'
+            f'<details class="recall"><summary>{html.escape(q, quote=False)}</summary>\n<p>{html.escape(a, quote=False)}</p></details>\n' for q, a in questions)
+        alike = [f'<a href="../{to}">{html.escape(name, quote=False)}</a>' for name, to in links(slug)]
+        if alike:
+            block += '<p class="alike">Easily mixed up with ' + (", ".join(alike[:-1]) + " and " if len(alike) > 1 else "") + alike[-1] + ".</p>\n"
+        block += '\n'
         i = h.index('<h3 id="further-reading">')
         h = h[:i] + block + h[i:]
 
