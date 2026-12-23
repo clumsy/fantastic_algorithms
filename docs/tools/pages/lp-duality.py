@@ -2,17 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A workshop makes $x$ chairs and $y$ tables and earns $3x + 2y$. The rules are
+$x + y \le 4$ and $x \le 3$. Somebody says that more than $11$ is impossible. How can he be so
+sure? He takes the first rule twice, adds the second, and there it is:
+$3x + 2y \le 8 + 3 = 11$. No solver, no trust, just one addition.</p>
 <p>This post describes linear programming duality: every linear program
 comes with a twin, its <em>dual</em>, whose solutions are upper bounds on
 the original's and whose best value is exactly the original's optimum. A
 solution of the dual is a <em>certificate</em>. Anyone can check with one
 multiplication per entry that it proves the answer optimal, without
-trusting the solver. John von Neumann saw the idea in 1947 in a
+trusting the solver.</p>
+<p>John von Neumann saw the idea in 1947 in a
 conversation with George Dantzig, who had just invented <a href="../simplex/index.html">Simplex Method</a>, and Gale, Kuhn and
-Tucker published the proof in 1951. Many algorithms on this site are
-duality in disguise. the potentials of <a href="../hungarian/index.html">Hungarian Algorithm</a>, the prices of <a href="../auction-algorithm/index.html">Bertsekas' Auction Algorithm</a> and the vertex and blossom prices of
+Tucker published the proof in 1951.</p>
+<p>Many algorithms on this site are
+duality in disguise. The potentials of <a href="../hungarian/index.html">Hungarian Algorithm</a>, the prices of <a href="../auction-algorithm/index.html">Bertsekas' Auction Algorithm</a> and the vertex and blossom prices of
 <a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a> are dual
-solutions, and <a href="../multiplicative-weights/index.html">Multiplicative Weights</a> solves zero-sum games, whose minimax theorem is duality. I like
+solutions, and <a href="../multiplicative-weights/index.html">Multiplicative Weights</a> solves zero-sum games, whose minimax theorem is duality.</p>
+<p>I like
 it because it turns "no better solution exists" into something you can
 write down.</p>
 
@@ -39,7 +46,8 @@ $x$ and $y$,
 $c^\top x \le (A^\top y)^\top x = y^\top (Ax) \le y^\top b$. Every dual
 solution bounds every primal one. So if a feasible pair has equal values,
 both are optimal, and if the primal is unbounded, the dual has no
-solution at all. <em>Strong duality</em> says the bound is tight: when
+solution at all.</p>
+<p><em>Strong duality</em> says the bound is tight: when
 either program has an optimum, so does the other, with the same value.
 The simplex method proves it. When it stops, the final objective row
 holds a dual solution with the same value, so solving one program solves

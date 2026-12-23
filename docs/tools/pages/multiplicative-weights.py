@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Ten friends give you a tip every morning: rain or no rain. You don't know
+who is any good. So trust them all equally at first, and whenever one is
+wrong, trust that one a little less. After a year you will have done almost as
+well as if you had listened to the best of them from the start.</p>
 <p>This post describes the multiplicative weights method, also called
 Hedge: keep a weight on each of $n$ options, follow them in proportion to
 their weights, and after each round shrink every weight by a factor that
@@ -13,7 +17,8 @@ and Schapire then used it to solve zero-sum games approximately, by
 playing it against a best-responding opponent. The same update drives
 boosting (AdaBoost), fast approximate solvers for linear programs and
 flows, and online portfolio and expert-advice algorithms; Arora, Hazan
-and Kale's survey calls it a meta-algorithm. I like it because a single
+and Kale's survey calls it a meta-algorithm.</p>
+<p>I like it because a single
 line, multiply by $e^{-\eta \cdot \text{loss}}$, carries a guarantee
 against an adversary.</p>
 
@@ -21,19 +26,25 @@ against an adversary.</p>
 <p>Each round $t$, every option $i$ suffers a loss $\ell_t(i)$ in
 $[0, 1]$, possibly chosen by an adversary who knows the algorithm.
 Hedge picks option $i$ with probability $w_i / \sum_j w_j$ before the
-losses are revealed, then sets $w_i \leftarrow w_i e^{-\eta \ell_t(i)}$.
-Its expected total loss $L$ satisfies
+losses are revealed, then sets $w_i \leftarrow w_i e^{-\eta \ell_t(i)}$.</p>
+<p>Suppose each mistake halves a weight. Three friends with $3$, $0$ and $2$
+mistakes then have weights $\frac18$, $1$ and $\frac14$, and you follow them
+$9\%$, $73\%$ and $18\%$ of the time.</p>
+<p>Hedge's expected total loss $L$ satisfies
 $$L \le \min_i \sum_t \ell_t(i) + \frac{\ln n}{\eta} + \frac{\eta T}{8},$$
 and $\eta = \sqrt{8 \ln n / T}$ gives regret at most
-$\sqrt{T \ln(n)/2}$. The proof follows the total weight $W_t$ after $t$ rounds, with $W_0 = n$. It never
+$\sqrt{T \ln(n)/2}$. For $10$ options and $1{,}000$ rounds that is $34$,
+and for a million options only $83$.</p>
+<p>The proof follows the total weight $W_t$ after $t$ rounds, with $W_0 = n$. It never
 falls below the weight of the best option alone:
 $$W_T \ge e^{-\eta L^*}, \qquad L^* = \min_i \textstyle\sum_t \ell_t(i). \tag{1}$$
-Each round, $W$ shrinks by the average of $e^{-\eta \ell}$ under the algorithm's own probabilities, which
+In each round, $W$ shrinks by the average of $e^{-\eta \ell}$ under the algorithm's own probabilities, which
 Hoeffding's lemma bounds by $e^{-\eta \bar\ell_t + \eta^2/8}$ for an expected loss $\bar\ell_t$ that round.
 Multiplying the $T$ rounds together, with $L = \sum_t \bar\ell_t$:
 $$W_T \le n\, e^{-\eta L + \eta^2 T / 8}. \tag{2}$$
 Putting (1) and (2) together and taking logarithms gives
-$-\eta L^* \le \ln n - \eta L + \eta^2 T/8$, and dividing by $\eta$ is the bound above. Regret per round goes to
+$-\eta L^* \le \ln n - \eta L + \eta^2 T/8$, and dividing by $\eta$ is the bound above.</p>
+<p>Regret per round goes to
 zero, and only logarithmically in the number of options, so millions of
 options cost little more than a handful.</p>
 

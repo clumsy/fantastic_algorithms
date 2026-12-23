@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the simplex method, which solves <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear programs</span>:
+<p>A workshop makes doors and windows. A door earns $3$ and a window $5$,
+and both need time on machines that are only free for so many hours. What
+should it make? With two products you can draw the answer. With two
+thousand you need a method.</p>
+<p>The simplex method solves such <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear programs</span>:
 maximise a linear function $c^\top x$ of $n$ variables subject to $m$
 linear inequalities $Ax \le b$ and $x \ge 0$. Diets, production plans,
 flows, schedules, the relaxations behind integer programming solvers
@@ -62,6 +57,11 @@ $3x + 2y \le 18$, the walk starts at the origin. Which edge it takes
 first depends on the pivoting rule:</p>
 <img src="img/polygon.svg" alt="a five-sided feasible region with corners (0,0), (4,0), (4,3), (2,6) and (0,6); Bland's rule walks (0,0) to (4,0) to (4,3) to (2,6), the largest coefficient rule walks (0,0) to (0,6) to (2,6)" style="display: block; width: 60%; margin: 2em auto;"/>
 
+<p>The five corners are worth $0$, $12$, $27$, $36$ and $30$, going round
+from the origin. The short walk climbs from $0$ to $30$ to $36$. At
+$(2, 6)$ both neighbours are worth less, so it stops, and $36$ is the
+best there is.</p>
+
 <h3 id="the-tableau">The Tableau</h3>
 <p>Add a slack variable $s_i \ge 0$ to each inequality to make it an
 equation, $a_i^\top x + s_i = b_i$. When $b \ge 0$, setting $x = 0$
@@ -78,6 +78,12 @@ objective grows without bound. Then Gauss-Jordan elimination on the
 pivot column rewrites every row, including the reduced costs, in terms of
 the new basis. This is one step along one edge, $O(mn)$ arithmetic.
 When no reduced cost is positive, the vertex is optimal.</p>
+
+<p>In the example, raise $y$ from zero and keep $x = 0$. The constraint
+$2y \le 12$ lets it go up to $6$, and $3x + 2y \le 18$ up to $9$. The $6$
+comes first. So $y$ enters with the value $6$, and the slack of
+$2y \le 12$, now zero, leaves. The walk has gone from $(0, 0)$ to
+$(0, 6)$.</p>
 
 <h3 id="cycling-and-blands-rule">Cycling and Bland's Rule</h3>
 <p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{enter the variable with the largest reduced cost } \bar c_j &gt; 0">Dantzig's rule</span> enters the variable with the largest reduced cost. It
@@ -315,6 +321,15 @@ function sxReload() { if (sxLP) sxLoad(sxLP); }
 sxTextbook();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The best point is a corner. Walk from corner to corner, always uphill.</p>
+<details class="recall"><summary>Why is it enough to look at corners?</summary>
+<p>From any other point you can move along a straight line without losing anything until you hit a wall, then along the wall, and so on until you stand in a corner.</p></details>
+<details class="recall"><summary>Why does the ratio test take the smallest ratio?</summary>
+<p>It belongs to the constraint you hit first. Going any further would break it.</p></details>
+<details class="recall"><summary>No neighbouring corner is better. Couldn't there be a better one far away?</summary>
+<p>No. The region is convex, so the straight line to it would lie inside, and it would lead uphill from where you stand. Then one of the edges here would lead uphill too.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

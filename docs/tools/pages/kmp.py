@@ -2,9 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Knuth-Morris-Pratt algorithm for finding a
-pattern in a text. It reads each text character once, never moves
-backwards in the text, and makes at most $2n$ character comparisons for
+<p>You are looking for ababaca in a text. Five letters match, ababa, and
+the sixth doesn't. Do you have to go back and read those letters again?
+No. You know what they were: ababa.</p>
+<p>The Knuth-Morris-Pratt algorithm builds a whole search on this. It
+never moves backwards in the text, and makes at most $2n$ character comparisons for
 a text of length $n$. The simple method can need $nm$ for a pattern of
 length $m$. All it needs is one array computed from the pattern alone.
 I'm fond of it because that array, the <em>prefix function</em>,
@@ -34,7 +36,8 @@ pattern by $2$ with "aba" already known to match. That fails too ("a"
 against "b"), so $k$ falls to $\pi[2] = 1$, then to $\pi[0] = 0$, where
 "a" finally matches.</p>
 <p>Each text step raises $k$ by at most one, and each fallback lowers
-it, so the fallbacks over the whole text number at most $n$. On a text
+it. You can't go down more steps than you have climbed, so the fallbacks
+over the whole text number at most $n$. On a text
 of $10^6$ copies of "a" and the pattern "a" $\times 999$ followed by
 "b", KMP made $1{,}999{,}001$ comparisons. The naive search made
 $999{,}001{,}000$.</p>

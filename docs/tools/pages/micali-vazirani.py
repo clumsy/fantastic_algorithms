@@ -3,8 +3,12 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Micali-Vazirani algorithm for maximum
-matching in a general graph in $O(E\sqrt{V})$ time. For bipartite graphs
+<p>Two hikers stand on either side of a ridge. They want to reach two
+different huts in the valley, and their paths may never touch. Either they
+manage it, or there is one spot on the mountain that both of them have to
+pass.</p>
+<p>That race downhill is the heart of the Micali-Vazirani algorithm, which
+finds a maximum matching in a general graph in $O(E\sqrt{V})$ time. For bipartite graphs
 <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a> reached that
 bound in 1973 by working in phases, each of which finds many shortest
 augmenting paths at once. In a general graph the odd cycles that

@@ -3,11 +3,17 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>In the 1920s Otakar Borůvka was asked how to bring electricity to the
+towns of Moravia with as little cable as possible. Every town must be
+connected, and a loop would be a waste. His answer: every town picks the
+shortest line to another town, and then every connected group does the
+same.</p>
 <p>This post describes three algorithms for the minimum spanning tree of a
 weighted undirected graph. A spanning tree is a set of $V - 1$ edges that
 connects all $V$ vertices without a cycle. The minimum one has the smallest total
 weight: the cheapest way to wire up every house, pipe every
-field, or link every city. Kruskal (1956) sorts the edges and takes each one
+field, or link every city.</p>
+<p>Kruskal (1956) sorts the edges and takes each one
 that does not close a cycle. Prim (1957, and Jarník in 1930) grows a single
 tree from one vertex. Borůvka (1926), the oldest of the three, lets every
 fragment grab its cheapest edge at once. All three run in $O(E \log V)$, and all
@@ -15,13 +21,15 @@ three are greedy. Greedy algorithms are usually wrong, but here one short
 argument, the cut property, shows every one of them is right. The same trees
 give single-linkage clustering, a factor-2 approximation for the metric
 travelling salesman, and, with random weights, the contractions of
-<a href="../karger-min-cut/index.html">Karger's Min Cut</a>. I like the topic
+<a href="../karger-min-cut/index.html">Karger's Min Cut</a>.</p>
+<p>I like the topic
 because the three algorithms look so different and one argument covers them all.</p>
 
 <h3 id="the-cut-property">The Cut Property</h3>
 <p>Split the vertices into two non-empty sides, any way at all. This is a cut, and the
 edges with one end on each side cross it. <em>The cut property</em>: a
-lightest crossing edge belongs to some minimum spanning tree. Proof: take a
+lightest crossing edge belongs to some minimum spanning tree.</p>
+<p>Proof: take a
 minimum tree $T$ without that edge $e$. Adding $e$ to $T$ makes a cycle,
 and the cycle crosses the cut once on $e$ and must cross back on some other
 edge $f$ of $T$. Swapping $f$ for $e$ gives another spanning tree, and it is no

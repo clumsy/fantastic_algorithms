@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Prüfer codes, which turn a tree on $n$ labelled
+<p>In how many ways can you join four towns with three roads so that you
+can get from any one to any other? In $16$. Five towns and four roads give
+$125$ ways, six towns $1296$. These are $4^2$, $5^3$ and $6^4$. Such a neat
+pattern asks for a reason.</p>
+<p>Prüfer codes give one. They turn a tree on $n$ labelled
 vertices into a sequence of $n - 2$ labels and back, with every sequence
 giving exactly one tree. That one-to-one correspondence proves <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{labelled trees on } n \text{ vertices}\} = n^{n-2}">Cayley's
 formula</span>, that there are $n^{n-2}$ labelled trees on $n$ vertices,
@@ -64,7 +59,12 @@ appear are the leaves of the original tree, and the smallest of them was
 the first one removed, attached to the first label of the code. Join
 them, decrease that label's remaining degree, and if it has dropped to
 one it has become a leaf. Repeat with the next label of the code. The
-last two vertices with degree one are joined to finish. Each step
+last two vertices with degree one are joined to finish.</p>
+<p>In the code $1, 3, 3, 6, 1, 6$ of the figure, the labels
+$0, 2, 4, 5, 7$ are missing. The smallest is $0$, so join it to $1$. Then
+$2$ goes to $3$, and $4$ goes to $3$. Now $3$ doesn't come up again, so it
+is a leaf itself, and as the smallest one it goes to $6$. And so on.</p>
+<p>Each step
 reconstructs exactly the leaf the encoder removed at the same step, which
 is why the two procedures are inverse to each other, and why every one of
 the $n^{n-2}$ sequences gives a different tree. The tests check this for
@@ -203,6 +203,15 @@ function pfRandom() { const n = +document.getElementById('pfn').value; document.
 pfFromCode();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Snip the smallest leaf, and write down what it hung on.</p>
+<details class="recall"><summary>What is the code of a star, with one vertex in the middle and all the others attached to it?</summary>
+<p>The label of the middle, repeated $n - 2$ times. Every leaf that is snipped hangs on it.</p></details>
+<details class="recall"><summary>A label occurs three times in the code. How many neighbours does the vertex have?</summary>
+<p>Four. It is written down once for every neighbour but one.</p></details>
+<details class="recall"><summary>All the labels in a code are different. What does the tree look like?</summary>
+<p>It is a path. The $n - 2$ labels each have two neighbours, and the two that are missing are the ends.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

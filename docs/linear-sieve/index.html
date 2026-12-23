@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,11 +24,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the linear sieve of Gries and Misra, which finds
-all primes up to $n$ and, for every number, its smallest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The primes whose product is the number, each as often as it divides it: $360 = 2^3 \cdot 3^2 \cdot 5$.">prime factor</span>,
-in $O(n)$ time. The sieve of Eratosthenes crosses out each composite
-once per prime factor, $O(n \log \log n)$ in total. The linear sieve
-crosses each composite out exactly once. The table of smallest factors
+<p>Cross out the multiples of $2$, then of $3$, then of $5$, and what is
+left are the primes. But $30$ is crossed out three times on the way, and
+once would have been enough. The linear sieve of Gries and Misra crosses
+out every composite exactly once, and notes which prime did it.</p>
+<p>It finds all primes up to $n$ and, for every number, its smallest
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The primes whose product is the number, each as often as it divides it: $360 = 2^3 \cdot 3^2 \cdot 5$.">prime factor</span>, in $O(n)$ time, against $O(n \log \log n)$ for the sieve of
+Eratosthenes. The table of smallest factors
 is the real prize: with it, any number up to $n$ factors in $O(\log n)$
 steps, which is what number-theory contest problems need. I'm fond of it
 because one comparison decides who is responsible for each
@@ -57,6 +50,9 @@ factor. Each composite is reached once, by its owner:</p>
 <p>For example $i = 15$, whose smallest factor is $3$, crosses out
 $2 \cdot 15 = 30$ and $3 \cdot 15 = 45$, but not $5 \cdot 15 = 75$,
 which belongs to $3 \cdot 25$.</p>
+<p>Factoring with the table is a matter of looking things up. For $84$ it
+says $2$, which leaves $42$. For $42$ it says $2$, which leaves $21$. Then
+$3$, which leaves $7$, a prime. So $84 = 2 \cdot 2 \cdot 3 \cdot 7$.</p>
 <p>Up to $10^6$, Eratosthenes writes to its table $2{,}122{,}048$ times;
 the linear sieve writes $921{,}501$ times, once per composite. In
 practice the classic sieve's simple inner loop is just as fast for
@@ -208,6 +204,15 @@ function lsFactor() {
 lsSieve(); lsGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every composite has one owner, its smallest prime.</p>
+<details class="recall"><summary>Which numbers does $i = 35$ cross out?</summary>
+<p>$2 \cdot 35 = 70$, $3 \cdot 35 = 105$ and $5 \cdot 35 = 175$. Then it stops, because $5$ is the smallest prime factor of $35$.</p></details>
+<details class="recall"><summary>Why would $7 \cdot 35 = 245$ be wrong for $i = 35$?</summary>
+<p>The smallest prime factor of $245$ is $5$, not $7$. It belongs to $5 \cdot 49$ and is crossed out when $i = 49$.</p></details>
+<details class="recall"><summary>It writes to the table less than half as often as Eratosthenes' sieve. Why isn't it faster at finding primes?</summary>
+<p>The classic inner loop just walks through memory in equal steps, which processors do very quickly. The linear sieve fetches a prime and makes a comparison for every write.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,17 +25,24 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>A workshop makes $x$ chairs and $y$ tables and earns $3x + 2y$. The rules are
+$x + y \le 4$ and $x \le 3$. Somebody says that more than $11$ is impossible. How can he be so
+sure? He takes the first rule twice, adds the second, and there it is:
+$3x + 2y \le 8 + 3 = 11$. No solver, no trust, just one addition.</p>
 <p>This post describes linear programming duality: every <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear program</span>
 comes with a twin, its <em>dual</em>, whose solutions are upper bounds on
 the original's and whose best value is exactly the original's optimum. A
 solution of the dual is a <em>certificate</em>. Anyone can check with one
 multiplication per entry that it proves the answer optimal, without
-trusting the solver. John von Neumann saw the idea in 1947 in a
+trusting the solver.</p>
+<p>John von Neumann saw the idea in 1947 in a
 conversation with George Dantzig, who had just invented <a href="../simplex/index.html">Simplex Method</a>, and Gale, Kuhn and
-Tucker published the proof in 1951. Many algorithms on this site are
-duality in disguise. the potentials of <a href="../hungarian/index.html">Hungarian Algorithm</a>, the prices of <a href="../auction-algorithm/index.html">Bertsekas' Auction Algorithm</a> and the vertex and blossom prices of
+Tucker published the proof in 1951.</p>
+<p>Many algorithms on this site are
+duality in disguise. The potentials of <a href="../hungarian/index.html">Hungarian Algorithm</a>, the prices of <a href="../auction-algorithm/index.html">Bertsekas' Auction Algorithm</a> and the vertex and blossom prices of
 <a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a> are dual
-solutions, and <a href="../multiplicative-weights/index.html">Multiplicative Weights</a> solves zero-sum games, whose minimax theorem is duality. I like
+solutions, and <a href="../multiplicative-weights/index.html">Multiplicative Weights</a> solves zero-sum games, whose minimax theorem is duality.</p>
+<p>I like
 it because it turns "no better solution exists" into something you can
 write down.</p>
 
@@ -74,7 +72,8 @@ $x$ and $y$,
 $c^\top x \le (A^\top y)^\top x = y^\top (Ax) \le y^\top b$. Every dual
 solution bounds every primal one. So if a feasible pair has equal values,
 both are optimal, and if the primal is unbounded, the dual has no
-solution at all. <em>Strong duality</em> says the bound is tight: when
+solution at all.</p>
+<p><em>Strong duality</em> says the bound is tight: when
 either program has an optimum, so does the other, with the same value.
 The simplex method proves it. When it stops, the final objective row
 holds a dual solution with the same value, so solving one program solves
@@ -289,6 +288,15 @@ function lpGame() {
 lpRun(); lpGame();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every plan is a lower bound, and every mix of the rules an upper one. Where they meet, both are best.</p>
+<details class="recall"><summary>You have a plan worth $11$ and a mix of the rules that says "at most $11$". What do you know?</summary>
+<p>That both are optimal. The plan can't be beaten, and the bound can't be improved.</p></details>
+<details class="recall"><summary>Wood is left over. What is one more plank worth to you?</summary>
+<p>Nothing. A rule that isn't used to the full has the price zero.</p></details>
+<details class="recall"><summary>Why may the multipliers not be negative?</summary>
+<p>A negative number would turn the "at most" into an "at least", and the sum would no longer be an upper bound.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

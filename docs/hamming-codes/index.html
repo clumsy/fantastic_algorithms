@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,15 +25,21 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You receive $0110011$ over a bad line. Number the places from $1$ to $7$
+and XOR the numbers of the places with a one: $2, 3, 6$ and $7$. The result is
+$0$, so all is well. If place $5$ had been flipped on the way, the result would
+have been $5$. The message itself tells you which bit is wrong.</p>
 <p>This post describes Hamming codes, which add a few parity bits to a
 block of data so that any single flipped bit can be found and fixed.
 Hamming$(7, 4)$ sends $4$ data bits in $7$, and $r$ parity bits protect
 $2^r - 1 - r$ data bits, so the overhead falls as blocks grow: $7$ bits
-protect $120$. Richard Hamming invented them at Bell Labs in 1947 and
+protect $120$.</p>
+<p>Richard Hamming invented them at Bell Labs in 1947 and
 published them in 1950, after weekend runs of a relay computer kept
 stopping on single errors. With one more parity bit they become the
 SECDED codes in ECC memory, which correct one error per word and detect
-two. I like them because the decoder does almost nothing: the XOR of the
+two.</p>
+<p>I like them because the decoder does almost nothing: the XOR of the
 positions of the $1$ bits is the position of the error.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -54,7 +51,8 @@ positions where they differ. If every two codewords differ in at least $d$
 places, a received word with at most $\lfloor (d-1)/2 \rfloor$ errors is
 still closer to the codeword that was sent than to any other, so decoding
 to the nearest codeword corrects those errors. And up to $d - 1$ errors
-can at least be detected. Sending each bit three times has distance $3$
+can at least be detected.</p>
+<p>Sending each bit three times has distance $3$
 and corrects one error, but uses $3$ bits per bit. Hamming codes reach
 distance $3$ with only $r$ extra bits per block.</p>
 
@@ -222,6 +220,15 @@ function hmDraw() {
 hmEncode(); hmFlip(4);
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">XOR the places of all the ones. Zero means fine, and anything else is the place of the mistake.</p>
+<details class="recall"><summary>Why are the check bits at places $1$, $2$ and $4$?</summary>
+<p>These numbers have a single one in binary. Each check bit therefore changes just one digit of the XOR, and together they can bring it to $0$, whatever the data.</p></details>
+<details class="recall"><summary>Two bits flip. What happens?</summary>
+<p>The XOR of their two places names a third, innocent place, and the decoder flips that one too. An extra parity bit over everything notices that the number of errors was even.</p></details>
+<details class="recall"><summary>How many check bits does a block of $120$ data bits need?</summary>
+<p>Seven. Seven bits have $128$ values. Zero says that nothing is wrong, and the other $127$ each name a place, just enough for $120 + 7 = 127$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

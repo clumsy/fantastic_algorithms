@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Prüfer codes, which turn a tree on $n$ labelled
+<p>In how many ways can you join four towns with three roads so that you
+can get from any one to any other? In $16$. Five towns and four roads give
+$125$ ways, six towns $1296$. These are $4^2$, $5^3$ and $6^4$. Such a neat
+pattern asks for a reason.</p>
+<p>Prüfer codes give one. They turn a tree on $n$ labelled
 vertices into a sequence of $n - 2$ labels and back, with every sequence
 giving exactly one tree. That one-to-one correspondence proves Cayley's
 formula, that there are $n^{n-2}$ labelled trees on $n$ vertices,
@@ -29,7 +33,12 @@ appear are the leaves of the original tree, and the smallest of them was
 the first one removed, attached to the first label of the code. Join
 them, decrease that label's remaining degree, and if it has dropped to
 one it has become a leaf. Repeat with the next label of the code. The
-last two vertices with degree one are joined to finish. Each step
+last two vertices with degree one are joined to finish.</p>
+<p>In the code $1, 3, 3, 6, 1, 6$ of the figure, the labels
+$0, 2, 4, 5, 7$ are missing. The smallest is $0$, so join it to $1$. Then
+$2$ goes to $3$, and $4$ goes to $3$. Now $3$ doesn't come up again, so it
+is a leaf itself, and as the smallest one it goes to $6$. And so on.</p>
+<p>Each step
 reconstructs exactly the leaf the encoder removed at the same step, which
 is why the two procedures are inverse to each other, and why every one of
 the $n^{n-2}$ sequences gives a different tree. The tests check this for

@@ -2,23 +2,30 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Today is Monday. Which day is it in $2^{100}$ days? The number has $31$
+digits, but you don't need them. Divide the powers of $2$ by $7$, and the
+remainders are $2, 4, 1, 2, 4, 1$ and so on, a circle of three. Since
+$100 = 3 \cdot 33 + 1$, the remainder is $2$, and it is a Wednesday.</p>
 <p>This post describes Fermat's little theorem, $a^{p-1} \equiv 1 \pmod p$
 for a prime $p$ and any $a$ it does not divide, and Euler's extension
 $a^{\varphi(n)} \equiv 1 \pmod n$ for any $a$ coprime to $n$. Pierre de
 Fermat stated the first in a letter in 1640 without proof. Leonhard Euler
 proved it in 1736 and generalised it in 1763 with the function
-$\varphi$ that now bears his name. Together with
+$\varphi$ that now bears his name.</p>
+<p>Together with
 <a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
 they are the arithmetic behind much of the cryptography and number
 theory on this site. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> are $a^{p-2}$, <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> starts from Fermat's congruence, RSA decrypts because of Euler's,
-and Shamir's secret sharing and X25519 divide by the same trick. I like
+and Shamir's secret sharing and X25519 divide by the same trick.</p>
+<p>I like
 the theorem because its proof is a single observation about multiplying
 every residue by $a$.</p>
 
 <h3 id="why-it-holds">Why It Holds</h3>
 <p>Modulo a prime $p$, multiplying the nonzero residues
 $1, 2, \ldots, p - 1$ by $a$ only shuffles them, since $ax \equiv ay$
-forces $x \equiv y$. So the products of the two lists are equal:
+forces $x \equiv y$. Modulo $7$, multiplying $1, 2, 3, 4, 5, 6$ by $3$ gives
+$3, 6, 2, 5, 1, 4$, the same six numbers. So the products of the two lists are equal:
 $a^{p-1}(p-1)! \equiv (p-1)!$, and $(p-1)!$ can be cancelled because it
 is coprime to $p$. The same argument with only the $\varphi(n)$ residues
 coprime to $n$ gives Euler's theorem.</p>

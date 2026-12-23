@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post is about drawing the Mandelbrot set well and quickly,
+<p>Take a number $c$. Start at $0$, square, add $c$, and repeat. With
+$c = 1$ you get $1, 2, 5, 26, 677$ and soon leave every bound. With
+$c = -1$ you go $-1, 0, -1, 0$ for ever. Colour each point of the plane by
+which of the two happens, and you have the most famous picture in
+mathematics.</p>
+<p>This post is about drawing it well and quickly,
 rather than about the set itself. The basic loop, iterating
 $z \to z^2 + c$ from $z = 0$ and counting the steps until $|z|$ exceeds
 $2$, is well known; what makes a good renderer is four refinements. A
@@ -12,8 +17,8 @@ skips the two largest regions inside the set, and Mariani-Silver
 subdivision skips large areas of equal colour entirely. Mandelbrot
 published the first pictures in 1980; Douady and Hubbard proved the set
 connected, which is what makes the subdivision trick sound. The same
-techniques carry over to Julia sets and to other escape-time fractals. I
-like the distance estimate most: one extra complex multiplication per
+techniques carry over to Julia sets and to other escape-time fractals.</p>
+<p>I like the distance estimate most: one extra complex multiplication per
 step turns a pixel's count into the distance to an infinitely detailed
 boundary.</p>
 
@@ -21,7 +26,8 @@ boundary.</p>
 <p>Points escape after an integer number of steps $n$, so colouring by
 $n$ gives bands. Escape with a large radius $R$ instead of $2$, say
 $256$; once $|z|$ is large, each step squares it, so $\log\log|z|$
-grows by $\log 2$ per step. The fractional count
+grows by $\log 2$ per step. So how far a point overshoots $R$ says what
+fraction of the last step it really needed. The fractional count
 $$\nu = n + 1 - \log_2 \log |z_n|$$
 is then continuous in $c$, and colouring by $\nu$ blends the bands into
 smooth gradients. The demo's tests compared neighbouring points

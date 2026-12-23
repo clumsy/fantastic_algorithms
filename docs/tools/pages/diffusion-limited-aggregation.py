@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes diffusion-limited aggregation (DLA): release
+<p>Frost on a window, lightning, and the dark ferns you sometimes find
+between two layers of stone all branch in the same way. No plan tells them
+where to branch. Take one fixed grain, let others stumble in at random, and
+freeze each where it first touches. The branches come by themselves.</p>
+<p>This is diffusion-limited aggregation (DLA): release
 particles one at a time, let each wander at random until it touches a
 growing cluster, and fix it there. Witten and Sander introduced the
 model in 1981, and its branching, fern-like clusters turned out to match
@@ -10,7 +14,8 @@ a remarkable range of real growth: mineral dendrites on rock, zinc
 deposited by electrolysis, the fingers that form when water is pushed
 into oil between glass plates (viscous fingering), lightning and
 electrical breakdown, and bacterial colonies on poor nutrient. All are processes in which growth is fed by something
-that diffuses, and the shape follows from that alone. I like it because
+that diffuses, and the shape follows from that alone.</p>
+<p>I like it because
 it needs no rule about branching at all: the branches are made by
 nothing but chance, and by the shadow that the tips cast.</p>
 
@@ -19,10 +24,12 @@ nothing but chance, and by the shadow that the tips cast.</p>
 a protruding tip than to find its way into the gap between two arms: on
 its way in, it almost always brushes against an arm first. So tips grow
 faster than the fjords between them, and any small bump becomes a new
-tip. This is the same instability that makes a lightning bolt fork, and
+tip.</p>
+<p>This is the same instability that makes a lightning bolt fork, and
 it is why DLA clusters stay open however large they grow. Their mass
 inside radius $r$ grows like $r^D$ with $D \approx 1.71$ in the plane,
-less than the $2$ of a filled disc:</p>
+less than the $2$ of a filled disc. Double the radius, and a disc holds
+four times as much, but the cluster only $3.3$ times:</p>
 <img src="img/cluster.svg" alt="a diffusion-limited aggregation cluster of 4,000 particles, with long branching arms radiating from the seed, coloured from dark blue for the earliest particles at the centre to light blue for the latest at the tips" style="display: block; width: 55%; margin: 2em auto;"/>
 <p>Early particles (dark) built the core; the latest (light) are almost
 all at the tips. The fjords stop growing early, screened by the arms
@@ -31,13 +38,19 @@ around them.</p>
 <h3 id="making-it-fast">Making It Fast</h3>
 <p>A plain walker released far away can take a very long time to arrive,
 and may never. Three standard tricks fix this without changing what
-grows. Release each walker on a circle a few cells outside the
-cluster's current radius, since a walker coming from infinity would
-cross that circle at a uniformly random point first. Restart walkers
-that wander too far away. And while a walker is far from the cluster, let
+grows:</p>
+<ul>
+<li><strong>Start close.</strong> Release each walker on a circle a few
+cells outside the cluster's current radius, since a walker coming from
+infinity would cross that circle at a uniformly random point first.</li>
+<li><strong>Give up on strays.</strong> Restart walkers that wander too
+far away.</li>
+<li><strong>Jump.</strong> While a walker is far from the cluster, let
 it jump to a random point on the largest circle around it that stays
 clear of the cluster, which is where a walk started at its centre would
-first leave that circle, up to the lattice's rounding. The demo's code
+first leave that circle, up to the lattice's rounding.</li>
+</ul>
+<p>The demo's code
 grew $6{,}000$ particles in under $0.2$ seconds this way.</p>
 <p>Its tests checked that every particle stuck next to an earlier one,
 and fitted the mass-radius dimension of three clusters at $1.69$, $1.68$

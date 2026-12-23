@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,12 +24,19 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Three children want to know what they weigh, but the scale starts only at
+$50$ kg. So they step on it in pairs, and it shows $50$, $54$ and $60$. Add the
+three numbers, $164$. That counts every child twice, so together they weigh
+$82$. Take off each pair, and you have $22$, $28$ and $32$. With ten children,
+and nobody noting who was on the scale, it gets interesting.</p>
 <p>This post describes how to rebuild a set of numbers from the multiset of their pairwise sums, and from the
 multiset of their pairwise distances, the <em>turnpike problem</em>. Both give only the $n(n-1)/2$ values with no
-labels saying which pair produced which. The distance version is how restriction mapping of DNA works: cut a
+labels saying which pair produced which.</p>
+<p>The distance version is how restriction mapping of DNA works: cut a
 molecule at every site of an enzyme in partial digests, measure the lengths of the fragments, and recover the
 positions of the sites. It is also the one-dimensional case of the phase problem in X-ray crystallography, where
-only the distances between atoms are measured. I like these puzzles because the extreme value left over always
+only the distances between atoms are measured.</p>
+<p>I like these puzzles because the extreme value left over always
 belongs to the next unknown, so a search that looks exponential usually runs straight through.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -47,7 +45,8 @@ belongs to the next unknown, so a search that looks exponential usually runs str
 <h3 id="from-pairwise-sums">From Pairwise Sums</h3>
 <p>Sort the values $v_0 \le v_1 \le \dots \le v_{n-1}$ and the sums. The smallest sum is $v_0 + v_1$ and the next is
 $v_0 + v_2$. The sum $v_1 + v_2$ is not known, but it is one of the next $n - 2$ sums, since only sums with $v_0$
-can be smaller. Guess which: the three sums give $v_0 = (s_0 + s_1 - s_k) / 2$. Then repeat one step: the smallest
+can be smaller. Guess which: the three sums give $v_0 = (s_0 + s_1 - s_k) / 2$.</p>
+<p>Then repeat one step: the smallest
 sum not yet explained is $v_0$ plus the smallest value not yet found, so it gives that value, and its sums with all
 the values found so far are removed. A guess that tries to remove a sum that is not there is wrong. Each guess
 costs $O(n^2)$ removals, so the whole search is $O(n^3)$ with a hash map.</p>
@@ -199,6 +198,15 @@ function psPick(v) { document.getElementById('psin').value = v; psRun(); }
 psRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The smallest sum you can't explain yet belongs to the next unknown number.</p>
+<details class="recall"><summary>Which sum is certainly the smallest, and which comes next?</summary>
+<p>The two smallest numbers together, then the smallest and the third smallest. After that it is open, and you have to guess once.</p></details>
+<details class="recall"><summary>How do you notice that a guess was wrong?</summary>
+<p>Sooner or later you want to cross off a sum that isn't on the list.</p></details>
+<details class="recall"><summary>Why is it harder with distances?</summary>
+<p>The largest unexplained distance belongs to a new point, but it can be measured from either end. So there are two choices at each step, and not one guess at the start.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

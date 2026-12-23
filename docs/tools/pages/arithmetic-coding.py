@@ -2,18 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A machine reports every second whether all is well. It is, $95$ times out
+of $100$. You were expecting that, so the report is worth only $0.07$ bits. But
+you can't send less than one bit. Or can you? You can, if you turn the whole
+message into one single number.</p>
 <p>This post describes arithmetic coding, which compresses a message to
 within about two bits of its information content, however skewed the
 probabilities are. <a href="../huffman-coding/index.html">Huffman Coding</a> gives every symbol a whole number of bits, so it cannot spend
 less than one bit on a symbol that comes up $95\%$ of the time.
 Arithmetic coding has no such floor: it turns the whole message into a
 single number, and a symbol of probability $p$ costs $\log_2(1/p)$ bits,
-fractions included. The idea goes back to Peter Elias around 1960. Jorma
+fractions included.</p>
+<p>The idea goes back to Peter Elias around 1960. Jorma
 Rissanen and Richard Pasco made it practical with finite precision in
 1976, and Ian Witten, Radford Neal and John Cleary published the integer
 coder this post follows in 1987. The same coder, with better models, is
 inside JPEG 2000, H.264 and H.265 video, and the LZMA compressor of 7-Zip
-and xz. I like it because it separates the two halves of
+and xz.</p>
+<p>I like it because it separates the two halves of
 compression: the coder is a few lines that never change, and everything
 clever is in predicting the next symbol.</p>
 
@@ -43,7 +49,8 @@ the bounds as $32$-bit integers $\text{low}$ and $\text{high}$, scaled so
 that $[0, 2^{32})$ stands for $[0, 1)$, and narrows them with integer
 arithmetic. Whenever both bounds are in the lower half, the next bit of
 every number in the interval is $0$. The coder sends it and doubles the
-interval, and likewise sends a $1$ when both are in the upper half. The
+interval, and likewise sends a $1$ when both are in the upper half.</p>
+<p>The
 awkward case is an interval that straddles the middle while shrinking,
 say $[0.49, 0.51)$: no bit is settled yet, but the interval can get too
 narrow for $32$ bits. Then the coder expands the middle half instead and

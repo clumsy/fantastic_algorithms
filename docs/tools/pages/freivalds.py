@@ -2,12 +2,15 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Freivalds' algorithm, which checks whether a
-claimed matrix product is correct without computing the product.
-Multiplying two $n \times n$ matrices the schoolbook way costs $n^3$
-multiplications; checking the claimed answer $C$ costs $3n^2$ per round,
-and a wrong $C$ survives each round with probability at most $\frac{1}{2}$.
-Twenty rounds leave less than one chance in a million of being fooled.
+<p>Somebody hands you the product of two $1000 \times 1000$ matrices.
+Is it right? Doing the multiplication again the schoolbook way takes a
+billion multiplications. Freivalds' algorithm takes $60$ million, and
+leaves less than one chance in a million of being fooled.</p>
+<p>It checks a claimed product without computing it. For $n \times n$
+matrices, multiplying costs $n^3$ multiplications and checking the
+claimed answer $C$ costs $3n^2$ per round. A wrong $C$ survives each
+round with probability at most $\frac{1}{2}$, so twenty rounds are
+plenty.
 I'm fond of it because verifying is often far cheaper than computing,
 and this is the cleanest example of that.</p>
 
@@ -25,6 +28,10 @@ caught exactly when $x_j = 1$, half of the time; the demo's code caught
 one in $49.3\%$ of $4{,}000$ single rounds.</p>
 
 <h3 id="why-one-half">Why One Half</h3>
+<p>Think of $x$ as a row of switches, one for each column. Take a column
+that holds an error and leave all the other switches as they are. Its
+switch adds the error or leaves it out, so the result differs between
+on and off, and at most one of the two can look right.</p>
 <p>Let $D = AB - C$. The check fails to notice exactly when $Dx = 0$.
 If $D$ is not zero, some entry $d_{ij} \neq 0$. Fix every entry of
 $x$ except $x_j$. The $i$-th entry of $Dx$ is then $d_{ij} x_j$ plus a

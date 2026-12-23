@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to test whether a point lies inside a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span>
-polygon in $O(\log n)$ time, with no preprocessing beyond having the
-corners in counter-clockwise order. The general test for any polygon,
+<p>A field is fenced by a hundred thousand posts, and it has no dents. Is
+the sheep inside? You could check every stretch of the fence. Or you stand
+at one post, look towards the sheep, and find the single stretch that lies
+in that direction.</p>
+<p>That takes $O(\log n)$ time for a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon with $n$ corners, and
+no preprocessing beyond having them in counter-clockwise order. The general test for any polygon,
 counting how often a ray crosses the edges as in <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, looks at every
 edge. A convex polygon is a fan of triangles around any one corner, and
 the wedges of the fan are sorted by angle, so a binary search finds the
@@ -198,6 +192,15 @@ function pcGrowth() {
 pcInit(); pcGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Stand at one corner. Find the slice the point is in, then check that slice's one outer edge.</p>
+<details class="recall"><summary>Why does a binary search work here?</summary>
+<p>Seen from one corner, the others follow each other in order of direction. So the point is to the left of the first few rays and to the right of all the rest.</p></details>
+<details class="recall"><summary>The slice is found. Why is a single edge enough?</summary>
+<p>Within the slice, that edge is the only part of the fence. The two sides of the slice run through the inside.</p></details>
+<details class="recall"><summary>Why doesn't this work for a polygon with a dent?</summary>
+<p>Seen from the corner, the others may appear out of order, and a ray can cross the fence several times. Then you have to count the crossings with every edge.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,19 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Wilson's algorithm, which draws a spanning tree of
-a graph uniformly at random: every one of the graph's spanning trees,
+<p>In a perfect maze there is exactly one route between any two places,
+and no corner is walled off. On a grid of $14 \times 14$ cells there are
+about $10^{88}$ such mazes. You can't list them. How do you pick one so
+that each has exactly the same chance?</p>
+<p>Such a maze is a spanning tree of a graph. Wilson's algorithm draws one
+uniformly at random: every one of the graph's spanning trees,
 of which there can be astronomically many, comes out with exactly the
 same probability. It builds the tree from random walks with their loops
-erased. Its expected running time is the mean hitting time of the root:
+erased.</p>
+<p>Its expected running time is the mean hitting time of the root:
 how long a random walk from a random vertex takes to reach it, which is
-often far less than the time a walk needs to visit every vertex.
-Uniform spanning trees make unbiased mazes, give random samples for
+often far less than the time a walk needs to visit every vertex.</p>
+<p>Uniform spanning trees make unbiased mazes, give random samples for
 estimating network reliability, and appear in statistical physics and
 in graph sparsification. Depth-first search or a randomised Kruskal also
 produce random trees, but they favour some trees over others; DFS mazes
 have long winding corridors, Kruskal mazes many short dead ends. David
-Wilson published the algorithm in 1996. I like it because erasing loops
+Wilson published the algorithm in 1996.</p>
+<p>I like it because erasing loops
 from a random walk sounds like a way to lose information, and yet it is
 exactly what makes every tree equally likely.</p>
 
@@ -31,6 +37,10 @@ neighbour the walk most recently left it by, overwriting older exits.
 When the walk reaches the tree, follow those exits from the starting
 vertex: they trace the loop-erased path, because every loop was
 overwritten by the later exit that left it.</p>
+<p>Say the walk goes $a, b, c, b, d$, and $d$ is in the tree. It left $b$
+twice, first for $c$ and then for $d$. Only the last exit is remembered,
+so following the exits from $a$ gives $a, b, d$. The detour to $c$ is
+gone.</p>
 <img src="img/walk.svg" alt="left: a 7 by 7 grid with part of a tree in black, a dashed random walk from a vertex in the lower left that loops before reaching the tree, and the red loop-erased path that joins the tree; right: a 14 by 14 maze from a uniform spanning tree" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="why-every-tree-is-equally-likely">Why Every Tree Is Equally Likely</h3>
@@ -41,7 +51,8 @@ The arrows on top of all the stacks always form a graph in which each
 vertex but the root has one outgoing edge, and so either a tree or
 something containing cycles. Popping a cycle never changes which cycles
 can be popped later, whatever the order, so every run pops the same set
-of cycles and ends with the same tree on top. The cycles popped and the
+of cycles and ends with the same tree on top.</p>
+<p>The cycles popped and the
 tree left are independent, and for any fixed set of popped cycles each
 tree is equally likely to be the one left, since the arrows under them
 are uniformly random. So the tree is uniform.</p>

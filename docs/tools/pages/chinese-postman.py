@@ -3,10 +3,12 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Chinese postman problem: find the shortest
-closed walk through a connected graph that travels along every edge at
-least once. A postman covering every street, a snowplough or street
-sweeper, and a robot inspecting every pipe in a network all face it.
+<p>A postman has to walk down every street of his district and come home
+again. He would like to walk no street twice, but that is rarely possible.
+Which streets should he repeat?</p>
+<p>That is the Chinese postman problem: find the shortest closed walk
+through a connected graph that travels along every edge at least once. A
+snowplough and a robot inspecting every pipe in a network face it too.
 Meigu Guan (Mei-Ko Kwan) posed and studied it in 1960, and the name was
 coined in his honour at the U.S. National Bureau of Standards. Edmonds
 and Johnson gave the polynomial algorithm in 1973. It looks like the
@@ -32,7 +34,7 @@ and the best pairing is a <em>minimum weight perfect matching</em> on
 the odd vertices, with shortest-path distances as weights. In this
 graph every vertex has degree $3$:</p>
 <img src="img/k4.svg" alt="the complete graph on a, b, c, d with weights ab = cd = 1, ac = bd = 3, ad = bc = 4; all four vertices are odd; the cheapest pairing, a with b and c with d, costs 2, and the walk costs 16 + 2 = 18" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Of the three pairings, $a$-$b$ with $c$-$d$ costs $1 + 1$, so the
+<p>Of the three pairings, $a$-$b$ with $c$-$d$ costs $1 + 1 = 2$, against $6$ and $8$ for the others. So the
 postman walks $ab$ and $cd$ twice, for $16 + 2 = 18$ in all.</p>
 
 <h3 id="the-algorithm">The Algorithm</h3>

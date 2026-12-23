@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,19 +25,25 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>How many points with whole coordinates lie under a line that runs across
+a billion columns? Counting column by column takes a billion steps. The
+answer comes after a few dozen, from an algorithm that is more than two
+thousand years old.</p>
 <p>This post describes how to count <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice points</span>, the points with
 integer coordinates, in regions too large to visit: under a line, inside
 a polygon, inside a polygon blown up by a factor $t$. The workhorse is the
 <em>floor sum</em> $\sum_{x=0}^{n-1} \lfloor (ax + b)/m \rfloor$, which
 counts the lattice points under a line and takes $O(\log m)$ steps by a
-recursion that is Euclid's algorithm on the slope, however large $n$ is.
-Around it sit two theorems: Pick's (1899), which gives the area of a
+recursion that is Euclid's algorithm on the slope, however large $n$ is.</p>
+<p>Around it sit two theorems: Pick's (1899), which gives the area of a
 lattice polygon from its points, $A = I + B/2 - 1$, and Ehrhart's
 (1962), which says the number of lattice points in the polygon scaled by
-$t$ is the polynomial $A t^2 + (B/2) t + 1$. Number theory uses floor
+$t$ is the polynomial $A t^2 + (B/2) t + 1$.</p>
+<p>Number theory uses floor
 sums for Dedekind sums and counting under curves, competitive
 programming for problems with $n$ up to $10^{18}$, and <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> uses <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's
-theorem</span> for small polygons. I like it because counting points under a
+theorem</span> for small polygons.</p>
+<p>I like it because counting points under a
 line turns out to be the same computation as finding a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span>.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -61,6 +58,10 @@ points, contributing $\lfloor a/m \rfloor \cdot n(n-1)/2$, and $a$ becomes
 $a \bmod m$; the same for $b$, contributing $\lfloor b/m \rfloor \cdot n$.
 Now $a, b < m$, the line is shallow, and its top is at height
 $y_{\max} = \lfloor (an + b)/m \rfloor$.</p>
+<p>Take $y = 11x/8$ for $x = 0, \dots, 4$. Since $11 = 8 + 3$, every column
+$x$ has $x$ points for certain, $0 + 1 + 2 + 3 + 4 = 10$ in all. What is
+left is the line $y = 3x/8$, which adds one point each in columns $3$ and
+$4$. That makes $12$.</p>
 <p>The trick is to count the same points by rows instead of columns.
 Swapping the axes turns the line of slope $a/m$ into one of slope
 $m/a$, and the count becomes a floor sum with $n' = y_{\max}$, the
@@ -188,6 +189,15 @@ function lpPick() {
 lpFloor(); lpPick();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Take out the whole steps, turn the picture on its side, and repeat. That is Euclid's algorithm.</p>
+<details class="recall"><summary>Why does it help to count by rows once the line is shallow?</summary>
+<p>A shallow line covers many columns but only a few rows. Counted by rows it is steep, and whole steps can be taken out again.</p></details>
+<details class="recall"><summary>A polygon with whole corners has area $10$ and $8$ points on its boundary. How many are inside?</summary>
+<p>$10 - 8/2 + 1 = 7$, by Pick's theorem.</p></details>
+<details class="recall"><summary>The same polygon is made twice as large. How many points does it contain now, boundary included?</summary>
+<p>$10 \cdot 4 + 4 \cdot 2 + 1 = 49$. The area grows with the square of the scale, the boundary only in proportion to it.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

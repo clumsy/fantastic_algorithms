@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to compute the partition numbers $p(n)$, the
+<p>In how many ways can you split a pile of $4$ stones into smaller piles,
+or leave it as it is? In five. For a pile of $100$ stones there are
+$190{,}569{,}292$ ways. Nobody could list them, but about a thousand
+additions give you the number.</p>
+<p>These are the partition numbers: $p(n)$ is the
 number of ways to write $n$ as a sum of positive integers when the order
 does not matter: $p(4) = 5$, for $4$, $3 + 1$, $2 + 2$, $2 + 1 + 1$ and
 $1 + 1 + 1 + 1$. The usual coin-change DP builds the table up to $N$ in
@@ -39,7 +43,10 @@ $p(n - g) x^{n - g}$ of (1):
 $$p(n) - p(n - 1) - p(n - 2) + p(n - 5) + p(n - 7) - \dots = 0,$$
 and moving everything but $p(n)$ to the other side gives
 $$p(n) = p(n - 1) + p(n - 2) - p(n - 5) - p(n - 7) + p(n - 12) + p(n - 15) - \dots$$
-over the pentagonal numbers up to $n$, with $p(0) = 1$. There are about
+over the pentagonal numbers up to $n$, with $p(0) = 1$. The first values
+are $1, 1, 2, 3, 5$. From them, $p(5) = 5 + 3 - 1 = 7$, then
+$p(6) = 7 + 5 - 1 = 11$ and $p(7) = 11 + 7 - 2 - 1 = 15$.</p>
+<p>There are about
 $2\sqrt{2n/3}$ of them, so the whole table up to $N$ takes
 $O(N\sqrt{N})$ additions, and only additions, which keeps it simple
 modulo any number. Exact values grow like

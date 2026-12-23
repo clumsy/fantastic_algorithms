@@ -2,16 +2,22 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Version $1$ of your program worked, version $1{,}000$ has a bug. Which
+version brought it in? Test version $500$. If it works, the bug came later,
+and otherwise earlier. Either way half of the versions are out. After ten
+tests you know.</p>
 <p>This post describes binary search as most code on this site uses it:
 not "is $x$ in the array" but "where does a yes-or-no condition switch
 from no to yes". Halving the range each step finds that boundary in
-$\lceil \log_2(n + 1) \rceil$ tests, $20$ for a million items. The idea is
+$\lceil \log_2(n + 1) \rceil$ tests, $20$ for a million items.</p>
+<p>The idea is
 old and the details are famously slippery. Knuth records that the first
 published binary search appeared in 1946 but the first one correct for
 every array size only in 1962, and in 2006 Joshua Bloch reported that the
 binary search in the Java library, like many others, had overflowed for
 arrays of more than a billion elements for nine years. Stating the loop as
-an invariant makes the details mechanical. I like it because one loop with
+an invariant makes the details mechanical.</p>
+<p>I like it because one loop with
 a different condition finds a position in a sorted array, the minimum
 capacity that meets a deadline, and the root of an equation.</p>
 
@@ -37,7 +43,9 @@ case.</p>
 <p>With $p(i) = a[i] \ge x$ the loop is <em>lower bound</em>, the first
 position not less than $x$: where $x$ is, or where it would be inserted.
 With $p(i) = a[i] &gt; x$ it is <em>upper bound</em>, one past the last
-copy of $x$, and the difference of the two counts the copies. Both work
+copy of $x$, and the difference of the two counts the copies. In the
+figure's array, $7$ has lower bound $5$ and upper bound $8$, so there are
+three of them. Both work
 with duplicates, which "return $mid$ when $a[mid] = x$" does not. Posts on
 this site use exactly these: <a href="../patience-sorting/index.html">Patience Sorting</a> finds the pile for each card by a lower bound over the pile
 tops, <a href="../suffix-array/index.html">Suffix Arrays and LCP</a> finds a
@@ -53,7 +61,8 @@ So the least sufficient capacity is a binary search over $c$ from the
 heaviest package to the total weight, with one $O(n)$ greedy test per
 probe. The same pattern finds the least time, the largest minimum gap or
 the smallest maximum load in many optimisation problems: whenever
-checking a guess is easy and the answer is monotone in it. For a
+checking a guess is easy and the answer is monotone in it.</p>
+<p>For a
 continuous function with a sign change on $[a, b]$, <em>bisection</em>
 halves the interval the same way, gaining one bit of the root per step:
 $40$ steps take $\sqrt 2$ from $[1, 2]$ to within $10^{-12}$.</p>

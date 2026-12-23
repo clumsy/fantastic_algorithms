@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes minimum-cost flow: send a given amount of flow
+<p>You have goods to ship and several roads, each with a price and a
+limit. The first batch takes the cheapest route. The second finds one of
+those roads full. Should the first have gone another way? The method here
+lets you change your mind later, and charges you exactly the
+difference.</p>
+<p>The problem is minimum-cost flow: send a given amount of flow
 from a source to a sink through a network whose edges have capacities
 and a cost per unit, as cheaply as possible. The <em>successive shortest
 paths</em> algorithm repeatedly sends flow along the cheapest path that
@@ -21,6 +26,13 @@ the cheapest path from source to sink in the residual network, push as
 much as the path allows, and repeat until the required amount is sent or
 no path is left. Here $4$ units go from $s$ to $t$:</p>
 <img src="img/network.svg" alt="a five-vertex network s, a, b, c, t; edges labelled with flow, capacity and cost; sending 4 units costs 25" style="display: block; width: 75%; margin: 2em auto;"/>
+<p>Here is the refund at work. Five roads carry one unit each:
+$s \to a$, $a \to b$ and $b \to t$ cost $1$, and $s \to b$ and $a \to t$
+cost $5$. The first unit goes $s, a, b, t$ for $3$. The second goes
+$s \to b$ for $5$, then backwards along $a \to b$, which refunds $1$, and
+on by $a \to t$ for $5$: $9$ in all. Together that is $12$. In effect one
+unit now travels $s, a, t$ and the other $s, b, t$, which also costs
+$6 + 6 = 12$, and nothing cheaper is possible.</p>
 <p>A flow is of minimum cost for its amount exactly when its residual
 network has no cycle of negative cost, a certificate that is easy to
 check. The empty flow has none, and pushing along a shortest path never

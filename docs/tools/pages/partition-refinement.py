@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes partition refinement: maintaining a partition
+<p>People stand in a hall in groups. "Everybody with a dog, step
+forward!" Every group that has dog owners in it is now two groups.
+Nobody else had to move, and nobody had to count the groups.</p>
+<p>This is partition refinement: maintaining a partition
 of a set into classes, and splitting every class by a pivot set $S$
 into the part inside $S$ and the part outside, in time proportional
 to $|S|$ alone. That one operation drives Hopcroft's minimisation of
@@ -20,6 +23,11 @@ class $c$ met by $S$ is two adjacent slices: the moved elements, which
 become a new class, and the rest, which keep the number $c$. Classes not
 met by $S$ are never looked at, and a class lying entirely inside $S$
 stays whole. The cost is $O(|S|)$.</p>
+<p>Take the classes $\{0, 1, 2\}$ and $\{3, 4, 5, 6\}$ and refine by
+$S = \{2, 5\}$. In the array $0, 1, 2, 3, 4, 5, 6$, element $2$ swaps
+with $0$ and element $5$ with $3$, which gives $2, 1, 0, 5, 4, 3, 6$. The
+classes are now $\{2\}$, $\{1, 0\}$, $\{5\}$ and $\{4, 3, 6\}$, after two
+swaps.</p>
 
 <h3 id="minimising-an-automaton">Minimising an Automaton</h3>
 <p>Two states of a deterministic automaton are equivalent when every

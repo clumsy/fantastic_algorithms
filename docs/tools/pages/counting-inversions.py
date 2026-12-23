@@ -2,9 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to count the inversions of a sequence, the
-pairs of positions $i < j$ with $a_i > a_j$, in $O(n \log n)$ time with
-merge sort, instead of checking all $n(n - 1)/2$ pairs. The count says
+<p>Two friends rank the same hundred films. How far apart are their
+tastes? Count the pairs of films that they put in opposite order. For a
+hundred films that means looking at $4{,}950$ pairs, and for a million
+items at five hundred billion.</p>
+<p>Such pairs are the inversions of a sequence: positions $i < j$ with
+$a_i > a_j$. Merge sort counts them in $O(n \log n)$ time, without
+looking at every pair. The count says
 how far a sequence is from sorted: it is the number of swaps of
 neighbours that insertion sort or bubble sort would make. Between two
 rankings of the same items it is <em>Kendall's tau distance</em>, the
@@ -35,6 +39,10 @@ waiting each time the right half supplies the next element counts every
 crossing pair once. The merge stays linear, so the total is
 $T(n) = 2T(n/2) + O(n) = O(n \log n)$; Knight's 1966 method for Kendall's
 tau is this algorithm.</p>
+<p>Merge $2, 5, 8$ with $1, 6, 7$. The $1$ goes first and jumps ahead of
+three waiting elements. Then $2$ and $5$ go. The $6$ jumps ahead of the
+$8$, and so does the $7$. That makes $3 + 1 + 1 = 5$ inversions across
+the middle, after a single pass.</p>
 <p>The same merge also gives each element's own share, how many larger
 elements precede it and how many smaller ones follow, by charging the
 waiting elements to the one that overtakes them and the overtaking count

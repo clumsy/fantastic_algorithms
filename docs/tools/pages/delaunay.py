@@ -2,9 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Delaunay triangulation of a set of points:
-the triangulation in which no point lies inside the circumcircle of any
-triangle. Among all triangulations it maximises the smallest angle, so
+<p>You have measured the height of the ground at a thousand points and
+want to draw the land in between. Join the points into triangles, and
+each triangle becomes a flat piece of the surface. But which triangles?
+Long thin ones connect places that have little to do with each other.</p>
+<p>The Delaunay triangulation avoids them. It is the triangulation in
+which no point lies inside the circumcircle of any triangle. Among all triangulations it maximises the smallest angle, so
 it avoids thin slivers, which is why meshes for finite-element
 simulations, terrain models and interpolation start from it. Its dual is
 the Voronoi diagram, which splits the plane into the regions closest to
@@ -21,6 +24,13 @@ these triangles fit together into a triangulation of the convex hull,
 and it is unique. It has $2n - 2 - h$ triangles for $n$ points of which
 $h$ lie on the hull:</p>
 <img src="img/triangulation.svg" alt="fourteen points with their Delaunay triangulation; the empty circumcircle of one triangle is drawn in blue, and the inner edges of the Voronoi diagram are dashed" style="display: block; width: 65%; margin: 2em auto;"/>
+<p>Four points show what the rule does. Take the flat diamond
+$(-3, 0), (3, 0), (0, 1), (0, -1)$. Cut it along its long diagonal, and
+the circle through the upper three points has its centre at $(0, -4)$ and
+radius $5$. The fourth point lies inside, so this cut is not allowed. Cut
+it along the short diagonal, and each circle has radius $5/3$ and leaves
+the fourth point out. The smallest angle has gone from $18°$ to
+$37°$.</p>
 <p>Joining the circumcentres of every two triangles that share an edge
 gives the Voronoi diagram: a circumcentre is equally far from its three
 points and closer to them than to any other, since the circle is

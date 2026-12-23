@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,14 +25,14 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes HyperLogLog, which estimates the number of
-distinct elements in a stream (its <em>cardinality</em>) using a
-fixed, tiny amount of memory. With $12$&thinsp;KB it counts billions of
-distinct items to within about $1\%$. Counting exactly needs memory
-proportional to the number of distinct items, because you must
-remember every one to recognise repeats. I'm fond of HyperLogLog
-because it replaces that memory with a single observation about random
-bits.</p>
+<p>How many different people visited your site this month? Counting
+visits won't do, because many came back. To recognise them you would have
+to remember everyone, and for a billion visitors that takes gigabytes.
+HyperLogLog answers from $12$&thinsp;KB, to within about $1\%$.</p>
+<p>It estimates the number of distinct elements in a stream (its
+<em>cardinality</em>) using a fixed, tiny amount of memory. I'm fond of
+it because it replaces the memory of every item with a single observation
+about random bits.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">If you flip coins and once saw ten heads in a row, you have probably flipped about a thousand times. Hash each item and look at how many zeros its hash starts with: the longest run seen says roughly how many different items there were, and repeats change nothing. One run is a noisy guess, so split the items into many groups by their hash, keep the longest run of each, and average the guesses.</p>
@@ -90,7 +81,11 @@ $$</p>
 <p data-cue="1">Here $\alpha_m \approx 0.7213 / (1 + 1.079/m)$ corrects a
 systematic bias. The harmonic mean matters because it is dominated by
 the small values, so a single register that got lucky cannot inflate
-the result. For the registers above, $E \approx 19.0$ against a true
+the result.</p>
+<p>Take three registers that suggest $4$, $4$ and $64$ elements. Their
+ordinary average is $24$, which the lucky one has pulled up. Their
+harmonic mean is $3 / (\frac14 + \frac14 + \frac1{64}) \approx 5.8$.</p>
+<p>For the registers above, $E \approx 19.0$ against a true
 count of $16$. Using the arithmetic mean of $2^{M_j}$ instead gives $69.9$,
 almost entirely because register $7$ holds a $6$.</p>
 <p data-cue="2">The standard error is $1.04 / \sqrt{m}$. Quadrupling memory halves
@@ -287,6 +282,15 @@ reset();
 addItems(10000);
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The longest run of zeros tells how many you have seen. Ask many small groups, so that one lucky hash can't fool you.</p>
+<details class="recall"><summary>The same visitor comes back a thousand times. What happens to the estimate?</summary>
+<p>Nothing. The same item always has the same hash, so it leads to the same register with the same number of zeros, and a maximum doesn't change when a value is repeated.</p></details>
+<details class="recall"><summary>Two servers counted $1{,}000$ and $800$ different visitors. How many were there together?</summary>
+<p>These two numbers can't tell you. It is anything from $1{,}000$ to $1{,}800$, because some people visited both. Merging the two sketches does give an estimate.</p></details>
+<details class="recall"><summary>You want half the error. What does it cost?</summary>
+<p>Four times the registers, because the error shrinks like $1 / \sqrt{m}$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

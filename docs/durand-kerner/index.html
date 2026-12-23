@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,16 +25,22 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Five guests look for five chairs in the dark. If each searches alone, two
+may end up at the same chair and one chair stays empty. If they push each
+other away when they get too close, everybody finds one. The roots of a
+polynomial can be found in the same way, all at once.</p>
 <p>This post describes the Durand-Kerner method, which finds all $n$ complex roots of a degree-$n$
 polynomial at once. It keeps $n$ guesses and moves each of them by a step that also depends on where the
-others are. It also covers Aberth's refinement, which converges faster.
+others are. It also covers Aberth's refinement, which converges faster.</p>
+<p>
 <a href="../newtons-method/index.html">Newton's Method</a> finds one root from one start. To get all of them,
 you would have to divide each root out and start again, and the rounding errors of each division pile up on
 the next root. Durand-Kerner needs no division of the polynomial and no starting guesses beyond a circle.
 Weierstrass described the iteration in 1891, and Durand (1960) and Kerner (1966) rediscovered it as a
 practical method. Aberth's 1973 version is the core of MPSolve, one of the most reliable polynomial
 solvers. Polynomial roots give the poles of filters and control systems, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number $\lambda$ with $A v = \lambda v$ for some nonzero vector $v$: along $v$, the matrix only stretches by $\lambda$.">eigenvalues</span> of small matrices
-through their characteristic polynomial, and the intersections of curves. I like it because its update looks
+through their characteristic polynomial, and the intersections of curves.</p>
+<p>I like it because its update looks
 too simple to work, yet the guesses behave like charges that repel each other into place.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -55,7 +52,10 @@ $z_j = r_j$ for $j \ne i$, then $p(z_i) = (z_i - r_i) \prod_{j \ne i}(z_i - z_j)
 $\prod_{j \ne i}(z_i - z_j)$ would leave exactly $z_i - r_i$, the error of $z_i$.
 So update every guess with
 $$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$
-Near the roots this converges quadratically, like Newton's method. The denominator is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of $p$ if the other guesses
+Take $x^2 - 3x + 2$, with roots $1$ and $2$, and guess $0$ and $4$. The
+guesses move to $0.5$ and $2.5$, then to $0.875$ and $2.125$, then to
+$0.9875$ and $2.0125$.</p>
+<p>Near the roots this converges quadratically, like Newton's method. The denominator is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of $p$ if the other guesses
 were exact, and it also pushes guesses apart. Two guesses heading for the same root make their
 denominators small, and their steps throw them away from each other.</p>
 <p>Start the guesses spread on a circle that contains all the roots. Fujiwara's bound
@@ -250,6 +250,15 @@ function dkDraw() {
 dkRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One guess per root. Each moves as if the others were already right, and those that get too close push each other away.</p>
+<details class="recall"><summary>Why does the step divide by the distances to the other guesses?</summary>
+<p>If the others were right, the value of $p$ would be the error of this guess times exactly these distances. Dividing them out leaves the error.</p></details>
+<details class="recall"><summary>Why not start with guesses on the real line?</summary>
+<p>If the coefficients are real, real guesses stay real for ever. The complex roots, such as $\pm i$ of $x^2 + 1$, would never be found.</p></details>
+<details class="recall"><summary>A root came out as $1.00000004$ and not as $1$. Is that a bug?</summary>
+<p>Not if it is a double root. There the curve is so flat that rounding hides the last half of the digits.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

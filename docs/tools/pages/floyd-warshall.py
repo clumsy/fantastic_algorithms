@@ -3,6 +3,11 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>At the back of a road atlas is a table with the distance between any two
+cities. How do you fill it in? Start with the direct roads. Then ask for every
+pair whether it is shorter to go through Amsterdam. Then whether it is shorter
+through Berlin, then Cologne, and so on. Once every city has had its turn, the
+table is right.</p>
 <p>This post describes the Floyd-Warshall algorithm, which finds the
 shortest paths between every pair of vertices in $O(V^3)$ time with three
 nested loops and a $V \times V$ table. It allows negative edges and
@@ -10,7 +15,8 @@ detects negative cycles. Robert Floyd published it in 1962, and Stephen
 Warshall's 1962 algorithm for the transitive closure, which pairs reach
 each other, is the same loop over booleans. For dense graphs of a few
 hundred or thousand vertices it is usually the fastest way to get all
-distances, and the simplest. <a href="../chinese-postman/index.html">Chinese Postman Problem</a> uses it to price every pairing of odd vertices. I like it
+distances, and the simplest. <a href="../chinese-postman/index.html">Chinese Postman Problem</a> uses it to price every pairing of odd vertices.</p>
+<p>I like it
 because the order of the loops is the whole idea: put the intermediate
 vertex outermost and it works; put it anywhere else and it does not.</p>
 

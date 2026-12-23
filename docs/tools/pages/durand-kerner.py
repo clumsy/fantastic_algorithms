@@ -2,16 +2,22 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Five guests look for five chairs in the dark. If each searches alone, two
+may end up at the same chair and one chair stays empty. If they push each
+other away when they get too close, everybody finds one. The roots of a
+polynomial can be found in the same way, all at once.</p>
 <p>This post describes the Durand-Kerner method, which finds all $n$ complex roots of a degree-$n$
 polynomial at once. It keeps $n$ guesses and moves each of them by a step that also depends on where the
-others are. It also covers Aberth's refinement, which converges faster.
+others are. It also covers Aberth's refinement, which converges faster.</p>
+<p>
 <a href="../newtons-method/index.html">Newton's Method</a> finds one root from one start. To get all of them,
 you would have to divide each root out and start again, and the rounding errors of each division pile up on
 the next root. Durand-Kerner needs no division of the polynomial and no starting guesses beyond a circle.
 Weierstrass described the iteration in 1891, and Durand (1960) and Kerner (1966) rediscovered it as a
 practical method. Aberth's 1973 version is the core of MPSolve, one of the most reliable polynomial
 solvers. Polynomial roots give the poles of filters and control systems, the eigenvalues of small matrices
-through their characteristic polynomial, and the intersections of curves. I like it because its update looks
+through their characteristic polynomial, and the intersections of curves.</p>
+<p>I like it because its update looks
 too simple to work, yet the guesses behave like charges that repel each other into place.</p>
 
 <h3 id="all-roots-at-once">All Roots at Once</h3>
@@ -20,7 +26,10 @@ $z_j = r_j$ for $j \ne i$, then $p(z_i) = (z_i - r_i) \prod_{j \ne i}(z_i - z_j)
 $\prod_{j \ne i}(z_i - z_j)$ would leave exactly $z_i - r_i$, the error of $z_i$.
 So update every guess with
 $$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$
-Near the roots this converges quadratically, like Newton's method. The denominator is the derivative of $p$ if the other guesses
+Take $x^2 - 3x + 2$, with roots $1$ and $2$, and guess $0$ and $4$. The
+guesses move to $0.5$ and $2.5$, then to $0.875$ and $2.125$, then to
+$0.9875$ and $2.0125$.</p>
+<p>Near the roots this converges quadratically, like Newton's method. The denominator is the derivative of $p$ if the other guesses
 were exact, and it also pushes guesses apart. Two guesses heading for the same root make their
 denominators small, and their steps throw them away from each other.</p>
 <p>Start the guesses spread on a circle that contains all the roots. Fujiwara's bound

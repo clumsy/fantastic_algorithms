@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>From a spring, water has to reach every village, and each pipe has a pump that pushes it one
+way only. Let each village choose the cheapest pipe that brings water to it. That is
+nearly right. But if village $B$ gets its water from $C$, and $C$ from $B$, both stay
+dry.</p>
 <p>This post describes the Chu-Liu/Edmonds algorithm for the minimum spanning arborescence: given a directed graph
 with edge weights and a root, the cheapest set of edges along which the root reaches every vertex. It is a tree with
 exactly one edge entering each vertex other than the root, a directed minimum spanning tree. The undirected methods
 of <a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal and Prim</a> fail here, because a
-cheap edge may point the wrong way, and the greedy choice can close a cycle that the root never reaches. Yoeng-jin
+cheap edge may point the wrong way, and the greedy choice can close a cycle that the root never reaches.</p>
+<p>Yoeng-jin
 Chu and Tseng-hong Liu published the algorithm in 1965, and Jack Edmonds found it independently in 1967. It builds
 broadcast trees in networks and is the decoder of graph-based dependency parsers, where every word picks the word it
-depends on. I like it because the obvious greedy choice is nearly right, and contracting each place where it goes
+depends on.</p>
+<p>I like it because the obvious greedy choice is nearly right, and contracting each place where it goes
 wrong repairs it.</p>
 
 <h3 id="cheapest-edge-in">Cheapest Edge In</h3>
@@ -25,10 +31,12 @@ vertex $v$, and from there the cycle's own edges are the cheapest way to reach t
 edge of weight $w$ then costs $w$ instead of the cycle edge $e_v$ into $v$ that it replaces, so the extra cost is
 $$w - w(e_v). \tag{1}$$
 Contract the cycle into a single vertex, give every edge entering it the weight (1), keep the other edges, and
-solve the smaller graph the same way. In the example the edges into $\{b, c\}$ become $r \to b$: $9 - 1 = 8$,
+solve the smaller graph the same way.</p>
+<p>In the example the edges into $\{b, c\}$ become $r \to b$: $9 - 1 = 8$,
 $r \to c$: $8 - 2 = 6$ and $a \to b$: $6 - 1 = 5$. With $r \to a$ costing $4$, the cheapest way in is through $a$, at
 $4 + 5$, so $a \to b$ enters the cycle and replaces $c \to b$. Expanding gives $r \to a$, $a \to b$, $b \to c$ and
-$c \to d$, weight $4 + 6 + 2 + 5 = 17$. Each contraction removes at least one vertex, and each round costs $O(E)$, so
+$c \to d$, weight $4 + 6 + 2 + 5 = 17$.</p>
+<p>Each contraction removes at least one vertex, and each round costs $O(E)$, so
 the whole is $O(VE)$. If some vertex has no incoming edge at any level, the root cannot reach it and there is no
 arborescence. Robert Tarjan made the method $O(E \log V)$ in 1977 by keeping the incoming edges of each
 contracted vertex in mergeable heaps, and Gabow, Galil, Spencer and Tarjan reached $O(E + V \log V)$ in 1986.

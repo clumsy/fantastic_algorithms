@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,16 +25,22 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Walsh-Hadamard transform, the Fourier transform of functions on bit vectors. For a
+<p>I am thinking of two numbers. Their sum is $10$ and their difference is
+$4$. You know them at once: $7$ and $3$. Sum and difference contain everything,
+just arranged in another way. Do the same with many numbers, pair by pair and
+round after round, and you have this transform.</p>
+<p>This is the Walsh-Hadamard transform, the Fourier transform of functions on bit vectors. For a
 vector $f$ of length $N = 2^n$, indexed by $n$-bit numbers, it computes
 $$\hat f(S) = \sum_{T} (-1)^{|S \,\&\, T|} f(T),$$
 where $|S \,\&\, T|$ counts the bits that $S$ and $T$ share, with $n N$ additions and subtractions and no
-multiplications. As <a href="../fft/index.html">Fast Fourier Transform</a> does for ordinary <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The sequence $(f * g)_k = \sum_i f_i\, g_{k - i}$, which is what multiplying two polynomials does to their coefficients.">convolution</span>, it turns the
+multiplications.</p>
+<p>As <a href="../fft/index.html">Fast Fourier Transform</a> does for ordinary <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The sequence $(f * g)_k = \sum_i f_i\, g_{k - i}$, which is what multiplying two polynomials does to their coefficients.">convolution</span>, it turns the
 <em>XOR convolution</em> $h(S) = \sum_{A \oplus B = S} f(A)\, g(B)$ into a pointwise product, which counts
 pairs, sequences and game positions by their XOR. Cryptographers use it to measure how close a Boolean
 function, such as one output bit of a block cipher's S-box, is to a linear one. It also spreads a vector's
 energy evenly over all coordinates, which <a href="../johnson-lindenstrauss/index.html">Johnson-Lindenstrauss Random Projections</a> relies on, and it
-decodes the Reed-Muller codes that carried the Mariner 9 pictures of Mars. I like it because it is the FFT with every
+decodes the Reed-Muller codes that carried the Mariner 9 pictures of Mars.</p>
+<p>I like it because it is the FFT with every
 complex <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Numbers $\omega$ with $\omega^n = 1$; the complex ones are $e^{2\pi i k / n}$, evenly spaced around the unit circle.">root of unity</span> replaced by $\pm 1$, and so it has nothing left that could round.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -58,7 +55,8 @@ Hadamard matrix of order $2^n$:</p>
 <img src="img/matrix.svg" alt="the 16 by 16 Hadamard matrix with plus one as white cells and minus one as dark cells; red lines split it into quarters, three of which repeat the 8 by 8 matrix and the bottom right one is its negative" style="display: block; width: 40%; margin: 2em auto;"/>
 <p>Its rows are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="At right angles: two vectors are orthogonal when their dot product is $0$.">orthogonal</span> and have length $\sqrt N$, so applying the transform twice multiplies every entry by
 $N$: the inverse is the same butterfly followed by a division by $N$. And sums of squares grow by exactly $N$,
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_S \hat f(S)^2 = N \sum_x f(x)^2 \quad \text{for the unnormalised transform of length } N">Parseval's identity</span> for this transform. For integer input every step is exact.</p>
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_S \hat f(S)^2 = N \sum_x f(x)^2 \quad \text{for the unnormalised transform of length } N">Parseval's identity</span> for this transform. For integer input every step is exact. With two entries,
+$(7, 3)$ becomes $(10, 4)$, and that becomes $(14, 6)$, which is twice $(7, 3)$.</p>
 <img src="img/butterfly.svg" alt="the transform of eight values 1, 0, 1, 0, 0, 1, 1, 0 in three rounds, for bits 0, 1 and 2; in each round blue and red lines join the pairs of entries whose indices differ in that bit, giving the sum and the difference; the result is 4, 2, 0, minus 2, 0, 2, 0, 2" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="xor-convolution">XOR Convolution</h3>
@@ -210,6 +208,15 @@ function whPick(k) { const v = WH_FN[k]; document.getElementById('whin').value =
 whRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Sum and difference, once per bit. Do it twice and you are back, only $N$ times larger.</p>
+<details class="recall"><summary>How do you undo the transform?</summary>
+<p>Do it again and divide by $N$. From $(10, 4)$ you get $(14, 6)$, and half of that is $(7, 3)$.</p></details>
+<details class="recall"><summary>Why does it turn XOR into multiplication?</summary>
+<p>Each entry is counted with a plus or a minus, depending on its bits. The sign of $A \oplus B$ is the sign of $A$ times the sign of $B$.</p></details>
+<details class="recall"><summary>Why does it need no multiplications, unlike the Fourier transform?</summary>
+<p>There the entries are multiplied by complex roots of unity. Here these factors are only $1$ and $-1$, so adding and subtracting is enough, and nothing gets rounded.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

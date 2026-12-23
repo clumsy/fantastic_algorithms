@@ -2,9 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Burrows-Wheeler transform, which rearranges
-the characters of a text so that equal characters cluster into long
-runs, and can be undone from the rearranged text alone. It compresses
+<p>Shuffle the letters of a book, and the book is lost. But there is one
+way of shuffling that puts equal letters next to each other in long runs,
+and that you can undo with nothing but the shuffled letters in your
+hand.</p>
+<p>This is the Burrows-Wheeler transform. It compresses
 nothing by itself; it makes the text easy for simple coders to
 compress. bzip2 is the transform followed by run-length and move-to-front
 steps and Huffman coding, and the same transform, kept in compressed form, is the
@@ -36,6 +38,11 @@ rows that end with it. This last-to-first map, LF, sends a row to the
 row of the rotation one step to the left. Starting from the row that
 begins with $\$$ and following LF reads the text backwards, one
 character per step, in $O(n)$ time.</p>
+<p>Try it on the figure. The row that begins with the sentinel ends with
+"a", so the text ends with "a". It is the first "a" of $L$, so go to the
+first "a" of $F$. That row ends with "n", the first one, so go to the
+first "n" of $F$. That row ends with "a", the second one. Go on like
+this, and you read a, n, a, n, a, b: banana backwards.</p>
 
 <h3 id="why-it-helps-compression">Why It Helps Compression</h3>
 <p>After the transform, move-to-front recoding replaces each character

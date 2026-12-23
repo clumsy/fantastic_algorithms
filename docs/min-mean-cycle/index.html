@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Karp's algorithm for the minimum mean cycle of
-a directed graph with edge weights: the cycle whose total weight divided
-by its number of edges is smallest. It answers questions like "which
+<p>A train can run round any loop of a network, for ever, and every leg
+has its cost. Which loop is the cheapest to run? Not the one with the
+smallest total, because a longer loop can cost more in all and still
+less per leg.</p>
+<p>What counts is the mean: the cycle's total weight divided by its
+number of edges. Karp's algorithm finds the cycle of a directed graph
+for which it is smallest. It answers questions like "which
 loop of currency exchanges loses least per trade", "what is the
 throughput limit of a cyclic schedule" or "how fast can this circuit be
 clocked", and it is a subroutine of minimum-cost flow algorithms. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\mu = \min_v \max_{0 \le k &lt; n} \frac{D_n(v) - D_k(v)}{n - k}" data-aka="Karp&#x27;s theorem" data-where="$\mu$ the least mean weight of a cycle, $D_k(v)$ the lightest walk of exactly $k$ edges to $v$ from a source joined to every vertex, $n$ vertices">Karp's
@@ -48,14 +43,16 @@ right, and yet the proof is a page.</p>
 <p data-cue="2">Compute, for every vertex, the lightest walk of exactly $k$ edges for every $k$ up to $n$. A walk of $n$ edges must go around some cycle, so comparing the $n$-edge walk with the shorter ones shows how much each extra step costs on average. The best vertex's worst such average is exactly the cheapest cycle's mean.</p>
 
 <h3 id="walks-of-exactly-k-edges">Walks of Exactly $k$ Edges</h3>
-<p data-cue="0">Add a virtual source with a zero-weight edge to every vertex, and let
+<p>Add a virtual source with a zero-weight edge to every vertex, and let
 $D_k(v)$ be the weight of the lightest walk of <em>exactly</em> $k$
 edges from the source to $v$. Those come from a Bellman-Ford-like
 recurrence:
 $$ D_0(v) = 0, \qquad D_k(v) = \min_{(u, v)} \left( D_{k-1}(u) + w(u, v) \right). $$
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\mu = \min_v \max_{0 \le k &lt; n} \frac{D_n(v) - D_k(v)}{n - k}" data-aka="Karp&#x27;s formula" data-where="$\mu$ the least mean weight of a cycle, $D_k(v)$ the lightest walk of exactly $k$ edges to $v$ from a source joined to every vertex, $n$ vertices">Karp's theorem</span> says the minimum cycle mean $\mu$ is
 $$ \mu = \min_{v} \; \max_{0 \leq k < n} \; \frac{D_n(v) - D_k(v)}{n - k}. $$
-In this graph, the cycle $0, 1, 3, 4, 2$ (red) has weights $2 + 1 - 1 +
+The fraction says how much more the $n$-edge walk to $v$ costs than the
+$k$-edge walk, per extra edge.</p>
+<p data-cue="0">In this graph, the cycle $0, 1, 3, 4, 2$ (red) has weights $2 + 1 - 1 +
 0 + 1 = 3$ over $5$ edges, mean $0.6$. No other cycle averages less: the
 triangle $1, 3, 4$ averages $4/3$, the triangle $0, 1, 2$ averages $2$.</p>
 <div class="cue-moved" data-section="walks-of-exactly-k-edges"><img src="img/graph.svg" alt="a weighted digraph of five vertices; the cycle 0, 1, 3, 4, 2 has the smallest mean" style="display: block; width: 50%; margin: 2em auto;"/></div><!-- /cue-moved -->
@@ -209,6 +206,15 @@ function mmRun() {
 mmRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Not the cheapest loop, but the cheapest per step.</p>
+<details class="recall"><summary>Why does a walk of $n$ edges always contain a cycle?</summary>
+<p>It visits $n + 1$ vertices, counting repeats, and there are only $n$ different ones. So some vertex comes up twice, and the part in between is a cycle.</p></details>
+<details class="recall"><summary>You add $10$ to every edge weight. Does the best cycle change?</summary>
+<p>No. Every cycle's mean goes up by exactly $10$. For shortest paths it could change, because a path with more edges gets dearer by more.</p></details>
+<details class="recall"><summary>One cycle has $2$ edges and total weight $4$, another has $10$ edges and total weight $5$. Which has the smaller mean?</summary>
+<p>The second, with $0.5$ per edge against $2$, although its total is larger.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

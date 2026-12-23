@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Booth's algorithm, which finds the
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.">lexicographically</span> least rotation of a string in $O(n)$ time. The least
-rotation is a canonical form for cyclic data. Two necklaces, ring
+<p>Two chemists write down the same ring molecule, atom by atom, but
+each starts at a different atom. Their strings look different. To see
+that they mean the same ring, turn both to a starting point that
+everybody would choose: the one that gives the alphabetically least
+string.</p>
+<p>Booth's algorithm finds this <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.">lexicographically</span> least rotation in
+$O(n)$ time. It is a canonical form for cyclic data. Two necklaces, ring
 molecules or closed polygons, written as strings from arbitrary
 starting points, are the same exactly when their least rotations are
 equal. Comparing all $n$ rotations takes $O(n^2)$. Booth's algorithm
@@ -59,7 +54,9 @@ shared prefix for every pair.</p>
 <p>Booth's algorithm scans $t = s + s$ left to right and keeps a single
 candidate start $k$, the least rotation found so far. Alongside it, it
 maintains the KMP failure function of $t[k..j]$, the part of the
-candidate read so far. A border of $t[k..j-1]$ of length $i + 1$ means
+candidate read so far. In a search, a border is a shorter match that is
+still alive. Here it is a rival: a later starting point that has agreed
+with the candidate so far. A border of $t[k..j-1]$ of length $i + 1$ means
 the rotation starting at $j - i - 1$ agrees with the candidate on its
 first $i + 1$ characters. Each new character $t[j]$ is compared with
 the candidate's character just after the longest such border:</p>
@@ -175,6 +172,15 @@ function boothRun() {
 boothRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Keep one candidate and watch its rivals. The first smaller letter takes over.</p>
+<details class="recall"><summary>Why is the string written twice?</summary>
+<p>Every rotation, including those that wrap around the end, is then an unbroken piece of $s + s$.</p></details>
+<details class="recall"><summary>A rival has agreed with the candidate for five letters, and its sixth is larger. Can it still win?</summary>
+<p>No. The candidate is a rotation too, and it is smaller. The rival is dropped, and the next shorter border, a rival that started later, is compared.</p></details>
+<details class="recall"><summary>What does the failure function save?</summary>
+<p>Reading the shared letters again. It says how many letters each rival has in common with the candidate, so only the next letter has to be compared.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

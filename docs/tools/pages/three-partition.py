@@ -2,13 +2,14 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to split a list of non-negative integers
-into three groups with equal sums, by dynamic programming over pairs of
-group sums. The problem is NP-complete, yet when the numbers are small
+<p>Three pirates want to share a chest of jewels. No jewel can be cut, and
+nobody will take less than the others. Can it be done?</p>
+<p>In numbers: split a list of non-negative integers into three groups
+with equal sums. Dynamic programming over pairs of group sums finds the
+answer. The problem is NP-complete, yet when the numbers are small
 the table has only $(S + 1)^2$ cells for a group sum of $S$, so the
-algorithm runs in $O(n S^2)$, <em>pseudo-polynomial</em> time. Splitting
-an inheritance, balancing three machines or dividing the loot among
-three pirates are this problem. It is a case of multiway number
+algorithm runs in $O(n S^2)$, <em>pseudo-polynomial</em> time. Balancing
+the load of three machines is the same problem. It is a case of multiway number
 partitioning, not the "3-partition problem" of complexity theory, which
 splits numbers into triples. I'm fond of it because the third group needs
 no bookkeeping at all.</p>
@@ -22,7 +23,11 @@ Group $3$ holds the rest, so its sum is determined. Each number either
 goes to group $1$, to group $2$, or to group $3$, which leaves the pair
 unchanged:</p>
 <img src="img/reach.svg" alt="reachable sum pairs on a 7 by 7 grid after each of six numbers; the top-right cell is reached" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>For $4, 5, 2, 3, 1, 3$, the total is $18$ and $S = 6$. After the last
+<p>For $4, 5, 2, 3, 1, 3$, the total is $18$ and $S = 6$. The $4$ leads
+to $(4, 0)$, to $(0, 4)$ or, if it goes to group $3$, to $(0, 0)$. With
+the $5$ there are seven pairs: these three again, then $(5, 0)$,
+$(0, 5)$, $(4, 5)$ and $(5, 4)$. The pairs $(9, 0)$ and $(0, 9)$ are
+dropped, since they are over $6$ already. After the last
 number the pair $(6, 6)$ is reachable (red), so groups $1$ and $2$ sum
 to $6$ and so does group $3$. Remembering, for every reached cell, where
 the last number went lets the groups be read back: for example $\{5,

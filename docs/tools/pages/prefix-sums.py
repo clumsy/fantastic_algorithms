@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>How much did the shop sell from day $40$ to day $90$? And from day $12$
+to day $300$? You could add up the days each time. Or you keep one extra
+column in your book, the total since the first day. Then every such question
+is one subtraction.</p>
 <p>This post describes prefix sums and their inverse, difference arrays.
 After one $O(n)$ pass, the sum of any range of an array costs one
-subtraction. The idea is older than computers: tables of cumulative
+subtraction.</p>
+<p>The idea is older than computers: tables of cumulative
 totals and running balances are the same thing. In computing it turns
 up under many names: the <em>scan</em> of parallel programming, the
 <em>summed-area table</em> of computer graphics, the cumulative
 distribution of a sampler. Posts on this site read range costs from
-prefix sums in <a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a> and <a href="../knuth-optimization/index.html">Knuth's Optimisation</a>, binary-search them for the usual sampler that <a href="../alias-method/index.html">Alias Method</a> improves on, and keep them up to date under changes in <a href="../fenwick-tree/index.html">Fenwick Trees</a>. I like how much one
+prefix sums in <a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a> and <a href="../knuth-optimization/index.html">Knuth's Optimisation</a>, binary-search them for the usual sampler that <a href="../alias-method/index.html">Alias Method</a> improves on, and keep them up to date under changes in <a href="../fenwick-tree/index.html">Fenwick Trees</a>.</p>
+<p>I like how much one
 subtraction buys.</p>
 
 <h3 id="range-sums">Range Sums</h3>
@@ -54,7 +60,10 @@ back.</p>
 $i$ and columns before $j$. Inclusion-exclusion builds it in one pass,
 $S[i+1][j+1] = g[i][j] + S[i][j+1] + S[i+1][j] - S[i][j]$, and gives any
 rectangle's sum from its four corners:
-$S[r_1][c_1] - S[r_0][c_1] - S[r_1][c_0] + S[r_0][c_0]$. This is the
+$S[r_1][c_1] - S[r_0][c_1] - S[r_1][c_0] + S[r_0][c_0]$. Take the large
+rectangle, cut off the part above and the part on the left. The corner where
+these two overlap has been cut off twice, so add it back once.</p>
+<p>This is the
 summed-area table that Frank Crow introduced for texture filtering in
 1984, and that the Viola-Jones face detector used in 2001 to evaluate
 thousands of rectangle features per window in constant time each.</p>

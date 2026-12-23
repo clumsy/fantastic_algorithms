@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the particle filter: tracking a hidden state that
+<p>A ship is lost in fog. Now and then you get a rough distance from it to a
+lighthouse, and nothing else. Where is it? Put a thousand toy ships on the
+map and let each sail the way the real one might. After every measurement,
+take away those that don't fit and copy those that do. Soon the toys crowd
+around the real ship.</p>
+<p>This is the particle filter. It tracks a hidden state that
 changes over time, such as a robot's position, from noisy measurements,
 when the model linking them is known but not linear or not Gaussian.
 The Kalman filter family is exact for
@@ -50,7 +55,13 @@ resamples every step, as here, or only when it drops below $N/2$.
 particles at the $N$ evenly spaced points $(u + k)/N$ of the cumulative
 weights. Each particle is copied $\lfloor N w_i \rfloor$ or
 $\lceil N w_i \rceil$ times, which adds less noise than $N$ independent
-draws and costs $O(N)$. Resampling cannot restore diversity that was
+draws and costs $O(N)$.</p>
+<p>Take four particles with the weights $0.1, 0.2, 0.6$ and $0.1$, and
+$u = 0.5$. The points are $0.125, 0.375, 0.625$ and $0.875$, and the
+cumulative weights are $0.1, 0.3, 0.9$ and $1$. The first point falls to the
+second particle and the other three to the third. So the heavy particle is
+copied three times, and the two light ones at the ends are gone.</p>
+<p>Resampling cannot restore diversity that was
 lost: if the observations are very precise, or the state does not move,
 copies pile up on a few values. Adding noise to the moves, or using a
 better proposal than the model's own motion, helps.</p>

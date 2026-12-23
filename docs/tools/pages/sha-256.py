@@ -2,6 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>The hash of "hello" begins with <code>2cf24dba</code>, and that of
+"hallo" with <code>d3751d33</code>. One letter changed, and $128$ of the
+$256$ bits are different, exactly half. Nobody can tell from the hash how
+close the two words were. How do you get such chaos out of adding and
+shifting bits?</p>
 <p>This post describes SHA-256, the hash function standardised by NIST
 in 2002 as part of the SHA-2 family (FIPS 180-2) and specified today in
 FIPS 180-4. It
@@ -11,8 +16,8 @@ given hash, or predict anything about the hash without computing it.
 It identifies files and commits, links the blocks of Bitcoin, sits
 inside TLS certificates and signatures, and keys
 <a href="../merkle-tree/index.html">Merkle Trees</a>. The whole function is
-a few dozen lines of additions, rotations and two bit functions. I like
-it because nothing in it is mysterious, yet after $64$ rounds of those
+a few dozen lines of additions, rotations and two bit functions.</p>
+<p>I like it because nothing in it is mysterious, yet after $64$ rounds of those
 simple steps no one knows how to steer the output. The code here is for
 learning; real systems should use a vetted library.</p>
 
@@ -33,7 +38,9 @@ where the $\sigma$ functions XOR three rotations or shifts of a word.
 Then $64$ rounds update eight working words $a, \dots, h$:
 $$T_1 = h + \Sigma_1(e) + \mathrm{Ch}(e, f, g) + K_t + W_t, \quad T_2 = \Sigma_0(a) + \mathrm{Maj}(a, b, c),$$
 after which every word moves down one place, $e$ becomes $d + T_1$ and
-$a$ becomes $T_1 + T_2$. $\mathrm{Ch}(e, f, g)$ picks bits of $f$ or $g$ by the
+$a$ becomes $T_1 + T_2$. So each round makes only two new words, and the other
+six just move along.</p>
+<p>$\mathrm{Ch}(e, f, g)$ picks bits of $f$ or $g$ by the
 bits of $e$, $\mathrm{Maj}$ takes the majority of three bits, and the round
 constants $K_t$ are the first $32$ bits of the fractional parts of the cube
 roots of the first $64$ primes, numbers with no room for a hidden

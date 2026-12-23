@@ -2,13 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Two shops want to know how many customers they share. Neither may show its
+list to the other. A third person they both trust would be a solution, but there
+is none. It works without: with two padlocks, and the fact that it makes no
+difference which one is put on first.</p>
 <p>This post describes private set intersection: two parties each hold a set, such as contact lists, customer
 lists or lists of compromised passwords, and want to find the items they have in common without showing each
 other anything else. The protocol here, from Catherine Meadows (1986) and later Huberman, Franklin and Hogg (1999),
 is built from the same commutative exponentiation as <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>.
 Google's Password Checkup and Apple's password monitoring use protocols like it to check passwords against
 breach lists, and Google's Private Join and Compute uses it to measure how many people who saw an ad bought
-something, without either side handing over its list. I like it because the obvious shortcut, comparing hashes, fails completely,
+something, without either side handing over its list.</p>
+<p>I like it because the obvious shortcut, comparing hashes, fails completely,
 and one extra exponent fixes it.</p>
 
 <h3 id="why-hashes-are-not-enough">Why Hashes Are Not Enough</h3>
@@ -28,7 +33,8 @@ common items:</p>
 <p>Bob sees only $H(x)^a$, which without $a$ cannot be compared with hashes of guesses: checking whether
 $H(x)^a$ comes from a guessed $x$ is the decisional Diffie-Hellman problem. Alice sees $H(y)^b$ for Bob's items,
 which she can raise to $a$ but not compare with anything except her own items. So Alice learns the intersection, Bob
-learns only the size of Alice's set, and neither learns the other's other items. If Bob also shuffles the doubly
+learns only the size of Alice's set, and neither learns the other's other items.</p>
+<p>If Bob also shuffles the doubly
 blinded values, Alice learns only how many items match, the <em>cardinality</em>, which is what an advertiser
 measuring a campaign wants.</p>
 

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,15 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Count-Min sketch, which estimates how many
-times each item has appeared in a stream using a small, fixed grid of
-counters, however many distinct items there are. Estimates are never
-too low, and they are too high by at most $\varepsilon N$ with
-probability $1 - \delta$, where $N$ is the stream length and the grid
-has $\lceil e / \varepsilon \rceil \times \lceil \ln(1/\delta)
-\rceil$ counters. I'm fond of it because the query is a single
+<p>A stream holds a billion different items, and you want to know how
+often each one appeared. A hash table needs a billion counters. The
+Count-Min sketch needs $1{,}360$, if you can live with estimates that
+are never too low and, at least $99$ times in $100$, too high by no
+more than $1\%$ of the stream's length.</p>
+<p>In general the error is at most $\varepsilon N$ with probability at
+least $1 - \delta$, where $N$ is the stream length, and the grid has
+$\lceil e / \varepsilon \rceil \times \lceil \ln(1/\delta) \rceil$
+counters, however many distinct items there are. I'm fond of it because the query is a single
 $\min$, and that $\min$ is the whole idea.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -73,11 +66,18 @@ same direction: Count-Min overestimates and never
 underestimates.</p>
 
 <h3 id="the-guarantee">The Guarantee</h3>
-<p>Take one row, and let $N$ be the total of all counts. The other
-items' counts are spread over $w$ columns, so the expected amount
-colliding with any one item in that row is at most $N / w$. By
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0">Markov's inequality</span>, the collision exceeds $e \cdot N / w$ with
-probability at most $1/e$.</p>
+<p>Put numbers in first: $N = 100{,}000$ counts in a grid of $5$ rows
+and $272$ columns. In one row those counts are spread over $272$
+columns, so on average at most $100{,}000 / 272 \approx 368$ of them
+land on top of any given item. By <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0">Markov's inequality</span> the chance of
+more than $e$ times that, about $1{,}000$, is at most
+$1/e \approx 37\%$. One row alone is a poor bet. But the minimum is
+wrong by that much only if all five rows are, and $0.37^5$ is less than
+$1\%$.</p>
+<p>Now with letters. Let $N$ be the total of all counts. In one row the
+other items' counts are spread over $w$ columns, so the expected amount
+colliding with any one item is at most $N / w$, and it exceeds
+$e \cdot N / w$ with probability at most $1/e$.</p>
 <p>The rows use independent hash functions, so the estimate is too high
 by more than $eN / w$ only if <em>every</em> row is, which has
 probability at most $e^{-d}$. Choosing</p>
@@ -254,6 +254,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Collisions only ever add, so trust the smallest counter.</p>
+<details class="recall"><summary>Why take the minimum of the counters and not their average?</summary>
+<p>Each counter is the true count plus whatever collided with it. The errors all point the same way, so the smallest counter has the least error, and an average would mix the worse ones back in.</p></details>
+<details class="recall"><summary>The sketch says $3$ for pear. What do you know for certain?</summary>
+<p>That pear appeared at most $3$ times. In the example it appeared once, and the rest belongs to items that share its counters.</p></details>
+<details class="recall"><summary>Why are estimates of rare items so poor?</summary>
+<p>The error depends on the length of the whole stream, not on the item. An extra $500$ hardly matters to an item seen $50{,}000$ times and swamps one seen twice.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

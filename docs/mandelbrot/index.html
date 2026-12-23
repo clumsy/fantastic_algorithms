@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,7 +24,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post is about drawing the Mandelbrot set well and quickly,
+<p>Take a number $c$. Start at $0$, square, add $c$, and repeat. With
+$c = 1$ you get $1, 2, 5, 26, 677$ and soon leave every bound. With
+$c = -1$ you go $-1, 0, -1, 0$ for ever. Colour each point of the plane by
+which of the two happens, and you have the most famous picture in
+mathematics.</p>
+<p>This post is about drawing it well and quickly,
 rather than about the set itself. The basic loop, iterating
 $z \to z^2 + c$ from $z = 0$ and counting the steps until $|z|$ exceeds
 $2$, is well known; what makes a good renderer is four refinements. A
@@ -43,8 +39,8 @@ skips the two largest regions inside the set, and Mariani-Silver
 subdivision skips large areas of equal colour entirely. Mandelbrot
 published the first pictures in 1980; Douady and Hubbard proved the set
 connected, which is what makes the subdivision trick sound. The same
-techniques carry over to Julia sets and to other escape-time fractals. I
-like the distance estimate most: one extra complex multiplication per
+techniques carry over to Julia sets and to other escape-time fractals.</p>
+<p>I like the distance estimate most: one extra complex multiplication per
 step turns a pixel's count into the distance to an infinitely detailed
 boundary.</p>
 
@@ -55,7 +51,8 @@ boundary.</p>
 <p data-cue="1">Points escape after an integer number of steps $n$, so colouring by
 $n$ gives bands. Escape with a large radius $R$ instead of $2$, say
 $256$; once $|z|$ is large, each step squares it, so $\log\log|z|$
-grows by $\log 2$ per step. The fractional count
+grows by $\log 2$ per step. So how far a point overshoots $R$ says what
+fraction of the last step it really needed. The fractional count
 $$\nu = n + 1 - \log_2 \log |z_n|$$
 is then continuous in $c$, and colouring by $\nu$ blends the bands into
 smooth <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The vector of partial derivatives of a function of several variables; it points in the direction of steepest increase.">gradients</span>. The demo's tests compared neighbouring points
@@ -238,6 +235,15 @@ function mbClick(e) {
 mbRender();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Square, add, repeat. Colour by how fast it escapes, and don't waste time on points that never do.</p>
+<details class="recall"><summary>Why can you stop as soon as $|z|$ is larger than $2$?</summary>
+<p>From there on, squaring makes it grow faster than adding $c$ can pull it back, for every $c$ of size at most $2$. Such a point never returns.</p></details>
+<details class="recall"><summary>Which points take the longest?</summary>
+<p>Those inside the set. They never escape, so the loop runs up to its limit for each of them. That is why it pays to recognise the two big blobs by a formula.</p></details>
+<details class="recall"><summary>Why may you fill a rectangle after looking only at its border?</summary>
+<p>The set is in one piece, and so is everything outside it. If a piece of the set lay inside a rectangle with nothing on the border, it would be cut off from the rest.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

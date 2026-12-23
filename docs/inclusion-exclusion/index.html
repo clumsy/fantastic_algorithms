@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,16 +25,21 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the inclusion-exclusion principle. The size of a union of sets
+<p>In a class, $18$ children play football, $15$ swim and $8$ do both. How many
+do at least one of the two? Not $33$, because those $8$ have been counted
+twice. Take them off once, and it is $25$.</p>
+<p>With more than two groups you go on in the same way. This is the inclusion-exclusion principle. The size of a union of sets
 is the sum of their sizes, minus the sizes of all pairwise intersections, plus all
 triple intersections, and so on with alternating signs:
 $$|A_1 \cup \cdots \cup A_k| = \sum_i |A_i| - \sum_{i &lt; j} |A_i \cap A_j| + \sum_{i &lt; j &lt; l} |A_i \cap A_j \cap A_l| - \cdots$$
 It is most useful the other way round. To count the things that have
 <em>none</em> of several bad properties, it is often easy to count the things that have
 <em>at least</em> a given set of them. The principle then turns those easy counts into
-the hard one. That counts <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> with no fixed point, onto functions, numbers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to $m$, and
+the hard one.</p>
+<p>That counts <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> with no fixed point, onto functions, numbers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> to $m$, and
 colourings of a graph. It is the 2D formula of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, and its fast version over all subsets is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|}\, \hat f(T), \quad \text{the inverse of } \hat f(S) = \sum_{T \subseteq S} f(T)">Möbius transform</span> in
-<a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>. I like it because
+<a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>.</p>
+<p>I like it because
 the proof is one line about counting a single element.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -63,6 +59,9 @@ the number with none of the properties is
 $$\sum_{S \subseteq \{1..k\}} (-1)^{|S|} N(S).$$
 This is where the work goes in practice: choose properties so that $N(S)$ is a
 simple formula.</p>
+<p>How many numbers from $1$ to $100$ are divisible by none of $2$, $3$ and
+$5$? Take off the multiples of each, put back those of $6$, $10$ and $15$, and
+take off those of $30$: $100 - 50 - 33 - 20 + 16 + 10 + 6 - 3 = 26$.</p>
 <p>Cutting the sum short gives bounds. Stopping after an odd number of levels overcounts the union,
 and after an even number undercounts it (the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\sum_{j=1}^{m} (-1)^{j+1} S_j \;\ge\; P\Big(\bigcup_i A_i\Big) \text{ for odd } m, \;\le \text{ for even } m" data-where="$S_j$ the sum of the probabilities of all intersections of $j$ of the events">Bonferroni inequalities</span>). The first level alone is the union bound
 $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>
@@ -323,6 +322,15 @@ function ieColour() {
 ieCoprime(); ieColour();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Add the singles, take off the pairs, add the triples. In the end everything is counted exactly once.</p>
+<details class="recall"><summary>Something lies in all three sets. How often is it counted?</summary>
+<p>Three times with the singles, three times off with the pairs, once more with the triple: $3 - 3 + 1 = 1$.</p></details>
+<details class="recall"><summary>$20$ people put their names in a hat and each draws one. How likely is it that nobody gets their own?</summary>
+<p>About $37\%$, which is $1/e$. It is almost the same for $5$ people and for $5{,}000$.</p></details>
+<details class="recall"><summary>You stop after the pairs. Is the result too large or too small?</summary>
+<p>Too small, or just right. The pairs take off too much whenever something lies in three sets or more. After the singles alone it is too large or right.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

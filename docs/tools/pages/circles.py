@@ -2,13 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You stand $5$ metres from the centre of a round pond with a radius of $3$
+metres, and stretch a string so that it just touches the edge. How long is it?
+$4$ metres. The string meets the radius at a right angle, and
+$3^2 + 4^2 = 5^2$. Almost everything about circles is this one triangle.</p>
 <p>This post describes the circle computations that contest notebooks and geometry libraries carry next to
 the line tests of <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>: where a circle
 meets a line, where two circles meet, the tangent lines from a point and the common tangents of two circles,
 and two areas, the lens two circles share and the part of a circle inside a polygon. Each one comes down to a
 right triangle. Drop a perpendicular from the centre, and Pythagoras says how far the answer lies from its
-foot. These come up when finding the coverage of a sensor or antenna, routing a belt or a cable around pulleys,
-which is what the common tangents give, and testing whether a robot of round shape fits through a gap. I like
+foot.</p>
+<p>These come up when finding the coverage of a sensor or antenna, routing a belt or a cable around pulleys,
+which is what the common tangents give, and testing whether a robot of round shape fits through a gap.</p>
+<p>I like
 them because one picture, a radius meeting a line at a right angle, solves all of them.</p>
 
 <h3 id="a-circle-and-a-line">A Circle and a Line</h3>
@@ -55,7 +61,8 @@ the law of cosines gives $\cos\alpha_1 = (d^2 + r_1^2 - r_2^2)/(2 d r_1)$.</p>
 triangle from the origin to each edge; here, put the origin at the centre and add the signed area the disc
 shares with each triangle $(c, p, q)$. Edges entirely outside the circle contribute a sector,
 $\tfrac12 r^2 \theta$ for the angle $\theta$ the edge spans. An edge that cuts the circle contributes a sector, then a
-triangle up to the stretch of edge inside the circle, then another sector. Pieces from edges seen
+triangle up to the stretch of edge inside the circle, then another sector.</p>
+<p>Pieces from edges seen
 clockwise from the centre are negative and cancel what lies outside, so the method works for any simple polygon,
 convex or not. The code matched counting the cells of a $600 \times 600$ grid for random circles and star-shaped
 polygons, to within the grid's own error.</p>

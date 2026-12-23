@@ -2,15 +2,21 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Dividing by $10$ is easy when the number ends in $0$: you strike out the
+zero. $36$ doesn't. But suppose only the remainder modulo $7$ matters to you.
+Then you may add $7$ as often as you like, and $36 + 7 + 7 = 50$. Strike out
+the zero and you have $5$, which is $36$ divided by $10$, modulo $7$. No real
+division was needed.</p>
 <p>This post describes Montgomery multiplication, which computes $a b \bmod n$ without dividing by $n$.
 Public-key cryptography is mostly modular multiplication. A 2048-bit
 <a href="../rsa/index.html">RSA</a> signature or <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> is about $3{,}000$ of them, and each
 <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> round is a full exponentiation. The multiplication
 itself is cheap. Reducing the double-length product modulo $n$ is the slow part, because it needs a
-division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.
-Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
+division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.</p>
+<p>Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
 shift. It is how OpenSSL, GMP and hardware crypto engines do modular arithmetic, and how
-elliptic-curve code multiplies in a prime field. I like it because it changes the question: instead of
+elliptic-curve code multiplies in a prime field.</p>
+<p>I like it because it changes the question: instead of
 computing $ab \bmod n$, it computes something slightly different that is easy, and arranges for the
 difference to cancel.</p>
 

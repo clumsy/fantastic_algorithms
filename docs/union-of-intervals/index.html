@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,10 +24,16 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>How many visitors were in the museum at the busiest moment? You don't need to look at
+any single one of them. Stand at the door with a counter, add one when somebody comes in
+and take one off when somebody leaves. The highest number is the answer. And whenever the
+counter shows zero, nobody was there.</p>
 <p>This post describes a handful of questions about intervals on a line that one sweep answers: the total length covered by their union, the
-merged list of non-overlapping pieces, the largest number of intervals that share a point, and the fewest points that hit every interval. Booking
+merged list of non-overlapping pieces, the largest number of intervals that share a point, and the fewest points that hit every interval.</p>
+<p>Booking
 systems ask how many rooms a day's meetings need, calendars merge busy times, genome tools merge overlapping reads, and logs add up the time a server
-was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> is the same sweep one dimension up. I like these because the same few lines, a sort and a
+was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> is the same sweep one dimension up.</p>
+<p>I like these because the same few lines, a sort and a
 counter, solve every one of them.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -45,7 +42,10 @@ counter, solve every one of them.</p>
 <h3 id="one-sweep">One Sweep</h3>
 <p>Turn every interval $[l, r]$ into two events, $+1$ at $l$ and $-1$ at $r$, and sort them by position, with starts before ends at equal positions so
 that intervals that touch count as overlapping. Sweeping through them keeps a count of the intervals covering the current position. The union is the set
-of positions where the count is positive: each time the count rises from $0$ a piece starts, and each time it falls back to $0$ the piece ends, which gives
+of positions where the count is positive.</p>
+<p>Take $[1, 4]$, $[2, 6]$ and $[8, 9]$. The count goes $1$ at $1$, $2$ at $2$, $1$ at $4$, $0$ at $6$, then $1$ at $8$
+and $0$ at $9$. So the union is $[1, 6]$ and $[8, 9]$, of length $6$, and at most two overlap.</p>
+<p>Each time the count rises from $0$ a piece starts, and each time it falls back to $0$ the piece ends, which gives
 both the merged pieces and, summed, the length. The largest value of the count is the largest number of intervals that overlap, the number of meeting rooms
 needed:</p>
 <img src="img/sweep.svg" alt="seven intervals above a line, and below them the count of intervals covering each position, a step function rising at left ends and falling at right ends; the three stretches where it is positive form the union, of total length 15, and its maximum, 3, is marked" style="display: block; width: 85%; margin: 2em auto;"/>
@@ -151,6 +151,15 @@ function ivDraw() {
 ivNew(20);
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Plus one at every start, minus one at every end. The counter knows the rest.</p>
+<details class="recall"><summary>One meeting ends at $10$ and another begins at $10$. Can they share a room, and what does that change?</summary>
+<p>In real life yes. Then the ends must come before the starts at equal times. In this post touching counts as overlapping, so the starts come first.</p></details>
+<details class="recall"><summary>Every meeting should be looked in on at least once. When do you go?</summary>
+<p>When the first one is about to end. Later you would miss it, and earlier you would perhaps miss others that have only just begun.</p></details>
+<details class="recall"><summary>Why is it not enough to sort by the start and compare neighbours only?</summary>
+<p>A long meeting can still be going on when the one after its neighbour begins. So you have to remember the latest end so far, or count.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

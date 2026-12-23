@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,7 +24,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Horn-SAT, satisfiability for formulas whose
+<p>A detective has a few facts and a list of rules: if it rained and
+nobody mopped, the floor is wet. She applies every rule that fits, adds
+what follows to her facts, and goes on until nothing new comes out.
+Whatever she has then is certain, and nothing else is.</p>
+<p>That is Horn-SAT, satisfiability for formulas whose
 clauses each contain at most one positive literal. Such a clause reads
 as a rule, "if $a$ and $b$ and $c$, then $h$", or as a constraint "not
 all of $a$, $b$, $c$". General satisfiability is <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="In NP (a proposed answer can be checked quickly) and at least as hard as every problem in NP; no polynomial-time algorithm is known for any of them.">NP-complete</span>, but Horn
@@ -160,6 +155,15 @@ closed slippery -> false</textarea>
 hsRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Start with nothing, and believe only what a rule forces on you.</p>
+<details class="recall"><summary>Why start with every variable false?</summary>
+<p>A variable then becomes true only when a rule forces it, so it is true in every solution. That makes the result the smallest solution there is.</p></details>
+<details class="recall"><summary>The run ends without reaching false. How do you know that all the rules hold?</summary>
+<p>A rule whose conditions are all true has fired, so its conclusion is true. A rule with a condition that is still false asks for nothing.</p></details>
+<details class="recall"><summary>What would go wrong with a rule that ends in “then $h$ or $k$”?</summary>
+<p>Neither of the two is forced, so you would have to guess, and perhaps take the guess back later. With at most one conclusion per rule there is never anything to guess.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

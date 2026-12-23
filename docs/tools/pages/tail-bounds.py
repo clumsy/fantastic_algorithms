@@ -2,18 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You flip a coin $100$ times and get $75$ heads. Is it a fair coin? The
+more you know, the surer you can be. If you know only that the average is
+$50$, the chance of $75$ or more is at most $2/3$, which says nothing. If you
+also know the spread, it is at most $1/25$. If you know that the flips are
+independent, it is less than one in $200{,}000$.</p>
 <p>This post describes tail bounds, which say how unlikely a random
 quantity is to land far from its mean, and amplification, which uses
 them to make a randomised algorithm as reliable as you like by running
 it several times. Markov's inequality needs only the mean, Chebyshev's
 the variance, and the Chernoff and Hoeffding bounds independence, and
-each step buys a much smaller bound. Chebyshev published his inequality
+each step buys a much smaller bound.</p>
+<p>Chebyshev published his inequality
 in 1867, Herman Chernoff his bound in 1952 and Wassily Hoeffding his in
 1963. Randomised algorithms on this site use exactly these steps.
 <a href="../count-min/index.html">Count-Min Sketch</a> bounds one row's error by
 Markov and takes the minimum over rows. <a href="../karger-min-cut/index.html">Karger's Min Cut</a>, <a href="../freivalds/index.html">Freivalds' Algorithm</a> and
 <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> repeat a test until
-failure is negligible. I like these bounds because each one is a single
+failure is negligible.</p>
+<p>I like these bounds because each one is a single
 line of algebra, and together they explain how a test that is often
 wrong becomes one that is almost never wrong.</p>
 

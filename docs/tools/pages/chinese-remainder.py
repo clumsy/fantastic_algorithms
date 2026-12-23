@@ -2,21 +2,28 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Chinese remainder theorem and the two ways to
-use it as an algorithm: Gauss's formula, and Garner's algorithm, which
+<p>Soldiers stand on a square. In rows of three, two are left over. In rows
+of five, three are left over, and in rows of seven, two. How many are
+there? If you know that there are fewer than $105$, only one number fits:
+$23$.</p>
+<p>The Chinese remainder theorem says why there is just one. This post
+describes it and the two ways to use it as an algorithm: Gauss's formula, and Garner's algorithm, which
 rebuilds a large number from its remainders using only small-number
-arithmetic. The theorem says that for pairwise coprime moduli
+arithmetic.</p>
+<p>The theorem says that for pairwise coprime moduli
 $m_1, \dots, m_k$ with product $M$, a number in $[0, M)$ is determined by
 its remainders modulo each $m_i$, and every combination of remainders
 belongs to exactly one such number. That turns one computation modulo a
 huge $M$ into $k$ independent computations modulo small numbers, which
-fit in machine words and can run in parallel. Computer algebra systems
+fit in machine words and can run in parallel.</p>
+<p>Computer algebra systems
 compute determinants and polynomial gcds this way, multi-modular
 number-theoretic transforms multiply huge integers, RSA implementations
 decrypt about four times faster by working modulo $p$ and $q$
 separately, and residue number systems do carry-free arithmetic in
 hardware. The theorem is in Sunzi's <em>Mathematical Classic</em> from
-the third to fifth century; Garner published his algorithm in 1959. I
+the third to fifth century; Garner published his algorithm in 1959.</p>
+<p>I
 like it because a number can be taken apart into pieces that do not
 interact at all, and put back together exactly.</p>
 <p>Moduli that share a factor need one more step, which the last
@@ -48,7 +55,13 @@ except $m_i$. Then
 $e_i = M_i \cdot (M_i^{-1} \bmod m_i)$ is $1$ modulo $m_i$ and $0$
 modulo every other $m_j$, and
 $$x = \sum_i r_i e_i \bmod M$$
-has every remainder right. It is short, but each term is a number as
+has every remainder right.</p>
+<p>For the moduli $3, 5, 7$ the weights are $e_1 = 35 \cdot 2 = 70$,
+$e_2 = 21 \cdot 1 = 21$ and $e_3 = 15 \cdot 1 = 15$. The $70$, for
+instance, leaves $1$ modulo $3$ and nothing modulo $5$ or $7$. So the
+soldiers number $2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233$, which is $23$
+modulo $105$.</p>
+<p>The formula is short, but each term is a number as
 large as $M$, so it needs big-number arithmetic throughout, and the
 weights $e_i$ change whenever a modulus is added.</p>
 
@@ -64,7 +77,9 @@ $v_2 = (r_2 - v_1)\, m_1^{-1} \bmod m_2$.
 In general $v_i$ comes from $r_i$ by subtracting each earlier digit and
 multiplying by the inverse of its radix, all modulo $m_i$:
 $$t \leftarrow r_i; \quad t \leftarrow (t - v_j)\, m_j^{-1} \bmod m_i \text{ for } j = 1, \dots, i - 1; \quad v_i \leftarrow t.$$
-Every operation is on numbers below $m_i$, so with moduli below $2^{26}$
+For the soldiers, $v_1 = 2$, then $v_2 = (3 - 2) \cdot 2 \bmod 5 = 2$, and
+$v_3 = 1$, so $x = 2 + 2 \cdot 3 + 1 \cdot 15 = 23$.</p>
+<p>Every operation is on numbers below $m_i$, so with moduli below $2^{26}$
 they fit in machine arithmetic. That is $O(k^2)$ small operations, and
 the $O(k^2)$ inverses $m_j^{-1} \bmod m_i$ depend only on the moduli and
 can be computed once. The digits also compare numbers without building
@@ -98,7 +113,8 @@ so $t = 2$ and $x = 2 + 3 \cdot 2 = 8$.
 Folding the congruences in one at a time, each into the solution of
 the ones before, solves any number of them, with coprime moduli or not. The puzzle in Sunzi's
 <em>Mathematical Classic</em> asks for a number with remainders $2, 3,
-2$ modulo $3, 5, 7$; the answer is $23$, modulo $105$.</p>
+2$ modulo $3, 5, 7$; it is the puzzle of the soldiers, and
+the answer is $23$, modulo $105$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>garner(r[1..k], m[1..k]) {            # m pairwise coprime

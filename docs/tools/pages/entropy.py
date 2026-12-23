@@ -2,19 +2,28 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>I think of a number from $1$ to $1{,}000$, and you may ask questions that
+I answer with yes or no. Halving each time, you need ten. But suppose you know
+that half of the time I choose $7$. Then you first ask "is it $7$?", and on
+average six questions are enough. The better you can guess, the less there is
+to ask. Entropy measures how much is left.</p>
 <p>This post describes entropy, the number of bits that information
 really needs, and the lower bounds it gives for compression, random
 generation and searching. A source that emits symbol $i$ with probability
 $p_i$ has entropy $H = \sum_i p_i \log_2 (1/p_i)$ bits per symbol, and no
-lossless code can average fewer. Claude Shannon proved this in 1948 in
+lossless code can average fewer.</p>
+<p>Claude Shannon proved this in 1948 in
 the paper that started information theory. The same counting shows that
-sorting $n$ items needs about $n \log_2 n$ comparisons. Several posts on
+sorting $n$ items needs about $n \log_2 n$ comparisons.</p>
+<p>Several posts on
 this site measure themselves against it: <a href="../huffman-coding/index.html">Huffman Coding</a> comes within one bit per symbol of the entropy, and Knuth and Yao, in <a href="../knuth-yao/index.html">Exact Sampling from Random Bits (Knuth-Yao)</a>, showed that turning
 fair coin flips into any distribution needs between $H$ and $H + 2$ flips
-on average. Its two relatives measure what a code or a model built for the wrong
+on average.</p>
+<p>Its two relatives measure what a code or a model built for the wrong
 probabilities costs: cross-entropy, the average total bits you pay, and
 the Kullback-Leibler divergence, the average extra bits over the
-entropy. I like it because one formula measures both how
+entropy.</p>
+<p>I like it because one formula measures both how
 much a message can be squeezed and how many questions an answer takes.</p>
 
 <h3 id="surprise-and-entropy">Surprise and Entropy</h3>
@@ -34,7 +43,9 @@ of another, so a stream decodes without separators. Codeword lengths
 $\ell_i$ are possible exactly when $\sum_i 2^{-\ell_i} \le 1$, the
 <em>Kraft inequality</em>. Each codeword of length $\ell$ uses up a
 $2^{-\ell}$ share of all infinite bit strings, and the shares cannot
-overlap. Minimising the average length $\sum p_i \ell_i$ under that
+overlap. The codewords $0$, $10$, $110$ and $111$ take a half, a quarter and
+two eighths, and nothing is left for a fifth.</p>
+<p>Minimising the average length $\sum p_i \ell_i$ under that
 constraint gives $\ell_i = \log_2(1/p_i)$ and an average of exactly $H$: for
 any lengths with $\sum_i 2^{-\ell_i} = 1$, the difference
 $\sum p_i \ell_i - H = \sum p_i \log_2 \frac{p_i}{2^{-\ell_i}}$ is a
@@ -145,7 +156,7 @@ from the truth, the avoidable part, use KL. They differ by $H(p)$, which
 is fixed by the data.</p>
 <p>In the demo below, coding the pangram "pack my box with five dozen
 liquor jugs" with a Huffman code built from the smoothed letter counts
-of the fox sentence above costs $4.62$ bits per character. Its own
+of the demo's first text, the one about the fox, costs $4.62$ bits per character. Its own
 optimal code would cost $4.49$. The cross-entropy is $4.59$: $4.44$ bits
 of entropy needed plus $D = 0.15$ bits extra for the borrowed
 statistics.</p>

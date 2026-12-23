@@ -2,11 +2,14 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes 0-1 BFS, a shortest-path algorithm for graphs
+<p>You are in a maze with a sledgehammer. Walking is free, and breaking
+through a wall costs you one swing. What is the fewest swings that get
+you out?</p>
+<p>0-1 BFS answers this. It is a shortest-path algorithm for graphs
 whose edges all weigh $0$ or $1$. Dijkstra's algorithm works but pays
 $O(\log V)$ per step for its priority queue; 0-1 BFS replaces the queue
 with a double-ended queue and runs in $O(V + E)$. Such graphs are common:
-moving through a maze where breaking a wall costs one, switching lines
+besides the maze, think of switching lines
 on a transit map, or flipping the fewest edge directions to reach a
 target. I'm fond of it because the deque is a priority queue that only
 ever needs to hold two priorities.</p>
@@ -18,7 +21,12 @@ breaks that: it reaches a vertex at the <em>same</em> distance as the
 current one. So put such vertices at the <em>front</em> of the deque,
 and vertices reached by a $1$-edge at the back. The deque still holds
 distances $d$ and $d + 1$ in order, its front is always a closest
-unsettled vertex, and each vertex is settled once. Here, entering a dark
+unsettled vertex, and each vertex is settled once.</p>
+<p>Say the vertex in hand has distance $3$, and the deque holds the
+distances $3, 3, 4$. A free edge leads to a vertex at distance $3$. Put
+it in front: $3, 3, 3, 4$. An edge of weight $1$ leads to distance $4$.
+Put it at the back: $3, 3, 3, 4, 4$. Nothing had to be sorted.</p>
+<p>Here, entering a dark
 cell costs $1$ and a light cell $0$, with distances from the top
 left:</p>
 <img src="img/grid.svg" alt="a grid of light and dark cells with the number of dark cells needed to reach each one" style="display: block; width: 45%; margin: 2em auto;"/>

@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Rabin-Karp algorithm, which finds a pattern
+<p>Was this paragraph copied from somewhere? Comparing it letter by
+letter with every place it could have come from is slow. Comparing two
+numbers is quick. So turn each stretch of text into a number, and
+compare those.</p>
+<p>The Rabin-Karp algorithm finds a pattern
 in a text by comparing <em>hashes</em> of text windows with the hash of
 the pattern. A rolling hash moves from one window to the next in
 constant time, so the search is linear on average, and characters are
@@ -27,6 +31,11 @@ $b = 10$ and $q = 13$, searching for $31415$, whose hash is $7$:</p>
 31415 (blue). At position $12$ they are 67399, which is also $7$ modulo
 $13$ (red): a <em>spurious hit</em>, caught by comparing the
 characters.</p>
+<p>Now slide the window from $31415$ to $14152$. The $3$ in front is
+worth $3 \cdot 10^4$, and $10^4$ is $3$ modulo $13$, so take away $9$:
+$7 - 9 = -2$. Shift by one digit: $-20$. Add the new $2$: $-18$, which
+is $8$ modulo $13$. And indeed $14152 = 13 \cdot 1088 + 8$. The three
+digits in the middle were never looked at.</p>
 
 <h3 id="choosing-the-base">Choosing the Base</h3>
 <p>With a large prime $q$ and a base $b$ chosen <em>at random</em>,

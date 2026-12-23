@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A song book prints the chorus once. After the second verse it says only
+"chorus", and everybody knows where to look. LZ77 does this with any data:
+whatever has occurred before is replaced by a note that says how far back it is
+and how long.</p>
 <p>This post describes LZ77 and DEFLATE, the compression inside zip,
 gzip, PNG and HTTP's <code>Content-Encoding: gzip</code>. LZ77 replaces
 each repeated stretch of bytes with a short instruction, "copy $L$ bytes
-from $D$ bytes back". DEFLATE then codes the remaining literals and the copy instructions. Jacob Ziv
+from $D$ bytes back". DEFLATE then codes the remaining literals and the copy instructions.</p>
+<p>Jacob Ziv
 and Abraham Lempel published the sliding-window method in 1977. Phil Katz
 designed DEFLATE for PKZIP 2, released in 1993, and Peter Deutsch wrote it
 down as RFC 1951 in 1996. Where <a href="../arithmetic-coding/index.html">Arithmetic Coding</a> or Huffman coding needs a model of symbol frequencies, LZ77 needs none: the data
-it has already seen is the model. I like it because a decoder that only
+it has already seen is the model.</p>
+<p>I like it because a decoder that only
 knows "append this byte" and "copy from earlier" is enough to undo a
 compressor that runs everywhere.</p>
 
@@ -27,7 +33,8 @@ run-length coding falls out for free:</p>
 position's next three bytes and keeps, for each hash, a chain of earlier
 positions with the same hash, newest first. A search follows the chain,
 compares bytes, and gives up after a fixed number of candidates: $128$
-here, between $4$ and $4{,}096$ in zlib's levels. <em>Lazy matching</em>
+here, between $4$ and $4{,}096$ in zlib's levels.</p>
+<p><em>Lazy matching</em>
 then checks whether starting one byte later would give a longer match.
 If so, it emits one literal and takes the later match. Both choices trade
 speed for size, which is all that a compressor's "level" sets.</p>

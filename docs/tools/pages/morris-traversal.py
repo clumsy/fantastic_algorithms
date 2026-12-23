@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Morris traversal, which visits the nodes of a
+<p>A node of a binary tree knows its children but not its parent. So how
+do you get back up when the left side is done? Usually you remember the
+whole way, on a stack. Morris found out how to remember nothing.</p>
+<p>His traversal visits the nodes of a
 binary tree in order using $O(1)$ extra memory: no recursion and no
 stack. The usual traversal remembers the path back to the root, which
 takes memory proportional to the height, and on a tree that has
@@ -28,6 +31,13 @@ rightmost node of its left subtree. If that node's right link is empty,
 this is the first arrival at <code>cur</code>: make the thread and go
 left. If it already points at <code>cur</code>, the left subtree is
 done: remove the thread, visit <code>cur</code> and go right.</p>
+<p>Take the smallest interesting tree, $2$ at the top with $1$ on its left
+and $3$ on its right. At $2$, the last node of the left side is $1$, and
+its right link is empty: tie it to $2$ and go left. At $1$ there is
+nothing on the left, so visit it and follow the right link, which leads
+back to $2$. This time the link from $1$ already points here. Remove it,
+visit $2$, and go right to $3$. The order was $1, 2, 3$, and the tree is
+as it was.</p>
 
 <h3 id="why-its-linear">Why It's Linear</h3>
 <p>The search for the predecessor looks expensive, since it walks down

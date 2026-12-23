@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,6 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>At the back of a road atlas is a table with the distance between any two
+cities. How do you fill it in? Start with the direct roads. Then ask for every
+pair whether it is shorter to go through Amsterdam. Then whether it is shorter
+through Berlin, then Cologne, and so on. Once every city has had its turn, the
+table is right.</p>
 <p>This post describes the Floyd-Warshall algorithm, which finds the
 shortest paths between every pair of vertices in $O(V^3)$ time with three
 nested loops and a $V \times V$ table. It allows negative edges and
@@ -41,7 +37,8 @@ detects negative cycles. Robert Floyd published it in 1962, and Stephen
 Warshall's 1962 algorithm for the transitive closure, which pairs reach
 each other, is the same loop over booleans. For dense graphs of a few
 hundred or thousand vertices it is usually the fastest way to get all
-distances, and the simplest. <a href="../chinese-postman/index.html">Chinese Postman Problem</a> uses it to price every pairing of odd vertices. I like it
+distances, and the simplest. <a href="../chinese-postman/index.html">Chinese Postman Problem</a> uses it to price every pairing of odd vertices.</p>
+<p>I like it
 because the order of the loops is the whole idea: put the intermediate
 vertex outermost and it works; put it anywhere else and it does not.</p>
 
@@ -242,6 +239,15 @@ function fwDraw() {
 fwRun(); fwPick(0, 3);
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One city after another: is it shorter through this one? The stop is the outermost loop.</p>
+<details class="recall"><summary>The best way goes through Berlin and Cologne. How is it found, when only one stop is tried at a time?</summary>
+<p>When Cologne has its turn, the table already knows the best ways through Berlin. The two halves are joined, and one of them contains Berlin.</p></details>
+<details class="recall"><summary>What goes wrong if the stop is the innermost loop?</summary>
+<p>Each pair would be finished once and for all before the parts of its way are known. A path with several stops can then be missed.</p></details>
+<details class="recall"><summary>How do you see a negative cycle in the table?</summary>
+<p>On the diagonal. The way from a place to itself should cost $0$, and if it is less, there is a round trip that pays.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

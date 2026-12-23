@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,11 +24,15 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Fisher-Yates shuffle, the standard way to
-produce a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> in place, and Sattolo's
-algorithm, which differs from it by a single character and produces a
-uniformly random permutation that is one big cycle. Along the way it
-shows why the shuffle most people write first is biased. I'm fond of
+<p>Three loops look almost the same. Each walks along an array and
+swaps every element with a randomly chosen one, and only the range of
+the random number differs. One shuffles fairly, one is slightly
+biased, and one always produces a single big cycle.</p>
+<p>The fair one is the Fisher-Yates shuffle, the standard way to
+produce a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> in place. Sattolo's
+algorithm differs from it by a single character and picks uniformly
+among the permutations that are one big cycle. The biased one is the
+shuffle most people write first. I'm fond of
 these because the difference between right, wrong and "something else
 entirely" is the upper bound of one random number.</p>
 
@@ -69,15 +64,16 @@ with <em>any</em> position:</p>
     j = random integer <span class="tk-kw">in</span> [<span class="tk-num">0</span>, n)     <span class="tk-com"># should be [0, i] (or [i, n))</span>
     swap a[i], a[j]
 </code></pre>
-<p>This makes $n^n$ equally likely choice sequences. For it to be
-uniform, $n^n$ would have to split evenly into $n!$ permutations,
-and for $n \geq 3$ it doesn't: $n - 1$ divides $n!$ but shares no
-factor with $n^n$. For $n = 3$, enumerating all $27$ sequences:</p>
+<p>Take $n = 3$. Each of the three steps has three choices, so there
+are $27$ equally likely runs, to be shared among $6$ orders. That's
+$4.5$ each, and no order can come up four and a half times, so some
+must come up more often than others. Here are all $27$:</p>
 <img src="img/naive.svg" alt="naive shuffle frequencies for three elements" style="display: block; width: 60%; margin: 2em auto;"/>
 <p>Three permutations come up $5$ times in $27$ and three only $4$
-times, against $4.5$ for a fair shuffle. The same divisibility
-argument rules out uniformity for every $n \geq 3$; the bias just
-becomes harder to see by eye. Every individual swap looks fair, which
+times. The same argument rules out a fair result for every
+$n \geq 3$: the $n^n$ runs would have to split evenly among $n!$
+orders, but $n - 1$ divides $n!$ and shares no factor with $n^n$. The
+bias just becomes harder to see by eye. Every individual swap looks fair, which
 is why this bug survives code review.</p>
 
 <h3 id="sattolo">Sattolo's Algorithm</h3>
@@ -97,15 +93,18 @@ usually splits into several cycles, including fixed points. Sattolo's
 never does:</p>
 <img src="img/cycles-fy.svg" alt="a Fisher-Yates permutation of eight elements with three cycles" style="display: inline-block; width: 40%; margin: 2em 4%; vertical-align: middle;"/>
 <img src="img/cycles-sattolo.svg" alt="a Sattolo permutation of eight elements forming one cycle" style="display: inline-block; width: 40%; margin: 2em 4%; vertical-align: middle;"/>
-<p><b>Why one cycle.</b> The output is the product of the swaps
-$(i \; j_i)$ for $i = n-1, \ldots, 1$. Draw each swap as an edge
-between $i$ and $j_i$. Because $j_i < i$, every element except $0$
-has exactly one edge to a smaller element, so the edges form a tree
-connecting all $n$ elements. A classical fact, going back to Dénes (1959), is
-that the product of the transpositions along the edges of a tree, in
-any order, is a single $n$-cycle. In Fisher-Yates, $j_i = i$ is
-allowed and adds no edge, so the graph can split into several trees,
-each giving its own cycle.</p>
+<p><b>Why one cycle.</b> Before any swap, every element points to
+itself, so there are $n$ loops of length one. Swapping two entries
+that lie on different loops joins the loops: each now runs on into the
+other. So if every one of the $n - 1$ swaps joins two different loops,
+a single loop is left at the end.</p>
+<p>They do. Draw each swap as an edge between $i$ and $j_i$. Because
+$j_i < i$, every element except $0$ has exactly one edge to a smaller
+element, so the edges form a tree, and each edge of a tree connects
+two parts that nothing else connects. This works for the edges of any
+tree, in any order, a fact going back to Dénes (1959). In Fisher-Yates
+$j_i = i$ is allowed. Such a step joins nothing, and one more loop is
+left at the end.</p>
 <p><b>Why uniform.</b> As with Fisher-Yates, the choices can be read
 back off the result one position at a time, so different choice
 sequences give different cycles. That's $(n-1)!$ distinct cycles out
@@ -253,6 +252,15 @@ run();
 over single cycles; the bars that sit at zero are permutations it can
 never produce.</p>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Draw from $[0, i]$ to shuffle, and from $[0, i)$ to get one big cycle.</p>
+<details class="recall"><summary>Swapping each element with any position looks fair at every step. Why is the result biased?</summary>
+<p>Three elements give $27$ equally likely runs and only $6$ orders. $27$ doesn't divide by $6$, so some orders must come up more often than others.</p></details>
+<details class="recall"><summary>You assign Secret Santas with a Fisher-Yates shuffle. What can go wrong that Sattolo's algorithm rules out?</summary>
+<p>Someone can draw themselves, and the giving can fall apart into small closed groups. Sattolo's always gives one chain through everybody.</p></details>
+<details class="recall"><summary>How many of the $6$ orders of three elements can Sattolo's algorithm produce?</summary>
+<p>Two, the $(3-1)!$ that are a single cycle. The other four leave at least one element in place.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

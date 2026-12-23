@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Gomory-Hu trees, which store the minimum cut
+<p>A network has a hundred routers. For any two of them, how much cable
+would have to break to cut one off from the other? There are $4{,}950$
+pairs, and each looks like a maximum-flow problem of its own. In fact
+$99$ of them are enough.</p>
+<p>Their answers fit in a Gomory-Hu tree, which stores the minimum cut
 between <em>every</em> pair of vertices of an undirected weighted
 graph in a single tree. A graph with $n$ vertices has $n(n-1)/2$ pairs,
 yet $n - 1$ maximum-flow computations are enough to build the tree, and
@@ -28,7 +32,10 @@ separated from $\{3, 5\}$ by edges of weight $2 + 8 + 4 = 14$
 <p>The Gomory-Hu tree on the same vertices has two properties. The
 minimum cut between any $u$ and $v$ in the graph equals the smallest
 edge weight on the tree path from $u$ to $v$. And removing that tree
-edge splits the vertices into the two sides of such a cut. For $2$ and
+edge splits the vertices into the two sides of such a cut.</p>
+<p>Every edge on the path stands for a cut that separates $u$ from $v$,
+so the minimum can't weigh more than the lightest of them. The tree
+guarantees that it doesn't weigh less either. For $2$ and
 $3$ the path is $2, 4, 3$ (red), its lightest edge is $4$-$3$ with
 weight $14$, and removing it leaves $\{3, 5\}$ on one side:</p>
 <img src="img/tree.svg" alt="the Gomory-Hu tree of the graph" style="display: block; width: 15%; margin: 2em auto;"/>

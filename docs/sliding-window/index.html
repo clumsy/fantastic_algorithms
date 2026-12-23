@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,8 +24,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the sliding window with two pointers, shown on a
-problem from Dürr and Vie's book: find every largest stretch of a
+<p>You walk along a row of fruit trees with two baskets, and each basket
+takes only one kind of fruit. You pick from every tree you pass, and when
+you come to a third kind you have to stop. Where should you start to get
+the most?</p>
+<p>A sliding window with two pointers answers such questions. The version
+here is a problem from Dürr and Vie's book: find every largest stretch of a
 sequence that contains exactly $k$ distinct values. Trying every start
 and end takes $O(n^2)$ windows. Two pointers that only ever move forward
 take $O(n)$ steps in total, with a count per value to know how many
@@ -60,6 +55,11 @@ holds exactly $k$, it cannot grow further, and it is reported. Then
 shrink it from the left until one value leaves completely, and grow
 again:</p>
 <img src="img/windows.svg" alt="the string abacbbcdcdbcba with its three largest windows with exactly three distinct letters drawn as bars underneath" style="display: block; width: 80%; margin: 2em auto;"/>
+
+<p>In the figure, $k = 3$. The window first grows to abacbbc. The next
+letter, d, would be a fourth, so letters are dropped from the left until
+one is gone completely: a, b, and the other a. Now there is room for d,
+and the window grows to cbbcdcdbcb, where the last a stops it.</p>
 
 <h3 id="why-each-window-is-found">Why Each Window Is Found</h3>
 <p>A largest window $[i, j)$ cannot be extended on the right, because
@@ -213,6 +213,15 @@ function swGrowth() {
 swRun(); swGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Push the front until it's too much. Pull the back until it fits again.</p>
+<details class="recall"><summary>Why does the left pointer never have to go back?</summary>
+<p>The right pointer only adds to the window. A start that was too early before is still too early now.</p></details>
+<details class="recall"><summary>The window is a, b, a, c and the first a is dropped. How many different letters are left?</summary>
+<p>Still three. Another a is inside. That is why the window keeps a count for every value and not just a list of the values it holds.</p></details>
+<details class="recall"><summary>How many windows of a, b, a have exactly two different letters?</summary>
+<p>Three: ab, ba and aba. All six windows have at most two, and three have at most one, so $6 - 3 = 3$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

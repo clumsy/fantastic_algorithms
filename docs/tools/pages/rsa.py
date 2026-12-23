@@ -2,6 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Publish the numbers $33$ and $3$. Whoever wants to send you the number
+$4$ computes $4^3 \bmod 33 = 31$ and sends that. You know another number,
+$7$, and compute $31^7 \bmod 33 = 4$. There it is again. To find the $7$, one
+has to split $33$ into $3 \times 11$, which is easy. With $600$ digits
+nobody can do it.</p>
 <p>This post describes RSA, the first published public-key encryption
 and signature scheme, by Rivest, Shamir and Adleman in 1977 (Clifford
 Cocks had found it at GCHQ in 1973, in secret). Anyone can encrypt with
@@ -11,7 +16,8 @@ far as anyone knows, not from $n$ alone. RSA signs software updates,
 certificates and email, and for decades carried the keys of TLS. It is
 also the cleanest example of why cryptography needs more than the core
 algorithm: textbook RSA is easily attacked, and the padding scheme OAEP
-is what makes it safe to encrypt with. I like it because Fermat's little
+is what makes it safe to encrypt with.</p>
+<p>I like it because Fermat's little
 theorem from 1640 is all it takes to see why it works. The code is for
 learning: real RSA needs constant-time arithmetic and blinding against
 timing attacks.</p>
@@ -20,8 +26,8 @@ timing attacks.</p>
 <p>Pick two large random primes $p$ and $q$, with <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a>, and let
 $n = pq$. Take $e = 65537$ and compute
 $d = e^{-1} \bmod \lambda(n)$, where $\lambda(n) = \operatorname{lcm}(p - 1, q - 1)$,
-by <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.
-It works because $d$ was chosen as the inverse of $e$ modulo $\lambda(n)$, so
+by <a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a>. Encryption is $c = m^e \bmod n$ and decryption $m = c^d \bmod n$.</p>
+<p>It works because $d$ was chosen as the inverse of $e$ modulo $\lambda(n)$, so
 $$ed = 1 + k\lambda(n) \quad \text{for some integer } k. \tag{1}$$
 For $m$ coprime to $n$, $m^{\lambda(n)} \equiv 1$ modulo both $p$ and $q$, since $\lambda(n)$ is a multiple of
 $p - 1$ and $q - 1$ and Fermat's theorem applies to each, so also modulo $n$. Then by (1)
@@ -41,7 +47,8 @@ and the two results $m_1, m_2$ are recombined by Garner's formula
 $m = m_2 + q\,\big((m_1 - m_2)\, q^{-1} \bmod p\big)$, <a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>.
 Each half-size exponentiation costs about an eighth as much, so the whole
 is about four times faster in theory; the demo's BigInt code measured
-$2.9$ times on $2048$-bit keys. The same split, done carelessly, is
+$2.9$ times on $2048$-bit keys.</p>
+<p>The same split, done carelessly, is
 dangerous: a single fault in one half lets $\gcd(n, \text{faulty
 signature}^e - m)$ reveal a factor (the Bellcore attack), so
 implementations check their results.</p>

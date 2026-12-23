@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes reservoir sampling: a way to pick $k$ items
+<p>Log lines stream past, and you want three of them, chosen fairly.
+You can't keep them all, and nobody can tell you how many are still
+to come. What do you do with the line in front of you?</p>
+<p>Reservoir sampling answers that. It picks $k$ items
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span> from a stream whose length you don't know in
 advance, in a single pass, using $O(k)$ memory. I'm fond of this
 algorithm because the whole thing fits in four lines, yet the reason
@@ -87,9 +81,18 @@ is the point.</p>
 
 <h3 id="why-it-works">Why It Works</h3>
 <p>The claim is that after $n$ items, each one is in the reservoir
-with probability exactly $k/n$. It's easiest to follow a single item,
-$x_i$ with $i > k$, through the rest of the stream.</p>
-<p>It enters with probability $k/i$. At each later step $t$, the new
+with probability exactly $k/n$.</p>
+<p>Follow $d$, the 4th of our eight items, with $k = 3$. It gets in
+with probability $3/4$. Then $e$ arrives. It gets in with probability
+$3/5$ and lands on $d$'s slot one time in three, so it evicts $d$ with
+probability $1/5$, and $d$ survives with probability $4/5$. The last
+three arrivals spare it with probabilities $5/6$, $6/7$ and $7/8$.
+Multiply, and each numerator cancels the denominator before it:</p>
+<p>$$
+\frac{3}{4} \cdot \frac{4}{5} \cdot \frac{5}{6} \cdot \frac{6}{7} \cdot \frac{7}{8} = \frac{3}{8} = \frac{k}{n}
+$$</p>
+<p>Nothing about $d$ was special. Any item $x_i$ with $i > k$ enters
+with probability $k/i$. At each later step $t$, the new
 item $x_t$ is admitted with probability $k/t$ and, if admitted, lands
 on $x_i$'s slot with probability $1/k$. So $x_i$ is evicted at step
 $t$ with probability $\frac{k}{t} \cdot \frac{1}{k} = \frac{1}{t}$,
@@ -102,6 +105,9 @@ $$</p>
 <p>For the first $k$ items the argument is the same, except they enter
 with probability $1$ and the product starts at $\frac{k}{k+1}$, which
 also gives $k/n$.</p>
+<p>So an early item gets in easily but has many newcomers to survive,
+and a late one has few to survive but rarely gets in. The two effects
+cancel exactly.</p>
 <p>A useful way to read this: the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Something that stays true at every step of an algorithm; showing that it holds at the start and survives each step proves it at the end.">invariant</span> "the reservoir is a uniform
 $k$-sample of everything seen so far" holds after every step, not
 only at the end. You can stop the stream at any point and the sample
@@ -114,9 +120,12 @@ $k$ items is equally likely to hold the $k$ smallest tickets, so the sample is u
 at every moment. A new item gets in exactly when its ticket beats the largest ticket
 inside, and among the first $i$ items that happens with probability $k / i$, the
 same chance as in the algorithm above, which needs no tickets at all. Kept as
-written, the tickets also merge samples from different streams and turn into
-<a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a> when the
-ticket is $u^{1/w}$:</p>
+written, the tickets also merge samples from different streams. And if an item of
+weight $w$ gets the ticket $u^{1/w}$, with $u$ random between $0$ and $1$, and the $k$
+<em>largest</em> are kept, they give
+<a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>.</p>
+<p>Here are twelve items with their tickets, for $k = 4$. The dashed line is the
+ticket a newcomer must beat:</p>
 <img src="img/tickets.svg" alt="twelve items a to l with random tickets drawn as bars; the four smallest, k 0.09, g 0.18, l 0.30 and a 0.45, are the sample, and the dashed line at 0.45 is the ticket a newcomer must beat" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
@@ -334,6 +343,15 @@ reset();
 trials();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Item number $i$ gets in with chance $k/i$, and evicts someone at random.</p>
+<details class="recall"><summary>The first item gets in for certain. Why doesn't that give it an advantage?</summary>
+<p>It has to survive every later arrival, and each one may evict it. Getting in early and being exposed for longer cancel exactly, which leaves $k/n$, the same as for every other item.</p></details>
+<details class="recall"><summary>The stream is cut off without warning. Is the sample still fair?</summary>
+<p>Yes. After every item the reservoir is a uniform sample of everything seen so far, so any moment is a good moment to stop.</p></details>
+<details class="recall"><summary>What does skipping ahead save, and what doesn't it save?</summary>
+<p>It saves random numbers, because it draws the length of the gap and not one number per item. On a true stream every skipped item still has to be read.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

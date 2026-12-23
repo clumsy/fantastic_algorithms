@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the divide and conquer optimisation for dynamic
-programs that split a sequence into $k$ consecutive groups:
+<p>A long novel is to be bound in ten volumes of about the same thickness.
+Where does the last volume begin? Now the author adds a chapter at the
+end. The last volume may begin a little later than before, but surely not
+earlier.</p>
+<p>That remark is all the divide and conquer optimisation needs. It speeds
+up dynamic programs that split a sequence into $k$ consecutive groups:
 $$dp[g][i] = \min_{j \le i} \big( dp[g-1][j] + \text{cost}(j, i) \big),$$
 the cheapest way to cut the first $i$ items into $g$ groups, the last of
 them holding items $j$ to $i - 1$. Done directly each layer takes
@@ -35,6 +39,10 @@ $\text{cost}(a, c) + \text{cost}(b, d) \le \text{cost}(a, d) + \text{cost}(b, c)
 for $a \le b \le c \le d$, which the cluster cost above satisfies. It
 says that two overlapping intervals cost no more than the outer one plus
 the inner one.</p>
+<p>Say there are $100$ positions. Do number $50$ first, and suppose its
+last group starts best at $20$. Then number $25$ need only try the starts
+up to $20$, and number $75$ only those from $20$ on. Nobody looks at the
+whole range again.</p>
 <p>Monotonicity is what the recursion uses. To fill $dp[g][lo..hi]$,
 knowing that their best splits lie in $[\text{optLo}, \text{optHi}]$,
 compute the middle entry $mid$ by trying every $j$ in that range. Then

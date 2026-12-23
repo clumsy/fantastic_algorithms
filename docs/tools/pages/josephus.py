@@ -2,9 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Josephus problem: $n$ people stand in a circle,
-and going round, every $k$-th one is removed until one remains. Where
-should you stand to survive? Simulating it takes $O(nk)$ steps with a
+<p>Forty-one people stand in a circle. Going round, every third one has to
+leave, until a single person is left. Where do you stand if you want to be
+that person? In place $31$, and you can work it out in your head.</p>
+<p>This is the Josephus problem, with $n$ people and every $k$-th one
+removed. Simulating it takes $O(nk)$ steps with a
 list, or $O(n \log n)$ with a Fenwick tree to find the next person. A
 recurrence gives the survivor in $O(n)$, a closed form for $k = 2$ in
 $O(1)$, and a pass-at-a-time version in $O(k \log n)$, which handles a
@@ -22,6 +24,10 @@ and the remaining $n - 1$ people form the same problem, renumbered so that
 person $k$ is the new $0$. So if $J(n)$ is the survivor's number,
 $$J(1) = 0, \qquad J(n) = (J(n - 1) + k) \bmod n,$$
 one addition per person: $O(n)$, with $O(1)$ memory.</p>
+<p>For $k = 3$, start with one person, $0$. For two people it is
+$(0 + 3) \bmod 2 = 1$, for three $(1 + 3) \bmod 3 = 1$, for four
+$(1 + 3) \bmod 4 = 0$ and for five $(0 + 3) \bmod 5 = 3$. Each line needs
+only the one before it.</p>
 <img src="img/circle.svg" alt="ten people in a circle with k = 3, each labelled with the round in which they are removed, person 3 surviving; next to it the survivors for k = 2 and n from 1 to 16: 0 at every power of two, otherwise climbing by 2" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="every-second-person">Every Second Person</h3>

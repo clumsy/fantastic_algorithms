@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,12 +25,15 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes meet in the middle, a way to search an
-exponential space in roughly its square root, shown on subset sum: is
-there a subset of $n$ numbers that adds up to a target? Trying all $2^n$
-subsets is hopeless for $n = 40$; splitting the numbers in two halves
-and matching subset sums of one half against the other takes about
-$2^{n/2}$ steps, a million instead of a trillion. Horowitz and Sahni
+<p>You have $40$ receipts, and some of them should add up to exactly the
+amount on your bank statement. Which ones? There are a trillion ways to
+choose. But put the receipts in two piles of twenty, and each pile has
+only a million.</p>
+<p>This is meet in the middle, a way to search an exponential space in
+roughly its square root. The problem is subset sum: is there a subset of
+$n$ numbers that adds up to a target? Trying them all takes $2^n$ steps.
+Matching the subset sums of one half against those of the other takes
+about $2^{n/2}$. Horowitz and Sahni
 introduced it in 1974. The same trick breaks double encryption, which is
 why triple DES has three keys, and solves puzzle searches from both ends.
 I'm fond of it because the exponent is halved by sorting.</p>
@@ -175,6 +169,15 @@ function mmRandom() {
 mmRunSS(); mmGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Two small searches, and a match in between.</p>
+<details class="recall"><summary>A sum from the left half is given. How do you find its partner so quickly?</summary>
+<p>You know exactly what it must be: the target minus that sum. In a sorted list of a million sums, a binary search takes about $20$ steps.</p></details>
+<details class="recall"><summary>How many sums are listed for $50$ numbers, and how many subsets are there?</summary>
+<p>$2 \cdot 2^{25}$, about $67$ million sums, against $2^{50}$, about $10^{15}$ subsets.</p></details>
+<details class="recall"><summary>Why does encrypting twice with two keys hardly help?</summary>
+<p>Take a known text. Encrypt it with every first key, decrypt the result with every second key, and look for a match in the middle. That is about twice the work of one key, not its square.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

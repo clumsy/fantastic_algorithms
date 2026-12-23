@@ -2,17 +2,22 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to tell whether a position of the 15 puzzle
-can be solved, without searching. The puzzle has fifteen numbered tiles
+<p>A thousand dollars for whoever solves this: fifteen tiles in a frame,
+all in order except that $14$ and $15$ have changed places. Slide them
+back. People are said to have lost sleep over it. The prize was safe,
+because it can't be done, and a little counting shows it.</p>
+<p>This post describes how to tell whether a position of the 15 puzzle can
+be solved, without searching. The puzzle has fifteen numbered tiles
 and one gap in a $4 \times 4$ frame, and a move slides a tile into the
 gap. Of the $16!$ ways to arrange it, about $2 \times 10^{13}$, exactly
 half can be put in order and half cannot, and a parity count decides
-which in $O(n^2)$ time (or $O(n \log n)$ with a merge sort count). In 1880
+which in $O(n^2)$ time (or $O(n \log n)$ with a merge sort count).</p>
+<p>In 1880
 a craze swept America and Europe, and Sam Loyd later claimed to have
-offered a thousand dollars for solving the position with $14$ and $15$ swapped;
-Johnson and Story had already proved in 1879 that it is impossible. The
+offered that prize. Johnson and Story had already proved in 1879 that it is impossible. The
 same argument applies to any sliding puzzle and to Rubik's cube style
-puzzles, and solvers check it before starting an expensive search. I like
+puzzles, and solvers check it before starting an expensive search.</p>
+<p>I like
 it because one swap turns a puzzle into an impossible one, and parity
 says why.</p>
 

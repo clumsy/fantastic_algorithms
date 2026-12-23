@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes b-matching: choosing edges of a graph so that
+<p data-cue="0">Every student may join up to two clubs, and every club has room for so
+many members. Each pairing of a student with a club is worth something to
+both. Which should you choose? Matching pairs everybody at most once, so it
+doesn't fit, but it nearly does.</p>
+<p>The version that fits is b-matching: choosing edges of a graph so that
 every vertex $v$ is on at most $b(v)$ of them, with the largest total
 weight. With $b = 1$ everywhere it is ordinary matching. People who may
 each join up to a few teams, servers that each accept a few connections,
@@ -66,6 +61,9 @@ and $uv$ is chosen, using up one copy of each end.</li>
 matching $x$ to $y$ and freeing the copy, so a maximum weight matching
 never does this.</li>
 </ul>
+<p>For an edge of weight $5$ that is $20$ unused and $30$ used, a
+difference of $10$, twice its weight. Half used it is worth only $15$, so
+that never pays.</p>
 <p>Every copy is matched at most once, so each $v$ is on at most $b(v)$
 chosen edges, and a maximum weight matching of the gadget graph is worth
 $4\sum w$ plus twice the best b-matching. <a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a>
@@ -358,6 +356,15 @@ function bmRun() {
 bmRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Make as many copies of a vertex as it may have partners, and give every edge two private vertices to rest on.</p>
+<details class="recall"><summary>What are the two private vertices of an edge for?</summary>
+<p>They keep each other busy when the edge isn't used. When it is used, each of them takes one copy at its own end, so both ends pay for the edge.</p></details>
+<details class="recall"><summary>Why can the best matching never use an edge halfway?</summary>
+<p>Half used, the gadget is worth $3w$. Pairing the two private vertices with each other gives $4w$ and even sets a copy free.</p></details>
+<details class="recall"><summary>Every city must be on exactly two chosen roads, and the total length should be small. What do you get?</summary>
+<p>One or more round trips that together visit every city. A salesman's tour is one of the candidates, so the best total is a lower bound for the shortest tour.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes link-cut trees, which maintain a forest under
-two updates: <em>link</em> joins two trees with an edge and
-<em>cut</em> removes one. Between updates they answer whether two
+<p>Computers are joined by cables into a tree, and all day long someone
+unplugs one cable and plugs in another. In between, people ask: are
+these two machines connected, and what is the slowest cable between
+them? Walking the path for every question could take a hundred thousand
+steps. Link-cut trees need a few dozen.</p>
+<p>They maintain a forest under two updates: <em>link</em> joins two
+trees with an edge and <em>cut</em> removes one. Between updates they answer whether two
 vertices are connected and aggregate a value along the path between
 them, such as a sum or a minimum. Each operation costs $O(\log n)$
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span>. They bring the blocking-flow step of Dinic's maximum-flow algorithm
@@ -64,7 +59,10 @@ $5$'s to $2$ and $7$'s to $3$.</p>
 <h3 id="access">Access</h3>
 <p data-cue="3">Every operation starts with <em>access(v)</em>, which makes the
 path from the root to $v$ preferred and puts $v$ at the root of that
-path's splay tree. Splay $v$ within its path and drop everything below
+path's splay tree. Picture a railway in which every vertex is a junction
+and its switch points to one child. Access sets the switches so that a
+single line runs from the root to $v$.</p>
+<p>It works from the bottom up. Splay $v$ within its path and drop everything below
 $v$ (its right subtree) into a separate path. Then follow the
 path-parent pointer to $w$, splay $w$, and replace $w$'s right subtree
 with $v$'s path. Repeat until reaching the root's path. An amortised
@@ -255,6 +253,15 @@ function lcRender() {
 lcReset();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Set the switches so that one line runs from the root to $v$, then ask that line.</p>
+<details class="recall"><summary>Neither $u$ nor $v$ is the root. How do you get the sum along the path between them?</summary>
+<p>Make $u$ the root by reversing the path from the old root to $u$. Then access $v$: the path from $u$ to $v$ is now a single splay tree, with the sum stored at its top.</p></details>
+<details class="recall"><summary>Why are the vertices of a path ordered by depth in its splay tree?</summary>
+<p>Everything above a vertex then lies to its left and everything below it to its right. So a path is cut or joined in one place.</p></details>
+<details class="recall"><summary>Reversing a path of $100{,}000$ vertices costs almost nothing. How?</summary>
+<p>Only a flag is set at the top of its splay tree. It is handed down to the children later, when an operation actually has to look at them.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

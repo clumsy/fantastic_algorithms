@@ -2,9 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to compute the area covered by a union of
-axis-parallel rectangles, counting overlaps once, with a sweep line and
-a segment tree, in $O(n \log n)$ time. Adding up rectangle areas counts
+<p>A wall is covered with posters, many of them pasted over one another.
+How much of the wall can't be seen any more? Adding up the posters gives
+too much, because some of the wall is covered twice or three times.</p>
+<p>A sweep line and a segment tree compute the area covered by a union
+of axis-parallel rectangles, counting overlaps once, in $O(n \log n)$
+time. Adding up rectangle areas counts
 overlaps twice, and inclusion-exclusion over all intersections can be
 exponential. Chip layout tools, map overlays and image masks ask this
 question; in general dimension it is Klee's measure problem. I'm fond of
@@ -22,6 +25,11 @@ swept:</p>
 <p>At this position the line crosses the blue and the orange rectangle,
 whose $y$ ranges overlap, so the covered length is the length of their
 union, $6$, not the sum.</p>
+<p>For a case you can check in your head, take two squares of side $2$,
+one with its corner at $(0, 0)$ and one at $(1, 1)$. From $x = 0$ to $1$
+the line is covered over a length of $2$, from $1$ to $2$ over $3$, and
+from $2$ to $3$ over $2$ again. That makes $2 + 3 + 2 = 7$, which is
+$4 + 4$ less the overlap of $1$.</p>
 
 <h3 id="the-covered-length">The Covered Length</h3>
 <p>Keep $L$ in a segment tree over the sorted distinct $y$ coordinates.

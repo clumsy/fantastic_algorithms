@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes ropes, a way to store a long string as a binary
+<p>Type one letter at the start of a megabyte of text. An ordinary
+string moves a million letters over to make room for it. A rope moves
+none of them. It changes a few links.</p>
+<p>A rope stores a long string as a binary
 tree of short strings. Concatenation becomes $O(1)$ node creation, and
 inserting or deleting in the middle of a megabyte of text costs
 $O(\log n)$ instead of a copy of everything after the cursor. Text
@@ -12,7 +15,8 @@ turn a tree of fragments back into an indexable string.</p>
 
 <h3 id="the-tree">The Tree</h3>
 <p>Leaves hold the text. Each internal node holds its <em>weight</em>,
-the length of the text in its left subtree. Reading the leaves left to
+the length of the text in its left subtree. It's a signpost at a fork:
+"this many letters to the left". Reading the leaves left to
 right gives the string. Here is "Hello_my_name_is_Simon", length $22$,
 in four leaves:</p>
 <img src="img/tree.svg" alt="a rope of four leaves with weights 11, 5 and 5" style="display: block; width: 50%; margin: 2em auto;"/>
@@ -38,7 +42,7 @@ an edit. Undo is free: keep the old root.</p>
 
 <h3 id="balance">Balance</h3>
 <p>Appending one character at a time builds a tree that leans
-right, and lookups degrade to linear. Boehm, Atkinson and Plass call a
+to one side, like a linked list, and lookups degrade to linear. Boehm, Atkinson and Plass call a
 rope of depth $d$ balanced when its length is at least $F_{d+2}$, the
 $(d+2)$-th Fibonacci number. That keeps the depth below about $1.44
 \log_2 n$, as in an AVL tree. When an edit breaks the condition, the

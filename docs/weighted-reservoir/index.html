@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,10 +25,14 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes A-Res, Efraimidis and Spirakis's algorithm for
-drawing $k$ items <em>without replacement</em> from a stream of
-weighted items, in one pass and $O(k)$ memory, where heavier items are
-proportionally more likely to be chosen. It is the weighted sibling of
+<p>You want to keep a hundred lines of an endless log, and an error
+should count ten times as much as a debug message. You don't know how
+many lines are coming, or how much weight they'll have in total. Can
+you still pick fairly, line by line?</p>
+<p>A-Res, by Efraimidis and Spirakis, can. It draws $k$ items
+<em>without replacement</em> from a stream of weighted items, in one
+pass and $O(k)$ memory, and heavier items are more likely to be chosen.
+It is the weighted sibling of
 <a href="../reservoir-sampling/index.html">Reservoir Sampling</a>. I'm
 fond of it because the whole algorithm is "give each item a random key
 and keep the $k$ largest", with one exponent that makes the keys come
@@ -73,6 +68,13 @@ k)$ per item, and the sample is correct at every point of the
 stream.</p>
 
 <h3 id="why-it-works">Why It Works</h3>
+<p>Go back to the hat. Write a random number between $0$ and $1$ on
+every ticket, and let each person keep only their best one. The highest
+number of all is equally likely to be on any ticket, so person $i$ has
+it with probability $w_i / \sum_j w_j$, as a fair draw should. And the
+best of $w$ random numbers is at most $t$ only if all $w$ of them are,
+which happens with probability $t^w$. The key does the work of all $w$
+tickets with a single random number.</p>
 <p data-cue="1">$u^{1/w}$ has $\Pr[u^{1/w} \leq t] = \Pr[u \leq t^w] = t^w$. So the
 item with the largest key among a set of items is item $i$ with
 probability</p>
@@ -233,6 +235,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One key per item, as good as the best of its $w$ tickets. Keep the $k$ best keys.</p>
+<details class="recall"><summary>Why does $u^{1/w}$ stand for $w$ tickets?</summary>
+<p>The best of $w$ random numbers is at most $t$ with probability $t^w$, and so is $u^{1/w}$. The formula also works when $w$ isn't a whole number.</p></details>
+<details class="recall"><summary>Item 4 has four times the weight of item 1. Why isn't it in the sample four times as often?</summary>
+<p>It can be chosen only once. With weights $1, 2, 3, 4$ and $k = 2$, item 4 is in the sample $71.6\%$ of the time and item 1 $23.5\%$, about three times as often.</p></details>
+<details class="recall"><summary>How do you combine the samples of ten machines?</summary>
+<p>Put their kept keys together and take the $k$ largest. A key depends only on its own item, so it doesn't matter which machine drew it.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

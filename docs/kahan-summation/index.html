@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,9 +24,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Kahan's compensated summation, which adds a long
-list of floating-point numbers with an error that does not grow with
-the length of the list. It costs four floating-point operations per
+<p>Add up a million copies of $0.1$ in double precision, and you get
+$100000.00000133288$. Every addition rounded off a crumb, and the
+crumbs were never swept up. Kahan's compensated summation sweeps them
+up, and gets $100000$.</p>
+<p>It adds a long list of floating-point numbers with an error that does
+not grow with the length of the list. It costs four floating-point operations per
 term instead of one, and fits in five lines. I'm fond of it because it
 recovers exactly the bits that each addition throws away, using
 nothing but more floating-point arithmetic.</p>
@@ -47,9 +41,9 @@ nothing but more floating-point arithmetic.</p>
 <p>A double has $53$ significant bits. Adding a small number to a large
 running sum keeps only the bits of the small one that line up with the
 sum's precision; the rest are rounded off. Do that a million times and
-the losses add up. Summing $0.1$ a million times in the obvious loop
-gives $100000.00000133288$, while the exact sum of those million
-doubles, correctly rounded, is $100000$. The error grows roughly in
+the losses add up. That is where the $0.00000133288$ came from: the
+exact sum of those million doubles, correctly rounded, is $100000$.
+The error grows roughly in
 proportion to the number of terms:</p>
 <img src="img/error.svg" alt="relative error of summing 0.1 repeatedly, naive against Kahan" style="display: block; width: 75%; margin: 2em auto;"/>
 <p>The Kahan sum's error (blue) stays at $0$ across the whole range,
@@ -63,6 +57,14 @@ t = s + y          <span class="tk-com"># the low bits of y are lost here...</sp
 c = (t - s) - y    <span class="tk-com"># ...and recovered here</span>
 s = t
 </code></pre>
+<p>Try it on a calculator that keeps four digits. The sum is $1000$,
+and $1.4$ arrives twice.</p>
+<ul>
+<li>$1000 + 1.4 = 1001.4$ is rounded to $1001$. Only $1$ got in, so $c = 1 - 1.4 = -0.4$.</li>
+<li>The next term is $1.4 + 0.4 = 1.8$, and $1001 + 1.8 = 1002.8$ is rounded to $1003$.</li>
+</ul>
+<p>The exact sum is $1002.8$, so $1003$ is the best that four digits can
+do. The plain loop forgets the $0.4$ both times and ends at $1002$.</p>
 <p>$t - s$ is the part of $y$ that actually made it into the sum, and in
 floating point it is computed <em>exactly</em> when $|s| \geq |y|$.
 Subtracting $y$ leaves minus the part that didn't. The next term
@@ -207,6 +209,15 @@ function mixed() {
 repeat();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Keep the crumbs, and add them to the next number.</p>
+<details class="recall"><summary>In ordinary algebra $(t - s) - y$ is $0$. Why isn't it here?</summary>
+<p>$t$ was rounded. $t - s$ is what really got into the sum and $y$ is what should have. Their difference is the rounding error of that addition.</p></details>
+<details class="recall"><summary>What does a compiler do to this code if it may rearrange floating-point sums?</summary>
+<p>It simplifies $c$ to $0$, and the loop is the naive one again, without any warning. So don't compile it with -ffast-math.</p></details>
+<details class="recall"><summary>Why does Kahan's version return $0$ for $1, 10^{100}, 1, -10^{100}$?</summary>
+<p>It recovers what was lost of the new term. When $10^{100}$ arrives, it is the old sum, $1$, that gets lost, and nothing notices. The second $1$ is saved in $c$ but vanishes when it is added to $-10^{100}$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,12 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Two people would like to know whether they like each other. If only one of
+them does, the other should never find out. What they need is the answer to
+"you <em>and</em> I?", and not a word more. Who could they ask? Nobody. They can
+work it out between them.</p>
 <p>This post describes how two parties can compute a function of their private inputs so that each learns the
 result and nothing else: Andrew Yao's garbled circuits, with oblivious transfer to hand over the inputs. Yao's
 own example, from 1982, is two millionaires who want to know who is richer without saying how rich they are.
 The same method compares bids, matches records, or evaluates a model on someone's data without either side
-showing its half. One party turns the function into a Boolean circuit and encrypts it gate by gate; the other
-runs the encrypted circuit on encrypted inputs and reads only the final output. I like it because it computes
+showing its half.</p>
+<p>One party turns the function into a Boolean circuit and encrypts it gate by gate; the other
+runs the encrypted circuit on encrypted inputs and reads only the final output.</p>
+<p>I like it because it computes
 any function at all on hidden inputs with nothing more than a hash function and one public-key exchange per input
 bit.</p>
 
@@ -28,7 +34,8 @@ publishes which pointer means $0$, so only the final values become readable.</p>
 <p>The garbler sends the labels for its own input bits directly; they are random strings, so they reveal nothing.
 The evaluator's input bits are the problem. It needs the label for each of its bits, the garbler must not learn the
 bit, and the evaluator must not get the other label, which would let it compute the function on other inputs.
-A 1-out-of-2 <em>oblivious transfer</em> does exactly this. In Chou and Orlandi's version the garbler sends
+A 1-out-of-2 <em>oblivious transfer</em> does exactly this.</p>
+<p>In Chou and Orlandi's version the garbler sends
 $A = g^a$; the evaluator with bit $b$ answers $B = g^k$ for $b = 0$ or $B = A g^k$ for $b = 1$, which look the same;
 the garbler encrypts the two labels under $H(B^a)$ and $H((B/A)^a)$, and the evaluator can compute only $H(A^k)$,
 the key for its choice. It is <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> in which the
@@ -39,7 +46,8 @@ receiver secretly decides which of two keys it shares.</p>
 has $29$ gates for 8 bits and $61$ for 16; the 16-bit adder has $77$. Real systems shrink this a great deal: Free-XOR makes XOR gates
 cost nothing by giving every wire's two labels the same secret difference, and the half-gates technique brings
 AND gates to two rows. Oblivious transfer extension produces millions of transfers from about $128$ public-key ones,
-so the per-bit cost is a few hashes. This is enough to compare two genomes or evaluate AES on secret keys in
+so the per-bit cost is a few hashes.</p>
+<p>This is enough to compare two genomes or evaluate AES on secret keys in
 seconds. The version here protects against parties who follow the protocol but try to learn more from what they
 see; against a garbler who might build the wrong circuit, protocols check several garbled copies or add
 authentication.</p>

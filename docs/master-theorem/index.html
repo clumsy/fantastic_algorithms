@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,17 +25,24 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>A boss splits a job into smaller ones and hands them down. Each helper
+does the same, and so on to the very bottom. Who does most of the work? The
+boss, the people at the bottom, or every level equally? There are only these
+three answers, and you can tell which one it is by comparing two
+numbers.</p>
 <p>This post describes how to solve the recurrences that divide and
 conquer produces. An algorithm splits a problem of size $n$ into $a$
 subproblems of size $n/b$ and spends $f(n)$ on splitting and combining,
 so its time is $T(n) = a\,T(n/b) + f(n)$. The <em>master theorem</em>
-reads the answer off by comparing $f(n)$ with $n^{\log_b a}$. Jon
+reads the answer off by comparing $f(n)$ with $n^{\log_b a}$.</p>
+<p>Jon
 Bentley, Dorothea Haken and James Saxe stated it in this general form in
 1980, and the textbook by Cormen, Leiserson and Rivest made it standard
 as the "master method". Several posts here end with such a recurrence:
 <a href="../karatsuba/index.html">Karatsuba Multiplication</a>,
 <a href="../closest-pair/index.html">Closest Pair of Points</a>,
-<a href="../counting-inversions/index.html">Counting Inversions</a>, <a href="../fft/index.html">Fast Fourier Transform</a> and <a href="../van-emde-boas/index.html">van Emde Boas Trees</a>. I like it
+<a href="../counting-inversions/index.html">Counting Inversions</a>, <a href="../fft/index.html">Fast Fourier Transform</a> and <a href="../van-emde-boas/index.html">van Emde Boas Trees</a>.</p>
+<p>I like it
 because one picture of the recursion tree explains all three cases.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -211,6 +209,15 @@ function mtSet(a, b, d, k) { [['mta', a], ['mtb', b], ['mtd', d], ['mtk', k]].fo
 mtRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Compare the leaves with the root. The larger one wins, and if they tie, multiply by the number of levels.</p>
+<details class="recall"><summary>Four halves each time: $T(n) = 4\,T(n/2) + f(n)$. What do you get for $f(n) = n$, $n^2$ and $n^3$?</summary>
+<p>There are $n^2$ leaves. So it is $n^2$ for $n$, where the leaves win, $n^2 \log n$ for $n^2$, a tie, and $n^3$ for $n^3$, where the root wins.</p></details>
+<details class="recall"><summary>Where does the $\log n$ come from in merge sort?</summary>
+<p>Every level costs $n$ in total: twice as many calls, each half as large. There are $\log_2 n$ levels.</p></details>
+<details class="recall"><summary>Why do three products of half size beat four, when the rest of the work is the same?</summary>
+<p>The leaves are where the work is, and the saving repeats on every level. After ten levels it is $3^{10} = 59{,}049$ small products and not $4^{10} = 1{,}048{,}576$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

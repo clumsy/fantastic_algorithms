@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Dilworth's theorem and the matching algorithm
-that proves it. In a partial order, a <em>chain</em> is a set of
+<p>You have a day's deliveries, each with a time and a place. One lorry
+can do two of them if it gets from the first to the second in time. How
+few lorries are enough? If there are three deliveries of which no lorry
+can do two, you need at least three. Dilworth's theorem says that this
+is the only thing that can stand in your way.</p>
+<p>A matching algorithm proves it and finds the plan. In a partial order, a <em>chain</em> is a set of
 elements that are all comparable, and an <em>antichain</em> is a set
 in which no two are. Dilworth showed in 1950 that the fewest chains
 needed to cover everything equals the size of the largest antichain.
@@ -32,12 +36,16 @@ A matching chooses, for some elements, a successor, with no element
 used as a successor twice: exactly a set of chains, stitched by the
 matched edges. Each matched edge joins two elements into one chain, so
 the number of chains is $n$ minus the size of the matching, and a
-maximum matching gives the fewest chains.</p>
+maximum matching gives the fewest chains. In the figure, ten points
+start as ten chains of one. Seven choices of a successor join them into
+three.</p>
 <p>A minimum vertex cover of the same graph, read off the matching by
 Kőnig's theorem, picks out the antichain: the elements neither of whose
-copies is in the cover. That is how the demo finds the dashed points,
-and it proves the theorem, since the antichain has exactly $n - $
-(matching size) elements.</p>
+copies is in the cover. No two of them are comparable, or the edge
+between them would not be covered. And there are at least $n - $
+(matching size) of them, because the cover is no larger than the
+matching. There can't be more, since each chain holds at most one. That
+proves the theorem, and it is how the demo finds the dashed points.</p>
 <p>The construction needs the order to be transitive: chains may skip
 elements, so $u$ must be linked to every $v$ above it, not only the ones
 directly above. For jobs with precedence edges, take the transitive

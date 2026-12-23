@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the segment tree with lazy propagation, which
+<p>Everybody in sales gets a raise of $100$. The boss doesn't walk past
+five hundred desks. She tells the head of sales, who writes it down and
+passes it on only when somebody asks what a particular person earns.</p>
+<p>The segment tree with lazy propagation works like that. It
 keeps an array of $n$ numbers under two operations: add a value to every
 element of a range, and ask for the sum or the minimum of a range. Both
 take $O(\log n)$ time. A plain array makes one of them cost $O(n)$, and
@@ -77,6 +71,9 @@ everything below". Whenever a later operation needs to go below a node,
 it first pushes the note down to the two children, which take it on in
 the same way:</p>
 <img src="img/lazy.svg" alt="a segment tree over eight values after adding 3 to positions 1 to 5: three red blocks cover the range exactly and two of them carry a pending note" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>In the figure, the block of positions $2$ and $3$ grew from $8$ to
+$14$, twice $3$. The two leaves below it still say $7$ and $1$. They are
+out of date, and the note above them says by how much.</p>
 <p>The nodes that straddle an end of the range are rebuilt from their
 children on the way back up. An update therefore also touches $O(\log
 n)$ nodes, however many elements it changes. Notes compose because
@@ -233,6 +230,15 @@ function stGrowth() {
 stReset(); stAdd(); stGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Leave a note on the block, and pass it on only when somebody looks inside.</p>
+<details class="recall"><summary>An update covers a million elements. Why does it take only a few dozen steps?</summary>
+<p>The range is made of at most two whole blocks per level. Each of them changes its own summary and gets a note, and nothing below it is touched.</p></details>
+<details class="recall"><summary>When does a note have to be passed down?</summary>
+<p>When an operation needs to look inside that block. The children would answer with old values otherwise. One level is enough, because they keep the note in their turn.</p></details>
+<details class="recall"><summary>Adding $v$ to a block raises its sum by $v$ times its length, but its minimum only by $v$. Why?</summary>
+<p>Every element adds its own $v$ to the sum. The smallest element is still the smallest, and it is $v$ larger.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

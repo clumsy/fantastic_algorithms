@@ -2,9 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes link-cut trees, which maintain a forest under
-two updates: <em>link</em> joins two trees with an edge and
-<em>cut</em> removes one. Between updates they answer whether two
+<p>Computers are joined by cables into a tree, and all day long someone
+unplugs one cable and plugs in another. In between, people ask: are
+these two machines connected, and what is the slowest cable between
+them? Walking the path for every question could take a hundred thousand
+steps. Link-cut trees need a few dozen.</p>
+<p>They maintain a forest under two updates: <em>link</em> joins two
+trees with an edge and <em>cut</em> removes one. Between updates they answer whether two
 vertices are connected and aggregate a value along the path between
 them, such as a sum or a minimum. Each operation costs $O(\log n)$
 amortised. They bring the blocking-flow step of Dinic's maximum-flow algorithm
@@ -29,7 +33,10 @@ $5$'s to $2$ and $7$'s to $3$.</p>
 <h3 id="access">Access</h3>
 <p>Every operation starts with <em>access(v)</em>, which makes the
 path from the root to $v$ preferred and puts $v$ at the root of that
-path's splay tree. Splay $v$ within its path and drop everything below
+path's splay tree. Picture a railway in which every vertex is a junction
+and its switch points to one child. Access sets the switches so that a
+single line runs from the root to $v$.</p>
+<p>It works from the bottom up. Splay $v$ within its path and drop everything below
 $v$ (its right subtree) into a separate path. Then follow the
 path-parent pointer to $w$, splay $w$, and replace $w$'s right subtree
 with $v$'s path. Repeat until reaching the root's path. An amortised

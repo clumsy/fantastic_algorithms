@@ -2,12 +2,16 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Bridson's algorithm for Poisson disk sampling:
-random points in a region such that no two are closer than a distance
-$r$, packed until there is almost no room for another. Points drawn
+<p>Scatter a hundred trees over a meadow at random, and some will stand
+on top of each other while whole corners stay bare. A real forest doesn't
+look like that. The trees keep their distance, and yet nobody planted
+them in rows.</p>
+<p>Poisson disk sampling gives such points: random, but no two closer
+than a distance $r$, and packed until there is almost no room for
+another. Bridson's algorithm finds them quickly. Points drawn
 independently and uniformly clump together and leave holes; Poisson
-disk points look random but evenly spread, like cells in a retina or
-trees in an old forest. Graphics uses them to place objects, to choose
+disk points look random but evenly spread, like cells in a
+retina. Graphics uses them to place objects, to choose
 pixel samples for antialiasing and to make stippled drawings, and games
 use them to scatter rocks and plants. Throwing random darts and keeping
 those far enough from all accepted ones gets the same result but slows
@@ -43,7 +47,8 @@ its seed.</p>
 lay a grid of square cells $r / \sqrt{2}$ wide over the region. A cell's
 diagonal is then $r$, so it holds at most one point, and any point
 within $r$ of a candidate lies in the $5 \times 5$ block of cells around
-it. A check costs $O(1)$. Each point is added once and retired once,
+it: two cells to either side are $1.41\,r$ wide, so everything beyond them
+is too far away to matter. A check costs $O(1)$. Each point is added once and retired once,
 after at most $k$ failed candidates, so the whole sample takes $O(kn)$.
 The grid needs $O(A / r^2)$ cells for area $A$, which is $O(n)$ since a
 maximal sample has about one point per $r^2$ of area. In $d$ dimensions

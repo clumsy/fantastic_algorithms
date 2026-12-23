@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes priority sampling, by Duffield, Lund and
-Thorup, which keeps $k$ items from a stream of weighted items, such as
+<p>A router sees a million flows and has room to remember a thousand.
+Tomorrow someone will ask how many bytes went to one port, or to one
+country, and you don't know yet which question it will be. Which
+thousand do you keep?</p>
+<p>Priority sampling, by Duffield, Lund and Thorup, keeps $k$ items
+from a stream of weighted items, such as
 network flows and their byte counts, so that the total weight of
 <em>any</em> subset chosen later can be estimated without bias. The
 subset is not known in advance: all traffic to one port, from one
@@ -63,14 +58,18 @@ that were not kept. The estimated total is $109.6$, against a true
 $118$.</p>
 
 <h3 id="why-it-is-unbiased">Why It Is Unbiased</h3>
-<p>Fix item $i$ and pretend the other items' draws are known. Then
+<p>Suppose the threshold is $20$ and an item weighs $5$. Its priority
+beats the threshold one time in four, and then it counts as $20$. A
+quarter of $20$ is $5$, so on average it counts exactly what it weighs.
+An item that weighs $30$ is always kept and counts as $30$.</p>
+<p>For the general case, fix item $i$ and pretend the other items' draws are known. Then
 $i$ is kept exactly when its priority beats the $k$-th highest of the
 others, call it $\tau'$, which happens with probability $\min(1, w_i /
 \tau')$. When it is kept, $\tau$ equals $\tau'$, so its estimate is
 $\max(w_i, \tau')$. The expected contribution is
 $$ \min\!\left(1, \frac{w_i}{\tau'}\right) \cdot \max(w_i, \tau') = w_i. $$
 Since this holds for every value of $\tau'$, it holds on average, and
-adding over the items of any subset gives an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> estimate of its
+adding over the items of any subset gives an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span> estimate of its
 total. Over $20{,}000$ runs on the test data, the mean estimate was
 within $0.12\%$ of the truth.</p>
 <p>The variance is the real selling point. On $10{,}000$ items with
@@ -189,6 +188,15 @@ function psRun() {
 psData();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Kept one time in four? Then count it four times.</p>
+<details class="recall"><summary>The threshold is $12$ and an item weighs $3$. How often is it kept, and what does it count as?</summary>
+<p>One time in four, and it then counts as $12$. On average that is $3$, its true weight.</p></details>
+<details class="recall"><summary>Why remember the priority of the first item that was left out?</summary>
+<p>It is the threshold. It says how likely each kept light item was to be kept, and so how far that item has to be scaled up.</p></details>
+<details class="recall"><summary>Why does a uniform sample of flows do so badly?</summary>
+<p>A few huge flows carry most of the bytes. A uniform sample usually misses them, and when it does catch one, scaling it up makes the estimate far too large.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

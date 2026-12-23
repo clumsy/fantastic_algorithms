@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Metropolis-Hastings algorithm, which draws
+<p>You explore a mountain range at night and want to know where the high
+ground is. Your altimeter has a fault: every height it shows is
+multiplied by the same unknown factor. You can still tell that this spot
+is twice as high as the last one. That turns out to be enough.</p>
+<p>The Metropolis-Hastings algorithm draws
 samples from a probability distribution that you can only evaluate up to
 a constant factor. That is the usual situation in Bayesian statistics: the
 posterior is proportional to the prior times the likelihood, but the
@@ -60,6 +55,12 @@ $$\alpha(x, y) = \min\left(1, \frac{p(y)\, q(x \mid y)}{p(x)\, q(y \mid x)}\righ
 and otherwise stay at $x$ (and count $x$ again). For a symmetric
 proposal the $q$ terms cancel: moves uphill are always accepted, moves
 downhill with probability $p(y) / p(x)$.</p>
+<p>Take just two places, A of height $1$ and B of height $3$, and always
+propose the other one. From A the move is always accepted, from B one
+time in three. Suppose the walk is at B three times as often as at A. Then
+for every move from A to B there is one from B to A, since
+$3 \cdot \frac13 = 1$. So the shares stay as they are, and they are the
+ones we want: $\frac14$ and $\frac34$.</p>
 <p>Why the target comes out: in the long run the walk should be at $x$
 with probability $p(x)$, and then the probability flow from $x$ to $y$ is
 $p(x)\, q(y \mid x)\, \alpha(x, y)$. With the rule above it equals
@@ -214,6 +215,15 @@ function mhRun() {
 mhRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Uphill always, downhill sometimes. The time spent in a place is in proportion to its height.</p>
+<details class="recall"><summary>Why doesn't the unknown constant matter?</summary>
+<p>The rule uses only the ratio of two heights. A factor that both have in common cancels.</p></details>
+<details class="recall"><summary>A proposal is rejected. Why is the current state counted again?</summary>
+<p>The time spent in a place stands for its probability. In a high place many moves away are rejected, and that is how it gets its large share. Without the repeats it would be counted too rarely.</p></details>
+<details class="recall"><summary>Nearly every move is accepted. Is that a good sign?</summary>
+<p>Often not. It can mean that the steps are tiny and the walk hardly gets anywhere. For a random walk, accepting about a quarter to a half is right.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

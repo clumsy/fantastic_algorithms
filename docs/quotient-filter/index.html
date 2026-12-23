@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the quotient filter, an approximate set like a
-Bloom filter that stores each key's fingerprint in a single slot of a
-compact hash table. Unlike a Bloom filter it supports deletion, it can
-be resized and merged without the original keys, and a lookup touches
-one contiguous stretch of memory. I'm fond of it because three bits per
+<p>A Bloom filter can't forget. Its bits are shared between keys, so
+you can't take one key out, and you can't make the filter larger
+without the original keys. The quotient filter can do both.</p>
+<p>It is an approximate set too, but it stores each key's fingerprint in
+a single slot of a compact hash table. Two filters can be merged, and a
+lookup touches one contiguous stretch of memory. I'm fond of it because three bits per
 slot are enough to make linear probing reversible: from any slot you
 can tell which home slot its contents belong to.</p>
 
@@ -52,6 +44,10 @@ bits, the <em>quotient</em>, and the remaining $r$ bits, the
 key's <em>home slot</em>, and only the remainder is stored, since the
 slot position already encodes the quotient. A query for key $x$ asks
 whether $x$'s remainder is stored "for" $x$'s home slot.</p>
+<p>It's like filing cards in boxes by the first letter of the name. The
+box already tells you the letter, so the card needn't repeat it. With
+$q = 3$, the fingerprint $10110101$ belongs to slot $101_2 = 5$, and
+only $10101$ is written down.</p>
 <p>Two keys are confused only if their whole fingerprints collide. With
 the table at load $\alpha$, that happens for a key not in the set with
 probability about $\alpha / 2^r$, so $r$ bits of remainder buy about
@@ -301,6 +297,15 @@ function render(msg, k) {
 act('insert');
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The slot remembers the first half of the fingerprint, so store only the second half.</p>
+<details class="recall"><summary>In the figure, slot $4$ holds a remainder that isn't at home. How do you find out whose it is?</summary>
+<p>Walk left to the start of the cluster, slot $1$, then count to the right. Slot $4$ starts the second run, and the second occupied home is $3$, so it belongs to home $3$.</p></details>
+<details class="recall"><summary>Why can it delete a key when a Bloom filter can't?</summary>
+<p>Each remainder has a slot of its own, so removing it leaves the others alone. In a Bloom filter, clearing a bit may remove other keys as well. Two keys with the same whole fingerprint still can't be told apart.</p></details>
+<details class="recall"><summary>How does the table double in size without the original keys?</summary>
+<p>The slot number and the remainder together are the whole fingerprint. Move one bit from the remainder to the slot number, and every fingerprint has its place in a table twice as large.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

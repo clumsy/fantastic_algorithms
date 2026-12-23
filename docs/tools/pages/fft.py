@@ -2,10 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the fast Fourier transform: how it turns a signal
-into its spectrum, the strength of each frequency in it, and how it
-multiplies polynomials, and therefore big integers, in $O(n \log n)$
-time. Both are the discrete Fourier transform, computed fast. The
+<p>Play a chord, and a trained ear can name its notes. A microphone
+records only a long row of numbers, the air pressure at each moment.
+Which notes were in it?</p>
+<p>The Fourier transform answers that. It turns a signal into its
+spectrum, the strength of each frequency in it, and the fast Fourier
+transform does so in $O(n \log n)$ time. The same machine multiplies
+polynomials, and therefore big integers. The
 direct product of two degree-$n$ polynomials takes $n^2$
 multiplications; the FFT evaluates both at $n$ special points, multiplies
 the values, and converts back. Cooley and Tukey published it in 1965
@@ -18,7 +21,14 @@ interpolation the same algorithm.</p>
 <p>A polynomial of degree below $n$ is determined by its values at any
 $n$ points. Multiplying two polynomials in value form is just
 multiplying the values pointwise, $O(n)$. The cost is in converting:
-evaluating at $n$ arbitrary points takes $O(n^2)$. The FFT picks the
+evaluating at $n$ arbitrary points takes $O(n^2)$.</p>
+<p>Here is the saving in miniature. Take $A(x) = 3 + 2x + 5x^2 + x^3$ at
+$x = 1$ and at $x = -1$. The even terms give $3 + 5 = 8$ both times. The
+odd terms give $2 + 1 = 3$, once with a plus and once with a minus. So
+$A(1) = 8 + 3 = 11$ and $A(-1) = 8 - 3 = 5$: two values for the work of
+one. To repeat this at the next level, the squares of the points must
+again come in opposite pairs, and for that you need special points.</p>
+<p>The FFT picks the
 $n$-th roots of unity, $\omega^k = e^{2\pi i k / n}$, where evaluation
 splits in half. Write $A(x) = E(x^2) + x\, O(x^2)$ with $E$ and $O$
 built from the even and odd coefficients. Squaring the $n$ roots of

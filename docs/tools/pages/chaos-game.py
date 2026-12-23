@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Draw three dots as the corners of a triangle, and start anywhere. Roll a
+die to pick a corner, go half of the way towards it, and make a mark. Do that
+a few thousand times. You might expect a grey cloud, but out comes the
+Sierpiński triangle, with every hole in its place.</p>
 <p>This post describes iterated function systems and the chaos game: a
 handful of affine maps, each shrinking the plane, define a fractal as
 the one set that is the union of its own images under all the maps, and
@@ -11,7 +15,8 @@ and Barnsley turned it into a way to describe images compactly; his fern
 is drawn by four maps, $24$ numbers in all. Beyond the pictures, the
 same machinery underlies fractal image compression, procedural plants
 in graphics, and the "collage theorem" approach of approximating a shape
-by finding maps that tile it with copies of itself. I like it because
+by finding maps that tile it with copies of itself.</p>
+<p>I like it because
 the result does not depend on the starting point, the order of the maps,
 or chance, though the method is nothing but chance.</p>
 
@@ -23,14 +28,18 @@ $W(S) = w_1(S) \cup \dots \cup w_k(S)$. It shrinks the Hausdorff distance
 between any two compact sets by the largest of the factors, so by the
 contraction mapping theorem it has exactly one fixed point, the
 <em>attractor</em> $A = W(A)$, and $W$ applied repeatedly to any starting set
-converges to it. Barnsley's fern is four such maps: one squashes
+converges to it.</p>
+<p>Barnsley's fern is four such maps: one squashes
 everything onto the stem, one makes the slightly smaller, slightly
 rotated copy that continues upward, and two make the bottom pair of
 leaflets:</p>
 <img src="img/fern.svg" alt="left: Barnsley's fern from 150,000 chaos-game points, coloured by the map that placed them: the stem in brown, the large upper copy in green, and the lower left and right leaflets in blue and red; right: the fern's bounding box and its four images under the maps" style="display: block; width: 90%; margin: 2em auto;"/>
 <p>Applying all $k$ maps to every point, the deterministic way, gives
 $k^n$ points after $n$ rounds. The chaos game keeps one point and
-applies one randomly chosen map per step. Each map shrinks the distance
+applies one randomly chosen map per step. With the three dots every
+step halves the distance, so after ten steps only a thousandth of it is
+left.</p>
+<p>In general, each map shrinks the distance
 to $A$, so after a few dozen steps the point is within a pixel of the
 attractor and stays there, and with every map chosen with positive
 probability, the point visits every part of $A$. Its long-run frequencies

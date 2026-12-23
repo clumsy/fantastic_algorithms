@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You know the rules of a game, but nothing about playing it well. A friend
+asks which of two moves is better. You could play each one and finish the
+game with random moves, a hundred times over, and count the wins. Even clumsy
+players win more often from a good position.</p>
 <p>This post describes Monte Carlo tree search (MCTS) with the UCT rule,
 a way to choose moves in a game by playing random games and spending
 more of them on the moves that look promising. It needs no evaluation
@@ -11,7 +15,8 @@ way to balance trying new moves against deepening good ones. It made
 computer Go strong for the first time, and with learned networks in
 place of random games it is the search inside AlphaGo and AlphaZero.
 Outside games it is used for planning in any setting that can be
-simulated. I like it because random,
+simulated.</p>
+<p>I like it because random,
 clueless games, counted carefully, add up to good play.</p>
 
 <h3 id="four-phases">Four Phases</h3>
@@ -40,7 +45,12 @@ child is an arm with an unknown win rate, and each visit is a pull. The
 UCB1 rule of Auer, Cesa-Bianchi and Fischer (2002) adds to each observed
 rate a bonus that shrinks as the arm is tried, so a move is abandoned
 only once it has been tried enough to be confidently worse; its total
-regret grows only logarithmically. Kocsis and Szepesvári showed that
+regret grows only logarithmically.</p>
+<p>Say a position has had $100$ visits. Move A won $42$ of its $70$, and
+move B won $12$ of its $30$. A scores $0.60 + 0.36 = 0.96$ and B scores
+$0.40 + 0.55 = 0.95$. A wins far more often, but it is nearly B's turn again,
+because B has been tried so much less.</p>
+<p>Kocsis and Szepesvári showed that
 applying it at every node of the tree (UCT) makes the win-rate estimates
 converge to the minimax values as the number of iterations grows, so
 with enough time the search plays perfectly. A larger $c$ explores more

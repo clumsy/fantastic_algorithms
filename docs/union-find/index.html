@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the union-find (or "disjoint set") data
-structure. It keeps track of a collection of elements split into
+<p>Islands are being joined by bridges, one at a time. After each new
+bridge somebody asks: can I walk from here to there now? Searching the
+whole map again for every question is slow. Union-find (or "disjoint
+set") answers almost at once.</p>
+<p>It keeps track of a collection of elements split into
 groups and supports two operations: merge two groups, and ask which
 group an element belongs to. It shows up in Kruskal's minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning
 tree</span> algorithm, in finding connected components, and in the
@@ -101,7 +95,8 @@ $2$:</p>
 <div class="cue-moved" data-section="union-by-rank"><img src="img/rank.svg" alt="union by rank attaching a shorter tree under a taller one" style="display: block; width: 30%; margin: 2em auto;"/></div><!-- /cue-moved -->
 <p>A tree of rank $r$ only exists if two trees of rank $r - 1$ were
 joined, so it contains at least $2^r$ elements. Ranks therefore never
-exceed $\log_2 n$, and neither does the length of any find. The chain
+exceed $\log_2 n$, and neither does the length of any find. With a
+million elements, no find takes more than $19$ steps. The chain
 from before becomes a star: every union attaches a single element to
 the rank-$1$ root.</p>
 <p>Union by size, which attaches the tree with fewer elements, has the
@@ -318,6 +313,15 @@ function chainOps() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Ask for the chief. To merge, let one chief report to the other.</p>
+<details class="recall"><summary>Why hang the shorter tree under the taller one, and not the other way round?</summary>
+<p>The height of the taller tree then stays as it is. The other way round, everything in the taller tree would move one step further from the root.</p></details>
+<details class="recall"><summary>$\text{union}(3, 7)$ is called, but the two are in the same group already. What should happen?</summary>
+<p>Nothing. Both finds return the same root, so there is nothing to join. Kruskal's algorithm uses this to notice that an edge would close a cycle.</p></details>
+<details class="recall"><summary>Can you also take a bridge away again?</summary>
+<p>Not easily. The pointers don't say which union put an element where, and path compression mixes the trees further. You need a version that writes down every change and undoes them in reverse order.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

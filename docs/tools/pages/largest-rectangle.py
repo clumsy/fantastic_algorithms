@@ -2,9 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the stack algorithm for the largest rectangle
-in a histogram, and how it finds the largest all-ones rectangle in a
-binary grid. Trying every pair of left and right ends is quadratic; a
+<p>Houses of different heights stand wall to wall along a street. What is
+the largest rectangular banner that fits on their fronts without
+sticking out over a roof? A tall banner has to be narrow, and a wide one
+is only as tall as the lowest house behind it.</p>
+<p>This is the largest rectangle in a histogram. The same algorithm
+finds the largest all-ones rectangle in a binary grid. Trying every pair of left and right ends is quadratic; a
 stack of increasing bars does it in one linear pass. The grid version,
 a histogram per row, finds the largest empty area on a floor plan or in
 an image mask in time linear in the number of cells. These are LeetCode
@@ -21,8 +24,10 @@ is the bar just below it on the stack, since everything between them
 was taller. Pop it, record its rectangle, and repeat. A sentinel bar of
 height $-1$ at the end empties the stack.</p>
 <img src="img/histogram.svg" alt="a histogram of eight bars; the largest rectangle has height 5 over the bars of height 5 and 6" style="display: block; width: 50%; margin: 2em auto;"/>
-<p>Here the bar of height $2$ at position $4$ pops $6$ and then $5$:
-the $5$'s rectangle spans positions $2$ and $3$, area $10$, the
+<p>Here the bar of height $2$ at position $4$ pops $6$ and then $5$. The
+$6$ is shut in between the $5$ on its left and the $2$ on its right, so
+its rectangle is just itself, area $6$. The $5$ is lower and reaches
+further: the $5$'s rectangle spans positions $2$ and $3$, area $10$, the
 largest. Every bar is pushed and popped once, so the pass is linear.
 On $10^6$ random bars it took $11$ milliseconds in Node.</p>
 

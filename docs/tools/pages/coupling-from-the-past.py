@@ -2,8 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes coupling from the past, Propp and Wilson's 1996
-method for drawing an <em>exact</em> sample from the stationary
+<p>How long must you shuffle a deck until it is truly mixed? Stop too
+early, and traces of the old order are left, though you won't notice them.
+It would be good to have a shuffle that tells you when it is done.</p>
+<p>Coupling from the past is a method of that kind: Propp and Wilson's 1996
+way of drawing an <em>exact</em> sample from the stationary
 distribution of a Markov chain. Ordinary Markov chain Monte Carlo, such
 as <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>,
 runs a chain for a while and hopes it has forgotten where it started;
@@ -40,6 +43,12 @@ the state a chain started at time $-\infty$ would have at time $0$,
 since every start, however early, has reached it, and a chain started
 infinitely long ago is in its stationary distribution. Reusing the
 random numbers is essential; drawing them afresh is biased again.</p>
+<p>Try it on the two states. Call each coin flip "stay" or "go", for what a
+copy in state $1$ does. If the last flip was "stay", both copies are in $1$
+now. If it was "go" and the one before it "stay", both were in $1$ and have
+moved to $0$. In general, an even number of "go"s since the latest "stay"
+gives $1$, and an odd number gives $0$. So $1$ comes out with probability
+$\frac12 + \frac18 + \frac1{32} + \cdots = \frac23$, as it should.</p>
 <img src="img/doubling.svg" alt="four attempts at coupling from the past for a random walk on 0 to 6, starting the top chain at 6 and the bottom chain at 0 at times -2, -4, -8 and -16 with the same random numbers at each time; they have not met by time 0 for the first three, and for T = 16 they meet and stay together, giving the sample 5" style="display: block; width: 92%; margin: 2em auto;"/>
 <p>Running every state is hopeless for big state spaces, but many chains
 are <em>monotone</em>: the states have an order with a top and a bottom,

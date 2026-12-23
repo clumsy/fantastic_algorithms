@@ -2,13 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You have the numbers $5$, $9$, $12$ and $6$ and may XOR any of them together. There are $16$
+ways to choose, but only $8$ different results. Why? Because $5 \oplus 9 = 12$. The $12$ brings
+nothing new, and you can throw it away.</p>
 <p>This post describes the XOR basis, Gaussian elimination over the field of two elements, where addition is XOR and
 a $w$-bit number is a vector of $w$ coordinates. A basis of at most $w$ numbers describes every XOR of every subset of
 a list, $2^n$ of them for $n$ numbers, so questions such as "what is the largest XOR of some of these?", "can $x$ be
 made?", "how many different values arise?" or "what is the $k$-th smallest?" take $O(w)$ or $O(w^2)$ steps instead of
-$2^n$. The same elimination solves linear systems with bits as unknowns: error-correcting codes, the parity checks of
+$2^n$.</p>
+<p>The same elimination solves linear systems with bits as unknowns: error-correcting codes, the parity checks of
 <a href="../random-number-generators/index.html">Pseudorandom Number Generators</a> recovered from
-their output, and puzzles like Lights Out. I like it because it is the linear algebra of a first-year course, done
+their output, and puzzles like Lights Out.</p>
+<p>I like it because it is the linear algebra of a first-year course, done
 with one machine instruction per row operation.</p>
 
 <h3 id="the-basis">The Basis</h3>

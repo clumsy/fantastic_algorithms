@@ -2,9 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes binary exponentiation, also called square and
-multiply: computing $x^n$ with about $2 \log_2 n$ multiplications
-instead of $n - 1$. It works for anything with an associative
+<p>Fold a sheet of paper in half, and again, and again. If you could do it
+$42$ times, the stack would reach beyond the Moon. Doubling gets you very
+far in very few steps.</p>
+<p>Binary exponentiation, also called square and multiply, does this with
+exponents. It computes $x^{1000}$ with $14$ multiplications and not $999$,
+and $x^n$ in general with at most about $2 \log_2 n$. It works for anything with an associative
 multiplication: integers modulo $m$, matrices, polynomials,
 permutations. RSA and Diffie-Hellman rest on it, since they raise numbers
 to exponents with hundreds of digits; <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> needs it for

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Space-Saving, Metwally, Agrawal and El Abbadi's
-algorithm for finding the most frequent items in a stream with $k$
-counters. It is the "replace the minimum" cousin of
+<p>You want today's most used hashtags. There are millions of different
+ones, and you have room for a few hundred counters. A new hashtag turns
+up and every counter is taken. Which one do you give up?</p>
+<p>Space-Saving, by Metwally, Agrawal and El Abbadi, gives up the
+smallest, and it writes down how wrong that may turn out to be. It
+finds the most frequent items in a stream with $k$ counters. It is the "replace the minimum" cousin of
 <a href="../majority-vote/index.html">Majority Vote and Misra-Gries</a>: instead of
 decrementing every counter when a new item arrives, it gives the new
 item the smallest counter and remembers how much of that count might
@@ -68,7 +62,7 @@ most $n / k$, which gives:</p>
 <ul>
 <li>Every count overestimates by at most its recorded error, and every error is at most $n / k$: $f(x) \leq \text{count}(x) \leq f(x) + n/k$.</li>
 <li>Each counter also gives a guaranteed lower bound, $\text{count} - \text{error}$.</li>
-<li>Any item with true frequency above $n / k$ holds a counter at the end.</li>
+<li>Any item with true frequency above $n / k$ holds a counter at the end. An item loses its counter only when its count is the smallest, and the smallest count never goes down, so an item without a counter has appeared at most $c_\text{min} \leq n / k$ times.</li>
 </ul>
 <p>The bound matches Misra–Gries with the same number of counters, but
 the per-item errors let you certify answers: if an item's lower bound
@@ -163,6 +157,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The newcomer takes the smallest counter, and its count as a possible debt.</p>
+<details class="recall"><summary>Why does a new item inherit the old count and not start at $1$?</summary>
+<p>It may have been counted before and lost its counter. It has appeared at most as often as the smallest count says, so inheriting that count means the estimate is never too low.</p></details>
+<details class="recall"><summary>A counter shows $120$ with error $20$. What do you know about the item?</summary>
+<p>It appeared at least $100$ and at most $120$ times. If every other count is below $100$, it is certainly the most frequent.</p></details>
+<details class="recall"><summary>How many counters do you need to catch every item that makes up more than $1\%$ of the stream?</summary>
+<p>A hundred. With $k = 100$, any item that appears more than $n / 100$ times holds a counter at the end.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

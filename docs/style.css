@@ -6,6 +6,7 @@
 /* Themes: light (default), dark and nord. theme.js sets data-theme on <html>,
    and the reading settings below as inline CSS variables. */
 :root {
+    color-scheme: only light;        /* "only": Chrome's and Edge's auto dark mode must not recolour the page; the themes below do that */
     --font: 'Iowan Old Style', 'Charis SIL', 'TeX Gyre Pagella', 'Palatino Linotype', Palatino, serif;
     --font-size: 22px;
     --letter-spacing: 0em;
@@ -170,6 +171,14 @@ article li mjx-container:not([display="true"]) mjx-mi.mjx-i mjx-c,
     -webkit-text-stroke: 0.035em currentColor;
 }
 
+/* the same where MathJax draws SVG (mathjax.js: on Windows): italic glyphs are <use> elements, 1000 units to the em */
+article p mjx-container:not([display="true"]) [data-mml-node="mi"] use[*|href*="-TEX-I-"],
+article li mjx-container:not([display="true"]) [data-mml-node="mi"] use[*|href*="-TEX-I-"],
+.cue-inline figcaption [data-mml-node="mi"] use[*|href*="-TEX-I-"],
+.cue-column figcaption [data-mml-node="mi"] use[*|href*="-TEX-I-"] {
+    stroke-width: 35;
+}
+
 article var {
     font-style: italic;
     font-weight: bold;
@@ -287,6 +296,66 @@ article img,
 
 :root[data-theme="nord"] [style*="color: red"], :root[data-theme="nord"] [style*="color:red"] {
     color: #bf616a !important;
+}
+
+/* an algorithm's state after each step, in the text; its headings are maths */
+table.steps {
+    border-collapse: collapse;
+    margin: 2em auto;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+table.steps th, table.steps td {
+    padding: 0.2em 1.1em;
+    text-align: center;
+    font-weight: normal;
+}
+
+table.steps th {
+    border-bottom: 1px solid var(--fg);
+}
+
+table.steps td.result {
+    color: var(--blue);
+}
+
+table.steps.words th, table.steps.words td {      /* words, not numbers */
+    text-align: left;
+}
+
+table.steps.words td:first-child {
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {                        /* phones: narrower cells, so that the page doesn't scroll sideways */
+    table.steps th, table.steps td {
+        padding: 0.2em 0.35em;
+    }
+
+    table.steps.words td:first-child {
+        white-space: normal;
+    }
+}
+
+/* Check Yourself (tools/recall.py): the line to remember, then questions whose answers open on a click */
+#content p.remember {
+    padding-left: 0.9em;
+    border-left: 3px solid var(--heading);
+    font-style: italic;
+}
+
+details.recall {
+    margin: 0.7em 0;
+    line-height: var(--line-height);
+}
+
+details.recall summary {
+    cursor: pointer;
+}
+
+#content details.recall p {
+    margin: 0.3em 0 1em 1.1em;
+    color: var(--muted);
 }
 
 table.trace {

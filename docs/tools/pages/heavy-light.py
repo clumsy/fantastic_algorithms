@@ -2,18 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes heavy-light decomposition, a way to answer
+<p>Two villages lie at the ends of a river system with a hundred thousand
+branches. How narrow is the narrowest stretch on the way from one to the
+other? The answer could be hiding in any of thousands of stretches along
+the way, and tomorrow some of them will have changed.</p>
+<p>Heavy-light decomposition answers
 queries and updates on paths of a tree, such as "the largest weight on
 the path from $u$ to $v$" or "add $5$ to every vertex on this path", in
 $O(\log^2 n)$ time each. Arrays have segment trees and Fenwick trees for
-ranges; trees have paths, which do not line up in any one array. The
+ranges; trees have paths, which do not line up in any one array.</p>
+<p>The
 decomposition cuts the tree into vertical chains such that every path
 crosses only $O(\log n)$ of them, lays the chains out one after another in
-an array, and so turns a path into $O(\log n)$ ranges. Network
+an array, and so turns a path into $O(\log n)$ ranges.</p>
+<p>Network
 routing with link costs, queries on hierarchies, and many contest
 problems on trees use it, as do link-cut trees internally in a dynamic
 form. Sleator and Tarjan introduced the heavy and light edges in 1983
-for their link-cut trees. I like it because one rule, follow the bigger
+for their link-cut trees.</p>
+<p>I like it because one rule, follow the bigger
 subtree, bounds every path in the tree.</p>
 
 <h3 id="heavy-and-light-edges">Heavy and Light Edges</h3>
@@ -23,6 +30,8 @@ largest subtree <em>heavy</em> and the edges to its other children
 vertex lies on exactly one chain, possibly alone. Going down a light edge
 from $v$ to $c$, the subtree of $c$ is at most half the subtree of $v$:
 otherwise $c$ would have the largest subtree and the edge would be heavy.
+So with a million vertices you can go down at most $19$ light edges.
+After each one, no more than half of what was there is left below you.
 Subtree sizes start at $n$ and stay at least $1$, so a path from the root
 contains at most $\log_2 n$ light edges, and any path between two vertices
 at most $2 \log_2 n$. Each light edge on a path starts a new chain, so a

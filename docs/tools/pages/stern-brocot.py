@@ -2,14 +2,17 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A year lasts about $365.2422$ days, so a calendar needs extra days. One
+every four years is a little too many. Is there a better rule with small
+numbers? Yes: $8$ leap years in every $33$. You find it by walking down a
+tree that holds every fraction there is.</p>
 <p>This post describes the Stern-Brocot tree, continued fractions and
 Farey sequences, three views of one structure: every positive fraction,
 exactly once, in lowest terms, arranged so that walking towards a number
 passes through its best rational approximations. A continued fraction
 writes a number as $a_0 + 1/(a_1 + 1/(a_2 + \dots))$; cutting it off gives
 the <em>convergents</em>, and no fraction with a smaller denominator comes
-closer. That is how $22/7$ and $355/113$ arise for $\pi$, why calendars
-use leap years in the pattern they do, how gear trains approximate a
+closer. That is how $22/7$ and $355/113$ arise for $\pi$, how gear trains approximate a
 ratio with small teeth counts, and how Python's
 <code>Fraction.limit_denominator</code> works. Moritz Stern (1858) and the
 clockmaker Achille Brocot (1861), who used it to design gears, found the
@@ -26,6 +29,10 @@ always satisfy $bc - ad = 1$, which survives every insertion, so every
 mediant is already in lowest terms, and every positive fraction appears
 exactly once. Searching for $p/q$ is a binary search: compare with the
 current mediant and go left or right.</p>
+<p>Look for $3/5$. $1/1$ is too large, so go left, to $1/2$. That is too
+small, so go right, to $2/3$, the mediant of $1/2$ and $1/1$. Too large
+again, so go left, to the mediant of $1/2$ and $2/3$, which is
+$3/5$.</p>
 <img src="img/tree.svg" alt="the first five levels of the Stern-Brocot tree, from 1/1 at the root through 1/2 and 2/1 down to 1/5 ... 5/1, with the path L R L from the root to 3/5 drawn in red" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="continued-fractions">Continued Fractions</h3>

@@ -2,6 +2,9 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A public key for classic Diffie-Hellman takes $768$ hexadecimal digits,
+about ten lines. One for X25519 takes $64$, a single line, and is just as hard to
+break. The trick is to replace the numbers by points on a curve.</p>
 <p>This post describes X25519, Diffie-Hellman key exchange on the
 elliptic curve Curve25519, which Daniel J. Bernstein designed in 2006 and
 RFC 7748 standardised in 2016. It does the same job as
@@ -9,7 +12,8 @@ RFC 7748 standardised in 2016. It does the same job as
 the group of points of an elliptic curve, where no sub-exponential attack
 is known, so $32$-byte keys give about the security of $3072$-bit
 classic keys. It is the default key exchange of TLS 1.3, SSH, Signal,
-WireGuard and many others. I like it because the curve was designed so
+WireGuard and many others.</p>
+<p>I like it because the curve was designed so
 that the simplest way to implement it is also the safe one: one formula
 for every key bit, no special cases, no check of the received point
 needed. The code here is for learning only: its BigInt arithmetic takes
@@ -41,7 +45,12 @@ $R_1 = [m + 1]P$, whose difference is always $P$, and reads the scalar
 from its top bit down: for a $0$ bit it sets $(R_0, R_1) \to ([2]R_0,\ R_0 + R_1)$,
 for a $1$ bit $(R_0 + R_1,\ [2]R_1)$. Each step is one doubling and one
 addition whatever the bit, and a conditional swap chooses which is which,
-so a careful implementation runs in the same time for every key. Working
+so a careful implementation runs in the same time for every key.</p>
+<p>Take the scalar $6$, which is $110$ in binary. The pair starts at
+$(O, P)$. The first $1$ makes it $(P, [2]P)$, the second $1$ makes it
+$([3]P, [4]P)$, and the $0$ makes it $([6]P, [7]P)$. The left one is the
+answer.</p>
+<p>Working
 in projective coordinates $(X : Z)$ avoids division until a single
 inversion at the end, by Fermat's little theorem.</p>
 <p>The rest of X25519's design serves the same goal. Clamping the secret,

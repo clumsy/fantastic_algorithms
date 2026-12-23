@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,10 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Bitap (or "Shift-And"), a string search
-algorithm that tracks every partial match of the pattern at once in
-the bits of a single machine word. Each text character costs one
-shift, one OR and one AND. It extends naturally to matching with up
+<p>Look for abab in a text, one letter at a time, and you have to keep
+several possibilities open. The a you just read may be the first
+letter of a match, or the third letter of one that began earlier.
+Bitap (or "Shift-And") tracks all of them at once, one bit each, in a
+single machine word. A text character costs one shift, one OR and one
+AND.</p>
+<p>It extends naturally to matching with up
 to $k$ errors, which is how <code>agrep</code> works. I'm fond of it
 because it simulates a nondeterministic automaton with no automaton
 in sight, just integer arithmetic.</p>
@@ -76,9 +70,10 @@ because a new match can start anywhere. In bits:</p>
 <p>$$
 D \leftarrow \big( (D \ll 1) \mid 1 \big) \;\&\; B[c]
 $$</p>
-<p>The shift moves every partial match one position along the pattern,
-the $\mid 1$ starts a new one, and the AND keeps only those whose
-next pattern character really is $c$. A match ends here whenever bit
+<p>Picture the partial matches as people standing on the letters of the
+pattern. The shift moves everyone one letter forward, the $\mid 1$
+puts a newcomer on the first letter, and the AND sends away whoever
+isn't standing on a $c$. A match ends here whenever bit
 $m - 1$ is set.</p>
 <img src="img/step.svg" alt="one update: shift down, set the top bit, AND with the mask" style="display: block; width: 70%; margin: 2em auto;"/>
 <p>Above, after "aaba" the active prefixes are "a" and "aba". The
@@ -120,7 +115,8 @@ match any vowel, set bit $j$ in the mask of every vowel.</p>
 <p>Wu and Manber's extension finds every place where the pattern
 matches with at most $k$ edits. Keep $k + 1$ words: $R_d$ has bit $j$
 set when $p_0 \ldots p_j$ matches the text ending here with at most
-$d$ edits. $R_0$ is ordinary Bitap. For $d \geq 1$, each kind of edit
+$d$ edits. Think of $d$ as a budget of mistakes. $R_0$ has none to
+spend and is ordinary Bitap. For $d \geq 1$, each kind of edit
 adds a way to reach a state:</p>
 <p>$$
 \begin{aligned}
@@ -254,6 +250,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Everyone steps forward, a newcomer joins, and those on the wrong letter leave.</p>
+<details class="recall"><summary>Why is the lowest bit set again at every step?</summary>
+<p>A match can begin at any text character, so each one gets a chance to be the first letter. If it isn't, the AND clears the bit straight away.</p></details>
+<details class="recall"><summary>Bits $0$ and $2$ of $D$ are set and the pattern is abab. What do you know about the text just read?</summary>
+<p>It ends in aba. Bit $2$ says the last three characters match the first three of the pattern, and bit $0$ says the last one could also start a new match.</p></details>
+<details class="recall"><summary>Why does the deletion term use the new $R_{d-1}'$ and the others the old $R_{d-1}$?</summary>
+<p>Skipping a pattern character consumes no text, so that step happens at the current text position. A substitution or an insertion uses up the character just read, so it starts from the position before.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

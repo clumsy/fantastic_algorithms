@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,12 +25,17 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Hold a lamp near a block of cut glass. Some of its faces are lit and the others are
+dark, and the border between the two is one closed line. If the lamp were a new corner
+of the block, the lit faces would have to go, and new ones would run from that border to
+the lamp. Do this for every point, and you have wrapped them all.</p>
 <p>This post describes the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> hull in three dimensions, the smallest convex polyhedron around a set of points, built incrementally:
 start with a tetrahedron, and add the points one by one, each time cutting away the faces the new point can see and joining it to the edge of
-the hole. <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> has a simple sweep; in three dimensions the incremental method is the
+the hole.</p>
+<p><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> has a simple sweep; in three dimensions the incremental method is the
 standard, and with the points in random order it takes $O(n \log n)$ expected time. Collision detection wraps objects in hulls, meshing tools
-use them, and the 3D hull of points lifted onto a paraboloid is the <a href="../delaunay/index.html">Delaunay Triangulation</a> of the originals.
-I like the method because one orientation test, the sign of a $3 \times 3$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>, decides everything, and the structure stays a closed
+use them, and the 3D hull of points lifted onto a paraboloid is the <a href="../delaunay/index.html">Delaunay Triangulation</a> of the originals.</p>
+<p>I like the method because one orientation test, the sign of a $3 \times 3$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinant</span>, decides everything, and the structure stays a closed
 surface at every step.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -184,6 +180,15 @@ function h3Init() {
 h3Init();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Shine a light from the new point. Cut away what is lit, and stretch new faces from the rim to the light.</p>
+<details class="recall"><summary>How does a point notice that it is inside?</summary>
+<p>It is behind every face, so it sees none. Then there is nothing to do.</p></details>
+<details class="recall"><summary>How do you find the rim without any geometry?</summary>
+<p>Every edge belongs to two faces and runs once in each direction. If only one of the two directions belongs to a lit face, the edge is on the rim.</p></details>
+<details class="recall"><summary>$20$ points are on the hull, and all faces are triangles. How many faces are there?</summary>
+<p>$2 \cdot 20 - 4 = 36$. It follows from $V - E + F = 2$ and the fact that three edges per face, each shared by two, make $E = 3F/2$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

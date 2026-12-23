@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the van Emde Boas tree, a set of integers from a
-universe $0 \ldots U-1$ that supports insert, delete, membership,
-successor and predecessor in $O(\log \log U)$ time. For $32$-bit keys
-that's $5$ steps, whatever the number of keys. A balanced binary tree
-needs $\log_2 n$, up to $32$. I'm fond of it because the speed comes
+<p>A set holds a million numbers, and you want the smallest one above
+$x$. A balanced binary tree goes down about $20$ levels, and about $30$
+for a billion numbers. A van Emde Boas tree over $32$-bit keys takes
+$5$ steps in both cases.</p>
+<p>It stores integers from a universe $0 \ldots U-1$ and supports
+insert, delete, membership, successor and predecessor in
+$O(\log \log U)$ time, whatever the number of keys. I'm fond of it because the speed comes
 from one recursive idea, splitting each key into its high and low half,
 and one trick that keeps the recursion from branching.</p>
 
@@ -67,10 +60,14 @@ successor of $x$:</p>
 <li>Otherwise, ask the summary for the next non-empty cluster after $h$, and return that cluster's minimum, which is stored and needs no recursion.</li>
 </ul>
 <p>Each case makes at most <em>one</em> recursive call, on a universe of
-size $\sqrt{U}$. That's the recurrence $T(U) = T(\sqrt{U}) + O(1)$,
-which solves to $O(\log \log U)$. Predecessor is symmetric. With $x =
-5$ above, cluster $1$ holds only $5$, so the summary's successor of
-cluster $1$ is cluster $3$, whose minimum is $14$.</p>
+size $\sqrt{U}$. A square root halves the number of bits, so $32$-bit
+keys go $32, 16, 8, 4, 2, 1$: five halvings. In general the recurrence
+$T(U) = T(\sqrt{U}) + O(1)$ solves to $O(\log \log U)$.</p>
+<p>Try both ways on the set above. With $x = 2$, cluster $0$ still holds
+$3$, which is larger, so the search stays there and finds it. With
+$x = 5$, cluster $1$ holds nothing larger, so the summary is asked for
+the next non-empty cluster. That's cluster $3$, whose minimum is $14$.
+Predecessor is symmetric.</p>
 
 <h3 id="the-min-trick">The Minimum Trick</h3>
 <p>Insertion seems to need two recursive calls: one into the key's
@@ -281,6 +278,15 @@ function render(msg) {
 act('query');
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Look in your own block. If nothing follows there, ask the summary for the next block and take its minimum.</p>
+<details class="recall"><summary>Why does storing each cluster's maximum save a recursive call?</summary>
+<p>It tells at once whether the answer is in $x$'s own cluster. Without it you might search the cluster, find nothing, and then have to search the summary as well.</p></details>
+<details class="recall"><summary>Why is a node's minimum kept out of its clusters?</summary>
+<p>So that a key arriving in an empty cluster is simply written down as its minimum and maximum, with no recursion. An insert then recurses into the summary or into the cluster, never into both.</p></details>
+<details class="recall"><summary>Five steps against twenty. Why isn't it the usual choice for a million keys?</summary>
+<p>Each step follows pointers to a different part of memory and has larger constant costs. For most sizes a B-tree or a sorted array is faster in practice.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes timing wheels, the data structure Varghese and
-Lauck proposed for managing large numbers of timers: starting a timer,
-cancelling it, and advancing the clock one tick are all $O(1)$. Kafka
+<p>Most timers never ring. A server sets a timeout for each request,
+the reply arrives, and the timeout is cancelled. Keeping all those
+timers in sorted order is work done for nothing.</p>
+<p>Timing wheels, proposed by Varghese and Lauck, don't sort. Starting a
+timer, cancelling it, and advancing the clock one tick are all $O(1)$.
+Kafka
 and Netty use them, and the Linux kernel used the hierarchical form for
 many years. I'm fond of them because the hierarchical version is an
 odometer: timers ride the digits of their expiry time and drop down a
@@ -47,9 +41,8 @@ wheel each time a digit rolls over.</p>
 
 <h3 id="the-problem">The Problem</h3>
 <p data-cue="1">A network server may have a timeout for every connection, every
-request and every retransmission: millions of timers, almost all of
-which are cancelled before they fire because the reply arrived in
-time. The operations are:</p>
+request and every retransmission: millions of timers, nearly all of
+them cancelled in the end. The operations are:</p>
 <ul>
 <li><b>start</b>(delay): fire a callback after <code>delay</code> ticks.</li>
 <li><b>cancel</b>(timer): it isn't needed any more.</li>
@@ -81,8 +74,12 @@ pointer passes. That keeps the wheel small, but a slot may then hold
 timers that aren't due for many rounds.</p>
 
 <h3 id="the-odometer">The Odometer</h3>
-<p>The hierarchical version uses several wheels, each with coarser
-slots, like the hands of a clock. With $8$ slots per wheel, a level
+<p>You already do this on paper. An appointment in March goes on the
+March page of the calendar. When March comes you copy it to its day,
+and on that day to its hour. Nobody rules a line for every hour of the
+year in advance.</p>
+<p>The hierarchical version does the same with several wheels, each with
+coarser slots than the one below. With $8$ slots per wheel, a level
 $0$ slot is $1$ tick, a level $1$ slot is $8$ ticks and a level $2$
 slot is $64$ ticks. Three wheels of $8$ cover $512$ ticks with only
 $24$ slots.</p>
@@ -333,6 +330,15 @@ function render() {
 reset();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">File it under the month now, under the day when the month comes, and under the hour when the day comes.</p>
+<details class="recall"><summary>It is time $20$ and a timer is due at $29$, only $9$ ticks away. Why isn't it on the finest wheel?</summary>
+<p>In base $8$, $20$ is $(0, 2, 4)$ and $29$ is $(0, 3, 5)$. The middle digits differ, so it waits on level $1$. At time $24 = (0, 3, 0)$ they match, and it moves down.</p></details>
+<details class="recall"><summary>Why is a timer cheap to look after, however many others are pending?</summary>
+<p>Once on a wheel it only moves to finer ones, at most once per level, and no move looks at the other timers. Most timers are cancelled before their first move.</p></details>
+<details class="recall"><summary>What does a priority queue still do better?</summary>
+<p>It knows when the next timer is due, where the wheels have to tick through empty slots. It can also order timers within one tick, which wheels don't.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

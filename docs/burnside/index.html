@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,8 +24,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|" data-aka="the Cauchy-Frobenius lemma or the orbit-counting theorem">Burnside's lemma</span> and Pólya's enumeration
-theorem, which count objects up to symmetry: necklaces that are the same
+<p>How many different necklaces can you make from four beads, each black or
+white? There are $16$ ways to colour the beads, but many of them are the
+same necklace, turned a little. Sort them by hand, and six are left.
+<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|" data-aka="the Cauchy-Frobenius lemma or the orbit-counting theorem">Burnside's lemma</span> gets the six without sorting anything.</p>
+<p><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\#\{\text{orbits}\} = \frac{1}{|G|} \sum_{g \in G} \left|\{x : g x = x\}\right|" data-aka="the Cauchy-Frobenius lemma or the orbit-counting theorem">Burnside's lemma</span> and Pólya's enumeration theorem count objects up to
+symmetry: necklaces that are the same
 when rotated, bracelets that may also be turned over, cubes painted in
 $k$ colours, chemical isomers, graphs up to relabelling. Counting
 colourings is easy, $k^n$ for $n$ positions; counting the
@@ -51,6 +46,14 @@ popular. I like it because it counts <span class="term" tabindex="0" role="butto
 <p data-cue="0">To count necklaces that differ only by a turn as one, do not hunt for duplicates. Instead, for every way of turning the necklace, count the colourings that look exactly the same after that turn, and average those counts. A turn leaves a colouring unchanged only if all the beads it moves around in a loop share a colour, so each count is just the number of colours raised to the number of loops.</p>
 
 <h3 id="averaging-fixed-points">Averaging Fixed Points</h3>
+<p>Why should an average give a count? Look at the four turns of the
+four-bead necklace, and at how often each necklace survives one of them
+unchanged. A necklace that looks different in all four positions is listed
+four times among the $16$ and survives only the turn by $0$:
+$4 \cdot 1 = 4$. The all-white one is listed once and survives every turn:
+$1 \cdot 4 = 4$. The one with alternating colours is listed twice and
+survives two turns: $2 \cdot 2 = 4$. Every necklace adds $4$ to the total,
+so dividing by $4$ counts the necklaces.</p>
 <p>Let a group $G$ of symmetries act on a set $X$ of colourings; the
 <em>orbit</em> of a colouring is everything it can be turned into, and
 we want the number of orbits. Burnside's lemma:
@@ -217,6 +220,15 @@ function buRun() {
 buRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">For every turn, count what looks the same afterwards. Then take the average.</p>
+<details class="recall"><summary>A necklace of $6$ beads is turned by two steps. How many colourings in $3$ colours look the same afterwards?</summary>
+<p>$3^2 = 9$. The turn moves the beads around in $\gcd(6, 2) = 2$ loops, and each loop must have a single colour.</p></details>
+<details class="recall"><summary>How many different necklaces are there with $3$ beads in $2$ colours?</summary>
+<p>Four. The three turns leave $8$, $2$ and $2$ colourings unchanged, and $12 / 3 = 4$.</p></details>
+<details class="recall"><summary>Why is the average always a whole number?</summary>
+<p>Each class of equal-looking colourings adds exactly $|G|$ to the sum, so the sum is $|G|$ times the number of classes.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

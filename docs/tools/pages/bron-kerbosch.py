@@ -2,19 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>At a party you are looking for groups in which everybody knows everybody. You start with
+one person, add another who knows her, then one who knows both, until nobody fits any more.
+That gives one group. Now you want all of them, and none of them twice.</p>
 <p>This post describes the Bron-Kerbosch algorithm, which lists every maximal clique of a graph: every set of
 vertices that are all joined to each other and cannot take one more. The largest of them is a maximum clique, and a
 maximum clique of the complementary graph is a maximum independent set, so the same search answers both questions,
-which are NP-hard. Coen Bron and Joep Kerbosch published it in 1973 as "Algorithm 457". It finds groups of friends
+which are NP-hard.</p>
+<p>Coen Bron and Joep Kerbosch published it in 1973 as "Algorithm 457". It finds groups of friends
 who all know each other in social networks, protein complexes in interaction graphs, and common substructures of
-two molecules, as cliques of a product graph. I like it because three sets of vertices and one choice of pivot make
+two molecules, as cliques of a product graph.</p>
+<p>I like it because three sets of vertices and one choice of pivot make
 it as fast as possible in the worst case.</p>
 
 <h3 id="three-sets">Three Sets</h3>
 <p>The search keeps three disjoint sets: $R$, the clique being grown; $P$, the vertices joined to all of $R$ that
 may still be added; and $X$, the vertices joined to all of $R$ that were already tried in an earlier branch. For
 each $v$ in $P$ it recurses with $R \cup \{v\}$, $P \cap N(v)$ and $X \cap N(v)$, where $N(v)$ are the neighbours
-of $v$, then moves $v$ from $P$ to $X$. When $P$ and $X$ are both empty, nothing can extend $R$, so $R$ is a
+of $v$, then moves $v$ from $P$ to $X$.</p>
+<p>When $P$ and $X$ are both empty, nothing can extend $R$, so $R$ is a
 maximal clique; when only $P$ is empty, $R$ could still take a vertex of $X$, so it is not maximal, and that
 clique was reported elsewhere. Every maximal clique is found exactly once:</p>
 <img src="img/graph.svg" alt="seven vertices a to g: a, b, c, d all joined, a dashed blue box around them; c, d, e joined, a dashed red triangle; edges e-f, f-g and b-g coloured; the caption lists the maximal cliques abcd, cde, ef, fg, bg" style="display: block; width: 75%; margin: 2em auto;"/>
@@ -24,11 +30,12 @@ clique was reported elsewhere. Every maximal clique is found exactly once:</p>
 work. Pick a vertex $u$ of $P \cup X$ and branch only on the vertices of $P$ that are <em>not</em> neighbours of
 $u$. A maximal clique cannot consist only of neighbours of $u$, since it could then take $u$ itself, so it contains
 $u$ or a non-neighbour of $u$, and one of the remaining branches finds it. Choosing the $u$ with the most neighbours
-in $P$ leaves the fewest branches. Etsuji Tomita, Akira Tanaka and Haruhisa Takahashi proved in 2006 that the search
+in $P$ leaves the fewest branches.</p>
+<p>Etsuji Tomita, Akira Tanaka and Haruhisa Takahashi proved in 2006 that the search
 then takes $O(3^{n/3})$ time on $n$ vertices. Moon and Moser had shown in 1965 that no graph has more maximal
 cliques than that: $n/3$ groups of three vertices, joined to every vertex outside their own group, have
-$3^{n/3}$ of them, one vertex from each group. So no algorithm that lists them all can be faster in the worst case.
-For a random graph on $50$ vertices with edge probability $\frac12$, the demo's code found the same $1{,}033$ maximal
+$3^{n/3}$ of them, one vertex from each group. So no algorithm that lists them all can be faster in the worst case.</p>
+<p>For a random graph on $50$ vertices with edge probability $\frac12$, the demo's code found the same $1{,}033$ maximal
 cliques in $2{,}325$ recursive calls with the pivot and $9{,}867$ without it, and the Moon-Moser graph on $18$
 vertices gave its $3^6 = 729$ cliques in $1{,}093$ calls.</p>
 <p>For sparse graphs, David Eppstein, Maarten Löffler and Darren Strash took the outer loop over the vertices in a

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes two ways to find where a sequence $x_0, x_1 =
-f(x_0), x_2 = f(x_1), \ldots$ starts repeating, using a constant
-amount of memory. Floyd's "tortoise and hare" is the famous one.
+<p>You walk through a building where a sign in every room names the
+next room to enter. Sooner or later you come to a room you've been in
+before, and from then on you go round in circles. How would you
+notice, if you could remember only two rooms?</p>
+<p>In symbols, a sequence $x_0, x_1 = f(x_0), x_2 = f(x_1), \ldots$
+starts repeating somewhere, and we want to find where with a constant
+amount of memory. This post describes two ways. Floyd's "tortoise and hare" is the famous one.
 Brent's variant makes fewer calls to $f$ and is what Pollard's rho
 factoring uses in practice. I'm fond of them because they answer a
 question about an unbounded sequence with two variables.</p>
@@ -69,11 +64,12 @@ meet at step $i$, a multiple of $\lambda$ with $i \geq \mu$, because
 $x_i = x_{2i}$ means the $i$ extra steps the hare took went round the
 cycle a whole number of times.</p>
 <p><b>Finding $\mu$.</b> Put the tortoise back at $x_0$ and leave the
-hare at $x_i$, then move both one step at a time. After $\mu$ steps
-the tortoise is at $x_\mu$, the start of the cycle. The hare is at
-$x_{i + \mu}$, which is also the start of the cycle, since $i$ is a
-multiple of $\lambda$. So they meet exactly at $x_\mu$, and counting
-the steps gives $\mu$. Here they meet at $19$ after $3$ steps.</p>
+hare at $x_i$, then move both one step at a time. The hare is $i$ steps
+ahead, a whole number of laps, and it stays that far ahead. So when the
+tortoise reaches the start of the cycle, $x_\mu$, the hare is whole
+laps further on, which is the same place. They can't meet earlier,
+because until then the tortoise is on the tail and the hare is not.
+Counting the steps gives $\mu$. Here they meet at $19$ after $3$ steps.</p>
 <p><b>Finding $\lambda$.</b> From the cycle start, walk until the value
 comes back: $6$ steps.</p>
 <p>This is the solution to Linked List Cycle II (LeetCode 142). Find
@@ -233,6 +229,15 @@ function randomize() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Whole laps ahead means standing in the same place.</p>
+<details class="recall"><summary>The hare moves two steps at a time. Why can't it jump over the tortoise without meeting it?</summary>
+<p>On the cycle the distance from the hare to the tortoise ahead of it shrinks by exactly one per step. It can't skip zero.</p></details>
+<details class="recall"><summary>Why does putting the tortoise back at the start find the beginning of the loop?</summary>
+<p>The hare is a whole number of laps ahead and stays so. The moment the tortoise steps onto the loop, the two are in the same place.</p></details>
+<details class="recall"><summary>How does Brent's version get the length of the loop without extra work?</summary>
+<p>Its tortoise stands still. When the hare comes back to it, the steps taken since the last teleport are exactly one lap.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

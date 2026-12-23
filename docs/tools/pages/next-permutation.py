@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the next-permutation algorithm: rearranging a
-sequence, in place, into the next one in lexicographic order. Called
+<p>Somebody is writing down every arrangement of five numbers in
+dictionary order and has just written $1, 3, 5, 4, 2$. What comes next?
+You don't need the rest of the list to answer, only the line in front of
+you.</p>
+<p>The next-permutation algorithm rearranges a sequence, in place, into
+the next one in lexicographic order. Called
 repeatedly from the sorted order, it visits every arrangement exactly
 once, and when values repeat it skips duplicates automatically, so
 "mississippi" yields its $34{,}650$ distinct arrangements, not $11!$.
@@ -13,6 +17,10 @@ needs no memory beyond the sequence itself and only a few swaps on
 average.</p>
 
 <h3 id="three-steps">Three Steps</h3>
+<p>Think of the mileage counter in a car. When its last digits are all
+nines, they can't go any higher, so the digit before them goes up by one
+and they start again from zero. In a permutation, a falling tail plays
+the part of the nines.</p>
 <p>The next permutation changes as little as possible at the end. A
 suffix that is non-increasing, like $5, 4, 2$ in $1, 3, 5, 4, 2$, is
 already the last arrangement of its values, so the change must happen

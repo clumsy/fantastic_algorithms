@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,9 +24,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the t-digest, Ted Dunning's sketch for
-estimating <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.">quantiles</span> (the median, the 99th percentile, the 99.9th) of a
-stream in a few kilobytes. It is accurate where people usually care
+<p>How long does the slowest request in a thousand take? For an exact
+answer you have to keep every response time and sort them all. A
+t-digest answers from about sixty small summaries, however many
+requests there were.</p>
+<p>It is Ted Dunning's sketch for estimating <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.">quantiles</span> (the median, the
+99th percentile, the 99.9th) of a stream in a few kilobytes. It is
+accurate where people usually care
 most, at the extreme tails, and two digests can be merged, so
 percentiles can be computed across many machines. I'm fond of it
 because it puts its memory where the error would be most visible,
@@ -67,15 +62,20 @@ k(q) = \frac{\delta}{2\pi} \arcsin(2q - 1)
 $$</p>
 <p>and the only rule is that a centroid spanning quantiles $q_\text{left}$
 to $q_\text{right}$ must satisfy $k(q_\text{right}) - k(q_\text{left})
-\leq 1$. Since $k$ ranges over an interval of width $\delta / 2$, there
-are at most about $\delta / 2$ full centroids, plus some slack. The
-arcsine is flat in the middle, so the middle centroids span a large
-range of $q$, and steep at the ends, so a tail centroid holds only
-about $\pi^2 / \delta^2$ of the data: near $q = 0$,
-$\arcsin(2q - 1) \approx -\frac{\pi}{2} + 2\sqrt q$, so the first centroid's rule
-reads $\frac{\delta}{2\pi} \cdot 2\sqrt q \le 1$, that is $q \le \pi^2 / \delta^2$. With $\delta = 100$ that's
-$0.1\%$: the $99.9$th percentile is resolved at about the level of
-single points.</p>
+\leq 1$.</p>
+<p>Think of $k$ as a ruler laid along the quantiles. Its marks are far
+apart in the middle, where the arcsine is flat, and crowded at the two
+ends, where it is steep. A centroid may be as long as the distance
+between two marks and no longer. The whole ruler has a length of
+$\delta / 2$, so there are about $\delta / 2$ full centroids, plus some
+slack.</p>
+<p>How large is that with $\delta = 100$?</p>
+<ul>
+<li><b>In the middle</b> the slope of $k$ is $\delta / \pi$, so a centroid may span $\pi / \delta$ of the data, about $3\%$.</li>
+<li><b>At the very start</b>, $\arcsin(2q - 1) \approx -\frac{\pi}{2} + 2\sqrt q$. The first centroid's rule reads $\frac{\delta}{2\pi} \cdot 2\sqrt q \le 1$, that is $q \le \pi^2 / \delta^2$, about $0.1\%$.</li>
+</ul>
+<p>The centroids at the ends are some thirty times smaller, and that's
+where the extreme percentiles are read.</p>
 
 <h3 id="merging">Adding and Merging</h3>
 <p>New points go into a buffer. When the buffer fills, buffer and
@@ -237,6 +237,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Small clusters at the ends, large ones in the middle.</p>
+<details class="recall"><summary>Why not give every cluster the same number of points?</summary>
+<p>An estimate can be off by about the size of the cluster it is read from. An error of $1\%$ hardly matters at the median, but it makes the 99.9th percentile useless.</p></details>
+<details class="recall"><summary>Ten servers each report their 99th percentile. Why can't you average the ten numbers?</summary>
+<p>An idle server would count as much as a busy one, and the average of percentiles isn't the percentile of all the requests. Merge the ten digests and ask the result.</p></details>
+<details class="recall"><summary>Why does merging two digests keep the size rule intact?</summary>
+<p>The rule depends only on which quantiles a cluster covers. The sweep over both lists applies it again to the combined data, treating each old cluster as a weighted point.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

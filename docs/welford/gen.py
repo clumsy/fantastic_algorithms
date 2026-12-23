@@ -69,20 +69,6 @@ s.text(px(9.6), py(-4), "naive Σx² − (Σx)²/n", color="red", size=13, ancho
 s.text(px(9), py(-15.2), "Welford", color="blue", size=13, anchor="start")
 s.save("img/error.svg")
 
-# step table for the plain data
+# the rows of the step table in index.html
 v, rows = welford(DATA)
-CWs = [40, 50, 90, 80, 80]
-hdr = ["n", "x", "x − old mean", "mean", "M2"]
-s = SVG(sum(CWs) + 30, 30 + 26 * (len(rows) + 1))
-x = 15
-for c, h in enumerate(hdr):
-    s.text(x + CWs[c] / 2, 24, h, italic=True, size=14)
-    x += CWs[c]
-s.line(15, 32, 15 + sum(CWs), 32, arrow=False)
-for r, (n, xv, d, mean, m2) in enumerate(rows):
-    x, y = 15, 30 + 26 * (r + 1)
-    for c, val in enumerate([n, xv, f"{d:g}", f"{mean:g}", f"{m2:g}"]):
-        s.text(x + CWs[c] / 2, y + 12, val, size=14, color="blue" if c == 4 else "black")
-        x += CWs[c]
-s.save("img/steps.svg")
 print("rows", rows, "variance", v, "two-pass", two_pass(DATA))

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,20 +25,28 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Ranking algorithm for online <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span>
-matching. One side of a bipartite graph, say ad slots, is known in
+<p>Guests arrive at a small hotel one at a time, and each likes only some
+of the rooms. Every guest wants a key on the spot, and nobody can be moved
+later. Give the first one the wrong room, and the next may have to be sent
+away.</p>
+<p>This is online <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> matching, and the Ranking algorithm is the
+best way to play it. One side of a bipartite graph, say ad slots, is known in
 advance; the other side, users, arrives one vertex at a time with its
 edges, and each arrival must be matched to a free neighbour immediately
-and irrevocably, or left unmatched. No algorithm can see the future, so
+and irrevocably, or left unmatched.</p>
+<p>No algorithm can see the future, so
 the measure is the <em>competitive ratio</em>: the worst case, over all
 graphs and arrival orders, of the expected matching size divided by the
 maximum matching. Greedy, matching each arrival to any free neighbour,
-achieves $1/2$, and a bad choice of neighbour keeps it there. Karp, Umesh
+achieves $1/2$, and a bad choice of neighbour keeps it there.</p>
+<p>Karp, Umesh
 Vazirani and Vijay Vazirani showed in 1990 that one random decision made
 up front, a random order of the known side, raises it to $1 - 1/e \approx 0.632$,
-and that no online algorithm can do better. Online advertising (the
+and that no online algorithm can do better.</p>
+<p>Online advertising (the
 AdWords problem), ride-hailing and kidney exchange all face versions of
-it. I like it because choosing a random order once, before anything
+it.</p>
+<p>I like it because choosing a random order once, before anything
 happens, beats any clever decisions made along the way.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -64,6 +63,11 @@ taking slot $i$ matches everyone, but a greedy that takes the
 second half needed, and matches only $n/2$.</p>
 
 <h3 id="ranking">Ranking</h3>
+<p>Start with two slots. The first user can take either, the second only
+one of them. Whatever fixed rule you follow, there is a case in which the
+first user gets the very slot that the second one needs, and only one of
+the two is served. Toss a coin, and you are right half of the time:
+$1.5$ users on average.</p>
 <p>Ranking draws a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutation</span> of the slots before any
 user arrives, and matches each arrival to its free neighbour that comes
 first in that permutation. The analysis (later simplified by Birnbaum
@@ -172,6 +176,15 @@ function rkRun() {
 rkRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Shuffle once before anyone arrives, then always hand out the first free one.</p>
+<details class="recall"><summary>Why does greedy always reach at least half of the best possible?</summary>
+<p>Every edge of the best matching has an end that greedy has used, or greedy would have taken that edge. One greedy edge can account for at most two of them.</p></details>
+<details class="recall"><summary>Why shuffle once at the start, and not toss a new coin for every arrival?</summary>
+<p>With fresh coins there are graphs that hold you to little more than half. With one fixed order, the slots at the end of it tend to stay free for those who come later.</p></details>
+<details class="recall"><summary>A guest finds all the suitable rooms taken. May you move somebody?</summary>
+<p>No, every match is final. If moves were allowed, augmenting paths would find the best matching.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

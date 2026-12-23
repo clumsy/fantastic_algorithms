@@ -3,8 +3,11 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to find the weak points of an undirected
-graph in one depth-first search: the <em>bridges</em>, edges whose
+<p>Which road cuts a village off when it is closed? Which router splits
+the network when it fails? You could take each one away in turn and see
+what happens. But a single walk through the graph finds them all.</p>
+<p>One depth-first search of an undirected graph gives three things:
+the <em>bridges</em>, edges whose
 removal disconnects the graph, the <em>articulation points</em> (cut
 vertices), vertices whose removal does, and the <em>biconnected
 components</em>, the pieces in which no single vertex is critical.
@@ -41,6 +44,10 @@ children.</li>
 $\text{low}(v) \geq \text{disc}(p)$ the edges down to $(p, v)$ form one
 <b>biconnected component</b>.</li>
 </ul>
+<p>Why $>$ for a bridge, but $\geq$ for a cut vertex? Suppose $v$'s
+subtree can climb back to $p$ itself and no higher. Close the road
+$(p, v)$, and there is still another way to $p$. Take $p$ away, and both
+ways are gone.</p>
 <p>Parallel edges need care: a second edge between the same two
 vertices makes a cycle, so the search skips only the very edge it
 arrived by, not every edge to the parent. The demo's code keeps an

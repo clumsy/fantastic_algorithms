@@ -2,12 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Walk through a city, keep the houses on your left, and turn left at every
+corner. After a while you are back where you started, and you have walked round
+one block. Do this from every street, in both directions, and you have found
+every block in the city.</p>
 <p>This post describes how to find the faces of a planar graph drawn with straight edges, the regions it
 cuts the plane into, in $O(E \log E)$ time, and how to answer "which face is this point in?" in
 $O(\log n)$ per query after building a slab structure. A map of countries, the floor plan of a building, a
 mesh, or the arrangement of roads around a city block are such graphs, and their faces are the things people
-ask about: the area of a block, the room a sensor is in, the country a click falls into. The faces come from a
-single rule applied at every vertex, and every directed edge belongs to exactly one of them. I like the method
+ask about: the area of a block, the room a sensor is in, the country a click falls into.</p>
+<p>The faces come from a
+single rule applied at every vertex, and every directed edge belongs to exactly one of them.</p>
+<p>I like the method
 because a picture that looks like it needs a flood fill comes out of sorting each vertex's neighbours by angle.</p>
 
 <h3 id="walking-around-a-face">Walking Around a Face</h3>
@@ -20,7 +26,8 @@ leaves $v$ by the next edge clockwise from $v \to u$, and repeats until it comes
 <p>Each directed edge has exactly one face on its left and is followed by exactly one edge, so the walks
 partition the $2E$ directed edges. Each walk is one face. The shoelace formula on a walk gives a positive area
 for a bounded face, traversed counter-clockwise, and a negative one for the outer face of a connected graph,
-which is traversed clockwise. A tree has a single walk of area $0$ that goes along each edge twice. For a
+which is traversed clockwise.</p>
+<p>A tree has a single walk of area $0$ that goes along each edge twice. For a
 connected graph, Euler's formula $V - E + F = 2$ is a check. On $300$ random connected plane graphs the demo's
 code found $2{,}263$ faces, with one negative walk per graph and areas summing to zero.</p>
 <p>The sorting dominates: $O(E \log E)$ in all. A graph with several components has one outer walk per

@@ -21,7 +21,8 @@ Most posts are generated. A post with a script in
 `docs/tools/pages/<post>.py` is written by that script, with its tested
 demo code copied from `docs/tools/cores/<post>.js`; the other posts are
 edited in place. Every post's Intuition and Complexity sections come from
-`docs/tools/intuition.py` and `docs/tools/complexity.py`, its links to
+`docs/tools/intuition.py` and `docs/tools/complexity.py`, its Check
+Yourself questions from `docs/tools/recall.py`, its links to
 related posts from `docs/tools/related.py`, its "Read first" and "Leads to"
 line from `docs/tools/prereqs.py`, its margin cues (small pictures with a
 one-line caption to help the intuition, shown beside their paragraphs by `docs/cue.js`) from

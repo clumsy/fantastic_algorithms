@@ -2,8 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Floyd-Rivest selection algorithm, which
-finds the $k$-th smallest of $n$ elements, for example the median,
+<p>What is the median of a million numbers? You don't have to sort them
+to find out. Look at ten thousand of them, picked at random, and you
+already know almost exactly where it lies.</p>
+<p>The Floyd-Rivest selection algorithm turns this into an exact answer.
+It finds the $k$-th smallest of $n$ elements, for example the median,
 with about $n + \min(k, n - k)$ comparisons on average. Quickselect
 with a random pivot needs about $3.4n$ for the median, and no
 algorithm can do with fewer than $1.5n$. Floyd and Rivest get close to
@@ -20,6 +23,12 @@ are very likely to lie just below and just above the answer. A random
 sample of $s$ elements tells where those are: the elements of rank
 about $k \cdot s / n$ in the sample, moved apart by a few standard
 deviations of the sampling error.</p>
+<p>For the median of a million numbers, take a sample of $10{,}000$.
+About $5{,}000$ of the sampled numbers lie below the median, give or
+take $50$. So let $u$ be number $4{,}850$ of the sorted sample and $v$
+number $5{,}150$, three such errors to either side. Each sampled number
+stands for about $100$ of the original ones, so only about $30{,}000$
+lie between $u$ and $v$. One pass has ruled out $97\%$.</p>
 <img src="img/bracket.svg" alt="the elements in sorted order; two sampled elements u and v bracket the k-th element" style="display: block; width: 90%; margin: 2em auto;"/>
 <p>One pass then sends each element to one of three groups. Those below
 $u$ and above $v$ are only counted, and the search continues in the

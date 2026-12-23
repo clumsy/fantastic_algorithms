@@ -2,11 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Gray codes, an ordering of all $n$-bit numbers in
-which consecutive numbers differ in exactly one bit. Counting in plain
-binary from $0111$ to $1000$ flips four bits at once, and a mechanical or
-optical position sensor caught halfway through that change can read any
-of sixteen values. With a Gray code, one bit flips per step and a
+<p>A wheel reports its position through four contacts, each on or off.
+Between position $7$, which is $0111$, and position $8$, which is $1000$,
+all four have to switch at the same moment. They never quite do, and for
+an instant the wheel may claim to be anywhere.</p>
+<p>A Gray code avoids this. It orders all $n$-bit numbers so that
+consecutive ones differ in exactly one bit. One bit flips per step, and a
 misread is off by at most one position. Frank Gray patented the code in
 1953 for exactly that, pulse code modulation in vacuum tubes. Rotary
 encoders still use it, so do Karnaugh maps, error correction for digital
@@ -25,6 +26,9 @@ the new front bit; and the last code differs from the first only in the
 front bit too, so the code is cyclic. The direct formula is
 $g(i) = i \oplus \lfloor i / 2 \rfloor$, and decoding takes the prefix xor
 from the top bit down: $i = g \oplus (g \gg 1) \oplus (g \gg 2) \oplus \dots$.</p>
+<p>For $i = 5$ that is $101 \oplus 010 = 111$, and for $i = 6$ it is
+$110 \oplus 011 = 101$. In binary, two bits changed from $5$ to $6$. In
+the Gray code only the middle one did.</p>
 <img src="img/codes.svg" alt="the numbers 0 to 15 in binary and in Gray code side by side; binary changes up to four bits between neighbours, the Gray code always exactly one, marked in red; a dashed mirror line between 7 and 8 shows the second half reflects the first" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="the-bit-that-flips">The Bit That Flips, and Hanoi</h3>

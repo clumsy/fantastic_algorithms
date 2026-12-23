@@ -2,11 +2,16 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A round table has a million corners, so finely is it cut. Where does a straight line
+drawn across it meet the edge? Checking a million edges would work. But along the edge
+everything goes up once and down once, and in something so orderly you can search by
+halving. About $80$ looks are enough.</p>
 <p>This post describes how to intersect a line with a convex polygon in $O(\log n)$ time: find the polygon's farthest vertex in a direction by binary
 search, then the two edges the line crosses by two more. <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> does
-the same for a point. Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
-checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.
-I like it because a convex polygon's corners, in order, behave like a sorted array in two different ways at once, and each search uses one of them.</p>
+the same for a point.</p>
+<p>Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
+checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.</p>
+<p>I like it because a convex polygon's corners, in order, behave like a sorted array in two different ways at once, and each search uses one of them.</p>
 
 <h3 id="the-farthest-vertex">The Farthest Vertex</h3>
 <p>Walk around a convex polygon and watch $d \cdot p$, the position of each corner along a direction $d$: it rises to one maximum, falls to one

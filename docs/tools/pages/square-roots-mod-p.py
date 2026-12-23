@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>On a clock with $13$ hours, which number times itself gives $10$? You try them:
+$6 \cdot 6 = 36$, that is twice round and $10$ more. So $6$ is a square root of $10$,
+and $7$ is another one. For $5$ you search in vain. On a clock with as many hours as
+there are atoms in the universe, trying is no longer possible.</p>
 <p>This post describes how to take square roots modulo an odd prime $p$: given $a$, find $x$ with
 $x^2 \equiv a \pmod p$, or show that there is none. Half of the nonzero residues have two roots and the
 other half have none, and <a href="../fermat-euler/index.html">Fermat's Little Theorem and Euler's Theorem</a> tells them apart
 with one exponentiation. When $p \equiv 3 \pmod 4$, the root is a single power of $a$. For the other primes,
 Alberto Tonelli's method of 1891, rediscovered by Daniel Shanks in 1973, and Michele Cipolla's of 1903 take
-$O(\log p)$ multiplications for most primes and $O(\log^2 p)$ at worst. Square roots modulo a prime recover an elliptic-curve point from its
+$O(\log p)$ multiplications for most primes and $O(\log^2 p)$ at worst.</p>
+<p>Square roots modulo a prime recover an elliptic-curve point from its
 $x$-coordinate, which halves the size of a public key; they decrypt the Rabin cryptosystem; and the quadratic
-sieve needs one for every prime in its factor base. I like Tonelli-Shanks because it starts from a wrong
+sieve needs one for every prime in its factor base.</p>
+<p>I like Tonelli-Shanks because it starts from a wrong
 answer whose error it can measure, and then removes the error one bit at a time.</p>
 
 <h3 id="which-numbers-are-squares">Which Numbers Are Squares</h3>
@@ -18,7 +24,8 @@ numbers, since $x^2 - a$ has at most two roots modulo a prime. So exactly $(p - 
 squares, the <em>quadratic residues</em>. <em>Euler's criterion</em> tells them apart:
 $a^{(p-1)/2} \equiv 1$ for a square and $-1$ for a non-square. For a square $a = x^2$ that is $x^{p-1} \equiv 1$,
 Fermat's theorem. The $(p - 1)/2$ squares are also all the roots of $y^{(p-1)/2} - 1$, which has no other roots,
-so the non-squares give $-1$, the only other square root of $1$. The value is the <em>Legendre symbol</em>
+so the non-squares give $-1$, the only other square root of $1$.</p>
+<p>The value is the <em>Legendre symbol</em>
 $(a \mid p)$. <a href="../fermat-euler/index.html#squares-and-reciprocity">Fermat's Little Theorem and Euler's Theorem</a> shows quadratic
 reciprocity, which relates $(p \mid q)$ to $(q \mid p)$. Applied repeatedly, as in Euclid's algorithm, it gives
 the <em>Jacobi symbol</em>, which computes $(a \mid p)$ without any exponentiation. It is defined for odd
@@ -27,7 +34,8 @@ composite moduli too, though there a value of $1$ no longer proves that $a$ is a
 
 <h3 id="the-easy-primes">The Easy Primes</h3>
 <p>If $p \equiv 3 \pmod 4$, then $(p + 1)/4$ is a whole number, and $x = a^{(p+1)/4}$ is a root of any square
-$a$: $x^2 = a^{(p+1)/2} = a \cdot a^{(p-1)/2} \equiv a$ by Euler's criterion. That covers half of all primes,
+$a$: $x^2 = a^{(p+1)/2} = a \cdot a^{(p-1)/2} \equiv a$ by Euler's criterion. Modulo $7$, the root of $2$ is
+$2^2 = 4$, and indeed $4^2 = 16 \equiv 2$. That covers half of all primes,
 including the Mersenne primes $2^{127} - 1$ and $2^{61} - 1$. For $p \equiv 5 \pmod 8$ there is a similar
 formula with one correction, which Ed25519 uses for $2^{255} - 19$. The remaining primes, $p \equiv 1 \pmod 8$,
 are the ones that need an algorithm, and they include the primes used for the number-theoretic transform, such
@@ -38,10 +46,12 @@ as $998244353 = 119 \cdot 2^{23} + 1$.</p>
 so with $t = a^q$
 $$x^2 \equiv a \cdot t. \tag{1}$$
 The error $t$ is $1$ when the guess is right, and in any case its order divides $2^{s-1}$, because
-$t^{2^{s-1}} = a^{q 2^{s-1}} = a^{(p-1)/2} = 1$ by Euler's criterion. Now find a non-square $z$ by trying
+$t^{2^{s-1}} = a^{q 2^{s-1}} = a^{(p-1)/2} = 1$ by Euler's criterion.</p>
+<p>Now find a non-square $z$ by trying
 $2, 3, 4, \dots$. Half of all residues are non-squares, so this almost always ends after a few tries. Its power
 $c = z^q$ has order exactly $2^s$, the largest possible: $c^{2^s} = z^{p-1} = 1$, while
-$c^{2^{s-1}} = z^{(p-1)/2} = -1$ by Euler's criterion. If $t$ has order $2^i$ and $c$ has order $2^m$, starting
+$c^{2^{s-1}} = z^{(p-1)/2} = -1$ by Euler's criterion.</p>
+<p>If $t$ has order $2^i$ and $c$ has order $2^m$, starting
 with $m = s$, multiply $x$ by $b = c^{2^{m - i - 1}}$ and replace $c$ by $b^2$. Squaring the new $x$ gives
 $(x b)^2 = a \cdot t b^2$, so (1) still holds with $t$ multiplied by $b^2$. That $b^2$ has order $2^i$ too, and two
 elements of order $2^i$ in a cyclic group multiply to an element of smaller order. So the order of $t$ goes down

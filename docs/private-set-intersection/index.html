@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,18 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Two shops want to know how many customers they share. Neither may show its
+list to the other. A third person they both trust would be a solution, but there
+is none. It works without: with two padlocks, and the fact that it makes no
+difference which one is put on first.</p>
 <p>This post describes private set intersection: two parties each hold a set, such as contact lists, customer
 lists or lists of compromised passwords, and want to find the items they have in common without showing each
 other anything else. The protocol here, from Catherine Meadows (1986) and later Huberman, Franklin and Hogg (1999),
 is built from the same <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is commutative when order does not matter: $a \cdot b = b \cdot a$.">commutative</span> exponentiation as <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>.
 Google's Password Checkup and Apple's password monitoring use protocols like it to check passwords against
 breach lists, and Google's Private Join and Compute uses it to measure how many people who saw an ad bought
-something, without either side handing over its list. I like it because the obvious shortcut, comparing hashes, fails completely,
+something, without either side handing over its list.</p>
+<p>I like it because the obvious shortcut, comparing hashes, fails completely,
 and one extra exponent fixes it.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -63,7 +59,8 @@ common items:</p>
 <p>Bob sees only $H(x)^a$, which without $a$ cannot be compared with hashes of guesses: checking whether
 $H(x)^a$ comes from a guessed $x$ is the decisional Diffie-Hellman problem. Alice sees $H(y)^b$ for Bob's items,
 which she can raise to $a$ but not compare with anything except her own items. So Alice learns the intersection, Bob
-learns only the size of Alice's set, and neither learns the other's other items. If Bob also shuffles the doubly
+learns only the size of Alice's set, and neither learns the other's other items.</p>
+<p>If Bob also shuffles the doubly
 blinded values, Alice learns only how many items match, the <em>cardinality</em>, which is what an advertiser
 measuring a campaign wants.</p>
 
@@ -235,6 +232,15 @@ erin@example.com</textarea></label>
 piRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Lock, swap, lock again. The order of the locks doesn't matter, so equal things look equal in the end.</p>
+<details class="recall"><summary>Why isn't it enough to compare hashes?</summary>
+<p>There are only so many phone numbers. The other side hashes all of them and looks yours up in the list.</p></details>
+<details class="recall"><summary>Why does a value with only one lock tell the other side nothing?</summary>
+<p>To test a guess they would have to lock it with the same key, and they don't have that key.</p></details>
+<details class="recall"><summary>Alice should learn only how many items match, not which. What does Bob change?</summary>
+<p>He shuffles the values that he sends back. Alice then sees how many of them match, but no longer knows which of her items they belong to.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

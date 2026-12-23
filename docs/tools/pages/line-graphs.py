@@ -2,12 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>On a street map the crossings are points and the streets are lines. Draw it
+the other way round: every street is a point, and two points are joined when
+the streets meet at a crossing. The new picture is easy to draw. But if
+somebody shows you only the new one, can you find the old map again?</p>
 <p>This post describes line graphs and how to recognise them. The line graph $L(G)$ of a graph $G$ has one vertex
 for each edge of $G$, and two of them are adjacent when the edges share an endpoint. It turns questions about
 edges into questions about vertices: a matching of $G$ is an independent set of $L(G)$, an edge colouring of $G$ is
-a vertex colouring of $L(G)$, and an Eulerian tour of $G$ gives a Hamiltonian cycle of $L(G)$. Going back is the
+a vertex colouring of $L(G)$, and an Eulerian tour of $G$ gives a Hamiltonian cycle of $L(G)$.</p>
+<p>Going back is the
 harder direction: given a graph $H$, is it the line graph of some $G$, and which? Independent sets are hard to
-find in general graphs but easy in line graphs, because they are matchings, so recognising one is worth it. I like
+find in general graphs but easy in line graphs, because they are matchings, so recognising one is worth it.</p>
+<p>I like
 the subject because the answer is a short list of forbidden pictures, and the graph $G$ is determined by $H$ in all
 but one case.</p>
 
@@ -25,7 +31,8 @@ graphs, with one exception: the triangle $K_3$ is the line graph of both the tri
 <h3 id="a-local-test">A Local Test</h3>
 <p>A vertex of $L(G)$ that is an edge $uv$ of $G$ has its neighbours split between the edges at $u$ and the edges at
 $v$, two cliques. So it cannot have three neighbours that are pairwise non-adjacent: line graphs contain no
-<em>claw</em>. The claw is not enough. Van Rooij and Wilf showed in 1965 that $H$ is a line graph exactly when it is
+<em>claw</em>.</p>
+<p>The claw is not enough. Van Rooij and Wilf showed in 1965 that $H$ is a line graph exactly when it is
 claw-free and, whenever two triangles $abc$ and $abd$ share an edge and are both <em>odd</em>, $c$ and $d$ are
 adjacent. A triangle is odd when some vertex is adjacent to one or three of its corners. In a line graph, the
 three edges of $G$ behind an odd triangle all meet at one vertex, so they lie in one clique with those of the

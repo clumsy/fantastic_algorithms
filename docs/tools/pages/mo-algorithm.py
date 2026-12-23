@@ -2,27 +2,36 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes square root decomposition and Mo's algorithm, two
+<p>A librarian has a hundred slips with books to fetch. In the order in
+which they came in, she walks through the whole building again and again.
+Sorted by aisle, she walks through it once.</p>
+<p>Mo's algorithm sorts questions about ranges of an array in the same
+spirit. This post describes it and square root decomposition, two
 ways of answering range queries on an array with $O(\sqrt n)$ work per
 query instead of $O(n)$. Square root decomposition cuts the array into
 about $\sqrt n$ blocks and keeps a summary per block. It is the simplest
 structure with fast updates and range queries, and it works for
-summaries that segment trees handle awkwardly. Mo's algorithm is for
+summaries that segment trees handle awkwardly.</p>
+<p>Mo's algorithm is for
 <em>offline</em> queries, all known in advance, about properties that are
 easy to update one element at a time but do not combine, like the number
 of distinct values in a range: it reorders the queries so that a single
 sliding window moves only $O((n + q)\sqrt n)$ steps to answer all of
-them. Both are mainstays of competitive programming. The ordering is
+them.</p>
+<p>Both are mainstays of competitive programming. The ordering is
 named after Mo Tao, who popularised it among Chinese competitive
-programmers. I like it because sorting the questions, not the data, is
+programmers.</p>
+<p>I like it because sorting the questions, not the data, is
 what makes it fast.</p>
 
 <h3 id="blocks">Blocks</h3>
 <p>With blocks of $B$ elements, a range $[l, r]$ consists of a partial
 block at each end and whole blocks in between. Sum the loose elements
 one by one and the whole blocks from their stored sums: at most
-$2B + n/B$ terms, which is smallest at $B = \sqrt n$, giving $O(\sqrt n)$
-per query. Changing an element updates its value and its block's sum in
+$2B + n/B$ terms. With $B = \sqrt n$ that is $3 \sqrt n$, so $O(\sqrt n)$
+per query. With $16$ elements in blocks of $4$, the sum of positions $2$
+to $13$ takes four loose elements and two whole blocks, six terms and not
+twelve. Changing an element updates its value and its block's sum in
 $O(1)$. Any summary that can be combined and updated works: sums,
 minimums, counts of values below a threshold kept as sorted blocks, and
 so on. A segment tree is faster, $O(\log n)$, but the block structure is

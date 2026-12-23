@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,12 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Gene Myers' bit-parallel algorithm for edit
-distance, which computes a whole column of the classic dynamic
-programming table in a handful of word operations. For patterns up to
-$64$ characters, each text character costs about $15$ word
-operations instead of $m$ table updates, so it runs tens of times
-faster than the textbook loop. I'm fond of it because it rests on an
+<p>The textbook way to compute an edit distance fills a table one cell
+at a time. With a pattern of $64$ characters that's $64$ cells for
+every character of the text. Gene Myers' algorithm fills all $64$ at
+once, with about $15$ word operations, and runs tens of times
+faster.</p>
+<p>I'm fond of it because it rests on an
 observation about the table that makes the speed-up possible: adjacent
 cells differ by at most one.</p>
 
@@ -58,7 +49,9 @@ $$</p>
 
 <h3 id="differences-not-values">Differences, Not Values</h3>
 <p>Going down a column, consecutive cells differ by exactly $-1$, $0$ or
-$+1$; the same holds across a row. So a column is described completely
+$+1$; the same holds across a row. It can't be more, because one extra
+letter can always be deleted again, or inserted, for a cost of $1$. So a
+column is described completely
 by its first value and the $m$ vertical differences, and those fit in
 two bit vectors:</p>
 <ul>
@@ -92,7 +85,9 @@ Mv = Ph &amp; Xv
 <p>Here <code>score</code> tracks the bottom cell, $D[m][j]$. It starts
 at $m$ and moves by the horizontal difference in row $m$, so after the
 last character it is the edit distance.</p>
-<p>The addition in the second line is the clever part. Where $P_v$ has a
+<p>Add $1$ to the binary number $0111$ and you get $1000$. One
+addition, and the carry has run through all three ones. That is what
+the second line uses. Where $P_v$ has a
 run of $+1$s below a matching position, adding makes the carry ripple
 through the whole run, and the XOR marks every cell the run affects.
 The CPU's adder does in one instruction what the DP does cell by
@@ -221,6 +216,15 @@ function bench() {
 compare();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Neighbours differ by at most one, so store the steps and let the adder's carry run down the column.</p>
+<details class="recall"><summary>Why store differences and not the distances themselves?</summary>
+<p>A difference is $-1$, $0$ or $+1$ and needs two bits, whatever the size of the distance. A column of $64$ cells then fits in two machine words.</p></details>
+<details class="recall"><summary>The bit vectors hold only differences. Where does the actual distance come from?</summary>
+<p>From the score, which follows the bottom cell. It starts at $m$, and each column moves it by the horizontal difference in the last row.</p></details>
+<details class="recall"><summary>What changes when you search for the pattern anywhere in a text?</summary>
+<p>The top row becomes all zeros, because a match may start anywhere for free. In the code, the shift of $P_h$ no longer brings in a $1$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

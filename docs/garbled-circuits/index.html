@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,12 +25,18 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Two people would like to know whether they like each other. If only one of
+them does, the other should never find out. What they need is the answer to
+"you <em>and</em> I?", and not a word more. Who could they ask? Nobody. They can
+work it out between them.</p>
 <p>This post describes how two parties can compute a function of their private inputs so that each learns the
 result and nothing else: Andrew Yao's garbled circuits, with oblivious transfer to hand over the inputs. Yao's
 own example, from 1982, is two millionaires who want to know who is richer without saying how rich they are.
 The same method compares bids, matches records, or evaluates a model on someone's data without either side
-showing its half. One party turns the function into a Boolean circuit and encrypts it gate by gate; the other
-runs the encrypted circuit on encrypted inputs and reads only the final output. I like it because it computes
+showing its half.</p>
+<p>One party turns the function into a Boolean circuit and encrypts it gate by gate; the other
+runs the encrypted circuit on encrypted inputs and reads only the final output.</p>
+<p>I like it because it computes
 any function at all on hidden inputs with nothing more than a hash function and one public-key exchange per input
 bit.</p>
 
@@ -63,7 +60,8 @@ publishes which pointer means $0$, so only the final values become readable.</p>
 <p data-cue="1">The garbler sends the labels for its own input bits directly; they are random strings, so they reveal nothing.
 The evaluator's input bits are the problem. It needs the label for each of its bits, the garbler must not learn the
 bit, and the evaluator must not get the other label, which would let it compute the function on other inputs.
-A 1-out-of-2 <em>oblivious transfer</em> does exactly this. In Chou and Orlandi's version the garbler sends
+A 1-out-of-2 <em>oblivious transfer</em> does exactly this.</p>
+<p>In Chou and Orlandi's version the garbler sends
 $A = g^a$; the evaluator with bit $b$ answers $B = g^k$ for $b = 0$ or $B = A g^k$ for $b = 1$, which look the same;
 the garbler encrypts the two labels under $H(B^a)$ and $H((B/A)^a)$, and the evaluator can compute only $H(A^k)$,
 the key for its choice. It is <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> in which the
@@ -74,7 +72,8 @@ receiver secretly decides which of two keys it shares.</p>
 has $29$ gates for 8 bits and $61$ for 16; the 16-bit adder has $77$. Real systems shrink this a great deal: Free-XOR makes XOR gates
 cost nothing by giving every wire's two labels the same secret difference, and the half-gates technique brings
 AND gates to two rows. Oblivious transfer extension produces millions of transfers from about $128$ public-key ones,
-so the per-bit cost is a few hashes. This is enough to compare two genomes or evaluate AES on secret keys in
+so the per-bit cost is a few hashes.</p>
+<p>This is enough to compare two genomes or evaluate AES on secret keys in
 seconds. The version here protects against parties who follow the protocol but try to learn more from what they
 see; against a garbler who might build the wrong circuit, protocols check several garbled copies or add
 authentication.</p>
@@ -295,6 +294,15 @@ function yaRun() {
 yaRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every $0$ and $1$ becomes a password. Two passwords open one box, and in it lies the next password.</p>
+<details class="recall"><summary>Bob opens one box per gate. Why doesn't he know what goes on inside the circuit?</summary>
+<p>He sees only random passwords. Whether one of them means $0$ or $1$ is known to Alice alone.</p></details>
+<details class="recall"><summary>Why must Bob not get both passwords for one of his inputs?</summary>
+<p>He could then run the circuit twice, with $0$ and with $1$, and learn more about Alice's number than the one answer.</p></details>
+<details class="recall"><summary>Alice and Bob follow the rules. What does Alice see of Bob's number?</summary>
+<p>Nothing. In the transfer she gets a value that looks the same whichever password he takes.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

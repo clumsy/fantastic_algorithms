@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Knuth's optimisation, which speeds up interval
+<p>Eight piles of sand stand in a row, and you may only merge neighbours.
+Each merge costs as much as the sand you move. Which merge should be the
+last? If you know the answer for the first seven piles and for the last
+seven, you hardly have to look for the answer for all eight.</p>
+<p>That is Knuth's optimisation. It speeds up interval
 dynamic programs of the form
 $$dp[i][j] = \min_{i < k < j} \big( dp[i][k] + dp[k][j] \big) + C(i, j)$$
 from $O(n^3)$ to $O(n^2)$. Choosing how to split an interval is the
@@ -23,6 +27,9 @@ piles $i$ to $j - 1$ into one. The last merge joins some $[i, k)$ and
 $[k, j)$, and whatever the split, it costs the total size of the
 interval, $C(i, j) = s_i + \dots + s_{j-1}$, read from prefix sums. Trying
 every $k$ for every interval is $O(n^3)$.</p>
+<p>Three piles of $1$, $2$ and $6$ show that the order matters. Merge the
+first two for $3$, then everything for $9$: that is $12$. Start with the
+last two and it is $8 + 9 = 17$.</p>
 
 <h3 id="the-monotone-split">The Monotone Split</h3>
 <p>Let $\text{opt}(i, j)$ be the best $k$ (the smallest, if there are ties).

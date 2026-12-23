@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to find the Pareto front of a set of points:
-the points that no other point beats in every coordinate at once. If
-laptops are compared on speed and battery life, the front is the
-laptops worth considering, since each of the others is slower and dies
-sooner than one of them. Databases call it the <em>skyline</em> query,
+<p>You are choosing a laptop by speed and battery life. One of them is
+slower than another and also runs out sooner. You can strike it off
+without knowing which of the two matters more to you. What is left when
+you have struck off all you can?</p>
+<p>The Pareto front: the points that no other point beats in every
+coordinate at once. Databases call it the <em>skyline</em> query,
 and geometers the <em>maxima</em> of a point set. Comparing every pair
 takes $O(n^2)$; a sort and one sweep take $O(n \log n)$ in two and three
 dimensions. I'm fond of it because the front is usually tiny: of a
@@ -62,6 +54,10 @@ its $y$ is also at least $p$'s (ties aside). Keeping the best $y$ seen so
 far answers that in $O(1)$, and $p$ is on the front when its $y$ beats
 it. Sorting dominates: $O(n \log n)$, and $O(n)$ for points that come
 already sorted.</p>
+<p>Say the laptops, sorted by speed, are $(9, 2), (7, 5), (6, 4)$ and
+$(3, 8)$. The best battery life so far goes from $2$ to $5$. The third
+laptop has only $4$, so it is out. The last has $8$ and is in. Three of
+the four are on the front.</p>
 <p>In three dimensions the sweep keeps, instead of one best $y$, the
 two-dimensional front of the $(y, z)$ values seen so far: a staircase
 with $y$ increasing and $z$ decreasing. A new point is dominated if some
@@ -77,8 +73,12 @@ takes $O(n \log^{d - 2} n)$.</p>
 <h3 id="how-big-is-the-front">How Big Is the Front</h3>
 <p data-cue="2">For $n$ points with independent random coordinates, the expected size
 of the front is the harmonic number $H_n \approx \ln n + 0.58$ in two
-dimensions and $\sum_{i \le n} H_i / i \approx (\ln n)^2 / 2$ in three.
-Over $20$ runs of $100{,}000$ points, the demo's code averaged $11.5$
+dimensions and $\sum_{i \le n} H_i / i \approx (\ln n)^2 / 2$ in three.</p>
+<p>In two dimensions that is easy to see. Take the points from right to
+left. The $i$-th is on the front when its $y$ is the best of the first
+$i$. Each of those is equally likely to be the best, so the chance is
+$1/i$, and $1 + \frac12 + \frac13 + \cdots$ grows very slowly.</p>
+<p>Over $20$ runs of $100{,}000$ points, the demo's code averaged $11.5$
 points in 2D against $H_n = 12.1$, and $75.3$ in 3D against an expected
 $73.9$. Fronts grow with the dimension, though: with many criteria,
 almost every point is best at something, which is why multi-objective
@@ -229,6 +229,15 @@ function pfInit() {
 pfInit(); pfGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">From the fastest to the slowest, keep whatever sets a new record for battery life.</p>
+<details class="recall"><summary>Why is the best $y$ so far all you have to remember?</summary>
+<p>Everything seen so far is at least as far right. The current point is beaten if one of those also has at least its $y$, and if any of them does, the best one does.</p></details>
+<details class="recall"><summary>A laptop is the slowest of all but has the longest battery life. Is it on the front?</summary>
+<p>Yes. Nothing matches its battery life, so nothing beats it in both. Whatever is best in one respect is always on the front, ties aside.</p></details>
+<details class="recall"><summary>You compare flats by ten criteria. Why does the front help so little?</summary>
+<p>To be struck off, a flat must be no better than some other one in all ten. That hardly ever happens, so nearly all of them stay.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

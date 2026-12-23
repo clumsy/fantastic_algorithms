@@ -2,20 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Held-Karp algorithm for the travelling
-salesman problem: the shortest tour visiting every city once and
-returning home. Trying every order takes $(n-1)!$ steps; Held-Karp
-takes $O(2^n n^2)$ by dynamic programming over subsets of cities, which
-turns $18$ cities from $3.5 \times 10^{14}$ tours into $8.5 \times
-10^7$ steps. Bellman found the same recurrence independently in 1962.
+<p>A courier has $18$ stops, counting the depot. In what order should she
+visit them? There are $3.5 \times 10^{14}$ orders. Checking a million of
+them every second would take eleven years. The Held-Karp algorithm needs
+less than a tenth of a second.</p>
+<p>This is the travelling salesman problem: the shortest tour visiting
+every city once and returning home. Trying every order takes $(n-1)!$
+steps. Held-Karp takes $O(2^n n^2)$ by dynamic programming over subsets
+of cities, which is $8.5 \times 10^7$ steps for $18$ of them. Bellman found the same recurrence independently in 1962.
 More than sixty years later, no algorithm with a smaller exponential
 base is known for general instances. I'm fond of it because the trick is to
 forget the order of the cities already visited.</p>
 
 <h3 id="forgetting-the-order">Forgetting the Order</h3>
-<p>To extend a partial tour, it is enough to know which cities it has
-visited and where it stands now; the order in which it visited them no
-longer matters. So let $\text{best}(S, v)$ be the length of the
+<p>Suppose you left home, have been to Paris, Berlin and Rome, and stand
+in Rome. Whether you went to Paris or to Berlin first, the cities still
+to come are the same, and so is the place you go on from. So of the two
+ways only the shorter one is worth remembering. With ten cities behind
+you, one entry replaces $9! = 362{,}880$ orders.</p>
+<p>So let $\text{best}(S, v)$ be the length of the
 shortest path that starts at city $0$, visits exactly the set $S$, and
 ends at $v \in S$:
 $$ \text{best}(S, v) = \min_{u \in S \setminus \{v\}} \left( \text{best}(S \setminus \{v\}, u) + d(u, v) \right), $$

@@ -2,9 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Pollard's rho algorithm, which finds a factor
-$p$ of a composite number $n$ in about $\sqrt{p}$ steps, using almost no
-memory. Trial division needs about $p$ steps to reach the same factor.
+<p>Put $23$ people in a room, and two of them probably share a birthday,
+although there are $365$ days to choose from. Repeats come much sooner
+than you'd think. Pollard's rho algorithm factors numbers with this.</p>
+<p>It finds a factor $p$ of a composite number $n$ in about $\sqrt{p}$
+steps, using almost no memory. Trial division needs about $p$ steps to reach the same factor.
 For a $64$-bit number whose smallest factor has $31$ bits, that is
 tens of thousands of steps instead of two billion divisions. I'm fond
 of it because it factors numbers using the birthday paradox and <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>, and
@@ -24,7 +26,9 @@ showing each $x_i$ reduced modulo $83$:</p>
 \equiv x_4 \pmod{83}$, although $x_9 \neq x_4$ as numbers modulo $n$.</p>
 
 <h3 id="seeing-the-collision">Seeing the Collision</h3>
-<p>We cannot reduce modulo $p$ without knowing it. But when $x_i
+<p>We cannot reduce modulo $p$ without knowing it. It's like a clock
+whose hand you can't see: two moments look different, and yet the hand
+is in the same place. But when $x_i
 \equiv x_j \pmod p$, the difference $x_i - x_j$ is a multiple of $p$,
 so $\gcd(|x_i - x_j|, n)$ is divisible by $p$. Usually the gcd is then
 exactly $p$, a factor of $n$.</p>

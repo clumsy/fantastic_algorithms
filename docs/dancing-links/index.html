@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,8 +24,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Knuth's Algorithm X with "dancing links", a
-backtracking search for exact cover problems: choose rows of a 0/1
+<p>Solve a hard Sudoku by trial and error, and you spend much of your
+time with the eraser, restoring the grid to what it was before the bad
+guess. A program has the same problem. Dancing links make the eraser
+almost free.</p>
+<p>They come from Knuth's Algorithm X, a backtracking search for exact
+cover problems: choose rows of a 0/1
 matrix so that every column has exactly one $1$. Sudoku, polyomino
 tilings and the $n$-queens problem are all exact cover problems in
 disguise. The dancing links are the data structure: a doubly linked
@@ -73,8 +68,11 @@ and columns and putting them back.</p>
 <h3 id="the-dance">The Dance</h3>
 <p>Store every $1$ of the matrix as a node linked to its four
 neighbours (left, right, up, down) in circular doubly linked lists,
-plus a header node for each column. Removing a node $x$ from a list
-takes two assignments:</p>
+plus a header node for each column.</p>
+<p>Picture dancers in a ring, holding hands. One steps out, and her two
+neighbours join hands. She remembers who they were, so she can step
+back in between them without asking anyone. Removing a node $x$ from a
+list takes two assignments:</p>
 <p>$$
 x.\text{left}.\text{right} \leftarrow x.\text{right}, \qquad x.\text{right}.\text{left} \leftarrow x.\text{left}
 $$</p>
@@ -249,6 +247,15 @@ function load(name) { document.getElementById('grid').value = PUZZLES[name].matc
 load('easy');
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Step out but remember your neighbours. Step back in, in reverse order.</p>
+<details class="recall"><summary>Why must removals be undone in exactly the reverse order?</summary>
+<p>Remove $x$ and then its right neighbour $y$. $x$ still points to $y$. If $x$ came back first, the list would lead into $y$, which isn't in it.</p></details>
+<details class="recall"><summary>Why does the search pick the column with the fewest rows?</summary>
+<p>A column with one row left is a forced move, and one with none shows at once that the branch is dead. Fewer options also mean fewer branches to try.</p></details>
+<details class="recall"><summary>How does “each cell holds exactly one digit” become part of an exact cover?</summary>
+<p>Each cell gets a column, with a $1$ in the nine rows that put a digit there. Covering the column exactly once means choosing exactly one of the nine.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

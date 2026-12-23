@@ -2,12 +2,15 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes meet in the middle, a way to search an
-exponential space in roughly its square root, shown on subset sum: is
-there a subset of $n$ numbers that adds up to a target? Trying all $2^n$
-subsets is hopeless for $n = 40$; splitting the numbers in two halves
-and matching subset sums of one half against the other takes about
-$2^{n/2}$ steps, a million instead of a trillion. Horowitz and Sahni
+<p>You have $40$ receipts, and some of them should add up to exactly the
+amount on your bank statement. Which ones? There are a trillion ways to
+choose. But put the receipts in two piles of twenty, and each pile has
+only a million.</p>
+<p>This is meet in the middle, a way to search an exponential space in
+roughly its square root. The problem is subset sum: is there a subset of
+$n$ numbers that adds up to a target? Trying them all takes $2^n$ steps.
+Matching the subset sums of one half against those of the other takes
+about $2^{n/2}$. Horowitz and Sahni
 introduced it in 1974. The same trick breaks double encryption, which is
 why triple DES has three keys, and solves puzzle searches from both ends.
 I'm fond of it because the exponent is halved by sorting.</p>

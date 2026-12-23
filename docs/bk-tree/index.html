@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,12 +25,18 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You live $500$ km from Berlin, and your friend lives at most $10$ km from
+you. Then he lives between $490$ and $510$ km from Berlin. To look for him, you
+can forget about everybody at any other distance, without knowing anything
+about them but that one number. The same works for words.</p>
 <p>This post describes the BK-tree of Burkhard and Keller (1973), a tree for finding every stored item within a
 given distance of a query, for any distance that is a metric with whole-number values. The usual example is
 spelling correction: given a misspelled word, list the dictionary words within edit distance $1$ or $2$. The
 same tree serves Hamming distance between perceptual hashes of images, to find near-duplicate photos, or between
-DNA barcodes. A hash table finds only exact matches and a sorted list only prefixes; the BK-tree uses nothing
-but the triangle inequality to skip most of the dictionary. I like it because it is a search tree that does not
+DNA barcodes.</p>
+<p>A hash table finds only exact matches and a sorted list only prefixes; the BK-tree uses nothing
+but the triangle inequality to skip most of the dictionary.</p>
+<p>I like it because it is a search tree that does not
 need the items to have any order at all.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -188,6 +185,15 @@ function bkRun() {
 bkInit();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Sort everyone by the distance to one word. Close to you means nearly the same distance to it.</p>
+<details class="recall"><summary>Your word is $4$ edits from the root, and you look for words within $1$. Which branches do you open?</summary>
+<p>$3$, $4$ and $5$. In every other branch the words are at least $2$ edits away from yours.</p></details>
+<details class="recall"><summary>Why is the tree no help when you look for words within $5$ edits?</summary>
+<p>Short words are hardly ever further apart than that. Almost every branch is then allowed, and you read the whole dictionary.</p></details>
+<details class="recall"><summary>Which distances may you use?</summary>
+<p>Those for which a detour is never shorter: from $a$ to $c$ directly is at most as far as through $b$. That rule is what lets you skip branches. The distances must also be whole numbers, so that they can label the edges.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

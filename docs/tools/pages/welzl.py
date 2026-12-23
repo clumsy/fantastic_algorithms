@@ -2,11 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Welzl's algorithm for the smallest circle
-enclosing a set of points in the plane, in expected linear time. Such
-a circle answers where to put a radio mast that must reach every
-house, or how big a bounding disk a shape needs for collision tests.
-Trying every pair and triple of points would take $O(n^4)$ time.
+<p>Where do you put a radio mast so that it reaches every house in the
+village with the shortest possible range? Only two or three houses
+matter, the ones at the very edge. The trouble is finding out which.</p>
+<p>The answer is the centre of the smallest circle enclosing all the
+points. Welzl's algorithm finds it in expected linear time. Games use
+the same circle as a bounding disk for collision tests. Trying every pair and triple of points would take $O(n^4)$ time.
 Welzl's method is about ten lines once the points are shuffled. I'm
 fond of it because randomness turns an obvious but slow incremental
 method into a fast one, with an analysis that fits in a paragraph.</p>
@@ -37,8 +38,14 @@ outside point fixes the circle completely. That gives three nested
 loops.</p>
 
 <h3 id="why-random-order">Why Random Order</h3>
-<p>The nested loops look cubic, and for a bad order they are. In a
-random order, the $i$-th point falls outside the circle of the points
+<p>The nested loops look cubic, and for a bad order they are.</p>
+<p>Take the hundredth point. At most three of the first hundred pin
+their circle, and in a random order each of the hundred is equally
+likely to be the one that came last. So a rebuild happens at most $3$
+times in $100$. It goes over the hundred points again, which makes about
+three looks on average. For the thousandth point it's $3$ times in
+$1000$ and a thousand points: three again.</p>
+<p>In general, in a random order the $i$-th point falls outside the circle of the points
 before it only if it is one of the at most three points that define the
 circle of the first $i$ points. Every one of those $i$ points is equally
 likely to have come last, so this happens with probability at most

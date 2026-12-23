@@ -2,19 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Nim and the Sprague-Grundy theorem, which solve a
-whole family of two-player games exactly. In Nim, players take turns
-removing any number of stones from one heap, and whoever takes the last
-stone wins. Bouton showed in 1901 that the player to move loses exactly
+<p>Two heaps of equal size lie on a table. You and I take turns, each time
+removing as many stones as we like from one heap, and whoever takes the
+last stone wins. If you start, you have already lost: whatever you take
+from one heap, I take from the other.</p>
+<p>This is Nim. With any number of heaps there is still such a balance,
+only it is harder to see. Nim and the Sprague-Grundy theorem solve a
+whole family of two-player games exactly.</p>
+<p>Bouton showed in 1901 that the player to move loses exactly
 when the bitwise xor of the heap sizes is $0$, and that otherwise a
 winning move is easy to find. Sprague (1935) and Grundy (1939) then
 proved that every <em>impartial</em> game, where both players have the
 same moves and the player who cannot move loses, behaves like a single
-Nim heap of some size, its <em>Grundy value</em>. Games played side by
+Nim heap of some size, its <em>Grundy value</em>.</p>
+<p>Games played side by
 side, where each turn you move in one of them, combine by xor. So
 games of taking stones, splitting heaps or moving tokens on a graph all
 reduce to computing small numbers. Combinatorial game theory grew out of
-this, and puzzles in programming contests often hide a Nim inside. I
+this, and puzzles in programming contests often hide a Nim inside.</p>
+<p>I
 like it because winning a game becomes adding numbers in binary without
 carries.</p>
 
@@ -30,7 +36,8 @@ changes the xor to something nonzero. From xor $x \ne 0$, take the
 highest bit of $x$; some heap $h_i$ has that bit set, and $h_i \oplus x$
 is smaller than $h_i$ (that bit is cleared, higher bits unchanged). So
 reducing heap $i$ to $h_i \oplus x$ is a legal move, and it makes the xor
-$0$. The player facing xor $0$ can never reach the final position, whose
+$0$. For $3, 5, 7$ the xor is $1$, and $3 \oplus 1 = 2$, so take one
+stone from the heap of $3$. The player facing xor $0$ can never reach the final position, whose
 xor is also $0$, by their own move; the other player always can. For
 heaps $3, 5, 7$:</p>
 <img src="img/nim.svg" alt="Nim heaps of 3, 5 and 7 stones with their binary forms 011, 101, 111; the xor is 001, and the winning move removes one stone from the heap of 3; below, the grundy values of the game where a move removes 1, 3 or 4 stones, 0 1 0 1 2 3 2 repeating" style="display: block; width: 70%; margin: 2em auto;"/>

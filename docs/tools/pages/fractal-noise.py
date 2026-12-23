@@ -2,17 +2,23 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Perlin noise and fractional Brownian motion
+<p>You want to draw mountains. Give every point a random height, and you get
+the snow of an old television. Real land is random too, but points next to
+each other have almost the same height. So choose the random numbers only at
+the crossings of a coarse grid, and blend smoothly in between.</p>
+<p>That is the idea of Perlin noise and fractional Brownian motion
 (fBm), the standard way to make random-looking detail that is smooth,
 repeatable and controllable: terrain heightmaps, clouds, marble and wood
 textures, flickering fire, the wobble of a procedural animation. Ken
 Perlin devised gradient noise after working on the film <em>Tron</em>,
 published it in 1985, and received an Academy Award for technical
 achievement for it; and his
-2002 revision fixed its artefacts. One octave of noise is a smooth bumpy
+2002 revision fixed its artefacts.</p>
+<p>One octave of noise is a smooth bumpy
 function with features about one unit apart. Summing octaves at doubling
 frequencies and halving amplitudes gives detail at every scale, a
-statistical fractal. I like it because a table of $256$ shuffled numbers
+statistical fractal.</p>
+<p>I like it because a table of $256$ shuffled numbers
 and a polynomial produce whole landscapes.</p>
 
 <h3 id="gradient-noise">Gradient Noise</h3>
@@ -24,7 +30,10 @@ dot product of the corner's gradient with the offset from the corner to
 $(x, y)$. The noise blends the four predictions with the fade curve
 $f(t) = 6t^5 - 15t^4 + 10t^3$ in each direction. At a lattice point the
 offset is zero, so the noise is zero there, and the gradient sets the
-slope. The fade curve has zero first and second derivatives at $0$ and
+slope.</p>
+<p>The fade curve decides how much each corner counts. A quarter of the way
+across, the near corner still has $90\%$ of the say, and in the middle both
+have half. The curve has zero first and second derivatives at $0$ and
 $1$, so the result is smooth across cell edges; Perlin's original curve,
 $3t^2 - 2t^3$, left a visible jump in the second derivative, which his
 2002 paper replaced. Because the hash repeats with period $256$, so does
@@ -37,12 +46,15 @@ lattice points, which hides the grid.</p>
 <h3 id="octaves">Octaves</h3>
 <p>fBm sums octaves of noise:
 $$\text{fbm}(x) = \sum_{o=0}^{k-1} g^o\, \text{noise}(\lambda^o x),$$
-with lacunarity $\lambda$, usually $2$, and gain $g$, usually $1/2$.
+with lacunarity $\lambda$, usually $2$, and gain $g$, usually $1/2$. So
+four octaves have heights in the ratio $1$, $\frac12$, $\frac14$ and
+$\frac18$: the first one makes the mountains and the last one the stones.
 Each octave adds features at twice the frequency and half the
 amplitude:</p>
 <img src="img/octaves.svg" alt="four octaves of one-dimensional gradient noise, each with twice the frequency and half the amplitude of the one above, and their sum, which has both large hills and small wiggles" style="display: block; width: 88%; margin: 2em auto;"/>
 <p>Over a range of scales the result looks the same when zoomed, after
-rescaling heights, which is what makes it read as natural. The gain sets
+rescaling heights, which is what makes it read as natural.</p>
+<p>The gain sets
 the roughness: the sum behaves like fractional Brownian motion with
 Hurst exponent $H = -\log_2 g$, so $g = 1/2$ gives $H = 1$ and larger
 gains give rougher, more jagged surfaces. Variants change the sum: taking

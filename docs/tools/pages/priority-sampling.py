@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes priority sampling, by Duffield, Lund and
-Thorup, which keeps $k$ items from a stream of weighted items, such as
+<p>A router sees a million flows and has room to remember a thousand.
+Tomorrow someone will ask how many bytes went to one port, or to one
+country, and you don't know yet which question it will be. Which
+thousand do you keep?</p>
+<p>Priority sampling, by Duffield, Lund and Thorup, keeps $k$ items
+from a stream of weighted items, such as
 network flows and their byte counts, so that the total weight of
 <em>any</em> subset chosen later can be estimated without bias. The
 subset is not known in advance: all traffic to one port, from one
@@ -28,7 +32,11 @@ that were not kept. The estimated total is $109.6$, against a true
 $118$.</p>
 
 <h3 id="why-it-is-unbiased">Why It Is Unbiased</h3>
-<p>Fix item $i$ and pretend the other items' draws are known. Then
+<p>Suppose the threshold is $20$ and an item weighs $5$. Its priority
+beats the threshold one time in four, and then it counts as $20$. A
+quarter of $20$ is $5$, so on average it counts exactly what it weighs.
+An item that weighs $30$ is always kept and counts as $30$.</p>
+<p>For the general case, fix item $i$ and pretend the other items' draws are known. Then
 $i$ is kept exactly when its priority beats the $k$-th highest of the
 others, call it $\tau'$, which happens with probability $\min(1, w_i /
 \tau')$. When it is kept, $\tau$ equals $\tau'$, so its estimate is

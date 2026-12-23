@@ -2,12 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Three friends are lost in the hills in thick fog, and they want to go down to the
+valley. Each has an altimeter and nothing else. So the highest one walks between the
+other two and out on the far side. Then whoever is highest now does the same. The
+three tumble down the slope without ever seeing it.</p>
 <p>This post describes the Nelder-Mead method (1965), which minimises a function of a few variables using only its values, with no
 derivatives. It keeps a simplex, a triangle in two dimensions and in general $n + 1$ points in $n$, and moves it downhill by flipping its
-worst corner through the others, stretching when that works and shrinking when it does not. It is the default of SciPy's
+worst corner through the others, stretching when that works and shrinking when it does not.</p>
+<p>It is the default of SciPy's
 <code>minimize</code> without gradients and of MATLAB's <code>fminsearch</code>, and it is the usual first try for fitting a model to data
 when the model is a simulation, for tuning a few parameters of a noisy experiment, or for any function that can be evaluated but not
-differentiated. I like it because it is simple enough to do by hand on graph paper, and because it comes with a famous warning: a clean
+differentiated.</p>
+<p>I like it because it is simple enough to do by hand on graph paper, and because it comes with a famous warning: a clean
 example on which it converges to a point that is not a minimum.</p>
 
 <h3 id="the-moves">The Moves</h3>
@@ -23,7 +29,8 @@ start $(-1.2, 1)$ in $232$ evaluations in the demo's tests.</p>
 <h3 id="when-it-fails">When It Fails</h3>
 <p>Nelder-Mead has no convergence guarantee. Ken McKinnon published in 1998 a strictly convex, continuously differentiable function of two variables,
 with its minimum at $(0, -0.5)$, and a starting triangle from which the method makes nothing but inside contractions: the triangle keeps one corner at the
-origin and shrinks onto it, and the method stops there, where the gradient is not zero. The demo's code reproduces it: the triangle shrinks to a
+origin and shrinks onto it, and the method stops there, where the gradient is not zero.</p>
+<p>The demo's code reproduces it: the triangle shrinks to a
 width of $4 \times 10^{-6}$ around the origin, where the function is $0$, while it is $-0.25$ at $(0, -0.5)$. In higher dimensions the method
 also slows down sharply; the tests needed $138$ evaluations on a quadratic in $2$ dimensions and $1{,}051$ in $8$.</p>
 <p>The practical answers are restarts, from a fresh simplex around the point found, which escape McKinnon's trap; convergent variants that

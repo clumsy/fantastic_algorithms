@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,16 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>A round table has a million corners, so finely is it cut. Where does a straight line
+drawn across it meet the edge? Checking a million edges would work. But along the edge
+everything goes up once and down once, and in something so orderly you can search by
+halving. About $80$ looks are enough.</p>
 <p>This post describes how to intersect a line with a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon in $O(\log n)$ time: find the polygon's farthest vertex in a direction by binary
 search, then the two edges the line crosses by two more. <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> does
-the same for a point. Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
-checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.
-I like it because a convex polygon's corners, in order, behave like a sorted array in two different ways at once, and each search uses one of them.</p>
+the same for a point.</p>
+<p>Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
+checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.</p>
+<p>I like it because a convex polygon's corners, in order, behave like a sorted array in two different ways at once, and each search uses one of them.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Walk around a convex shape and your distance along any fixed direction goes up to one highest point and back down, once. That single peak can be found by halving, like a search in a sorted list. The two corners farthest from a line on its two sides split the outline into two halves, each of which crosses the line exactly once, so halving finds each crossing too.</p>
@@ -204,6 +200,15 @@ function lhInit() {
 lhInit();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">First find the two corners furthest from the line. Then the border between them crosses the line exactly once on each side.</p>
+<details class="recall"><summary>How can you tell that the line misses the polygon?</summary>
+<p>Both of the furthest corners lie on the same side of it. Then everything else does too.</p></details>
+<details class="recall"><summary>Why does halving need the two furthest corners first?</summary>
+<p>Between them the side changes exactly once. In a piece of the border that you picked at random it could change twice or never, and halving wouldn't know where to go.</p></details>
+<details class="recall"><summary>Does it work for a star-shaped polygon?</summary>
+<p>No. There the border goes up and down many times, and the line can cross it many times. Halving would miss some of the crossings.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Pollard's rho algorithm, which finds a factor
-$p$ of a composite number $n$ in about $\sqrt{p}$ steps, using almost no
-memory. Trial division needs about $p$ steps to reach the same factor.
+<p>Put $23$ people in a room, and two of them probably share a birthday,
+although there are $365$ days to choose from. Repeats come much sooner
+than you'd think. Pollard's rho algorithm factors numbers with this.</p>
+<p>It finds a factor $p$ of a composite number $n$ in about $\sqrt{p}$
+steps, using almost no memory. Trial division needs about $p$ steps to reach the same factor.
 For a $64$-bit number whose smallest factor has $31$ bits, that is
 tens of thousands of steps instead of two billion divisions. I'm fond
 of it because it factors numbers using the birthday paradox and <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>, and
@@ -59,7 +52,9 @@ showing each $x_i$ reduced modulo $83$:</p>
 \equiv x_4 \pmod{83}$, although $x_9 \neq x_4$ as numbers modulo $n$.</p>
 
 <h3 id="seeing-the-collision">Seeing the Collision</h3>
-<p>We cannot reduce modulo $p$ without knowing it. But when $x_i
+<p>We cannot reduce modulo $p$ without knowing it. It's like a clock
+whose hand you can't see: two moments look different, and yet the hand
+is in the same place. But when $x_i
 \equiv x_j \pmod p$, the difference $x_i - x_j$ is a multiple of $p$,
 so $\gcd(|x_i - x_j|, n)$ is divisible by $p$. Usually the gcd is then
 exactly $p$, a factor of $n$.</p>
@@ -197,6 +192,15 @@ function prExample(s) { document.getElementById('prn').value = s; prRun(); }
 prRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">A walk modulo $n$ is secretly a walk modulo $p$. It repeats there first, and the gcd notices.</p>
+<details class="recall"><summary>Why does the walk repeat modulo $p$ long before it repeats modulo $n$?</summary>
+<p>Modulo $p$ there are only $p$ values, so a repeat is due after about $\sqrt{p}$ steps. Modulo $n$ it takes about $\sqrt{n}$.</p></details>
+<details class="recall"><summary>$p$ is unknown. How can you tell that two values agree modulo $p$?</summary>
+<p>Their difference is then a multiple of $p$, and so is $n$. The gcd of the two is larger than $1$.</p></details>
+<details class="recall"><summary>The gcd comes out as $n$ itself. What happened?</summary>
+<p>The walk repeated modulo all the factors at the same moment, so they can't be told apart. Try again with another constant in $x^2 + c$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

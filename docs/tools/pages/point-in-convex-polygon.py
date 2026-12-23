@@ -2,9 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to test whether a point lies inside a convex
-polygon in $O(\log n)$ time, with no preprocessing beyond having the
-corners in counter-clockwise order. The general test for any polygon,
+<p>A field is fenced by a hundred thousand posts, and it has no dents. Is
+the sheep inside? You could check every stretch of the fence. Or you stand
+at one post, look towards the sheep, and find the single stretch that lies
+in that direction.</p>
+<p>That takes $O(\log n)$ time for a convex polygon with $n$ corners, and
+no preprocessing beyond having them in counter-clockwise order. The general test for any polygon,
 counting how often a ray crosses the edges as in <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, looks at every
 edge. A convex polygon is a fan of triangles around any one corner, and
 the wedges of the fan are sorted by angle, so a binary search finds the

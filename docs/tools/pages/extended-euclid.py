@@ -2,10 +2,14 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the extended Euclidean algorithm, which finds the
-greatest common divisor $g$ of two integers $a$ and $b$ together with
-integers $x$ and $y$ such that $ax + by = g$, and what it is mostly used
-for: inverses modulo $m$. Euclid's algorithm needs $O(\log \min(a, b))$
+<p>A shop takes only coins of $5$ and $8$, and gives change in them too.
+Can you pay exactly $1$? Yes: hand over five coins of $5$ and get three
+coins of $8$ back, $25 - 24 = 1$. With coins of $6$ and $10$ you can't,
+whatever you do, because every sum is even.</p>
+<p>The extended Euclidean algorithm says what the smallest amount is and
+which coins to use. It finds the greatest common divisor $g$ of two
+integers $a$ and $b$ together with integers $x$ and $y$ such that
+$ax + by = g$. Its main use is finding inverses modulo $m$. Euclid's algorithm needs $O(\log \min(a, b))$
 divisions, and keeping track of the coefficients costs nothing more.
 Modular inverses are how RSA computes its private key, and they are the
 step that solves a system of congruences, as
@@ -24,6 +28,11 @@ y_i$, starting from $a = a \cdot 1 + b \cdot 0$ and $b = a \cdot 0 + b
 equation true, $x_{i+1} = x_{i-1} - q_i x_i$ and likewise for $y$, so the
 row of the gcd comes with its coefficients:</p>
 <img src="img/steps.svg" alt="a table of remainders 240, 46, 10, 6, 4, 2, 0 with quotients and coefficients; the row of 2 shows 240 times -9 plus 46 times 47" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Follow the first rows. $240 = 5 \cdot 46 + 10$, so
+$10 = 240 - 5 \cdot 46$. Next, $46 = 4 \cdot 10 + 6$, so
+$6 = 46 - 4 \cdot 10$. Put in what $10$ is, and
+$6 = -4 \cdot 240 + 21 \cdot 46$. Every remainder is rewritten in terms of
+$240$ and $46$, down to $2 = -9 \cdot 240 + 47 \cdot 46$.</p>
 <p>The number of steps is at most about $\log_\varphi \min(a, b)$, with
 the golden ratio $\varphi \approx 1.618$: Lamé's theorem, whose worst
 case is two consecutive Fibonacci numbers, where every quotient is $1$.

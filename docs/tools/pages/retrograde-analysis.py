@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes retrograde analysis: solving a game completely by
+<p>There is a pile of stones. Two players take one or two in turn, and
+whoever can't move loses. Do you want to start with $7$ stones? Begin at the
+end. With $0$ you have lost. With $1$ or $2$ you take them all and win. With
+$3$ you must leave $1$ or $2$, so you lose. In the same way $6$ loses, and so
+with $7$ you take one and win.</p>
+<p>That is retrograde analysis: solving a game completely by
 working backwards from the positions where it ends. Forward search, like
 minimax or <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a>, starts at the current position and looks ahead as far as
 it can afford; retrograde analysis labels <em>every</em> position as won,
@@ -13,7 +18,8 @@ first chess endgames by computer in 1970, and Thompson's tables in the
 Endgame tablebases built this way now cover every chess position with up
 to seven pieces; the same method solved checkers in 2007, and solves any
 game whose positions fit in memory: puzzles, board games, the endgames of
-others. I like it because perfect play falls out of a single
+others.</p>
+<p>I like it because perfect play falls out of a single
 breadth-first search, run backwards.</p>
 
 <h3 id="labelling-backwards">Labelling Backwards</h3>
@@ -28,11 +34,14 @@ more than the deepest of those WINs, the longest resistance.</li>
 <li>Positions never labelled are DRAWs: neither side can force a result, as
 when play can repeat forever or ends in stalemate.</li>
 </ul>
+<p>So one good move is enough to win, but to lose, all of your moves must be
+bad.</p>
 <p>Breadth-first search over the reversed moves does this level by level.
 Each newly labelled position is examined once, from its predecessors: a
 LOSS makes each predecessor a WIN; a WIN decrements a counter of the
 predecessor's unresolved moves, and when the counter reaches zero the
-predecessor is a LOSS. Total time is linear in the number of positions
+predecessor is a LOSS.</p>
+<p>Total time is linear in the number of positions
 and moves, and cycles in the game graph need no special care: positions on
 a cycle that nobody can escape profitably are simply never labelled.</p>
 

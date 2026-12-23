@@ -2,18 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes half-plane intersection: given $n$ constraints of
+<p>A guard is to stand in a gallery with crooked walls. Is there a spot
+from which every wall can be seen? Each wall makes one demand: stand on my
+inner side. The spots that meet all the demands form a region, and it may
+be empty.</p>
+<p>Finding it is half-plane intersection: given $n$ constraints of
 the form "the point lies on the left of this directed line", find the
 region that satisfies all of them. It is always convex, possibly empty or
-unbounded, and the sort-and-deque algorithm finds it in $O(n \log n)$.
-Linear programming in two variables is the special case where you then
+unbounded, and the sort-and-deque algorithm finds it in $O(n \log n)$.</p>
+<p>Linear programming in two variables is the special case where you then
 pick the best corner; the <em>kernel</em> of a polygon, the set of points
 from which a guard sees every wall, is the intersection of the
 half-planes of its edges; robot motion planning, the feasible positions
 of a moving object and Voronoi cells (each the intersection of $n - 1$
-half-planes) are others. Shamos and Hoey described the problem in 1976,
+half-planes) are others.</p>
+<p>Shamos and Hoey described the problem in 1976,
 with a divide and conquer solution; the sort-and-deque version here is
-the one usually written in practice. I like it because a region nobody describes directly falls out of
+the one usually written in practice.</p>
+<p>I like it because a region nobody describes directly falls out of
 checking corners at the two ends of a list.</p>
 
 <h3 id="sorting-by-angle">Sorting by Angle</h3>
@@ -33,6 +39,10 @@ and the other way round, which one final pass at each end fixes. The
 corners between consecutive lines of the deque are the vertices of the
 region. Each line is pushed and popped at most once, so the scan is
 $O(n)$ after the $O(n \log n)$ sort.</p>
+<p>Say the deque ends with the rules $y \ge 0$ and $x \le 4$, which meet
+at $(4, 0)$. Now $x + y \le 3$ arrives. The corner breaks it, since
+$4 + 0 > 3$, so $x \le 4$ is dropped. Nothing is lost: with $y \ge 0$ and
+$x + y \le 3$, $x$ can't be more than $3$ anyway.</p>
 <img src="img/regions.svg" alt="left: seven lines with ticks on their excluded sides and the convex seven-sided region inside all of them; right: a six-pointed star polygon with its kernel, the twelve-sided convex region at its centre from which every wall is visible" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="unbounded-and-empty">Unbounded and Empty Regions</h3>

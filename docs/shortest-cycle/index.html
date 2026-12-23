@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to find the shortest cycle of an
-undirected, unweighted graph, its <em>girth</em>, with a breadth-first
-search from every vertex. Each search takes $O(V + E)$, so the whole
+<p>Go for a walk and come home without using any road twice. How short
+can such a round trip be, if you may live wherever you like?</p>
+<p>That's the shortest cycle of an undirected, unweighted graph, its
+<em>girth</em>. A breadth-first search from every vertex finds it.
+Each search takes $O(V + E)$, so the whole
 algorithm is $O(VE)$, against the exponential number of cycles a
 graph can have. Itai and Rodeh studied the problem in 1978. Girth
 measures how tree-like a network is locally, and short cycles matter in
@@ -45,7 +38,7 @@ because a single BFS can overestimate, yet the minimum over all
 starting points is exact.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A breadth-first search from a vertex explores the graph in rings of equal distance. The first edge that links two parts of the search that are already explored closes a cycle back through the start. From a start that lies on a shortest cycle, that first cycle is the shortest one, so trying every start finds it.</p>
+<p data-cue="0">A breadth-first search from a vertex explores the graph in rings of equal distance. An edge that links two parts already explored closes a cycle. From a start on a shortest cycle, the search runs round it both ways, and the two arms meet on the far side after exactly its length. So try every start and keep the smallest cycle found.</p>
 
 <h3 id="one-search">One Search</h3>
 <p>Run a BFS from $s$. A non-tree edge $(u, v)$ between two visited
@@ -62,13 +55,17 @@ degree $3$, and its girth is $5$: no triangles or squares at all.</p>
 <h3 id="why-every-start">Why Every Start</h3>
 <p>From one start, the value $\text{dist}(u) + \text{dist}(v) + 1$ can
 exceed the cycle it actually closes, when the two tree paths share a
-tail; and the shortest cycle may not show up as the first closing edge.
-But for a start $s$ <em>on</em> a shortest cycle $C$ of length $g$, the
-search reaches the vertex or edge opposite $s$ on $C$ at distance about
-$g / 2$ from both sides, and the first closing edge found has
-$\text{dist}(u) + \text{dist}(v) + 1 = g$ exactly. Every value found is
-at least the length of some real cycle, so the minimum over all
-starts is the girth.</p>
+tail. It's as if you walked down your own street, once round the block
+and back up the street, and counted the street twice.</p>
+<p>But take a start $s$ <em>on</em> a shortest cycle $C$ of length $g$.
+The search runs round $C$ in both directions, and there is no shortcut,
+or $C$ would not be shortest. The two arms meet opposite $s$, and the
+edge that joins them has $\text{dist}(u) + \text{dist}(v) + 1 = g$
+exactly. It need not be the first closing edge that is found, because
+another one may give $g + 1$ a moment earlier. So the search keeps the
+smallest value. No value is ever too small, since each is at least the
+length of some real cycle, and the minimum over all starts is the
+girth.</p>
 <p>A search can stop as soon as the level being expanded is too deep to
 improve on the best cycle so far, which cuts most searches short. The
 demo's code agrees with removing each edge in turn and measuring the
@@ -203,6 +200,15 @@ function scExample(s) { document.getElementById('scedges').value = s; scRun(); }
 scRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Search in rings from every start. Where two arms meet, there's a cycle.</p>
+<details class="recall"><summary>A search from a vertex that lies on no cycle reports $9$. Is there a cycle of length $9$?</summary>
+<p>Not necessarily. The way from the start to the cycle has been counted twice, so the real cycle is shorter.</p></details>
+<details class="recall"><summary>Why can the result never be smaller than the girth?</summary>
+<p>Each value is the length of a closed walk that contains a real cycle, so it is at least as long as that cycle.</p></details>
+<details class="recall"><summary>When can a search stop early?</summary>
+<p>When twice the current distance plus one is no better than the best cycle so far. Everything found from there on would be at least as long.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

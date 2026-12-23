@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the convex hull trick, which speeds up dynamic
+<p>One taxi firm charges $5$ to get in and $1$ per kilometre, another $2$
+to get in and $2$ per kilometre. Up to $3$ kilometres you take the
+second, beyond that the first. With a hundred firms, most are never the
+cheapest at any distance, and the others take turns as the ride gets
+longer.</p>
+<p>The convex hull trick uses this to speed up dynamic
 programs whose transition picks the best of many linear functions:
 $$dp[i] = \min_{j < i} \big( m_j \cdot x_i + c_j \big),$$
 where $m_j$ and $c_j$ depend only on $j$ and $x_i$ only on $i$. Done
@@ -36,6 +41,10 @@ slope from left to right. Some lines never appear at all, and they can be
 thrown away. The name comes from duality: a line $y = mx + c$ is the point
 $(m, c)$, and the lines on the envelope are the points on the lower hull.</p>
 <img src="img/envelope.svg" alt="eight lines; the five on the lower envelope form a concave broken line in blue, three dashed ones are never the lowest, and a vertical query line meets the envelope at one point" style="display: block; width: 60%; margin: 2em auto;"/>
+<p>Take the lines $2x$, $x + 4$ and $6$. The first and the last meet at
+$x = 3$, at height $6$, and the middle one is at $7$ there. To the left of
+that point $2x$ is lower than the middle line, and to the right $6$ is. So
+the middle line is never the lowest.</p>
 <p>When the lines arrive with decreasing slopes, as they do for the frog
 since $h_j$ grows, the envelope is a stack. A new line enters at the
 right end, and the line before it becomes useless if the new line and

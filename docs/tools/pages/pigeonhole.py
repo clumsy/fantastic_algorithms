@@ -2,15 +2,22 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>In London there are two people with exactly the same number of hairs on their heads. How
+can one know that without counting? Nobody has more than a few hundred thousand hairs, and
+London has nine million people. There are not enough numbers for everyone to have their
+own.</p>
 <p>This post describes the pigeonhole principle, "if $n + 1$ items go into
 $n$ boxes, some box gets two", and its probabilistic version, the
 birthday paradox: random items start colliding after only about
-$\sqrt{n}$ of them. Dirichlet used the first in 1834 and called it the
+$\sqrt{n}$ of them.</p>
+<p>Dirichlet used the first in 1834 and called it the
 drawer principle. Richard von Mises posed the birthday problem in 1939.
 The principle tells you a repeat exists; an algorithm finds it, often in
-linear time. <a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>
+linear time.</p>
+<p><a href="../cycle-detection/index.html">Floyd's and Brent's Cycle Detection</a>
 rests on the first, since a function on a finite set must eventually
-revisit a value, and <a href="../pollard-rho/index.html">Pollard's Rho</a> rests on the second. In <a href="../top-trading-cycles/index.html">Top Trading Cycles</a> it guarantees that a cycle of trades always exists. I
+revisit a value, and <a href="../pollard-rho/index.html">Pollard's Rho</a> rests on the second. In <a href="../top-trading-cycles/index.html">Top Trading Cycles</a> it guarantees that a cycle of trades always exists.</p>
+<p>I
 like both because an argument that only counts can still point straight
 at the answer.</p>
 
@@ -26,7 +33,8 @@ each remainder finds it in one pass:</p>
 $n$ values from a start $x$ must repeat within $n$ steps. The values
 $x, f(x), f(f(x)), \ldots$ are $n + 1$ draws from $n$ possibilities, and
 once one value repeats, the walk cycles forever. That is the rho shape:
-a tail into a loop. It also says why no lossless compressor can shorten
+a tail into a loop.</p>
+<p>It also says why no lossless compressor can shorten
 every file. There are $2^m$ files of $m$ bits but only $2^m - 1$ shorter
 ones, so two would have to share a compressed form. Every compressor,
 <a href="../huffman-coding/index.html">Huffman Coding</a> included,
@@ -36,7 +44,8 @@ makes some inputs longer.</p>
 <p>If $k$ items land in $n$ boxes at random, all are in different boxes
 with probability
 $$\left(1 - \tfrac{1}{n}\right)\left(1 - \tfrac{2}{n}\right)\cdots\left(1 - \tfrac{k-1}{n}\right) \approx e^{-k(k-1)/2n},$$
-because the $i$-th item must miss the $i - 1$ boxes already used. The
+because the $i$-th item must miss the $i - 1$ boxes already used.</p>
+<p>The
 approximation is $1 - x \approx e^{-x}$ for each factor, which turns the
 product into $e^{-(1 + 2 + \dots + (k - 1))/n}$, and $1 + 2 + \dots + (k - 1) =
 k(k-1)/2$. Setting that equal to $\frac12$ gives $k^2 \approx 2 n \ln 2$, so a
@@ -58,7 +67,8 @@ without storing the walk.</p>
 <p>To find a collision of a hash truncated to $b$ bits, hash $0, 1, 2,
 \ldots$ and keep a table from hash to input until an output repeats.
 After about $\sqrt{\pi 2^b / 2}$ inputs, $82{,}000$ for $32$ bits, it
-does. The table costs memory proportional to the number of inputs. The
+does.</p>
+<p>The table costs memory proportional to the number of inputs. The
 rho method needs almost none: iterate $x \mapsto h(x)$ and detect the
 cycle, whose entry point is two different inputs with the same hash. The
 demo uses the table, which is simpler, and reports how many draws each

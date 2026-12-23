@@ -2,13 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Ask $20$ random people how long they slept last night, and sort the answers. Somewhere between
+the $6$th and the $15$th lies the median of the whole country, and you will be right $96$ times
+out of $100$. You don't need to know anything about sleep. It is the same calculation as with
+$20$ coins.</p>
 <p>This post describes confidence intervals that come from counting, with no assumption about the shape of the data:
 two sorted sample values that bracket the true median, or any quantile, with a known probability; the "rule of
 three" for an event never seen in $n$ trials; and, for a proportion, Edwin Wilson's interval of 1927 and the exact one
-of Charles Clopper and Egon Pearson from 1934, which fix the textbook interval where it fails worst. All of them rest
+of Charles Clopper and Egon Pearson from 1934, which fix the textbook interval where it fails worst.</p>
+<p>All of them rest
 on the binomial distribution: how many of $n$ independent trials succeed. They answer questions such as "how slow is
 the median request?", "how likely is a failure we have not seen in $3{,}000$ tests?" and "what share of users
-clicked?", and they are exact or close to it even for small samples. I like them because the hardest-looking cases,
+clicked?", and they are exact or close to it even for small samples.</p>
+<p>I like them because the hardest-looking cases,
 an unknown distribution and zero observed events, turn out to be the easiest.</p>
 
 <h3 id="quantiles-from-order-statistics">Quantiles from Order Statistics</h3>
@@ -39,7 +45,8 @@ bounds the crash rate by $1$ in $1{,}000$. Hanley and Lippman-Hand made it popul
 wrong: with $x = 0$ the interval is $[0, 0]$, certainty from no information. Wilson instead keeps the unknown $p$ in
 the standard error and solves $|\hat p - p| \le z \sqrt{p (1 - p) / n}$ for $p$, a quadratic whose two roots are
 $$\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \tag{3}$$
-with $z = 1.96$ for $95\%$. For $0$ of $20$, (3) gives $[0, 0.161]$. Clopper and Pearson invert the exact binomial
+with $z = 1.96$ for $95\%$. For $0$ of $20$, (3) gives $[0, 0.161]$.</p>
+<p>Clopper and Pearson invert the exact binomial
 test: the lower end is the $p$ at which $P(X \ge x) = 2.5\%$, the upper the $p$ at which $P(X \le x) = 2.5\%$, so its
 coverage is never below $95\%$, at the price of being wider; for $0$ of $20$ it is $[0, 0.168]$. Coverage can be
 computed exactly, summing the binomial probabilities of the $x$ whose interval contains $p$:</p>

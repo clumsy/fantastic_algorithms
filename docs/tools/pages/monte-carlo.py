@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>How much of a map is water? Close your eyes and throw $100$ darts at it.
+If $30$ land in water, it is about $30\%$, give or take $5\%$. With
+$10{,}000$ darts it is give or take half a percent. A hundred times the work
+for ten times the precision: that is the whole law.</p>
 <p>This post describes Monte Carlo estimation: computing an average, an
 integral or a probability by sampling at random and taking the mean. The
 law of large numbers says the mean converges to the true value, and the
 central limit theorem says how fast. The error is about $\sigma / \sqrt{n}$
 for $n$ samples, whatever the dimension, so each extra decimal digit
-costs a hundred times more samples. Stanislaw Ulam and John von Neumann
+costs a hundred times more samples.</p>
+<p>Stanislaw Ulam and John von Neumann
 named the method in 1946 at Los Alamos, after the casino, and Nicholas
-Metropolis and Ulam published it in 1949. Many posts on this site
+Metropolis and Ulam published it in 1949.</p>
+<p>Many posts on this site
 estimate something this way and quote its error. The <a href="../minhash/index.html">MinHash and LSH</a> estimate of a Jaccard
 similarity has standard deviation $\sqrt{J(1 - J)/k}$, a
 <a href="../hyperloglog/index.html">HyperLogLog</a>'s error is
@@ -20,10 +26,12 @@ for the error tells you in advance how much work an answer will cost.</p>
 <h3 id="the-mean-and-its-error">The Mean and Its Error</h3>
 <p>To estimate $\mu = E[f(X)]$, draw $X_1, \ldots, X_n$ independently and
 take $\bar f = \frac1n \sum f(X_i)$. It is <em>unbiased</em>: its
-expectation is $\mu$. Variances of independent terms add, so
+expectation is $\mu$.</p>
+<p>Variances of independent terms add, so
 $\text{Var}(\sum f(X_i)) = n\sigma^2$ and $\text{Var}(\bar f) = \sigma^2 / n$.
 The spread of the estimate, its <em>standard error</em>, is
-$\sigma / \sqrt n$. The central limit theorem adds that for large $n$ the
+$\sigma / \sqrt n$.</p>
+<p>The central limit theorem adds that for large $n$ the
 error is close to normally distributed. So
 $\bar f \pm 1.96\, s / \sqrt n$, with $s$ the sample standard deviation,
 is a $95\%$ confidence interval: it contains $\mu$ in $95\%$ of runs.

@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the AMS "tug of war" sketch and its descendant,
-the Count Sketch. Both summarise a stream in a small table of counters
+<p>A hundred people grab a rope, and each pulls left or right as a coin
+decides. Most of the pulling cancels, and the rope feels the strength of
+about ten people, not of a hundred. If your own team always pulls the
+same way, you can still feel it through the noise.</p>
+<p>The AMS "tug of war" sketch and its descendant, the Count Sketch,
+count like that. Both summarise a stream in a small table of counters
 to which every item adds a random sign, plus or minus one. The AMS
 sketch estimates the sum of squared frequencies, a measure of how
 skewed a stream is, and Count Sketch estimates the count of any single
@@ -14,7 +18,12 @@ of it because random signs make collisions cancel instead of pile
 up.</p>
 
 <h3 id="random-signs">Random Signs</h3>
-<p>Give every item $x$ a random sign $s(x) = \pm 1$ and keep one
+<p>Say kiwi appears $4$ times, apple $6$ times and fig $3$ times, and
+all three share one counter. Kiwi's own $4$ always count in full. Apple
+and fig are added or taken away at random, so the reading for kiwi is
+$4 \pm 6 \pm 3$: that's $13$, $7$, $1$ or $-5$, each equally likely. A
+single reading can be far off, but their average is exactly $4$.</p>
+<p>In general, give every item $x$ a random sign $s(x) = \pm 1$ and keep one
 counter $Z = \sum_x s(x) f_x$, where $f_x$ is the count of $x$. Then
 $s(x) Z = f_x + \sum_{y \neq x} s(x) s(y) f_y$, and each term of the
 sum is equally likely to be positive or negative, so on average

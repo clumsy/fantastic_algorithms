@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,6 +25,9 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>A public key for classic Diffie-Hellman takes $768$ hexadecimal digits,
+about ten lines. One for X25519 takes $64$, a single line, and is just as hard to
+break. The trick is to replace the numbers by points on a curve.</p>
 <p>This post describes X25519, Diffie-Hellman key exchange on the
 elliptic curve Curve25519, which Daniel J. Bernstein designed in 2006 and
 RFC 7748 standardised in 2016. It does the same job as
@@ -41,7 +35,8 @@ RFC 7748 standardised in 2016. It does the same job as
 the group of points of an elliptic curve, where no sub-exponential attack
 is known, so $32$-byte keys give about the security of $3072$-bit
 classic keys. It is the default key exchange of TLS 1.3, SSH, Signal,
-WireGuard and many others. I like it because the curve was designed so
+WireGuard and many others.</p>
+<p>I like it because the curve was designed so
 that the simplest way to implement it is also the safe one: one formula
 for every key bit, no special cases, no check of the received point
 needed. The code here is for learning only: its BigInt arithmetic takes
@@ -76,7 +71,12 @@ $R_1 = [m + 1]P$, whose difference is always $P$, and reads the scalar
 from its top bit down: for a $0$ bit it sets $(R_0, R_1) \to ([2]R_0,\ R_0 + R_1)$,
 for a $1$ bit $(R_0 + R_1,\ [2]R_1)$. Each step is one doubling and one
 addition whatever the bit, and a conditional swap chooses which is which,
-so a careful implementation runs in the same time for every key. Working
+so a careful implementation runs in the same time for every key.</p>
+<p>Take the scalar $6$, which is $110$ in binary. The pair starts at
+$(O, P)$. The first $1$ makes it $(P, [2]P)$, the second $1$ makes it
+$([3]P, [4]P)$, and the $0$ makes it $([6]P, [7]P)$. The left one is the
+answer.</p>
+<p>Working
 in projective coordinates $(X : Z)$ avoids division until a single
 inversion at the end, by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a^{p-1} \equiv 1 \pmod p \quad \text{for a prime } p \nmid a" data-aka="Fermat&#x27;s theorem">Fermat's little theorem</span>.</p>
 <p>The rest of X25519's design serves the same goal. Clamping the secret,
@@ -197,6 +197,15 @@ function ecVector() {
 ecNew(); ecVector();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Hop along the curve a secret number of times. Everyone sees where you land, and nobody can count the hops.</p>
+<details class="recall"><summary>How can you do $2^{252}$ hops when nobody can count them?</summary>
+<p>You don't hop one by one. You double: $P$, $[2]P$, $[4]P$ and so on, about $255$ steps. The way back has no such shortcut.</p></details>
+<details class="recall"><summary>Why does the ladder always do both a doubling and an addition?</summary>
+<p>If a $0$ bit took less work than a $1$ bit, the running time would give away the key. This way every bit looks the same from outside.</p></details>
+<details class="recall"><summary>Why are $32$ bytes enough here, when the classic version needs $384$?</summary>
+<p>For numbers modulo a prime there are clever attacks that are much faster than trying. For these curves none is known, and the best attack takes about $2^{126}$ steps.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

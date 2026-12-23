@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,14 +25,20 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Will the sofa fit through the door? You turn it this way and that. Infinitely many
+positions are possible, but the narrowest is always one where a side of the sofa lies flat
+against the door frame. So you need to try only as many positions as the sofa has
+sides.</p>
 <p>This post describes rotating calipers on a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon: turn two parallel lines, or a rectangle, around the
 polygon, always touching it, and read off the narrowest strip that holds it, its width, and the bounding rectangle
 of least area or least perimeter. Each takes $O(h)$ time for a polygon of $h$ corners, after
 <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> reduces a set of points to its hull in
-$O(n \log n)$. Michael Shamos described the method in 1978 for the diameter, which that post computes, and Godfried
+$O(n \log n)$.</p>
+<p>Michael Shamos described the method in 1978 for the diameter, which that post computes, and Godfried
 Toussaint named it in 1983 and showed how many problems it solves. The smallest box around a part decides how it is
 packed or cut, the width of a shape is the narrowest gap it fits through, and collision checks often start with
-an oriented bounding rectangle. I like it because a continuous rotation, which seems to need infinitely many
+an oriented bounding rectangle.</p>
+<p>I like it because a continuous rotation, which seems to need infinitely many
 positions, comes down to one position per edge.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -53,7 +50,8 @@ polygon at a single corner each, the distance between them changes smoothly with
 $d(\theta) = |q - p| \cdot |\sin(\theta - \phi)|$ for the two touching corners $p$ and $q$ and the direction $\phi$
 from one to the other. That is a concave function of $\theta$ on the interval in which the same two corners touch,
 so its minimum over the interval is at an end, where one of the lines lies along an edge. The width is therefore
-the smallest, over the edges, of the distance from the edge to the corner farthest from it. Freeman and Shapira
+the smallest, over the edges, of the distance from the edge to the corner farthest from it.</p>
+<p>Freeman and Shapira
 showed in 1975 that the least-area bounding rectangle also has a side along an edge, and the same holds for the
 least perimeter. So every edge needs only three numbers: the corner farthest from its line, and the corners
 farthest forward and backward along it.</p>
@@ -63,7 +61,8 @@ farthest forward and backward along it.</p>
 <p>For the edge from corner $a_i$ to $a_{i+1}$, with direction $e = a_{i+1} - a_i$, the distance of a corner $p$
 from the edge's line is $e \times (p - a_i) / |e|$, and its position along the edge is $e \cdot (p - a_i) / |e|$.
 As $i$ goes round the polygon, $e$ turns steadily one way, and the corner that maximises each of these moves round
-the polygon the same way: it never has to go back. So keep three pointers, the top corner and the rightmost and
+the polygon the same way: it never has to go back.</p>
+<p>So keep three pointers, the top corner and the rightmost and
 leftmost corners along the edge, and for each edge advance each pointer while the next corner does better. Each
 pointer goes round the polygon once, so all the edges together cost $O(h)$, and each edge gives a strip as wide
 as the top corner's height, and a rectangle of that height times the spread between the leftmost and rightmost
@@ -214,6 +213,15 @@ function rcRandom() { rcP = Array.from({ length: 12 }, () => [30 + Math.round(Ma
 rcDraw();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The best position always lies flat against a side. Go round once, and let the pointers come along.</p>
+<details class="recall"><summary>Why is the narrowest gap never reached while both rulers touch only a corner?</summary>
+<p>Then you could turn a little, one way or the other, and it would get narrower. That ends only when a side lies flat.</p></details>
+<details class="recall"><summary>Why does it take linear time, although every side needs its furthest corner?</summary>
+<p>When you go to the next side, the furthest corner only moves forwards. Over the whole round it goes round once as well.</p></details>
+<details class="recall"><summary>Is the box along the axes the smallest one?</summary>
+<p>Often not. For a square that stands on its corner it is twice as large as it needs to be.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

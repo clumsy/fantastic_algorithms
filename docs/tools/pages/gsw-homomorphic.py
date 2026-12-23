@@ -2,12 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A jeweller doesn't trust her workers. So she locks the gold in a glass box
+with a pair of gloves built into it. They can bend it and polish it, but they
+can't take it out. When they have finished, she unlocks the box. Can one do this
+with numbers? You hand them over locked, somebody calculates with them, and only
+you can read the result.</p>
 <p>This post describes the GSW scheme of Gentry, Sahai and Waters (2013), which multiplies encrypted bits as well
 as adding them. <a href="../learning-with-errors/index.html">Learning with Errors and Homomorphic Encryption</a> could only add, and
 <a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a> likewise: with both operations a ciphertext can go through any Boolean
-circuit, so a server can run any program on data it cannot read. GSW is the simplest scheme in which that works, and
+circuit, so a server can run any program on data it cannot read.</p>
+<p>GSW is the simplest scheme in which that works, and
 its descendants, FHEW and TFHE, evaluate a single encrypted gate in milliseconds and are used to sort, search and
-run small neural networks on encrypted inputs. I like it because the multiplication is nothing more than writing
+run small neural networks on encrypted inputs.</p>
+<p>I like it because the multiplication is nothing more than writing
 one ciphertext in binary and multiplying matrices, and the reason it works fits in two lines.</p>
 
 <h3 id="ciphertexts-are-matrices">Ciphertexts Are Matrices</h3>
@@ -22,7 +29,11 @@ $C$'s entries. Then $G^{-1}(C)\, G = C$, and $G^{-1}(C)$ has entries $0$ and $1$
 
 <h3 id="multiplying">Multiplying</h3>
 <p>Here $G^{-1}(C)$ writes every entry of $C$ in binary, a matrix of $0$s and $1$s with $G^{-1}(C)\, G = C$:
-multiplying the bits back by the powers of two in $G$ rebuilds the entries. Define
+multiplying the bits back by the powers of two in $G$ rebuilds the entries.</p>
+<p>Why in binary? Multiply a noisy number by $13$, and its error grows $13$ times. But if you also have noisy
+copies of its double, its fourfold and its eightfold, you add three of them, because $13 = 8 + 4 + 1$. The error
+is then only that of three numbers.</p>
+<p>Define
 $C_1 \boxtimes C_2 = G^{-1}(C_1)\, C_2$. Using the definition of a ciphertext for $C_2$, then
 $G^{-1}(C_1) G = C_1$, then the definition for $C_1$:
 $$G^{-1}(C_1) C_2 v = G^{-1}(C_1)(\mu_2 G v + e_2) = \mu_2 C_1 v + G^{-1}(C_1) e_2 = \mu_1 \mu_2\, G v + \mu_2 e_1 + G^{-1}(C_1) e_2,$$

@@ -2,19 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Newton's method for solving $f(x) = 0$. Replace the
+<p>What is the square root of $2$? Guess $1.5$. Since $2/1.5 = 1.333$ is
+different, the truth lies in between, so take the middle, $1.4167$. Do it
+again and you get $1.414216$, with six digits right. Once more, and it is
+twelve.</p>
+<p>This is Newton's method for solving $f(x) = 0$. Replace the
 curve by its tangent line at the current guess, and jump to where the tangent
 crosses zero:
 $$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}. \tag{1}$$
 Near a simple root the number of correct digits roughly doubles with each step,
-so five or six steps take a rough guess to full double precision.
+so five or six steps take a rough guess to full double precision.</p>
+<p>
 <a href="../binary-search/index.html">Binary Search on a Predicate</a> gains one bit per step and
 needs about $50$. Newton's method computes square roots and reciprocals in hardware and big-number
 libraries. It polishes the guess in <a href="../fast-inverse-sqrt/index.html">Fast Inverse Square Root</a>, finds
 the points of <a href="../gaussian-quadrature/index.html">Gaussian Quadrature</a>,
 and solves the nonlinear equations in physics simulations and optimisers. Newton
-described it in 1669 for polynomials, and Raphson gave the iterative form in 1690.
-I like it because one picture of a tangent line explains both why it is so fast and
+described it in 1669 for polynomials, and Raphson gave the iterative form in 1690.</p>
+<p>I like it because one picture of a tangent line explains both why it is so fast and
 why it sometimes goes wildly wrong.</p>
 
 <h3 id="digits-double">The Digits Double</h3>

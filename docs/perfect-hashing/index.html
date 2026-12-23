@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes minimal perfect hashing: for a fixed set of $n$
-keys, a function that maps them to $0 \ldots n-1$ with no collisions at
-all, built so that the function itself takes only a few bits per key
-and never stores the keys. It's what lets a search engine or a genome
-index map a billion strings to array slots using about $3$ bits each.
+<p>You have a billion strings that never change, and a number to keep
+for each. Can every string get an array slot of its own, with no two
+sharing and none left empty, without storing the strings? Yes, for
+about $3$ bits per string. Search engines and genome indexes rely on
+it.</p>
+<p>This is minimal perfect hashing: for a fixed set of $n$ keys, a
+function that maps them to $0 \ldots n-1$ with no collisions at all.
 The method here is BBHash's, which I'm fond of because it's a cascade
 of ordinary bit arrays, each one catching whatever the previous one
 couldn't.</p>
@@ -59,6 +52,10 @@ e \approx 1.44$ bits per key. Storing the keys themselves would cost
 far more.</p>
 
 <h3 id="levels">Levels</h3>
+<p>Picture a room full of chairs. Everybody runs to a random one.
+Whoever has a chair to themselves stays. Wherever two or more ended up
+on the same chair, all of them get up and try again in the next,
+smaller room.</p>
 <p>Hash all $n$ keys into a bit array of $\gamma n$ positions, using
 the level's own hash function. Some positions receive exactly one key;
 set those bits to $1$. Those keys are <em>settled</em>. Positions hit
@@ -218,6 +215,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Land alone and you stay. Your number is how many settled seats come before yours.</p>
+<details class="recall"><summary>Two keys hit the same position. Why do both move on, and not just one of them?</summary>
+<p>The structure stores one bit per position and no keys. If one of them stayed, a lookup of the other would find that bit set and return the same index.</p></details>
+<details class="recall"><summary>What does the function return for a key that isn't in the set?</summary>
+<p>Usually the index of some other key. It never stored the keys, so it can't tell. If that matters, keep a fingerprint next to the data and compare.</p></details>
+<details class="recall"><summary>What do you gain from a larger $\gamma$, and what does it cost?</summary>
+<p>More keys land alone at each level, so there are fewer levels to build and to search. The cost is space: about $3.3$ bits per key at $\gamma = 2$, against about $3$ at $\gamma = 1$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,17 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A boss splits a job into smaller ones and hands them down. Each helper
+does the same, and so on to the very bottom. Who does most of the work? The
+boss, the people at the bottom, or every level equally? There are only these
+three answers, and you can tell which one it is by comparing two
+numbers.</p>
 <p>This post describes how to solve the recurrences that divide and
 conquer produces. An algorithm splits a problem of size $n$ into $a$
 subproblems of size $n/b$ and spends $f(n)$ on splitting and combining,
 so its time is $T(n) = a\,T(n/b) + f(n)$. The <em>master theorem</em>
-reads the answer off by comparing $f(n)$ with $n^{\log_b a}$. Jon
+reads the answer off by comparing $f(n)$ with $n^{\log_b a}$.</p>
+<p>Jon
 Bentley, Dorothea Haken and James Saxe stated it in this general form in
 1980, and the textbook by Cormen, Leiserson and Rivest made it standard
 as the "master method". Several posts here end with such a recurrence:
 <a href="../karatsuba/index.html">Karatsuba Multiplication</a>,
 <a href="../closest-pair/index.html">Closest Pair of Points</a>,
-<a href="../counting-inversions/index.html">Counting Inversions</a>, <a href="../fft/index.html">Fast Fourier Transform</a> and <a href="../van-emde-boas/index.html">van Emde Boas Trees</a>. I like it
+<a href="../counting-inversions/index.html">Counting Inversions</a>, <a href="../fft/index.html">Fast Fourier Transform</a> and <a href="../van-emde-boas/index.html">van Emde Boas Trees</a>.</p>
+<p>I like it
 because one picture of the recursion tree explains all three cases.</p>
 
 <h3 id="the-recursion-tree">The Recursion Tree</h3>

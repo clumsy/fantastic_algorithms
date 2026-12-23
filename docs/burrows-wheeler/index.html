@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Burrows-Wheeler transform, which rearranges
-the characters of a text so that equal characters cluster into long
-runs, and can be undone from the rearranged text alone. It compresses
+<p>Shuffle the letters of a book, and the book is lost. But there is one
+way of shuffling that puts equal letters next to each other in long runs,
+and that you can undo with nothing but the shuffled letters in your
+hand.</p>
+<p>This is the Burrows-Wheeler transform. It compresses
 nothing by itself; it makes the text easy for simple coders to
 compress. bzip2 is the transform followed by run-length and move-to-front
 steps and Huffman coding, and the same transform, kept in compressed form, is the
@@ -71,6 +64,11 @@ rows that end with it. This last-to-first map, LF, sends a row to the
 row of the rotation one step to the left. Starting from the row that
 begins with $\$$ and following LF reads the text backwards, one
 character per step, in $O(n)$ time.</p>
+<p>Try it on the figure. The row that begins with the sentinel ends with
+"a", so the text ends with "a". It is the first "a" of $L$, so go to the
+first "a" of $F$. That row ends with "n", the first one, so go to the
+first "n" of $F$. That row ends with "a", the second one. Go on like
+this, and you read a, n, a, n, a, b: banana backwards.</p>
 
 <h3 id="why-it-helps-compression">Why It Helps Compression</h3>
 <p data-cue="2">After the transform, move-to-front recoding replaces each character
@@ -182,6 +180,15 @@ function bwRun() {
 bwRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Sort by what comes after, and write down what came before.</p>
+<details class="recall"><summary>The first column has even longer runs than the last. Why not store that one?</summary>
+<p>It is just the letters in sorted order. It says how many there are of each, but not where they were, so the text can't be recovered from it.</p></details>
+<details class="recall"><summary>What is the sentinel for?</summary>
+<p>It marks the end of the text, so the way back has a place to start. Without it you would get the right circle of letters but not know where it begins.</p></details>
+<details class="recall"><summary>Why do equal letters end up side by side?</summary>
+<p>Rows that begin with the same words are neighbours after sorting, and the same words tend to have the same letter in front of them.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

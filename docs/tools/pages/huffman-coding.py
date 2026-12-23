@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Huffman coding, which gives every symbol a string
+<p>In Morse code an E is a single dot, while a Q takes four signs. Its
+designers knew that common letters should be short. But how short
+exactly, and is there a code that no other can beat?</p>
+<p>There is, and Huffman coding finds it. It gives every symbol a string
 of bits so that frequent symbols get short strings, no string is the
 start of another, and the total length of the encoded text is as small
 as any such code can make it. David Huffman found it in 1951 as a term
@@ -32,6 +35,10 @@ new root whose weight is their sum. After $n - 1$ merges one tree is
 left, and it is optimal. Each merge adds one bit to every symbol below
 it, at a cost of the merged weight, so the total cost is the sum of the
 weights of all the merges.</p>
+<p>In "abracadabra", $c$ and $d$ merge into a tree of weight $2$, then $b$
+and $r$ into one of $4$. Those two make $6$, and with the five $a$'s
+$11$. The merges add up to $2 + 4 + 6 + 11 = 23$ bits, the length of the
+encoded word.</p>
 <p>Two facts make the greedy rule safe. Some optimal tree has the two
 rarest symbols as sibling leaves at the bottom, since swapping a rarer
 symbol deeper can only lower the cost. And merging those two into one

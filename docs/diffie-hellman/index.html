@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,6 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You and a friend stand at opposite ends of a crowded room and can only
+shout. You want to agree on a secret number that nobody else in the room
+knows. It sounds impossible, and until 1976 nearly everybody thought it
+was.</p>
 <p>This post describes Diffie-Hellman key exchange: two parties who have
 never met, talking over a channel that anyone can read, end up sharing a
 secret number that the listeners cannot compute. Whitfield Diffie and
@@ -42,7 +37,8 @@ cryptography; Malcolm Williamson at GCHQ had found it a few years
 earlier, in secret. Every TLS connection, SSH session and Signal message
 today begins with a Diffie-Hellman exchange, usually in its
 elliptic-curve form, and the shared secret becomes the key for fast
-symmetric encryption. I like it because the whole protocol is two lines
+symmetric encryption.</p>
+<p>I like it because the whole protocol is two lines
 of arithmetic, and its security rests on the curious fact that
 exponentiation <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> a prime is easy to do and hard to undo. The code
 here is for learning: it is not constant-time and does not authenticate
@@ -84,7 +80,8 @@ the number of distinct powers it has, is a product of small primes, the
 Pohlig-Hellman method solves the logarithm one small prime at a time. So
 the standard choice is a <em>safe prime</em> $p = 2q + 1$ with $q$ also
 prime, and a $g$ whose order is $q$; the code finds such primes with <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> and uses the
-$2048$-bit prime of RFC 3526 for real-sized exchanges. A received value
+$2048$-bit prime of RFC 3526 for real-sized exchanges.</p>
+<p>A received value
 must also be checked: $0$, $1$ and $p - 1$ lie in tiny subgroups and
 would force the shared secret into a handful of values, so the code
 refuses anything that is not a member of the order-$q$ subgroup.</p>
@@ -94,7 +91,8 @@ $x = im + j$ with $m = \lceil\sqrt{q}\,\rceil$; store all baby steps $g^j$
 in a hash table, then walk the giant steps $h \cdot g^{-im}$ until one
 lands in the table. In the demo's tests it recovered secrets in safe-prime
 groups of $24$, $32$ and $40$ bits, taking about $1.3$ million steps for
-$40$ bits. For a $2048$-bit prime, $\sqrt{q}$ is around $2^{1023}$; the
+$40$ bits.</p>
+<p>For a $2048$-bit prime, $\sqrt{q}$ is around $2^{1023}$; the
 best attacks there, number field sieves, are much faster than that but
 still out of reach. Elliptic-curve groups have no known sieve, which is
 why $256$-bit curves match the security of $3072$-bit primes.</p>
@@ -232,6 +230,15 @@ function dhBreak() {
 dhRun(); dhBreak();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Each side raises what it hears to its own secret power. The order doesn't matter, so both arrive at the same number.</p>
+<details class="recall"><summary>Alice's secret is $3$, Bob's is $7$, and they use $g = 4$ and $p = 23$. How do both get $6$?</summary>
+<p>Alice hears $4^7 \bmod 23 = 8$ and computes $8^3 \bmod 23 = 6$. Bob hears $4^3 \bmod 23 = 18$ and computes $18^7 \bmod 23 = 6$. Both have $4^{21}$.</p></details>
+<details class="recall"><summary>Eve hears both numbers. Why can't she just multiply them?</summary>
+<p>$g^a \cdot g^b$ is $g^{a+b}$, and the secret is $g^{ab}$. To get that she needs one of the two exponents.</p></details>
+<details class="recall"><summary>What doesn't the exchange protect you from?</summary>
+<p>From talking to the wrong person. Someone in the middle can do one exchange with each of you and pass everything on. You need a signature, or a key you already know.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

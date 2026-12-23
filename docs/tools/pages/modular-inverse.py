@@ -2,20 +2,27 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to compute modular inverses: for $a$ and $m$
+<p>On a clock with $7$ hours, what is one divided by $3$? There are no
+fractions there, but there is a number that does the job: $5$, because
+$3 \cdot 5 = 15$ is $1$ on that clock. Multiplying by $5$ undoes
+multiplying by $3$.</p>
+<p>Such a number is a modular inverse: for $a$ and $m$
 with $\gcd(a, m) = 1$, the number $a^{-1}$ with $a \cdot a^{-1} \equiv 1
-\pmod m$, which makes division possible modulo $m$. One inverse costs a
+\pmod m$. It makes division possible modulo $m$. One inverse costs a
 run of the extended Euclidean algorithm, or a modular exponentiation
 when $m$ is prime, both $O(\log m)$ steps and both much slower than a
-multiplication. Montgomery's trick inverts $n$ numbers for the price of
+multiplication.</p>
+<p>Montgomery's trick inverts $n$ numbers for the price of
 <em>one</em> inversion and $3(n - 1)$ multiplications. Elliptic curve
 cryptography relies on it, since adding points needs a division
 modulo $p$, and so do batch signature checks and the many fractions of
-combinatorics modulo a prime. For all inverses of $1, \dots, n$ modulo a
+combinatorics modulo a prime.</p>
+<p>For all inverses of $1, \dots, n$ modulo a
 prime there is an even simpler linear recurrence, and inverse
 factorials give binomial coefficients in $O(1)$ each. Peter Montgomery
 described the trick in 1987, in his paper on speeding up factorisation
-with elliptic curves. I like it because it pays for one division and
+with elliptic curves.</p>
+<p>I like it because it pays for one division and
 gets the rest by multiplying.</p>
 
 <h3 id="one-inverse">One Inverse</h3>
@@ -52,6 +59,9 @@ $q r^{-1} + i^{-1} \equiv 0$. Moving $q r^{-1}$ across and writing $q$ and $r$ o
 $$i^{-1} \equiv -\left\lfloor \frac{p}{i} \right\rfloor \cdot (p \bmod i)^{-1} \pmod p,$$
 and $p \bmod i$ is smaller than $i$, so its inverse is already in the
 table. One multiplication per entry: all $n$ inverses in $O(n)$.</p>
+<p>Modulo $11$, take $i = 4$: $11 = 2 \cdot 4 + 3$. The inverse of $3$ is
+$4$, already known, so the inverse of $4$ is $-2 \cdot 4 = -8$, which is
+$3$. And indeed $4 \cdot 3 = 12$, which is $1$ modulo $11$.</p>
 <p>Binomial coefficients modulo a prime need $1 / k!$ instead. Compute
 $n!$, invert it once, and walk down with
 $1/(k - 1)! = k \cdot 1/k!$: another single inversion. Then

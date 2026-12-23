@@ -3,13 +3,19 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Knot fuses together into a net, each as long as the road it stands for,
+and light one knot. The fire runs along all of them at the same speed. The
+moment it reaches a knot is the length of the shortest way there. Dijkstra's
+algorithm works out this fire without watching it burn: it jumps from one
+knot that catches fire to the next.</p>
 <p>This post describes Dijkstra's algorithm, which finds the shortest
 paths from one vertex to all others in a graph whose edge weights are
 non-negative. With a binary heap it takes $O((V + E) \log V)$ time. Edsger
 Dijkstra designed it in 1956, he later said in about twenty minutes at a
 café in Amsterdam, to show off a new computer by finding routes between
 Dutch cities, and published it in 1959. Route planners, network routing
-protocols such as OSPF, and many other algorithms are built on it. I like
+protocols such as OSPF, and many other algorithms are built on it.</p>
+<p>I like
 it because it is <a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a>
 with the queue replaced by a priority queue, and the proof that this is
 enough takes three lines.</p>
@@ -42,7 +48,8 @@ distance is final.</p>
 restriction. With a negative edge, a vertex can be settled before a
 cheaper route to it through a farther vertex is found. With edges
 $s \to a$ of weight $2$, $s \to b$ of weight $3$ and $b \to a$ of weight $-2$,
-$a$ is settled at $2$ although $s, b, a$ costs $1$. The demo's code refuses
+$a$ is settled at $2$ although $s, b, a$ costs $1$.</p>
+<p>The demo's code refuses
 negative weights. Bellman-Ford handles them in $O(VE)$, and Johnson's
 algorithm reweights the edges so that Dijkstra's algorithm can run
 afterwards, as <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>
@@ -67,7 +74,8 @@ with <em>lazy deletion</em>: lowering $\text{dist}(v)$ just pushes a new
 entry $(\text{dist}(v), v)$. When an entry for an already settled vertex
 comes off the heap, it is stale and is skipped. The heap holds at most
 $E + 1$ entries, so each operation is $O(\log E) = O(\log V)$ and the total
-is $O((V + E) \log V)$. An indexed heap with a real decrease-key gives the
+is $O((V + E) \log V)$.</p>
+<p>An indexed heap with a real decrease-key gives the
 same bound with a smaller heap. A Fibonacci heap makes decrease-key
 $O(1)$ amortised, for $O(E + V \log V)$, but its constant factors rarely pay
 off. On a dense graph with $E$ close to $V^2$, the plain array version is

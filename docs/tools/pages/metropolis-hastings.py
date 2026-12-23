@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Metropolis-Hastings algorithm, which draws
+<p>You explore a mountain range at night and want to know where the high
+ground is. Your altimeter has a fault: every height it shows is
+multiplied by the same unknown factor. You can still tell that this spot
+is twice as high as the last one. That turns out to be enough.</p>
+<p>The Metropolis-Hastings algorithm draws
 samples from a probability distribution that you can only evaluate up to
 a constant factor. That is the usual situation in Bayesian statistics: the
 posterior is proportional to the prior times the likelihood, but the
@@ -25,6 +29,12 @@ $$\alpha(x, y) = \min\left(1, \frac{p(y)\, q(x \mid y)}{p(x)\, q(y \mid x)}\righ
 and otherwise stay at $x$ (and count $x$ again). For a symmetric
 proposal the $q$ terms cancel: moves uphill are always accepted, moves
 downhill with probability $p(y) / p(x)$.</p>
+<p>Take just two places, A of height $1$ and B of height $3$, and always
+propose the other one. From A the move is always accepted, from B one
+time in three. Suppose the walk is at B three times as often as at A. Then
+for every move from A to B there is one from B to A, since
+$3 \cdot \frac13 = 1$. So the shares stay as they are, and they are the
+ones we want: $\frac14$ and $\frac34$.</p>
 <p>Why the target comes out: in the long run the walk should be at $x$
 with probability $p(x)$, and then the probability flow from $x$ to $y$ is
 $p(x)\, q(y \mid x)\, \alpha(x, y)$. With the rule above it equals

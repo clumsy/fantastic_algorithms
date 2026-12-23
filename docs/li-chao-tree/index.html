@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,18 +25,25 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Li Chao tree, a structure that holds a set of
+<p>Phone companies offer price plans: so much a month and so much a minute.
+New plans keep coming out, in no particular order, and customers keep
+asking which one is cheapest for the minutes they use. You'd rather not
+go through all of them every time.</p>
+<p>A Li Chao tree holds a set of
 lines and answers "which line is lowest at $x$?" for integer $x$ in a
 range of $U$ values, with insertions and queries in any order, each in
 $O(\log U)$. It also takes segments, lines that exist only on part of the
-range, in $O(\log^2 U)$. <a href="../convex-hull-trick/index.html">Convex Hull Trick</a> keeps the
+range, in $O(\log^2 U)$.</p>
+<p><a href="../convex-hull-trick/index.html">Convex Hull Trick</a> keeps the
 lower envelope of the lines explicitly, which is simplest when the lines
 arrive sorted by slope; when they do not, the envelope needs a balanced
 tree with awkward deletions. The Li Chao tree avoids keeping the envelope
-at all. Dynamic programs with linear transitions use it, as do problems
+at all.</p>
+<p>Dynamic programs with linear transitions use it, as do problems
 about the upper or lower envelope of a set of segments. It is
 named after Li Chao, who described it for Chinese olympiad training,
-and it is mostly known in competitive programming. I
+and it is mostly known in competitive programming.</p>
+<p>I
 like it because each node only ever remembers one line, and the tree as
 a whole still knows the envelope.</p>
 
@@ -61,8 +59,14 @@ that is lower at $m$ stays. The other one, the loser, is higher at $m$,
 and since two lines cross at most once, it can be lower only on one side
 of $m$: the side where it is lower at the end of the range. If it is lower
 at neither end, it is useless in the whole range and is dropped.
-Otherwise it moves on to that child, and the same step repeats there.
-One insertion walks a single path down the tree, $O(\log U)$ nodes.</p>
+Otherwise it moves on to that child, and the same step repeats there.</p>
+<p>Say the range is $0$ to $8$, the root holds $y = 4$, and $y = x$
+arrives. At the midpoint both give $4$, a tie, so the old line stays. The
+new one is lower at the left end, $0$ against $4$, so it goes to the left
+half. Now $y = 7 - x$ arrives. It gives $3$ at the midpoint and wins, and
+$y = 4$ has to go. It is lower at the left end, $4$ against $7$, so it
+moves left, where it meets $y = x$ and the same thing happens again.</p>
+<p>One insertion walks a single path down the tree, $O(\log U)$ nodes.</p>
 <img src="img/tree.svg" alt="four lines A, B, C, D over x from 0 to 7 with their lower envelope dashed, and below them the Li Chao tree after inserting A, B, C and D: the root [0, 7] keeps D, its children [0, 3] and [4, 7] keep C and B; a query at x = 6 checks D and B" style="display: block; width: 70%; margin: 2em auto;"/>
 <p>Why queries are right: for every node, and every $x$ in its range,
 the lowest line at $x$ among all lines inserted is stored at one of the
@@ -251,6 +255,15 @@ function lcGrowth() {
 lcRun(); lcGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Fight in the middle. The winner stays, and the loser moves to the only side where it can still win.</p>
+<details class="recall"><summary>Why can the loser only be useful on one side?</summary>
+<p>Two straight lines cross at most once. The loser is higher in the middle, so it can get below the winner to the left or to the right, but not on both sides.</p></details>
+<details class="recall"><summary>A query looks at only one path of the tree. Why can't the best line be hidden somewhere else?</summary>
+<p>A line only leaves the part of a range where another line beats it. Wherever it is the lowest, it is stored on the way down to that $x$.</p></details>
+<details class="recall"><summary>What can't you do easily with this tree?</summary>
+<p>Take a line out again. Its victories pushed other lines down or threw them away, and nobody remembers which.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

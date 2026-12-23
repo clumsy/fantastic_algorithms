@@ -2,13 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Every text editor has "undo". It takes back the last change, and that is easy. Taking back a
+change from an hour ago, and keeping everything since, is hard. Union-find has the same problem:
+it can undo the last union, but not remove an old one. But if you know the whole future, you can
+arrange the work so that the only one to go is always the last.</p>
 <p>This post describes offline dynamic connectivity: a graph changes by edges being added and removed, and questions
 ask whether two vertices are connected, or how many components there are, at given moments. When the whole sequence is
 known in advance, a segment tree over time and a union-find that can undo its last unions answer $q$ operations in
-$O(q \log q \log n)$. <a href="../union-find/index.html">Union-Find</a> alone handles additions but cannot remove an edge;
+$O(q \log q \log n)$.</p>
+<p><a href="../union-find/index.html">Union-Find</a> alone handles additions but cannot remove an edge;
 fully dynamic structures that answer online in polylogarithmic time exist, by Holm, de Lichtenberg and Thorup in 2001,
 but are much more complicated. The offline trick applies to any structure that can undo its last change: a knapsack
-whose items come and go, or a linear basis of numbers that are inserted and deleted. I like it because deleting, which
+whose items come and go, or a linear basis of numbers that are inserted and deleted.</p>
+<p>I like it because deleting, which
 union-find cannot do, is replaced by undoing, which is easy.</p>
 
 <h3 id="lifetimes-on-a-segment-tree">Lifetimes on a Segment Tree</h3>
@@ -25,7 +31,8 @@ $[1, 7)$, which the tree splits into $[1, 3)$ and $[3, 7)$:</p>
 leaving the node, undo exactly the unions made on entering it. Undoing works if the union-find never changes anything
 it cannot put back: link by size, so that every tree stays at most $\log_2 n$ deep, and do not compress paths, so that a
 find changes nothing at all. A union then changes one parent pointer and one size, which a stack of the changed
-roots records. Each edge is united at $O(\log q)$ nodes, and each union or find costs $O(\log n)$, which gives
+roots records.</p>
+<p>Each edge is united at $O(\log q)$ nodes, and each union or find costs $O(\log n)$, which gives
 $O(q \log q \log n)$ in total. The demo's code compared every answer with a search of the current graph after each
 change, on $600$ random sequences of additions, removals and queries; $200{,}000$ operations on $10{,}000$ vertices
 took $148$ milliseconds.</p>

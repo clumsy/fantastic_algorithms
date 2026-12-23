@@ -2,11 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the linear sieve of Gries and Misra, which finds
-all primes up to $n$ and, for every number, its smallest prime factor,
-in $O(n)$ time. The sieve of Eratosthenes crosses out each composite
-once per prime factor, $O(n \log \log n)$ in total. The linear sieve
-crosses each composite out exactly once. The table of smallest factors
+<p>Cross out the multiples of $2$, then of $3$, then of $5$, and what is
+left are the primes. But $30$ is crossed out three times on the way, and
+once would have been enough. The linear sieve of Gries and Misra crosses
+out every composite exactly once, and notes which prime did it.</p>
+<p>It finds all primes up to $n$ and, for every number, its smallest
+prime factor, in $O(n)$ time, against $O(n \log \log n)$ for the sieve of
+Eratosthenes. The table of smallest factors
 is the real prize: with it, any number up to $n$ factors in $O(\log n)$
 steps, which is what number-theory contest problems need. I'm fond of it
 because one comparison decides who is responsible for each
@@ -23,6 +25,9 @@ factor. Each composite is reached once, by its owner:</p>
 <p>For example $i = 15$, whose smallest factor is $3$, crosses out
 $2 \cdot 15 = 30$ and $3 \cdot 15 = 45$, but not $5 \cdot 15 = 75$,
 which belongs to $3 \cdot 25$.</p>
+<p>Factoring with the table is a matter of looking things up. For $84$ it
+says $2$, which leaves $42$. For $42$ it says $2$, which leaves $21$. Then
+$3$, which leaves $7$, a prime. So $84 = 2 \cdot 2 \cdot 3 \cdot 7$.</p>
 <p>Up to $10^6$, Eratosthenes writes to its table $2{,}122{,}048$ times;
 the linear sieve writes $921{,}501$ times, once per composite. In
 practice the classic sieve's simple inner loop is just as fast for

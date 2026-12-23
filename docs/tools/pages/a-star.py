@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes A* search, which finds a shortest path from a
+<p>You plan a drive from Paris to Rome. Dijkstra's algorithm looks at the
+roads towards Brussels as carefully as at those towards Lyon, because it
+has no idea where Rome is. A* does, roughly, and that is enough.</p>
+<p>A* search finds a shortest path from a
 start to a goal by expanding first the places that look closest to the
 goal by an estimate, without ever giving up the guarantee of a shortest
 path. Dijkstra's algorithm expands places in order of their distance
@@ -18,7 +21,13 @@ changes where the search looks without changing what it finds.</p>
 the start, and $h$ an estimate of the distance still to go. A* keeps the
 reached cells in a priority queue by $f = g + h$ and always expands the
 one with the smallest $f$: it moves to its neighbours, improving their
-$g$ where it can. Dijkstra's algorithm is the case $h = 0$. On a grid
+$g$ where it can.</p>
+<p>Compare two waiting cells. One is $8$ steps from the start, and at
+least $12$ are left to the goal: $f = 20$. The other is $10$ steps away
+with at least $5$ left: $f = 15$. Dijkstra's algorithm would take the
+first, because it is nearer to the start. A* takes the second, because a
+route through it may be much shorter.</p>
+<p>Dijkstra's algorithm is the case $h = 0$. On a grid
 where each step costs $1$ and moves to one of four neighbours, the
 Manhattan distance $|r - r_G| + |c - c_G|$ never overestimates, and on
 this grid it saves more than half the work:</p>

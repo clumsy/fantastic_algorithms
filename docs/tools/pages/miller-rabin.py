@@ -2,9 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Miller-Rabin primality test, which decides
-whether a number of hundreds of digits is prime in milliseconds, without
-trying to factor it. Each round picks a base $a$ and checks a property
+<p>Is this number of three hundred digits prime? You can't try all the
+possible divisors. The universe wouldn't last long enough. But you can
+question the number, and ask things that every prime gets right. One
+wrong answer, and it is exposed.</p>
+<p>That's the Miller-Rabin primality test. It takes milliseconds and
+never tries to factor the number. Each round picks a base $a$ and checks a property
 every prime has; a composite number fails it for at least three
 quarters of the bases. So $k$ random rounds leave a chance below $4^{-k}$
 of calling a composite prime, and for numbers below $3.3 \times 10^{24}$
@@ -23,6 +26,9 @@ composite. But some composites, the Carmichael numbers such as $561 = 3
 adds a second property of primes: modulo a prime, the only square roots
 of $1$ are $1$ and $-1$, since $x^2 - 1 = (x - 1)(x + 1)$ and a prime
 divides a product only by dividing a factor.</p>
+<p>Modulo $15$, for example, $4^2 = 16 \equiv 1$, although $4$ is neither
+$1$ nor $-1$. No prime would allow that, so $15$ is not a prime, and we
+know it without having found a divisor.</p>
 <p>Write $n - 1 = 2^s d$ with $d$ odd, and compute $a^d$, then square
 it $s$ times to reach $a^{n-1}$. For a prime the sequence either starts
 at $1$, or reaches $-1$ at some point, after which it is $1$. If it

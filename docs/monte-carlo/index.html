@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,14 +25,20 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Monte Carlo estimation: computing an average, an
+<p data-cue="0">How much of a map is water? Close your eyes and throw $100$ darts at it.
+If $30$ land in water, it is about $30\%$, give or take $5\%$. With
+$10{,}000$ darts it is give or take half a percent. A hundred times the work
+for ten times the precision: that is the whole law.</p>
+<p>This post describes Monte Carlo estimation: computing an average, an
 integral or a probability by sampling at random and taking the mean. The
 law of large numbers says the mean converges to the true value, and the
 central limit theorem says how fast. The error is about $\sigma / \sqrt{n}$
 for $n$ samples, whatever the dimension, so each extra decimal digit
-costs a hundred times more samples. Stanislaw Ulam and John von Neumann
+costs a hundred times more samples.</p>
+<p>Stanislaw Ulam and John von Neumann
 named the method in 1946 at Los Alamos, after the casino, and Nicholas
-Metropolis and Ulam published it in 1949. Many posts on this site
+Metropolis and Ulam published it in 1949.</p>
+<p>Many posts on this site
 estimate something this way and quote its error. The <a href="../minhash/index.html">MinHash and LSH</a> estimate of a Jaccard
 similarity has <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> $\sqrt{J(1 - J)/k}$, a
 <a href="../hyperloglog/index.html">HyperLogLog</a>'s error is
@@ -55,10 +52,12 @@ for the error tells you in advance how much work an answer will cost.</p>
 <h3 id="the-mean-and-its-error">The Mean and Its Error</h3>
 <p>To estimate $\mu = E[f(X)]$, draw $X_1, \ldots, X_n$ independently and
 take $\bar f = \frac1n \sum f(X_i)$. It is <em>unbiased</em>: its
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> is $\mu$. Variances of independent terms add, so
+<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> is $\mu$.</p>
+<p>Variances of independent terms add, so
 $\text{Var}(\sum f(X_i)) = n\sigma^2$ and $\text{Var}(\bar f) = \sigma^2 / n$.
 The spread of the estimate, its <em>standard error</em>, is
-$\sigma / \sqrt n$. The central limit theorem adds that for large $n$ the
+$\sigma / \sqrt n$.</p>
+<p>The central limit theorem adds that for large $n$ the
 error is close to normally distributed. So
 $\bar f \pm 1.96\, s / \sqrt n$, with $s$ the sample standard deviation,
 is a $95\%$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A range computed from the data that, over repeated experiments, contains the true value a stated fraction of the time, such as $95\%$.">confidence interval</span>: it contains $\mu$ in $95\%$ of runs.
@@ -75,7 +74,7 @@ wins for integrals over many variables, where grids need
 exponentially many points. It also needs only a way to sample, not a
 formula. That is how <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a> rates a move by the mean result of random
 playouts, and its $c\sqrt{\ln N / n}$ bonus is a confidence width of
-exactly this shape. <a href="../morris-counter/index.html">Morris Counters</a> are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> estimators too, and averaging several cuts its
+exactly this shape. <a href="../morris-counter/index.html">Morris Counters</a> are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span> estimators too, and averaging several cuts its
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span> in the same way.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
@@ -249,6 +248,15 @@ function mcReduce() {
 mcPi(); mcReduce();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Sample, average, and expect an error of $\sigma / \sqrt n$. Ten times better costs a hundred times more.</p>
+<details class="recall"><summary>You have $1{,}000$ samples and an error of $2\%$. How many do you need for $1\%$?</summary>
+<p>$4{,}000$. Half the error costs four times as many samples.</p></details>
+<details class="recall"><summary>Why does the error shrink only with $\sqrt n$ and not with $n$?</summary>
+<p>The errors have random signs and only partly cancel. The sum of $n$ of them grows like $\sqrt n$, and dividing by $n$ leaves $1/\sqrt n$.</p></details>
+<details class="recall"><summary>When is averaging useless?</summary>
+<p>When a single sample can be huge, as with the Cauchy distribution. One giant then outweighs all the others, however many there are.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

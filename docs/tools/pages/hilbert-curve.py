@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Hilbert curve, a path that visits every cell
+<p>A postman has to call at every house of a square town, laid out as a grid.
+Going row by row, he passes the house next door at once, but gets to the one
+across the street only a whole row later. Is there a walk that keeps both
+kinds of neighbours close together? Mostly, yes: finish one quarter of the
+town before you enter the next, and do the same inside each quarter.</p>
+<p>This is the Hilbert curve, a path that visits every cell
 of a $2^k \times 2^k$ grid, moving only between neighbouring cells, and
 how to convert between a cell $(x, y)$ and its position $d$ along the
 path in $O(k)$ steps. As $k$ grows the curve fills the square, which is
@@ -11,8 +16,8 @@ space-filling curve. In programming its value is the key $d$: points
 close in the plane mostly get close keys, so sorting by $d$ keeps nearby
 data together. Spatial databases and R-tree bulk loading, geographic
 cell systems such as Google's S2, image and matrix traversal that is kind
-to the cache, and load balancing in parallel simulations all use it. I
-like it because a fractal turns out to be a practical sort order.</p>
+to the cache, and load balancing in parallel simulations all use it.</p>
+<p>I like it because a fractal turns out to be a practical sort order.</p>
 
 <h3 id="four-copies">Four Copies</h3>
 <p>The order-$k$ curve is four copies of the order-$(k - 1)$ curve, one
@@ -22,7 +27,11 @@ diagonal, so that the end of each copy meets the start of the next:</p>
 <img src="img/orders.svg" alt="Hilbert curves of orders 1, 2 and 3 on 2 by 2, 4 by 4 and 8 by 8 grids, and the Morton curve of order 3, whose long jumps are dashed" style="display: block; width: 95%; margin: 2em auto;"/>
 <p>The recursion gives the conversion. Write $d$ in base $4$; its most
 significant digit says which quadrant the cell is in, the next one which
-quadrant of that quadrant, and so on. Going from the smallest scale up,
+quadrant of that quadrant, and so on. Take $d = 27$ on the $8 \times 8$
+grid. In base $4$ it is $123$: the cell is in quadrant $1$ of the whole grid,
+in quadrant $2$ of that, and in quadrant $3$ of that. (The quadrants
+are numbered $0$ to $3$ in the order in which the path visits them.)</p>
+<p>Going from the smallest scale up,
 each digit adds the quadrant's offset and reflects the coordinates built
 so far into that quadrant's orientation. The reverse reads one bit of
 $x$ and one of $y$ per level. Both take $O(k)$ bit operations; Skilling

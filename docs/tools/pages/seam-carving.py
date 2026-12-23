@@ -2,11 +2,15 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A photo is too wide for its frame. If you squeeze it, everybody gets thin. If you
+cut off the edge, somebody is missing. But between the people there is a lot of sky.
+Couldn't you take away just that, a thin wiggly strip at a time, and push the rest
+together?</p>
 <p>This post describes seam carving, Shai Avidan and Ariel Shamir's 2007 way of resizing an image without squashing what is in it. Instead of
 scaling every column, it removes, one at a time, the connected path of pixels from top to bottom that runs through the least detail: across
 sky, sea or blank wall rather than through faces and buildings. Each removal narrows the image by one pixel, and the important parts keep
-their shape. It made "content-aware scale" in Photoshop, and it is a nice example of an image problem that is really a shortest-path problem.
-I like it because the whole method is one dynamic program, and it can be watched working.</p>
+their shape. It made "content-aware scale" in Photoshop, and it is a nice example of an image problem that is really a shortest-path problem.</p>
+<p>I like it because the whole method is one dynamic program, and it can be watched working.</p>
 
 <h3 id="energy-and-seams">Energy and Seams</h3>
 <p>Give every pixel an <em>energy</em>, how much the image changes there: here the absolute differences of brightness between its left and right
@@ -26,7 +30,8 @@ do the same on the transposed image. In the tests, removing $40$ seams from a $1
 it, while scaling the width kept only $148$. Enlarging works the other way: find the $k$ cheapest seams and duplicate each of them, averaging with
 its neighbours.</p>
 <p>The method fails when the image has no unimportant regions: removing seams from a crowd or a dense texture has to cut through something,
-and the cuts show as bent lines and broken shapes. The energy can be changed to protect or remove things, by adding a large value over a face
+and the cuts show as bent lines and broken shapes.</p>
+<p>The energy can be changed to protect or remove things, by adding a large value over a face
 to keep it, or a large negative value over an object to make the seams eat it first, which removes objects from photos. Rubinstein, Shamir and
 Avidan's <em>forward energy</em> of 2008 counts the new edges a removal would create instead of the energy removed, which avoids many artefacts.</p>
 

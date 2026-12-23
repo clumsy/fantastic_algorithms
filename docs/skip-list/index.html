@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the skip list, a sorted collection with
+<p>An express train stops at few stations. To reach a small one, you ride
+the express as far as you can and then change to the local train. A skip
+list is a linked list with express lines.</p>
+<p>It is a sorted collection with
 expected $O(\log n)$ search, insertion and deletion. Balanced trees
 offer the same bounds but need rotations and colour or height
 bookkeeping to stay balanced. A skip list is a linked list that stays
@@ -114,8 +108,9 @@ level where the next node is the victim, point past it.</p>
 <p data-cue="1">The neat argument runs the search path backwards, from the target
 up to the top of the head. At each node on the reversed path, the
 path goes up if this tower continues to a higher level (probability
-$\frac{1}{2}$), otherwise it goes left. So on each level the path
-makes about $2$ steps before climbing. There are about $\log_2 n$
+$\frac{1}{2}$), otherwise it goes left. Flip a coin until it
+shows heads, and you need two flips on average, so each level costs the
+path about $2$ steps. There are about $\log_2 n$
 levels, so a search takes about $2 \log_2 n$ steps in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span>.</p>
 <p>For $n = 100{,}000$ random keys, the demo's implementation visits
 on average $33$ nodes per search, against $2 \log_2 n \approx
@@ -343,6 +338,15 @@ function render(message, trail, fresh) {
 doSearch();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Ride the express until it would go too far, then change to the slower line.</p>
+<details class="recall"><summary>Why not give exactly every second node an extra level?</summary>
+<p>A single insertion would shift the pattern for every node after it. Coin flips give about the same ratio, and a node's height never has to change.</p></details>
+<details class="recall"><summary>Keys arrive in sorted order. Does the list become slow?</summary>
+<p>No. The heights come from coin flips and don't depend on the keys or their order. There is no bad input, only bad luck.</p></details>
+<details class="recall"><summary>How much of the list changes when a key is inserted?</summary>
+<p>Only the pointers around the new tower: one in and one out on each level it reaches. On average it reaches two levels.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

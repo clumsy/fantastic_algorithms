@@ -2,9 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Andrew's monotone chain algorithm for the convex
-hull of a set of points: the smallest convex polygon containing them
-all, like a rubber band snapped around nails. It sorts the points and
+<p>Hammer some nails into a board and snap a rubber band around them. It
+comes to rest on the outermost nails and ignores the rest. The shape it
+takes is the convex hull: the smallest convex polygon containing all the
+points.</p>
+<p>A program has no rubber band. Andrew's monotone chain algorithm sorts the points and
 then makes one pass in each direction with a stack, $O(n \log n)$ in
 total, and handles collinear and duplicate points without special
 cases. The hull is the first step of many geometric computations, such
@@ -15,7 +17,13 @@ because the whole test is the sign of one cross product.</p>
 <p>For three points $o$, $a$, $b$, the cross product $(a - o) \times (b
 - o) = (a_x - o_x)(b_y - o_y) - (a_y - o_y)(b_x - o_x)$ is positive when
 the path $o \to a \to b$ turns left, negative when it turns right, and
-zero when the points are collinear. Sort the points by $x$, breaking
+zero when the points are collinear. From $(0, 0)$ by way of $(2, 0)$ to
+$(3, 1)$ it is $2 \cdot 1 - 0 \cdot 3 = 2$, a left turn.</p>
+<p>Imagine driving along the bottom of the points from left to right.
+You should only ever have to steer left. If you must steer right to
+reach the next point, the last one was a detour into the inside. Drop
+it, and look again.</p>
+<p>Sort the points by $x$, breaking
 ties by $y$. Walk them left to right, pushing each onto a stack; before
 pushing, pop the top while the last two stack points and the new point
 fail to turn left. What remains is the <em>lower hull</em> (blue). The

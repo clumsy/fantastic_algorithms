@@ -3,7 +3,11 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes b-matching: choosing edges of a graph so that
+<p>Every student may join up to two clubs, and every club has room for so
+many members. Each pairing of a student with a club is worth something to
+both. Which should you choose? Matching pairs everybody at most once, so it
+doesn't fit, but it nearly does.</p>
+<p>The version that fits is b-matching: choosing edges of a graph so that
 every vertex $v$ is on at most $b(v)$ of them, with the largest total
 weight. With $b = 1$ everywhere it is ordinary matching. People who may
 each join up to a few teams, servers that each accept a few connections,
@@ -32,6 +36,9 @@ and $uv$ is chosen, using up one copy of each end.</li>
 matching $x$ to $y$ and freeing the copy, so a maximum weight matching
 never does this.</li>
 </ul>
+<p>For an edge of weight $5$ that is $20$ unused and $30$ used, a
+difference of $10$, twice its weight. Half used it is worth only $15$, so
+that never pays.</p>
 <p>Every copy is matched at most once, so each $v$ is on at most $b(v)$
 chosen edges, and a maximum weight matching of the gadget graph is worth
 $4\sum w$ plus twice the best b-matching. <a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a>

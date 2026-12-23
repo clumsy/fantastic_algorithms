@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes Bertsekas' auction algorithm for the assignment
+<p data-cue="0">At an auction nobody plans what is best for everyone. Each person just
+goes after the best deal they can see. Yet if the bidding follows one
+simple rule, the result is the best plan there is.</p>
+<p>Bertsekas' auction algorithm solves the assignment
 problem: $n$ people, $n$ objects, a benefit $a_{ij}$ for giving object $j$
 to person $i$, and the task of choosing a one-to-one assignment with the
 largest total benefit. <a href="../hungarian/index.html">Hungarian Algorithm</a> solves it with potentials and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting paths</span> in
@@ -60,6 +54,12 @@ enough that the object would still be their best choice, by a margin
 $\varepsilon$. The object goes to them, and its previous owner, if any,
 becomes unassigned and will bid again. Prices only rise, by at least
 $\varepsilon$ per bid, so the auction ends.</p>
+<p>Take two people and two flats, and leave the tiny step out of the
+numbers. The flats are worth $10$ and $8$ to A, and $9$ and $5$ to B. A
+goes for the first flat, which is $2$ better, and its price rises to $2$.
+For B it is still the better deal, $7$ against $5$, so B bids it up to
+$4$. Now it is worth only $6$ to A, who takes the second one for $8$. The
+total is $8 + 9 = 17$, where the other way round gives $15$.</p>
 <img src="img/auction.svg" alt="a 4 by 4 benefit matrix for bidders A to D with the optimal assignment boxed in blue, total 30, final prices under each object, and the list of nine bids in order, including bidders being outbid and bidding again" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="why-it-is-optimal">Why It Is Optimal</h3>
@@ -181,6 +181,15 @@ function auRun() {
 auRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Bid just enough to beat your second-best deal, and let whoever is outbid try again.</p>
+<details class="recall"><summary>Why raise the price by the gap to the second-best deal, and not by more?</summary>
+<p>At a higher price the object would no longer be the bidder's best deal. The proof needs everybody to hold what is best for them, up to the tiny step.</p></details>
+<details class="recall"><summary>What is the tiny step $\varepsilon$ for?</summary>
+<p>If two objects are equally good for somebody, the gap is $0$. Without the step the price would not move, and two people could outbid each other for ever.</p></details>
+<details class="recall"><summary>Everybody ends up with their own best deal. Why is that the best for all together?</summary>
+<p>In any other plan nobody would get a better deal at these prices. All the objects are handed out in both plans, so the prices add up to the same, and the benefits can't add up to more.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,19 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Ask $20$ random people how long they slept last night, and sort the answers. Somewhere between
+the $6$th and the $15$th lies the median of the whole country, and you will be right $96$ times
+out of $100$. You don't need to know anything about sleep. It is the same calculation as with
+$20$ coins.</p>
 <p>This post describes confidence intervals that come from counting, with no assumption about the shape of the data:
 two sorted sample values that bracket the true median, or any <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The value below which a given fraction of the data lies: the $0.5$ quantile is the median, the $0.99$ quantile the 99th percentile.">quantile</span>, with a known probability; the "rule of
 three" for an event never seen in $n$ trials; and, for a proportion, Edwin Wilson's interval of 1927 and the exact one
-of Charles Clopper and Egon Pearson from 1934, which fix the textbook interval where it fails worst. All of them rest
+of Charles Clopper and Egon Pearson from 1934, which fix the textbook interval where it fails worst.</p>
+<p>All of them rest
 on the binomial distribution: how many of $n$ independent trials succeed. They answer questions such as "how slow is
 the median request?", "how likely is a failure we have not seen in $3{,}000$ tests?" and "what share of users
-clicked?", and they are exact or close to it even for small samples. I like them because the hardest-looking cases,
+clicked?", and they are exact or close to it even for small samples.</p>
+<p>I like them because the hardest-looking cases,
 an unknown distribution and zero observed events, turn out to be the easiest.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -74,7 +71,8 @@ bounds the crash rate by $1$ in $1{,}000$. Hanley and Lippman-Hand made it popul
 wrong: with $x = 0$ the interval is $[0, 0]$, certainty from no information. Wilson instead keeps the unknown $p$ in
 the standard error and solves $|\hat p - p| \le z \sqrt{p (1 - p) / n}$ for $p$, a quadratic whose two roots are
 $$\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \tag{3}$$
-with $z = 1.96$ for $95\%$. For $0$ of $20$, (3) gives $[0, 0.161]$. Clopper and Pearson invert the exact binomial
+with $z = 1.96$ for $95\%$. For $0$ of $20$, (3) gives $[0, 0.161]$.</p>
+<p>Clopper and Pearson invert the exact binomial
 test: the lower end is the $p$ at which $P(X \ge x) = 2.5\%$, the upper the $p$ at which $P(X \le x) = 2.5\%$, so its
 coverage is never below $95\%$, at the price of being wider; for $0$ of $20$ it is $[0, 0.168]$. Coverage can be
 computed exactly, summing the binomial probabilities of the $x$ whose interval contains $p$:</p>
@@ -176,6 +174,15 @@ function ciRun() {
 ciRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every value is a coin toss: above the median or below. And what never happened in $n$ tries is rarer than $3/n$.</p>
+<details class="recall"><summary>$600$ flights without a delay. What can you say about the risk?</summary>
+<p>It is below $3/600$, half a percent, at the $95\%$ level. That it is zero, you can't say.</p></details>
+<details class="recall"><summary>Why don't you need to know the distribution to bracket the median?</summary>
+<p>By definition half of all values lie below it, whatever they look like. How many of your $20$ do is a matter of coin tosses.</p></details>
+<details class="recall"><summary>$0$ out of $20$ succeeded. What is wrong with the interval from $0$ to $0$?</summary>
+<p>It claims to be certain. But even if one in ten succeeds, you see no success in $20$ tries about $12\%$ of the time.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

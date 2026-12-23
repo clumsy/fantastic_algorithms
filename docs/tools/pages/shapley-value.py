@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Shapley value, Lloyd Shapley's 1953 answer to
+<p>Three friends share a taxi. The first gets out after $6$ euros, the
+second at $12$, the third at $42$. Who pays what? All three needed the first
+$6$ euros, so each pays $2$. Two needed the next $6$, so each adds $3$. Only
+the last needed the remaining $30$. That makes $2$, $5$ and $35$, and it feels
+fair.</p>
+<p>It is the Shapley value, Lloyd Shapley's 1953 answer to
 how a group should split what it achieves together: give each member
 its marginal contribution, averaged over every order in which the
 members could have joined. It is the only split with four natural
@@ -13,7 +18,8 @@ shared facility; and in machine learning, as SHAP (Lundberg and Lee,
 2017), it attributes a model's prediction to its input features. The
 exact value sums over $2^n$ coalitions, so in programming the questions
 are how to compute it exactly when the game has structure, and how to
-estimate it by sampling when it has none. I like it because a
+estimate it by sampling when it has none.</p>
+<p>I like it because a
 definition built only from fairness rules turns out to have one formula.</p>
 
 <h3 id="the-definition">The Definition</h3>
@@ -23,7 +29,8 @@ at a time in a uniformly random order, each receiving what they add to
 those already there. Player $i$'s expected receipt is
 $$\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!\,(n - |S| - 1)!}{n!}\,\big(v(S \cup \{i\}) - v(S)\big),$$
 since $|S|!\,(n - |S| - 1)!$ of the $n!$ orders have exactly $S$ before
-$i$. Shapley proved it is the only rule that is <em>efficient</em> (the
+$i$.</p>
+<p>Shapley proved it is the only rule that is <em>efficient</em> (the
 shares add up to $v(N)$), <em>symmetric</em> (players who add the same to
 every coalition get the same), gives $0$ to a <em>null player</em> who
 never adds anything, and is <em>additive</em> over sums of games.</p>
@@ -32,7 +39,11 @@ never adds anything, and is <em>additive</em> over sums of games.</p>
 <p>In a weighted voting game, a coalition wins ($v = 1$) when its total
 weight reaches a quota, and loses otherwise ($v = 0$). A player's Shapley
 value is then the fraction of orders in which it is <em>pivotal</em>: the
-coalition before it loses and with it wins. Shapley and Shubik proposed
+coalition before it loses and with it wins. Take three members with
+$2$, $1$ and $1$ votes and a quota of $3$. The big one is pivotal whenever it
+comes second or third, which is $4$ of the $6$ orders. It has half of the
+votes, but two thirds of the power.</p>
+<p>Shapley and Shubik proposed
 this as a measure of power in 1954. Votes and power can differ sharply.
 In the Council of the European Economic Community of 1958, France, Germany
 and Italy had $4$ votes, Belgium and the Netherlands $2$, Luxembourg $1$,

@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Find whole numbers so that $x^2$ is exactly one more than $60\,y^2$. You soon have $31$ and $4$,
+since $961 = 960 + 1$. With $62$ it is $63$ and $8$. And with $61$? You try for a day, a week, a
+year. The smallest solution has ten digits: $1{,}766{,}319{,}049$. How did anyone find that in the
+twelfth century?</p>
 <p>This post describes how to solve Pell's equation
 $$x^2 - n\, y^2 = 1 \tag{1}$$
 in positive integers, for an $n$ that is not a square, from the continued fraction of $\sqrt n$. The smallest
-solution can be enormous: for $n = 61$ it is $x = 1{,}766{,}319{,}049$ and $y = 226{,}153{,}980$, which Bhāskara II
+solution for $n = 61$ is $x = 1{,}766{,}319{,}049$ and $y = 226{,}153{,}980$, which Bhāskara II
 found in the twelfth century and Fermat set as a challenge in 1657. Searching for it would take a long time, while
-the continued fraction finds it in $11$ steps. Every other solution is a power of the smallest one. The equation
+the continued fraction finds it by going twice through a period of $11$ terms. Every other solution is a power of the smallest one.</p>
+<p>The equation
 appears whenever $\sqrt n$ is approximated by fractions, in counting lattice points under a slope, and in problems
-such as finding all square triangular numbers. I like it because the solution is hidden in the repeating pattern of
+such as finding all square triangular numbers.</p>
+<p>I like it because the solution is hidden in the repeating pattern of
 $\sqrt n$'s digits, written as a continued fraction.</p>
 
 <h3 id="the-period-of-sqrt-n">The Period of the Square Root</h3>
@@ -29,10 +35,12 @@ If the period is even, that convergent solves (1) and is its smallest solution; 
 length $4$, it is $8/3$: $64 - 63 = 1$. If the period is odd, it solves $x^2 - n y^2 = -1$ instead, the
 <em>negative</em> Pell equation, and the end of the second period gives (1). For $n = 61$ the period has length $11$,
 so the end of the first period gives the solution of $x^2 - 61 y^2 = -1$, $x = 29{,}718$, $y = 3{,}805$, and the end
-of the second gives the large solution above. Every solution is a power of the smallest one $(x_1, y_1)$:
+of the second gives the large solution above.</p>
+<p>Every solution is a power of the smallest one $(x_1, y_1)$:
 $$x_k + y_k \sqrt n = \big(x_1 + y_1 \sqrt n\big)^k, \tag{3}$$
 because multiplying $x + y\sqrt n$ by $x_1 + y_1\sqrt n$ multiplies their norms $x^2 - n y^2$, and both are $1$.
-For $n = 7$, squaring $8 + 3\sqrt 7$ gives $127 + 48\sqrt 7$, the next blue entry in the figure. The demo's code
+For $n = 7$, squaring $8 + 3\sqrt 7$ gives $127 + 48\sqrt 7$, the next blue entry in the figure.</p>
+<p>The demo's code
 solved (1) for all $186$ non-square $n$ up to $200$, checked that no smaller solution exists for the $164$ of them
 whose $y$ is below $200{,}000$, and for $n$ up to $60$ that every solution with $y \le 3{,}000$ is one of the powers
 (3), and that the negative equation is solvable exactly when the period is odd.</p>

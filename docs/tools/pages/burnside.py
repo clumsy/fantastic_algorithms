@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Burnside's lemma and Pólya's enumeration
-theorem, which count objects up to symmetry: necklaces that are the same
+<p>How many different necklaces can you make from four beads, each black or
+white? There are $16$ ways to colour the beads, but many of them are the
+same necklace, turned a little. Sort them by hand, and six are left.
+Burnside's lemma gets the six without sorting anything.</p>
+<p>Burnside's lemma and Pólya's enumeration theorem count objects up to
+symmetry: necklaces that are the same
 when rotated, bracelets that may also be turned over, cubes painted in
 $k$ colours, chemical isomers, graphs up to relabelling. Counting
 colourings is easy, $k^n$ for $n$ positions; counting the
@@ -17,6 +21,14 @@ name: Cauchy and Frobenius knew it, and Burnside's 1897 book made it
 popular. I like it because it counts orbits without ever finding one.</p>
 
 <h3 id="averaging-fixed-points">Averaging Fixed Points</h3>
+<p>Why should an average give a count? Look at the four turns of the
+four-bead necklace, and at how often each necklace survives one of them
+unchanged. A necklace that looks different in all four positions is listed
+four times among the $16$ and survives only the turn by $0$:
+$4 \cdot 1 = 4$. The all-white one is listed once and survives every turn:
+$1 \cdot 4 = 4$. The one with alternating colours is listed twice and
+survives two turns: $2 \cdot 2 = 4$. Every necklace adds $4$ to the total,
+so dividing by $4$ counts the necklaces.</p>
 <p>Let a group $G$ of symmetries act on a set $X$ of colourings; the
 <em>orbit</em> of a colouring is everything it can be turned into, and
 we want the number of orbits. Burnside's lemma:

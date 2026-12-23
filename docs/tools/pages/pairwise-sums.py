@@ -2,18 +2,26 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Three children want to know what they weigh, but the scale starts only at
+$50$ kg. So they step on it in pairs, and it shows $50$, $54$ and $60$. Add the
+three numbers, $164$. That counts every child twice, so together they weigh
+$82$. Take off each pair, and you have $22$, $28$ and $32$. With ten children,
+and nobody noting who was on the scale, it gets interesting.</p>
 <p>This post describes how to rebuild a set of numbers from the multiset of their pairwise sums, and from the
 multiset of their pairwise distances, the <em>turnpike problem</em>. Both give only the $n(n-1)/2$ values with no
-labels saying which pair produced which. The distance version is how restriction mapping of DNA works: cut a
+labels saying which pair produced which.</p>
+<p>The distance version is how restriction mapping of DNA works: cut a
 molecule at every site of an enzyme in partial digests, measure the lengths of the fragments, and recover the
 positions of the sites. It is also the one-dimensional case of the phase problem in X-ray crystallography, where
-only the distances between atoms are measured. I like these puzzles because the extreme value left over always
+only the distances between atoms are measured.</p>
+<p>I like these puzzles because the extreme value left over always
 belongs to the next unknown, so a search that looks exponential usually runs straight through.</p>
 
 <h3 id="from-pairwise-sums">From Pairwise Sums</h3>
 <p>Sort the values $v_0 \le v_1 \le \dots \le v_{n-1}$ and the sums. The smallest sum is $v_0 + v_1$ and the next is
 $v_0 + v_2$. The sum $v_1 + v_2$ is not known, but it is one of the next $n - 2$ sums, since only sums with $v_0$
-can be smaller. Guess which: the three sums give $v_0 = (s_0 + s_1 - s_k) / 2$. Then repeat one step: the smallest
+can be smaller. Guess which: the three sums give $v_0 = (s_0 + s_1 - s_k) / 2$.</p>
+<p>Then repeat one step: the smallest
 sum not yet explained is $v_0$ plus the smallest value not yet found, so it gives that value, and its sums with all
 the values found so far are removed. A guess that tries to remove a sum that is not there is wrong. Each guess
 costs $O(n^2)$ removals, so the whole search is $O(n^3)$ with a hash map.</p>

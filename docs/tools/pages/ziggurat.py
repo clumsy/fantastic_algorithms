@@ -2,12 +2,16 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the ziggurat method of Marsaglia and Tsang for
-drawing normally distributed random numbers. About $97\%$ of samples
+<p>Throw a dart at a picture of the bell curve. If it lands under the
+curve, its horizontal position is a normally distributed random number.
+If it doesn't, throw again. The method is simple, but slow if every
+throw needs an exponential to find out where the curve is.</p>
+<p>The ziggurat method of Marsaglia and Tsang arranges the target so that
+the curve hardly ever has to be looked at. About $97\%$ of samples
 cost one table lookup, one multiplication and one comparison, with no
 logarithm, square root or cosine. The textbook Box-Muller transform
-needs a logarithm, a square root and a cosine every time. It is how
-NumPy, Julia and many other libraries sample normals. I'm fond of it
+needs a logarithm, a square root and a cosine every time. The ziggurat
+is how NumPy, Julia and many other libraries sample normals. I'm fond of it
 because it makes rejection sampling almost never reject.</p>
 
 <h3 id="rejection-sampling">Rejection Sampling</h3>

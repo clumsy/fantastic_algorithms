@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the divide-and-conquer algorithm for the closest
-pair of points in the plane, by Shamos and Hoey. Comparing all pairs
+<p>A radar screen shows ten thousand aircraft. Which two are closest to
+each other? There are fifty million pairs, and nearly all of them are so
+far apart that nobody would think of comparing them. The trick is to
+make the program not think of it either.</p>
+<p>The divide-and-conquer algorithm of Shamos and Hoey finds the closest
+pair of points in the plane. Comparing all pairs
 takes $O(n^2)$; this takes $O(n \log n)$, which is optimal for
 comparison-based algorithms. It is the textbook example of a
 divide-and-conquer whose combine step looks expensive but is not.
@@ -28,8 +32,13 @@ add a point, double-click to remove one.</p>
 would be quadratic again. Sort the strip by $y$ and compare each point
 only with the points above it that are less than $d$ higher. Those lie
 in a $2d \times d$ rectangle, and within each half of the rectangle,
-points are at least $d$ apart, so at most four fit in each $d \times d$
-square: at most $7$ others to check. The combine step is linear, and
+points are at least $d$ apart.</p>
+<p>How many points fit into a $d \times d$ square if no two are closer
+than $d$? Cut it into four small squares with sides $d/2$. Two points in
+the same small square would be at most $0.71\,d$ apart, which is too
+close. So each holds at most one point, and the big square at most four.
+The rectangle holds at most eight, the point itself included, which
+leaves at most $7$ others to check. The combine step is linear, and
 $T(n) = 2T(n/2) + O(n) = O(n \log n)$.</p>
 <p>Producing the $y$ order by merging the halves' orders, as in merge
 sort, avoids sorting inside each call. On $200{,}000$ random points

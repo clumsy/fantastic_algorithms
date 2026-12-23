@@ -2,11 +2,17 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Cut the outline of your country out of cardboard and balance it on the tip
+of a pencil. The point where it stays level is the centre of the country. A
+computer finds it from the list of corners alone, in one walk around the
+border.</p>
 <p>This post describes three operations on polygons that contest notebooks keep next to <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, each one pass over the edges with cross products:
 cutting a polygon by a line, finding its centroid, and the area of a union of overlapping polygons. Cutting
 is the step inside clipping a drawing to a window and inside the simple $O(n^2)$ way to intersect
-half-planes. The centroid is the balance point of a flat plate, where a crane would lift it. The union area
-answers how much of a map a set of overlapping zones covers. I like the union method most: it never builds
+half-planes.</p>
+<p>The centroid is the balance point of a flat plate, where a crane would lift it. The union area
+answers how much of a map a set of overlapping zones covers.</p>
+<p>I like the union method most: it never builds
 the union's outline as a polygon, yet it finds the area exactly by adding up only the pieces of edges that
 nothing covers.</p>
 
@@ -14,7 +20,8 @@ nothing covers.</p>
 <p>Walk around the polygon and keep the corners on the left of the directed line $s \to e$, the sign of
 $(e - s) \times (p - s)$. Whenever an edge crosses the line, add the crossing point, at the fraction
 $t = a / (a - b)$ along the edge where $a$ and $b$ are the cross products at its ends. This is one step of
-Sutherland and Hodgman's clipping algorithm. A convex polygon stays convex and in one piece. A concave one
+Sutherland and Hodgman's clipping algorithm.</p>
+<p>A convex polygon stays convex and in one piece. A concave one
 may fall apart into several pieces, which come back as one polygon joined along the line by edges of zero
 width, so its area is still right. Intersecting $m$ half-planes this way, cutting a large box by each in turn,
 takes $O(m^2)$ time, a simple alternative to the $O(m \log m)$
@@ -34,7 +41,8 @@ bunched on one side would pull towards them.</p>
 <p>The boundary of the union consists of the stretches of the polygons' edges that lie inside no other
 polygon. The shoelace sum over that boundary is the union's area, and each stretch from $a + t_0 (b - a)$ to
 $a + t_1 (b - a)$ of an edge $a b$ contributes $(t_1 - t_0)\, a \times b$, because $(a + t_0 d) \times (a + t_1 d) = (t_1 - t_0)\, a \times d$ for $d = b - a$, and $a \times d = a \times b$.
-So for every edge, find where the other polygons' edges cross it, mark each crossing as entering or leaving
+</p>
+<p>So for every edge, find where the other polygons' edges cross it, mark each crossing as entering or leaving
 that polygon, sort the crossings along the edge, and add the fraction that no polygon covers. Edges that lie
 on top of each other along one line, as when two polygons share a side, are counted once, for the polygon
 that comes first. With $N$ edges in all this is $O(N^2 \log N)$. On random overlapping polygons, with

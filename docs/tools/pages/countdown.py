@@ -2,12 +2,14 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to solve the numbers round of the TV game
+<p>You have the numbers $25, 50, 75, 100, 3$ and $6$. Make $952$. You may
+add, subtract, multiply and divide, and use each number at most once.
+Your thirty seconds start now.</p>
+<p>That's the numbers round of the TV game
 <em>Countdown</em>: given six numbers and a three-digit target, combine
 some of the numbers with $+$, $-$, $\times$ and $\div$ to hit the target,
 or get as close as possible. Every intermediate result must be a
-positive whole number, and each number can be used at most once. A
-contestant has thirty seconds; a dynamic program over the $63$ subsets
+positive whole number. A dynamic program over the $63$ subsets
 of the numbers lists every reachable value in a few milliseconds. Graham
 Hutton used the game to show how to derive a fast exhaustive search in
 a functional language. I'm fond of it because the trick that makes the
@@ -22,6 +24,10 @@ in $S$ are found by splitting $S$ into two non-empty parts $A$ and $S
 \setminus A$ in every way, and combining every value of one part with
 every value of the other. Processing the subsets in increasing order
 means both parts are always done before $S$.</p>
+<p>Take $2$, $3$ and $5$. From $2$ and $3$ you can make $5$, $6$ and $1$.
+Each of these can now meet the $5$. The $6$, for instance, gives
+$6 + 5 = 11$, $6 \times 5 = 30$ and $6 - 5 = 1$. The groups $2, 5$ with
+$3$, and $3, 5$ with $2$, are treated the same way.</p>
 <p>Storing values instead of expressions is what saves the work: the
 many expressions that give the same value from the same numbers, such
 as $3 \times (2 + 5)$ and $3 \times 2 + 3 \times 5$, become a single

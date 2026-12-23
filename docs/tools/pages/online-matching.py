@@ -2,20 +2,28 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Ranking algorithm for online bipartite
-matching. One side of a bipartite graph, say ad slots, is known in
+<p>Guests arrive at a small hotel one at a time, and each likes only some
+of the rooms. Every guest wants a key on the spot, and nobody can be moved
+later. Give the first one the wrong room, and the next may have to be sent
+away.</p>
+<p>This is online bipartite matching, and the Ranking algorithm is the
+best way to play it. One side of a bipartite graph, say ad slots, is known in
 advance; the other side, users, arrives one vertex at a time with its
 edges, and each arrival must be matched to a free neighbour immediately
-and irrevocably, or left unmatched. No algorithm can see the future, so
+and irrevocably, or left unmatched.</p>
+<p>No algorithm can see the future, so
 the measure is the <em>competitive ratio</em>: the worst case, over all
 graphs and arrival orders, of the expected matching size divided by the
 maximum matching. Greedy, matching each arrival to any free neighbour,
-achieves $1/2$, and a bad choice of neighbour keeps it there. Karp, Umesh
+achieves $1/2$, and a bad choice of neighbour keeps it there.</p>
+<p>Karp, Umesh
 Vazirani and Vijay Vazirani showed in 1990 that one random decision made
 up front, a random order of the known side, raises it to $1 - 1/e \approx 0.632$,
-and that no online algorithm can do better. Online advertising (the
+and that no online algorithm can do better.</p>
+<p>Online advertising (the
 AdWords problem), ride-hailing and kidney exchange all face versions of
-it. I like it because choosing a random order once, before anything
+it.</p>
+<p>I like it because choosing a random order once, before anything
 happens, beats any clever decisions made along the way.</p>
 
 <h3 id="greedy-gets-half">Greedy Gets Half</h3>
@@ -29,6 +37,11 @@ taking slot $i$ matches everyone, but a greedy that takes the
 second half needed, and matches only $n/2$.</p>
 
 <h3 id="ranking">Ranking</h3>
+<p>Start with two slots. The first user can take either, the second only
+one of them. Whatever fixed rule you follow, there is a case in which the
+first user gets the very slot that the second one needs, and only one of
+the two is served. Toss a coin, and you are right half of the time:
+$1.5$ users on average.</p>
 <p>Ranking draws a uniformly random permutation of the slots before any
 user arrives, and matches each arrival to its free neighbour that comes
 first in that permutation. The analysis (later simplified by Birnbaum

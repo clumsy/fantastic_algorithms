@@ -2,6 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You play rock against paper and lose a point. Scissors would have won
+one, so you regret not playing it by $2$. Paper would have drawn, so you
+regret that by $1$. Next time, play scissors two times in three and paper one
+time in three. Keep adding up your regrets like this, and your average play
+ends up close to perfect.</p>
 <p>This post describes regret matching and counterfactual regret
 minimisation (CFR), the methods behind the programs that solved and then
 beat professionals at poker. Regret matching (Hart and Mas-Colell, 2000)
@@ -13,7 +18,8 @@ Piccione, 2007) applies the same rule separately at every decision point
 of a game with hidden cards, and its variant CFR+ solved heads-up limit
 Texas hold'em in 2015. It is the standard way to approximate
 equilibria of two-player zero-sum games with hidden information that are
-too large for linear programming. I like it because a rule a person could follow
+too large for linear programming.</p>
+<p>I like it because a rule a person could follow
 from a notebook of past mistakes ends at optimal play.</p>
 
 <h3 id="regret-matching">Regret Matching</h3>
@@ -25,7 +31,8 @@ $$R^T(a) = \sum_{t \le T} \big(u(a) - u(\sigma^t)\big).$$
 Regret matching plays each action with probability proportional to its
 positive regret, $\sigma^{T+1}(a) \propto \max(R^T(a), 0)$, and uniformly
 if no regret is positive. Its average regret per round shrinks like
-$1/\sqrt{T}$, whatever the opponent does. In a zero-sum game that has a
+$1/\sqrt{T}$, whatever the opponent does.</p>
+<p>In a zero-sum game that has a
 consequence: if both players' average regrets are at most $\epsilon$,
 the pair of <em>average</em> strategies is a $2\epsilon$-equilibrium,
 because neither player could have gained more than $\epsilon$ per round
@@ -38,7 +45,8 @@ rock-paper-scissors; only their averages converge.</p>
 taken at an <em>information set</em>: the player's own cards and the
 betting so far, grouping all the deals consistent with them. The number
 of pure strategies grows exponentially with the number of information
-sets, so regret matching over whole strategies is hopeless. CFR keeps a
+sets, so regret matching over whole strategies is hopeless.</p>
+<p>CFR keeps a
 separate regret for each action at each information set. In each
 iteration it walks the game tree, computes for each action the value of
 taking it here and following the current strategy afterwards, and adds
@@ -46,7 +54,8 @@ the difference from the current strategy's value, weighted by the
 probability that chance and the opponent bring play to this information
 set. That weight is the <em>counterfactual</em> part: the player's own
 probability of getting here is left out, as if the player had steered
-here deliberately. Zinkevich et al. proved that the overall regret is at
+here deliberately.</p>
+<p>Zinkevich et al. proved that the overall regret is at
 most the sum of these local regrets, so the average strategy again
 converges to an equilibrium.</p>
 <p>Kuhn poker is the classic test: three cards, jack, queen and king,

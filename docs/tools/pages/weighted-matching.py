@@ -3,17 +3,23 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Edmonds' weighted blossom algorithm for maximum
-weight matching in a general graph: every edge has a weight, and the
+<p>A chess club pairs its members for the evening, and every possible pair
+promises a game of a certain quality. Taking the best game first sounds
+sensible. But it can spoil two good games for the sake of one very good
+one.</p>
+<p>What the club wants is a maximum weight matching in a general graph,
+and Edmonds' weighted blossom algorithm finds it: every edge has a weight, and the
 goal is a set of edges, no two sharing a vertex, of the largest total
-weight. In a bipartite graph this is the assignment problem, solved by
+weight.</p>
+<p>In a bipartite graph this is the assignment problem, solved by
 <a href="../hungarian/index.html">Hungarian Algorithm</a>; in a
 general graph odd cycles get in the way, as they do for <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>. Edmonds
 solved it in 1965, in the same year as the unweighted case, by describing
-the matching polytope exactly and running a primal-dual method over it.
-Pairing players by skill, decoding errors in surface-code quantum
+the matching polytope exactly and running a primal-dual method over it.</p>
+<p>Pairing players by skill, decoding errors in surface-code quantum
 memories and the minimum weight perfect matching step of Christofides'
-travelling salesman heuristic all use it. I like it because one extra family of
+travelling salesman heuristic all use it.</p>
+<p>I like it because one extra family of
 inequalities, one for each odd set of vertices, is all that separates a
 linear program with fractional answers from one whose best answers are
 always matchings.</p>
@@ -39,7 +45,12 @@ set $\{u, v, w\}$ allows only $1$.</p>
 set a price $z_B \ge 0$, and asks that each edge be covered:
 $y_u + y_v + \sum_{B \ni u, v} z_B \ge w_{uv}$. Any covering bounds every
 matching from above, so a matching and a covering of equal value are
-both optimal. The algorithm keeps a covering and a matching and moves
+both optimal.</p>
+<p>On the path with weights $2, 3, 2$, the prices $\frac12, \frac32,
+\frac32, \frac12$ cover all three edges and add up to $4$. So no matching
+can be worth more than $4$, and the two outer edges are worth exactly
+that.</p>
+<p>The algorithm keeps a covering and a matching and moves
 them towards that point. Only <em>tight</em> edges, covered with no
 slack, may be used. Only odd sets that are currently blossoms get a
 positive $z_B$. A vertex with $y_v &gt; 0$ must be matched by the end.</p>

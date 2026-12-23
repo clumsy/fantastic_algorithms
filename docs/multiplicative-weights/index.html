@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">This post describes the multiplicative weights method, also called
+<p data-cue="0">Ten friends give you a tip every morning: rain or no rain. You don't know
+who is any good. So trust them all equally at first, and whenever one is
+wrong, trust that one a little less. After a year you will have done almost as
+well as if you had listened to the best of them from the start.</p>
+<p>This post describes the multiplicative weights method, also called
 Hedge: keep a weight on each of $n$ options, follow them in proportion to
 their weights, and after each round shrink every weight by a factor that
 depends on how badly its option did. Littlestone and Warmuth's weighted
@@ -45,7 +40,8 @@ and Schapire then used it to solve zero-sum games approximately, by
 playing it against a best-responding opponent. The same update drives
 boosting (AdaBoost), fast approximate solvers for <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear programs</span> and
 flows, and online portfolio and expert-advice algorithms; Arora, Hazan
-and Kale's survey calls it a meta-algorithm. I like it because a single
+and Kale's survey calls it a meta-algorithm.</p>
+<p>I like it because a single
 line, multiply by $e^{-\eta \cdot \text{loss}}$, carries a guarantee
 against an adversary.</p>
 
@@ -56,19 +52,25 @@ against an adversary.</p>
 <p data-cue="1">Each round $t$, every option $i$ suffers a loss $\ell_t(i)$ in
 $[0, 1]$, possibly chosen by an adversary who knows the algorithm.
 Hedge picks option $i$ with probability $w_i / \sum_j w_j$ before the
-losses are revealed, then sets $w_i \leftarrow w_i e^{-\eta \ell_t(i)}$.
-Its expected total loss $L$ satisfies
+losses are revealed, then sets $w_i \leftarrow w_i e^{-\eta \ell_t(i)}$.</p>
+<p>Suppose each mistake halves a weight. Three friends with $3$, $0$ and $2$
+mistakes then have weights $\frac18$, $1$ and $\frac14$, and you follow them
+$9\%$, $73\%$ and $18\%$ of the time.</p>
+<p>Hedge's expected total loss $L$ satisfies
 $$L \le \min_i \sum_t \ell_t(i) + \frac{\ln n}{\eta} + \frac{\eta T}{8},$$
 and $\eta = \sqrt{8 \ln n / T}$ gives regret at most
-$\sqrt{T \ln(n)/2}$. The proof follows the total weight $W_t$ after $t$ rounds, with $W_0 = n$. It never
+$\sqrt{T \ln(n)/2}$. For $10$ options and $1{,}000$ rounds that is $34$,
+and for a million options only $83$.</p>
+<p>The proof follows the total weight $W_t$ after $t$ rounds, with $W_0 = n$. It never
 falls below the weight of the best option alone:
 $$W_T \ge e^{-\eta L^*}, \qquad L^* = \min_i \textstyle\sum_t \ell_t(i). \tag{1}$$
-Each round, $W$ shrinks by the average of $e^{-\eta \ell}$ under the algorithm's own probabilities, which
+In each round, $W$ shrinks by the average of $e^{-\eta \ell}$ under the algorithm's own probabilities, which
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="E\!\left[e^{\lambda (X - E X)}\right] \le e^{\lambda^2 (b - a)^2 / 8} \quad \text{for } a \le X \le b">Hoeffding's lemma</span> bounds by $e^{-\eta \bar\ell_t + \eta^2/8}$ for an expected loss $\bar\ell_t$ that round.
 Multiplying the $T$ rounds together, with $L = \sum_t \bar\ell_t$:
 $$W_T \le n\, e^{-\eta L + \eta^2 T / 8}. \tag{2}$$
 Putting (1) and (2) together and taking logarithms gives
-$-\eta L^* \le \ln n - \eta L + \eta^2 T/8$, and dividing by $\eta$ is the bound above. Regret per round goes to
+$-\eta L^* \le \ln n - \eta L + \eta^2 T/8$, and dividing by $\eta$ is the bound above.</p>
+<p>Regret per round goes to
 zero, and only logarithmically in the number of options, so millions of
 options cost little more than a handful.</p>
 
@@ -209,6 +211,15 @@ function mwRun() {
 mwRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Each mistake costs a factor, not a fixed amount, so bad advice fades fast and the best adviser is never far away.</p>
+<details class="recall"><summary>Why not simply follow whoever has been best so far?</summary>
+<p>An opponent who knows this lets exactly that one fail every time. With $n$ options you can then lose $n$ times as much as the best of them. Mixed trust can't be exploited like that.</p></details>
+<details class="recall"><summary>What happens if the learning rate $\eta$ is too large or too small?</summary>
+<p>Too large, and one unlucky day ruins a good adviser. Too small, and you listen to the bad ones for too long. The two terms of the bound, $\frac{\eta T}{8}$ and $\frac{\ln n}{\eta}$, are these two costs.</p></details>
+<details class="recall"><summary>Why does a million options cost so little more than ten?</summary>
+<p>The weights start with total $n$, and only $\ln n$ goes into the bound. $\ln 10$ is about $2.3$ and $\ln 1{,}000{,}000$ about $13.8$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

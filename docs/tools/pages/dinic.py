@@ -3,9 +3,13 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Dinic's maximum-flow algorithm: how much can
-flow from a source $s$ to a sink $t$ through a network of pipes with
-capacities. Ford and Fulkerson's method augments one path at a time
+<p>Water runs from a reservoir to a town through a network of pipes, some
+wide and some narrow. How much can arrive? Replacing a pipe by a wider
+one may change nothing at all, because the bottleneck is somewhere
+else.</p>
+<p>This is the maximum-flow problem: how much can flow from a source $s$
+to a sink $t$ through pipes with capacities. Dinic's algorithm solves it
+quickly. Ford and Fulkerson's method augments one path at a time
 and can be slow; Edmonds and Karp always take a shortest path, giving
 $O(VE^2)$. Dinic groups all shortest paths of the same length into one
 <em>phase</em> and saturates them together, for $O(V^2E)$ in general
@@ -16,14 +20,19 @@ a DFS with one pointer per vertex are all it takes.</p>
 
 <h3 id="augmenting-paths">Augmenting Paths</h3>
 <p>Every maximum-flow method here works on the <em>residual graph</em>: an edge with capacity $c$ carrying flow
-$f$ can take $c - f$ more forward, and can give back $f$ by a reverse edge. Ford and Fulkerson's method finds any
+$f$ can take $c - f$ more forward, and can give back $f$ by a reverse edge. Nothing
+flows backwards through the pipe. Giving back means that some units which came this way are sent another way.</p>
+<p>Ford and Fulkerson's method finds any
 path from $s$ to $t$ in it, sends as much as the path's narrowest edge allows, and repeats until $t$ is
-unreachable. With integer capacities each path adds at least $1$, so it ends, but the number of paths can grow
+unreachable.</p>
+<p>How many paths does that take? With integer capacities each path adds at least $1$, so it ends, but the number of paths can grow
 with the capacities: in a diamond with two routes of capacity $10^6$ and a middle edge of capacity $1$, paths that
 keep crossing the middle edge send $1$ unit each, $2 \cdot 10^6$ times. With irrational capacities it may not
-end at all. Edmonds and Karp take a shortest path each time, found by breadth-first search. Then each edge can
+end at all.</p>
+<p>Edmonds and Karp take a shortest path each time, found by breadth-first search. Then each edge can
 be the narrowest one only $O(V)$ times, which bounds the paths by $O(VE)$ and the time by $O(VE^2)$, whatever
-the capacities. Dinic's step is to send flow along all the shortest paths of one length before searching again.
+the capacities.</p>
+<p>Dinic's step is to send flow along all the shortest paths of one length before searching again.
 On a random network of $2{,}000$ vertices and $19{,}990$ edges, Edmonds-Karp ran a breadth-first search for each
 of its $42$ paths, while Dinic found the same $42$ paths with $4$.</p>
 

@@ -17,7 +17,19 @@ def line(x0, y0, x1, y1):
         if e2 <= dx: err += dx; y0 += sy
 
 
-pts = line(0, 0, X1, Y1)
+def by_the_text(dx, dy):
+    """the rule the text explains: the error grows by dy, and past half of dx the pixel moves up a row and dx comes off"""
+    y = err = 0
+    out = [(0, 0, 0)]
+    for x in range(1, dx + 1):
+        err += dy
+        if 2 * err > dx: y += 1; err -= dx
+        out.append((x, y, err))
+    return out
+
+
+pts = by_the_text(X1, Y1)
+assert [p[:2] for p in pts] == [p[:2] for p in line(0, 0, X1, Y1)]      # the same pixels as the version for all directions
 C = 40
 X0, Y0 = 30, 20
 H = Y0 + (Y1 + 1) * C + 40

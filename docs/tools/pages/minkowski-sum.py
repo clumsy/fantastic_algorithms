@@ -2,17 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Minkowski sum of two convex polygons,
-$P \oplus Q = \{p + q : p \in P, q \in Q\}$: every point of $P$ moved by
-every point of $Q$, or $Q$'s shape swept around $P$. For convex polygons
+<p>A round robot has to find its way between tables. Thinking about its
+whole body at every step is tiresome. So make each table larger by the
+robot's radius all round, and shrink the robot to a dot. Now only the dot
+has to stay out of the enlarged tables.</p>
+<p>Enlarging one shape by another is their Minkowski sum. For two convex
+polygons it is $P \oplus Q = \{p + q : p \in P, q \in Q\}$: every point of $P$ moved by
+every point of $Q$, or $Q$'s shape swept around $P$.</p>
+<p>For convex polygons
 with $n$ and $m$ corners it is a convex polygon with at most $n + m$
 corners, and it takes $O(n + m)$ to build by merging the two lists of
-edges like two sorted lists. Robot motion planning grows obstacles by the
+edges like two sorted lists.</p>
+<p>Robot motion planning grows obstacles by the
 robot's shape so the robot can be treated as a point; collision detection
 (the GJK algorithm in physics engines) asks whether two shapes overlap by
 asking whether the origin is in $P \oplus (-Q)$; the distance between two
 convex shapes is the distance from the origin to that sum; and buffering
-a map region by a disc is a Minkowski sum. I like it because adding two
+a map region by a disc is a Minkowski sum.</p>
+<p>I like it because adding two
 shapes turns out to be the same as merging two sorted lists.</p>
 
 <h3 id="merging-edges">Merging Edges</h3>
@@ -26,6 +33,10 @@ $y$, then $x$), whose sum is the sum's lowest corner. Then repeatedly
 take whichever next edge, of $P$ or of $Q$, turns less, comparing them
 with a cross product, and append it. Parallel edges are taken together.
 Every step is $O(1)$.</p>
+<p>Two boxes make it easy to check. A box of $3 \times 1$ and one of
+$1 \times 2$ have edges pointing right, up, left and down. Taken together
+in pairs these have lengths $4$, $3$, $4$ and $3$: the sum is a box of
+$4 \times 3$.</p>
 <img src="img/sum.svg" alt="a triangle P and a square Q, and their Minkowski sum, a seven-sided convex polygon whose edges are the three edges of P in blue and the four edges of Q in red, in order of direction; copies of Q at the corners of P are dashed" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="collisions">Collisions</h3>

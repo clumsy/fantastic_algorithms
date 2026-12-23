@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,17 +25,22 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to tell whether a position of the 15 puzzle
-can be solved, without searching. The puzzle has fifteen numbered tiles
+<p>A thousand dollars for whoever solves this: fifteen tiles in a frame,
+all in order except that $14$ and $15$ have changed places. Slide them
+back. People are said to have lost sleep over it. The prize was safe,
+because it can't be done, and a little counting shows it.</p>
+<p>This post describes how to tell whether a position of the 15 puzzle can
+be solved, without searching. The puzzle has fifteen numbered tiles
 and one gap in a $4 \times 4$ frame, and a move slides a tile into the
 gap. Of the $16!$ ways to arrange it, about $2 \times 10^{13}$, exactly
 half can be put in order and half cannot, and a parity count decides
-which in $O(n^2)$ time (or $O(n \log n)$ with a merge sort count). In 1880
+which in $O(n^2)$ time (or $O(n \log n)$ with a merge sort count).</p>
+<p>In 1880
 a craze swept America and Europe, and Sam Loyd later claimed to have
-offered a thousand dollars for solving the position with $14$ and $15$ swapped;
-Johnson and Story had already proved in 1879 that it is impossible. The
+offered that prize. Johnson and Story had already proved in 1879 that it is impossible. The
 same argument applies to any sliding puzzle and to Rubik's cube style
-puzzles, and solvers check it before starting an expensive search. I like
+puzzles, and solvers check it before starting an expensive search.</p>
+<p>I like
 it because one swap turns a puzzle into an impossible one, and parity
 says why.</p>
 
@@ -192,6 +188,15 @@ function fpInit() { document.getElementById('fpfig').addEventListener('click', f
 fpInit();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every move changes two things or none, so odd stays odd.</p>
+<details class="recall"><summary>In Loyd's position one pair is out of order and the gap is in the bottom row. Can it be solved?</summary>
+<p>No. $1 + 1 = 2$ is even, and the solved board gives $0 + 1 = 1$, which is odd. No move changes whether the sum is odd or even.</p></details>
+<details class="recall"><summary>Why does sliding a tile sideways not change the count?</summary>
+<p>Read row by row, the tiles are in the same order as before. Only the gap has moved, and it isn't counted.</p></details>
+<details class="recall"><summary>You take two tiles out and put them back swapped. What happens to a puzzle that could be solved?</summary>
+<p>It can't be solved any more. Swapping two tiles always turns an even number of wrong pairs into an odd one, or the other way round.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

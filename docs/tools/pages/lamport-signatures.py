@@ -2,6 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Before a journey you give your bank two sealed envelopes. Later you
+reveal the content of one: the first means "yes", the second "no". Nobody
+else could have known what is inside, so the answer must be from you. That is
+a signature for one bit. Do it for $256$ bits, and you can sign
+anything.</p>
 <p>This post describes digital signatures built from nothing but a hash
 function: Lamport's one-time signatures (1979) and Merkle's scheme that
 turns many one-time keys into one public key using <a href="../merkle-tree/index.html">Merkle Trees</a>. Most signatures in use
@@ -10,8 +15,8 @@ logarithms, which a large quantum computer would break. Hash-based
 signatures rest only on the hash being hard to invert, which quantum
 computers do not break in the same way, so their descendants are being
 standardised now: XMSS and LMS for firmware and code signing, and
-SLH-DSA (SPHINCS+), published by NIST as FIPS 205 in 2024. I like them
-because a signature scheme whose security needs no number theory at all
+SLH-DSA (SPHINCS+), published by NIST as FIPS 205 in 2024.</p>
+<p>I like them because a signature scheme whose security needs no number theory at all
 fits in a page. The code here is for learning: real keys need a secure
 random seed, careful state handling, and the refined schemes above.</p>
 
@@ -30,7 +35,10 @@ differs, which means inverting the hash.</p>
 reveals half the secrets; a second one on a different message reveals
 about a quarter more, and every further one more again, until a forger
 holds both secrets for most bits and can sign messages whose hashes use
-only revealed values. In the demo's tests, one signature revealed exactly
+only revealed values. After one signature, a random message fits the revealed
+secrets with probability $2^{-256}$. After six it is already about one in
+$56$.</p>
+<p>In the demo's tests, one signature revealed exactly
 $256$ of the $512$ secrets and allowed no forgery in $2{,}000$ attempts;
 after six signatures with the same key, $507$ were known, and the $42$nd
 random message tried could be forged. Keys and signatures are also
@@ -43,7 +51,8 @@ as the long-term public key. Signature number $j$ uses one-time key $j$,
 and carries that key's public key and its inclusion proof of $h$ sibling
 hashes. The verifier checks the Lamport signature against the included
 public key, then checks that this public key is leaf $j$ of the tree
-whose root it trusts. The signer must remember which keys it has used,
+whose root it trusts.</p>
+<p>The signer must remember which keys it has used,
 and must never reuse one; losing that state, for example by restoring a
 backup, is the main practical danger, which is why the stateless SPHINCS+
 design was developed. The demo's code signed $16$ messages under one root,

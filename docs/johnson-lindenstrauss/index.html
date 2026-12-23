@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,14 +25,21 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You know a thousand people, each described by a million numbers, and want
+to see who is like whom. Is there a shorter description? Make up new numbers,
+each a completely random mixture of the million. With $768$ of these per
+person, every distance between two people is right to within $30\%$. You didn't
+even have to look at the people.</p>
 <p>This post describes the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\begin{aligned} &amp;(1 - \varepsilon) |x - y|^2 \le |A x - A y|^2 \le (1 + \varepsilon) |x - y|^2 \\ &amp;\text{for all } n \text{ points at once, for a random } k \times d \text{ map } A \text{ with } k = O(\log n / \varepsilon^2) \end{aligned}">Johnson-Lindenstrauss lemma</span>. Any $n$ points, in however many dimensions, can be
 mapped into $k = O(\log n / \varepsilon^2)$ dimensions so that every distance between two of them changes
 by at most a factor $1 \pm \varepsilon$. The surprise is that $k$ does not depend on the original dimension
 at all. A thousand points in a million dimensions and a thousand points in ten thousand need the same $k$.
-And the map is simple: multiply by a random matrix. Johnson and Lindenstrauss proved it in 1984 as a step in
+And the map is simple: multiply by a random matrix.</p>
+<p>Johnson and Lindenstrauss proved it in 1984 as a step in
 a question about <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A function is Lipschitz with constant $L$ when it never changes faster than $L$: $|f(x) - f(y)| \le L\, |x - y|$.">Lipschitz</span> maps. Since then it has become the standard first step for high-dimensional data. It
 speeds up nearest-neighbour search, clustering and least-squares regression, compresses embeddings before
-indexing them, and underlies compressed sensing and the sketches of numerical linear algebra. I like it because
+indexing them, and underlies compressed sensing and the sketches of numerical linear algebra.</p>
+<p>I like it because
 a random matrix, which knows nothing about the points, preserves their geometry anyway.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -187,6 +185,15 @@ function jlRun() {
 jlRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Look from enough random directions, and all distances come out nearly right. How many you need depends on the number of points, not on their dimension.</p>
+<details class="recall"><summary>You go from a thousand points to a million. How many more dimensions do you need?</summary>
+<p>Twice as many. Only the logarithm counts, and $\ln 10^6$ is twice $\ln 10^3$.</p></details>
+<details class="recall"><summary>You want half the error. What does that cost?</summary>
+<p>About four times as many dimensions, because the noise shrinks only with the square root of their number.</p></details>
+<details class="recall"><summary>Why can't you rely on the nearest neighbour staying the nearest?</summary>
+<p>Only if it is clearly nearer than the others. Two points whose distances differ by $1\%$ may change places when the error is $10\%$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,15 +2,21 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Five colleagues want to know their average salary, but nobody wants to
+tell anyone their own. Each of them locks the number in a box. Somebody melts
+the five boxes into one, without opening any, and only this last box is
+opened. It holds the sum.</p>
 <p>This post describes Paillier encryption, a public-key scheme in which anyone can add encrypted numbers
 without being able to read them. Multiply two ciphertexts and the result decrypts to the sum of the two
-plaintexts; raise a ciphertext to the power $k$ and it decrypts to $k$ times its plaintext. A server can total
+plaintexts; raise a ciphertext to the power $k$ and it decrypts to $k$ times its plaintext.</p>
+<p>A server can total
 encrypted votes, sum encrypted salaries or meter readings, or compute a weighted score from encrypted
 features, and hand back one ciphertext that only the key holder can open. Electronic voting schemes, private
 statistics and federated learning's secure aggregation build on this. Pascal Paillier published it in 1999, and
 it is as secure as the
 assumption that one cannot tell $n$-th powers modulo $n^2$ from random numbers, closely tied to factoring
-$n$. I like it because the arithmetic that hides the numbers is the same arithmetic that adds them.</p>
+$n$.</p>
+<p>I like it because the arithmetic that hides the numbers is the same arithmetic that adds them.</p>
 
 <h3 id="the-scheme">The Scheme</h3>
 <p>Choose two large primes $p$ and $q$ of the same length and let $n = p q$; the public key is $n$. Plaintexts
@@ -35,7 +41,11 @@ ciphertext and that every ciphertext decrypts to its own $m$.</p>
 <h3 id="adding-without-reading">Adding Without Reading</h3>
 <p>Multiply two ciphertexts:
 $$(1 + n)^a r_1^n \cdot (1 + n)^b r_2^n = (1 + n)^{a + b} (r_1 r_2)^n,$$
-which is an encryption of $a + b$ with mask $r_1 r_2$. Raising a ciphertext to the $k$-th power gives
+which is an encryption of $a + b$ with mask $r_1 r_2$.</p>
+<p>Take the tiny key $n = 15$. With masks $2$ and $2$, the numbers $3$ and $4$
+become $53$ and $173$. Multiply them modulo $225$ and you get $169$, which
+decrypts to $7$.</p>
+<p>Raising a ciphertext to the $k$-th power gives
 $(1 + n)^{k a} (r^k)^n$, an encryption of $k a$. So with the public key alone, anyone can add ciphertexts, add or
 subtract known constants, and multiply by known constants. They can compute any linear function of encrypted
 inputs and known weights without learning the inputs:</p>

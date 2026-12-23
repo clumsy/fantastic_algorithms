@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Gauss-Jordan elimination, which solves a system of
+<p>A coffee and a cake cost $7$. Two coffees and a cake cost $10$. Take
+the first line away from the second, and you know that a coffee costs
+$3$. You have just solved a system of equations by elimination, and
+larger ones need nothing more.</p>
+<p>Gauss-Jordan elimination solves a system of
 linear equations $Ax = b$ by reducing the augmented matrix $[A \mid b]$
 until the solution can be read off, in $O(n^3)$ operations. The same
 reduction reports when there is no solution or infinitely many, gives
@@ -63,7 +58,13 @@ column, which reads more simply and makes inversion direct.</p>
 
 <h3 id="pivoting-and-rank">Pivoting and Rank</h3>
 <p data-cue="1">In floating point, dividing by a tiny pivot magnifies rounding error.
-<em>Partial pivoting</em> picks, among the remaining rows, the one with
+Take $0.0001x + y = 1$ and $x + y = 2$ on a calculator that keeps three
+digits. To remove $x$ from the second equation with the first, subtract
+it $10{,}000$ times. That leaves $-9999y = -9998$, which three digits turn
+into $y = 1$, and the first equation then says $x = 0$. The true values
+are both very close to $1$. Start with the second equation instead, and
+the same calculator finds $x = 1$ and $y = 1$.</p>
+<p><em>Partial pivoting</em> picks, among the remaining rows, the one with
 the largest entry in the column; the first column above took row $2$,
 whose $|-3|$ is largest. It makes the method stable in practice, though
 no pivoting rescues an ill-conditioned matrix. The $10 \times 10$
@@ -171,6 +172,15 @@ function gjExample(s) { document.getElementById('gjin').value = s; gjRun(); }
 gjRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One equation per variable: use it to wipe that variable from all the others.</p>
+<details class="recall"><summary>One row has become $0 = 5$, another $0 = 0$. What do they tell you?</summary>
+<p>$0 = 5$ means there is no solution. $0 = 0$ means that this equation followed from the others and says nothing new.</p></details>
+<details class="recall"><summary>Why swap the row with the largest entry into place?</summary>
+<p>The other rows are then changed by multiples of at most $1$, so rounding errors aren't blown up.</p></details>
+<details class="recall"><summary>You have the same $A$ and ten different right-hand sides. Do you need ten eliminations?</summary>
+<p>No. Write all ten next to $A$ and reduce once. With the identity matrix on the right, the same run gives the inverse.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Hungarian algorithm, which solves the
-assignment problem: given $n$ workers, $n$ jobs and the cost of each
+<p>Someone hands you a plan that gives four people four jobs at a total
+cost of $13$, and says that no plan is cheaper. Do you have to try all
+$24$ to believe it? The Hungarian algorithm finds the best plan, and
+with it a short proof that nothing beats it.</p>
+<p>It solves the assignment problem: given $n$ workers, $n$ jobs and the cost of each
 worker doing each job, find the one-to-one assignment with the least
 total cost. Trying all $n!$ assignments is hopeless beyond about $12$;
 the Hungarian algorithm takes $O(n^3)$. I'm fond of it because it
@@ -77,6 +71,11 @@ complete assignment: Ann job 2, Bob job 1, Cy job 3, Di job 4. Its
 cost is $2 + 6 + 1 + 4 = 13$, and the potentials add up to $4 + 6 + 4
 + 4 + 0 - 2 - 3 + 0 = 13$ as well. The blue zeros are other tight
 cells that the matching didn't need.</p>
+<p>This is the proof you can hand to a sceptic. No reduced cost is
+negative, so every cell costs at least $u_i + v_j$. A plan uses each
+row and each column once, so whatever it picks, it costs at least the
+sum of all the potentials, $13$. And here is a plan that costs
+$13$.</p>
 
 <h3 id="the-algorithm">The Algorithm</h3>
 <p>Assign rows one at a time. To add row $i$, search for an
@@ -229,6 +228,15 @@ function randomMatrix() {
 solve();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Shift rows and columns until the zeros hold a full assignment.</p>
+<details class="recall"><summary>Job 2 becomes $5$ more expensive for everybody. Does the best assignment change?</summary>
+<p>No. Every assignment uses that column exactly once, so every total goes up by $5$ and the best one is still the best.</p></details>
+<details class="recall"><summary>How do you know the answer is optimal without looking at any other assignment?</summary>
+<p>In the reduced matrix no cost is negative and all the chosen cells are $0$. No assignment can total less than $0$ there, and the reduced matrix ranks the assignments in the same order as the original.</p></details>
+<details class="recall"><summary>The search runs out of zeros before it reaches a free column. What now?</summary>
+<p>Shift the potentials by the smallest reduced cost that leads out of the explored part. The zeros inside stay, a new one appears at the edge, and the search goes on.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,17 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the AMS "tug of war" sketch and its descendant,
-the Count Sketch. Both summarise a stream in a small table of counters
+<p>A hundred people grab a rope, and each pulls left or right as a coin
+decides. Most of the pulling cancels, and the rope feels the strength of
+about ten people, not of a hundred. If your own team always pulls the
+same way, you can still feel it through the noise.</p>
+<p>The AMS "tug of war" sketch and its descendant, the Count Sketch,
+count like that. Both summarise a stream in a small table of counters
 to which every item adds a random sign, plus or minus one. The AMS
 sketch estimates the sum of squared frequencies, a measure of how
 skewed a stream is, and Count Sketch estimates the count of any single
 item. Unlike <a href="../count-min/index.html">Count-Min Sketch</a>, the
-estimates are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> and handle deletions, and their error depends on
+estimates are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span> and handle deletions, and their error depends on
 the sum of squared counts instead of the length of the stream. I'm fond
 of it because random signs make collisions cancel instead of pile
 up.</p>
@@ -49,7 +44,12 @@ up.</p>
 <p data-cue="0">Add every item to a shared counter with a random plus or minus sign. To read one item's count, multiply the counter by that item's sign: the item adds up, while everyone else's contributions point in random directions and mostly cancel. Several independent tables and a median make the leftover noise small.</p>
 
 <h3 id="random-signs">Random Signs</h3>
-<p>Give every item $x$ a random sign $s(x) = \pm 1$ and keep one
+<p>Say kiwi appears $4$ times, apple $6$ times and fig $3$ times, and
+all three share one counter. Kiwi's own $4$ always count in full. Apple
+and fig are added or taken away at random, so the reading for kiwi is
+$4 \pm 6 \pm 3$: that's $13$, $7$, $1$ or $-5$, each equally likely. A
+single reading can be far off, but their average is exactly $4$.</p>
+<p>In general, give every item $x$ a random sign $s(x) = \pm 1$ and keep one
 counter $Z = \sum_x s(x) f_x$, where $f_x$ is the count of $x$. Then
 $s(x) Z = f_x + \sum_{y \neq x} s(x) s(y) f_y$, and each term of the
 sum is equally likely to be positive or negative, so on average
@@ -182,6 +182,15 @@ function csRun() {
 csRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Everybody pulls in a random direction. Your own item always pulls the same way.</p>
+<details class="recall"><summary>Why multiply the counter by the item's own sign when you read it?</summary>
+<p>The item was added with that sign every time, and a sign times itself is $+1$. So all its occurrences count upwards, while the signs of the others stay random.</p></details>
+<details class="recall"><summary>Why take the median of the rows and not their average?</summary>
+<p>A row in which the item shares its bucket with a very frequent one can be far off. That row would drag an average along, but it hardly moves a median.</p></details>
+<details class="recall"><summary>When is a count-min sketch the better choice?</summary>
+<p>When an estimate must never be too low, since Count Sketch errs in both directions. Count-min's error also halves with twice the width, where Count Sketch needs four times.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Bertsekas' auction algorithm for the assignment
+<p>At an auction nobody plans what is best for everyone. Each person just
+goes after the best deal they can see. Yet if the bidding follows one
+simple rule, the result is the best plan there is.</p>
+<p>Bertsekas' auction algorithm solves the assignment
 problem: $n$ people, $n$ objects, a benefit $a_{ij}$ for giving object $j$
 to person $i$, and the task of choosing a one-to-one assignment with the
 largest total benefit. <a href="../hungarian/index.html">Hungarian Algorithm</a> solves it with potentials and augmenting paths in
@@ -25,6 +28,12 @@ enough that the object would still be their best choice, by a margin
 $\varepsilon$. The object goes to them, and its previous owner, if any,
 becomes unassigned and will bid again. Prices only rise, by at least
 $\varepsilon$ per bid, so the auction ends.</p>
+<p>Take two people and two flats, and leave the tiny step out of the
+numbers. The flats are worth $10$ and $8$ to A, and $9$ and $5$ to B. A
+goes for the first flat, which is $2$ better, and its price rises to $2$.
+For B it is still the better deal, $7$ against $5$, so B bids it up to
+$4$. Now it is worth only $6$ to A, who takes the second one for $8$. The
+total is $8 + 9 = 17$, where the other way round gives $15$.</p>
 <img src="img/auction.svg" alt="a 4 by 4 benefit matrix for bidders A to D with the optimal assignment boxed in blue, total 30, final prices under each object, and the list of nine bids in order, including bidders being outbid and bidding again" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="why-it-is-optimal">Why It Is Optimal</h3>

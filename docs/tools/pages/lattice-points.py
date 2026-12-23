@@ -2,19 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>How many points with whole coordinates lie under a line that runs across
+a billion columns? Counting column by column takes a billion steps. The
+answer comes after a few dozen, from an algorithm that is more than two
+thousand years old.</p>
 <p>This post describes how to count lattice points, the points with
 integer coordinates, in regions too large to visit: under a line, inside
 a polygon, inside a polygon blown up by a factor $t$. The workhorse is the
 <em>floor sum</em> $\sum_{x=0}^{n-1} \lfloor (ax + b)/m \rfloor$, which
 counts the lattice points under a line and takes $O(\log m)$ steps by a
-recursion that is Euclid's algorithm on the slope, however large $n$ is.
-Around it sit two theorems: Pick's (1899), which gives the area of a
+recursion that is Euclid's algorithm on the slope, however large $n$ is.</p>
+<p>Around it sit two theorems: Pick's (1899), which gives the area of a
 lattice polygon from its points, $A = I + B/2 - 1$, and Ehrhart's
 (1962), which says the number of lattice points in the polygon scaled by
-$t$ is the polynomial $A t^2 + (B/2) t + 1$. Number theory uses floor
+$t$ is the polynomial $A t^2 + (B/2) t + 1$.</p>
+<p>Number theory uses floor
 sums for Dedekind sums and counting under curves, competitive
 programming for problems with $n$ up to $10^{18}$, and <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> uses Pick's
-theorem for small polygons. I like it because counting points under a
+theorem for small polygons.</p>
+<p>I like it because counting points under a
 line turns out to be the same computation as finding a gcd.</p>
 
 <h3 id="the-floor-sum">The Floor Sum</h3>
@@ -26,6 +32,10 @@ points, contributing $\lfloor a/m \rfloor \cdot n(n-1)/2$, and $a$ becomes
 $a \bmod m$; the same for $b$, contributing $\lfloor b/m \rfloor \cdot n$.
 Now $a, b < m$, the line is shallow, and its top is at height
 $y_{\max} = \lfloor (an + b)/m \rfloor$.</p>
+<p>Take $y = 11x/8$ for $x = 0, \dots, 4$. Since $11 = 8 + 3$, every column
+$x$ has $x$ points for certain, $0 + 1 + 2 + 3 + 4 = 10$ in all. What is
+left is the line $y = 3x/8$, which adds one point each in columns $3$ and
+$4$. That makes $12$.</p>
 <p>The trick is to count the same points by rows instead of columns.
 Swapping the axes turns the line of slope $a/m$ into one of slope
 $m/a$, and the count becomes a floor sum with $n' = y_{\max}$, the

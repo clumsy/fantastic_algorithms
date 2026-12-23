@@ -3,7 +3,11 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Kirchhoff's matrix-tree theorem: the number of
+<p>Four towns are joined by five roads. Three roads are enough to keep them
+all connected, if you choose the right three. There are ten ways to choose,
+and eight of them work. With forty towns you could never go through the
+choices, and yet you can count the ones that work.</p>
+<p>Kirchhoff's matrix-tree theorem does it: the number of
 spanning trees of a graph is a determinant, computable in $O(n^3)$ even
 though the count itself can be exponential. Kirchhoff found it in 1847
 while working out the currents in electrical networks. In programming it
@@ -22,13 +26,19 @@ to zero, so $L$ is singular. The theorem says that deleting any one row
 and the same column leaves a matrix whose determinant is the number of
 spanning trees:</p>
 <img src="img/diamond.svg" alt="the diamond graph a, b, c, d with the chord ac; its Laplacian with row and column a struck out has determinant 8; below, its 8 spanning trees in red" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>Here the determinant is $2 \cdot (3 \cdot 2 - 1) - 1 \cdot 2 = 8$. Of
+the ten ways to choose three of the five edges, only the two triangles
+fail.</p>
 <p>A short proof goes through the Cauchy-Binet formula. Write $L = B B^T$
 where $B$ is the vertex-by-edge incidence matrix with the edges given any
 orientation ($+1$ at one end, $-1$ at the other). Deleting a row of $B$
 gives $B_0$, and Cauchy-Binet expands $\det(B_0 B_0^T)$ as the sum of
 $\det(B_0[\cdot, F])^2$ over all sets $F$ of $n - 1$ edges. That square
-is $1$ when $F$ is a spanning tree and $0$ otherwise, since a set with a
-cycle gives dependent columns.</p>
+is $1$ when $F$ is a spanning tree and $0$ otherwise. A set with a cycle
+gives dependent columns, so its determinant is $0$. A tree has a leaf other
+than the deleted vertex, and the leaf's row has a single entry, $\pm 1$.
+Expand along that row, take the leaf away and repeat: the determinant is a
+product of such entries, $\pm 1$, and its square is $1$.</p>
 
 <h3 id="variants">Variants</h3>
 <ul>

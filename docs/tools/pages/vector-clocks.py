@@ -2,13 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Ann's message is stamped $10$:$02$ and Bob's $10$:$01$. Had Ann read Bob's
+when she wrote hers? The times don't tell you. Perhaps her clock is fast, or
+perhaps his message was still on its way. It would be better if she wrote below
+it which messages she had already seen. That is a vector clock.</p>
 <p>This post describes logical clocks: Lamport clocks and vector clocks, the ways a distributed system orders events
 without a shared clock. Machines' clocks drift and messages take unpredictable time, so wall-clock timestamps cannot
-say whether one update caused another or whether two happened independently. Leslie Lamport's 1978 paper defined the
+say whether one update caused another or whether two happened independently.</p>
+<p>Leslie Lamport's 1978 paper defined the
 order that matters, <em>happened before</em>, and a counter that respects it; Colin Fidge and Friedemann Mattern
 showed in 1988 that one counter per process captures it exactly. Amazon's Dynamo and the Riak database use version vectors,
 a form of vector clocks, to find conflicting writes, and chat systems use them to
-show a reply only after the message it answers. I like them because "when did this happen?" turns out to have no good
+show a reply only after the message it answers.</p>
+<p>I like them because "when did this happen?" turns out to have no good
 answer, and "what could this have known about?" has an exact one.</p>
 
 <h3 id="happened-before">Happened Before</h3>
@@ -21,7 +27,8 @@ exactly when a path runs forward in time from $a$ to $b$:</p>
 <h3 id="lamport-clocks">Lamport Clocks</h3>
 <p>Every process keeps a counter. It adds one before each event, attaches the counter to every message it sends, and on
 receiving a message first sets its counter to the larger of its own and the message's. Then $a \to b$ implies
-$L(a) < L(b)$, because every step along a path increases the counter. The converse fails: concurrent events get different
+$L(a) < L(b)$, because every step along a path increases the counter.</p>
+<p>The converse fails: concurrent events get different
 numbers too, so a smaller Lamport time does not mean an event could have influenced another. In the demo's tests, $87\%$ of
 concurrent pairs had different Lamport times. Lamport clocks are still useful, because ordering events by $(L, \text{process})$
 gives a total order that agrees with causality, which is what mutual exclusion and replicated state machines need.</p>
@@ -29,7 +36,10 @@ gives a total order that agrees with causality, which is what mutual exclusion a
 <h3 id="vector-clocks">Vector Clocks</h3>
 <p>Every process keeps a vector with one counter per process. It increments its own entry before each event, sends its whole
 vector with each message, and on receiving takes the entrywise maximum before incrementing. Entry $j$ of an event's vector
-is then the number of events on process $j$ that happened before it or are it: the event's entire causal past, summarised.
+is then the number of events on process $j$ that happened before it or are it: the event's entire causal past, summarised.</p>
+<p>In the diagram, $[2, 1, 0]$ and $[2, 2, 2]$ are in order, since the second is at least as large everywhere. But
+$[2, 1, 0]$ and $[0, 0, 1]$ are each ahead in some entry, so neither knew of the other.</p>
+<p>
 Comparing entrywise, $V(a) \le V(b)$ in every entry and $V(a) \ne V(b)$ holds exactly when $a \to b$, and two events are
 concurrent exactly when each vector is larger in some entry. The demo's code checked this against reachability in the
 diagram for $213{,}620$ pairs of events in random runs.</p>

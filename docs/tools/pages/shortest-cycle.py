@@ -3,9 +3,11 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to find the shortest cycle of an
-undirected, unweighted graph, its <em>girth</em>, with a breadth-first
-search from every vertex. Each search takes $O(V + E)$, so the whole
+<p>Go for a walk and come home without using any road twice. How short
+can such a round trip be, if you may live wherever you like?</p>
+<p>That's the shortest cycle of an undirected, unweighted graph, its
+<em>girth</em>. A breadth-first search from every vertex finds it.
+Each search takes $O(V + E)$, so the whole
 algorithm is $O(VE)$, against the exponential number of cycles a
 graph can have. Itai and Rodeh studied the problem in 1978. Girth
 measures how tree-like a network is locally, and short cycles matter in
@@ -28,13 +30,17 @@ degree $3$, and its girth is $5$: no triangles or squares at all.</p>
 <h3 id="why-every-start">Why Every Start</h3>
 <p>From one start, the value $\text{dist}(u) + \text{dist}(v) + 1$ can
 exceed the cycle it actually closes, when the two tree paths share a
-tail; and the shortest cycle may not show up as the first closing edge.
-But for a start $s$ <em>on</em> a shortest cycle $C$ of length $g$, the
-search reaches the vertex or edge opposite $s$ on $C$ at distance about
-$g / 2$ from both sides, and the first closing edge found has
-$\text{dist}(u) + \text{dist}(v) + 1 = g$ exactly. Every value found is
-at least the length of some real cycle, so the minimum over all
-starts is the girth.</p>
+tail. It's as if you walked down your own street, once round the block
+and back up the street, and counted the street twice.</p>
+<p>But take a start $s$ <em>on</em> a shortest cycle $C$ of length $g$.
+The search runs round $C$ in both directions, and there is no shortcut,
+or $C$ would not be shortest. The two arms meet opposite $s$, and the
+edge that joins them has $\text{dist}(u) + \text{dist}(v) + 1 = g$
+exactly. It need not be the first closing edge that is found, because
+another one may give $g + 1$ a moment earlier. So the search keeps the
+smallest value. No value is ever too small, since each is at least the
+length of some real cycle, and the minimum over all starts is the
+girth.</p>
 <p>A search can stop as soon as the level being expanded is too deep to
 improve on the best cycle so far, which cuts most searches short. The
 demo's code agrees with removing each edge in turn and measuring the

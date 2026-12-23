@@ -2,11 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the eertree, or palindromic tree: a structure
-with one node for every distinct palindrome occurring in a string,
-built one character at a time in $O(n)$ total. A string of length $n$
-contains at most $n$ distinct non-empty palindromes, so the tree is
-small. It answers how many distinct palindromes there are, how often
+<p>A million copies of the letter a contain about $500$ billion
+palindromes, one for every pair of ends. But only a million of them are
+different. No string of length $n$ has more than $n$ distinct
+palindromes, so you can keep every one of them.</p>
+<p>The eertree, or palindromic tree, does that. It has one node for every
+distinct palindrome in a string and is built one character at a time in
+$O(n)$ total. It answers how many distinct palindromes there are, how often
 each occurs, and what the longest palindromic suffix of every prefix
 is. <a href="../manacher/index.html">Manacher's Algorithm</a> finds
 the longest palindrome at each centre, but does not identify which
@@ -42,8 +44,12 @@ same way: continue walking from $X$'s suffix link to the next
 palindrome that can be wrapped with $c$, and take its $c$ child.
 Single characters link to the length-$0$ root.</li>
 </ul>
-<p>Each character adds at most one node, which proves the bound of $n$
-distinct palindromes. The walks are paid for by depth along the
+<p>Why is the longest one the only palindrome that can be new? Any
+shorter palindrome at the end of the string lies inside the longest one.
+The longest one reads the same backwards, so the shorter one also stands
+at its beginning, and it was found there earlier. So each character adds
+at most one node, which proves the bound of $n$ distinct palindromes.</p>
+<p>The walks are paid for by depth along the
 suffix-link chain, which grows by at most one per step, as in the KMP
 argument, so the total is $O(n)$. On $10^6$ random characters from
 $\{a, b\}$ the demo's code built the tree in $45$ milliseconds in

@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Gauss-Jordan elimination, which solves a system of
+<p>A coffee and a cake cost $7$. Two coffees and a cake cost $10$. Take
+the first line away from the second, and you know that a coffee costs
+$3$. You have just solved a system of equations by elimination, and
+larger ones need nothing more.</p>
+<p>Gauss-Jordan elimination solves a system of
 linear equations $Ax = b$ by reducing the augmented matrix $[A \mid b]$
 until the solution can be read off, in $O(n^3)$ operations. The same
 reduction reports when there is no solution or infinitely many, gives
@@ -28,7 +32,13 @@ column, which reads more simply and makes inversion direct.</p>
 
 <h3 id="pivoting-and-rank">Pivoting and Rank</h3>
 <p>In floating point, dividing by a tiny pivot magnifies rounding error.
-<em>Partial pivoting</em> picks, among the remaining rows, the one with
+Take $0.0001x + y = 1$ and $x + y = 2$ on a calculator that keeps three
+digits. To remove $x$ from the second equation with the first, subtract
+it $10{,}000$ times. That leaves $-9999y = -9998$, which three digits turn
+into $y = 1$, and the first equation then says $x = 0$. The true values
+are both very close to $1$. Start with the second equation instead, and
+the same calculator finds $x = 1$ and $y = 1$.</p>
+<p><em>Partial pivoting</em> picks, among the remaining rows, the one with
 the largest entry in the column; the first column above took row $2$,
 whose $|-3|$ is largest. It makes the method stable in practice, though
 no pivoting rescues an ill-conditioned matrix. The $10 \times 10$

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Irving's algorithm for the stable roommates
-problem. An even number of people each rank all the others, and they
+<p>Four students share two double rooms. A would like to live with B, B
+with C, and C with A, and nobody wants D. Pair them any way you like:
+whoever gets D can always talk one of the others into moving out.</p>
+<p>This is the stable roommates problem. An even number of people each rank all the others, and they
 must be paired so that no two people would both rather be with each
 other than with their partners. In <a href="../gale-shapley/index.html">Gale-Shapley Stable Matching</a>, with two sides, such a matching always exists. With one
-side it may not: if A prefers B, B prefers C and C prefers A, and all
-three rank D last, whoever is paired with D can always find someone who
-prefers them to their partner. Irving showed in 1985 how to find a stable
+side it may not, as the four students show. Irving showed in 1985 how to find a stable
 matching or prove there is none in $O(n^2)$ time. Kidney exchange
 programmes, roommate and project-partner assignment, and peer-to-peer
 networks pairing nodes face this one-sided version. I like it because a
@@ -208,6 +199,15 @@ function srNone() { srRun([[1, 2, 3], [2, 0, 3], [0, 1, 3], [0, 1, 2]]); }
 srRandom();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Propose first. If some lists are still long, let a whole circle of people move to their second choice.</p>
+<details class="recall"><summary>You hold a proposal from $p$. Why may you cross off everyone you like less?</summary>
+<p>$p$ has been turned down by everybody it likes more than you. If you ended up with someone worse than $p$, the two of you would rather be together, and the pairing would not be stable.</p></details>
+<details class="recall"><summary>With two sides a stable matching always exists. What can go wrong with one?</summary>
+<p>The wishes can chase each other round a circle of three: A wants B, B wants C, C wants A. With two sides, such a circle always has an even number of people.</p></details>
+<details class="recall"><summary>After the first phase every list has a single name. What is left to do?</summary>
+<p>Nothing. That is the stable matching.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

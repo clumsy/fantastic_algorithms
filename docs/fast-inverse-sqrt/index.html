@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the "fast inverse square root" from the Quake
-III Arena source, which computes $1/\sqrt{x}$ for a 32-bit float with
+<p>Take the bits of a float, read them as an integer, halve it, and
+subtract it from <code>0x5F3759DF</code>. Read the result as a float
+again, and you have nearly $1/\sqrt{x}$. It looks like a magic trick,
+and the number looks as if it fell from the sky. By the end of this post
+you'll know where it comes from.</p>
+<p>This is the "fast inverse square root" from the Quake
+III Arena source. It computes $1/\sqrt{x}$ for a 32-bit float with
 one integer shift, one subtraction from a magic constant, and one step
 of Newton's method, accurate to $0.18\%$. Normalising vectors for
 lighting needs $1/\sqrt{x}$ constantly, and in 1999 division and square
@@ -68,10 +64,18 @@ I_y \approx \tfrac{3}{2} \cdot 2^{23} \cdot 127 - \tfrac{1}{2} I_x
 $$</p>
 <p>So <code>magic - (i >> 1)</code>, with <code>magic</code> near $\frac{3}{2}
 \cdot 2^{23} \cdot 127 = $ <code>0x5F400000</code>, is already a rough
-inverse square root. Adjusting the constant slightly to balance the
+inverse square root.</p>
+<p>Try $x = 4$. Its bits are <code>0x40800000</code>, half of that is
+<code>0x20400000</code>, and <code>0x5F400000</code> minus that is
+<code>0x3F000000</code>, which are the bits of $0.5$. The answer is
+exact, because the wobble is zero at powers of two. Elsewhere it
+isn't.</p>
+<p>Adjusting the constant slightly to balance the
 wobble's error gives the famous <code>0x5F3759DF</code>, and a
 relative error within $3.5\%$.</p>
-<p>One Newton step for $f(y) = 1/y^2 - x$ then refines it:</p>
+<p>One step of Newton's method then refines it. We want the $y$ where
+$f(y) = 1/y^2 - x$ is zero. The slope is $f'(y) = -2/y^3$, so the step
+$y - f(y)/f'(y)$ is $y + \frac{1}{2}(y - x y^3)$, or</p>
 <p>$$
 y \leftarrow y \left(\tfrac{3}{2} - \tfrac{x}{2} y^2\right)
 $$</p>
@@ -170,6 +174,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">A float's bits are roughly its logarithm. Halve it, negate it, fix the offset, and polish once.</p>
+<details class="recall"><summary>What does halving an integer have to do with a square root?</summary>
+<p>The integer is roughly the logarithm of the number, and half the logarithm is the logarithm of the square root. The minus sign turns that into one over the root.</p></details>
+<details class="recall"><summary>What is the magic constant for?</summary>
+<p>A float stores its exponent with $127$ added. Halving and negating spoils that offset, and the constant restores it. The famous value is then shifted a little to balance the error.</p></details>
+<details class="recall"><summary>Why stop after one Newton step?</summary>
+<p>A step roughly squares the relative error, so $3.4\%$ becomes $0.175\%$. That is enough for lighting, and a second step would cost as much as the first.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

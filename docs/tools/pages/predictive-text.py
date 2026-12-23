@@ -2,9 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to suggest the most likely completion of
-a word as it is typed, using a trie in which every node remembers the
-best word below it. After any prefix the suggestion is ready by the
+<p>Type "th" on a phone and it suggests "the". It doesn't search a
+dictionary between two key presses. The answer was written down long
+before you typed.</p>
+<p>It sits in a trie, a tree of shared beginnings, in which every node
+remembers the best word below it. After any prefix the suggestion is ready by the
 time the last letter has been followed, with no search over the
 vocabulary. Keying the same trie by phone digits instead of letters
 gives T9, the predictive text of old mobile phones. I'm fond of it

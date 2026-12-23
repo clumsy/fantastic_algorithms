@@ -1,8 +1,9 @@
-"""Insert (or refresh) two sections in every post listed in index.html:
+"""Insert (or refresh) these sections in every post listed in index.html:
 
 - Intuition, right after the Introduction, from intuition.py
 - Complexity, time and memory, right before the Demo, from complexity.py,
   with the one-line bounds for the cheat sheet in data attributes
+- Check Yourself, right before Further Reading, from recall.py, for the posts it lists
 
 Idempotent: an existing section is replaced, so the texts here are the source.
 """
@@ -16,12 +17,16 @@ DOCS = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 from intuition import TEXT as INTUITION            # noqa: E402
 from complexity import TEXT as COMPLEXITY, SHORT   # noqa: E402
+from recall import RECALL                          # noqa: E402
 
 index = open(os.path.join(DOCS, "index.html")).read()
 slugs = re.findall(r'<li><a href="([^"/]+)/index.html">', index)
 for name, texts in [("intuition.py", INTUITION), ("complexity.py TEXT", COMPLEXITY), ("complexity.py SHORT", SHORT)]:
     if set(slugs) != set(texts):
         sys.exit(f"{name} and index.html disagree on: {sorted(set(slugs) ^ set(texts))}")
+
+if set(RECALL) - set(slugs):
+    sys.exit(f"recall.py: unknown posts {sorted(set(RECALL) - set(slugs))}")
 
 
 def maths(m):
@@ -62,6 +67,14 @@ for slug in slugs:
     h = re.sub(r'<h3 id="complexity">Complexity</h3>\n<ul[^>]*>\n.*?</ul>\n\n', '', h, flags=re.S)
     i = h.index('<h3 id="demo">')
     h = h[:i] + block + h[i:]
+
+    h = re.sub(r'<h3 id="recall">.*?(?=<h3 id="further-reading">)', '', h, flags=re.S)
+    if slug in RECALL:
+        line, questions = RECALL[slug]
+        block = f'<h3 id="recall">Check Yourself</h3>\n<p class="remember">{html.escape(line, quote=False)}</p>\n' + ''.join(
+            f'<details class="recall"><summary>{html.escape(q, quote=False)}</summary>\n<p>{html.escape(a, quote=False)}</p></details>\n' for q, a in questions) + '\n'
+        i = h.index('<h3 id="further-reading">')
+        h = h[:i] + block + h[i:]
 
     if h != open(path).read():
         open(path, "w").write(h)

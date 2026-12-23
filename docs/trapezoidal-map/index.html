@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,6 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You tap on a map, and your phone knows at once which country it is. It hasn't tried
+all of them. It asked about twenty simple questions: left or right of this point? Above
+or below this line? Where do such questions come from? From the order in which the lines
+were drawn, as long as you shuffled them first.</p>
 <p>This post describes the trapezoidal map, or vertical decomposition, of a set of segments that do not cross,
 and the search structure built with it. From every endpoint, draw a vertical wall up and down until it hits a
 segment or the bounding box. The walls and the segments cut the plane into trapezoids, $3n + 1$ of them for $n$
@@ -42,9 +37,11 @@ in expected $O(n \log n)$ time and $O(n)$ memory, and the structure then finds t
 in expected $O(\log n)$ steps. That answers point location in a planar subdivision, such as which country or
 which room a point is in, with linear memory, where
 <a href="../planar-faces/index.html">Faces of a Planar Graph and Point Location</a> stores slabs that can take
-quadratic memory. Raimund Seidel published the method in 1991, and Ketan Mulmuley found a closely related one
+quadratic memory.</p>
+<p>Raimund Seidel published the method in 1991, and Ketan Mulmuley found a closely related one
 around the same time. Seidel used the same decomposition to triangulate a simple polygon in expected
-$O(n \log^* n)$ time, and robot motion planning uses it to split free space into cells. I like it because a random
+$O(n \log^* n)$ time, and robot motion planning uses it to split free space into cells.</p>
+<p>I like it because a random
 order, which costs nothing to choose, makes a simple insertion as good as a carefully balanced structure.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -53,8 +50,8 @@ order, which costs nothing to choose, makes a simple insertion as good as a care
 <h3 id="the-map">The Map</h3>
 <p>Assume that the segments do not touch and that no two endpoints share an $x$-coordinate; ties can be broken by a
 symbolic shear of the plane. Every trapezoid then has a segment, or the box's edge, as its top and as its bottom, and
-an endpoint on each side, its <em>left point</em> and <em>right point</em>, through which its vertical side passes.
-Each new segment adds exactly three trapezoids. Say it crosses $k$ of them. Its left end splits the first into a
+an endpoint on each side, its <em>left point</em> and <em>right point</em>, through which its vertical side passes.</p>
+<p>Each new segment adds exactly three trapezoids. Say it crosses $k$ of them. Its left end splits the first into a
 piece to the left and the part it runs through, and its right end does the same with the last. In between, the
 segment crosses $k - 1$ walls, and each wall now stops at the segment, so it survives on one side only: the side
 where its endpoint is. The pieces above the segment and the pieces below it are separated by those walls and by
@@ -70,7 +67,8 @@ become five new ones, $B, D, E, F, G$, so the map has $4 - 2 + 5 = 7 = 3 \cdot 2
 <p>The search structure is a directed acyclic graph whose leaves are the trapezoids. An inner node is an
 <em>x-node</em>, holding an endpoint and asking whether the query point is to its left or right, or a
 <em>y-node</em>, holding a segment and asking whether the point is above or below it. A y-node is only reached by
-points whose $x$ lies within its segment, so the question always makes sense. To insert a segment, find the
+points whose $x$ lies within its segment, so the question always makes sense.</p>
+<p>To insert a segment, find the
 trapezoid of its left end by a query, then walk right along the segment from trapezoid to trapezoid, each
 time finding the next one by a query for the point of the segment at the right point's $x$. Each crossed
 trapezoid's leaf is then replaced by a small tree: at the left end an x-node for the left end, with the piece to
@@ -89,7 +87,8 @@ by at most four segments: its top, its bottom and the segments of its left and r
 inserted is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> one of the $i$, so a given trapezoid was created in the last step with probability
 at most $4/i$. Summing over the trapezoids, the expected number created in step $i$ is at most
 $4(3i + 1)/i \le 16$, a constant, and the nodes added to the search structure are proportional to it. That makes its
-expected size $O(n)$. For a fixed query point, its search path grows only in a step that creates the trapezoid
+expected size $O(n)$.</p>
+<p>For a fixed query point, its search path grows only in a step that creates the trapezoid
 holding it, and then by at most $3$ nodes, which happens with probability at most $4/i$. The expected path length is
 therefore at most
 $$\sum_{i=1}^{n} 3 \cdot \frac{4}{i} = 12 H_n \approx 12 \ln n, \tag{1}$$
@@ -358,6 +357,15 @@ function tmDraw() {
 tmReset('random'); tmAdd(true); tmNew.clear(); tmDraw();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Drop walls from every endpoint, add the lines in random order, and keep every question you had to ask.</p>
+<details class="recall"><summary>The search asks only two kinds of question. Which?</summary>
+<p>Is the point left or right of this endpoint? Is it above or below this segment?</p></details>
+<details class="recall"><summary>Why does shuffling help so much?</summary>
+<p>A bad order puts every new segment at the end of the longest path. In a random order it is very unlikely that one point is affected again and again.</p></details>
+<details class="recall"><summary>How many trapezoids do $100$ segments make?</summary>
+<p>$3 \cdot 100 + 1 = 301$, whatever their positions, as long as they don't cross. Every new one adds three.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

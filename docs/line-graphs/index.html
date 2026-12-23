@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,12 +24,18 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>On a street map the crossings are points and the streets are lines. Draw it
+the other way round: every street is a point, and two points are joined when
+the streets meet at a crossing. The new picture is easy to draw. But if
+somebody shows you only the new one, can you find the old map again?</p>
 <p>This post describes line graphs and how to recognise them. The line graph $L(G)$ of a graph $G$ has one vertex
 for each edge of $G$, and two of them are adjacent when the edges share an endpoint. It turns questions about
 edges into questions about vertices: a matching of $G$ is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices no two of which are joined by an edge.">independent set</span> of $L(G)$, an edge colouring of $G$ is
-a vertex colouring of $L(G)$, and an Eulerian tour of $G$ gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A Hamiltonian path or cycle visits every vertex of the graph exactly once.">Hamiltonian</span> cycle of $L(G)$. Going back is the
+a vertex colouring of $L(G)$, and an Eulerian tour of $G$ gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A Hamiltonian path or cycle visits every vertex of the graph exactly once.">Hamiltonian</span> cycle of $L(G)$.</p>
+<p>Going back is the
 harder direction: given a graph $H$, is it the line graph of some $G$, and which? Independent sets are hard to
-find in general graphs but easy in line graphs, because they are matchings, so recognising one is worth it. I like
+find in general graphs but easy in line graphs, because they are matchings, so recognising one is worth it.</p>
+<p>I like
 the subject because the answer is a short list of forbidden pictures, and the graph $G$ is determined by $H$ in all
 but one case.</p>
 
@@ -59,7 +56,8 @@ graphs, with one exception: the triangle $K_3$ is the line graph of both the tri
 <h3 id="a-local-test">A Local Test</h3>
 <p>A vertex of $L(G)$ that is an edge $uv$ of $G$ has its neighbours split between the edges at $u$ and the edges at
 $v$, two cliques. So it cannot have three neighbours that are pairwise non-adjacent: line graphs contain no
-<em>claw</em>. The claw is not enough. Van Rooij and Wilf showed in 1965 that $H$ is a line graph exactly when it is
+<em>claw</em>.</p>
+<p>The claw is not enough. Van Rooij and Wilf showed in 1965 that $H$ is a line graph exactly when it is
 claw-free and, whenever two triangles $abc$ and $abd$ share an edge and are both <em>odd</em>, $c$ and $d$ are
 adjacent. A triangle is odd when some vertex is adjacent to one or three of its corners. In a line graph, the
 three edges of $G$ behind an odd triangle all meet at one vertex, so they lie in one clique with those of the
@@ -229,6 +227,15 @@ function lgPick(k) { document.getElementById('lgin').value = LG_PICK[k]; lgRun()
 lgRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Streets become points, and each crossing becomes a cluster. Every point lies in at most two clusters.</p>
+<details class="recall"><summary>Why at most two?</summary>
+<p>A street has only two ends. At each of them it meets the other streets of that crossing, and these all meet each other.</p></details>
+<details class="recall"><summary>Why can a line graph contain no claw, a point with three neighbours that don't know each other?</summary>
+<p>Three streets that touch the same one must share its two ends. So two of them meet at the same end, and those two are neighbours.</p></details>
+<details class="recall"><summary>You are shown a triangle. Which map does it come from?</summary>
+<p>Either from three streets around a block, or from three streets that meet at one crossing. It is the only connected case with two answers.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

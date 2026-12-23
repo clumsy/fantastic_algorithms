@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Berlekamp-Massey algorithm, which finds the
+<p>$1, 3, 11, 41, 153$. What comes next? Try four times the last number
+minus the one before it: $4 \cdot 11 - 3 = 41$ and $4 \cdot 41 - 11 = 153$.
+So the next should be $571$. You can spot such a rule by eye when it is
+short. The Berlekamp-Massey algorithm spots it when it isn't.</p>
+<p>It finds the
 shortest linear recurrence $s_i = c_1 s_{i-1} + \dots + c_L s_{i-L}$
 that generates a given sequence, in $O(N^2)$ time for $N$ terms.
 Berlekamp devised it in 1968 for decoding BCH and Reed-Solomon codes, and
@@ -24,6 +28,14 @@ $C$ with the recurrence $B$ it had just before its length last changed.
 $B$ was off by some $b \ne 0$ at that point, so subtracting $d/b$ times
 $B$, shifted to line up with the current term, cancels this
 discrepancy and leaves all the earlier predictions as they were.</p>
+<p>Watch it find the rule from the beginning of this post. After $1, 3$ it
+believes in "three times the last". That gives $9$, but the term is $11$, a
+miss of $2$. Adding twice the term before the last repairs it:
+$3 \cdot 3 + 2 \cdot 1 = 11$. The next prediction is
+$3 \cdot 11 + 2 \cdot 3 = 39$, but the term is $41$, again a miss of $2$.
+The old rule had missed by $2$ as well, so blend it in once, moved along by
+one term: add the last term and take away three times the one before.
+$3$ and $2$ become $4$ and $-1$, and that is the rule.</p>
 <p>The repaired recurrence may need to be longer. Massey proved that if
 a recurrence of length $L$ fails on term $i$, every recurrence that
 produces the first $i + 1$ terms has length at least $i + 1 - L$. So the

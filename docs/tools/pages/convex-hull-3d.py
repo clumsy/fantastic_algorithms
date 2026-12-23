@@ -2,12 +2,17 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Hold a lamp near a block of cut glass. Some of its faces are lit and the others are
+dark, and the border between the two is one closed line. If the lamp were a new corner
+of the block, the lit faces would have to go, and new ones would run from that border to
+the lamp. Do this for every point, and you have wrapped them all.</p>
 <p>This post describes the convex hull in three dimensions, the smallest convex polyhedron around a set of points, built incrementally:
 start with a tetrahedron, and add the points one by one, each time cutting away the faces the new point can see and joining it to the edge of
-the hole. <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> has a simple sweep; in three dimensions the incremental method is the
+the hole.</p>
+<p><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> has a simple sweep; in three dimensions the incremental method is the
 standard, and with the points in random order it takes $O(n \log n)$ expected time. Collision detection wraps objects in hulls, meshing tools
-use them, and the 3D hull of points lifted onto a paraboloid is the <a href="../delaunay/index.html">Delaunay Triangulation</a> of the originals.
-I like the method because one orientation test, the sign of a $3 \times 3$ determinant, decides everything, and the structure stays a closed
+use them, and the 3D hull of points lifted onto a paraboloid is the <a href="../delaunay/index.html">Delaunay Triangulation</a> of the originals.</p>
+<p>I like the method because one orientation test, the sign of a $3 \times 3$ determinant, decides everything, and the structure stays a closed
 surface at every step.</p>
 
 <h3 id="which-faces-a-point-sees">Which Faces a Point Sees</h3>

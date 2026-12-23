@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,11 +24,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the sparse set of Briggs and Torczon: a set of
-integers drawn from $0 \ldots U-1$ with constant-time insert, delete,
-membership and clear, and iteration in time proportional to the
-number of members rather than to $U$. Its two arrays never need to be
-initialised. I'm fond of it because it reads memory that may contain
+<p>Emptying a set usually means wiping every slot it might have used.
+The sparse set of Briggs and Torczon is emptied by setting one number
+to zero, however large it is, and its two arrays never need to be
+initialised at all.</p>
+<p>It holds integers drawn from $0 \ldots U-1$. Insert, delete and
+membership take constant time too, and iteration takes time
+proportional to the number of members rather than to $U$. I'm fond of it because it reads memory that may contain
 garbage, on purpose, and is still correct whatever that garbage
 is.</p>
 
@@ -76,7 +69,11 @@ corresponding <code>dense</code> entry agree:</p>
 <p>$$
 \text{sparse}[x] < n \;\text{ and }\; \text{dense}[\text{sparse}[x]] = x
 $$</p>
-<p>The check doesn't trust either array alone. Consider $5$ and
+<p>Think of a hotel. <code>sparse</code> is what each person says their
+room number is, and anyone can say anything. <code>dense</code> is the
+register, which only the front desk writes. You believe the person if
+that room is in use and the register has their name against it.</p>
+<p>Consider $5$ and
 $4$:</p>
 <img src="img/member.svg" alt="membership checks for 5 and 4" style="display: block; width: 80%; margin: 2em auto;"/>
 <p>For $5$, $\text{sparse}[5] = 2$ is below $n$ and $\text{dense}[2] =
@@ -287,6 +284,15 @@ fresh();
 act('has');
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">A number is a member if both arrays agree on it. To clear the set, forget the count.</p>
+<details class="recall"><summary>$\text{sparse}[4]$ holds garbage that happens to be a valid position. Why isn't $4$ taken for a member?</summary>
+<p>That position in the dense array holds a real member, and it isn't $4$. Garbage can only choose which real entry to compare with.</p></details>
+<details class="recall"><summary>Why does delete move the last member into the hole?</summary>
+<p>To keep the members packed in the first $n$ cells. The membership check and the $O(n)$ iteration both rely on that. The price is that the members lose their order.</p></details>
+<details class="recall"><summary>When is a plain bit vector the better choice?</summary>
+<p>When the set is rarely cleared or listed, or memory is tight. It takes one bit per possible element, where the sparse set takes two integers, $64$ times as much with $32$-bit integers.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

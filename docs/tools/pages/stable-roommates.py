@@ -2,13 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Irving's algorithm for the stable roommates
-problem. An even number of people each rank all the others, and they
+<p>Four students share two double rooms. A would like to live with B, B
+with C, and C with A, and nobody wants D. Pair them any way you like:
+whoever gets D can always talk one of the others into moving out.</p>
+<p>This is the stable roommates problem. An even number of people each rank all the others, and they
 must be paired so that no two people would both rather be with each
 other than with their partners. In <a href="../gale-shapley/index.html">Gale-Shapley Stable Matching</a>, with two sides, such a matching always exists. With one
-side it may not: if A prefers B, B prefers C and C prefers A, and all
-three rank D last, whoever is paired with D can always find someone who
-prefers them to their partner. Irving showed in 1985 how to find a stable
+side it may not, as the four students show. Irving showed in 1985 how to find a stable
 matching or prove there is none in $O(n^2)$ time. Kidney exchange
 programmes, roommate and project-partner assignment, and peer-to-peer
 networks pairing nodes face this one-sided version. I like it because a

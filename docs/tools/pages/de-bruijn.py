@@ -2,13 +2,16 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes de Bruijn sequences: cyclic sequences over an
+<p>A door opens as soon as the last four digits typed are the right ones.
+Trying all $10{,}000$ codes one after the other takes $40{,}000$ key
+presses. But the end of one code can be the beginning of the next. How few
+presses are enough? $10{,}003$.</p>
+<p>The trick is to type a de Bruijn sequence. These are cyclic sequences over an
 alphabet of $k$ symbols in which every word of length $n$ appears
 exactly once as a window of $n$ consecutive symbols. There are $k^n$
 words, so the sequence has length $k^n$, the least possible. Written
 out straight, with its first $n - 1$ symbols repeated at the end, it is
-the shortest string containing every word: $10{,}003$ digits try every
-4-digit PIN on a keypad that only checks the last four keys pressed. In
+the shortest string containing every word. In
 programming the binary ones index bits (below), and de Bruijn graphs
 are how genome assemblers stitch together overlapping DNA reads. Nicolaas
 de Bruijn counted them in 1946; Camille Flye Sainte-Marie had already
@@ -23,6 +26,10 @@ one), and the graph is connected, so it has an Eulerian circuit, as in <a href="
 and writing down the symbol each edge appends gives every length-$n$ word
 once, as consecutive windows:</p>
 <img src="img/graph.svg" alt="the de Bruijn graph on 00, 01, 10, 11 with an edge for each 3-bit word, and the sequence 00010111 with its eight cyclic windows 000, 001, 010, 101, 011, 111, 110, 100" style="display: block; width: 92%; margin: 2em auto;"/>
+<p>Stand at $01$, for example. Append $0$, and you have completed the word
+$010$ and stand at $10$. Append $1$ instead, and you have completed $011$
+and stand at $11$. Every word is one road, so using each road once writes
+each word once.</p>
 <p>Hierholzer's algorithm finds the circuit in $O(k^n)$ time, but needs
 a table of the $k^{n-1}$ vertices.</p>
 

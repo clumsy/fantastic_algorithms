@@ -2,9 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Gale-Shapley algorithm for stable matching.
-Given $n$ proposers and $n$ acceptors, each ranking all of the other
-side, it pairs them so that no proposer and acceptor would both rather
+<p>A young doctor is assigned to one hospital and would rather be at
+another. That hospital would rather have her than the doctor it got. One
+phone call, and the whole plan starts to fall apart. Can doctors and
+hospitals be paired so that no such call is ever made?</p>
+<p>They always can. Given $n$ proposers and $n$ acceptors, each ranking
+all of the other side, the Gale-Shapley algorithm pairs them so that no proposer and acceptor would both rather
 be with each other than with their partners. The residency match for
 new doctors in the United States and New York City's high-school
 admissions run on variants of it, and Shapley and Roth shared the 2012

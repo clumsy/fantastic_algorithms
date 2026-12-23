@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,16 +25,18 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post covers the dynamic programming patterns behind most
-LeetCode DP problems. For each one it gives the state, the
-transition, and, most importantly, <em>why</em> that state is the
-right one, because that's the part that transfers to problems you
-haven't seen. Every recurrence here was checked against the official
-examples of the problem it solves, and the problem numbers are
-LeetCode's.</p>
-<p>There's one idea underneath all of them. Dynamic programming is
-recursion where the same subproblems come up repeatedly, so each one
-is solved once and its answer stored.</p>
+<p>Dynamic programming problems look different from each other and are
+solved in much the same way. This post sorts the ones behind most
+LeetCode DP problems into nine patterns. For each it gives the state
+(what to write down), the transition (how to build an answer from
+smaller ones) and, most importantly, <em>why</em> that state is
+enough, because that's the part that carries over to problems you
+haven't seen.</p>
+<p>One idea sits underneath all nine: recursion in which the same
+subproblems keep coming back, so each is solved once and its answer
+is stored.</p>
+<p>Every recurrence here was checked against the official examples of
+the problem it solves, and the problem numbers are LeetCode's.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Many problems ask the same small questions over and over on the way to the big one. Answer each small question once, write the answer down, and build bigger answers from smaller ones. The hard part is choosing the small questions: each should remember exactly what the rest of the problem needs to know about the choices made so far, and nothing more.</p>
@@ -86,17 +79,34 @@ partial solutions agree on the state, the best way to finish them must
 be the same, so only the better one is worth keeping. When the state
 is missing something the future depends on, the recurrence gives wrong
 answers. When it includes things the future doesn't depend on, the
-table becomes needlessly large. Most of the patterns below are
-standard answers to "what does the future need to know?"</p>
+table becomes needlessly large.</p>
+<p>So the nine patterns are nine standard answers to one question:
+what does the future need to know?</p>
+<table class="steps words">
+<thead><tr><th>pattern</th><th>what the state remembers</th></tr></thead>
+<tbody>
+<tr><td><a href="#take-or-skip">1. Take or skip</a></td><td>how many items are already decided</td></tr>
+<tr><td><a href="#ending-at-i">2. Ending at $i$</a></td><td>where the piece ends</td></tr>
+<tr><td><a href="#grids">3. Grids</a></td><td>the cell you stand on</td></tr>
+<tr><td><a href="#two-sequences">4. Two sequences</a></td><td>how much of each is used up</td></tr>
+<tr><td><a href="#knapsack">5. Knapsack</a></td><td>the total so far</td></tr>
+<tr><td><a href="#intervals">6. Intervals</a></td><td>the two ends of the range</td></tr>
+<tr><td><a href="#state-machines">7. State machines</a></td><td>the mode you are in</td></tr>
+<tr><td><a href="#trees">8. Trees</a></td><td>whether this node was taken</td></tr>
+<tr><td><a href="#subsets-and-digits">9. Subsets and digits</a></td><td>which items are used, or whether the digits so far match the limit</td></tr>
+</tbody>
+</table>
 
 <h3 id="take-or-skip">1. Take or Skip</h3>
 <p><b>House Robber (198).</b> Houses in a row hold <code>nums[i]</code>;
 you can't rob two adjacent ones. Maximise the total.</p>
+<p>Stand in front of house $i$. Skip it, and you keep the best total
+from the houses before it. Rob it, and house $i-1$ is off limits, so
+its money goes on top of the best total from two houses back.</p>
 <p><b>State:</b> $dp[i]$ is the best total from the first $i$
 houses.<br/>
-<b>Why:</b> to decide about house $i$, the only thing about the past
-that matters is whether house $i-1$ was robbed, and the two options
-below already account for that.</p>
+<b>Why:</b> both options only need a best total from earlier houses.
+Which houses made up that total no longer matters.</p>
 <p>$$
 dp[i] = \max(\underbrace{dp[i-1]}_{\text{skip house } i},\; \underbrace{dp[i-2] + \text{nums}[i]}_{\text{rob it, so skip } i-1})
 $$</p>
@@ -386,21 +396,25 @@ answer with what it can't (a path bending through this node).</p>
 asking what the future needs to know.</p>
 <p data-cue="2"><b>Bitmask DP.</b> When the future depends on <em>which</em> items
 have been used, and $n \leq 20$ or so, store that set as a bitmask.
-For the travelling salesman problem, $dp[\text{mask}][v]$ is the
-cheapest path that visits exactly the set $\text{mask}$ and ends at
-$v$. The order of the earlier visits doesn't matter to the future,
-only the set and the current endpoint. That's $O(2^n n^2)$ instead of
+Take the travelling salesman problem, and suppose you've visited $A$,
+$B$ and $C$ and now stand at $C$. Whether you came by $A, B, C$ or
+$B, A, C$, the cities left and the place you leave from are the same,
+so only the cheaper of the two is worth keeping. Hence
+$dp[\text{mask}][v]$ is the cheapest path that visits exactly the set
+$\text{mask}$ and ends at $v$. That's $O(2^n n^2)$ instead of
 $O(n!)$. Shortest Path Visiting All Nodes (847) runs BFS over the same
 (node, mask) states, and Partition to K Equal Sum Subsets (698) and
 Smallest Sufficient Team (1125) also use masks.</p>
 <p data-cue="3"><b>Digit DP.</b> To count numbers up to $N$ with some digit
-property, build the number one digit at a time from the left. The
-state is the position, a <em>tight</em> flag (whether the prefix
-equals $N$'s prefix, which caps the next digit), and whatever the
+property, build the number one digit at a time from the left. Take
+$N = 325$. If the first digit is $2$, the number is already below
+$N$, so the other two digits are free and all $100$ endings can be
+counted together. If the first digit is $3$, you're still level with
+$N$, and the next digit can be at most $2$. That difference is the
+<em>tight</em> flag: whether the digits so far equal $N$'s.</p>
+<p>The state is the position, the tight flag, and whatever the
 property needs (for Number of Digit One (233), the count of ones so
-far). The tight flag is the key rationale: once a prefix drops below
-$N$'s, every later digit is free, so all those suffixes behave the
-same and can be counted together.</p>
+far).</p>
 
 <h3 id="recognising-dp">Recognising DP</h3>
 <p>Signs that a problem is DP:</p>
@@ -584,6 +598,15 @@ stepCells(1000);
 ways();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Ask what the future needs to know about the past. That is the state.</p>
+<details class="recall"><summary>Why does the 0/1 knapsack loop run through the capacities downwards?</summary>
+<p>Going down, $dp[s - x]$ still holds its value from before item $x$, so the item is used at most once. Going up, that cell may already include $x$, and the item gets used again.</p></details>
+<details class="recall"><summary>Why is “the best subarray in the first $i$ elements” a bad state for Maximum Subarray?</summary>
+<p>It doesn't say whether that subarray reaches element $i$, so you can't tell whether the next element may extend it. A subarray that must end at $i$ can always be extended.</p></details>
+<details class="recall"><summary>In Burst Balloons, why choose the last balloon to burst and not the first?</summary>
+<p>The last balloon stands between the two sides until both are finished, so neither side ever touches the other and each can be solved alone. Bursting it first would make them neighbours.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

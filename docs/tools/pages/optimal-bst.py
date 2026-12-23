@@ -2,11 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to build the binary search tree with the
-smallest expected search cost when the keys are known in advance and
-some are searched for far more often than others, and Knuth's
-observation that cuts the dynamic program for it from $O(n^3)$ to
-$O(n^2)$ time. A balanced tree is the best you can do without knowing
+<p>In a shop, the things everybody buys stand by the door and the rest at
+the back. A balanced search tree ignores that. It treats a word that is
+looked up a thousand times just like one that is looked up once.</p>
+<p>If you know the keys and how often each is searched for, you can build
+the binary search tree with the smallest expected search cost. This post
+describes the dynamic program that finds it, and Knuth's observation that
+cuts its time from $O(n^3)$ to $O(n^2)$. A balanced tree is the best you can do without knowing
 the frequencies; knowing them, the frequent keys belong near the root
 even if that unbalances the tree. Compilers' keyword tables and static
 dictionaries are the classic uses. I'm fond of it because the speed-up
@@ -16,7 +18,13 @@ argument speeds up a whole family of interval dynamic programs.</p>
 <h3 id="the-cost-of-a-tree">The Cost of a Tree</h3>
 <p>If key $k_i$ is searched $w_i$ times and sits at depth $d_i$, the
 root being at depth $1$, the searches cost $\sum_i w_i d_i$ comparisons
-in total. For eight words with these example counts, the best tree puts
+in total.</p>
+<p>Take three keys searched $10$, $1$ and $1$ times. The balanced tree has
+the middle one at the root and costs $1 + 10 \cdot 2 + 1 \cdot 2 = 23$.
+Put the first key at the root and let the others hang below it in a
+chain, and the cost is $10 + 1 \cdot 2 + 1 \cdot 3 = 15$. The crooked
+tree wins.</p>
+<p>For eight words with these example counts, the best tree puts
 "of" at the root and pushes the rare "it" to the bottom:</p>
 <img src="img/tree.svg" alt="the optimal search tree for eight words with of at the root; it costs 205 against 227 for the balanced tree" style="display: block; width: 70%; margin: 2em auto;"/>
 

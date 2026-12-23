@@ -3,9 +3,13 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Karp's algorithm for the minimum mean cycle of
-a directed graph with edge weights: the cycle whose total weight divided
-by its number of edges is smallest. It answers questions like "which
+<p>A train can run round any loop of a network, for ever, and every leg
+has its cost. Which loop is the cheapest to run? Not the one with the
+smallest total, because a longer loop can cost more in all and still
+less per leg.</p>
+<p>What counts is the mean: the cycle's total weight divided by its
+number of edges. Karp's algorithm finds the cycle of a directed graph
+for which it is smallest. It answers questions like "which
 loop of currency exchanges loses least per trade", "what is the
 throughput limit of a cyclic schedule" or "how fast can this circuit be
 clocked", and it is a subroutine of minimum-cost flow algorithms. Karp's
@@ -21,7 +25,9 @@ recurrence:
 $$ D_0(v) = 0, \qquad D_k(v) = \min_{(u, v)} \left( D_{k-1}(u) + w(u, v) \right). $$
 Karp's theorem says the minimum cycle mean $\mu$ is
 $$ \mu = \min_{v} \; \max_{0 \leq k < n} \; \frac{D_n(v) - D_k(v)}{n - k}. $$
-In this graph, the cycle $0, 1, 3, 4, 2$ (red) has weights $2 + 1 - 1 +
+The fraction says how much more the $n$-edge walk to $v$ costs than the
+$k$-edge walk, per extra edge.</p>
+<p>In this graph, the cycle $0, 1, 3, 4, 2$ (red) has weights $2 + 1 - 1 +
 0 + 1 = 3$ over $5$ edges, mean $0.6$. No other cycle averages less: the
 triangle $1, 3, 4$ averages $4/3$, the triangle $0, 1, 2$ averages $2$.</p>
 <img src="img/graph.svg" alt="a weighted digraph of five vertices; the cycle 0, 1, 3, 4, 2 has the smallest mean" style="display: block; width: 50%; margin: 2em auto;"/>

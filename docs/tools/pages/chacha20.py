@@ -2,6 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Add a random number to each letter, a new one every time, and nobody can
+read your message. But the other side needs the same random numbers. To send a
+gigabyte you would first have to exchange a gigabyte of secrets. So let both
+sides stretch a key of $32$ bytes into as much noise as they like, in exactly
+the same way.</p>
 <p>This post describes ChaCha20, the stream cipher Daniel J. Bernstein
 published in 2008 as a variant of his Salsa20, and RFC 8439 specifies
 for internet protocols. From a $256$-bit key and a $96$-bit nonce it
@@ -9,7 +14,8 @@ generates a keystream, $64$ bytes at a time, that is XORed with the
 message. Together with the Poly1305 authenticator it is one of the two
 cipher suites of TLS 1.3, the cipher of WireGuard, an OpenSSH cipher
 as <code>chacha20-poly1305</code>, and the one phones use when they
-lack AES hardware, because it is fast in plain software. I like it because
+lack AES hardware, because it is fast in plain software.</p>
+<p>I like it because
 a cipher this strong is twenty rounds of three operations, addition,
 rotation and XOR, with no tables at all, which also makes it naturally
 free of the cache-timing leaks that table-based ciphers fight. The code
@@ -30,7 +36,10 @@ $a, b, c, d$:
 $$a \mathrel{+}= b,\ d \mathrel{\oplus}= a,\ d \lll 16;\quad c \mathrel{+}= d,\ b \mathrel{\oplus}= c,\ b \lll 12;$$
 $$a \mathrel{+}= b,\ d \mathrel{\oplus}= a,\ d \lll 8;\quad c \mathrel{+}= d,\ b \mathrel{\oplus}= c,\ b \lll 7.$$
 A column round applies it to the four columns, a diagonal round to the
-four diagonals, and ChaCha20 alternates them for $20$ rounds. The
+four diagonals, and ChaCha20 alternates them for $20$ rounds. After the
+columns each word knows about the others in its column, and after the
+diagonals it knows about the whole grid.</p>
+<p>The
 additions carry between bits and the rotations move bits between
 positions, so after a few rounds every output bit depends on every input
 bit; averaged over $200$ random nonces, flipping one nonce bit changed

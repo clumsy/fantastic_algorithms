@@ -2,11 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Karatsuba's algorithm, which multiplies two
-$n$-digit numbers with about $n^{1.585}$ digit multiplications instead
-of the $n^2$ of the school method. In 1960 Kolmogorov conjectured that
-$n^2$ was optimal at a seminar in Moscow, and within a week Karatsuba,
-a 23-year-old student there, refuted it. Big-number libraries such as GMP and Python's
+<p>Multiply two thousand-digit numbers the way you learned at school, and
+every digit meets every other: a million small products. In 1960
+Kolmogorov conjectured, at a seminar in Moscow, that nothing essentially
+better was possible. Within a week Karatsuba, a 23-year-old student
+there, refuted it.</p>
+<p>His algorithm multiplies two $n$-digit numbers with about $n^{1.585}$
+digit multiplications instead of $n^2$. Big-number libraries such as GMP and Python's
 integers switch to it beyond a few dozen machine words. I'm fond of it
 because one subtraction saves a quarter of the work, and recursion
 compounds the saving.</p>
@@ -20,6 +22,9 @@ away the two outer products leaves the middle term of (1):
 $$ ad + bc = (a + b)(c + d) - ac - bd, $$
 and $ac$ and $bd$ are needed anyway, so three products suffice:</p>
 <img src="img/steps.svg" alt="1234 times 5678 with three two-digit products" style="display: block; width: 70%; margin: 2em auto;"/>
+<p>Double the length, and the school method has four times the work, this
+one three times. After ten doublings that is $4^{10} \approx 1{,}050{,}000$
+against $3^{10} \approx 59{,}000$.</p>
 <p>Applied recursively, $T(n) = 3T(n/2) + O(n)$ gives $O(n^{\log_2 3})
 = O(n^{1.585})$. Squaring two $4{,}096$-digit numbers, recursing all
 the way down to single digits, took $1{,}032{,}027$ digit products, against

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,15 +25,21 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Dividing by $10$ is easy when the number ends in $0$: you strike out the
+zero. $36$ doesn't. But suppose only the remainder <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $7$ matters to you.
+Then you may add $7$ as often as you like, and $36 + 7 + 7 = 50$. Strike out
+the zero and you have $5$, which is $36$ divided by $10$, modulo $7$. No real
+division was needed.</p>
 <p>This post describes Montgomery multiplication, which computes $a b \bmod n$ without dividing by $n$.
 Public-key cryptography is mostly modular multiplication. A 2048-bit
 <a href="../rsa/index.html">RSA</a> signature or <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a> is about $3{,}000$ of them, and each
 <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> round is a full exponentiation. The multiplication
-itself is cheap. Reducing the double-length product <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $n$ is the slow part, because it needs a
-division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.
-Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
+itself is cheap. Reducing the double-length product modulo $n$ is the slow part, because it needs a
+division, the slowest arithmetic instruction a processor has and the hardest to make run in constant time.</p>
+<p>Peter Montgomery's 1985 trick replaces the division by $n$ with a division by a power of two, which is a
 shift. It is how OpenSSL, GMP and hardware crypto engines do modular arithmetic, and how
-elliptic-curve code multiplies in a prime field. I like it because it changes the question: instead of
+elliptic-curve code multiplies in a prime field.</p>
+<p>I like it because it changes the question: instead of
 computing $ab \bmod n$, it computes something slightly different that is easy, and arranges for the
 difference to cancel.</p>
 
@@ -268,6 +265,15 @@ function mmBig() { let x = 1n; for (let i = 0; i < 2048; i += 30) x = (x << 30n)
 mmRun(); mmTime();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Add multiples of $n$ until the low digits are zero, then strike them out.</p>
+<details class="recall"><summary>Why are you allowed to add multiples of $n$?</summary>
+<p>Because only the remainder modulo $n$ counts, and a multiple of $n$ doesn't change it.</p></details>
+<details class="recall"><summary>Why does each number carry an extra factor $R$?</summary>
+<p>Each product loses one factor $R$ when the zeros are struck out. If both factors carry one, one is left over, and the result is again a number of the same kind.</p></details>
+<details class="recall"><summary>Why must $n$ be odd?</summary>
+<p>Otherwise there may be no multiple of $n$ that makes the low bits zero. Adding even numbers never changes the last bit.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

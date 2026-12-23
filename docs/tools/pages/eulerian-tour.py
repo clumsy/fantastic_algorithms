@@ -3,10 +3,14 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Hierholzer's algorithm for an Eulerian tour: a
-walk that uses every edge of a graph exactly once. Euler showed in 1736
-that the bridges of Königsberg admit no such walk, and that the only
-obstacle is vertex degrees; Hierholzer gave the construction in 1873.
+<p>Draw a square with both diagonals and a roof on top, without lifting
+the pen and without drawing a line twice. It works if you start at one
+of the bottom corners. Start anywhere else, and you'll fail however
+clever you are.</p>
+<p>Such a drawing is an Eulerian tour: a walk that uses every edge of a
+graph exactly once. Euler showed in 1736 that the bridges of Königsberg
+admit no such walk, and that the only obstacle is vertex degrees.
+Hierholzer's algorithm, published in 1873, constructs the tour.
 It runs in time linear in the number of edges. Drawing a figure without
 lifting the pen, routing a snowplough, and assembling a genome from
 overlapping reads are all Eulerian tours. I'm fond of it because the
@@ -17,7 +21,9 @@ and that is enough.</p>
 <p>A closed tour enters and leaves each vertex the same number of
 times, so in an undirected graph every vertex must have even degree.
 An open tour, starting and ending at different vertices, allows exactly
-two odd vertices, its ends. In a directed graph, in-degree must equal
+two odd vertices, its ends. In the little house three lines meet at each
+bottom corner and an even number everywhere else, so the pen has to
+start at one bottom corner and end at the other. In a directed graph, in-degree must equal
 out-degree everywhere, except that the start may have one extra
 outgoing edge and the end one extra incoming edge. These conditions,
 plus connectivity of the edges, are also sufficient, and the

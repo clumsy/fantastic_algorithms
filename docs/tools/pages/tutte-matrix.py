@@ -3,6 +3,10 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Can everybody at a dance be paired up with somebody they know? You could
+start pairing people and try to repair what goes wrong. Or you fill a table
+with random numbers, calculate for a moment, and have the answer without
+having paired anybody.</p>
 <p>This post describes how to decide whether a graph has a perfect
 matching, and find the size of a maximum matching, with no augmenting
 paths and no <a href="../blossom/index.html">Edmonds' Blossom Algorithm</a>: put random
@@ -28,6 +32,11 @@ determinant is a nonzero polynomial exactly when a perfect matching
 exists. For the four vertices below, $\det T = (x_{01} x_{23} + x_{03} x_{12})^2$,
 one term for each of the two perfect matchings.</p>
 <img src="img/matrix.svg" alt="a four-vertex graph, a square with one diagonal, with variables on its edges, and its 4 by 4 Tutte matrix with x above the diagonal and minus x below; the determinant is the square of x01 x23 plus x03 x12" style="display: block; width: 70%; margin: 2em auto;"/>
+
+<p>For a graph without a perfect matching, take three vertices that are all
+joined to a fourth and to nothing else. Each of the three rows has a single
+entry, always in the same column. So the rows are multiples of each other,
+and the determinant is zero whatever numbers you choose.</p>
 
 <h3 id="random-substitution">Random Substitution</h3>
 <p>Expanding the determinant symbolically is hopeless; evaluating it at a

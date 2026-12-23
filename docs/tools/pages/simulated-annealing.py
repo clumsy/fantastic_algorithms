@@ -2,24 +2,32 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You want to fit as many nuts as possible into a jar. You shake it hard,
+then less and less, and they settle closer than you could have laid them by
+hand. If you only ever pushed them down, they would jam. A little disorder at
+the right time helps.</p>
 <p>This post describes simulated annealing, a random local search for hard optimisation
 problems that sometimes takes a step that makes things worse. Plain local search, always
 moving to a better neighbour, stops at the first local minimum it reaches. Annealing
 accepts a move that raises the cost by $\Delta$ with probability $e^{-\Delta/T}$. The temperature $T$
-starts high, so it wanders freely, and falls slowly, so it settles into a deep minimum.
-Kirkpatrick, Gelatt and Vecchi (1983) and, independently, Černý (1985) took the idea from metallurgy,
+starts high, so it wanders freely, and falls slowly, so it settles into a deep minimum.</p>
+<p>Kirkpatrick, Gelatt and Vecchi (1983) and, independently, Černý (1985) took the idea from metallurgy,
 where a metal cooled slowly forms larger crystals with less stored energy. It is used for chip placement
 and routing, timetables, and protein and molecule configurations. It is
 also popular in contest "heuristic" rounds, because it needs only a cost function and a
 way to make small changes. Each fixed temperature runs <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>, and that is why it
-works. I like it because the whole method is one line of acceptance rule and a
+works.</p>
+<p>I like it because the whole method is one line of acceptance rule and a
 cooling schedule, and it often comes within a few percent of the best answer on
 problems that have no good exact algorithm.</p>
 
 <h3 id="the-acceptance-rule">The Acceptance Rule</h3>
 <p>Pick a random neighbour of the current state, a small change, and compute
 $\Delta = \text{cost(new)} - \text{cost(old)}$. If $\Delta \le 0$, move. Otherwise move
-with probability $e^{-\Delta / T}$. At a fixed $T$ this is exactly the Metropolis
+with probability $e^{-\Delta / T}$. A step that costs $1$ more is taken
+$37\%$ of the time at $T = 1$, $14\%$ at $T = 0.5$, and once in $22{,}000$
+tries at $T = 0.1$.</p>
+<p>At a fixed $T$ this is exactly the Metropolis
 rule, and the chain spends time in each state in proportion to the Boltzmann weight
 $$\pi_T(x) \propto e^{-\text{cost}(x)/T}.$$
 At high $T$ all states are almost equally likely. As $T \to 0$ the weight of every state

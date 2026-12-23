@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Boyer-Moore majority vote algorithm, which
-finds the element occurring more than half the time in a sequence
-using one pass and two variables, and its generalisation by Misra and
-Gries, which finds every element occurring more than $n/k$ times using
-$k - 1$ counters. I'm fond of these because the proof that they work
+<p>A million votes are read out one by one, and one candidate got more
+than half of them. Your notebook has room for one name and one number.
+Can you say who won? The Boyer-Moore majority vote algorithm can, in
+one pass, with just those two variables.</p>
+<p>Misra and Gries generalised it to find every element occurring more
+than $n/k$ times using $k - 1$ counters. I'm fond of these because the proof that they work
 is a single idea, cancellation, and the second algorithm is the first
 with the idea applied $k$ ways.</p>
 
@@ -53,7 +45,12 @@ element works but needs the whole sequence in memory. We want one
 pass over a stream and $O(1)$ space.</p>
 
 <h3 id="cancellation">Cancellation</h3>
-<p>Pair each item with a different item and throw both away. If $x$
+<p>Picture a room where people from different parties pair off and
+leave together. If one party has more than half of the room, everyone
+else put together is too few to walk all of its members out. Whoever
+is left at the end belongs to that party.</p>
+<p>The same goes for a sequence. Pair each item with a different item
+and throw both away. If $x$
 appears more than $n/2$ times, then there are fewer than $n/2$ other
 items to pair copies of $x$ with, so some copies of $x$ must be left
 over. Removing a pair of <em>different</em> items can never get rid
@@ -269,6 +266,15 @@ td.hitText { color: red; }
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Different items cancel. A majority is what can't be cancelled.</p>
+<details class="recall"><summary>The algorithm returns A. What do you know about A?</summary>
+<p>If some item makes up more than half of the sequence, it is A. If none does, you know nothing: on A B C the algorithm returns C. That is why a second pass counts the candidate.</p></details>
+<details class="recall"><summary>Does it matter which different items are paired up?</summary>
+<p>No. A pair removes at most one copy of the majority item, and there are fewer pairs than copies, so some copies are left whatever the pairing.</p></details>
+<details class="recall"><summary>How many counters find every item that makes up more than a tenth of the stream?</summary>
+<p>Nine. With $k = 10$, each group thrown away holds ten distinct items: the nine counted ones and the new one.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

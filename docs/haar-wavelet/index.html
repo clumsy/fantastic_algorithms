@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,19 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Instead of "$10$ and $4$" you can say "$7$, give or take $3$". It is the same
+information. But if two neighbours are equal, the second number is $0$, and you
+can leave it out. Do this with all pairs, then with the averages, and again, and
+of a long list only a few numbers remain.</p>
 <p>This post describes the Haar wavelet transform, the simplest wavelet transform and the oldest, from Alfréd Haar's
 1910 paper. It replaces each pair of samples by their average and their difference, then does the same to the
-averages, and so on, until one number, the overall average, is left beside differences at every scale. Where <a href="../discrete-cosine-transform/index.html">Discrete Cosine Transform</a> describes a signal by frequencies that span the
+averages, and so on, until one number, the overall average, is left beside differences at every scale.</p>
+<p>Where <a href="../discrete-cosine-transform/index.html">Discrete Cosine Transform</a> describes a signal by frequencies that span the
 whole block, a Haar coefficient describes one place at one scale, so a sudden jump touches only the few coefficients
 whose places contain it. That makes it good for signals with edges: the FBI compresses fingerprints with wavelets,
 JPEG 2000 uses a smoother relative, and thresholding wavelet coefficients removes noise without blurring edges. It takes
-fewer operations than an FFT, $N$ additions and subtractions in all. I like it because it is the transform you would
+fewer operations than an FFT, fewer than $2N$ additions and subtractions in all.</p>
+<p>I like it because it is the transform you would
 invent on a napkin, and it turns out to be an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Vectors that are pairwise orthogonal and each of length $1$.">orthonormal</span> basis.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -191,6 +188,15 @@ function hwRun(mode) {
 hwNew();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Average and difference, then the same with the averages. Flat stretches cost nothing.</p>
+<details class="recall"><summary>Write $6, 6, 2, 2$ as averages and half-differences.</summary>
+<p>$6$ and $2$, both with difference $0$. Then $4$, give or take $2$. So $4, 2, 0, 0$: two numbers are enough.</p></details>
+<details class="recall"><summary>Why does a jump need only a few numbers here, but many cosines?</summary>
+<p>Every difference belongs to one place, and only those that contain the jump notice it, about one per level. A cosine runs through the whole signal, so all of them have to help.</p></details>
+<details class="recall"><summary>Why does it remove noise if you set small differences to zero?</summary>
+<p>Noise is spread thinly over all the numbers, while an edge sits in a few large ones. So what is small is nearly all noise.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

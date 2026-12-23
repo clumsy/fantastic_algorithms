@@ -2,9 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the histogram method, a way to turn questions
-about rectangles in a $0/1$ grid into questions about one row at a time.
-How large is the largest all-ones rectangle? The largest square? How
+<p>You have the plan of a hall on squared paper, and some of the squares
+are taken by pillars. Where does the largest rectangular carpet fit? Even
+a small hall has thousands of rectangles to try.</p>
+<p>The histogram method looks at one row at a time instead. It works for
+several questions about rectangles in a $0/1$ grid. How large is the largest all-ones rectangle? The largest square? How
 many all-ones rectangles are there? Trying every rectangle costs
 $O(R^2 C^2)$ for $R$ rows and $C$ columns, more if each is checked
 cell by cell. Sweep the rows instead, keep for every column the number of
@@ -48,6 +50,10 @@ $h[c]$, and every start at or before $p$ has the same minimum as it does
 for $p$. So $\text{cnt}[c] = \text{cnt}[p] + h[c] \cdot (c - p)$, and the
 stack finds $p$. Summing $\text{cnt}$ over all columns and all rows
 counts every all-ones rectangle once, by its bottom-right corner.</p>
+<p>Take bars of height $2$, $1$ and $3$. The first gives $2$ rectangles.
+The second has no lower bar to its left, so it gives $1 \cdot 2 = 2$. For
+the third, the nearest lower bar is the second, so it gives
+$2 + 3 \cdot 1 = 5$. That makes nine, and none of them had to be drawn.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>histogram_method(grid) {

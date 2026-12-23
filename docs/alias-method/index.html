@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,10 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the alias method, which draws samples from any
-discrete probability distribution in constant time: one roll of a fair
-die and one flip of a biased coin, however many outcomes there are.
-Setup takes $O(n)$ time and two arrays. I'm fond of it because the
+<p>You have a thousand outcomes, each with its own probability, and
+you need to draw from them millions of times. The obvious way searches
+a table on every draw. The alias method never searches: one roll of a
+fair die and one flip of a biased coin give a sample, however many
+outcomes there are.</p>
+<p>Setup takes $O(n)$ time and two arrays. I'm fond of it because the
 construction is a simple greedy rearrangement of rectangles, and once
 you see the picture it's obvious why it works.</p>
 
@@ -83,7 +76,9 @@ $1$) and <em>large</em> (at least $1$). It repeatedly takes one of
 each, keeps the small bar as the bottom of its column, and tops the
 column up to $1$ with a piece cut from the large bar. The large bar
 shrinks by the amount given; if it drops below $1$, it becomes small.
-Each step finishes one column, so there are at most $n$ steps.</p>
+Each step finishes one column, so there are at most $n$ steps. And a
+finished column holds one small bar plus one piece of one large bar,
+which is why no column ever needs more than two outcomes.</p>
 <img src="img/steps.svg" alt="three steps of Vose's construction" style="display: block; width: 100%; margin: 2em auto;"/>
 <p>Above, the finished column's own part is blue and the donated piece
 and the shrunken donor are red:</p>
@@ -263,6 +258,15 @@ build();
 draw(100000);
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Level the bars into columns of two outcomes each. Then a die picks the column and a coin picks the outcome.</p>
+<details class="recall"><summary>Why can't the construction run out of large bars while a small one is left?</summary>
+<p>The unfinished columns always average a height of exactly $1$. If one of them is below $1$, another must be above it.</p></details>
+<details class="recall"><summary>B has probability $0.4$, but its column comes up only a quarter of the time. Where does the rest come from?</summary>
+<p>From the piece of B in C's column. B fills all of its own column and $0.6$ of C's, so it is drawn with probability $\frac{1}{4}(1 + 0.6) = 0.4$.</p></details>
+<details class="recall"><summary>One probability changes. What happens to the table?</summary>
+<p>It has to be rebuilt, in $O(n)$. An outcome's pieces can sit in many columns as their alias, and moving one piece disturbs the others.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

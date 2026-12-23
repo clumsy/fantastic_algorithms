@@ -2,13 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You have asked $30$ people for their income and worked out the median. How far could it be
+off? You would have to ask $30$ others, again and again, but you have only these. So write
+their numbers on slips, put them in a hat, and draw $30$ times, putting each slip back. Work
+out the median. Do it a thousand times, and you see how much it varies.</p>
 <p>This post describes the bootstrap, Bradley Efron's 1979 method for measuring how much a statistic would change if
 the data were collected again. It draws new samples from the one sample there is, $n$ values with replacement,
-recomputes the statistic on each, and reads the standard error or a confidence interval off the spread of the results.
-It works for the median, a correlation, a ratio of means, the area under a curve or the output of a whole pipeline,
+recomputes the statistic on each, and reads the standard error or a confidence interval off the spread of the results.</p>
+<p>It works for the median, a correlation, a ratio of means, the area under a curve or the output of a whole pipeline,
 none of which has a simple formula for its uncertainty, and so it is how A/B tests report intervals for
 complicated metrics, how machine-learning scores get error bars, and how biologists rate the branches of an
-evolutionary tree. I like it because it seems to get something from nothing, and then mostly works.</p>
+evolutionary tree.</p>
+<p>I like it because it seems to get something from nothing, and then mostly works.</p>
 
 <h3 id="the-plug-in-idea">The Plug-In Idea</h3>
 <p>A statistic $\hat\theta$ computed from $n$ values drawn from an unknown distribution $F$ varies from sample to
@@ -16,7 +21,8 @@ sample, and that variation is what an interval must capture. The bootstrap repla
 distribution that puts probability $1/n$ on each observed value, and draws from it instead: a <em>resample</em> of
 $n$ values with replacement, in which some values appear twice and about $1/e \approx 37\%$ of them not at all.
 The statistic of each of $B$ resamples gives $\hat\theta^*_1, \dots, \hat\theta^*_B$, and their spread around
-$\hat\theta$ estimates the spread of $\hat\theta$ around $\theta$. For the mean of $100$ exponential values the
+$\hat\theta$ estimates the spread of $\hat\theta$ around $\theta$.</p>
+<p>For the mean of $100$ exponential values the
 demo's code got a bootstrap standard error of $0.0961$ where the formula $s/\sqrt n$ gives $0.0960$. A few thousand
 resamples are usually enough for intervals; the remaining error comes from the one real sample, not from $B$.</p>
 
@@ -36,7 +42,8 @@ median of a resample can only be one of the $30$ values or the midpoint of two:<
 <p>The guarantee is only approximate and improves with $n$. Over $400$ samples of $30$ exponential values, the $95\%$
 percentile interval for the mean contained the true mean $91.3\%$ of the time, against $90.0\%$ for the textbook $t$
 interval; for the median, $93.8\%$. Skewed data make both bootstrap intervals too short on the long side, and Efron's
-BCa interval of 1987 corrects for bias and skewness with two extra constants. The bootstrap fails outright when the
+BCa interval of 1987 corrects for bias and skewness with two extra constants.</p>
+<p>The bootstrap fails outright when the
 statistic depends on the extremes. For the maximum of $30$ values from the uniform distribution on $[0, 1]$, every
 resample's maximum is at most the sample's, which is below $1$, so the percentile interval (1) never contains the
 true maximum: it covered none of $300$ samples, while the basic interval (2) covered $86.3\%$. Bickel and

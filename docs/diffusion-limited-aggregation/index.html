@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes diffusion-limited aggregation (DLA): release
+<p>Frost on a window, lightning, and the dark ferns you sometimes find
+between two layers of stone all branch in the same way. No plan tells them
+where to branch. Take one fixed grain, let others stumble in at random, and
+freeze each where it first touches. The branches come by themselves.</p>
+<p>This is diffusion-limited aggregation (DLA): release
 particles one at a time, let each wander at random until it touches a
 growing cluster, and fix it there. Witten and Sander introduced the
 model in 1981, and its branching, fern-like clusters turned out to match
@@ -42,7 +37,8 @@ a remarkable range of real growth: mineral dendrites on rock, zinc
 deposited by electrolysis, the fingers that form when water is pushed
 into oil between glass plates (viscous fingering), lightning and
 electrical breakdown, and bacterial colonies on poor nutrient. All are processes in which growth is fed by something
-that diffuses, and the shape follows from that alone. I like it because
+that diffuses, and the shape follows from that alone.</p>
+<p>I like it because
 it needs no rule about branching at all: the branches are made by
 nothing but chance, and by the shadow that the tips cast.</p>
 
@@ -54,10 +50,12 @@ nothing but chance, and by the shadow that the tips cast.</p>
 a protruding tip than to find its way into the gap between two arms: on
 its way in, it almost always brushes against an arm first. So tips grow
 faster than the fjords between them, and any small bump becomes a new
-tip. This is the same instability that makes a lightning bolt fork, and
+tip.</p>
+<p>This is the same instability that makes a lightning bolt fork, and
 it is why DLA clusters stay open however large they grow. Their mass
 inside radius $r$ grows like $r^D$ with $D \approx 1.71$ in the plane,
-less than the $2$ of a filled disc:</p>
+less than the $2$ of a filled disc. Double the radius, and a disc holds
+four times as much, but the cluster only $3.3$ times:</p>
 <img src="img/cluster.svg" alt="a diffusion-limited aggregation cluster of 4,000 particles, with long branching arms radiating from the seed, coloured from dark blue for the earliest particles at the centre to light blue for the latest at the tips" style="display: block; width: 55%; margin: 2em auto;"/>
 <p>Early particles (dark) built the core; the latest (light) are almost
 all at the tips. The fjords stop growing early, screened by the arms
@@ -66,13 +64,19 @@ around them.</p>
 <h3 id="making-it-fast">Making It Fast</h3>
 <p>A plain walker released far away can take a very long time to arrive,
 and may never. Three standard tricks fix this without changing what
-grows. Release each walker on a circle a few cells outside the
-cluster's current radius, since a walker coming from infinity would
-cross that circle at a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> point first. Restart walkers
-that wander too far away. And while a walker is far from the cluster, let
+grows:</p>
+<ul>
+<li><strong>Start close.</strong> Release each walker on a circle a few
+cells outside the cluster's current radius, since a walker coming from
+infinity would cross that circle at a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> point first.</li>
+<li><strong>Give up on strays.</strong> Restart walkers that wander too
+far away.</li>
+<li><strong>Jump.</strong> While a walker is far from the cluster, let
 it jump to a random point on the largest circle around it that stays
 clear of the cluster, which is where a walk started at its centre would
-first leave that circle, up to the lattice's rounding. The demo's code
+first leave that circle, up to the lattice's rounding.</li>
+</ul>
+<p>The demo's code
 grew $6{,}000$ particles in under $0.2$ seconds this way.</p>
 <p>Its tests checked that every particle stuck next to an earlier one,
 and fitted the mass-radius dimension of three clusters at $1.69$, $1.68$
@@ -225,6 +229,15 @@ function dlaSticky(N, S, p, onStick) {
 dlRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Whoever sticks out catches the next one. Tips grow, and the gaps between them starve.</p>
+<details class="recall"><summary>Why don't the gaps between the arms fill up?</summary>
+<p>A walker moves at random, so on its way into a gap it almost always touches one of the arms first. The further in, the rarer the visitors.</p></details>
+<details class="recall"><summary>What happens if a walker sticks only one time in ten?</summary>
+<p>It bounces off the tips and gets deeper into the gaps before it settles. The branches become thicker.</p></details>
+<details class="recall"><summary>Why may a walker jump a long way in one go?</summary>
+<p>As long as the circle around it is empty, nothing can happen inside. A random walk leaves such a circle at a random point, each equally likely, so you may put it there at once.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

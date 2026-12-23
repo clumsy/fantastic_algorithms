@@ -3,6 +3,11 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You change $100$ euros into dollars, those into yen, and the yen back into
+euros, and now you have $101$. Once more, and it is $102$. Whoever finds such a
+circle has found free money. For a computer that looks for the cheapest way it
+is a trap, since going round once more always seems better. How do you notice
+it?</p>
 <p>This post describes the Bellman-Ford algorithm, which finds shortest
 paths from one vertex when some edges have negative weights, and detects
 the negative cycles that make shortest paths meaningless.
@@ -10,10 +15,12 @@ the negative cycles that make shortest paths meaningless.
 vertex for good, which a later negative edge can prove wrong. Bellman-Ford
 never settles anything: it relaxes every edge, again and again, $V - 1$
 times. That costs $O(VE)$ instead of $O(E \log V)$, but it is correct for
-any weights. Richard Bellman published it in 1958 as an example of dynamic
+any weights.</p>
+<p>Richard Bellman published it in 1958 as an example of dynamic
 programming, Lester Ford had it in 1956, and Edward Moore in 1959.
 Distance-vector routing protocols such as RIP are this algorithm run by the
-routers themselves, and currency arbitrage is a negative cycle. I like it
+routers themselves, and currency arbitrage is a negative cycle.</p>
+<p>I like it
 because the proof is one sentence about path lengths.</p>
 
 <h3 id="rounds-of-relaxation">Rounds of Relaxation</h3>
@@ -23,7 +30,8 @@ $\text{dist}(v) \leftarrow \min(\text{dist}(v), \text{dist}(u) + w)$. After
 round $k$, every vertex whose shortest path has at most $k$ edges has its
 final distance, because that path's last edge was relaxed after its
 predecessor was right. Without negative cycles, a shortest path repeats no
-vertex, so it has at most $V - 1$ edges, and $V - 1$ rounds are enough. In
+vertex, so it has at most $V - 1$ edges, and $V - 1$ rounds are enough.</p>
+<p>In
 this example, with the edges relaxed in a fixed order, $z$ gets its final
 $-2$ only in round $4$, through $s, y, x, t, z$:</p>
 <img src="img/rounds.svg" alt="a directed graph on s, t, x, y, z with weights including -4, -3 and -2, its shortest-path tree in red with final distances s 0, t 2, x 4, y 7, z -2, and a table of the distances after rounds 0 to 5: values change in rounds 1 to 4 and nothing changes in round 5" style="display: block; width: 95%; margin: 2em auto;"/>
@@ -37,7 +45,8 @@ inputs that force it are easy to build.</p>
 <p>If a cycle of negative total weight can be reached from $s$, going round
 it again always helps, and the vertices it reaches have no shortest
 distance at all, only $-\infty$. Then round $V$ still lowers some distance,
-which is the test. To find the cycle itself, start at a vertex that changed
+which is the test.</p>
+<p>To find the cycle itself, start at a vertex that changed
 in round $V$ and follow parent pointers $V$ times. That lands on the cycle,
 and following parents from there until the start repeats lists it. The
 vertices at $-\infty$ are everything reachable from such a cycle.</p>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,7 +24,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Rabin-Karp algorithm, which finds a pattern
+<p>Was this paragraph copied from somewhere? Comparing it letter by
+letter with every place it could have come from is slow. Comparing two
+numbers is quick. So turn each stretch of text into a number, and
+compare those.</p>
+<p>The Rabin-Karp algorithm finds a pattern
 in a text by comparing <em>hashes</em> of text windows with the hash of
 the pattern. A rolling hash moves from one window to the next in
 constant time, so the search is linear on average, and characters are
@@ -61,6 +56,11 @@ $b = 10$ and $q = 13$, searching for $31415$, whose hash is $7$:</p>
 31415 (blue). At position $12$ they are 67399, which is also $7$ modulo
 $13$ (red): a <em>spurious hit</em>, caught by comparing the
 characters.</p>
+<p>Now slide the window from $31415$ to $14152$. The $3$ in front is
+worth $3 \cdot 10^4$, and $10^4$ is $3$ modulo $13$, so take away $9$:
+$7 - 9 = -2$. Shift by one digit: $-20$. Add the new $2$: $-18$, which
+is $8$ modulo $13$. And indeed $14152 = 13 \cdot 1088 + 8$. The three
+digits in the middle were never looked at.</p>
 
 <h3 id="choosing-the-base">Choosing the Base</h3>
 <p data-cue="1">With a large prime $q$ and a base $b$ chosen <em>at random</em>,
@@ -194,6 +194,15 @@ function rkRandom() {
 rkRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Compare numbers first, and letters only when the numbers agree.</p>
+<details class="recall"><summary>The hashes agree. Why compare the letters as well?</summary>
+<p>Different strings can have the same hash, as $67399$ and $31415$ do modulo $13$. If the hashes differ, on the other hand, the strings certainly do.</p></details>
+<details class="recall"><summary>What goes wrong with base $1$?</summary>
+<p>The hash is then just the sum of the characters, so all rearrangements of a word look the same: stop, pots and tops can't be told apart.</p></details>
+<details class="recall"><summary>Why choose the base at random?</summary>
+<p>Whoever knows the base can construct a text full of false alarms. If it is drawn at random after the text is fixed, hardly any base is bad for that text.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

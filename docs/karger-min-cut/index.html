@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,10 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Karger's algorithm for the minimum cut of a
-graph: the fewest edges whose removal splits it into two pieces. The
-algorithm repeatedly picks a random edge and merges its two ends
-until only two vertices are left. A single run succeeds with
+<p>Take a graph, pick an edge at random, and glue its two ends together.
+Keep going until two blobs are left. It sounds too careless to find
+anything. Yet if you try often enough it finds the minimum cut: the
+fewest edges whose removal splits the graph into two pieces.</p>
+<p>This is Karger's algorithm. A single run succeeds with
 probability at least $2 / (n(n-1))$, and repeating it enough times
 makes failure as unlikely as you like. I'm fond of it because it
 needs no flows or <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting paths</span>, and the proof of that
@@ -55,8 +47,10 @@ cluster in two.</p>
 <p>The graph below has two triangles joined by two edges, $1$–$3$ and
 $2$–$4$. There are two parallel edges between $0$ and $1$; Karger's
 algorithm works on multigraphs, and contraction creates them
-anyway. The minimum cut has size $2$, separating $\lbrace 0, 1, 2
-\rbrace$ from $\lbrace 3, 4, 5 \rbrace$.</p>
+anyway. The minimum cut has size $2$, and two cuts reach it. One
+separates $\lbrace 0, 1, 2 \rbrace$ from $\lbrace 3, 4, 5 \rbrace$, and
+that's the one we'll follow. The other cuts off vertex $5$, which has
+only two edges.</p>
 
 <h3 id="contraction">Contraction</h3>
 <p>To <em>contract</em> an edge $u$–$v$, merge $u$ and $v$ into a
@@ -78,10 +72,10 @@ is a successful run. The edge about to be contracted is red:</p>
 Merging $0$ with $2$, then $4$ into $\lbrace 3, 5 \rbrace$, and
 finally $1$ into $\lbrace 0, 2 \rbrace$, leaves two groups joined by
 exactly the two cut edges (blue).</p>
-<p>A run fails if it ever contracts one of the cut's own edges, since
-that puts both ends of a cut edge in the same group. Had the first
-contraction been $1$–$3$, the result could not have been the
-minimum cut.</p>
+<p>A run misses this cut if it ever contracts one of the cut's own
+edges, since that puts both ends of a cut edge in the same group. Had
+the first contraction been $1$–$3$, the run could not have ended with
+this cut.</p>
 
 <h3 id="why-it-often-works">Why It Often Works</h3>
 <p data-cue="1">Fix one minimum cut, with $k$ edges. Every vertex has degree at
@@ -100,7 +94,12 @@ happens with probability at least</p>
 \prod_{i=n}^{3} \left(1 - \frac{2}{i}\right) = \frac{n-2}{n} \cdot \frac{n-3}{n-1} \cdots \frac{1}{3} = \frac{2}{n(n-1)}
 $$</p>
 <p>The product <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A sum telescopes when consecutive terms cancel, $(a_1 - a_0) + (a_2 - a_1) + \dots = a_n - a_0$, leaving only the ends.">telescopes</span>. It's small, but it's only polynomially
-small, so repetition fixes it. After $T$ independent runs, the
+small, so repetition fixes it.</p>
+<p>For our six vertices the bound is $2/30$, one run in fifteen. (The
+exact chance of ending with the cut we followed is $19.8\%$, so the
+bound is cautious.) A hundred runs at one in fifteen all miss with
+probability $(14/15)^{100}$, about one in a thousand. In general, after
+$T$ independent runs, the
 chance that all of them miss is at most $(1 - 2/(n(n-1)))^T$, and with
 $T = \binom{n}{2} \ln n$ runs that's at most $1/n$.</p>
 <p>A side effect of the proof is a counting bound. Each minimum cut is
@@ -246,6 +245,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Small cuts are hard to hit by accident. Try often and keep the smallest.</p>
+<details class="recall"><summary>Edges are picked blindly. Why does the smallest cut tend to survive?</summary>
+<p>It has few edges. If it has $k$, every vertex has at least $k$, so the graph has at least $nk/2$ edges, and a random pick hits the cut with probability at most $2/n$.</p></details>
+<details class="recall"><summary>Which contractions are the risky ones, the first or the last?</summary>
+<p>The last. With $i$ vertices left the chance of hitting the cut can be as high as $2/i$. That is why Karger-Stein repeats only the late part.</p></details>
+<details class="recall"><summary>Can a run ever report a number below the true minimum?</summary>
+<p>No. Whatever it returns is the size of a real cut of the original graph. A bad run reports a cut that is too large, never one that is too small.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

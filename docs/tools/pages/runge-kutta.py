@@ -2,18 +2,26 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Something grows at a rate equal to its own size, starting from $1$. How large is
+it after one unit of time? The truth is $2.71828$. If you assume that it keeps
+growing as fast as at the start, you get $2$. If you use its speed at half-time,
+you get $2.5$. With four well-chosen looks you get $2.708$, all in a single
+step.</p>
 <p>This post describes Runge-Kutta methods, the standard way to solve an ordinary differential equation $y' = f(t, y)$ numerically: the
-motion of a pendulum or a planet, a chemical reaction, a population, the state of a circuit. Euler's method follows the slope at the start of
+motion of a pendulum or a planet, a chemical reaction, a population, the state of a circuit.</p>
+<p>Euler's method follows the slope at the start of
 each step and drifts off; Carl Runge (1895) and Wilhelm Kutta (1901) sampled the slope at a few points inside the step and combined them so
 that the errors cancel to high order. The classical fourth-order method, RK4, is a few lines and is accurate enough for most problems, and
-the embedded pairs of Dormand and Prince, behind MATLAB's ode45 and SciPy's default solver, choose their own step sizes. I like these
+the embedded pairs of Dormand and Prince, behind MATLAB's ode45 and SciPy's default solver, choose their own step sizes.</p>
+<p>I like these
 methods because a weighted average of four slopes is as accurate as a fourth-order Taylor expansion, without computing a single
 derivative of $f$.</p>
 
 <h3 id="sampling-the-slope">Sampling the Slope</h3>
 <p>Euler's step is $y_{n+1} = y_n + h f(t_n, y_n)$, which follows the tangent line. Its error per step is $O(h^2)$, so over a fixed interval of
 $1/h$ steps it is $O(h)$: a method of order $1$. The midpoint method takes a half step with Euler, measures the slope there, and uses that
-slope for the whole step, which cancels the $h^2$ term: order $2$. RK4 measures four slopes,
+slope for the whole step, which cancels the $h^2$ term: order $2$.</p>
+<p>RK4 measures four slopes,
 $$k_1 = f(t, y),\quad k_2 = f(t + \tfrac h2, y + \tfrac h2 k_1),\quad k_3 = f(t + \tfrac h2, y + \tfrac h2 k_2),\quad k_4 = f(t + h, y + h k_3),$$
 and steps by $\tfrac h6 (k_1 + 2k_2 + 2k_3 + k_4)$, which matches the Taylor series of the solution through $h^4$: order $4$. For $f$ that
 does not depend on $y$ this is exactly Simpson's rule. Halving the step divides the error by $2$, $4$ and $16$:</p>
@@ -29,8 +37,8 @@ error just right for a method whose error grows like $h^5$. Dormand and Prince's
 of the next step, for a fifth-order answer and a fourth-order check. In the tests it met tolerances of $10^{-4}$, $10^{-7}$ and $10^{-10}$ with
 $49$, $147$ and $441$ evaluations of $f$.</p>
 <p>Two kinds of problem need other methods. <em>Stiff</em> equations, with some components decaying much faster than the solution changes,
-force any explicit method to take tiny steps for stability, and implicit methods such as backward differentiation formulas are used instead.
-And long orbits drift: RK4 does not conserve energy, and its error in the energy grows steadily, by a factor of five over five times as many
+force any explicit method to take tiny steps for stability, and implicit methods such as backward differentiation formulas are used instead.</p>
+<p>And long orbits drift: RK4 does not conserve energy, and its error in the energy grows steadily, by a factor of five over five times as many
 steps in the tests. The velocity Verlet method, only of order $2$, is <em>symplectic</em>: it exactly conserves a slightly perturbed energy,
 so its energy error stays bounded forever, which is why molecular dynamics and orbit simulations use it.</p>
 

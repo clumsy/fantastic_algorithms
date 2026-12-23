@@ -2,17 +2,23 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You buy a yearly ticket for the tram on the first of January. It costs
+$730$ euros. What does a day cost? "Up to $730$ euros" is true and says
+little. "Two euros" tells you what you will spend, whatever happens, as long
+as you count the whole year.</p>
 <p>This post describes amortised analysis: bounding the total cost of a
 sequence of operations when single operations are sometimes expensive.
 A push onto a growable array usually costs one step, but now and then
 it copies the whole array. Over any $n$ pushes the copies add up to less
 than $2n$, so each push costs $O(1)$ <em>amortised</em>. That is a
 worst-case guarantee for the whole sequence, with no averaging over
-random inputs. Robert Tarjan set out the methods in 1985, after using
+random inputs.</p>
+<p>Robert Tarjan set out the methods in 1985, after using
 them for union-find and, with Daniel Sleator, for splay trees. Several
 posts here state amortised bounds: <a href="../union-find/index.html">Union-Find</a>,
 <a href="../skew-heap/index.html">Skew Heaps</a>,
-<a href="../splay-tree/index.html">Splay Trees</a>, <a href="../monotonic-queue/index.html">Monotonic Queue</a> and <a href="../suffix-automaton/index.html">Suffix Automata</a>. I like the
+<a href="../splay-tree/index.html">Splay Trees</a>, <a href="../monotonic-queue/index.html">Monotonic Queue</a> and <a href="../suffix-automaton/index.html">Suffix Automata</a>.</p>
+<p>I like the
 idea because it explains why so many structures that look slow in the
 worst case are fast in practice.</p>
 
@@ -60,7 +66,8 @@ subtree sizes.</li>
 details matter. Halving the capacity as soon as the array is half full
 fails. At exactly a power of two, a push doubles the array and the next
 pop halves it again, and alternating the two copies everything every
-time. Shrinking only when the array is a quarter full leaves a gap that
+time.</p>
+<p>Shrinking only when the array is a quarter full leaves a gap that
 must be refilled or emptied before the next resize. With the potential
 $\Phi = 2\,\text{size} - \text{capacity}$ when at least half full, and
 $\text{capacity}/2 - \text{size}$ below that, every push and every pop

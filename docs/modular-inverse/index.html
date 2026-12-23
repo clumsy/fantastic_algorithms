@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,20 +25,27 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to compute modular inverses: for $a$ and $m$
+<p>On a clock with $7$ hours, what is one divided by $3$? There are no
+fractions there, but there is a number that does the job: $5$, because
+$3 \cdot 5 = 15$ is $1$ on that clock. Multiplying by $5$ undoes
+multiplying by $3$.</p>
+<p>Such a number is a modular inverse: for $a$ and $m$
 with $\gcd(a, m) = 1$, the number $a^{-1}$ with $a \cdot a^{-1} \equiv 1
-\pmod m$, which makes division possible <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$. One inverse costs a
+\pmod m$. It makes division possible <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$. One inverse costs a
 run of the extended Euclidean algorithm, or a modular exponentiation
 when $m$ is prime, both $O(\log m)$ steps and both much slower than a
-multiplication. Montgomery's trick inverts $n$ numbers for the price of
+multiplication.</p>
+<p>Montgomery's trick inverts $n$ numbers for the price of
 <em>one</em> inversion and $3(n - 1)$ multiplications. Elliptic curve
 cryptography relies on it, since adding points needs a division
 modulo $p$, and so do batch signature checks and the many fractions of
-combinatorics modulo a prime. For all inverses of $1, \dots, n$ modulo a
+combinatorics modulo a prime.</p>
+<p>For all inverses of $1, \dots, n$ modulo a
 prime there is an even simpler linear recurrence, and inverse
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> give <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$, the number of ways to choose $k$ items from $n$ when the order does not matter.">binomial coefficients</span> in $O(1)$ each. Peter Montgomery
 described the trick in 1987, in his paper on speeding up factorisation
-with elliptic curves. I like it because it pays for one division and
+with elliptic curves.</p>
+<p>I like it because it pays for one division and
 gets the rest by multiplying.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -87,6 +85,9 @@ $q r^{-1} + i^{-1} \equiv 0$. Moving $q r^{-1}$ across and writing $q$ and $r$ o
 $$i^{-1} \equiv -\left\lfloor \frac{p}{i} \right\rfloor \cdot (p \bmod i)^{-1} \pmod p,$$
 and $p \bmod i$ is smaller than $i$, so its inverse is already in the
 table. One multiplication per entry: all $n$ inverses in $O(n)$.</p>
+<p>Modulo $11$, take $i = 4$: $11 = 2 \cdot 4 + 3$. The inverse of $3$ is
+$4$, already known, so the inverse of $4$ is $-2 \cdot 4 = -8$, which is
+$3$. And indeed $4 \cdot 3 = 12$, which is $1$ modulo $11$.</p>
 <p>Binomial coefficients modulo a prime need $1 / k!$ instead. Compute
 $n!$, invert it once, and walk down with
 $1/(k - 1)! = k \cdot 1/k!$: another single inversion. Then
@@ -234,6 +235,15 @@ function miGrowth() {
 miRun(); miGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Pay for one inversion, and get the others by multiplying.</p>
+<details class="recall"><summary>You know the inverse of $abc$ and the numbers $a$, $b$ and $c$. What is the inverse of $c$?</summary>
+<p>The inverse of $abc$ times $ab$. The $a$ and the $b$ cancel.</p></details>
+<details class="recall"><summary>One of a thousand numbers is $0$. What happens to Montgomery's trick?</summary>
+<p>The product is $0$ as well and has no inverse, so nothing comes out for any of them. Zeros have to be taken out first.</p></details>
+<details class="recall"><summary>Why does $a^{p-2}$ give the inverse only for a prime $p$?</summary>
+<p>It rests on $a^{p-1} \equiv 1$, Fermat's theorem, which holds for primes. For other moduli use the extended Euclidean algorithm, or Euler's theorem if you know $\varphi(m)$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

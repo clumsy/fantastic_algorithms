@@ -2,14 +2,21 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Start with $0$, and again and again multiply by $5$, add $3$ and keep the
+remainder modulo $16$. You get $3, 2, 13, 4, 7, 6, 1, 8, 11, 10, 5, 12$ and so
+on. It looks random. Now look at which ones are odd: odd, even, odd, even, all
+the way. The numbers a computer calls random are made just like this, only
+better hidden.</p>
 <p>This post describes how programs make random numbers without any randomness. A
 pseudorandom number generator keeps a small state, a few words of memory. It updates the state with a
 fixed step and turns each new state into an output. Everything is fixed by the seed, the starting
 state. Simulations, games, shuffles and the sampling posts on this site all need these numbers, and the
-results are only as good as the generator. The post goes from the linear congruential generator of the 1950s
+results are only as good as the generator.</p>
+<p>The post goes from the linear congruential generator of the 1950s
 to xorshift, xoshiro and PCG, which are used today. It also covers how to test a generator,
 how to turn its bits into integers and floats without bias, and why none of them may be used for
-secrets. I like the topic because each generator's weakness is visible in a single picture or in four
+secrets.</p>
+<p>I like the topic because each generator's weakness is visible in a single picture or in four
 outputs, once you know where to look.</p>
 
 <h3 id="linear-congruential">Linear Congruential Generators</h3>
@@ -40,7 +47,8 @@ Each step is a linear map on the state bits over GF(2), arithmetic where $1 + 1 
 shift amounts the map cycles through all $2^{32} - 1$ nonzero states, and it is very fast. But
 linearity is easy to spot. Every output bit, taken over time, satisfies a recurrence of order $32$, and
 <a href="../berlekamp-massey/index.html">Berlekamp-Massey</a> finds it from $64$ bits. A random sequence
-of $600$ bits needs a recurrence of order about $300$. That is the linear complexity test, and pure xorshift
+of $600$ bits needs a recurrence of order about $300$.</p>
+<p>That is the linear complexity test, and pure xorshift
 generators fail it.</p>
 <p>Blackman and Vigna's xoshiro family keeps a larger linear state, $128$ or $256$ bits with period
 $2^{128} - 1$ or $2^{256} - 1$, and passes it through a <em>scrambler</em>. For xoshiro128** the
@@ -83,7 +91,8 @@ zero for ever.</li>
 
 <h3 id="not-for-secrets">Not for Secrets</h3>
 <p>Every generator above is predictable from its output. The NR LCG's output is its whole state, so one
-output gives all the following ones. Xoshiro takes slightly more effort. Undo the scrambler by multiplying by the inverses of
+output gives all the following ones.</p>
+<p>Xoshiro takes slightly more effort. Undo the scrambler by multiplying by the inverses of
 $9$ and $5$ modulo $2^{32}$ and rotating back, and each output gives $32$ linear equations over GF(2) in the
 $128$ state bits. Four outputs give $128$ equations, and Gaussian elimination solves them. In $40$ of $40$
 runs the demo's code recovered the state from four outputs and predicted the next $1{,}000$. Keys, tokens, nonces and

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes ternary search, which finds the maximum of a
-<em>unimodal</em> function, one that rises to a single peak and then
-falls, by repeatedly discarding a third of the interval. It needs no
+<p>A path climbs to one summit and then goes down again, and it's
+covered in fog. You can measure the height at any point you like, but
+every measurement costs you a day. How do you find the summit with as
+few as possible?</p>
+<p>Ternary search finds the maximum of such a <em>unimodal</em>
+function, one that rises to a single peak and then falls, by repeatedly
+discarding a third of the interval. It needs no
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivatives</span>, only the ability to evaluate the function. Its refinement,
 golden-section search, gets the same precision with fewer than half as
 many evaluations by reusing one point each step. I'm fond of the
@@ -67,12 +62,18 @@ even though the surviving one is inside the new interval. If the two
 probe points were placed so that the survivor lands exactly where the
 next step's probe would go, each step would cost only one new
 evaluation.</p>
-<p>Put the probes at fractions $1 - g$ and $g$ of the interval. After
-discarding the left part, the new interval is the old $[1 - g, 1]$, of
-length $g$, and the old right probe at $g$ must become the new left
-probe at fraction $1 - g$ of the new interval:</p>
+<p>There is such a placement. On an interval from $0$ to $100$, put the
+probes at $38.2$ and $61.8$. Throw away everything below $38.2$, and
+the next probes belong at $61.8$ and $76.4$. The first of them has
+already been measured.</p>
+<p>Where do these numbers come from? Put the probes at fractions
+$1 - g$ and $g$ of the interval. After discarding the left part, the
+new interval is the old $[1 - g, 1]$, of length $g$. The old right
+probe at $g$ lies $g - (1 - g) = 2g - 1$ from its left end, and it must
+become the new left probe, at a fraction $1 - g$ of the new length $g$.
+So $2g - 1 = (1 - g)\, g = g - g^2$, which gives</p>
 <p>$$
-g - (1 - g) = (1 - g)\, g \quad\Longrightarrow\quad g^2 + g - 1 = 0 \quad\Longrightarrow\quad g = \frac{\sqrt5 - 1}{2} \approx 0.618
+g^2 + g - 1 = 0 \quad\Longrightarrow\quad g = \frac{\sqrt5 - 1}{2} \approx 0.618
 $$</p>
 <p>That's $1/\varphi$, the reciprocal of the golden ratio. Each step now
 keeps $0.618$ of the interval for one evaluation, against ternary
@@ -200,6 +201,15 @@ run();
 <p>The expression runs as JavaScript in your browser; it can only affect
 this page.</p>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Two probes. The end beyond the lower one can't hold the peak.</p>
+<details class="recall"><summary>$f(m_1) &lt; f(m_2)$. Why can't the peak lie to the left of $m_1$?</summary>
+<p>The function would then already be falling at $m_1$ and would keep falling, so $f(m_2)$ would be the smaller of the two.</p></details>
+<details class="recall"><summary>What makes the golden ratio the right split?</summary>
+<p>It is the one split where the probe that survives a step is exactly where the next step needs one. So each step costs one new measurement and not two.</p></details>
+<details class="recall"><summary>Why use binary search to find the peak of an array?</summary>
+<p>An array has a next element. Comparing $a[mid]$ with $a[mid + 1]$ shows whether it is still rising, so one comparison discards half of it.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

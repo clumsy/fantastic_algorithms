@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,17 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You click into the sky with the paint bucket, and the sky turns pink, right up to
+the edge of the roofs. Behind it are four lines: colour this pixel, then do the same
+with its four neighbours. On a large picture these four lines crash the program.
+Why, and what can you do about it?</p>
 <p>This post describes flood fill, the paint bucket of every drawing program: recolour the connected region of same-coloured pixels around a
 clicked pixel. It is graph search on the grid of pixels, with each pixel joined to its four or eight neighbours, so it is
 <a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a> in disguise; the scanline variant makes it fast by filling whole runs of a
-row at once, and labelling all regions at once turns it into connected components. The same algorithm counts islands on a map, finds the
-cells of a game board a move reaches, segments objects in a binary image, and selects regions with the magic wand. I like it because the
+row at once, and labelling all regions at once turns it into connected components.</p>
+<p>The same algorithm counts islands on a map, finds the
+cells of a game board a move reaches, segments objects in a binary image, and selects regions with the magic wand.</p>
+<p>I like it because the
 textbook version, a recursive function of four lines, is exactly the one that crashes on a large image, and the fix teaches how to turn recursion
 into an explicit stack.</p>
 
@@ -49,7 +46,8 @@ into an explicit stack.</p>
 <p>Recolour the seed and push it. Then repeatedly pop a pixel and push each neighbour that still has the old colour, recolouring it at once so
 it is not pushed twice. Every pixel of the region is pushed exactly once, so the fill takes time proportional to the region. A recursive
 version does the same with the call stack, but a region of a million pixels can need a million nested calls, far more than most languages
-allow; an explicit stack or a queue has no such limit. A stack fills depth-first, in long snaking paths, and a queue breadth-first, in rings
+allow; an explicit stack or a queue has no such limit.</p>
+<p>A stack fills depth-first, in long snaking paths, and a queue breadth-first, in rings
 around the seed: the result is the same region.</p>
 <p data-cue="1">Which pixels count as connected matters. With four neighbours, regions touching only at a corner stay separate; with eight, a diagonal
 line of pixels no longer stops a fill. Image analysis usually pairs the two: 4-connectivity for regions and 8-connectivity for the background around them, or the other way round, so that a closed curve really separates an inside from an outside.</p>
@@ -198,6 +196,15 @@ function ffInit() {
 ffInit(); ffClickAt(50, 80);
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Keep a list of pixels still to spread from, and colour each one the moment you put it on the list.</p>
+<details class="recall"><summary>Why colour a pixel when you add it and not when you take it off?</summary>
+<p>Until it is coloured, its other neighbours would add it again. It could then be on the list up to four times.</p></details>
+<details class="recall"><summary>Why does the version that calls itself crash?</summary>
+<p>Every call waits for the next one to finish. In a region of a million pixels, a million calls can be waiting, and the memory for them is small.</p></details>
+<details class="recall"><summary>There is a thin diagonal line across the picture. Does it stop the paint?</summary>
+<p>With four neighbours yes, with eight no: then the paint slips through between two pixels that touch only at a corner.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

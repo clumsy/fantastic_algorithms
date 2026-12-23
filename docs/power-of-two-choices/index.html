@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,7 +24,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the power of two choices: when placing items
+<p>A supermarket has a hundred tills. Finding the shortest queue means
+walking past all of them. Joining a random one is quick but sometimes
+goes badly wrong. So glance at two, and join the shorter. It's almost as
+quick, and it goes wrong far less often.</p>
+<p>This is the power of two choices: when placing items
 into bins at random, look at two random bins and use the emptier one.
 With $n$ items in $n$ bins, one random choice leaves the fullest bin
 with about $\ln n / \ln \ln n$ items. Two choices bring that down to
@@ -57,8 +52,9 @@ that grows with the load, like $1/k!$; the blue bars fall off a cliff
 after $2$.</p>
 
 <h3 id="why-two-is-enough">Why Two Is Enough</h3>
-<p data-cue="1">A ball lands in a bin with at least $k + 1$ balls only if
-<em>both</em> of its choices already hold at least $k$. If a fraction
+<p data-cue="1">A ball lands in a bin with at least $k$ balls only if <em>both</em>
+of its choices hold that many, and only such a ball can bring a bin to
+$k + 1$. If a fraction
 $\beta_k$ of the bins hold at least $k$ balls, that happens with
 probability $\beta_k^2$, so roughly $\beta_{k+1} \leq \beta_k^2$. The
 fractions square at each level: $\frac{1}{4}, \frac{1}{16},
@@ -150,6 +146,15 @@ function ptRun() {
 ptRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One look can be unlucky. Two looks have to be unlucky together.</p>
+<details class="recall"><summary>A tenth of the bins are crowded. How often does a ball land in a crowded one, with one choice and with two?</summary>
+<p>One time in ten with one choice, and one time in a hundred with two, because both looks have to hit a crowded bin.</p></details>
+<details class="recall"><summary>Would three choices be much better than two?</summary>
+<p>No. The fullest bin goes from about $\ln \ln n / \ln 2$ to $\ln \ln n / \ln 3$, a factor of $1.6$. The big step is the one from one choice to two.</p></details>
+<details class="recall"><summary>Why not simply look at every bin?</summary>
+<p>With thousands of servers, asking all of them costs more than it saves, and the answers are out of date when they arrive. Two questions are cheap.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

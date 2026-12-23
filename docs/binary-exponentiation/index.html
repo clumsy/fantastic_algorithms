@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes binary exponentiation, also called square and
-multiply: computing $x^n$ with about $2 \log_2 n$ multiplications
-instead of $n - 1$. It works for anything with an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is associative when grouping does not matter: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$.">associative</span>
+<p>Fold a sheet of paper in half, and again, and again. If you could do it
+$42$ times, the stack would reach beyond the Moon. Doubling gets you very
+far in very few steps.</p>
+<p>Binary exponentiation, also called square and multiply, does this with
+exponents. It computes $x^{1000}$ with $14$ multiplications and not $999$,
+and $x^n$ in general with at most about $2 \log_2 n$. It works for anything with an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An operation is associative when grouping does not matter: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$.">associative</span>
 multiplication: integers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$, matrices, polynomials,
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span>. RSA and Diffie-Hellman rest on it, since they raise numbers
 to exponents with hundreds of digits; <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> needs it for
@@ -221,6 +215,15 @@ function beExample(mode, x, n, m) { document.getElementById('bemode').value = mo
 beRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Square at every step, and multiply where the exponent has a $1$.</p>
+<details class="recall"><summary>How many multiplications does $x^{16}$ take, and how many $x^{15}$?</summary>
+<p>Four and six. $16$ is a single one bit after four squarings. $15 = 1111_2$ takes three squarings, and three more multiplications to put the four powers together.</p></details>
+<details class="recall"><summary>What is $3^{13}$ modulo $7$?</summary>
+<p>$3$. Squaring gives $3, 2, 4, 2$ for the exponents $1, 2, 4, 8$. $13 = 8 + 4 + 1$, so the answer is $2 \cdot 4 \cdot 3 = 24$, which is $3$ modulo $7$.</p></details>
+<details class="recall"><summary>Matrix products can't be swapped. Why does the method still work for matrices?</summary>
+<p>All the factors are powers of the same matrix, so only the brackets change, never the order. That is allowed for anything associative.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

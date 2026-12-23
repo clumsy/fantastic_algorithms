@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to count the inversions of a sequence, the
-pairs of positions $i < j$ with $a_i > a_j$, in $O(n \log n)$ time with
-merge sort, instead of checking all $n(n - 1)/2$ pairs. The count says
+<p>Two friends rank the same hundred films. How far apart are their
+tastes? Count the pairs of films that they put in opposite order. For a
+hundred films that means looking at $4{,}950$ pairs, and for a million
+items at five hundred billion.</p>
+<p>Such pairs are the inversions of a sequence: positions $i < j$ with
+$a_i > a_j$. Merge sort counts them in $O(n \log n)$ time, without
+looking at every pair. The count says
 how far a sequence is from sorted: it is the number of swaps of
 neighbours that insertion sort or bubble sort would make. Between two
 rankings of the same items it is <em>Kendall's tau distance</em>, the
@@ -70,6 +65,10 @@ waiting each time the right half supplies the next element counts every
 crossing pair once. The merge stays linear, so the total is
 $T(n) = 2T(n/2) + O(n) = O(n \log n)$; Knight's 1966 method for Kendall's
 tau is this algorithm.</p>
+<p>Merge $2, 5, 8$ with $1, 6, 7$. The $1$ goes first and jumps ahead of
+three waiting elements. Then $2$ and $5$ go. The $6$ jumps ahead of the
+$8$, and so does the $7$. That makes $3 + 1 + 1 = 5$ inversions across
+the middle, after a single pass.</p>
 <p>The same merge also gives each element's own share, how many larger
 elements precede it and how many smaller ones follow, by charging the
 waiting elements to the one that overtakes them and the overtaking count
@@ -201,6 +200,15 @@ function ivGrowth() {
 ivRun(); ivGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Whoever jumps the queue is out of order with everybody still waiting in it.</p>
+<details class="recall"><summary>Why is nothing counted when the left half supplies the next element?</summary>
+<p>It goes ahead only of elements that stood behind it from the start. No pair changes its order, so none was wrong.</p></details>
+<details class="recall"><summary>The halves are sorted before they are merged. Doesn't that spoil the count?</summary>
+<p>No. The inversions inside each half have been counted by then. For a pair across the middle, all that matters is that one element is in the left half and the other in the right, and sorting a half doesn't change that.</p></details>
+<details class="recall"><summary>How many inversions does $5, 4, 3, 2, 1$ have?</summary>
+<p>Ten. All $5 \cdot 4 / 2$ pairs are in the wrong order, which is the most that five elements can have.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

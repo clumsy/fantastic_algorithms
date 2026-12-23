@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Edmonds' blossom algorithm for maximum matching
-in a general graph, one that need not be <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span>. Pairing up players,
+<p>Match workers with jobs, and there are two sides to keep apart. Let
+anybody pair up with anybody, and three friends in a triangle are
+enough to confuse the search.</p>
+<p>Edmonds' blossom algorithm finds a maximum matching in such a general
+graph, one that need not be <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span>. Pairing up players,
 roommates or chemical bonds gives graphs with odd cycles, where the
 bipartite methods such as <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
 fail. Edmonds' 1965 paper solved the problem in polynomial time and is
@@ -74,7 +68,9 @@ searching in the smaller graph:</p>
 contracted graph has an augmenting path exactly when the original one
 does. To lift the path back, enter the cycle at the base and go around
 whichever way leaves through the right vertex with the matching still
-alternating. Here that is $b, f, e, d, c$, and flipping the full path
+alternating. There always is one: the cycle is odd, so of the two ways
+round to a vertex, one has an even number of edges, and that's the one
+that fits. Here that is $b, f, e, d, c$, and flipping the full path
 gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of edges that pairs up every vertex of the graph exactly once.">perfect matching</span> of $4$ edges:</p>
 <img src="img/augmented.svg" alt="the perfect matching after flipping the lifted path" style="display: block; width: 45%; margin: 2em auto;"/>
 
@@ -227,6 +223,15 @@ function blRun() {
 blRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">You can leave an odd cycle through any of its vertices, so treat it as one.</p>
+<details class="recall"><summary>Why do odd cycles cause trouble when even ones don't?</summary>
+<p>In an even cycle both ways round reach a vertex after an even number of steps, or both after an odd number. In an odd cycle the two ways disagree, and the search may settle for the wrong one.</p></details>
+<details class="recall"><summary>A path through the contracted vertex is found. How do you know that it exists in the original graph?</summary>
+<p>Enter the cycle at its base and take the way round with an even number of edges. Matched and unmatched edges alternate along it, and it ends with a matched one, so the path can leave there.</p></details>
+<details class="recall"><summary>What is special about the base of a blossom?</summary>
+<p>Every other vertex of the cycle is matched inside it. Only the base isn't: its matched edge leads out of the cycle, or it is the unmatched root of the search.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

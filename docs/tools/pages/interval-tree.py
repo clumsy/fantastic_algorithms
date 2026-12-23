@@ -2,11 +2,14 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the centered interval tree, which stores $n$
+<p>The calendar of a large company holds a hundred thousand meetings.
+Which of them are running right now? Perhaps ten. Looking at all hundred
+thousand to find those ten seems a waste, and it is.</p>
+<p>The centered interval tree stores $n$
 intervals so that all those containing a given point can be listed in
 $O(\log n + k)$ time, where $k$ is the number listed. Checking every
 interval takes $O(n)$ per question, however few contain the point. Which
-meetings are running at 3 pm, which genes overlap a position on a
+genes overlap a position on a
 chromosome, which windows of a screen lie under the cursor: these are
 <em>stabbing queries</em>. Edelsbrunner described the structure in 1980.
 I'm fond of it because an interval that a node cannot pass to either
@@ -27,7 +30,13 @@ the tree has depth $O(\log n)$, and each interval is stored once.</p>
 lies left of the centre, an interval stored here contains $x$ exactly
 when it starts at or before $x$, since it reaches past the centre
 anyway. So each node keeps its intervals sorted by their left ends, and
-the scan stops at the first one that starts after $x$. Then continue
+the scan stops at the first one that starts after $x$.</p>
+<p>Say the centre is $10$ and the node holds $[2, 12]$, $[5, 15]$,
+$[8, 11]$ and $[9, 20]$. The query is $x = 6$. The first starts at $2$:
+report it. The second starts at $5$: report it. The third starts at $8$,
+too late, and so does everything after it. The right ends were never
+looked at, because all four intervals reach $10$.</p>
+<p>Then continue
 into the left subtree; the right subtree holds only intervals that
 start after the centre, and none of them can contain $x$. The case
 $x$ right of the centre is the mirror image, with the intervals sorted

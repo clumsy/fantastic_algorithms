@@ -2,21 +2,29 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Write a $7$ after $123$, and you have $1237$. The number has grown tenfold, and the
+last digit can be read off again at any time. Now suppose that nearly all your digits
+are zeros. Isn't it a waste that a $0$ takes as much room as a $7$? What if a common
+digit made the number only a little larger, and a rare one a lot?</p>
 <p>This post describes asymmetric numeral systems (ANS), Jarek Duda's entropy coder of 2009, in its range form, rANS. Like
 <a href="../arithmetic-coding/index.html">Arithmetic Coding</a>, it spends $\log_2(1/p)$ bits on a symbol of probability $p$, fractions of a bit
 included, so a symbol that is right $99\%$ of the time costs $0.015$ bits instead of the whole bit that <a href="../huffman-coding/index.html">Huffman Coding</a> needs. Unlike arithmetic coding, it keeps a single integer of state and decodes a symbol with one table lookup, one multiplication and a shift,
 as fast as Huffman decoding. That combination is why Facebook's Zstandard, Apple's LZFSE, JPEG XL and many game and video codecs switched to it
-within a few years. I like it because it is positional notation, the way digits pack a number, generalised so that each digit can take a
+within a few years.</p>
+<p>I like it because it is positional notation, the way digits pack a number, generalised so that each digit can take a
 different amount of room.</p>
 
 <h3 id="a-number-that-holds-the-message">A Number That Holds the Message</h3>
 <p>Appending a decimal digit $d$ to a number $x$ gives $10x + d$: the number grows by a factor $10$, about $3.3$ bits, and $x \bmod 10$ reads the
-digit back. ANS does this with digits of different widths. Split the range $0 \dots M - 1$ into slots, giving symbol $s$ a block of $f_s$ of them
+digit back.</p>
+<p>ANS does this with digits of different widths. Split the range $0 \dots M - 1$ into slots, giving symbol $s$ a block of $f_s$ of them
 starting at $c_s$, in proportion to its probability $f_s / M$. To encode $s$,
 $$x \leftarrow M \lfloor x / f_s \rfloor + (x \bmod f_s) + c_s,$$
 which multiplies $x$ by about $M / f_s$, adding $\log_2(M / f_s)$ bits: few for a frequent symbol, many for a rare one. To decode, $x \bmod M$ falls
 in the slot block of the last symbol encoded, which identifies it, and the formula runs backwards:
-$x \leftarrow f_s \lfloor x / M \rfloor + (x \bmod M) - c_s$:</p>
+$x \leftarrow f_s \lfloor x / M \rfloor + (x \bmod M) - c_s$. In the figure, $M = 16$ and the state is $1000$. The
+rare $c$, with $2$ slots from $14$, gives $16 \cdot 500 + 0 + 14 = 8014$. The common $a$, with $9$ slots from $0$, gives
+only $16 \cdot 111 + 1 = 1777$:</p>
 <img src="img/slots.svg" alt="sixteen slots shared by three symbols, a with 9, b with 5 and c with 2; encoding c into the state 1000 gives 8014, adding 3 bits, and its remainder modulo 16 is 14, a slot of c; encoding a instead gives 1777, adding 0.83 bits, with remainder 1, a slot of a" style="display: block; width: 85%; margin: 2em auto;"/>
 <p>The decoder recovers symbols in the opposite order from the encoder, a stack, so the encoder runs over the message backwards and the decoder
 forwards.</p>

@@ -2,20 +2,26 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the suffix tree and Ukkonen's algorithm, which
+<p>Does a certain phrase occur in a book of a million letters? With the
+right map of the book you find out in as many steps as the phrase has
+letters. The length of the book plays no part.</p>
+<p>The map is the suffix tree, and Ukkonen's algorithm
 builds it in $O(n)$ time for a fixed alphabet. A suffix tree is a trie of
 all the suffixes of a text with every chain of single-child nodes
 squeezed into one edge, so it has at most $2n$ nodes, and every substring
-of the text is a path from the root. With it, a pattern of length $m$ is
+of the text is a path from the root.</p>
+<p>With it, a pattern of length $m$ is
 found in $O(m)$, its occurrences are the leaves below it, the longest
 repeated substring is the deepest internal node, and the number of
-distinct substrings is the total length of the edges. Weiner (1973) and
+distinct substrings is the total length of the edges.</p>
+<p>Weiner (1973) and
 McCreight (1976) built it in linear time first; Ukkonen's version of 1995
 reads the text left to right, one character at a time, which makes it the
 one usually taught. Genome search, data compression and plagiarism
 detection used suffix trees for decades; today
 <a href="../suffix-array/index.html">Suffix Arrays and LCP</a> and <a href="../burrows-wheeler/index.html">Burrows-Wheeler Transform</a> often replace them to
-save memory. I like it because three tricks, none of them deep, turn a
+save memory.</p>
+<p>I like it because three tricks, none of them deep, turn a
 quadratic structure into a linear one.</p>
 
 <h3 id="the-tree">The Tree</h3>
@@ -26,6 +32,11 @@ the tree takes $O(n)$ space even though the labels together are long.
 Internal nodes are the places where two suffixes go different ways: the
 substring spelled on the way to an internal node occurs at least twice.</p>
 <img src="img/banana.svg" alt="the suffix tree of banana$, with leaves numbered 0 to 6 by where each suffix starts, edges labelled with substrings such as banana$, na and na$, and dashed suffix links from the node for ana to the node for na to the node for a" style="display: block; width: 75%; margin: 2em auto;"/>
+
+<p>Look for "an". From the root, take the edge that begins with a, then
+the one that begins with n. You haven't fallen off the tree, so "an"
+occurs. The leaves below are $1$ and $3$, and those are the places where
+it starts.</p>
 
 <h3 id="ukkonens-tricks">Ukkonen's Tricks</h3>
 <p>Adding the character $s_i$ means extending every suffix of $s_0 \dots

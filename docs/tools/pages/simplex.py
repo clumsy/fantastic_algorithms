@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the simplex method, which solves linear programs:
+<p>A workshop makes doors and windows. A door earns $3$ and a window $5$,
+and both need time on machines that are only free for so many hours. What
+should it make? With two products you can draw the answer. With two
+thousand you need a method.</p>
+<p>The simplex method solves such linear programs:
 maximise a linear function $c^\top x$ of $n$ variables subject to $m$
 linear inequalities $Ax \le b$ and $x \ge 0$. Diets, production plans,
 flows, schedules, the relaxations behind integer programming solvers
@@ -27,6 +31,11 @@ $3x + 2y \le 18$, the walk starts at the origin. Which edge it takes
 first depends on the pivoting rule:</p>
 <img src="img/polygon.svg" alt="a five-sided feasible region with corners (0,0), (4,0), (4,3), (2,6) and (0,6); Bland's rule walks (0,0) to (4,0) to (4,3) to (2,6), the largest coefficient rule walks (0,0) to (0,6) to (2,6)" style="display: block; width: 60%; margin: 2em auto;"/>
 
+<p>The five corners are worth $0$, $12$, $27$, $36$ and $30$, going round
+from the origin. The short walk climbs from $0$ to $30$ to $36$. At
+$(2, 6)$ both neighbours are worth less, so it stops, and $36$ is the
+best there is.</p>
+
 <h3 id="the-tableau">The Tableau</h3>
 <p>Add a slack variable $s_i \ge 0$ to each inequality to make it an
 equation, $a_i^\top x + s_i = b_i$. When $b \ge 0$, setting $x = 0$
@@ -43,6 +52,12 @@ objective grows without bound. Then Gauss-Jordan elimination on the
 pivot column rewrites every row, including the reduced costs, in terms of
 the new basis. This is one step along one edge, $O(mn)$ arithmetic.
 When no reduced cost is positive, the vertex is optimal.</p>
+
+<p>In the example, raise $y$ from zero and keep $x = 0$. The constraint
+$2y \le 12$ lets it go up to $6$, and $3x + 2y \le 18$ up to $9$. The $6$
+comes first. So $y$ enters with the value $6$, and the slack of
+$2y \le 12$, now zero, leaves. The walk has gone from $(0, 0)$ to
+$(0, 6)$.</p>
 
 <h3 id="cycling-and-blands-rule">Cycling and Bland's Rule</h3>
 <p>Dantzig's rule enters the variable with the largest reduced cost. It

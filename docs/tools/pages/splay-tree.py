@@ -13,12 +13,14 @@ def pair(a, b, alt_a, alt_b):
             f'<img src="img/{b}.svg" alt="{alt_b}" style="width: {native(b):.0f}pt;"/></div>')
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes splay trees, binary search trees that keep no
-balance information. Every access moves the found key to the root by a
-particular sequence of rotations. The tree can become a long path, yet
-any sequence of $m$ operations on $n$ keys costs $O((m + n) \log n)$,
-and keys that are used often stay near the top without the tree being
-told which ones they are. I'm fond of splay trees because the analysis
+<p>A balanced search tree over a thousand keys can take ten steps for a
+lookup, even if you ask for the same four keys all day. A splay tree
+gets those four down to two or three steps each. Nobody tells it which
+keys are popular, and it keeps no count.</p>
+<p>Splay trees are binary search trees that keep no balance information
+either. Every access moves the found key to the root by a particular
+sequence of rotations. The tree can become a long path, yet any sequence
+of $m$ operations on $n$ keys costs $O((m + n) \log n)$. I'm fond of splay trees because the analysis
 rests on one rotation order that looks arbitrary and turns out to be
 the whole trick.</p>
 
@@ -54,7 +56,11 @@ attaches the right subtree there.</p>
 
 <h3 id="why-it-works">Why It Works</h3>
 <p>Sleator and Tarjan give each node a weight and define the potential
-as the sum of $\log_2$ of the subtree weights. A splay to the root
+as the sum of $\log_2$ of the subtree weights. It measures how untidy
+the tree is: a long path has a large potential, a balanced tree a small
+one. An access deep down is slow, but it tidies the tree so much that
+the drop in potential pays for it.</p>
+<p>In numbers, a splay to the root
 costs at most $3(\log_2 W - \log_2 w_x) + 1$ amortised rotations,
 where $W$ is the total weight and $w_x$ is $x$'s weight. With unit
 weights that is $O(\log n)$. Choosing weights by access frequency

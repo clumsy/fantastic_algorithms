@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Knuth's optimisation, which speeds up interval
+<p>Eight piles of sand stand in a row, and you may only merge neighbours.
+Each merge costs as much as the sand you move. Which merge should be the
+last? If you know the answer for the first seven piles and for the last
+seven, you hardly have to look for the answer for all eight.</p>
+<p>That is Knuth's optimisation. It speeds up interval
 dynamic programs of the form
 $$dp[i][j] = \min_{i < k < j} \big( dp[i][k] + dp[k][j] \big) + C(i, j)$$
 from $O(n^3)$ to $O(n^2)$. Choosing how to split an interval is the
@@ -58,6 +53,9 @@ piles $i$ to $j - 1$ into one. The last merge joins some $[i, k)$ and
 $[k, j)$, and whatever the split, it costs the total size of the
 interval, $C(i, j) = s_i + \dots + s_{j-1}$, read from prefix sums. Trying
 every $k$ for every interval is $O(n^3)$.</p>
+<p>Three piles of $1$, $2$ and $6$ show that the order matters. Merge the
+first two for $3$, then everything for $9$: that is $12$. Start with the
+last two and it is $8 + 9 = 17$.</p>
 
 <h3 id="the-monotone-split">The Monotone Split</h3>
 <p>Let $\text{opt}(i, j)$ be the best $k$ (the smallest, if there are ties).
@@ -213,6 +211,15 @@ function knGrowth() {
 knRun(); knGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The two neighbours have found the place already. Look only between their answers.</p>
+<details class="recall"><summary>The best split is $4$ for piles 1 to 7 and $6$ for piles 2 to 8. Which splits do you try for piles 1 to 8?</summary>
+<p>$4$, $5$ and $6$.</p></details>
+<details class="recall"><summary>Each cell saves a different amount. Why is a whole factor of $n$ saved in the end?</summary>
+<p>Along a diagonal each window starts where the one before it ended. Together they run once along the row, about $n$ steps for the $n$ cells.</p></details>
+<details class="recall"><summary>Why doesn't it work for multiplying a chain of matrices?</summary>
+<p>The cost of the last step depends there on where you split, not only on the two ends. The theorem doesn't cover that, and the shortcut often gives wrong answers.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

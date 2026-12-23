@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes MinHash, which shrinks a set to a short
-signature such that the fraction of matching positions between two
-signatures estimates how similar the sets are. Combined with
+<p>You have a billion web pages, and many are near-copies of each
+other. Comparing every pair, at a million pairs a second, would take
+about $16{,}000$ years. The way out is to shrink each page to a few
+numbers, and to compare only the pages whose numbers collide.</p>
+<p>MinHash does the shrinking. It turns a set into a short signature
+such that the fraction of matching positions between two signatures
+estimates how similar the sets are. Combined with
 locality-sensitive hashing (LSH), it finds near-duplicate documents in
 a large collection without comparing every pair. It was developed at
 AltaVista to find near-duplicate web pages. I'm fond of it because the
@@ -74,7 +69,7 @@ are equal exactly when that element is in both sets, which happens
 with probability $|A \cap B| / |A \cup B|$.</p>
 <p>One hash gives a yes-or-no answer, which is too noisy. A
 <em>signature</em> of $k$ independent hash functions gives $k$ such
-answers, and the fraction that agree is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.">unbiased</span> estimate of $J$
+answers, and the fraction that agree is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span> estimate of $J$
 with <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> $\sqrt{J(1-J)/k}$:</p>
 <img src="img/signatures.svg" alt="two ten-position signatures agreeing in four places" style="display: block; width: 90%; margin: 2em auto;"/>
 <p>Here $4$ of $10$ positions agree, matching $J = 0.4$. That exact
@@ -96,9 +91,12 @@ $$</p>
 <p>That's an S-shaped curve, which is the point. It's close to $0$ below
 a threshold of about $(1/b)^{1/r}$ and close to $1$ above it:</p>
 <img src="img/scurve.svg" alt="probability of becoming a candidate against similarity, for different band settings" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>With $20$ bands of $5$ rows ($100$ hashes), a pair at similarity $0.8$
-is caught with probability $0.9997$ and a pair at $0.3$ with
-probability $0.047$. Only candidate pairs get an exact comparison, so
+<p>Take $20$ bands of $5$ rows ($100$ hashes). One band is a strict
+test: all five values must agree, so a pair at similarity $0.8$ passes
+with probability $0.8^5 \approx 0.33$ and a pair at $0.3$ with
+$0.3^5 \approx 0.0024$. But each pair gets twenty tries. The similar
+pair is then caught with probability $0.9996$ and the other with only
+$0.047$. Only candidate pairs get an exact comparison, so
 the cost scales with the number of near-duplicates, not with $N^2$.
 Choosing $b$ and $r$ trades false negatives against false positives
 and sets where the threshold falls.</p>
@@ -203,6 +201,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Two sets share their smallest hash as often as they share elements.</p>
+<details class="recall"><summary>Two sets have $30$ elements in common out of $40$ in total. How often do their smallest hashes agree?</summary>
+<p>With probability $30/40 = 0.75$. Each of the $40$ elements is equally likely to have the smallest hash, and the two minimums agree when it is one of the $30$.</p></details>
+<details class="recall"><summary>Why is one hash function not enough?</summary>
+<p>It only answers yes or no. The share of agreeing answers over $k$ functions estimates the similarity, with an error that shrinks like $1/\sqrt{k}$.</p></details>
+<details class="recall"><summary>What happens if you use more rows per band and keep the number of bands?</summary>
+<p>Each band becomes a stricter test, so the threshold moves up. Fewer unlike pairs get through, and more similar ones are missed.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -3,6 +3,10 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Ann would rather live in Bob's house, Bob in Cleo's, and Cleo in Ann's.
+No two of them can simply swap, but all three can move at once, and everybody
+gets their favourite. How do you find such rings among a thousand people, and
+make sure nobody has a reason to lie?</p>
 <p>This post describes top trading cycles (TTC), David Gale's algorithm
 for trading indivisible goods without money, published by Shapley and
 Scarf in 1974. Each of $n$ agents owns one item, say a house, and ranks
@@ -13,7 +17,8 @@ want. Abdulkadiroğlu and Sönmez adapted it to assigning school places, and
 Roth, Sönmez and Ünver to kidney exchange, where patients with willing
 but incompatible donors swap donors around a cycle. It complements <a href="../gale-shapley/index.html">Gale-Shapley Stable Matching</a>: that
 one matches two sides with preferences over each other, while TTC
-reallocates goods that agents already own. I like it because every round
+reallocates goods that agents already own.</p>
+<p>I like it because every round
 is just "follow the arrows until they loop".</p>
 
 <h3 id="cycles">Cycles</h3>
@@ -44,7 +49,9 @@ offer anyway; and so on. No group can trade its own houses to make all
 members at least as happy and one happier. Roth and Postlewaite (1977)
 showed that this <em>core</em> allocation is the only one.</li>
 <li><strong>Strategy-proof.</strong> Roth (1982) proved that no agent can
-get a better house by reporting a different ranking.</li>
+get a better house by reporting a different ranking. The houses you would
+like more than your own result all left in earlier rounds, in rings that
+closed without you, and nothing you say can break those.</li>
 </ul>
 <p>The demo's code checked all three on $120$ random markets of up to
 five agents: by brute force over every coalition and every way it could

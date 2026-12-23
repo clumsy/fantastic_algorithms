@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,9 +24,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the wavelet tree, which stores a sequence of
-values from an alphabet of size $\sigma$ so that questions about any
-range of positions can be answered in $O(\log \sigma)$ time: the $k$-th
+<p>What is the median of elements $2{,}000$ to $7{,}000$ of an array?
+And of elements $2{,}500$ to $9{,}000$? Sorting the piece again for
+every question is slow. A wavelet tree never sorts it. It counts a few
+bits and has the answer.</p>
+<p>It stores a sequence of values from an alphabet of size $\sigma$ and
+answers questions about any range of positions in $O(\log \sigma)$
+time: the $k$-th
 smallest value in the range, how many values are below some bound, how
 many times a value occurs. Each level of the tree is just one bit per
 element. I'm fond of it because "$k$-th smallest in a subarray" sounds
@@ -65,8 +60,11 @@ the zeros among them occupy a contiguous range of the left child,
 starting at the number of zeros before $l$. That count, the
 <em>rank</em> of $0$ at $l$, is a prefix count over the bits, and with
 precomputed counts it's $O(1)$.</p>
-<p>So to find the $k$-th smallest value in $[l, r)$, count the zeros
-$z$ in the range. If $k < z$, the answer is in the lower half of the
+<p>Now it's the game of guessing a number by halves. Is the answer in
+the lower half of the values or in the upper half? The number of zeros
+in the range decides.</p>
+<p>To find the $k$-th smallest value in $[l, r)$, counting from
+$k = 0$, count the zeros $z$ in the range. If $k < z$, the answer is in the lower half of the
 values: go left with the mapped range. Otherwise go right, looking for
 the $(k - z)$-th smallest among the ones.</p>
 <p>For the third smallest ($k = 2$) of the whole sequence, highlighted
@@ -199,6 +197,15 @@ function randomize() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Lower half or upper half? Count the zeros in the range, and follow.</p>
+<details class="recall"><summary>Why must the elements keep their order when they are sent left and right?</summary>
+<p>So that the zeros of a range end up next to each other in the child, where they form a range again. Otherwise you would lose track of which positions belong to the question.</p></details>
+<details class="recall"><summary>A range holds $5$ zeros and you want its 8th smallest value. Where do you go?</summary>
+<p>Right, to the upper half, looking for the 3rd smallest there. The $5$ smallest values all went left.</p></details>
+<details class="recall"><summary>Why doesn't the time of a query depend on the length of the range?</summary>
+<p>Each level needs only two stored counts, one at each end of the range, and there are about $\log_2 \sigma$ levels. The elements themselves are never visited.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

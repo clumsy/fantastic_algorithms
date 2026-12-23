@@ -2,20 +2,27 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You want to visit four friends in different towns. The map of the whole country has a hundred
+thousand places on it. You sketch your own: the four towns, the junctions where the ways to them
+part, and lines in between with the kilometres. It has at most seven points, and it tells you
+everything you need for this trip.</p>
 <p>This post describes the virtual tree, also called the auxiliary or compressed tree, of $k$ chosen vertices in a
 large rooted tree: the chosen vertices together with the lowest common ancestors of every pair of them, joined by
 edges that stand for the paths between them. It has at most $2k - 1$ vertices, whatever the size of the tree, and is
 built in $O(k \log k)$ after preparing the tree once for <a href="../lowest-common-ancestor/index.html">Lowest Common
-Ancestor</a> queries. A problem that asks the same question about many small sets of vertices, such as "how many
+Ancestor</a> queries.</p>
+<p>A problem that asks the same question about many small sets of vertices, such as "how many
 edges connect these $k$ cities?" or "which roads must be cut to separate these from the capital?", can then run a
 dynamic program on a tree of size $O(k)$ for each set instead of on the whole tree, so the total work is
-proportional to the total size of the sets. I like it because it throws away every vertex that cannot matter and keeps
+proportional to the total size of the sets.</p>
+<p>I like it because it throws away every vertex that cannot matter and keeps
 the shape of everything that can.</p>
 
 <h3 id="which-vertices">Which Vertices</h3>
 <p>Every branching point of the paths between chosen vertices is the lowest common ancestor of two of them, and every
 other vertex on those paths has exactly one way down towards the chosen ones, so it can be replaced by an edge of the
-right length. The pairs needed are few. Sort the chosen vertices by their entry time in a depth-first search,
+right length.</p>
+<p>The pairs needed are few. Sort the chosen vertices by their entry time in a depth-first search,
 $v_1, v_2, \dots, v_k$. Then every pairwise lowest common ancestor is already the ancestor of some neighbouring pair,
 $\operatorname{lca}(v_i, v_{i+1})$: the subtrees of a depth-first order are contiguous, so if $\operatorname{lca}(v_i,
 v_j)$ is the meeting point of a pair, some neighbours in between meet there too. That gives at most $k - 1$ new
@@ -29,7 +36,8 @@ the top of the stack is then $v$'s nearest ancestor in the virtual tree, its par
 length $\operatorname{depth}(v) - \operatorname{depth}(\text{parent})$. Each vertex is pushed and popped once, so after
 sorting and the $O(k)$ lowest-common-ancestor queries the linking is linear. In the example, $7$'s parent is $1$ at
 distance $3$, through $3$ and $6$. The edge lengths add up to the size of the smallest subtree connecting the chosen
-vertices, here $1 + 1 + 1 + 3 + 1 + 3 = 10$ edges. The demo's code checked on $1{,}200$ random trees that the
+vertices, here $1 + 1 + 1 + 3 + 1 + 3 = 10$ edges.</p>
+<p>The demo's code checked on $1{,}200$ random trees that the
 vertices are exactly the chosen ones and their pairwise ancestors, that every parent and edge length is right, and that
 the edge lengths add up to the subtree found by pruning leaves that were not chosen; $2{,}000$ sets of $50$ vertices
 in a tree of $100{,}000$ took $85$ milliseconds.</p>

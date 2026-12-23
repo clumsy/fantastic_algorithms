@@ -3,6 +3,11 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You have a book of recipes that use twenty ingredients between them. For
+every possible shopping basket, how many of the recipes could you cook?
+There are a million baskets, and each has up to a million smaller baskets
+inside it. Going through all those pairs takes $3.5$ billion steps. Twenty
+passes over the baskets do it in $21$ million.</p>
 <p>This post describes three transforms on functions of the subsets of
 an $n$-element set: the <em>zeta</em> transform, which replaces each
 value $f(S)$ with the sum of $f$ over all subsets of $S$; its inverse,
@@ -26,6 +31,10 @@ $T \subseteq S$ has reached $S$ along exactly one route, adding the
 missing elements of $S$ in the order of the passes, so it is counted
 once:</p>
 <img src="img/lattice.svg" alt="the eight subsets of a, b, c arranged by size, with arrows for the three passes: blue for a, red for b, green for c; each set receives from the set without the pass's element" style="display: block; width: 90%; margin: 2em auto;"/>
+<p>With two elements you can follow every step. Let $f$ be $1$ for the empty
+set, $2$ for $a$, $3$ for $b$ and $4$ for $ab$. The pass for $a$ makes $a$
+into $1 + 2 = 3$ and $ab$ into $3 + 4 = 7$. The pass for $b$ makes $b$ into
+$1 + 3 = 4$ and $ab$ into $3 + 7 = 10$, which is $1 + 2 + 3 + 4$.</p>
 <p>That is $n$ passes over $2^n$ sets. The Möbius transform runs the
 same passes but subtracts, undoing each pass in turn, and gives back $f$
 from $F$: $f(S) = \sum_{T \subseteq S} (-1)^{|S \setminus T|} F(T)$,

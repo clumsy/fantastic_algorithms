@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,18 +25,25 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You flip a coin $100$ times and get $75$ heads. Is it a fair coin? The
+more you know, the surer you can be. If you know only that the average is
+$50$, the chance of $75$ or more is at most $2/3$, which says nothing. If you
+also know the spread, it is at most $1/25$. If you know that the flips are
+independent, it is less than one in $200{,}000$.</p>
 <p>This post describes tail bounds, which say how unlikely a random
 quantity is to land far from its mean, and amplification, which uses
 them to make a randomised algorithm as reliable as you like by running
 it several times. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="P(X \ge a) \le \frac{E[X]}{a} \quad \text{for } X \ge 0">Markov's inequality</span> needs only the mean, Chebyshev's
 the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span>, and the Chernoff and Hoeffding bounds independence, and
-each step buys a much smaller bound. Chebyshev published his inequality
+each step buys a much smaller bound.</p>
+<p>Chebyshev published his inequality
 in 1867, Herman Chernoff his bound in 1952 and Wassily Hoeffding his in
 1963. Randomised algorithms on this site use exactly these steps.
 <a href="../count-min/index.html">Count-Min Sketch</a> bounds one row's error by
 Markov and takes the minimum over rows. <a href="../karger-min-cut/index.html">Karger's Min Cut</a>, <a href="../freivalds/index.html">Freivalds' Algorithm</a> and
 <a href="../miller-rabin/index.html">Miller-Rabin Primality Test</a> repeat a test until
-failure is negligible. I like these bounds because each one is a single
+failure is negligible.</p>
+<p>I like these bounds because each one is a single
 line of algebra, and together they explain how a test that is often
 wrong becomes one that is almost never wrong.</p>
 
@@ -203,6 +201,15 @@ function tbMedian() {
 tbBounds(); tbAmplify();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Know the mean, the spread, or that the parts are independent. Each step makes "far away" much rarer.</p>
+<details class="recall"><summary>The average income is $40{,}000$. How many people can earn $400{,}000$ or more?</summary>
+<p>At most one in ten. If there were more, their income alone would push the average above $40{,}000$. That is Markov.</p></details>
+<details class="recall"><summary>A test misses a mistake half of the time. How sure are you after $20$ rounds?</summary>
+<p>It misses all of them only once in $2^{20}$ times, about one in a million. Every round halves what is left.</p></details>
+<details class="recall"><summary>Why take the median of several estimates and not the mean?</summary>
+<p>One wild estimate can ruin a mean. To ruin the median, half of the estimates must be wrong at the same time, and that is very rare.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

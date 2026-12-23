@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,9 +24,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Josephus problem: $n$ people stand in a circle,
-and going round, every $k$-th one is removed until one remains. Where
-should you stand to survive? Simulating it takes $O(nk)$ steps with a
+<p>Forty-one people stand in a circle. Going round, every third one has to
+leave, until a single person is left. Where do you stand if you want to be
+that person? In place $31$, and you can work it out in your head.</p>
+<p>This is the Josephus problem, with $n$ people and every $k$-th one
+removed. Simulating it takes $O(nk)$ steps with a
 list, or $O(n \log n)$ with a Fenwick tree to find the next person. A
 recurrence gives the survivor in $O(n)$, a closed form for $k = 2$ in
 $O(1)$, and a pass-at-a-time version in $O(k \log n)$, which handles a
@@ -56,6 +49,10 @@ and the remaining $n - 1$ people form the same problem, renumbered so that
 person $k$ is the new $0$. So if $J(n)$ is the survivor's number,
 $$J(1) = 0, \qquad J(n) = (J(n - 1) + k) \bmod n,$$
 one addition per person: $O(n)$, with $O(1)$ memory.</p>
+<p>For $k = 3$, start with one person, $0$. For two people it is
+$(0 + 3) \bmod 2 = 1$, for three $(1 + 3) \bmod 3 = 1$, for four
+$(1 + 3) \bmod 4 = 0$ and for five $(0 + 3) \bmod 5 = 3$. Each line needs
+only the one before it.</p>
 <img src="img/circle.svg" alt="ten people in a circle with k = 3, each labelled with the round in which they are removed, person 3 surviving; next to it the survivors for k = 2 and n from 1 to 16: 0 at every power of two, otherwise climbing by 2" style="display: block; width: 75%; margin: 2em auto;"/>
 
 <h3 id="every-second-person">Every Second Person</h3>
@@ -171,6 +168,15 @@ function joRun() {
 joRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Solve it with one person fewer, then move the answer on by $k$.</p>
+<details class="recall"><summary>Why is $k$ added, and why modulo $n$?</summary>
+<p>After the first removal the count starts again at person $k$, who becomes the new number $0$. So everybody's number is off by $k$, and the circle wraps round at $n$.</p></details>
+<details class="recall"><summary>$100$ people, and every second one leaves. Who is left?</summary>
+<p>Person $72$, counting from $0$. The largest power of two is $64$, and $2 \cdot (100 - 64) = 72$.</p></details>
+<details class="recall"><summary>For which numbers of people does person $0$ survive when every second one leaves?</summary>
+<p>For the powers of two. Each lap then removes exactly half of the circle and starts again at person $0$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,6 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>In an emergency room the most urgent patient goes first. New people keep
+arriving. Do you sort the whole waiting room each time? You don't need to. You
+only have to know who is next, and a heap keeps exactly that much order and no
+more.</p>
 <p>This post describes the binary heap, the usual priority queue: insert
 an item and remove the smallest in $O(\log n)$, look at the smallest in
 $O(1)$. It is a complete binary tree stored in a plain array, with no
@@ -41,7 +36,8 @@ pointers. J. W. J. Williams introduced it in 1964 as part of heapsort,
 and Robert Floyd showed the same year that a heap can be built from $n$
 items in linear time. Many posts on this site use one: to merge the
 lightest trees in <a href="../huffman-coding/index.html">Huffman Coding</a>, to keep the best $k$ keys in <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>, to order timers before
-<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> replace it. I like
+<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> replace it.</p>
+<p>I like
 it because the whole tree structure is two lines of index arithmetic.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -53,7 +49,8 @@ nodes in that order from $0$. The children of node $i$ are $2i + 1$ and
 $2i + 2$, its parent is $\lfloor (i - 1)/2 \rfloor$, and a tree of $n$
 nodes is exactly positions $0$ to $n - 1$ of an array. A <em>min-heap</em>
 also keeps the <em>heap property</em>: every node is at most its
-children. So the smallest item is at the root, $a[0]$, though the rest
+children. In $1, 4, 2, 7, 5, 6$ the children of position $1$ are at $3$ and
+$4$, and $4$ is indeed below $7$ and $5$. So the smallest item is at the root, $a[0]$, though the rest
 is only partly sorted. The tree has $\lfloor \log_2 n \rfloor + 1$ levels,
 and both updates walk one path between the root and a leaf.</p>
 
@@ -89,7 +86,9 @@ then $6$ step up, and $12$ fills the gap:</p>
 case, which happens when they arrive in decreasing order. Floyd's method
 treats the unsorted array as a tree and sifts down every node that has
 children, from the last one, $\lfloor n/2 \rfloor - 1$, back to the root.
-Each subtree is a heap by the time its root is sifted. A node at height
+Each subtree is a heap by the time its root is sifted.</p>
+<p>Half of the nodes are leaves and don't move at all. A quarter can sink one
+level, an eighth two levels. Only the root can sink all the way. In general, a node at height
 $h$ sifts at most $h$ levels, and only about $n / 2^{h+1}$ nodes have
 height $h$, so the total is at most $\sum_h h \, n / 2^{h+1} = n$ levels and
 under $2n$ comparisons. On $65{,}536$ keys in decreasing order, the
@@ -326,6 +325,15 @@ function bhDraw() {
 bhHeapify();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every parent beats its children. New ones climb up from the end, and the last one sinks down from the top.</p>
+<details class="recall"><summary>Where can the second smallest item be?</summary>
+<p>Directly below the top, at position $1$ or $2$. Anywhere else it would have two smaller items above it.</p></details>
+<details class="recall"><summary>Why does removing the smallest take the last item and not simply move a child up?</summary>
+<p>The tree has to stay full, so that it fits the array without gaps. Taking the last item leaves no hole, and sinking then repairs the order.</p></details>
+<details class="recall"><summary>Why does building the whole heap take only linear time, when each insertion may take $\log n$?</summary>
+<p>Built from below, most nodes sit near the bottom and can sink only a level or two. Inserted one by one, most of them arrive at the bottom and may have to climb all the way.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

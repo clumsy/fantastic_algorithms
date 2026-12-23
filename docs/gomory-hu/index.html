@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Gomory-Hu trees, which store the minimum cut
+<p>A network has a hundred routers. For any two of them, how much cable
+would have to break to cut one off from the other? There are $4{,}950$
+pairs, and each looks like a maximum-flow problem of its own. In fact
+$99$ of them are enough.</p>
+<p>Their answers fit in a Gomory-Hu tree, which stores the minimum cut
 between <em>every</em> pair of vertices of an undirected weighted
 graph in a single tree. A graph with $n$ vertices has $n(n-1)/2$ pairs,
 yet $n - 1$ maximum-flow computations are enough to build the tree, and
@@ -60,10 +55,13 @@ separated from $\{3, 5\}$ by edges of weight $2 + 8 + 4 = 14$
 <img src="img/graph.svg" alt="a weighted graph of six vertices with the minimum cut between 2 and 3" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="the-tree">The Tree</h3>
-<p data-cue="0">The Gomory-Hu tree on the same vertices has two properties. The
+<p>The Gomory-Hu tree on the same vertices has two properties. The
 minimum cut between any $u$ and $v$ in the graph equals the smallest
 edge weight on the tree path from $u$ to $v$. And removing that tree
-edge splits the vertices into the two sides of such a cut. For $2$ and
+edge splits the vertices into the two sides of such a cut.</p>
+<p data-cue="0">Every edge on the path stands for a cut that separates $u$ from $v$,
+so the minimum can't weigh more than the lightest of them. The tree
+guarantees that it doesn't weigh less either. For $2$ and
 $3$ the path is $2, 4, 3$ (red), its lightest edge is $4$-$3$ with
 weight $14$, and removing it leaves $\{3, 5\}$ on one side:</p>
 <div class="cue-moved" data-section="the-tree"><img src="img/tree.svg" alt="the Gomory-Hu tree of the graph" style="display: block; width: 15%; margin: 2em auto;"/></div><!-- /cue-moved -->
@@ -230,6 +228,15 @@ function ghQuery() {
 ghBuild();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One tree of $n - 1$ cuts. The weakest link on the path is the answer.</p>
+<details class="recall"><summary>The tree path from $u$ to $v$ has edges of weight $17$, $14$ and $20$. What is the minimum cut between them?</summary>
+<p>It weighs $14$. Remove that edge from the tree, and the two parts that are left are the two sides of the cut.</p></details>
+<details class="recall"><summary>How many different minimum-cut values can a graph with $50$ vertices have?</summary>
+<p>At most $49$. Every value is the weight of some edge of the tree, and a tree on $50$ vertices has $49$ edges.</p></details>
+<details class="recall"><summary>Why can a tree edge have a different weight from the same edge in the graph?</summary>
+<p>In the tree it stands for a whole cut, not for one connection. In the example, $1$ and $4$ are joined by an edge of weight $8$, but separating them costs $17$, because there are other ways round.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You have a coin and want to choose fairly between three restaurants. Two
+flips have four outcomes, which is one too many. You could start again
+whenever the fourth comes up, but that wastes flips. And what if the coin is
+bent?</p>
 <p>This post describes how to turn random bits into random choices
 exactly and with as few bits as possible: von Neumann's trick for a fair
 bit from a biased coin, Lumbroso's Fast Dice Roller for a uniform integer
@@ -29,7 +33,12 @@ $[0, v)$, starting with $v = 1$, $c = 0$. Each bit doubles both:
 $v \leftarrow 2v$, $c \leftarrow 2c + \text{bit}$, and $c$ stays uniform.
 Once $v \ge n$, either $c &lt; n$, which is the answer, or $c - n$ is
 uniform in $[0, v - n)$: keep it and carry on, instead of throwing all
-those bits away as plain rejection sampling does. This is Lumbroso's
+those bits away as plain rejection sampling does.</p>
+<p>For a number below $5$, three bits give a $c$ below $8$. If it is at
+most $4$, that is the answer. Otherwise $c - 5$ is $0$, $1$ or $2$, each
+equally likely, and it is worth keeping: one more bit turns it into a number
+below $6$, and five of those six are answers.</p>
+<p>This is Lumbroso's
 Fast Dice Roller (2013); it uses fewer than $\log_2 n + 2$ bits on
 average, close to the $\log_2 n$ minimum.</p>
 

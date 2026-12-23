@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,6 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Record the hiss of an empty radio channel and play it at half speed. It
+sounds duller, because all the high tones have moved down. Now do the same with
+pink noise, and you hear no difference at all. It has the same strength in
+every octave, so when you shift it by one, everything is as before.</p>
 <p>This post describes coloured noise: random signals classified by how
 their power is spread over frequencies. White noise has equal power at
 every frequency, like white light. Brown noise, the path of a random
@@ -42,10 +37,12 @@ equal power in every octave. The colours are named by analogy with light,
 except brown, which is named after Robert Brown, who watched pollen
 grains jiggle in 1827. Pink noise turns up in electronics, heartbeats,
 river levels and, as Richard Voss and John Clarke found in 1975, the
-loudness and pitch of music. Audio engineers test speakers with it, and
+loudness and pitch of music.</p>
+<p>Audio engineers test speakers with it, and
 <a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a> and
 <a href="../diamond-square/index.html">Diamond-Square Terrain</a> are
-its two-dimensional relatives. I like it because one number, the slope of
+its two-dimensional relatives.</p>
+<p>I like it because one number, the slope of
 a line in a log-log plot, says how a random signal will look and
 sound.</p>
 
@@ -80,7 +77,8 @@ mean $0$. Brown noise is its running sum, $y_t = y_{t-1} + w_t$. The sum
 multiplies each frequency component by about $1/(2\pi f)$, because
 summing is integration, so the power falls as $1/f^2$. As a walk it
 spreads like $\sqrt n$: after $100$ steps its <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard deviation</span> is $10$,
-after $400$ it is $20$. That is the same $\sqrt n$ as in
+after $400$ it is $20$.</p>
+<p>That is the same $\sqrt n$ as in
 <a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a>, for the same
 reason, because variances of independent steps add. A pure sum wanders off
 without bound, so audio uses a leaky integrator, $y_t = a\,y_{t-1} + w_t$
@@ -110,7 +108,8 @@ exactly as $1/f^\beta$, for any $\beta$, including fractions. The price is
 that the whole block must be made at once, and the result wraps around at
 its ends. In the demo's code synthesis hit every target from $\beta = -1$ to
 $3$ within $0.03$.</p>
-<p>Fractional values connect to the fractal posts. A profile whose
+<p>Fractional values connect to the fractal posts.</p>
+<p>A profile whose
 spectrum falls as $1/f^\beta$ with $1 &lt; \beta &lt; 3$ is <em>fractional
 Brownian motion</em>, as Benoit Mandelbrot and John Van Ness defined it in
 1968, with Hurst exponent $H = (\beta - 1)/2$. Points $d$ apart then differ
@@ -337,6 +336,15 @@ function cnStop() { if (cnSrc) { try { cnSrc.stop(); } catch (e) { } cnSrc = nul
 cnShow();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">White is the same at every frequency, pink in every octave, and brown is a random walk.</p>
+<details class="recall"><summary>How do you make brown noise out of white noise?</summary>
+<p>Add it up. Each value is the last one plus a new random step, so the signal drifts slowly and the low frequencies win.</p></details>
+<details class="recall"><summary>Pink noise has the same power from $100$ to $200$ Hz as from $1{,}000$ to $2{,}000$ Hz. What does that say about a single frequency?</summary>
+<p>The second band is ten times as wide, so each frequency in it has only a tenth of the power. That is what $1/f$ means.</p></details>
+<details class="recall"><summary>Why does adding rows that change at half the rate each time give pink noise?</summary>
+<p>Each row brings about the same power into its own octave. One row per octave makes all octaves equal.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

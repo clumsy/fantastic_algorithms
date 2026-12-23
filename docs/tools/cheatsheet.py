@@ -37,16 +37,7 @@ out = f"""<!doctype html>
     <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <script src="theme.js"></script>
-<script>
-MathJax = {{
-  tex: {{
-    inlineMath: [['$', '$'], ['\\\\(', '\\\\)']]
-  }}
-}};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">

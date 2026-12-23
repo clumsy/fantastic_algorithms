@@ -2,13 +2,16 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the sweep-line algorithm of Shamos and Hoey for
-deciding whether any two of $n$ line segments in the plane intersect,
-in $O(n \log n)$ time instead of testing all $n(n - 1)/2$ pairs. A
+<p>A circuit board has twenty thousand straight wires. Does any of them
+touch another? There are two hundred million pairs to test, and most of
+those wires are nowhere near each other.</p>
+<p>The sweep-line algorithm of Shamos and Hoey decides whether any two of
+$n$ line segments in the plane intersect, in $O(n \log n)$ time instead
+of testing all $n(n - 1)/2$ pairs. A
 vertical line sweeps from left to right, and only segments that are
 next to each other along it are ever tested. Checking that a polygon
-does not cross itself, that wires on a circuit board do not touch, or
-that the edges of a map are planar are this question. I'm fond of it
+does not cross itself, or that the edges of a map meet only at their
+ends, is the same question. I'm fond of it
 because it is the first of the sweep-line algorithms, and the idea that
 neighbours are enough carries over to many of the others.</p>
 
@@ -24,6 +27,8 @@ just become neighbours:</p>
 <img src="img/sweep.svg" alt="six segments A to F with a dashed vertical sweep line at x = 6, the order of the five segments it crosses, and segments A and C crossing just to its right" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="why-neighbours-suffice">Why Neighbours Suffice</h3>
+<p>Two people in a queue can't swap places without first standing next to
+each other. It's the same with the segments along the sweep line.</p>
 <p>Take the intersection point with the smallest $x$, between two
 segments $s$ and $t$. Just before it, $s$ and $t$ are adjacent in the
 status: anything between them would have to cross one of them earlier.

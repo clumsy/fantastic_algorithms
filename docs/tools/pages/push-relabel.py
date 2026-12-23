@@ -2,8 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the push-relabel algorithm for maximum flow, by
-Goldberg and Tarjan (1988). The augmenting-path methods, Ford-Fulkerson,
+<p>Most maximum-flow methods look for a whole path from the source to the
+sink. Water doesn't do that. A drop only notices whether the next place is
+lower, and it gets to the sea all the same.</p>
+<p>The push-relabel algorithm of Goldberg and Tarjan (1988) finds a maximum
+flow like that. The augmenting-path methods, Ford-Fulkerson,
 Edmonds-Karp and <a href="../dinic/index.html">Dinic's Maximum Flow</a>, always keep a
 valid flow and improve it along whole paths from source to sink.
 Push-relabel works locally instead. It floods the network from the
@@ -36,6 +39,11 @@ When no vertex has excess, the preflow is a flow, and a flow with no
 augmenting path is maximum. Excess that cannot reach the sink keeps
 being relabelled until it rises above $V$ and flows back to the
 source.</p>
+<p>Take the smallest case, $s \to a$ with room for $5$ and $a \to t$ with
+room for $3$. The source stands at height $3$ and sends $5$ to $a$. Raise
+$a$ to $1$, and $3$ units run down to $t$. Two are left, and the only way
+out is back to $s$. So $a$ is raised to $4$, and the two run back. What
+has reached $t$ is $3$, the maximum.</p>
 <img src="img/heights.svg" alt="a six-vertex network drawn with each vertex at its height on a vertical axis, s at height 6, t at 0; edges labelled flow over capacity, saturated ones red; vertices b and d hold excess 5 and 2; t has received 11 so far" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="bounds-and-heuristics">Bounds and Heuristics</h3>

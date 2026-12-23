@@ -2,18 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Put $10{,}000$ words into a plain search tree in alphabetical order, and
+each new word goes to the right of the one before. You get a chain, and to
+find the last word you walk past all the others. An AVL tree holds the same
+words, and no search takes more than $14$ steps.</p>
 <p>This post describes the AVL tree, the first balanced binary search
 tree. It keeps a sorted set with search, insert and delete in
 $O(\log n)$ in the worst case, whatever order the keys arrive in. Georgy
 Adelson-Velsky and Evgenii Landis published it in 1962, in a three-page
 note on organising information. Red-black trees, the balanced trees
 usually behind C++'s <code>std::map</code> and Java's <code>TreeMap</code>, came
-in 1978 and use the same rotations under a looser rule. Several posts here
+in 1978 and use the same rotations under a looser rule.</p>
+<p>Several posts here
 either use a balanced search tree, such as the sweep in
 <a href="../segment-intersection/index.html">Segment Intersection by Sweep</a>, or
 replace one, such as <a href="../treap/index.html">Treaps</a>,
 <a href="../splay-tree/index.html">Splay Trees</a> and
-<a href="../skip-list/index.html">Skip Lists</a>. I like the AVL tree
+<a href="../skip-list/index.html">Skip Lists</a>.</p>
+<p>I like the AVL tree
 because its rule fits in one line and a single local move enforces it.</p>
 
 <h3 id="search-trees-and-their-height">Search Trees and Their Height</h3>
@@ -26,7 +32,9 @@ random order puts the average key at depth about $2 \ln n \approx 1.39
 sorted order, a common case, gives a path of height $n$:</p>
 <img src="img/sorted.svg" alt="keys 1 to 7 inserted in order: a plain search tree becomes a path of height 7, while the AVL tree is perfect, with 4 at the root, 2 and 6 below it, and 1, 3, 5, 7 as leaves, after 4 rotations" style="display: block; width: 80%; margin: 2em auto;"/>
 <p>The AVL rule: at every node, the heights of the two subtrees differ
-by at most one. The sparsest tree of height $h$ that obeys it has a
+by at most one.</p>
+<p>How tall can such a tree get? The sparsest trees of height $1$, $2$, $3$
+and $4$ have $1$, $2$, $4$ and $7$ nodes. In general, the sparsest tree of height $h$ that obeys it has a
 subtree of height $h - 1$ and one of height $h - 2$, both sparsest. So it
 has $F_{h+2} - 1$ nodes, with $F$ the Fibonacci numbers, which grow like
 $1.618^h$. Turned around, an AVL tree of $n$ keys has height below
@@ -42,7 +50,8 @@ $y$, $B$, $x$, $C$ is the same before and after:</p>
 <p>Each node stores its height. After an insertion or deletion, walk back
 up the search path, recompute heights and check each node's balance, the
 height of its left subtree minus that of its right. If a node's balance
-reaches $+2$, its left side is too tall. When the extra height is in the
+reaches $+2$, its left side is too tall.</p>
+<p>When the extra height is in the
 left child's left subtree, one right rotation at the node fixes it. When
 it is in the left child's right subtree, rotate left at the child first,
 which moves it to the outside, then right at the node: a <em>double

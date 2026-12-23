@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,18 +25,22 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes broken profile dynamic programming, a way to
+<p>In how many ways can $32$ dominoes cover a chessboard? In
+$12{,}988{,}816$. Nobody wants to list them. But fill the board square by
+square, and at any moment only eight yes-or-no answers matter for what can
+still happen.</p>
+<p>This is broken profile dynamic programming, a way to
 count or optimise over the ways of filling a grid when choices in one
 cell constrain its neighbours. The classic case is counting the
-tilings of a $w \times h$ board with $1 \times 2$ dominoes: $12{,}988{,}816$
-for a chessboard. Trying every tiling is hopeless, and a DP over whole
+tilings of a $w \times h$ board with $1 \times 2$ dominoes. Trying every tiling is hopeless, and a DP over whole
 rows has $2^w$ states per row and $2^w$ transitions each, $O(h \cdot 4^w)$.
 Going one cell at a time keeps a "broken" profile that is part current row,
-part next row, with only two transitions per state: $O(w h \, 2^w)$.
-The same idea counts placements of non-attacking kings, colourings of a
+part next row, with only two transitions per state: $O(w h \, 2^w)$.</p>
+<p>The same idea counts placements of non-attacking kings, colourings of a
 grid with local rules, and paths through a grid, and it is the
 transfer-matrix method of statistical physics in disguise; Kasteleyn and
-Temperley and Fisher counted domino tilings exactly in 1961. I like it
+Temperley and Fisher counted domino tilings exactly in 1961.</p>
+<p>I like it
 because it shows how little of a half-filled board the future actually
 depends on.</p>
 
@@ -68,6 +63,12 @@ next row, or a horizontal one, if the next cell in the row exists and is
 not covered either, which sets the next column's bit. After the last cell
 the profile must be empty. Holes in the board are cells that must be left
 alone.</p>
+<p>Take a $2 \times 2$ board. The first cell gets a vertical domino or a
+horizontal one. If it is vertical, the second cell needs a vertical one
+too. So after the top row the profile is either "both covered" or "none
+covered", with one way each. In the bottom row the first case has nothing
+left to do, and the second takes one more horizontal domino. Both end with
+an empty profile, which makes two tilings.</p>
 <img src="img/profile.svg" alt="left: a 6 by 6 board filled up to a red cell in the fourth row; cells already covered by vertical dominoes from above are blue, and the profile of the next six cells is 100110; right: a complete random domino tiling of the 6 by 6 board" style="display: block; width: 70%; margin: 2em auto;"/>
 
 <h3 id="counts">Counts</h3>
@@ -217,6 +218,15 @@ function bpGrowth() {
 bpInit(); bpGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">The future only asks which of the next few squares are already covered.</p>
+<details class="recall"><summary>Two half-filled boards look quite different but have the same profile. Why may their counts be added?</summary>
+<p>Whatever completes one of them completes the other. Everything that can still happen depends on the profile alone.</p></details>
+<details class="recall"><summary>A board is $7$ wide and $10$ long. Which way round do you fill it?</summary>
+<p>Row by row with width $7$. That makes $2^7 = 128$ profiles, against $2^{10} = 1024$ the other way round.</p></details>
+<details class="recall"><summary>Cut two opposite corners off a chessboard. In how many ways can dominoes cover the rest?</summary>
+<p>In none. The two corners have the same colour, so $30$ squares of one colour and $32$ of the other are left, and every domino covers one of each.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

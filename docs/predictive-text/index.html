@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to suggest the most likely completion of
-a word as it is typed, using a trie in which every node remembers the
-best word below it. After any prefix the suggestion is ready by the
+<p>Type "th" on a phone and it suggests "the". It doesn't search a
+dictionary between two key presses. The answer was written down long
+before you typed.</p>
+<p>It sits in a trie, a tree of shared beginnings, in which every node
+remembers the best word below it. After any prefix the suggestion is ready by the
 time the last letter has been followed, with no search over the
 vocabulary. Keying the same trie by phone digits instead of letters
 gives T9, the predictive text of old mobile phones. I'm fond of it
@@ -170,6 +163,15 @@ function ptRun() {
 ptRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every beginning already knows its best ending.</p>
+<details class="recall"><summary>Why does a suggestion take no longer with a million words than with a thousand?</summary>
+<p>Only the typed letters are followed, one edge each, and the answer is stored at the node where they end. The rest of the vocabulary is never looked at.</p></details>
+<details class="recall"><summary>A word becomes more popular. What has to change?</summary>
+<p>Only the nodes on its own path, one per letter. The word is offered to each of them again and replaces the stored one wherever it is now more frequent.</p></details>
+<details class="recall"><summary>The best word below a node is deleted. Why is that harder?</summary>
+<p>The node kept only the winner and doesn't know who came second. It has to choose again from its own word and its children's best words, starting with the deepest node on the path.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

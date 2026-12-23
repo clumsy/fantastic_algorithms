@@ -2,8 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the sliding window with two pointers, shown on a
-problem from Dürr and Vie's book: find every largest stretch of a
+<p>You walk along a row of fruit trees with two baskets, and each basket
+takes only one kind of fruit. You pick from every tree you pass, and when
+you come to a third kind you have to stop. Where should you start to get
+the most?</p>
+<p>A sliding window with two pointers answers such questions. The version
+here is a problem from Dürr and Vie's book: find every largest stretch of a
 sequence that contains exactly $k$ distinct values. Trying every start
 and end takes $O(n^2)$ windows. Two pointers that only ever move forward
 take $O(n)$ steps in total, with a count per value to know how many
@@ -26,6 +30,11 @@ holds exactly $k$, it cannot grow further, and it is reported. Then
 shrink it from the left until one value leaves completely, and grow
 again:</p>
 <img src="img/windows.svg" alt="the string abacbbcdcdbcba with its three largest windows with exactly three distinct letters drawn as bars underneath" style="display: block; width: 80%; margin: 2em auto;"/>
+
+<p>In the figure, $k = 3$. The window first grows to abacbbc. The next
+letter, d, would be a fourth, so letters are dropped from the left until
+one is gone completely: a, b, and the other a. Now there is room for d,
+and the window grows to cbbcdcdbcb, where the last a stops it.</p>
 
 <h3 id="why-each-window-is-found">Why Each Window Is Found</h3>
 <p>A largest window $[i, j)$ cannot be extended on the right, because

@@ -2,8 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Bloomier filters, which store a value for each
-key of a fixed set without storing the keys. A Bloom filter answers
+<p>Imagine a phone book that gives you anybody's number and doesn't
+contain a single name. A Bloomier filter is such a book. It stores a
+value for each key of a fixed set, but not the keys.</p>
+<p>A Bloom filter answers
 "is $x$ in the set?". A Bloomier filter answers "what is $x$'s
 value?", in about $1.23$ cells per key, where a hash table needs room
 for the keys too. Asking about a key outside the set returns either

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,18 +25,24 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>A machine reports every second whether all is well. It is, $95$ times out
+of $100$. You were expecting that, so the report is worth only $0.07$ bits. But
+you can't send less than one bit. Or can you? You can, if you turn the whole
+message into one single number.</p>
 <p>This post describes arithmetic coding, which compresses a message to
 within about two bits of its information content, however skewed the
 probabilities are. <a href="../huffman-coding/index.html">Huffman Coding</a> gives every symbol a whole number of bits, so it cannot spend
 less than one bit on a symbol that comes up $95\%$ of the time.
 Arithmetic coding has no such floor: it turns the whole message into a
 single number, and a symbol of probability $p$ costs $\log_2(1/p)$ bits,
-fractions included. The idea goes back to Peter Elias around 1960. Jorma
+fractions included.</p>
+<p>The idea goes back to Peter Elias around 1960. Jorma
 Rissanen and Richard Pasco made it practical with finite precision in
 1976, and Ian Witten, Radford Neal and John Cleary published the integer
 coder this post follows in 1987. The same coder, with better models, is
 inside JPEG 2000, H.264 and H.265 video, and the LZMA compressor of 7-Zip
-and xz. I like it because it separates the two halves of
+and xz.</p>
+<p>I like it because it separates the two halves of
 compression: the coder is a few lines that never change, and everything
 clever is in predicting the next symbol.</p>
 
@@ -78,7 +75,8 @@ the bounds as $32$-bit integers $\text{low}$ and $\text{high}$, scaled so
 that $[0, 2^{32})$ stands for $[0, 1)$, and narrows them with integer
 arithmetic. Whenever both bounds are in the lower half, the next bit of
 every number in the interval is $0$. The coder sends it and doubles the
-interval, and likewise sends a $1$ when both are in the upper half. The
+interval, and likewise sends a $1$ when both are in the upper half.</p>
+<p>The
 awkward case is an interval that straddles the middle while shrinking,
 say $[0.49, 0.51)$: no bit is settled yet, but the interval can get too
 narrow for $32$ bits. Then the coder expands the middle half instead and
@@ -329,6 +327,15 @@ function acCoin() {
 acRun(); acCoin();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Zoom into the slice of each symbol. The final slice is the message, and its width is the message's probability.</p>
+<details class="recall"><summary>Why does a likely symbol cost so little?</summary>
+<p>Its slice is almost as wide as the whole interval. The interval hardly shrinks, so you hardly need more digits to name a number in it.</p></details>
+<details class="recall"><summary>With slices $0.6$, $0.3$ and $0.1$ for $a$, $b$ and $c$, which message of three letters starts at $0.762$ and is $0.018$ wide?</summary>
+<p>$b, a, c$. $0.762$ lies in $b$'s slice $[0.6, 0.9)$, there in the first part, which is $a$'s, and there in the last tenth, which is $c$'s. And $0.3 \cdot 0.6 \cdot 0.1 = 0.018$.</p></details>
+<details class="recall"><summary>How does the decoder know the probabilities if nobody sends them?</summary>
+<p>Both sides start with the same counts and update them after each symbol in the same way. The decoder has seen the same symbols, so its counts are the same.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

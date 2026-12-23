@@ -2,14 +2,21 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You know a thousand people, each described by a million numbers, and want
+to see who is like whom. Is there a shorter description? Make up new numbers,
+each a completely random mixture of the million. With $768$ of these per
+person, every distance between two people is right to within $30\%$. You didn't
+even have to look at the people.</p>
 <p>This post describes the Johnson-Lindenstrauss lemma. Any $n$ points, in however many dimensions, can be
 mapped into $k = O(\log n / \varepsilon^2)$ dimensions so that every distance between two of them changes
 by at most a factor $1 \pm \varepsilon$. The surprise is that $k$ does not depend on the original dimension
 at all. A thousand points in a million dimensions and a thousand points in ten thousand need the same $k$.
-And the map is simple: multiply by a random matrix. Johnson and Lindenstrauss proved it in 1984 as a step in
+And the map is simple: multiply by a random matrix.</p>
+<p>Johnson and Lindenstrauss proved it in 1984 as a step in
 a question about Lipschitz maps. Since then it has become the standard first step for high-dimensional data. It
 speeds up nearest-neighbour search, clustering and least-squares regression, compresses embeddings before
-indexing them, and underlies compressed sensing and the sketches of numerical linear algebra. I like it because
+indexing them, and underlies compressed sensing and the sketches of numerical linear algebra.</p>
+<p>I like it because
 a random matrix, which knows nothing about the points, preserves their geometry anyway.</p>
 
 <h3 id="one-length">One Length</h3>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,19 +25,24 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Newton's method for solving $f(x) = 0$. Replace the
+<p>What is the square root of $2$? Guess $1.5$. Since $2/1.5 = 1.333$ is
+different, the truth lies in between, so take the middle, $1.4167$. Do it
+again and you get $1.414216$, with six digits right. Once more, and it is
+twelve.</p>
+<p>This is Newton's method for solving $f(x) = 0$. Replace the
 curve by its tangent line at the current guess, and jump to where the tangent
 crosses zero:
 $$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}. \tag{1}$$
 Near a simple root the number of correct digits roughly doubles with each step,
-so five or six steps take a rough guess to full double precision.
+so five or six steps take a rough guess to full double precision.</p>
+<p>
 <a href="../binary-search/index.html">Binary Search on a Predicate</a> gains one bit per step and
 needs about $50$. Newton's method computes square roots and reciprocals in hardware and big-number
 libraries. It polishes the guess in <a href="../fast-inverse-sqrt/index.html">Fast Inverse Square Root</a>, finds
 the points of <a href="../gaussian-quadrature/index.html">Gaussian Quadrature</a>,
 and solves the nonlinear equations in physics simulations and optimisers. Newton
-described it in 1669 for polynomials, and Raphson gave the iterative form in 1690.
-I like it because one picture of a tangent line explains both why it is so fast and
+described it in 1669 for polynomials, and Raphson gave the iterative form in 1690.</p>
+<p>I like it because one picture of a tangent line explains both why it is so fast and
 why it sometimes goes wildly wrong.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -328,6 +324,15 @@ function nwBasins() {
 nwRun(); nwStep(3); nwBasins();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Slide down the tangent to zero, and repeat. Each step doubles the digits, if you start close enough.</p>
+<details class="recall"><summary>Three digits are right. How many steps until twelve are?</summary>
+<p>Two: three, six, twelve. Near the root every step doubles the number.</p></details>
+<details class="recall"><summary>Why does it slow down at a double root?</summary>
+<p>The curve only touches the axis there, so its tangents get flatter and flatter. Each step then only halves the distance.</p></details>
+<details class="recall"><summary>Newton can run away. How do you make it safe?</summary>
+<p>Keep two points between which the sign changes. If a step lands outside, halve the interval instead. Then you are never slower than bisection.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\min \#\{\text{chains covering the order}\} = \max |\text{antichain}|">Dilworth's theorem</span> and the matching algorithm
-that proves it. In a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A relation $\le$ that is reflexive, antisymmetric and transitive, where some pairs may be incomparable, such as divisibility or subsets.">partial order</span>, a <em>chain</em> is a set of
+<p>You have a day's deliveries, each with a time and a place. One lorry
+can do two of them if it gets from the first to the second in time. How
+few lorries are enough? If there are three deliveries of which no lorry
+can do two, you need at least three. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\min \#\{\text{chains covering the order}\} = \max |\text{antichain}|">Dilworth's theorem</span> says that this
+is the only thing that can stand in your way.</p>
+<p>A matching algorithm proves it and finds the plan. In a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A relation $\le$ that is reflexive, antisymmetric and transitive, where some pairs may be incomparable, such as divisibility or subsets.">partial order</span>, a <em>chain</em> is a set of
 elements that are all comparable, and an <em>antichain</em> is a set
 in which no two are. Dilworth showed in 1950 that the fewest chains
 needed to cover everything equals the size of the largest <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of elements of a partial order no two of which are comparable.">antichain</span>.
@@ -67,12 +62,16 @@ A matching chooses, for some elements, a successor, with no element
 used as a successor twice: exactly a set of chains, stitched by the
 matched edges. Each matched edge joins two elements into one chain, so
 the number of chains is $n$ minus the size of the matching, and a
-maximum matching gives the fewest chains.</p>
+maximum matching gives the fewest chains. In the figure, ten points
+start as ten chains of one. Seven choices of a successor join them into
+three.</p>
 <p>A minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices that touches every edge, at least one endpoint of each.">vertex cover</span> of the same graph, read off the matching by
 <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\max |\text{matching}| = \min |\text{vertex cover}| \quad \text{in a bipartite graph}" data-aka="the Kőnig-Egerváry theorem">Kőnig's theorem</span>, picks out the antichain: the elements neither of whose
-copies is in the cover. That is how the demo finds the dashed points,
-and it proves the theorem, since the antichain has exactly $n - $
-(matching size) elements.</p>
+copies is in the cover. No two of them are comparable, or the edge
+between them would not be covered. And there are at least $n - $
+(matching size) of them, because the cover is no larger than the
+matching. There can't be more, since each chain holds at most one. That
+proves the theorem, and it is how the demo finds the dashed points.</p>
 <p>The construction needs the order to be transitive: chains may skip
 elements, so $u$ must be linked to every $v$ above it, not only the ones
 directly above. For jobs with precedence edges, take the transitive
@@ -164,6 +163,15 @@ function dwRun() {
 dwRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">As many chains as the largest group in which nobody can follow anybody.</p>
+<details class="recall"><summary>Four meetings are all running at three o'clock. How many rooms do you need for the day?</summary>
+<p>At least four, because no two of these meetings can share a room. If no larger group overlaps at any time, four are enough, by Dilworth's theorem.</p></details>
+<details class="recall"><summary>Twelve elements and a maximum matching of size $7$. How many chains?</summary>
+<p>Five. Twelve single elements are twelve chains, and each matched pair joins two of them.</p></details>
+<details class="recall"><summary>Why must $u$ be linked to every element above it, and not only to the next ones?</summary>
+<p>The element in between may already belong to another chain. The chain of $u$ must be able to skip it.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,15 +2,22 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Three apples and two pears cost $12$, one apple and four pears cost $14$.
+What does an apple cost? A bit of school algebra. Now suppose every total is
+wrong by a little, and nobody says by how much. With two unknowns you can still
+guess. With $256$ unknowns nobody on Earth can, and that makes a good
+lock.</p>
 <p>This post describes encryption from the <em>learning with errors</em> problem, the lattice-based kind that
 fully homomorphic encryption is built on. As with <a href="../paillier/index.html">Paillier: Adding Encrypted Numbers</a>, anyone with
 the public key can add ciphertexts and get an encryption of the sum without seeing any of the numbers. Here
 every ciphertext carries a small random error, every addition makes it larger, and decryption works while the
 error stays below a threshold. That error is what makes the scheme hard to break, for quantum computers too,
-and the budget it leaves is what the fully homomorphic schemes spend on additions and multiplications. Oded
+and the budget it leaves is what the fully homomorphic schemes spend on additions and multiplications.</p>
+<p>Oded
 Regev introduced the problem in 2005. ML-KEM, the key exchange NIST standardised in 2024 to replace
 Diffie-Hellman against quantum attacks, is a structured version of it, and the BFV, BGV and CKKS schemes that
-compute on encrypted data in practice all rest on it. I like it because the security comes from something every
+compute on encrypted data in practice all rest on it.</p>
+<p>I like it because the security comes from something every
 engineer knows, a little noise in a linear equation, which ruins Gaussian elimination.</p>
 
 <h3 id="noisy-linear-equations">Noisy Linear Equations</h3>
@@ -27,7 +34,11 @@ worst cases of lattice problems believed hard even for quantum algorithms.</p>
 the samples with random coefficients $x_j \in \{-1, 0, 1\}$, which gives another sample
 $(a, b) = (\sum x_j A_j, \sum x_j b_j)$ with error $\sum x_j e_j$, and add $\mu \Delta$ to $b$, where
 $\Delta = \lfloor q / t \rfloor$. Whoever knows $s$ computes the <em>phase</em> $b - \langle a, s \rangle
-= \mu \Delta + \text{error}$ and rounds it to the nearest multiple of $\Delta$. To everyone else $(a, b)$ looks
+= \mu \Delta + \text{error}$ and rounds it to the nearest multiple of $\Delta$.</p>
+<p>With $q = 97$ and $t = 4$, a slot is $24$ wide. The message $3$ becomes $72$, and an error of $2$ makes
+it $74$. $74 / 24$ is about $3.08$, which rounds to $3$. With an error of $13$ it would be $3.54$, and you
+would read $4$.</p>
+<p>To everyone else $(a, b)$ looks
 like a random sample, so it hides $\mu$. With the demo's parameters, $n = 256$, $q = 2^{26}$ and $t = 256$, a
 slot is $\Delta = 262{,}144$ wide and a fresh ciphertext's error has standard deviation about $60$.</p>
 <img src="img/phase.svg" alt="the residues modulo q split into eight slots, one per message; a fresh ciphertext's phase is a narrow bell in the middle of its slot, a sum of many is a wider bell, and too much noise spreads across slot boundaries so that rounding decodes the wrong message" style="display: block; width: 85%; margin: 2em auto;"/>

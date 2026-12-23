@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Huffman coding, which gives every symbol a string
+<p>In Morse code an E is a single dot, while a Q takes four signs. Its
+designers knew that common letters should be short. But how short
+exactly, and is there a code that no other can beat?</p>
+<p>There is, and Huffman coding finds it. It gives every symbol a string
 of bits so that frequent symbols get short strings, no string is the
 start of another, and the total length of the encoded text is as small
 as any such code can make it. David Huffman found it in 1951 as a term
@@ -67,6 +61,10 @@ new root whose weight is their sum. After $n - 1$ merges one tree is
 left, and it is optimal. Each merge adds one bit to every symbol below
 it, at a cost of the merged weight, so the total cost is the sum of the
 weights of all the merges.</p>
+<p>In "abracadabra", $c$ and $d$ merge into a tree of weight $2$, then $b$
+and $r$ into one of $4$. Those two make $6$, and with the five $a$'s
+$11$. The merges add up to $2 + 4 + 6 + 11 = 23$ bits, the length of the
+encoded word.</p>
 <p>Two facts make the greedy rule safe. Some optimal tree has the two
 rarest symbols as sibling leaves at the bottom, since swapping a rarer
 symbol deeper can only lower the cost. And merging those two into one
@@ -254,6 +252,15 @@ function hfTop(f) {                                 // at most 14 symbols: the r
 hfRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Glue the two rarest together, and again, until one tree is left.</p>
+<details class="recall"><summary>Why are the rarest symbols merged first?</summary>
+<p>Every later merge puts one more bit in front of everything inside. What is merged first ends up deepest, so the long codes go to the symbols that are seldom used.</p></details>
+<details class="recall"><summary>The codewords are $0$, $10$ and $11$. How do you read $010011$ without separators?</summary>
+<p>$0$, $10$, $0$, $11$. No codeword is the beginning of another, so a codeword is finished as soon as its last bit has been read.</p></details>
+<details class="recall"><summary>One symbol makes up $99\%$ of a text. Where does Huffman coding waste space?</summary>
+<p>It spends a whole bit on that symbol each time, although it carries only about $0.015$ bits of information. Arithmetic coding can spend a fraction of a bit.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

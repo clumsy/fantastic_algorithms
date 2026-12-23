@@ -15,16 +15,7 @@
     <script src="../formula.js"></script>
     <script src="../player.js"></script>
     <script src="../growth.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -36,9 +27,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Fenwick tree (or "binary indexed tree"),
-which maintains an array of numbers under two operations: change one
-element, and sum a prefix. Both take $O(\log n)$ time, and the
+<p>To pay $13$ with coins of $8$, $4$, $2$ and $1$, you hand over
+$8 + 4 + 1$. A Fenwick tree sums the first $13$ numbers of an array the
+same way: a block of eight, a block of four and a single number, each
+block added up in advance.</p>
+<p>The Fenwick tree (or "binary indexed tree") maintains an array of
+numbers under two operations: change one element, and sum a prefix.
+Both take $O(\log n)$ time, and the
 structure is a single array of $n$ numbers with no pointers. I'm
 fond of it because the "tree" is never built: it lives in the binary
 representations of the indices, and both operations are a loop around
@@ -95,6 +90,12 @@ range $l \ldots r$ is $\text{prefix}(r) - \text{prefix}(l - 1)$.</p>
 change. The smallest is $t_i$ itself. The next block up is found by
 <em>adding</em> the lowest bit instead of clearing it: $i +
 \text{lowbit}(i)$. Repeat while $i \leq n$.</p>
+<p>Why is nothing in between missed? Take $i = 12$, whose block has
+length $4$. The blocks ending at $13$, $14$ and $15$ have lengths $1$,
+$2$ and $1$, too short to reach back to $12$. The block ending at
+$12 + 4 = 16$ does reach it. It's the same for every $i$: a number
+between $i$ and $i + \text{lowbit}(i)$ has a lowest bit no larger than
+its distance from $i$, so its block starts after $i$.</p>
 <p>Updating position $5$ visits $5 = 101_2 \to 110_2 = 6 \to 1000_2 =
 8 \to 10000_2 = 16$:</p>
 <img src="img/update.svg" alt="entries touched by updating position five" style="display: block; width: 100%; margin: 2em auto;"/>
@@ -412,6 +413,15 @@ fenPlay();
 fenGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">To sum, drop the lowest bit. To update, add it.</p>
+<details class="recall"><summary>Which entries does $\text{prefix}(6)$ add up?</summary>
+<p>$t_6$ and $t_4$. $6 = 110_2$, dropping the lowest bit gives $100_2 = 4$, and dropping it again gives $0$. They cover positions $5$ to $6$ and $1$ to $4$.</p></details>
+<details class="recall"><summary>You change $a_3$ in an array of $16$. Which entries change?</summary>
+<p>$t_3$, $t_4$, $t_8$ and $t_{16}$. Each step adds the lowest bit: $3 + 1 = 4$, $4 + 4 = 8$, $8 + 8 = 16$.</p></details>
+<details class="recall"><summary>Why does it give the sum of any range, but not the minimum?</summary>
+<p>A range sum is one prefix sum minus another. A minimum can't be subtracted: the smallest of the first ten and the smallest of the first five don't, in general, tell you the smallest of the five in between.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

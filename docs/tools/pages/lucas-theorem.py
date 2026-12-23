@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to compute a binomial coefficient
+<p>Take Pascal's triangle and colour every odd number. A pattern appears:
+triangles made of triangles made of triangles, for ever. Why should adding
+neighbouring numbers draw a fractal?</p>
+<p>The reason also tells you how to compute a binomial coefficient
 $\binom{n}{k}$ modulo $m$ when $n$ is far too large for a table of
 factorials, say $n = 10^{18}$. For a prime modulus $p$,
 <em>Lucas' theorem</em> (Édouard Lucas, 1878) reduces it to binomials
@@ -36,7 +39,9 @@ which draws Sierpiński's triangle:</p>
 <h3 id="kummer-and-prime-powers">Kummer and Prime Powers</h3>
 <p>Kummer's theorem: the exponent of $p$ in $\binom{n}{k}$ is the number
 of carries when $k$ and $n - k$ are added in base $p$. Lucas'
-theorem only sees whether that exponent is zero.</p>
+theorem only sees whether that exponent is zero. For $\binom{10}{4}$, add
+$4 = 11_3$ and $6 = 20_3$. There is one carry, and $210 = 3 \cdot 70$ has
+exactly one factor $3$.</p>
 <p>For a prime power $p^e$, split each factorial into its powers of $p$
 and the rest: $n! = p^{v} \cdot n!_p$, where $n!_p$ is the product of the
 factors of $n!$ with every $p$ removed. The numbers from $1$ to $n$ not

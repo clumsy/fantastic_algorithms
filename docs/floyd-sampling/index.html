@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,9 +24,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Robert Floyd's algorithm for choosing $k$
-distinct integers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span> from $1 \ldots n$. It makes
-exactly $k$ random draws, never retries, and uses $O(k)$ memory, so
+<p>You need $990$ different numbers between $1$ and $1000$. Draw until
+you have them, and most draws repeat a number you already hold: it
+takes about $4{,}560$ on average. Robert Floyd's algorithm takes
+exactly $990$, one per number.</p>
+<p>It chooses $k$ distinct integers <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span> from
+$1 \ldots n$ with $k$ random draws, no retries and $O(k)$ memory, so
 picking $5$ numbers out of a billion costs the same as picking $5$
 out of ten. I'm fond of it because the loop is three lines, and the
 one line that handles collisions is exactly what makes it
@@ -68,6 +62,19 @@ The sample is $\lbrace 3, 6, 8, 9 \rbrace$ after four draws. A
 retrying method would have needed a fifth.</p>
 
 <h3 id="why-its-uniform">Why It's Uniform</h3>
+<p>Try the smallest interesting case, two numbers out of three. The
+first step, $j = 2$, gives $\lbrace 1 \rbrace$ or $\lbrace 2 \rbrace$.
+The second, $j = 3$, draws $t$ from $1$ to $3$:</p>
+<table class="steps">
+<thead><tr><th>set so far</th><th>$t = 1$</th><th>$t = 2$</th><th>$t = 3$</th></tr></thead>
+<tbody>
+<tr><td>$\lbrace 1 \rbrace$</td><td>$\lbrace 1, 3 \rbrace$</td><td>$\lbrace 1, 2 \rbrace$</td><td>$\lbrace 1, 3 \rbrace$</td></tr>
+<tr><td>$\lbrace 2 \rbrace$</td><td>$\lbrace 1, 2 \rbrace$</td><td>$\lbrace 2, 3 \rbrace$</td><td>$\lbrace 2, 3 \rbrace$</td></tr>
+</tbody>
+</table>
+<p>There are six equally likely runs, and each of the three pairs comes
+up exactly twice. The rest of this section shows that it always works
+out like that.</p>
 <p>The claim is that after the step for $j$, the set $S$ is a
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> $i$-subset of $1 \ldots j$, where $i$ is the number
 of steps so far. Before the first step it holds trivially: the empty
@@ -237,6 +244,15 @@ once();
 many();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One draw per number. If it's taken, take the newest number instead.</p>
+<details class="recall"><summary>Why can the newest number $j$ never be in the set already?</summary>
+<p>Every earlier draw came from a smaller range, and every earlier fallback was a smaller number. Nothing before this step could have added $j$.</p></details>
+<details class="recall"><summary>After a collision, why not simply draw again from $1 \ldots j$?</summary>
+<p>The result would be biased. For two numbers out of three, $\lbrace 1, 2 \rbrace$ would come up half of the time and the other two pairs a quarter each. Taking $j$ gives the newest number the extra chance it needs.</p></details>
+<details class="recall"><summary>The set is fair. Why isn't the order in which the numbers were added?</summary>
+<p>Late numbers can only be added late: $n$ is only ever added in the last step. The variant that inserts $j$ right after $t$ makes the order fair too.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

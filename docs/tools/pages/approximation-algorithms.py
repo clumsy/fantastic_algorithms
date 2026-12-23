@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes two approximation algorithms: greedy set cover,
+<p>You have to post guards at the crossings of a museum so that every
+corridor is watched. Finding the smallest number could take a computer
+centuries. Would you accept a plan that is ready in a second and provably
+needs at most twice as many?</p>
+<p>This post describes two such approximation algorithms: greedy set cover,
 which comes within a factor $H(d) \le 1 + \ln d$ of the fewest sets that
 cover everything, and the vertex cover from a maximal matching, which
 comes within a factor $2$ of the fewest vertices that touch every edge.
@@ -20,7 +24,8 @@ an optimum nobody has computed.</p>
 sets as possible whose union is everything. The greedy rule: repeatedly
 take the set that covers the most elements not yet covered. Charge each
 newly covered element $1/g$, where $g$ is how many new elements the set
-covered, so that every chosen set costs $1$ in total. Take any set $S$ of
+covered, so that every chosen set costs $1$ in total.</p>
+<p>Take any set $S$ of
 the optimal cover. When greedy covers an element of $S$ while $j$
 elements of $S$ are still uncovered, the set it chose covers at least
 $j$ new elements, since $S$ itself would, so that element is charged at
@@ -32,6 +37,10 @@ largest set size $d$.</p>
 cover, but blocks of columns of $8$, $4$ and $2$ elements each look
 better to greedy at the moment it chooses:</p>
 <img src="img/covers.svg" alt="left: fourteen elements in two rows covered by three column blocks chosen greedily instead of the two rows; right: an eight-vertex graph with a maximal matching of four edges and the cover of all their ends" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>Greedy takes three sets where two would do. In each row, four elements
+are charged $\frac18$, two are charged $\frac14$ and one $\frac12$, which
+adds up to $\frac32$. The two rows together pay for the three sets, and
+each stays below $H(7) \approx 2.59$.</p>
 <p>Feige proved in 1998 that doing better than $(1 - \varepsilon) \ln n$
 for any $\varepsilon > 0$ would mean NP problems have algorithms only
 slightly slower than polynomial, so the greedy rule is essentially the

@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Take a clock with $17$ hours. Start at $1$ and keep multiplying by $4$: you
+come to $4$, then $16$, then $13$, and then back to $1$. Four steps and you have
+gone round once, without a single decimal place. That is all the fast Fourier
+transform needs, and on this clock it never rounds.</p>
 <p>This post describes the number-theoretic transform (NTT), <a href="../fft/index.html">Fast Fourier Transform</a>
 done in arithmetic modulo a prime instead of with complex numbers, and the polynomial algorithms built on it: exact
-multiplication, power-series inverses by Newton's method, and division with remainder. The FFT multiplies polynomials
+multiplication, power-series inverses by Newton's method, and division with remainder.</p>
+<p>The FFT multiplies polynomials
 in $O(n \log n)$, but its floating-point roots of unity round, and products of large coefficients come out wrong in the
 last digits. Modulo a prime of the form $c \cdot 2^k + 1$ there are exact roots of unity of every power-of-two order up to
 $2^k$, the same butterflies work, and every answer is an exact integer modulo the prime. Contest problems ask for counts
 modulo $998{,}244{,}353$ for this reason, and big-number libraries, lattice cryptography such as ML-KEM, and error-correcting
-codes use the same transform. I like it because nothing in the FFT needed the complex numbers except a root of unity,
+codes use the same transform.</p>
+<p>I like it because nothing in the FFT needed the complex numbers except a root of unity,
 and number theory supplies one.</p>
 
 <h3 id="roots-of-unity-modulo-a-prime">Roots of Unity Modulo a Prime</h3>
@@ -30,7 +36,9 @@ $$g \leftarrow g\,(2 - f g) \bmod x^{2m}.$$
 If $g$ is right to $m$ terms, then $f g = 1 - h\, x^m$ for some series $h$. The new $g$ has
 $f \cdot g(2 - fg) = (1 - h x^m)(1 + h x^m) = 1 - h^2 x^{2m}$, so it is right to $2m$ terms: Newton's error
 squares. Each step is two products of size $O(m)$,
-and the sizes double, so the whole inverse costs a constant times one multiplication of size $n$. Division with remainder,
+and the sizes double, so the whole inverse costs a constant times one multiplication of size $n$. For
+$f = 1 - x$ it goes from $1$ to $1 + x$, then to $1 + x + x^2 + x^3$, and the number of right terms doubles every time.</p>
+<p>Division with remainder,
 $f = q\,g + r$, follows by reversing the coefficients: the reversed quotient is the reversed $f$ times the inverse of the
 reversed $g$, to $\deg f - \deg g + 1$ terms. The same Newton scheme gives logarithms, exponentials and square roots of power
 series, and from them fast counting of partitions, graphs and trees.</p>

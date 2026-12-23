@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to number the permutations of $n$ items:
+<p>Imagine a book that lists every order of a deck of $52$ cards, sorted
+like a dictionary. It could never be printed: the number of its lines has
+$68$ digits. Yet you can work out which line your own shuffled deck is
+on, and what stands on any line you name.</p>
+<p>This post describes how to do both for the permutations of $n$ items:
 turning a permutation into its position in lexicographic order
 (<em>ranking</em>) and back (<em>unranking</em>). With the factorial
 number system both directions take $n$ steps, and a Fenwick tree makes
@@ -22,8 +26,14 @@ $2!$-sized blocks of the values left, and so on:</p>
 values smaller than $p_i$ not used before position $i$. The digits
 $c_i$ satisfy $0 \leq c_i \leq n - 1 - i$: they are the rank written in
 the <em>factorial number system</em>, whose place values are $3!, 2!,
-1!, 0!$. Unranking divides by those place values to recover the digits,
-and then picks the $c_i$-th smallest value still unused.</p>
+1!, 0!$. Hours, minutes and seconds are such a system too: each place has
+its own worth and its own largest digit.</p>
+<p>Unranking divides by those place values to recover the digits,
+and then picks the $c_i$-th smallest value still unused, counting from
+$0$. For rank $13$, $13 = 2 \cdot 6 + 1$, so the first value is $2$. Next,
+$1 = 0 \cdot 2 + 1$ gives the smallest unused value, $0$. Then
+$1 = 1 \cdot 1$ skips the $1$ and picks $3$, and $1$ is left for the
+end: $2, 0, 3, 1$.</p>
 <p>Counting smaller unused values naively is $O(n)$ per position, so
 $O(n^2)$ in all; a Fenwick tree over the unused values gives the count,
 and its descent gives the $k$-th unused value, in $O(\log n)$ each.

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,9 +24,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes cuckoo hashing, a hash table in which every key
-can live in only two places, so a lookup reads at most two slots,
-guaranteed, never more. Insertion pays for that: a new key may push
+<p>In most hash tables a lookup is fast on average, and now and then it
+hits a crowded spot and has to search. Cuckoo hashing has no such bad
+days. Every key can live in only two places, so a lookup reads at most
+two slots, never more.</p>
+<p>Insertion pays for that: a new key may push
 an existing one out of its slot, which pushes another, like a cuckoo
 chick shoving eggs out of a nest. I'm fond of it because it moves the
 uncertainty out of lookups, which are frequent, and into inserts,
@@ -80,10 +73,13 @@ as a vertex and every key as an edge between its two slots:</p>
 <div class="cue-moved" data-section="the-cuckoo-graph"><img src="img/graph.svg" alt="slots as vertices and keys as edges" style="display: block; width: 35%; margin: 2em auto;"/></div><!-- /cue-moved -->
 <p>A placement assigns each edge to one of its endpoints, with no
 vertex used twice. An eviction chain walks along a path of edges; the
-one for gnu is in red. A placement exists exactly when every connected
-component has no more edges than vertices, that is, at most one cycle.
-A component with two cycles has more keys than slots, and the insert
-loops forever.</p>
+one for gnu is in red.</p>
+<p>When is there no placement? The smallest case is three keys that
+share the same two slots: whichever two are inside, the third is left
+out, and the evictions go round forever. In general a placement exists
+exactly when every connected component has no more edges than vertices,
+that is, at most one cycle. A component with two cycles has more keys
+than slots.</p>
 <p>So implementations cap the chain length (a few dozen kicks, or
 about $\log m$). If the cap is hit, they <em>rehash</em>: choose new
 hash functions and reinsert everything, growing the table if that
@@ -289,6 +285,15 @@ reset();
 doInsert();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Two homes per key. A newcomer always gets in, and whoever it evicts goes to their other home.</p>
+<details class="recall"><summary>A new key finds both of its slots taken. Is the table too full?</summary>
+<p>Not necessarily. The evicted key may find its other slot free, or push the next key towards a free one. The insert fails only if no chain of moves ends at an empty slot.</p></details>
+<details class="recall"><summary>Why must the evicted key go to the other table?</summary>
+<p>It has only two homes and has just been pushed out of one. Its other home is always in the other table.</p></details>
+<details class="recall"><summary>Why do buckets of four keys let the table fill to about $95\%$ and not $50\%$?</summary>
+<p>A key then has eight slots to choose from instead of two, and an insert evicts only when all eight are full. Getting stuck becomes much rarer.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

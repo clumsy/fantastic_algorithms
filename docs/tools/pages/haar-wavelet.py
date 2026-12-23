@@ -2,13 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Instead of "$10$ and $4$" you can say "$7$, give or take $3$". It is the same
+information. But if two neighbours are equal, the second number is $0$, and you
+can leave it out. Do this with all pairs, then with the averages, and again, and
+of a long list only a few numbers remain.</p>
 <p>This post describes the Haar wavelet transform, the simplest wavelet transform and the oldest, from Alfréd Haar's
 1910 paper. It replaces each pair of samples by their average and their difference, then does the same to the
-averages, and so on, until one number, the overall average, is left beside differences at every scale. Where <a href="../discrete-cosine-transform/index.html">Discrete Cosine Transform</a> describes a signal by frequencies that span the
+averages, and so on, until one number, the overall average, is left beside differences at every scale.</p>
+<p>Where <a href="../discrete-cosine-transform/index.html">Discrete Cosine Transform</a> describes a signal by frequencies that span the
 whole block, a Haar coefficient describes one place at one scale, so a sudden jump touches only the few coefficients
 whose places contain it. That makes it good for signals with edges: the FBI compresses fingerprints with wavelets,
 JPEG 2000 uses a smoother relative, and thresholding wavelet coefficients removes noise without blurring edges. It takes
-fewer operations than an FFT, $N$ additions and subtractions in all. I like it because it is the transform you would
+fewer operations than an FFT, fewer than $2N$ additions and subtractions in all.</p>
+<p>I like it because it is the transform you would
 invent on a napkin, and it turns out to be an orthonormal basis.</p>
 
 <h3 id="averages-and-differences">Averages and Differences</h3>

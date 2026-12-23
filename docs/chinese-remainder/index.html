@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,21 +25,28 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Chinese remainder theorem and the two ways to
-use it as an algorithm: <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M = m_1 \cdots m_k, \quad M_i = M / m_i">Gauss's formula</span>, and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j &lt; i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}">Garner's algorithm</span>, which
+<p>Soldiers stand on a square. In rows of three, two are left over. In rows
+of five, three are left over, and in rows of seven, two. How many are
+there? If you know that there are fewer than $105$, only one number fits:
+$23$.</p>
+<p>The Chinese remainder theorem says why there is just one. This post
+describes it and the two ways to use it as an algorithm: <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i r_i\, M_i \left(M_i^{-1} \bmod m_i\right) \bmod M, \qquad M = m_1 \cdots m_k, \quad M_i = M / m_i">Gauss's formula</span>, and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="x = \sum_i v_i\, w_i, \qquad v_i = \Big(r_i - \sum_{j &lt; i} v_j\, w_j\Big)\, w_i^{-1} \bmod m_i, \qquad w_i = m_1 \cdots m_{i-1}">Garner's algorithm</span>, which
 rebuilds a large number from its remainders using only small-number
-arithmetic. The theorem says that for pairwise <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> moduli
+arithmetic.</p>
+<p>The theorem says that for pairwise <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span> moduli
 $m_1, \dots, m_k$ with product $M$, a number in $[0, M)$ is determined by
 its remainders <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> each $m_i$, and every combination of remainders
 belongs to exactly one such number. That turns one computation modulo a
 huge $M$ into $k$ independent computations modulo small numbers, which
-fit in machine words and can run in parallel. Computer algebra systems
+fit in machine words and can run in parallel.</p>
+<p>Computer algebra systems
 compute <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number computed from a square matrix that is the factor by which it scales area or volume; it is zero exactly when the matrix cannot be inverted.">determinants</span> and polynomial gcds this way, multi-modular
 number-theoretic transforms multiply huge integers, RSA implementations
 decrypt about four times faster by working modulo $p$ and $q$
 separately, and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A remainder modulo $m$, one of $0, 1, \dots, m - 1$; numbers with the same residue are treated as equal in arithmetic modulo $m$.">residue</span> number systems do carry-free arithmetic in
 hardware. The theorem is in Sunzi's <em>Mathematical Classic</em> from
-the third to fifth century; Garner published his algorithm in 1959. I
+the third to fifth century; Garner published his algorithm in 1959.</p>
+<p>I
 like it because a number can be taken apart into pieces that do not
 interact at all, and put back together exactly.</p>
 <p>Moduli that share a factor need one more step, which the last
@@ -83,7 +81,13 @@ except $m_i$. Then
 $e_i = M_i \cdot (M_i^{-1} \bmod m_i)$ is $1$ modulo $m_i$ and $0$
 modulo every other $m_j$, and
 $$x = \sum_i r_i e_i \bmod M$$
-has every remainder right. It is short, but each term is a number as
+has every remainder right.</p>
+<p>For the moduli $3, 5, 7$ the weights are $e_1 = 35 \cdot 2 = 70$,
+$e_2 = 21 \cdot 1 = 21$ and $e_3 = 15 \cdot 1 = 15$. The $70$, for
+instance, leaves $1$ modulo $3$ and nothing modulo $5$ or $7$. So the
+soldiers number $2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233$, which is $23$
+modulo $105$.</p>
+<p>The formula is short, but each term is a number as
 large as $M$, so it needs big-number arithmetic throughout, and the
 weights $e_i$ change whenever a modulus is added.</p>
 
@@ -99,7 +103,9 @@ $v_2 = (r_2 - v_1)\, m_1^{-1} \bmod m_2$.
 In general $v_i$ comes from $r_i$ by subtracting each earlier digit and
 multiplying by the inverse of its radix, all modulo $m_i$:
 $$t \leftarrow r_i; \quad t \leftarrow (t - v_j)\, m_j^{-1} \bmod m_i \text{ for } j = 1, \dots, i - 1; \quad v_i \leftarrow t.$$
-Every operation is on numbers below $m_i$, so with moduli below $2^{26}$
+For the soldiers, $v_1 = 2$, then $v_2 = (3 - 2) \cdot 2 \bmod 5 = 2$, and
+$v_3 = 1$, so $x = 2 + 2 \cdot 3 + 1 \cdot 15 = 23$.</p>
+<p>Every operation is on numbers below $m_i$, so with moduli below $2^{26}$
 they fit in machine arithmetic. That is $O(k^2)$ small operations, and
 the $O(k^2)$ inverses $m_j^{-1} \bmod m_i$ depend only on the moduli and
 can be computed once. The digits also compare numbers without building
@@ -133,7 +139,8 @@ so $t = 2$ and $x = 2 + 3 \cdot 2 = 8$.
 Folding the congruences in one at a time, each into the solution of
 the ones before, solves any number of them, with coprime moduli or not. The puzzle in Sunzi's
 <em>Mathematical Classic</em> asks for a number with remainders $2, 3,
-2$ modulo $3, 5, 7$; the answer is $23$, modulo $105$.</p>
+2$ modulo $3, 5, 7$; it is the puzzle of the soldiers, and
+the answer is $23$, modulo $105$.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">garner</span>(r[<span class="tk-num">1</span>..k], m[<span class="tk-num">1</span>..k]) {            <span class="tk-com"># m pairwise coprime</span>
@@ -299,6 +306,15 @@ function crMultiply() {
 crSolve(); crMultiply();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Keep only the remainders. If the clocks share no factor, their readings name exactly one number.</p>
+<details class="recall"><summary>A number leaves $1$ when divided by $2$ and $2$ when divided by $3$. What can it be?</summary>
+<p>$5$, $11$, $17$ and so on. There is one solution below $2 \cdot 3 = 6$, and it repeats every $6$.</p></details>
+<details class="recall"><summary>$x$ leaves $1$ modulo $4$ and $2$ modulo $6$. What is wrong?</summary>
+<p>The first says that $x$ is odd, the second that it is even. The moduli share the factor $2$ and the remainders disagree on it, so there is no solution.</p></details>
+<details class="recall"><summary>Why multiply huge numbers through their remainders?</summary>
+<p>The remainders are small, and none of them needs to know about the others, so they can be worked on side by side. The large number is put together only once, at the end.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

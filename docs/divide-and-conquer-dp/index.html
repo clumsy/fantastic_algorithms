@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the divide and conquer optimisation for dynamic
-programs that split a sequence into $k$ consecutive groups:
+<p>A long novel is to be bound in ten volumes of about the same thickness.
+Where does the last volume begin? Now the author adds a chapter at the
+end. The last volume may begin a little later than before, but surely not
+earlier.</p>
+<p>That remark is all the divide and conquer optimisation needs. It speeds
+up dynamic programs that split a sequence into $k$ consecutive groups:
 $$dp[g][i] = \min_{j \le i} \big( dp[g-1][j] + \text{cost}(j, i) \big),$$
 the cheapest way to cut the first $i$ items into $g$ groups, the last of
 them holding items $j$ to $i - 1$. Done directly each layer takes
@@ -70,6 +65,10 @@ $\text{cost}(a, c) + \text{cost}(b, d) \le \text{cost}(a, d) + \text{cost}(b, c)
 for $a \le b \le c \le d$, which the cluster cost above satisfies. It
 says that two overlapping intervals cost no more than the outer one plus
 the inner one.</p>
+<p>Say there are $100$ positions. Do number $50$ first, and suppose its
+last group starts best at $20$. Then number $25$ need only try the starts
+up to $20$, and number $75$ only those from $20$ on. Nobody looks at the
+whole range again.</p>
 <p>Monotonicity is what the recursion uses. To fill $dp[g][lo..hi]$,
 knowing that their best splits lie in $[\text{optLo}, \text{optHi}]$,
 compute the middle entry $mid$ by trying every $j$ in that range. Then
@@ -242,6 +241,15 @@ function dcGrowth() {
 dcRandom(); dcGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Do the middle first. Its answer tells everyone on the left where to stop and everyone on the right where to start.</p>
+<details class="recall"><summary>Why not go from left to right, and let each position start looking where the last one found its best?</summary>
+<p>That gives a lower limit but no upper one. Each position might still have to look all the way up to itself.</p></details>
+<details class="recall"><summary>The best start for position $40$ is $12$, and for position $60$ it is $31$. Where do you look for position $50$?</summary>
+<p>Only from $12$ to $31$.</p></details>
+<details class="recall"><summary>What happens if you use this on a cost for which the best start sometimes moves left?</summary>
+<p>Some best starts are never looked at, and the result is wrong without any warning. Prove the condition first, or compare with the slow version on small inputs.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

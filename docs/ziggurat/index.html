@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,12 +25,16 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the ziggurat method of Marsaglia and Tsang for
-drawing normally distributed random numbers. About $97\%$ of samples
+<p>Throw a dart at a picture of the bell curve. If it lands under the
+curve, its horizontal position is a normally distributed random number.
+If it doesn't, throw again. The method is simple, but slow if every
+throw needs an exponential to find out where the curve is.</p>
+<p>The ziggurat method of Marsaglia and Tsang arranges the target so that
+the curve hardly ever has to be looked at. About $97\%$ of samples
 cost one table lookup, one multiplication and one comparison, with no
 logarithm, square root or cosine. The textbook <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="z_1 = \sqrt{-2 \ln u_1} \cos(2\pi u_2), \quad z_2 = \sqrt{-2 \ln u_1} \sin(2\pi u_2), \quad u_1, u_2 \text{ uniform in } (0, 1]">Box-Muller transform</span>
-needs a logarithm, a square root and a cosine every time. It is how
-NumPy, Julia and many other libraries sample normals. I'm fond of it
+needs a logarithm, a square root and a cosine every time. The ziggurat
+is how NumPy, Julia and many other libraries sample normals. I'm fond of it
 because it makes rejection sampling almost never reject.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -189,6 +184,15 @@ function zgRun() {
 zgRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Pick a random layer and a random spot in it. Nearly always it is safely under the curve.</p>
+<details class="recall"><summary>Why do all the layers have the same area?</summary>
+<p>A point has to be equally likely to land anywhere in the covering shape. With equal areas every layer is picked equally often, which takes a single random index.</p></details>
+<details class="recall"><summary>Which points need the exact test?</summary>
+<p>Those near the end of a layer, further out than the edge of the layer above. Everything before that edge is under the curve for certain.</p></details>
+<details class="recall"><summary>The bell curve never reaches zero. How can a finite stack cover it?</summary>
+<p>The bottom layer is a rectangle plus the whole tail beyond $r$, and together they have the same area as each of the others. A point that falls in the tail is drawn by a separate exact method.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

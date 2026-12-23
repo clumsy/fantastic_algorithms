@@ -2,14 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You want to send two numbers. Draw a line from them and send four points
+on it, say the heights $3, 5, 7, 9$. The other side receives $3, 5, 1, 9$.
+Three of the points lie on one line and the fourth doesn't, so it is clear
+which one is wrong and what it should be.</p>
 <p>This post describes Reed-Solomon codes, which add $2t$ check bytes to a
 block and then correct any $t$ wrong bytes in it, wherever they are, or
 fill in $2t$ bytes known to be lost. A scratch that wipes out a run of
 bits on a CD damages only a few bytes, so a byte-level code shrugs it
-off where a bit-level <a href="../hamming-codes/index.html">Hamming Codes</a> would give up. Irving Reed and Gustave Solomon published the
+off where a bit-level <a href="../hamming-codes/index.html">Hamming Codes</a> would give up.</p>
+<p>Irving Reed and Gustave Solomon published the
 codes in 1960. Elwyn Berlekamp's 1968 decoder, which Massey recast as
 <a href="../berlekamp-massey/index.html">Berlekamp-Massey</a>, made them practical. They are in QR codes, CDs and DVDs,
-RAID 6, DSL and the Voyager probes' downlink. I like them because they
+RAID 6, DSL and the Voyager probes' downlink.</p>
+<p>I like them because they
 correct errors by the same polynomial facts that make
 <a href="../shamir-secret-sharing/index.html">Shamir Secret Sharing</a> work.</p>
 

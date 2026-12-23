@@ -2,10 +2,17 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A printer has black ink and white paper, and nothing in between. How does it print
+grey? Suppose every pixel should be $40\%$ white. The first becomes black, and you
+owe the picture $40\%$. The second then has $80\%$ and becomes white, which is $20\%$
+too much. Go on like that, and out of five pixels two are white, exactly
+$40\%$.</p>
 <p>This post describes dithering: showing an image with fewer levels than it has, in the extreme only black and white pixels, so that it
-still looks right from a distance. Printers do it with ink that is either there or not, newspapers did it with halftone dots, e-ink
+still looks right from a distance.</p>
+<p>Printers do it with ink that is either there or not, newspapers did it with halftone dots, e-ink
 readers and thermal receipt printers do it with their few grey levels, and GIFs did it with their 256 colours. The eye averages over
-small areas, so what matters is that the share of white pixels in every region matches the grey it stands for. I like dithering because
+small areas, so what matters is that the share of white pixels in every region matches the grey it stands for.</p>
+<p>I like dithering because
 the best simple method is one loop that rounds each pixel and hands the rounding error to its neighbours, and the result looks better
 than methods that think much harder.</p>
 
@@ -22,7 +29,8 @@ graphics hardware. Its price is the visible grid of the pattern.</p>
 <p>Floyd and Steinberg's 1976 method visits the pixels row by row. Each is rounded to black or white, and the error, the original value minus the
 rounded one, is added to the neighbours not yet visited: $7/16$ to the right, and $3/16$, $5/16$ and $1/16$ to the three below. Nothing is
 lost, so the total brightness of the output equals that of the input up to the error left at the edges, and every region gets about the
-right density of white. The weights were chosen so that a flat grey of one half turns into a checkerboard. Variants change the kernel:
+right density of white.</p>
+<p>The weights were chosen so that a flat grey of one half turns into a checkerboard. Variants change the kernel:
 Atkinson's, from the original Macintosh, passes on only $6/8$ of the error, which keeps contrast but loses detail in highlights and shadows,
 and serpentine order, alternating the direction of the rows, removes some diagonal artefacts.</p>
 <p>To compare methods, the demo's tests blur both the original and the dithered image with a Gaussian of a pixel and a half, as the eye does

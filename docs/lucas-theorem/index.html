@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to compute a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$, the number of ways to choose $k$ items from $n$ when the order does not matter.">binomial coefficient</span>
+<p>Take Pascal's triangle and colour every odd number. A pattern appears:
+triangles made of triangles made of triangles, for ever. Why should adding
+neighbouring numbers draw a fractal?</p>
+<p>The reason also tells you how to compute a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$, the number of ways to choose $k$ items from $n$ when the order does not matter.">binomial coefficient</span>
 $\binom{n}{k}$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$ when $n$ is far too large for a table of
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span>, say $n = 10^{18}$. For a prime modulus $p$,
 <em><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits of } n, k, \ p \text{ prime}">Lucas' theorem</span></em> (Édouard Lucas, 1878) reduces it to binomials
@@ -71,7 +65,9 @@ which draws Sierpiński's triangle:</p>
 <h3 id="kummer-and-prime-powers">Kummer and Prime Powers</h3>
 <p data-cue="1"><span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\nu_p\!\left(\tbinom{n}{k}\right) = \text{the number of carries when } k + (n - k) \text{ is added in base } p, \quad \nu_p = \text{the exponent of } p">Kummer's theorem</span>: the exponent of $p$ in $\binom{n}{k}$ is the number
 of carries when $k$ and $n - k$ are added in base $p$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits of } n, k, \ p \text{ prime}">Lucas'
-theorem</span> only sees whether that exponent is zero.</p>
+theorem</span> only sees whether that exponent is zero. For $\binom{10}{4}$, add
+$4 = 11_3$ and $6 = 20_3$. There is one carry, and $210 = 3 \cdot 70$ has
+exactly one factor $3$.</p>
 <p>For a prime power $p^e$, split each factorial into its powers of $p$
 and the rest: $n! = p^{v} \cdot n!_p$, where $n!_p$ is the product of the
 factors of $n!$ with every $p$ removed. The numbers from $1$ to $n$ not
@@ -227,6 +223,15 @@ function luRun() {
 luRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Work digit by digit in base $p$, and count the carries to see how often $p$ divides.</p>
+<details class="recall"><summary>Is $\binom{6}{2}$ odd or even? Decide without computing it.</summary>
+<p>Odd. $6 = 110_2$ and $2 = 010_2$, and every one in $2$ is also a one in $6$. Its value is $15$.</p></details>
+<details class="recall"><summary>How many times does $2$ divide $\binom{8}{4}$?</summary>
+<p>Once. Adding $100_2$ and $100_2$ carries once, and $70 = 2 \cdot 35$.</p></details>
+<details class="recall"><summary>$n$ is $10^{18}$ and $p$ is $7$. How much work is one binomial coefficient modulo $p$?</summary>
+<p>About $22$ small steps, one for each digit of $n$ in base $7$. The only table needed holds the factorials below $7$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

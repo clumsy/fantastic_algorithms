@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the segment tree with lazy propagation, which
+<p>Everybody in sales gets a raise of $100$. The boss doesn't walk past
+five hundred desks. She tells the head of sales, who writes it down and
+passes it on only when somebody asks what a particular person earns.</p>
+<p>The segment tree with lazy propagation works like that. It
 keeps an array of $n$ numbers under two operations: add a value to every
 element of a range, and ask for the sum or the minimum of a range. Both
 take $O(\log n)$ time. A plain array makes one of them cost $O(n)$, and
@@ -42,6 +45,9 @@ everything below". Whenever a later operation needs to go below a node,
 it first pushes the note down to the two children, which take it on in
 the same way:</p>
 <img src="img/lazy.svg" alt="a segment tree over eight values after adding 3 to positions 1 to 5: three red blocks cover the range exactly and two of them carry a pending note" style="display: block; width: 95%; margin: 2em auto;"/>
+<p>In the figure, the block of positions $2$ and $3$ grew from $8$ to
+$14$, twice $3$. The two leaves below it still say $7$ and $1$. They are
+out of date, and the note above them says by how much.</p>
 <p>The nodes that straddle an end of the range are rebuilt from their
 children on the way back up. An update therefore also touches $O(\log
 n)$ nodes, however many elements it changes. Notes compose because

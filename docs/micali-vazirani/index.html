@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Micali-Vazirani algorithm for maximum
-matching in a general graph in $O(E\sqrt{V})$ time. For <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> graphs
+<p>Two hikers stand on either side of a ridge. They want to reach two
+different huts in the valley, and their paths may never touch. Either they
+manage it, or there is one spot on the mountain that both of them have to
+pass.</p>
+<p>That race downhill is the heart of the Micali-Vazirani algorithm, which
+finds a maximum matching in a general graph in $O(E\sqrt{V})$ time. For <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A graph is bipartite when its vertices split into two sides with every edge going between the sides, such as workers and jobs.">bipartite</span> graphs
 <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a> reached that
 bound in 1973 by working in phases, each of which finds many shortest
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A path between two unmatched vertices whose edges alternate between unmatched and matched; swapping them along the path grows the matching by one.">augmenting paths</span> at once. In a general graph the odd cycles that
@@ -475,6 +470,15 @@ function mvShow(k) {
 mvRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Two searches race downhill. Two different huts mean a longer matching, and a single pass means a petal.</p>
+<details class="recall"><summary>Why does every vertex need two distances?</summary>
+<p>Round an odd cycle it can be reached in an even and in an odd number of steps, and a shortest augmenting path may need either.</p></details>
+<details class="recall"><summary>Both searches are stuck at the same vertex. What has been found?</summary>
+<p>A bottleneck: every way down leads through it. What lies above becomes a petal, and later searches jump over it straight to that vertex.</p></details>
+<details class="recall"><summary>Why do the two searches take turns?</summary>
+<p>It keeps them at about the same height. So they notice the first place that both must pass, and don't waste time searching below it.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

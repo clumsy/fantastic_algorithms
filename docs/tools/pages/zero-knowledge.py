@@ -2,14 +2,21 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You have a red and a green ball. Your friend is colour-blind and thinks they
+are the same. Can you convince him that they differ, without telling him which
+is which? Let him hide them behind his back, swap them or not, and show them
+again. You say whether he swapped. After $20$ rounds, luck would be one chance
+in a million. He is convinced, and still doesn't know which one is red.</p>
 <p>This post describes a zero-knowledge proof: a way to convince someone that you know a secret without telling
 them anything about it. The secret here is a discrete logarithm, the private key $x$ behind a public key
 $y = g^x$ in the group of <a href="../diffie-hellman/index.html">Diffie-Hellman Key Exchange</a>. Claus Schnorr's
 protocol of 1989 takes three messages, and afterwards the verifier is sure the prover knows $x$, yet everything
-it saw it could have produced by itself. Replacing the verifier by a hash function, Fiat and Shamir's trick of
+it saw it could have produced by itself.</p>
+<p>Replacing the verifier by a hash function, Fiat and Shamir's trick of
 1986, turns the proof into the Schnorr signature, the ancestor of EdDSA and of the signatures Bitcoin adopted in
 2021. The same three-move pattern underlies proofs of much more complicated statements, such as that an
-encrypted vote is a $0$ or a $1$, or that a transaction balances without showing the amounts. I like it because
+encrypted vote is a $0$ or a $1$, or that a transaction balances without showing the amounts.</p>
+<p>I like it because
 "I know this and you will learn nothing else" sounds impossible, and three lines of algebra make it work.</p>
 
 <h3 id="three-moves">Three Moves</h3>
@@ -17,7 +24,9 @@ encrypted vote is a $0$ or a $1$, or that a transaction balances without showing
 <em>commitment</em> $t = g^r$. The verifier sends a random <em>challenge</em> $c$. The prover answers
 $s = r + c\,x \bmod q$, and the verifier accepts when
 $$g^s = t \cdot y^c, \tag{1}$$
-which holds because $g^{r + cx} = g^r (g^x)^c$:</p>
+which holds because $g^{r + cx} = g^r (g^x)^c$. Take $g = 4$ modulo $23$, which has order $q = 11$, and the
+secret $x = 7$, so $y = 8$. With $r = 5$ the commitment is $t = 12$. The challenge is $3$, and the answer
+$5 + 3 \cdot 7 = 26$, which is $4$ modulo $11$. Both sides of (1) are $3$:</p>
 <img src="img/protocol.svg" alt="the prover, who knows x with y = g to the x, sends t = g to the r for a random r; the verifier, who knows y, sends a random challenge c; the prover sends s = r + c x mod q, and the verifier checks g to the s = t times y to the c" style="display: block; width: 85%; margin: 2em auto;"/>
 <p>The answer $s$ alone reveals nothing, because the random $r$ hides $c\,x$ completely, as a one-time pad
 does. The order of the moves is what matters. The commitment comes before the challenge, so the prover must
@@ -30,7 +39,8 @@ Dividing the first by the second cancels $t$ and gives $g^{s_1 - s_2} = y^{c_1 -
 side is $g^{x(c_1 - c_2)}$, and two powers of $g$ are equal exactly when their exponents agree modulo the order $q$:
 $s_1 - s_2 \equiv x (c_1 - c_2)$. Dividing by $c_1 - c_2$, which is nonzero modulo the prime $q$, gives
 $x = (s_1 - s_2)/(c_1 - c_2) \bmod q$:
-whoever can answer two challenges can compute the key. A prover without the key can therefore answer at most one
+whoever can answer two challenges can compute the key.</p>
+<p>A prover without the key can therefore answer at most one
 challenge per commitment, and is caught unless the verifier happens to pick that one. With challenges of $128$ bits
 the chance of getting away with it is $2^{-128}$. With one-bit challenges, used for teaching, it is $1/2$ per
 round, so $k$ rounds leave a $2^{-k}$ chance. The demo's cheating prover lasted about one round on average.</p>

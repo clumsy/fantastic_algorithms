@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to number the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> of $n$ items:
+<p>Imagine a book that lists every order of a deck of $52$ cards, sorted
+like a dictionary. It could never be printed: the number of its lines has
+$68$ digits. Yet you can work out which line your own shuffled deck is
+on, and what stands on any line you name.</p>
+<p>This post describes how to do both for the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> of $n$ items:
 turning a permutation into its position in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.">lexicographic</span> order
 (<em>ranking</em>) and back (<em>unranking</em>). With the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorial</span>
 number system both directions take $n$ steps, and a Fenwick tree makes
@@ -57,8 +52,14 @@ $2!$-sized blocks of the values left, and so on:</p>
 values smaller than $p_i$ not used before position $i$. The digits
 $c_i$ satisfy $0 \leq c_i \leq n - 1 - i$: they are the rank written in
 the <em>factorial number system</em>, whose place values are $3!, 2!,
-1!, 0!$. Unranking divides by those place values to recover the digits,
-and then picks the $c_i$-th smallest value still unused.</p>
+1!, 0!$. Hours, minutes and seconds are such a system too: each place has
+its own worth and its own largest digit.</p>
+<p>Unranking divides by those place values to recover the digits,
+and then picks the $c_i$-th smallest value still unused, counting from
+$0$. For rank $13$, $13 = 2 \cdot 6 + 1$, so the first value is $2$. Next,
+$1 = 0 \cdot 2 + 1$ gives the smallest unused value, $0$. Then
+$1 = 1 \cdot 1$ skips the $1$ and picks $3$, and $1$ is left for the
+end: $2, 0, 3, 1$.</p>
 <p>Counting smaller unused values naively is $O(n)$ per position, so
 $O(n^2)$ in all; a Fenwick tree over the unused values gives the count,
 and its descent gives the $k$-th unused value, in $O(\log n)$ each.
@@ -175,6 +176,15 @@ function rpDeck() {
 rpRank();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">How many blocks come before mine? Then ask again inside the block.</p>
+<details class="recall"><summary>What is the rank of $1, 2, 0$ among the orders of $0, 1, 2$?</summary>
+<p>$3$. One block of two starts with $0$. In the block starting with $1$, one order comes before this one, $1, 0, 2$. That makes $2 + 1$.</p></details>
+<details class="recall"><summary>Which order of $0, 1, 2, 3$ has the highest rank, and what is it?</summary>
+<p>$3, 2, 1, 0$, with rank $23$. There are $24$ orders, and the count starts at $0$.</p></details>
+<details class="recall"><summary>How does a random number become a fair shuffle?</summary>
+<p>Draw a number from $0$ to $n! - 1$, each equally likely, and unrank it. Every order has exactly one number, so every order is equally likely.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

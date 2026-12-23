@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,7 +24,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes partition refinement: maintaining a partition
+<p>People stand in a hall in groups. "Everybody with a dog, step
+forward!" Every group that has dog owners in it is now two groups.
+Nobody else had to move, and nobody had to count the groups.</p>
+<p>This is partition refinement: maintaining a partition
 of a set into classes, and splitting every class by a pivot set $S$
 into the part inside $S$ and the part outside, in time proportional
 to $|S|$ alone. That one operation drives Hopcroft's minimisation of
@@ -54,6 +48,11 @@ class $c$ met by $S$ is two adjacent slices: the moved elements, which
 become a new class, and the rest, which keep the number $c$. Classes not
 met by $S$ are never looked at, and a class lying entirely inside $S$
 stays whole. The cost is $O(|S|)$.</p>
+<p>Take the classes $\{0, 1, 2\}$ and $\{3, 4, 5, 6\}$ and refine by
+$S = \{2, 5\}$. In the array $0, 1, 2, 3, 4, 5, 6$, element $2$ swaps
+with $0$ and element $5$ with $3$, which gives $2, 1, 0, 5, 4, 3, 6$. The
+classes are now $\{2\}$, $\{1, 0\}$, $\{5\}$ and $\{4, 3, 6\}$, after two
+swaps.</p>
 
 <h3 id="minimising-an-automaton">Minimising an Automaton</h3>
 <p>Two states of a deterministic automaton are equivalent when every
@@ -214,6 +213,15 @@ function prDFA() {
 prReset(); prDFA();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Those in the set step forward. Every group they leave behind is split.</p>
+<details class="recall"><summary>All the members of a class are in $S$. Does the class split?</summary>
+<p>No. Everybody steps forward and nobody is left behind, so it is still one class.</p></details>
+<details class="recall"><summary>Why does a split cost nothing for the elements outside $S$?</summary>
+<p>They keep their class number, and only an element that trades places with a member of $S$ moves at all. The members of $S$ get the new number.</p></details>
+<details class="recall"><summary>Why does Hopcroft's algorithm go on with the smaller half of a split?</summary>
+<p>Each time a state is used again, its class is at most half as large as before. That can happen at most $\log_2 n$ times to any state.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

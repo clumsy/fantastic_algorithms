@@ -2,17 +2,24 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Halve the squares of your squared paper. A straight line then crosses
+twice as many of them, and a filled patch covers four times as many. A
+coastline does something in between, say $2.4$ times as many. That factor
+tells you how wrinkled it is, and it even gives the coast a dimension: more
+than a line, less than a surface.</p>
 <p>This post describes box counting, the usual way to measure the
 fractal dimension of a set from data: cover it with a grid of boxes of
 side $\varepsilon$, count the boxes it touches, and see how the count
 grows as the boxes shrink. A smooth curve needs about $1/\varepsilon$
 boxes and a filled region $1/\varepsilon^2$; a fractal needs
-$\varepsilon^{-D}$ for a dimension $D$ in between. Mandelbrot's 1967
+$\varepsilon^{-D}$ for a dimension $D$ in between.</p>
+<p>Mandelbrot's 1967
 question, "How long is the coast of Britain?", turned on this: the
 measured length keeps growing as the ruler shrinks, at a rate set by the
 dimension. Box counting is applied to coastlines and river networks,
 cracks and fracture surfaces, tumour and blood-vessel outlines in
-medical images, and as a texture feature in image analysis. I like it
+medical images, and as a texture feature in image analysis.</p>
+<p>I like it
 because one loop over the points, repeated at a few scales, measures
 something as abstract as dimension.</p>
 
@@ -33,7 +40,8 @@ $D = \log 4/\log 3 \approx 1.262$:</p>
 really is self-similar. Real data has two limits. Boxes much larger than
 the set all contain it, and boxes smaller than the spacing of the
 samples each hold one point, so the count stops growing at the number of
-points and the slope falls to zero. The demo's tests showed both: a
+points and the slope falls to zero.</p>
+<p>The demo's tests showed both: a
 thousand points of the Sierpiński triangle filled nearly a thousand
 boxes of side $2^{-12}$, whatever the true dimension. In between, the
 grid's alignment matters for sets built on a particular ratio. The Cantor

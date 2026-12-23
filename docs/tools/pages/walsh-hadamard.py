@@ -2,16 +2,22 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Walsh-Hadamard transform, the Fourier transform of functions on bit vectors. For a
+<p>I am thinking of two numbers. Their sum is $10$ and their difference is
+$4$. You know them at once: $7$ and $3$. Sum and difference contain everything,
+just arranged in another way. Do the same with many numbers, pair by pair and
+round after round, and you have this transform.</p>
+<p>This is the Walsh-Hadamard transform, the Fourier transform of functions on bit vectors. For a
 vector $f$ of length $N = 2^n$, indexed by $n$-bit numbers, it computes
 $$\hat f(S) = \sum_{T} (-1)^{|S \,\&\, T|} f(T),$$
 where $|S \,\&\, T|$ counts the bits that $S$ and $T$ share, with $n N$ additions and subtractions and no
-multiplications. As <a href="../fft/index.html">Fast Fourier Transform</a> does for ordinary convolution, it turns the
+multiplications.</p>
+<p>As <a href="../fft/index.html">Fast Fourier Transform</a> does for ordinary convolution, it turns the
 <em>XOR convolution</em> $h(S) = \sum_{A \oplus B = S} f(A)\, g(B)$ into a pointwise product, which counts
 pairs, sequences and game positions by their XOR. Cryptographers use it to measure how close a Boolean
 function, such as one output bit of a block cipher's S-box, is to a linear one. It also spreads a vector's
 energy evenly over all coordinates, which <a href="../johnson-lindenstrauss/index.html">Johnson-Lindenstrauss Random Projections</a> relies on, and it
-decodes the Reed-Muller codes that carried the Mariner 9 pictures of Mars. I like it because it is the FFT with every
+decodes the Reed-Muller codes that carried the Mariner 9 pictures of Mars.</p>
+<p>I like it because it is the FFT with every
 complex root of unity replaced by $\pm 1$, and so it has nothing left that could round.</p>
 
 <h3 id="one-butterfly-per-bit">One Butterfly per Bit</h3>
@@ -23,7 +29,8 @@ Hadamard matrix of order $2^n$:</p>
 <img src="img/matrix.svg" alt="the 16 by 16 Hadamard matrix with plus one as white cells and minus one as dark cells; red lines split it into quarters, three of which repeat the 8 by 8 matrix and the bottom right one is its negative" style="display: block; width: 40%; margin: 2em auto;"/>
 <p>Its rows are orthogonal and have length $\sqrt N$, so applying the transform twice multiplies every entry by
 $N$: the inverse is the same butterfly followed by a division by $N$. And sums of squares grow by exactly $N$,
-Parseval's identity for this transform. For integer input every step is exact.</p>
+Parseval's identity for this transform. For integer input every step is exact. With two entries,
+$(7, 3)$ becomes $(10, 4)$, and that becomes $(14, 6)$, which is twice $(7, 3)$.</p>
 <img src="img/butterfly.svg" alt="the transform of eight values 1, 0, 1, 0, 0, 1, 1, 0 in three rounds, for bits 0, 1 and 2; in each round blue and red lines join the pairs of entries whose indices differ in that bit, giving the sum and the difference; the result is 4, 2, 0, minus 2, 0, 2, 0, 2" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="xor-convolution">XOR Convolution</h3>

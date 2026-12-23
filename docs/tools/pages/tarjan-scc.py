@@ -2,10 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Tarjan's algorithm for the strongly connected
-components of a directed graph: the maximal groups of vertices in which
-every vertex can reach every other. It finds all of them in one
-depth-first search, in $O(V + E)$ time, and outputs them in reverse
+<p>In a town of one-way streets, being able to drive somewhere doesn't
+mean you can drive back. Which places form a group in which you can
+always do both? In a directed graph these groups are the strongly
+connected components: the maximal groups of vertices in which every
+vertex can reach every other.</p>
+<p>Tarjan's algorithm finds all of them in one depth-first search, in $O(V + E)$ time, and outputs them in reverse
 topological order of the component graph as a by-product. Compilers
 use it on call graphs and data-flow graphs, and 2-SAT solvers use it to
 decide satisfiability. I'm fond of it because one integer per vertex,
@@ -16,7 +18,10 @@ the <em>low-link</em>, is enough to see where each component ends.</p>
 are first visited; that is the vertex's <em>index</em>. Push each
 vertex on a stack when it is visited. A vertex's <em>low-link</em> is
 the smallest index it can reach through its DFS subtree plus one edge
-back to a vertex that is still on the stack. Here is a graph of $8$
+back to a vertex that is still on the stack.</p>
+<p>Picture the search as a climb down into a cave of one-way passages.
+The low-link says how far back up you can get from a vertex by going
+on, since you can't turn round. Here is a graph of $8$
 vertices with each vertex labelled index/low, searching from $a$.
 Solid edges are DFS tree edges, dashed ones are the rest:</p>
 <img src="img/graph.svg" alt="a directed graph with three strongly connected components, labelled with index and low-link" style="display: block; width: 60%; margin: 2em auto;"/>

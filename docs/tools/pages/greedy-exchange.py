@@ -2,9 +2,14 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Two people are waiting at the copier, one with a single page and one with a
+hundred. Who should go first? If it is the one with a hundred, the other waits for a
+hundred pages, and if it is the one with the single page, the other waits for one. You
+have just made a proof: compare two neighbours, and swap them if it helps.</p>
 <p>This post describes greedy algorithms, which build a solution one
 choice at a time and never take a choice back, and the <em>exchange
-argument</em> that proves when that is safe. The running example is
+argument</em> that proves when that is safe.</p>
+<p>The running example is
 ordering jobs on one machine. Wayne Smith showed in 1956 that sorting by
 processing time divided by weight minimises the weighted sum of
 completion times, and James Jackson showed in 1955 that earliest due
@@ -13,7 +18,8 @@ both proofs are one swap. Other posts here rest on the same reasoning:
 the "merge the two rarest" of
 <a href="../huffman-coding/index.html">Huffman Coding</a>, <a href="../johnson-scheduling/index.html">Johnson's Rule for Two-Machine Scheduling</a>,
  greedy set cover in <a href="../approximation-algorithms/index.html">Set Cover and Vertex Cover Approximations</a>, and the greedy baseline of
-<a href="../online-matching/index.html">Online Bipartite Matching by Ranking</a>. I like the
+<a href="../online-matching/index.html">Online Bipartite Matching by Ranking</a>.</p>
+<p>I like the
 exchange argument because it turns "this looks right" into a proof that
 fits in two lines.</p>
 
@@ -32,7 +38,8 @@ changes nothing for the jobs before them, which start at the same time,
 or after them, which still start once both are done. Only $i$ and $j$
 change: $j$ finishes $p_i$ earlier and $i$ finishes $p_j$ later, so the
 cost changes by $w_i p_j - w_j p_i$. The swap helps exactly when
-$p_j / w_j &lt; p_i / w_i$.</p>
+$p_j / w_j &lt; p_i / w_i$. In the figure, C and then B costs $33$. Swapping them
+changes that by $4 \cdot 2 - 3 \cdot 3 = -1$, to $32$.</p>
 <p>So in an optimal order, no neighbouring pair can have the larger ratio
 first, or swapping it would make the order cheaper. That means an
 optimal order is sorted by $p / w$, which is <em>Smith's rule</em>. Ties
@@ -64,8 +71,8 @@ largest coin first is optimal for euro and US coins, but with coins
 $1$, $3$ and $4$ it pays $6$ as $4 + 1 + 1$ instead of $3 + 3$. A
 denomination of $25$ with $10$ and $1$ fails at $30$: $25$ plus five $1$s
 against three $10$s. The general case needs
-<a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>.
-Greedy can still be the right tool when it is not optimal. Greedy set
+<a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a>.</p>
+<p>Greedy can still be the right tool when it is not optimal. Greedy set
 cover is within a factor $1 + \ln d$ of the best, and that is about the
 best any fast algorithm can do. Online matching's greedy gets half of
 the best, and a cleverer random rule gets about $63\%$.</p>

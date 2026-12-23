@@ -2,6 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>The code of a safe is $5$. Draw a line that starts at height $5$ and
+rises by $3$ with every step, then tell Ann that it is at $8$ after one step
+and Bob that it is at $11$ after two. Ann alone can draw a line from her point
+to any start. Together they have two points, only one line fits, and it starts
+at $5$.</p>
 <p>This post describes Shamir's secret sharing (1979): split a secret
 into $n$ shares so that any $k$ of them recover it, while any $k - 1$
 reveal <em>nothing</em> about it, not even a single bit, however much
@@ -10,7 +15,8 @@ single employee can use, how a password manager or a cryptocurrency
 wallet backs up a seed in pieces held by different people or places,
 and how threshold signing and key-management services keep keys split
 across machines. Adi Shamir and George Blakley published schemes
-independently the same year. I like it because the secrecy is not a
+independently the same year.</p>
+<p>I like it because the secrecy is not a
 matter of hardness assumptions: it is a counting argument about
 polynomials. The code here is for learning; real use needs shares that
 are authenticated, so that a cheating holder cannot corrupt the result.</p>
@@ -43,7 +49,8 @@ division is multiplication by an inverse, $a^{q - 2}$ by Fermat's little
 theorem. For byte strings it works in GF($2^8$), the field of $256$
 elements used by AES, sharing each byte with its own polynomial. Its
 addition is XOR and multiplication is done with logarithm tables, so a
-share is exactly as long as the secret. Shares carry no integrity check
+share is exactly as long as the secret.</p>
+<p>Shares carry no integrity check
 of their own: a holder who hands in a wrong share changes the result
 silently, which is what verifiable secret sharing (Feldman, Pedersen)
 adds.</p>

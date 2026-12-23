@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes retrograde analysis: solving a game completely by
+<p>There is a pile of stones. Two players take one or two in turn, and
+whoever can't move loses. Do you want to start with $7$ stones? Begin at the
+end. With $0$ you have lost. With $1$ or $2$ you take them all and win. With
+$3$ you must leave $1$ or $2$, so you lose. In the same way $6$ loses, and so
+with $7$ you take one and win.</p>
+<p>That is retrograde analysis: solving a game completely by
 working backwards from the positions where it ends. Forward search, like
 minimax or <a href="../monte-carlo-tree-search/index.html">Monte Carlo Tree Search</a>, starts at the current position and looks ahead as far as
 it can afford; retrograde analysis labels <em>every</em> position as won,
@@ -45,7 +41,8 @@ first chess endgames by computer in 1970, and Thompson's tables in the
 Endgame tablebases built this way now cover every chess position with up
 to seven pieces; the same method solved checkers in 2007, and solves any
 game whose positions fit in memory: puzzles, board games, the endgames of
-others. I like it because perfect play falls out of a single
+others.</p>
+<p>I like it because perfect play falls out of a single
 breadth-first search, run backwards.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -63,11 +60,14 @@ more than the deepest of those WINs, the longest resistance.</li>
 <li>Positions never labelled are DRAWs: neither side can force a result, as
 when play can repeat forever or ends in stalemate.</li>
 </ul>
+<p>So one good move is enough to win, but to lose, all of your moves must be
+bad.</p>
 <p>Breadth-first search over the reversed moves does this level by level.
 Each newly labelled position is examined once, from its predecessors: a
 LOSS makes each predecessor a WIN; a WIN decrements a counter of the
 predecessor's unresolved moves, and when the counter reaches zero the
-predecessor is a LOSS. Total time is linear in the number of positions
+predecessor is a LOSS.</p>
+<p>Total time is linear in the number of positions
 and moves, and cycles in the game graph need no special care: positions on
 a cycle that nobody can escape profitably are simply never labelled.</p>
 
@@ -269,6 +269,15 @@ function raDraw() {
 raBuild();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Start where the game is over. One move into a loss wins, and only when every move leads into a win is it lost.</p>
+<details class="recall"><summary>Why does a lost position need a counter, when a won one doesn't?</summary>
+<p>One good move settles a win at once. A loss is certain only when the last of the moves has turned out bad, so you count how many are still open.</p></details>
+<details class="recall"><summary>Who should start with $9$ stones, taking one or two each time?</summary>
+<p>The other player. Multiples of $3$ are lost for whoever is to move: whatever you take, the other one makes it three.</p></details>
+<details class="recall"><summary>Why are the positions that never get a label draws?</summary>
+<p>If one could be won or lost by force, the end would be a certain number of moves away, and the search would have reached it. So from there each side can always avoid losing.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Duval's algorithm, which splits any string into
-its Lyndon factorization in linear time and constant extra space. The
-factorization is unique, and it gives quick answers to questions that
+<p>Two bracelets of lettered beads lie on a table. Are they the same
+bracelet, just turned? If you could find, on each, the starting bead
+that spells the alphabetically smallest word, you would only have to
+compare two words. Trying every start is slow. Duval's algorithm finds
+it in one pass.</p>
+<p>What it computes is the string's Lyndon factorization, in linear
+time and constant extra space. The factorization is unique, and it gives quick answers to questions that
 otherwise need heavier machinery, most usefully the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.">lexicographically</span>
 smallest rotation of a string. I'm fond of it because the algorithm is
 three indices moving forward through the string, and it never
@@ -72,6 +67,16 @@ is $j - k$. At each step, compare $s[j]$ with $s[k]$:</p>
 <li><b>$s[j] > s[k]$:</b> the whole of $s[i..j]$ becomes a single Lyndon word, because appending a larger character to a prefix of a repetition of $w$ makes a word smaller than all its suffixes. Reset $k$ to $i$ and advance $j$; the period is now $j - i$.</li>
 <li><b>$s[j] < s[k]$, or the end:</b> the repetition can't continue. Output the complete copies of $w$ as factors, move $i$ past them, and start over from the leftover prefix.</li>
 </ul>
+<p>Suppose aba has been read: one copy of ab, and the first letter of
+the next. A b would continue the pattern.</p>
+<table class="steps words">
+<thead><tr><th>next letter</th><th>what it means</th></tr></thead>
+<tbody>
+<tr><td>b</td><td>abab: two copies of ab so far</td></tr>
+<tr><td>c, larger</td><td>abac: all of it is now one Lyndon word</td></tr>
+<tr><td>a, smaller</td><td>abaa: ab is finished and goes out, and the scan starts again at aa</td></tr>
+</tbody>
+</table>
 <p data-cue="2">On mississippi, the i after m is smaller, so m is output at once.
 Starting again at position $1$: s and s are larger than i, so iss
 becomes one Lyndon word ($k$ resets to $1$). The next four characters,
@@ -202,6 +207,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Same letter, repeat. Larger letter, one longer word. Smaller letter, cut.</p>
+<details class="recall"><summary>Is aba a Lyndon word?</summary>
+<p>No. Its last letter, a, is a suffix that is smaller than aba itself. The factors of aba are ab and a.</p></details>
+<details class="recall"><summary>Why can the factors never increase from left to right?</summary>
+<p>If a factor were smaller than the one after it, the two together would form a longer Lyndon word, and they would not have been split.</p></details>
+<details class="recall"><summary>Why is the string doubled to find its smallest rotation?</summary>
+<p>Every rotation of $s$ appears in $s \cdot s$ as an unbroken piece, including those that wrap around the end of $s$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

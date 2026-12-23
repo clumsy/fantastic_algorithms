@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the xor filter, an approximate set membership
-structure for a fixed set of keys. Like a Bloom filter it answers
+<p>An application has to check every link against a list of a million
+bad addresses, and the list is too big to ship. A few bits per address
+will do, if you accept a false alarm now and then: only when the small
+structure says "possibly" do you ask for the real list.</p>
+<p>The xor filter is such a structure, for a fixed set of keys. Like a
+Bloom filter it answers
 "possibly present" or "definitely absent", but it needs about $1.23
 \log_2(1/\varepsilon)$ bits per key for false-positive rate
 $\varepsilon$, against $1.44 \log_2(1/\varepsilon)$ for a Bloom filter,
@@ -67,11 +62,17 @@ of $9$ cells split into three blocks:</p>
 <p>Filling $B$ means solving one XOR equation per key, with three
 unknowns each. The trick is to find an order in which each equation
 can be solved by itself.</p>
+<p>If you may choose the last of three numbers, you can make their XOR
+anything you like. With $5$ and $3$ in two cells and $7$ wanted, the
+third cell must hold $5 \oplus 3 \oplus 7 = 1$. So every key needs one
+cell that is its own to choose.</p>
 <p>Look for a slot used by exactly one key. Whatever the other two
 slots of that key end up holding, this slot can be set afterwards to
 make the key's equation hold, because nothing else depends on it. So
 remove that key, which may leave another slot with only one key, and
-repeat. This is <em>peeling</em>:</p>
+repeat. It's like a game of pick-up sticks: take away a stick that
+nothing rests on, and another one comes free. This is
+<em>peeling</em>:</p>
 <img src="img/peel.svg" alt="the order in which keys are peeled off" style="display: block; width: 55%; margin: 2em auto;"/>
 <p>Slot $1$ is used only by emu, so emu goes first. Then slot $2$ is
 fox's alone, and after fox, slot $3$ is cat's alone. Finally only dog
@@ -264,6 +265,15 @@ build();
 threshold();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Three cells XOR to the key's fingerprint. Peel the keys off one by one, then fill the cells backwards.</p>
+<details class="recall"><summary>Why are the cells filled in the reverse of the peeling order?</summary>
+<p>When a key was peeled, none of the keys still left used its special cell. Going backwards, that cell is free when the key's turn comes, and setting it can't upset a key that is already done.</p></details>
+<details class="recall"><summary>A key that isn't in the set is looked up. Why is it sometimes accepted?</summary>
+<p>Its three cells XOR to some value that has nothing to do with it. With $8$-bit fingerprints that value equals the key's own fingerprint one time in $256$.</p></details>
+<details class="recall"><summary>Why can't you add one more key later?</summary>
+<p>Its three cells may all be part of other keys' equations already, and changing any of them would break those. The filter has to be built again.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

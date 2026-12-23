@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,12 +25,18 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>Walk through a city, keep the houses on your left, and turn left at every
+corner. After a while you are back where you started, and you have walked round
+one block. Do this from every street, in both directions, and you have found
+every block in the city.</p>
 <p>This post describes how to find the faces of a planar graph drawn with straight edges, the regions it
 cuts the plane into, in $O(E \log E)$ time, and how to answer "which face is this point in?" in
 $O(\log n)$ per query after building a slab structure. A map of countries, the floor plan of a building, a
 mesh, or the arrangement of roads around a city block are such graphs, and their faces are the things people
-ask about: the area of a block, the room a sensor is in, the country a click falls into. The faces come from a
-single rule applied at every vertex, and every directed edge belongs to exactly one of them. I like the method
+ask about: the area of a block, the room a sensor is in, the country a click falls into.</p>
+<p>The faces come from a
+single rule applied at every vertex, and every directed edge belongs to exactly one of them.</p>
+<p>I like the method
 because a picture that looks like it needs a flood fill comes out of sorting each vertex's neighbours by angle.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -55,7 +52,8 @@ leaves $v$ by the next edge clockwise from $v \to u$, and repeats until it comes
 <p>Each directed edge has exactly one face on its left and is followed by exactly one edge, so the walks
 partition the $2E$ directed edges. Each walk is one face. The <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span> on a walk gives a positive area
 for a bounded face, traversed counter-clockwise, and a negative one for the outer face of a connected graph,
-which is traversed clockwise. A tree has a single walk of area $0$ that goes along each edge twice. For a
+which is traversed clockwise.</p>
+<p>A tree has a single walk of area $0$ that goes along each edge twice. For a
 connected graph, Euler's formula $V - E + F = 2$ is a check. On $300$ random connected plane graphs the demo's
 code found $2{,}263$ faces, with one negative walk per graph and areas summing to zero.</p>
 <p>The sorting dominates: $O(E \log E)$ in all. A graph with several components has one outer walk per
@@ -238,6 +236,15 @@ function plInit() { const f = document.getElementById('plfig'); f.addEventListen
 plInit();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Keep the face on your left, and at each corner take the first way to the left. Every street borders two blocks, one per direction.</p>
+<details class="recall"><summary>Why does each street appear in two walks?</summary>
+<p>It has a block on either side. Going one way, the first is on your left, and going back, the other.</p></details>
+<details class="recall"><summary>How do you recognise the outside?</summary>
+<p>Its walk goes round the other way, clockwise, so its area comes out negative.</p></details>
+<details class="recall"><summary>A map has $7$ corners, $10$ streets and is in one piece. How many regions are there?</summary>
+<p>Five, with the outside: $7 - 10 + F = 2$. If your walks give another number, there is a mistake somewhere.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

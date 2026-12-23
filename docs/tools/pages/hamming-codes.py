@@ -2,15 +2,21 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You receive $0110011$ over a bad line. Number the places from $1$ to $7$
+and XOR the numbers of the places with a one: $2, 3, 6$ and $7$. The result is
+$0$, so all is well. If place $5$ had been flipped on the way, the result would
+have been $5$. The message itself tells you which bit is wrong.</p>
 <p>This post describes Hamming codes, which add a few parity bits to a
 block of data so that any single flipped bit can be found and fixed.
 Hamming$(7, 4)$ sends $4$ data bits in $7$, and $r$ parity bits protect
 $2^r - 1 - r$ data bits, so the overhead falls as blocks grow: $7$ bits
-protect $120$. Richard Hamming invented them at Bell Labs in 1947 and
+protect $120$.</p>
+<p>Richard Hamming invented them at Bell Labs in 1947 and
 published them in 1950, after weekend runs of a relay computer kept
 stopping on single errors. With one more parity bit they become the
 SECDED codes in ECC memory, which correct one error per word and detect
-two. I like them because the decoder does almost nothing: the XOR of the
+two.</p>
+<p>I like them because the decoder does almost nothing: the XOR of the
 positions of the $1$ bits is the position of the error.</p>
 
 <h3 id="distance">Distance</h3>
@@ -19,7 +25,8 @@ positions where they differ. If every two codewords differ in at least $d$
 places, a received word with at most $\lfloor (d-1)/2 \rfloor$ errors is
 still closer to the codeword that was sent than to any other, so decoding
 to the nearest codeword corrects those errors. And up to $d - 1$ errors
-can at least be detected. Sending each bit three times has distance $3$
+can at least be detected.</p>
+<p>Sending each bit three times has distance $3$
 and corrects one error, but uses $3$ bits per bit. Hamming codes reach
 distance $3$ with only $r$ extra bits per block.</p>
 

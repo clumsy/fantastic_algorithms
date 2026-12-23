@@ -2,10 +2,16 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You are looking for the nearest café. You have found one $200$ metres away, and
+the river is $300$ metres away. Do you have to look at the cafés on the other
+side? No, all of them are further than $300$ metres, and one look at the river has
+ruled out half of the city.</p>
 <p>This post describes the $k$-d tree of Jon Bentley (1975), a binary tree over points in $k$ dimensions that answers nearest-neighbour and
 box queries by skipping most of the points. Each level splits space at the median of one coordinate, cycling through the coordinates, so
-the tree cuts space into cells that each hold one point. Finding the nearest restaurant on a map, matching colours to a palette, looking up
-the closest stars, and the neighbour searches inside point-cloud registration and many machine-learning methods all ask this. I like it
+the tree cuts space into cells that each hold one point.</p>
+<p>Finding the nearest restaurant on a map, matching colours to a palette, looking up
+the closest stars, and the neighbour searches inside point-cloud registration and many machine-learning methods all ask this.</p>
+<p>I like it
 because the search is ordinary recursion plus one inequality, and that inequality also explains exactly why it stops working in high
 dimensions.</p>
 
@@ -18,7 +24,8 @@ median.</p>
 <h3 id="the-search">The Search</h3>
 <p>To find the nearest point to $q$, go down the tree as for an insertion, to the side of each split that contains $q$, and remember the
 closest point seen. Then, coming back up, consider the other side of each split: it can only hold a closer point if the splitting line is
-closer to $q$ than the best distance so far, and otherwise the whole subtree is skipped. The $k$ nearest points work the same way, with
+closer to $q$ than the best distance so far, and otherwise the whole subtree is skipped.</p>
+<p>The $k$ nearest points work the same way, with
 the $k$-th best distance as the bound, and a box query visits a subtree only if the box reaches its side of the split:</p>
 <img src="img/splits.svg" alt="a k-d tree of 150 points in a square, with vertical and horizontal splitting lines at the medians of the cells; the search for the red query point visits 10 nodes, ends with the blue point as the nearest, and the circle through it crosses only a couple of cells" style="display: block; width: 45%; margin: 2em auto;"/>
 <p>For random points in the plane a query visits a few dozen nodes, about $22$ on $20{,}000$ points in the demo's tests, and Friedman,

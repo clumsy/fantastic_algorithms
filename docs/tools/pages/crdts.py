@@ -2,13 +2,20 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Two people count the visitors at two doors. Now and then they call each
+other. If each adds the other's number to his own, the same visitors are soon
+counted twice. Instead, each keeps two numbers, "my door" and "your door", and
+when they talk, the larger one is right. Now they may call as often as they
+like, and nothing can go wrong.</p>
 <p>This post describes conflict-free replicated data types (CRDTs): counters, sets, registers and texts that many
 replicas can update at the same time, offline and without locks, and that always end up equal once they have exchanged
-their updates. Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski named and characterised them in 2011, after
+their updates.</p>
+<p>Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski named and characterised them in 2011, after
 the collaborative text structures of the 2000s. They are behind the offline editing of Apple Notes, the collaborative
 editing libraries Automerge and Yjs, and the counters and sets of Riak and Redis Enterprise.
 Where <a href="../vector-clocks/index.html">Lamport Clocks and Vector Clocks</a> detect that two updates conflict, a CRDT is designed so that
-concurrent updates never conflict at all. I like them because the hard part of distributed systems, agreeing, is replaced by
+concurrent updates never conflict at all.</p>
+<p>I like them because the hard part of distributed systems, agreeing, is replaced by
 a bit of algebra that makes agreement unnecessary.</p>
 
 <h3 id="merging-is-a-join">Merging Is a Join</h3>
@@ -35,10 +42,12 @@ once every replica is known to have seen them.</p>
 <p>Collaborative text is the hard case, because a position like "the fifth character" changes meaning as others type.
 The RGA of Roh, Jeon, Kim and Lee gives every character a unique id, a pair of a counter and a replica name, and records each
 insertion as "after the character with id $p$". Deleted characters stay as invisible tombstones, so references to them still
-resolve. To apply an insertion, start just after $p$ and skip over every character with a larger id: those were inserted
+resolve.</p>
+<p>To apply an insertion, start just after $p$ and skip over every character with a larger id: those were inserted
 concurrently at the same place and sort first. Every replica skips the same characters, so all replicas build the same
 sequence, whatever order the operations arrive in, as long as an operation arrives after the ones it refers to. Two people
-typing a word each at the same spot get the two words side by side, never letter by letter interleaved. In the tests,
+typing a word each at the same spot get the two words side by side, never letter by letter interleaved.</p>
+<p>In the tests,
 $4{,}500$ concurrent edits on three replicas, delivered in different orders, always converged.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>

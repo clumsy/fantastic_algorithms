@@ -2,19 +2,26 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A committee of five has one rule: a decision counts as soon as three have
+written it down. Later two of them fall ill, and it might be any two. Is the
+decision lost? No. At least one of the three is still there. This is the whole
+secret of five servers that must never forget anything.</p>
 <p>This post describes Raft, the consensus algorithm of Diego Ongaro and John Ousterhout (2014), which keeps a log of
 commands identical on a group of servers so that they behave as one reliable machine, as long as a majority of them is
 up and can talk. etcd and therefore Kubernetes, Consul, CockroachDB, TiKV and many other systems store their critical state
-this way. Raft does the same job as Lamport's Paxos, but it was designed to be understood: one leader at a time, elected for
+this way.</p>
+<p>Raft does the same job as Lamport's Paxos, but it was designed to be understood: one leader at a time, elected for
 a numbered term, decides the order of everything, and two rules about votes and commits make every server agree on the past
-even when leaders crash and the network splits. I like it because the safety argument rests on one counting fact: any two
+even when leaders crash and the network splits.</p>
+<p>I like it because the safety argument rests on one counting fact: any two
 majorities share a server.</p>
 
 <h3 id="terms-and-elections">Terms and Elections</h3>
 <p>Time is divided into numbered <em>terms</em>, each with at most one leader. A follower that hears nothing from a leader for
 a random <em>election timeout</em>, $150$ to $300$ ms here, increments the term, votes for itself and asks the others for votes.
 A server grants at most one vote per term, so a candidate that collects a majority is the only leader of its term; the random
-timeouts make it likely that one candidate starts well before the others. Any server that sees a larger term in any message
+timeouts make it likely that one candidate starts well before the others.</p>
+<p>Any server that sees a larger term in any message
 adopts it and becomes a follower, so a deposed leader steps down as soon as it hears from the new term.</p>
 <p>The leader sends heartbeats, empty append messages, every $50$ ms to keep its followers from starting elections.</p>
 
@@ -22,7 +29,8 @@ adopts it and becomes a follower, so a deposed leader steps down as soon as it h
 <p>Clients send commands to the leader, which appends them to its log, each entry tagged with the current term, and sends them
 to the followers together with the index and term of the entry just before them. A follower accepts only if it has that previous
 entry; otherwise the leader steps back and retries with earlier entries, and once they match, the follower deletes anything
-after that point that disagrees and takes the leader's entries. This keeps the <em>log matching</em> property: if two logs have
+after that point that disagrees and takes the leader's entries.</p>
+<p>This keeps the <em>log matching</em> property: if two logs have
 an entry with the same index and term, they are identical up to it. An entry is <em>committed</em> once the leader has stored it
 on a majority, and then every server applies it to its state machine:</p>
 <img src="img/logs.svg" alt="the logs of five servers, entries labelled by term; the leader S1 has six entries, S2 and S3 have the first five, so entry 5 is on a majority and committed; S4 holds a stale entry of term 2 at index 4, and S5 has only two entries" style="display: block; width: 70%; margin: 2em auto;"/>
@@ -35,7 +43,8 @@ committed entry, and since leaders never delete their own entries, nothing commi
 <p>One more rule closes a gap. A new leader must not count replicas of an entry from an <em>earlier</em> term to commit it,
 because a server with a different entry at that index could still win a later election and overwrite it; Figure 8 of the Raft
 paper shows such a run. A leader commits only entries of its own term, which commits all earlier ones with them, and so it
-appends a no-op entry when it takes over. The demo's code checks four of the paper's five safety properties (one leader per term, log matching, leader completeness and
+appends a no-op entry when it takes over.</p>
+<p>The demo's code checks four of the paper's five safety properties (one leader per term, log matching, leader completeness and
 identical applied commands) at every tick of $120$ random
 runs with crashes, restarts, partitions and lost messages, through $529$ elected terms.</p>
 

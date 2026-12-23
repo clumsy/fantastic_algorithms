@@ -5,12 +5,18 @@ from mkpage import page, ESC
 WORDS = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'bk-tree', 'words.txt')).read().split()
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You live $500$ km from Berlin, and your friend lives at most $10$ km from
+you. Then he lives between $490$ and $510$ km from Berlin. To look for him, you
+can forget about everybody at any other distance, without knowing anything
+about them but that one number. The same works for words.</p>
 <p>This post describes the BK-tree of Burkhard and Keller (1973), a tree for finding every stored item within a
 given distance of a query, for any distance that is a metric with whole-number values. The usual example is
 spelling correction: given a misspelled word, list the dictionary words within edit distance $1$ or $2$. The
 same tree serves Hamming distance between perceptual hashes of images, to find near-duplicate photos, or between
-DNA barcodes. A hash table finds only exact matches and a sorted list only prefixes; the BK-tree uses nothing
-but the triangle inequality to skip most of the dictionary. I like it because it is a search tree that does not
+DNA barcodes.</p>
+<p>A hash table finds only exact matches and a sorted list only prefixes; the BK-tree uses nothing
+but the triangle inequality to skip most of the dictionary.</p>
+<p>I like it because it is a search tree that does not
 need the items to have any order at all.</p>
 
 <h3 id="edges-labelled-by-distance">Edges Labelled by Distance</h3>

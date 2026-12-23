@@ -2,17 +2,23 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes two ways to find the lowest common ancestor of
-two vertices in a rooted tree: the deepest vertex that has both of them
-below it. <em>Binary lifting</em> stores every vertex's ancestors at
+<p>Two files lie somewhere in a deep tree of folders. What is the
+innermost folder that contains them both? You could walk up from each,
+folder by folder. With a million questions about a deep tree, you'd want
+something faster.</p>
+<p>The answer is the lowest common ancestor of two vertices in a rooted
+tree: the deepest vertex that has both of them below it.</p>
+<p>There are two
+quick ways to find it. <em>Binary lifting</em> stores every vertex's ancestors at
 distances $1, 2, 4, 8, \ldots$ and answers in $O(\log n)$. The
 <em>Euler tour</em> turns the question into the minimum of a range of
 an array, which a sparse table answers in $O(1)$. Walking up from both
-vertices would take time proportional to the depth, which can be $n$.
-The LCA gives distances in a tree, since $d(u, v) = \text{depth}(u) +
+vertices would take time proportional to the depth, which can be $n$.</p>
+<p>The LCA gives distances in a tree, since $d(u, v) = \text{depth}(u) +
 \text{depth}(v) - 2\,\text{depth}(\text{lca}(u, v))$, and it is the
 "merge base" of two branches in version control and the most recent
-common ancestor of two species in a phylogeny. I'm fond of it because
+common ancestor of two species in a phylogeny.</p>
+<p>I'm fond of it because
 the same answer comes out of a jump table and out of a walk written down
 as a list.</p>
 
@@ -20,12 +26,16 @@ as a list.</p>
 <p>For every vertex $v$ and every $k$, store $\text{up}[k][v]$, the
 ancestor $2^k$ levels above $v$. The table fills itself one row at a
 time, because two jumps of $2^{k-1}$ make a jump of $2^k$:
-$\text{up}[k][v] = \text{up}[k-1][\text{up}[k-1][v]]$. A query first
+$\text{up}[k][v] = \text{up}[k-1][\text{up}[k-1][v]]$.</p>
+<p>To climb $13$ levels, jump $8$, then $4$, then $1$. That's three moves,
+because $13 = 1101_2$. A query first
 lifts the deeper vertex to the depth of the other, writing the
 difference in depths in binary and taking one jump per set bit. If the
 two vertices now coincide, that is the answer. Otherwise both are lifted
 together, trying the largest jumps first and taking a jump only when it
-lands them on <em>different</em> vertices. They end just below the
+lands them on <em>different</em> vertices. If both would land on the same
+one, that is a common ancestor, but there may be a lower one, so the jump
+is too long. They end just below the
 LCA, which is the parent of either:</p>
 <img src="img/lifting.svg" alt="a tree of sixteen vertices; vertex 14 jumps two levels to the depth of 9, then both jump once more, and the LCA is vertex 1" style="display: block; width: 75%; margin: 2em auto;"/>
 <p>Each phase takes at most one jump per power of two, so a query is

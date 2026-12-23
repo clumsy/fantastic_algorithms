@@ -2,9 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Booth's algorithm, which finds the
-lexicographically least rotation of a string in $O(n)$ time. The least
-rotation is a canonical form for cyclic data. Two necklaces, ring
+<p>Two chemists write down the same ring molecule, atom by atom, but
+each starts at a different atom. Their strings look different. To see
+that they mean the same ring, turn both to a starting point that
+everybody would choose: the one that gives the alphabetically least
+string.</p>
+<p>Booth's algorithm finds this lexicographically least rotation in
+$O(n)$ time. It is a canonical form for cyclic data. Two necklaces, ring
 molecules or closed polygons, written as strings from arbitrary
 starting points, are the same exactly when their least rotations are
 equal. Comparing all $n$ rotations takes $O(n^2)$. Booth's algorithm
@@ -24,7 +28,9 @@ shared prefix for every pair.</p>
 <p>Booth's algorithm scans $t = s + s$ left to right and keeps a single
 candidate start $k$, the least rotation found so far. Alongside it, it
 maintains the KMP failure function of $t[k..j]$, the part of the
-candidate read so far. A border of $t[k..j-1]$ of length $i + 1$ means
+candidate read so far. In a search, a border is a shorter match that is
+still alive. Here it is a rival: a later starting point that has agreed
+with the candidate so far. A border of $t[k..j-1]$ of length $i + 1$ means
 the rotation starting at $j - i - 1$ agrees with the candidate on its
 first $i + 1$ characters. Each new character $t[j]$ is compared with
 the candidate's character just after the longest such border:</p>

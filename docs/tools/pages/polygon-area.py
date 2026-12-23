@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You click on a map, and the program knows which country you meant. How
+large is that country, and how does the program know that the click was
+inside, when a border is nothing but a list of corners? One loop over
+the corners answers either question.</p>
 <p>This post describes three small polygon formulas: the
 <em>shoelace formula</em> for the area of any simple polygon from its
 vertices, <em>Pick's theorem</em> relating the area of a polygon on a
@@ -21,6 +25,11 @@ polygon count positively, the parts outside cancel, and the sign of $A$
 tells the orientation: positive for counter-clockwise vertices. The
 cross products written out in a column look like the lacing of a shoe,
 hence the name.</p>
+<p>Take the triangle $(1, 1), (4, 1), (1, 3)$. The three terms are
+$1 \cdot 1 - 4 \cdot 1 = -3$, then $4 \cdot 3 - 1 \cdot 1 = 11$, and
+$1 \cdot 1 - 1 \cdot 3 = -2$. They add up to $6$, and half of that is
+$3$, as it should be for legs of $3$ and $2$. The negative terms took
+away what lies between the triangle and the origin.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
 <p>The shoelace formula can also be read with trapezoids instead of
@@ -83,7 +92,11 @@ volume of a lattice polyhedron. The demo's code checks (1) on random boxes, move
 Reeve's tetrahedra.</p>
 
 <h3 id="inside-or-outside">Inside or Outside</h3>
-<p>To test a point, cast a ray from it to the right and count how many
+<p>Stand in a field and walk straight ahead, counting the fences you
+climb. Far away you are certainly outside, and every fence takes you
+from inside to outside or back. An odd number of fences means that you
+started inside.</p>
+<p>So to test a point, cast a ray from it to the right and count how many
 edges cross it: odd means inside, even means outside. Counting an edge
 only when one end is strictly above the ray and the other is not makes
 the count right when the ray passes exactly through a vertex. Points on

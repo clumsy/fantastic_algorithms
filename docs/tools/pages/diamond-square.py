@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Hold a string by its two ends and pull the middle up or down a little.
+You have two shorter pieces now, so do the same to each, but only half as
+hard. Go on for ten rounds and the string looks like the skyline of a mountain
+range.</p>
 <p>This post describes midpoint displacement and its two-dimensional
 form, the diamond-square algorithm, which make fractal terrain by
 repeatedly filling in midpoints with the average of their neighbours plus
@@ -10,7 +14,8 @@ Carpenter introduced it in 1982 as a fast approximation to fractional
 Brownian motion, the model Mandelbrot had proposed for landscapes, and
 it was a staple of early computer graphics, games and flight simulators.
 It needs no noise function, only random numbers, and its one parameter
-directly sets the terrain's roughness, its fractal dimension. Its known
+directly sets the terrain's roughness, its fractal dimension.</p>
+<p>Its known
 flaw, creases along the grid, is part of why
 <a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a> later took over. I
 like it because it shows exactly where the fractal comes from: the same
@@ -21,7 +26,9 @@ rule, applied at every scale.</p>
 of the ends plus a random offset of size up to $a$. Then do the same for
 the midpoints of both halves, with offsets up to $a \cdot 2^{-H}$, and so
 on, halving the segments and multiplying the offset size by $2^{-H}$ each
-round:</p>
+round. With $H = 1$ the nudges halve every time, and with $H = 0.3$ they keep
+$81\%$ of their size, so small stretches stay almost as wild as large
+ones:</p>
 <img src="img/midpoint.svg" alt="left: three rounds of midpoint displacement on a line, each adding midpoints to the previous profile, shown in gray; right: finished profiles for H = 0.3, 0.6 and 0.9 from the same random numbers, the first jagged and the last smooth" style="display: block; width: 92%; margin: 2em auto;"/>
 <p>After $n$ rounds there are $2^n + 1$ points. Points $d$ apart differ
 by about $d^H$, the scaling of fractional Brownian motion with Hurst
@@ -44,7 +51,8 @@ three exist.</li>
 </ul>
 <p>Then halve the size and shrink the noise by $2^{-H}$. Every cell is
 set exactly once, from cells set before it, so the whole map takes time
-linear in its $4^n$ cells. The demo's code kept the corners, set every
+linear in its $4^n$ cells.</p>
+<p>The demo's code kept the corners, set every
 cell, and stayed within the sum of the offset sizes. The mean squared
 height difference grew with distance $d$ like $d^{2H}$: fitted exponents
 $0.60$, $1.12$ and $1.57$ for $H = 0.3$, $0.6$ and $0.9$, against the

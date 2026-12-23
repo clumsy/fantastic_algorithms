@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,17 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Bloom filter, a data structure that answers
-"is $x$ in the set?" using a few bits per element, regardless of how
-large the elements are. The price is that it sometimes answers "yes"
+<p>A database looks for a key in a hundred files on disk, and
+ninety-nine of them don't have it. Every look is slow. If a few bits in
+memory could say "certainly not in this file", nearly all of that work
+would be saved.</p>
+<p>That's what a Bloom filter is for. It answers "is $x$ in the set?"
+using a few bits per element, regardless of how large the elements are.
+The price is that it sometimes answers "yes"
 for things that were never added. It never answers "no" for
 something that was. I'm fond of it because the whole structure is an
 array of bits and a handful of hash functions, and the error rate can
-be calculated exactly.</p>
+be calculated in advance.</p>
 
 <h3 id="intuition">Intuition</h3>
 <p data-cue="0">Give every element a few marks in a row of light switches, chosen by hashing it, and turn those switches on. Something you added always finds all its switches on. Something you never added usually hits at least one switch that is still off, and only when the row gets crowded will all of its switches happen to be on by chance.</p>
@@ -80,6 +75,10 @@ was never added: a false positive.</p>
 means "yes, or you were unlucky".</p>
 
 <h3 id="how-unlucky">How Unlucky?</h3>
+<p>In the small filter above, $9$ of the $16$ bits are set. A word that
+was never added finds a set bit with probability $9/16$, and three in a
+row with $(9/16)^3 \approx 18\%$. That filter is far too crowded. How
+large should it be?</p>
 <p>Assume the hash functions spread positions uniformly. After
 inserting $n$ elements, a particular bit has been missed by all $kn$
 hash evaluations with probability</p>
@@ -264,6 +263,15 @@ rebuild();
 query();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">One switch off means never added. All switches on means probably.</p>
+<details class="recall"><summary>The filter says no. Can it be wrong?</summary>
+<p>No. Adding the element would have switched on all of its bits, and bits are never switched off again.</p></details>
+<details class="recall"><summary>More hash functions mean more bits to check. Why not use a hundred?</summary>
+<p>Every element would also set a hundred bits, and the array would soon be full of ones. The best number leaves about half of the bits at $0$.</p></details>
+<details class="recall"><summary>How much memory do you need for a million web addresses at $1\%$ false alarms?</summary>
+<p>About $9.6$ bits each, or $1.2$ MB in all. It makes no difference how long the addresses are.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

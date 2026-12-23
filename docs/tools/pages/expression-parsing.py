@@ -2,12 +2,17 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Type <code>3 + 4 * 2</code> into a very cheap calculator, and it may say $14$. It has simply
+calculated from left to right. The right answer is $11$, because the times comes first. So the
+plus has to wait until it is clear what follows. Where does it wait? On a stack.</p>
 <p>This post describes two ways to parse arithmetic such as <code>3 + 4 * 2 / (1 - 5) ^ 2 ^ 3</code> into the tree
 that says what is computed first: Edsger Dijkstra's shunting-yard algorithm, from his 1961 report on the ALGOL 60 compiler
 for the X1 computer, and Vaughan Pratt's top-down operator precedence, from 1973. Both read the tokens once, from left to
 right, in linear time, and both are driven by a small table of operators, so a new operator is one more row rather
-than new code. Calculators, spreadsheet formulas and template languages use them, and the hand-written parsers of
-production compilers handle binary operators with the same kind of precedence loop. I like them because the rules every pupil learns,
+than new code.</p>
+<p>Calculators, spreadsheet formulas and template languages use them, and the hand-written parsers of
+production compilers handle binary operators with the same kind of precedence loop.</p>
+<p>I like them because the rules every pupil learns,
 multiplication before addition and powers from the right, turn into a stack and a loop of a few lines.</p>
 
 <h3 id="precedence-and-associativity">Precedence and Associativity</h3>
@@ -25,9 +30,12 @@ follows its two operands, using a stack of operators that are waiting, like wago
 yard. A number goes straight to the output. An operator first sends to the output every waiting operator that
 binds more tightly, or as tightly and is left-associative, and then waits itself. An opening parenthesis waits
 like an operator that nothing passes; a closing one sends out everything back to it. At the end the stack empties
-into the output. For the example the output is <code>3 4 2 * 1 5 - 2 3 ^ ^ / +</code>: when the second <code>^</code>
-arrives the first one stays, because <code>^</code> is right-associative, so the second ends up applied first.
-Evaluating postfix needs one more stack: push numbers, and let each operator replace the top two with its
+into the output.</p>
+<p>For <code>3 + 4 * 2</code>, the output starts with $3$, and the plus waits. $4$ goes out. The times binds more
+tightly than the plus, so it sends nothing out and waits on top of it. $2$ goes out, and then the stack empties from
+the top: <code>3 4 2 * +</code>. For the longer example the output is <code>3 4 2 * 1 5 - 2 3 ^ ^ / +</code>: when the second <code>^</code>
+arrives the first one stays, because <code>^</code> is right-associative, so the second ends up applied first.</p>
+<p>Evaluating postfix needs one more stack: push numbers, and let each operator replace the top two with its
 result. The same pass checks the input, since an operator with too few operands, or a parenthesis without a
 partner, shows up at once.</p>
 
@@ -37,7 +45,8 @@ it pulls the operand on its left, and a <em>right binding power</em> for the ope
 <code>+</code> and <code>-</code>, $3, 4$ for <code>*</code> and <code>/</code>, and $8, 7$ for <code>^</code>. A call <code>parse(min)</code> reads one operand,
 a number, a parenthesised expression or a negation, and then keeps extending it: while the next operator's left
 power is at least <code>min</code>, it takes the operator and parses the right operand with
-<code>parse(right power)</code>. Making the right power one more than the left gives left associativity, since
+<code>parse(right power)</code>.</p>
+<p>Making the right power one more than the left gives left associativity, since
 the next equal operator then fails the test and is taken by the caller; making it one less, as for <code>^</code>,
 lets the recursion take it, and the operator associates to the right. Negation parses its operand with power
 $5$, between <code>*</code> and <code>^</code>. The demo's code built $4{,}000$ random trees, printed each with only the

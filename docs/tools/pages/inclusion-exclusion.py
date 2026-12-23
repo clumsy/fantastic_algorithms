@@ -3,16 +3,21 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the inclusion-exclusion principle. The size of a union of sets
+<p>In a class, $18$ children play football, $15$ swim and $8$ do both. How many
+do at least one of the two? Not $33$, because those $8$ have been counted
+twice. Take them off once, and it is $25$.</p>
+<p>With more than two groups you go on in the same way. This is the inclusion-exclusion principle. The size of a union of sets
 is the sum of their sizes, minus the sizes of all pairwise intersections, plus all
 triple intersections, and so on with alternating signs:
 $$|A_1 \cup \cdots \cup A_k| = \sum_i |A_i| - \sum_{i &lt; j} |A_i \cap A_j| + \sum_{i &lt; j &lt; l} |A_i \cap A_j \cap A_l| - \cdots$$
 It is most useful the other way round. To count the things that have
 <em>none</em> of several bad properties, it is often easy to count the things that have
 <em>at least</em> a given set of them. The principle then turns those easy counts into
-the hard one. That counts permutations with no fixed point, onto functions, numbers coprime to $m$, and
+the hard one.</p>
+<p>That counts permutations with no fixed point, onto functions, numbers coprime to $m$, and
 colourings of a graph. It is the 2D formula of <a href="../prefix-sums/index.html">Prefix Sums and Difference Arrays</a>, and its fast version over all subsets is the Möbius transform in
-<a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>. I like it because
+<a href="../subset-convolution/index.html">Subset Transforms and Fast Subset Convolution</a>.</p>
+<p>I like it because
 the proof is one line about counting a single element.</p>
 
 <h3 id="each-element-once">Each Element Counted Once</h3>
@@ -29,6 +34,9 @@ the number with none of the properties is
 $$\sum_{S \subseteq \{1..k\}} (-1)^{|S|} N(S).$$
 This is where the work goes in practice: choose properties so that $N(S)$ is a
 simple formula.</p>
+<p>How many numbers from $1$ to $100$ are divisible by none of $2$, $3$ and
+$5$? Take off the multiples of each, put back those of $6$, $10$ and $15$, and
+take off those of $30$: $100 - 50 - 33 - 20 + 16 + 10 + 6 - 3 = 26$.</p>
 <p>Cutting the sum short gives bounds. Stopping after an odd number of levels overcounts the union,
 and after an even number undercounts it (the Bonferroni inequalities). The first level alone is the union bound
 $P(\cup A_i) \le \sum P(A_i)$ that many probability arguments rest on.</p>

@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Take the rules "A becomes AB" and "B becomes A", and start with A. You
+get A, AB, ABA, ABAAB, ABAABABA. The lengths are $1, 2, 3, 5, 8$, the
+Fibonacci numbers. Two tiny rules, applied to every letter at once, and
+something grows. Lindenmayer used them to describe a row of algae cells.</p>
 <p>This post describes Lindenmayer systems (L-systems): a string, a set
 of rewriting rules applied to every symbol at once, and a turtle that
 draws the result. The biologist Aristid Lindenmayer introduced them in
@@ -10,8 +14,8 @@ Prusinkiewicz made them the standard tool for drawing plants, set out in
 their 1990 book <em>The Algorithmic Beauty of Plants</em>. They generate
 classic fractal curves (Koch, dragon, Hilbert, Sierpiński) from rules of
 a few characters, trees and shrubs in games and films, and branching
-structures such as blood vessels and roads in procedural modelling. I
-like them because a grammar, the kind used to describe programming
+structures such as blood vessels and roads in procedural modelling.</p>
+<p>I like them because a grammar, the kind used to describe programming
 languages, turns out to describe ferns.</p>
 
 <h3 id="rewriting">Rewriting</h3>
@@ -20,10 +24,12 @@ replace every symbol that has a rule by its right-hand side, all at the
 same time; symbols without rules stay as they are. With the rules
 $X \to F{+}[[X]{-}X]{-}F[{-}FX]{+}X$ and $F \to FF$, one generation turns
 <code>X</code> into <code>F+[[X]-X]-F[-FX]+X</code>, and every
-<code>X</code> in that becomes a whole branch in the next. Unlike the
+<code>X</code> in that becomes a whole branch in the next.</p>
+<p>Unlike the
 grammars used for parsing, which rewrite one symbol at a time, L-systems
 rewrite all of them in parallel, the way every cell of a plant grows at
-once. A rule may also have several right-hand sides with weights, chosen
+once.</p>
+<p>A rule may also have several right-hand sides with weights, chosen
 at random each time it is applied, so every plant grown from the same
 rules is different.</p>
 
@@ -40,7 +46,8 @@ four generations, branches coloured by bracket depth:</p>
 length. For the Koch snowflake, axiom <code>F--F--F</code> and rule
 $F \to F{+}F{-}{-}F{+}F$ at $60°$, each generation multiplies the number of
 segments by $4$ and shrinks nothing, so the drawing is scaled to fit.
-The demo's code checked that the snowflake has $3 \cdot 4^n$ segments
+From $3$ sides you get $12$, $48$ and $192$.</p>
+<p>The demo's code checked that the snowflake has $3 \cdot 4^n$ segments
 and closes up, that the L-system for <a href="../hilbert-curve/index.html">Hilbert Curve</a> visits every point
 of a $2^n \times 2^n$ grid once, that the dragon curve never draws an edge
 twice and ends at distance $2^{n/2}$ from its start, and that brackets

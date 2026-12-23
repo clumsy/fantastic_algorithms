@@ -38,7 +38,7 @@ for r, _, files in os.walk(DOCS):
 
 for slug in listed:
     s = open(os.path.join(DOCS, slug, "index.html")).read()
-    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<script src="../formula.js"></script>', "formula script"), ('<h3 id="intuition">', "intuition section"), ('<h3 id="complexity">', "complexity section"), ('<li><strong>Time:</strong>', "time complexity"), ('<li><strong>Memory:</strong>', "memory complexity"), ("// BEGIN core", "core block")]:
+    for needle, what in [('<script src="../theme.js"></script>', "theme script"), ('href="../favicon.svg"', "favicon"), ('<script src="../mathjax.js"></script>', "MathJax loader"), ('<script src="../toc.js"></script>', "contents script"), ('<script src="../figures.js"></script>', "figures script"), ('<script src="../formula.js"></script>', "formula script"), ('<h3 id="intuition">', "intuition section"), ('<h3 id="complexity">', "complexity section"), ('<li><strong>Time:</strong>', "time complexity"), ('<li><strong>Memory:</strong>', "memory complexity"), ("// BEGIN core", "core block")]:
         if needle not in s:
             problems.append(f"{slug}: missing {what}")
     if 'class="pager"' in s or "<!-- pager -->" in s:

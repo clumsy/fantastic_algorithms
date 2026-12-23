@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Horn-SAT, satisfiability for formulas whose
+<p>A detective has a few facts and a list of rules: if it rained and
+nobody mopped, the floor is wet. She applies every rule that fits, adds
+what follows to her facts, and goes on until nothing new comes out.
+Whatever she has then is certain, and nothing else is.</p>
+<p>That is Horn-SAT, satisfiability for formulas whose
 clauses each contain at most one positive literal. Such a clause reads
 as a rule, "if $a$ and $b$ and $c$, then $h$", or as a constraint "not
 all of $a$, $b$, $c$". General satisfiability is NP-complete, but Horn

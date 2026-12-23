@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the histogram method, a way to turn questions
-about rectangles in a $0/1$ grid into questions about one row at a time.
-How large is the largest all-ones rectangle? The largest square? How
+<p>You have the plan of a hall on squared paper, and some of the squares
+are taken by pillars. Where does the largest rectangular carpet fit? Even
+a small hall has thousands of rectangles to try.</p>
+<p>The histogram method looks at one row at a time instead. It works for
+several questions about rectangles in a $0/1$ grid. How large is the largest all-ones rectangle? The largest square? How
 many all-ones rectangles are there? Trying every rectangle costs
 $O(R^2 C^2)$ for $R$ rows and $C$ columns, more if each is checked
 cell by cell. Sweep the rows instead, keep for every column the number of
@@ -83,6 +76,10 @@ $h[c]$, and every start at or before $p$ has the same minimum as it does
 for $p$. So $\text{cnt}[c] = \text{cnt}[p] + h[c] \cdot (c - p)$, and the
 stack finds $p$. Summing $\text{cnt}$ over all columns and all rows
 counts every all-ones rectangle once, by its bottom-right corner.</p>
+<p>Take bars of height $2$, $1$ and $3$. The first gives $2$ rectangles.
+The second has no lower bar to its left, so it gives $1 \cdot 2 = 2$. For
+the third, the nearest lower bar is the second, so it gives
+$2 + 3 \cdot 1 = 5$. That makes nine, and none of them had to be drawn.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">histogram_method</span>(grid) {
@@ -244,6 +241,15 @@ function hmGrowth() {
 hmRandom(); hmGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Stand on a row and look up. How many ones are above you? That's a row of bars.</p>
+<details class="recall"><summary>The bars of a row are $3, 1, 4$, and the next row of the grid is $1, 0, 1$. What are the new bars?</summary>
+<p>$4, 0, 5$. A one makes the bar grow by one, and a zero knocks it down.</p></details>
+<details class="recall"><summary>Why is every rectangle of ones found?</summary>
+<p>It has a bottom edge in some row. When that row's turn comes, the rectangle fits under the bars there.</p></details>
+<details class="recall"><summary>A popped bar has height $5$ and could be $3$ wide. What is the largest square under it?</summary>
+<p>$3 \times 3$. The shorter of the two sides decides.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

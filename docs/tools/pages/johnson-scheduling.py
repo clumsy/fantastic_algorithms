@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Johnson's rule for scheduling jobs on two machines
+<p>You have five loads of laundry, one washing machine and one dryer.
+Whatever the order, the washing machine runs without a break. But the
+dryer stands idle whenever nothing has been washed for it yet. In which
+order are you done first?</p>
+<p>Johnson's rule answers this for any jobs on two machines
 in sequence. Every job goes first through machine $A$, taking $a_i$, then
 through machine $B$, taking $b_i$, and both machines process the jobs in
 the same order. Which order finishes everything soonest? Trying all
@@ -19,7 +23,12 @@ to finish with".</p>
 <p>Machine $A$ never waits: it runs the jobs back to back and is done
 after $\sum a_i$. Machine $B$ waits at the start, until the first job
 leaves $A$, and whenever it catches up with $A$. The order decides those
-waits. A job that is quick on $A$ and long on $B$ is good to start with:
+waits.</p>
+<p>Take two jobs, one with $4$ hours on $A$ and $1$ on $B$, the other with
+$1$ on $A$ and $4$ on $B$. In that order, $B$ waits until hour $4$ and is
+done at hour $9$. The other way round it starts at hour $1$ and is done at
+hour $6$.</p>
+<p>A job that is quick on $A$ and long on $B$ is good to start with:
 $B$ gets work soon and has a backlog. A job that is long on $A$ and quick
 on $B$ is good to end with: once $A$ is done, $B$ has little left. Johnson's
 rule makes this precise: among all jobs, find the smallest time on either
@@ -35,8 +44,11 @@ between when $A$ starts $i$ and when $B$ finishes the pair depends only
 on the pair and on when $B$ became free, and swapping them never makes it
 later: the pair ends at the later of $a_i + a_j + b_j$, $a_i + b_i + b_j$
 and the time $B$ was free plus $b_i + b_j$, and the swap replaces the first
-two by $a_j + a_i + b_i$ and $a_j + b_j + b_i$, whose maximum is not
-larger exactly under that condition. Swapping such pairs one by one, like
+two by $a_j + a_i + b_i$ and $a_j + b_j + b_i$.</p>
+<p>Compare the two maxima. Each is the sum of all four times with one of
+them left out, and the maximum leaves out the smaller. Before the swap that
+is $\min(a_j, b_i)$, afterwards $\min(a_i, b_j)$. The second is larger, so
+more is left out and the pair ends no later. Swapping such pairs one by one, like
 bubble sort, reaches Johnson's order without ever getting worse, so it is
 optimal. The tests compare it with every order for up to $7$ jobs; on
 random instances the order the jobs were given in was up to $60\%$

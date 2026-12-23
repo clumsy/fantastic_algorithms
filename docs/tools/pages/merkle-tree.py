@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You download a file in a million pieces from strangers. How do you check
+each piece as it arrives? A list of a million hashes would be $32$ MB. With a
+Merkle tree you need to trust just one hash of $32$ bytes, and each piece
+comes with $20$ more to prove that it belongs.</p>
 <p>This post describes Merkle trees: hash the items of a list, hash the
 hashes in pairs, and so on up to a single root hash that commits to the
 whole list. Anyone holding the root can then check that an item is in
@@ -13,7 +17,8 @@ identify trees of files, how Bitcoin blocks commit to their
 transactions, how BitTorrent and IPFS check downloaded pieces, how
 databases such as Cassandra and Amazon's Dynamo find differences
 between replicas, and, in Certificate Transparency, how every browser can verify
-that a certificate was publicly logged. I like them because a single
+that a certificate was publicly logged.</p>
+<p>I like them because a single
 hash, $32$ bytes, ends up vouching for any one item of an unbounded list
 at a cost of only $\log n$.</p>
 
@@ -25,7 +30,8 @@ $\text{leaf}(d) = H(\texttt{0x00} \,\|\, d)$ and
 $\text{node}(l, r) = H(\texttt{0x01} \,\|\, l \,\|\, r)$, with $H$ the
 <a href="../sha-256/index.html">SHA-256</a> hash; without the prefixes, an
 inner node's two child hashes could be presented as a $64$-byte leaf,
-giving a second list with the same root. A list of $n$ items is split at
+giving a second list with the same root.</p>
+<p>A list of $n$ items is split at
 $k$, the largest power of $2$ below $n$, rather than padded to a power of
 $2$, so every size has exactly one tree and no item is duplicated:</p>
 <img src="img/tree.svg" alt="a Merkle tree of seven leaves d0 to d6, split into the first four and the last three, the last three into two and one; the path from d4 to the root is red, and the three sibling hashes d5, d6 and the root of the first four leaves, which form the proof, are blue" style="display: block; width: 92%; margin: 2em auto;"/>
@@ -35,7 +41,8 @@ $2$, so every size has exactly one tree and no item is duplicated:</p>
 along its path to the root, here $d_5$, $d_6$ and the root of
 $d_0, \dots, d_3$. The verifier hashes $d_4$, combines it with each
 sibling in turn, on the left or the right as the index and tree size
-dictate, and compares the result with the root it trusts. Forging a
+dictate, and compares the result with the root it trusts.</p>
+<p>Forging a
 proof for a different item would mean finding a SHA-256 collision. The
 proof has at most $\lceil \log_2 n \rceil$ hashes: $17$ for $100{,}000$
 leaves, $544$ bytes.</p>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,10 +24,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the spigot algorithm of Rabinowitz and Wagon,
-which produces the decimal digits of $\pi$ one at a time, left to
-right, using only small integers: no big-number library and no
-floating point. It needs an array of about $\frac{10}{3} n$ integers for
+<p>The digits of $\pi$ look like noise. Written in a different number
+system, though, $\pi$ is $2.2222\ldots$, twos for ever. Computing its
+decimal digits is then only a matter of changing the base.</p>
+<p>That is what the spigot algorithm of Rabinowitz and Wagon does. It
+produces the digits one at a time, left to right, using only small
+integers: no big-number library and no floating point. It needs an array of about $\frac{10}{3} n$ integers for
 $n$ digits. I'm fond of it because it treats $\pi$ as a number written
 in a strange mixed-radix base where its digits are all $2$, and simply
 converts that to base ten.</p>
@@ -45,7 +38,13 @@ converts that to base ten.</p>
 <p data-cue="0">Write pi in an unusual number system in which every digit of pi is 2, and each place is worth a different fraction of the place before it. Converting to decimal then works like any change of base: multiply every digit by ten, carry from right to left, and the digit that falls out on the left is the next decimal digit of pi.</p>
 
 <h3 id="a-strange-base">A Strange Base</h3>
-<p>From a series for $\pi$ one gets the nested form</p>
+<p>One of the series for $\pi$ is</p>
+<p>$$
+\frac{\pi}{2} = 1 + \frac{1}{3} + \frac{1 \cdot 2}{3 \cdot 5} + \frac{1 \cdot 2 \cdot 3}{3 \cdot 5 \cdot 7} + \cdots
+$$</p>
+<p>Each term is the one before it times $\frac{1}{3}$, then
+$\frac{2}{5}$, then $\frac{3}{7}$, and so on. Double everything, and
+take each of these factors out of all the terms that contain it:</p>
 <p>$$
 \pi = 2 + \frac{1}{3}\left(2 + \frac{2}{5}\left(2 + \frac{3}{7}\left(2 + \frac{4}{9}\left(2 + \cdots\right)\right)\right)\right)
 $$</p>
@@ -57,7 +56,11 @@ written $2.2222\ldots$:</p>
 
 <h3 id="converting-to-decimal">Converting to Decimal</h3>
 <p data-cue="1">To get the first decimal digit of a number in any base, multiply it
-by $10$ and take the integer part. Multiplying the array by $10$ is
+by $10$ and take the integer part. For $\frac{3}{8}$, ten times is
+$\frac{30}{8}$, which is $3$ with $\frac{6}{8}$ left. Ten times that is
+$7$ with $\frac{4}{8}$ left, and ten times that is $5$. So
+$\frac{3}{8} = 0.375$.</p>
+<p>The array works the same way. Multiplying the array by $10$ is
 done digit by digit from the right: each position holds $10 \cdot a_i$
 plus the carry from its right neighbour, keeps the remainder <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> its
 own denominator $2i + 1$, and passes the quotient, times $i$, to its
@@ -169,6 +172,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">In the right base $\pi$ is all twos. The rest is changing the base.</p>
+<details class="recall"><summary>How do you get the next decimal digit of a fraction, whatever base it is written in?</summary>
+<p>Multiply it by ten. The whole part is the digit, and what is left over holds all the digits after it.</p></details>
+<details class="recall"><summary>Why is a digit held back before it is printed?</summary>
+<p>The next one can come out as $10$. Then the digit before it goes up by one, and any nines in between turn into zeros.</p></details>
+<details class="recall"><summary>Why does each decimal digit need about $3.3$ positions of the array?</summary>
+<p>Each position is worth about half of the one to its left, so it adds about one bit. A decimal digit is worth $\log_2 10 \approx 3.3$ bits.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

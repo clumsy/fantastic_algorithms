@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the monotonic queue, which gives the maximum (or
+<p>A club keeps every player for five seasons. One day somebody joins who
+is younger than you and at least as good. You will never be the best in
+the club again, because that player leaves after you do.</p>
+<p>The monotonic queue forgets you on the spot. It gives the maximum (or
 minimum) of a sliding window in $O(1)$ amortised time per step. Scanning
 each window costs $O(k)$ for a window of $k$ values, $O(nk)$ over an
 array of $n$; a heap brings that to $O(n \log k)$; the monotonic queue
@@ -28,6 +31,11 @@ costs $O(n)$, even though one arrival can pop many values. Here the
 window ends at index 7:</p>
 <img src="img/window.svg" alt="twelve bars; a window of five over indices 3 to 7; the bars 9, 6, 5, 1 at indices 3, 5, 6, 7 are in the queue, decreasing, and 3 at index 4 was removed when 6 arrived" style="display: block; width: 60%; margin: 2em auto;"/>
 
+<p>In the figure, $9$ is at the head of the queue. The $3$ lined up behind
+it and was thrown out when $6$ came. Then $5$ and $1$ lined up. At the
+next step the $9$ is too old and leaves, and the $6$ takes over, unless
+the newcomer is larger.</p>
+
 <h3 id="in-a-dynamic-program">In a Dynamic Program</h3>
 <p>Many DPs have the form $dp[i] = f(i) + \max_{i - k \le j < i} dp[j]$:
 the best of the last $k$ states. Take a subsequence of an array where
@@ -42,12 +50,13 @@ reach.</p>
 
 <h3 id="any-associative-operation">Any Associative Operation: Two Stacks</h3>
 <p>The deque relies on values that can never matter again, which only happens for the minimum and the
-maximum. The greatest common divisor of a window has no such values: every number can still change the answer.
-A queue built from two stacks handles any associative operation, such as gcd, sums modulo $m$ or products of
+maximum. The greatest common divisor of a window has no such values: every number can still change the answer.</p>
+<p>A queue built from two stacks handles any associative operation, such as gcd, sums modulo $m$ or products of
 matrices. New values go on the <em>back</em> stack, and each entry also stores the operation applied to itself
 and everything below it. Values leave from the <em>front</em> stack, whose entries store the operation over
 themselves and everything above them, towards the back of the queue. The answer for the whole queue combines
-the two tops. When the front stack runs out, the back stack is moved onto it in one go, recomputing the stored
+the two tops.</p>
+<p>When the front stack runs out, the back stack is moved onto it in one go, recomputing the stored
 values on the way, so each value moves once and every operation costs $O(1)$ amortised. For
 $12, 18, 24, 9, 27, 36$ with windows of $3$, the gcds are $6, 3, 3, 9$. The demo's code checked gcd, minimum
 and an order-sensitive concatenation against brute force on $1{,}000$ random arrays.</p>

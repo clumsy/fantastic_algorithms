@@ -2,19 +2,30 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A city wants to build three fire stations. Put them anywhere to begin with. Every
+house belongs to the nearest station. Now move each station to the middle of its
+houses. Some houses are then nearer to another one, so do it again. After a few
+rounds nothing moves any more. Whether the places are good depends on where you
+began.</p>
 <p>This post describes $k$-means clustering: Lloyd's algorithm, which finds $k$ centres that locally minimise the sum of squared
 distances from every point to its nearest centre, and $k$-means++, the seeding of Arthur and Vassilvitskii (2007) that makes it
-reliable. $k$-means is the default first step for grouping data: customer segments, colour palettes that reduce an image to $k$
+reliable.</p>
+<p>$k$-means is the default first step for grouping data: customer segments, colour palettes that reduce an image to $k$
 colours, the codebooks of vector quantisation, and the coarse cells that approximate nearest-neighbour indexes use to search
 billions of embeddings. Lloyd's algorithm is a few lines and fast, but it only finds a local minimum, and a bad start can leave it
-far from the best. I like $k$-means++ because a one-line change to how the first centres are drawn turns "usually fine" into a
+far from the best.</p>
+<p>I like $k$-means++ because a one-line change to how the first centres are drawn turns "usually fine" into a
 proven guarantee.</p>
 
 <h3 id="lloyds-algorithm">Lloyd's Algorithm</h3>
 <p>Start with $k$ centres. Assign every point to its nearest centre, then move every centre to the mean of the points assigned to it,
 and repeat until the assignment stops changing. Both steps lower the cost
 $\sum_i \min_j |x_i - c_j|^2$: reassigning a point to a nearer centre lowers its term, and the mean is the point that minimises
-the sum of squared distances to a set. There are finitely many assignments, so it stops, usually within a few dozen rounds; each
+the sum of squared distances to a set.</p>
+<p>Take the points $1, 2, 9, 10$ and start with the centres $1$ and $2$. Then $2$, $9$ and $10$ go to the second one, which
+moves to $7$. Now $2$ is closer to the first, so the groups are $1, 2$ and $9, 10$, with centres $1.5$ and $9.5$, and
+nothing changes any more.</p>
+<p>There are finitely many assignments, so it stops, usually within a few dozen rounds; each
 round costs $O(nkd)$ for $n$ points in $d$ dimensions.</p>
 <p>What it stops at is a local minimum. With two starting centres in one well-separated group and none in another, it can never
 move one across, because every point of the empty group is closer to some other centre:</p>

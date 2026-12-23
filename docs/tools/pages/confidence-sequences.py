@@ -2,20 +2,27 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You are testing whether a coin is fair. After every ten flips you look at the result and stop as
+soon as it looks suspicious. The coin is fair, but in a run of $600$ flips you will accuse it wrongly
+about one time in three. It isn't the looking that is wrong. It is that you use a rule made for
+looking only once.</p>
 <p>This post describes confidence sequences: intervals for a mean that hold at every moment at once, so the data may
 be watched as they arrive and the experiment stopped whenever the answer looks clear. The usual $95\%$ interval is
 valid only at one sample size fixed in advance. Checking it every day of an A/B test and stopping at the first
-interval that excludes zero is a common mistake, and it makes false discoveries far more likely than $5\%$. Herbert
+interval that excludes zero is a common mistake, and it makes false discoveries far more likely than $5\%$.</p>
+<p>Herbert
 Robbins and Donald Darling studied such sequences in the 1960s; the version here, by Ian Waudby-Smith and Aaditya
 Ramdas in 2023, turns the interval into a betting game, and Jean Ville's inequality of 1939 bounds the chance that a
 fair game ever makes a gambler rich. Experimentation platforms use such "always valid" intervals so that analysts can
-look at results at any time. I like it because the proof that peeking is safe is the statement that nobody gets rich
+look at results at any time.</p>
+<p>I like it because the proof that peeking is safe is the statement that nobody gets rich
 betting against a fair coin.</p>
 
 <h3 id="peeking-breaks-fixed-intervals">Peeking Breaks Fixed Intervals</h3>
 <p>A fixed $95\%$ interval $\bar x_t \pm 1.96\, s / \sqrt t$ misses the true mean with probability $5\%$ at any one
 $t$. But the sample mean wanders, and over many $t$ the chance that it strays outside at least once creeps up towards
-certainty, slowly, as the law of the iterated logarithm says. In the demo's code, $150$ streams of $600$ values were
+certainty, slowly, as the law of the iterated logarithm says.</p>
+<p>In the demo's code, $150$ streams of $600$ values were
 checked every $10$ values: the fixed interval missed the true mean at some point in $54$ of them. Below, a single
 stream of $2{,}000$ fair coin flips: the fixed interval (red) first misses the true mean $0.5$ at flip $634$
 and misses it after $1{,}206$ of the flips, while the confidence sequence (blue) never does:</p>
@@ -31,9 +38,11 @@ negative reaches $1/\alpha$ at any time at all with probability at most $\alpha$
 $$P\big(K_t(m) \ge 1/\alpha \text{ for some } t\big) \le \alpha. \tag{2}$$
 So the set of $m$ whose gamblers are still below $1/\alpha$ is a confidence sequence: by (2) it excludes the true
 mean, at any time, with probability at most $\alpha$. A wrong $m$ is a game the gambler wins, so its wealth grows
-exponentially and $m$ drops out. Two gamblers per $m$, one betting high and one betting low, each with half the
+exponentially and $m$ drops out.</p>
+<p>Two gamblers per $m$, one betting high and one betting low, each with half the
 money, catch errors on both sides. The bet size here is chosen from the past values, smaller when they vary more,
-and is capped at half of what the gambler could lose. In the demo's code the $95\%$ sequence missed the true mean at
+and is capped at half of what the gambler could lose.</p>
+<p>In the demo's code the $95\%$ sequence missed the true mean at
 some point in $0$ of the $150$ streams, while being about $2.03$ times as wide as the fixed interval at the end: the
 price of being allowed to look.</p>
 

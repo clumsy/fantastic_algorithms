@@ -14,16 +14,7 @@
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
     <script src="../player.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -35,11 +26,14 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Z-algorithm, which computes, for every
-position of a string, how far the string starting there agrees with
-the string's own beginning. It takes linear time, and with one
-separator character it becomes a pattern search that finds every
-occurrence. It does the same job as KMP, but I find it much easier to
+<p>If you know that a stretch of a string is a copy of its beginning,
+you already know a lot about that stretch: whatever you found out at
+the beginning holds in the copy too. The Z-algorithm uses this to
+never compare the same characters twice.</p>
+<p>It computes, for every position of a string, how far the string
+starting there agrees with the string's own beginning. It takes linear
+time, and with one separator character it becomes a pattern search
+that finds every occurrence. It does the same job as KMP, but I find it much easier to
 reconstruct from memory: it keeps one window and reuses what's
 inside it.</p>
 
@@ -78,6 +72,12 @@ without comparing anything, and direct comparison starts at offset
 $4$, finding one more match ($s[4] = s[17] =$ a) before $s[5] \neq
 s[18]$. $Z[13] = 5$, and since $13 + 5 > 17$, the Z-box becomes
 $[13, 18)$.</p>
+<p>So every position is one of three cases:</p>
+<ul>
+<li><b>Outside the box.</b> Nothing is known. Compare from the start.</li>
+<li><b>Inside, and the mirror's match stops before the edge.</b> The mismatch was copied along with everything else, so $Z[i] = Z[i - l]$.</li>
+<li><b>Inside, and the mirror's match reaches the edge.</b> Everything up to $r$ matches. Go on comparing from $r$.</li>
+</ul>
 
 <h3 id="why-its-linear">Why It's Linear</h3>
 <p>Each position does a constant amount of work plus its explicit
@@ -242,6 +242,15 @@ setup();
 search();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Inside the box, copy the mirror. At its edge, start comparing.</p>
+<details class="recall"><summary>Position $i$ has $5$ characters left in the box, and its mirror has $Z[i - l] = 2$. What is $Z[i]$?</summary>
+<p>Exactly $2$. The mirror's match stopped after two characters, and the character that stopped it lies inside the box, so it was copied here too.</p></details>
+<details class="recall"><summary>There is a loop inside a loop. Why is the running time still linear?</summary>
+<p>Every successful comparison moves the right edge $r$ forward, and $r$ never moves back or passes $n$. Every position also has at most one failed comparison. That makes at most $2n$.</p></details>
+<details class="recall"><summary>What does the separator do in the pattern search?</summary>
+<p>It stops every match at the length of the pattern, because it occurs in neither string. So $Z[i] = m$ means the pattern occurs there, and no value can be larger.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

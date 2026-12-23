@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes how to find the weak points of an undirected
-graph in one depth-first search: the <em>bridges</em>, edges whose
+<p>Which road cuts a village off when it is closed? Which router splits
+the network when it fails? You could take each one away in turn and see
+what happens. But a single walk through the graph finds them all.</p>
+<p>One depth-first search of an undirected graph gives three things:
+the <em>bridges</em>, edges whose
 removal disconnects the graph, the <em>articulation points</em> (cut
 vertices), vertices whose removal does, and the <em>biconnected
 components</em>, the pieces in which no single vertex is critical.
@@ -75,6 +69,10 @@ children.</li>
 $\text{low}(v) \geq \text{disc}(p)$ the edges down to $(p, v)$ form one
 <b>biconnected component</b>.</li>
 </ul>
+<p>Why $>$ for a bridge, but $\geq$ for a cut vertex? Suppose $v$'s
+subtree can climb back to $p$ itself and no higher. Close the road
+$(p, v)$, and there is still another way to $p$. Take $p$ away, and both
+ways are gone.</p>
 <p>Parallel edges need care: a second edge between the same two
 vertices makes a cycle, so the search skips only the very edge it
 arrived by, not every edge to the parent. The demo's code keeps an
@@ -228,6 +226,15 @@ function bcRun() {
 bcRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">If what is below can't climb past you, you hold the graph together.</p>
+<details class="recall"><summary>Is every end of a bridge a cut vertex?</summary>
+<p>No. If an end has no other edges, nothing is separated when it goes. In the figure a bridge joins $1$ and $9$: $1$ is a cut vertex, and $9$ is not.</p></details>
+<details class="recall"><summary>Why does the root of the search need a rule of its own?</summary>
+<p>Nothing lies above it, so the test for the others would always say yes. What counts is how many children it has: in a depth-first search, no edge joins the subtrees of two of them.</p></details>
+<details class="recall"><summary>Two vertices are joined by two parallel edges. Is either of them a bridge?</summary>
+<p>No. Take one away and the other still joins them. That's why the search skips only the edge it came by, and not every edge to its parent.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

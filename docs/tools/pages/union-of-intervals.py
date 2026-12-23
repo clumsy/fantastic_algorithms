@@ -2,16 +2,25 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>How many visitors were in the museum at the busiest moment? You don't need to look at
+any single one of them. Stand at the door with a counter, add one when somebody comes in
+and take one off when somebody leaves. The highest number is the answer. And whenever the
+counter shows zero, nobody was there.</p>
 <p>This post describes a handful of questions about intervals on a line that one sweep answers: the total length covered by their union, the
-merged list of non-overlapping pieces, the largest number of intervals that share a point, and the fewest points that hit every interval. Booking
+merged list of non-overlapping pieces, the largest number of intervals that share a point, and the fewest points that hit every interval.</p>
+<p>Booking
 systems ask how many rooms a day's meetings need, calendars merge busy times, genome tools merge overlapping reads, and logs add up the time a server
-was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> is the same sweep one dimension up. I like these because the same few lines, a sort and a
+was down. Klee asked in 1977 how fast the union's length can be computed; the answer, $O(n \log n)$ by sorting, is optimal (Fredman and Weide, 1978), and <a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> is the same sweep one dimension up.</p>
+<p>I like these because the same few lines, a sort and a
 counter, solve every one of them.</p>
 
 <h3 id="one-sweep">One Sweep</h3>
 <p>Turn every interval $[l, r]$ into two events, $+1$ at $l$ and $-1$ at $r$, and sort them by position, with starts before ends at equal positions so
 that intervals that touch count as overlapping. Sweeping through them keeps a count of the intervals covering the current position. The union is the set
-of positions where the count is positive: each time the count rises from $0$ a piece starts, and each time it falls back to $0$ the piece ends, which gives
+of positions where the count is positive.</p>
+<p>Take $[1, 4]$, $[2, 6]$ and $[8, 9]$. The count goes $1$ at $1$, $2$ at $2$, $1$ at $4$, $0$ at $6$, then $1$ at $8$
+and $0$ at $9$. So the union is $[1, 6]$ and $[8, 9]$, of length $6$, and at most two overlap.</p>
+<p>Each time the count rises from $0$ a piece starts, and each time it falls back to $0$ the piece ends, which gives
 both the merged pieces and, summed, the length. The largest value of the count is the largest number of intervals that overlap, the number of meeting rooms
 needed:</p>
 <img src="img/sweep.svg" alt="seven intervals above a line, and below them the count of intervals covering each position, a step function rising at left ends and falling at right ends; the three stretches where it is positive form the union, of total length 15, and its maximum, 3, is marked" style="display: block; width: 85%; margin: 2em auto;"/>

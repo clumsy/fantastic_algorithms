@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,10 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Tarjan's algorithm for the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A directed graph is strongly connected when every vertex can reach every other along directed edges.">strongly connected</span>
-components of a directed graph: the maximal groups of vertices in which
-every vertex can reach every other. It finds all of them in one
-depth-first search, in $O(V + E)$ time, and outputs them in reverse
+<p>In a town of one-way streets, being able to drive somewhere doesn't
+mean you can drive back. Which places form a group in which you can
+always do both? In a directed graph these groups are the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A directed graph is strongly connected when every vertex can reach every other along directed edges.">strongly
+connected</span> components: the maximal groups of vertices in which every
+vertex can reach every other.</p>
+<p>Tarjan's algorithm finds all of them in one depth-first search, in $O(V + E)$ time, and outputs them in reverse
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An order of the vertices of a directed acyclic graph in which every edge goes from an earlier vertex to a later one.">topological order</span> of the component graph as a by-product. Compilers
 use it on call graphs and data-flow graphs, and 2-SAT solvers use it to
 decide satisfiability. I'm fond of it because one integer per vertex,
@@ -51,7 +44,10 @@ the <em>low-link</em>, is enough to see where each component ends.</p>
 are first visited; that is the vertex's <em>index</em>. Push each
 vertex on a stack when it is visited. A vertex's <em>low-link</em> is
 the smallest index it can reach through its DFS subtree plus one edge
-back to a vertex that is still on the stack. Here is a graph of $8$
+back to a vertex that is still on the stack.</p>
+<p>Picture the search as a climb down into a cave of one-way passages.
+The low-link says how far back up you can get from a vertex by going
+on, since you can't turn round. Here is a graph of $8$
 vertices with each vertex labelled index/low, searching from $a$.
 Solid edges are DFS tree edges, dashed ones are the rest:</p>
 <img src="img/graph.svg" alt="a directed graph with three strongly connected components, labelled with index and low-link" style="display: block; width: 60%; margin: 2em auto;"/>
@@ -273,6 +269,15 @@ function sccRun() {
 sccRun();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">If you can't get back above yourself, you are the entrance of a component.</p>
+<details class="recall"><summary>Why is an edge to a vertex that has left the stack ignored?</summary>
+<p>That vertex's component is already complete. If it could reach back to the current vertex, it would still be on the stack. The edge leads out for good.</p></details>
+<details class="recall"><summary>The search finishes $v$ with $\text{low}(v) = \text{index}(v)$. What does that tell you?</summary>
+<p>Nothing found after $v$ gets back above it. So $v$ was the first vertex of its component to be visited, and the component is $v$ and everything above it on the stack.</p></details>
+<details class="recall"><summary>Which component comes out first?</summary>
+<p>One with no edges leading to other components. Everything a component can reach is finished before the component itself, so they come out in reverse topological order.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

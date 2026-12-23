@@ -2,13 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>How would you describe a hill to somebody? You could give the height at
+every metre. Or you say "a gentle slope, with a small wave on it". Three
+numbers instead of a thousand, and almost everything has been said. JPEG
+describes a photo in this way, square by square.</p>
 <p>This post describes the discrete cosine transform (DCT), the transform inside JPEG images, MP3 and AAC audio, and
 the H.26x video codecs. It writes a signal of $N$ samples as a sum of $N$ cosines,
 $$X_k = \sum_{j=0}^{N-1} x_j \cos\frac{\pi k (2j + 1)}{2N},$$
 and for the smooth signals of photographs and sound, almost all of the energy lands in a few low-frequency
-coefficients. A codec keeps those, rounds the rest coarsely or drops them, and the eye or ear hardly notices. Nasir
+coefficients. A codec keeps those, rounds the rest coarsely or drops them, and the eye or ear hardly notices.</p>
+<p>Nasir
 Ahmed, T. Natarajan and K. R. Rao introduced it in 1974; it is computed with one transform of the same length by
-<a href="../fft/index.html">Fast Fourier Transform</a>. I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
+<a href="../fft/index.html">Fast Fourier Transform</a>.</p>
+<p>I like it because a small change in what the transform assumes happens beyond the ends of the signal makes
 it far better at compression than the Fourier transform it is built from.</p>
 
 <h3 id="what-happens-at-the-edges">What Happens at the Edges</h3>
@@ -35,7 +41,8 @@ for lengths up to $256$.</p>
 <p>JPEG cuts an image into $8 \times 8$ blocks and applies the DCT to the rows of each block and then to its columns. Each of
 the $64$ coefficients is divided by an entry of a quantisation table and rounded; the table divides high frequencies by
 larger numbers, because the eye is less sensitive to fine detail, and a quality setting scales the whole table. Most
-coefficients round to zero and the rest are entropy coded. On a $64 \times 64$ test image, quality $10$ kept $153$ of
+coefficients round to zero and the rest are entropy coded.</p>
+<p>On a $64 \times 64$ test image, quality $10$ kept $153$ of
 $4{,}096$ coefficients with a peak signal-to-noise ratio of $32.6$ dB, quality $50$ kept $390$ at $39.0$ dB, and quality $90$ kept
 $782$ at $44.6$ dB. Blocking, the visible seams between blocks at low quality, is the price of coding each block separately;
 MP3 and AAC avoid it with the modified DCT, whose windows overlap.</p>

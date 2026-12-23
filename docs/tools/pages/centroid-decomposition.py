@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes centroid decomposition, a divide and conquer
+<p>In a region where every two towns are joined by exactly one route, how
+many pairs of towns lie within an hour of each other? With a hundred
+thousand towns there are five billion pairs. The way out is to cut the map
+at a well-chosen town, count the pairs whose route passes through it, and
+do the same with the pieces.</p>
+<p>This is centroid decomposition, a divide and conquer
 scheme for trees. It answers questions about <em>all</em> paths of a
 tree, such as how many pairs of vertices lie within distance $k$, and
 supports online queries like "how far is the nearest marked vertex from
@@ -23,6 +28,10 @@ then start at the root and step to a child whose subtree has more than
 $n/2$ vertices as long as there is one. Each step makes the part above
 smaller than $n/2$, so the walk stops at a vertex where every piece,
 below or above, is at most $n/2$.</p>
+<p>On a path of seven vertices, start at one end. The next subtree has $6$
+vertices, more than $3.5$, so step. Then $5$, step, then $4$, step. The
+next has only $3$, so stop: you are on the fourth vertex, the middle one.
+In a star the walk stops at the hub.</p>
 <p>The decomposition removes the centroid, decomposes each remaining
 piece recursively, and makes the centroids of the pieces children of the
 first one. The result is the <em>centroid tree</em>. Pieces at least halve

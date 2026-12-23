@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -33,9 +24,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Bresenham's line algorithm, which draws a straight
-line on a grid of pixels using only integer additions and comparisons.
-Jack Bresenham wrote it in 1962 to drive a pen plotter at IBM, and
+<p>Rule a line across graph paper and colour in the squares that should
+stand for it. A shallow line gets one square in every column, so the
+only question is when to go up a row. Bresenham's line algorithm answers
+it with integer additions and comparisons, and no fractions.</p>
+<p>Jack Bresenham wrote it in 1962 to drive a pen plotter at IBM, and
 variants of it still rasterise lines in graphics hardware and in every
 terminal-art program. I'm fond of it because it replaces the line
 equation with a single running error term that says, at each step,
@@ -57,7 +50,11 @@ subtract $d_x$. Doubling once more removes the half. The result needs
 no fractions at all.</p>
 <img src="img/line.svg" alt="the pixels chosen for a line from (0,0) to (11,4), with the error term in each" style="display: block; width: 70%; margin: 2em auto;"/>
 <p>Above, the line from $(0, 0)$ to $(11, 4)$, with the error term at
-each chosen pixel in blue. Every chosen pixel's centre is within half a
+each chosen pixel in blue. It starts at $0$ and grows by $4$. The second
+step makes it $8$, more than half of $11$, so the pixel moves up a row
+and the error becomes $8 - 11 = -3$. After eleven steps it is back at
+$0$, exactly on the endpoint.</p>
+<p>Every chosen pixel's centre is within half a
 pixel, vertically, of the true line (red): the demo's tests check this
 for $3{,}000$ random lines in all eight directions.</p>
 
@@ -170,6 +167,15 @@ function draw(kind) {
 draw('line');
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Save up the slope. Past half a pixel, step up and pay for a whole one.</p>
+<details class="recall"><summary>After a step up, why subtract $d_x$ from the error and not reset it to $0$?</summary>
+<p>The new pixel rarely lies exactly on the line. What is left over says how far off it is. Throw that away at every step up, and the line drifts from its target.</p></details>
+<details class="recall"><summary>The line runs from $(0, 0)$ to $(11, 4)$. Why does the error end at exactly $0$?</summary>
+<p>Eleven steps add $4$ each, and four steps up take away $11$ each: $44 - 44 = 0$. The last pixel is the endpoint itself.</p></details>
+<details class="recall"><summary>What changes for a steep line, with $d_y &gt; d_x$?</summary>
+<p>It needs more than one pixel per column, so the axes swap roles: walk along $y$ and decide when to step in $x$. The version with two comparisons covers both cases.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

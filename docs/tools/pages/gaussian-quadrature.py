@@ -2,19 +2,26 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Gaussian quadrature, a way to approximate an
+<p>You may measure a function at five places. From those five numbers you
+have to say how large the area under its curve is. Where do you measure?
+Evenly spaced points look like the obvious choice, and you can do far
+better.</p>
+<p>Gaussian quadrature chooses the places. It approximates an
 integral $\int_a^b f(x)\,dx$ by a weighted sum of $n$ values of $f$.
 The trapezoid rule and Simpson's rule sample $f$ at equally spaced
 points; Gauss lets the points move as well, and with $n$ points chosen
-well, integrates every polynomial of degree up to $2n - 1$ exactly. For
+well, integrates every polynomial of degree up to $2n - 1$ exactly.</p>
+<p>For
 smooth functions the error falls faster than any power of $n$: five
 evaluations of $e^x$ on $[0, 1]$ err by $6.5 \cdot 10^{-13}$, where
 Simpson's rule with five errs by $3.7 \cdot 10^{-5}$ and the trapezoid
 rule by $8.9 \cdot 10^{-3}$. When each evaluation of $f$ is a
 simulation or a solve of some equation, that difference is the whole
-budget. Finite element codes, physics and statistics libraries use it
+budget.</p>
+<p>Finite element codes, physics and statistics libraries use it
 for exactly that reason. Gauss published it in 1814; Jacobi explained it
-with orthogonal polynomials in 1826. I like it because the best places to
+with orthogonal polynomials in 1826.</p>
+<p>I like it because the best places to
 sample turn out to be the roots of a polynomial that nobody asked
 about.</p>
 
@@ -27,6 +34,12 @@ $2n$, the integral is positive while every sample is zero. Fixing the
 points in advance, as Newton-Cotes rules like Simpson's do, wastes half
 the freedom, and $n$ equally spaced points are only exact up to degree
 $n - 1$, or $n$ for odd $n$.</p>
+<p>With two points you can find the rule yourself. On $[-1, 1]$, put them
+at $-t$ and $t$ with weight $1$ each, so that the constant $1$ gives $2$.
+Then $x$ and $x^3$ cancel and give $0$, as they should. For $x^2$ the
+integral is $\frac23$ and the rule gives $2t^2$, so
+$t = 1/\sqrt3 \approx 0.577$. Two samples, and every cubic comes out
+exactly.</p>
 <p>On $[-1, 1]$ the right points are the roots of the Legendre
 polynomial $P_n$, the polynomial of degree $n$ that is orthogonal to
 every polynomial of lower degree: $\int_{-1}^1 P_n(x) q(x)\,dx = 0$
@@ -36,7 +49,8 @@ below $n$. The integral of $q P_n$ is zero by orthogonality, and the
 rule's sum for it is zero too, since $P_n$ vanishes at every point. What
 remains is $r$, and $n$ points with the right weights integrate a
 polynomial of degree below $n$ exactly, because such a polynomial is
-determined by its $n$ values. The weights come out as
+determined by its $n$ values.</p>
+<p>The weights come out as
 $w_i = 2 / \big((1 - x_i^2) P_n'(x_i)^2\big)$, all positive, and they
 add up to $2$, the length of the interval. For $n = 5$:</p>
 <img src="img/nodes.svg" alt="the Legendre polynomial P5 on [-1, 1] crossing zero five times; the crossings are the Gauss points, and stems below them show the weights 0.237, 0.479, 0.569, 0.479, 0.237" style="display: block; width: 60%; margin: 2em auto;"/>

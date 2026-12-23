@@ -24,7 +24,7 @@ const bg = () => getComputedStyle(document.body).backgroundColor;
 let R = [];
 function done() { if (window.__err) R.push('FAIL page error ' + window.__err); const d = document.createElement('pre'); d.id = '__out'; d.textContent = R.join('\n'); document.body.appendChild(d); }
 window.addEventListener('load', () => setTimeout(async () => { try { $1 } catch (e) { R.push('FAIL ' + e) } done(); }, 300));</script>" >> "$t"
-  "$CHROME" --headless=new --disable-gpu --user-data-dir="$profile" --window-size=1200,900 --virtual-time-budget=20000 --timeout=60000 --dump-dom "file://$PWD/$t" 2>/dev/null | python3 -c "
+  "$CHROME" --headless=new --disable-gpu ${UA:+"--user-agent=$UA"} --user-data-dir="$profile" --window-size=1200,900 --virtual-time-budget=20000 --timeout=60000 --dump-dom "file://$PWD/$t" 2>/dev/null | python3 -c "
 import sys, re, html
 m = re.search(r'<pre id=\"__out\">(.*?)</pre>', sys.stdin.read(), re.S)
 print(html.unescape(m.group(1)) if m else 'FAIL no output')"
@@ -80,10 +80,21 @@ second=$(run "
   const faces = await document.fonts.load(\"22px 'Charis SIL'\", 'Dijkstra');
   check([...document.querySelectorAll('.reader-bar select option')].some(o => o.value === 'charis' && o.textContent === 'Charis SIL'), 'Charis SIL is in the font menu');
   check(faces.length >= 1 && document.fonts.check(\"22px 'Charis SIL'\", 'Dijkstra'), 'Charis SIL loads from Google Fonts for readers without Iowan Old Style');
+  check(getComputedStyle(document.documentElement).colorScheme.includes('only'), 'the page opts out of the browser recolouring it (auto dark mode)');
+  await MathJax.startup.promise;
+  check(MathJax.startup.document.outputJax.name === 'CHTML', 'maths is drawn with web fonts outside Windows');
   localStorage.clear();
 ")
-printf '%s\n%s\n' "$first" "$second"
-n=$(printf '%s\n%s\n' "$first" "$second" | grep -c '^ok' || true)
-bad=$(printf '%s\n%s\n' "$first" "$second" | grep -c 'FAIL' || true)
+UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
+third=$(run "
+  await MathJax.startup.promise;
+  check(MathJax.startup.document.outputJax.name === 'SVG', 'maths is drawn as SVG on Windows');
+  const italic = document.querySelector('article p mjx-container:not([display]) [data-mml-node=mi] use');
+  check(italic && getComputedStyle(italic).strokeWidth.startsWith('35'), 'variables are bold there too');
+")
+all=$(printf '%s\n%s\n%s\n' "$first" "$second" "$third")
+printf '%s\n' "$all"
+n=$(printf '%s\n' "$all" | grep -c '^ok' || true)
+bad=$(printf '%s\n' "$all" | grep -c 'FAIL' || true)
 echo "reader colours: $n passed, $bad failed"
 [ "$bad" -eq 0 ]

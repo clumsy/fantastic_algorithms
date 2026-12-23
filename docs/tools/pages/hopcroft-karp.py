@@ -2,10 +2,13 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Hopcroft-Karp algorithm for maximum matching
-in a bipartite graph: pair up as many left vertices with right vertices
-as possible, using only edges of the graph. Assigning workers to jobs,
-students to schools and tasks to machines are all this problem. The
+<p>Five workers, five jobs, and each worker can do only some of them.
+Four are placed. Every job the fifth can do is taken. Are you stuck?
+Not if someone else can move over and make room.</p>
+<p>Finding such moves is the heart of maximum matching in a bipartite
+graph: pair up as many left vertices with right vertices as possible,
+using only edges of the graph. Students and schools, or tasks and
+machines, are the same problem. The
 simple method finds one augmenting path at a time, $O(VE)$ in total.
 Hopcroft and Karp find many shortest ones at once, which needs only
 $O(\sqrt{V})$ rounds, for $O(E\sqrt{V})$ overall. I'm fond of it because
@@ -24,7 +27,9 @@ edges, and $b$ and $5$ are still free (dashed circles). The only
 augmenting path left is $b, 1, a, 2, c, 5$ (red), with dashed edges
 outside the matching and solid ones inside:</p>
 <img src="img/phase1.svg" alt="a bipartite graph with a matching of size four and one augmenting path" style="display: block; width: 25%; margin: 2em auto;"/>
-<p>Flipping it gives a perfect matching:</p>
+<p>In words: $b$ takes job $1$ from $a$, $a$ takes job $2$ from $c$, and
+$c$ moves to job $5$, which was free. Flipping the path gives a perfect
+matching:</p>
 <img src="img/phase2.svg" alt="the perfect matching after flipping the path" style="display: block; width: 25%; margin: 2em auto;"/>
 
 <h3 id="phases">Phases</h3>
@@ -46,9 +51,12 @@ $a\,1$, $c\,2$, $d\,3$, $e\,4$ together. The second phase finds the
 length-$5$ path.</p>
 <p>After a phase, the shortest augmenting path is strictly longer than
 before. After $\sqrt{V}$ phases, every remaining augmenting path is
-longer than $\sqrt{V}$. Comparing with a maximum matching then shows
-that at most $\sqrt{V}$ augmenting paths remain, vertex-disjoint and
-long, so at most $\sqrt{V}$ more phases are needed. In practice the
+longer than $\sqrt{V}$.</p>
+<p>Now lay a maximum matching over the current one. Where they differ,
+there is one augmenting path for every pair still missing, and these
+paths share no vertices. Each uses more than $\sqrt{V}$ of the $V$
+vertices, so there are fewer than $\sqrt{V}$ of them, and at most that
+many more phases are needed. In practice the
 number of phases is far smaller. A random graph with $10^5$ vertices
 on each side and $3$ edges per left vertex needed $5$ phases, against
 the bound of $447$, and took $0.14$ seconds in Node.</p>

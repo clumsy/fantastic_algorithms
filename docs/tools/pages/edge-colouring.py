@@ -2,13 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes edge colouring: giving every edge of a graph a colour so that the edges at each vertex all
-differ. Each colour class is then a matching, a set of edges that can happen at the same time: matches of a tournament
+<p>Four teams all play each other, six matches in all. Every team has three, and three rounds are
+enough. With five teams everyone has four matches, but four rounds are not enough, because in
+every round one team sits out. You need five. Can it get any worse than one extra round?</p>
+<p>No, never. This is edge colouring: giving every edge of a graph a colour so that the edges at each vertex all
+differ.</p>
+<p>Each colour class is then a matching, a set of edges that can happen at the same time: matches of a tournament
 played in one round, transfers through a switch in one time slot, exams that share no student. A vertex of degree
 $\Delta$ needs $\Delta$ different colours, and Vadim Vizing proved in 1964 that $\Delta + 1$ always suffice. Deciding
 whether $\Delta$ is enough is NP-complete, as Ian Holyer showed in 1981 even for graphs with all degrees $3$, so
 $\Delta + 1$ is the practical target. Jayadev Misra and David Gries turned Vizing's proof into a simple algorithm in
-1992. I like it because a colouring that is one colour away from the lower bound comes from a fan and a two-colour
+1992.</p>
+<p>I like it because a colouring that is one colour away from the lower bound comes from a fan and a two-colour
 path.</p>
 
 <h3 id="delta-or-delta-plus-one">$\Delta$ or $\Delta + 1$</h3>
@@ -22,10 +27,12 @@ with three colours finds none, so it needs four:</p>
 <p>With $\Delta + 1$ colours every vertex has a free colour, since it has at most $\Delta$ edges. Colour the edges one
 at a time. For an uncoloured edge $(u, v)$, build a <em>fan</em> $v = f_0, f_1, \dots, f_k$ of neighbours of $u$:
 each $f_{i+1}$ is joined to $u$ by an edge whose colour is free at $f_i$, and the fan is extended while that is
-possible. Let $c$ be a colour free at $u$ and $d$ one free at $f_k$. Starting at $u$, follow the edges coloured $d$,
+possible.</p>
+<p>Let $c$ be a colour free at $u$ and $d$ one free at $f_k$. Starting at $u$, follow the edges coloured $d$,
 $c$, $d$, $c$, and so on, as far as they go, and swap $c$ and $d$ on that path, as in the Kempe chains of the
 four-colour problem. The colouring stays proper, and now $d$ is free at $u$. Misra and Gries show that after the swap
-some prefix $f_0, \dots, f_j$ is still a fan and $d$ is free at $f_j$. <em>Rotate</em> that prefix: give each edge
+some prefix $f_0, \dots, f_j$ is still a fan and $d$ is free at $f_j$.</p>
+<p><em>Rotate</em> that prefix: give each edge
 $(u, f_i)$ the colour of $(u, f_{i+1})$, which is free at $f_i$ by the fan property, for $i < j$, and colour
 $(u, f_j)$ with $d$. The edge $(u, v)$ is now coloured, and nothing else broke. Each step costs $O(n)$ for the fan and
 the path, so the whole is $O(nm)$ for $n$ vertices and $m$ edges.</p>

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,11 +25,14 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Welford's algorithm for computing the mean and
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span> of a stream in one pass, with constant memory, without the
-numerical collapse that ruins the textbook one-pass formula. It also
-covers the merge rule that lets partial results from different
-machines be combined exactly. I'm fond of it because the fix is a
+<p>Add a billion to each of $4, 7, 13, 16$. The <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span> is still
+$30$, because shifting numbers doesn't spread them out. The textbook
+one-pass formula, in double precision, says it is $-170.67$, and a
+variance can't even be negative.</p>
+<p>Welford's algorithm says $30$. It computes the mean and variance of
+a stream in one pass, with constant memory and without that collapse.
+This post also covers the merge rule that combines partial results
+from different machines exactly. I'm fond of it because the fix is a
 reordering of the same arithmetic, and the update has a neat
 symmetry: the old error times the new error.</p>
 
@@ -66,9 +60,13 @@ at all:</p>
 <p>With an offset of $10^8$ the naive formula gives $29.33$. At $10^9$
 it gives $-170.67$, a negative variance. At $10^{12}$ it gives $0$.
 The data are timestamps or prices, say, and the computation reports
-that they don't vary. Doubles carry about $16$ significant digits,
-and $\sum x_i^2$ spends twice as many digits as the data have before
-any useful ones are left.</p>
+that they don't vary.</p>
+<p>Where does $-170.67$ come from? With an offset of $10^9$ each square
+is about $10^{18}$ and their sum about $4 \cdot 10^{18}$. Doubles that
+large are $512$ apart, and the difference we want is $90$. It's like
+weighing a letter by weighing a lorry with and without it, on scales
+that show whole tonnes. The difference comes out as $-512$, one step of
+the scale, and dividing by $n - 1 = 3$ gives $-170.67$.</p>
 <p>Welford's result stays exactly $30$ up to an offset of $10^{15}$.
 At $10^{16}$ even the inputs can't be stored exactly in a double
 ($10^{16} + 13$ rounds to $10^{16} + 12$), so no method can
@@ -91,17 +89,37 @@ the distance from the old mean times the distance from the new mean.
 Every quantity is a deviation from the mean, so the arithmetic works
 at the scale of the spread, not the scale of the values.</p>
 <p>For $4, 7, 13, 16$:</p>
-<img src="img/steps.svg" alt="Welford's state after each of four values" style="display: block; width: 45%; margin: 2em auto;"/>
+<table class="steps">
+<thead><tr><th>$n$</th><th>$x$</th><th>$x - \bar{x}_{\text{old}}$</th><th>$\bar{x}_{\text{new}}$</th><th>$M_2$</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>4</td><td>4</td><td>4</td><td class="result">0</td></tr>
+<tr><td>2</td><td>7</td><td>3</td><td>5.5</td><td class="result">4.5</td></tr>
+<tr><td>3</td><td>13</td><td>7.5</td><td>8</td><td class="result">42</td></tr>
+<tr><td>4</td><td>16</td><td>8</td><td>10</td><td class="result">90</td></tr>
+</tbody>
+</table>
 <p>For instance, $13$ arrives when the mean is $5.5$, so $\delta =
 7.5$; the new mean is $8$, and $M_2$ grows by $7.5 \times 5 = 37.5$.
 At the end $M_2 = 90$ and $s^2 = 90 / 3 = 30$.</p>
 <p><b>Why the update is exact.</b> Adding $x$ changes $M_2$ in two
-ways: a new term for $x$, and a shift of every old term because the
-mean moved by $\delta / n$. Working through the sums, the combined
-change is $\frac{n-1}{n} \delta^2$, and since $x - \bar{x}_{\text{new}} =
-\frac{n-1}{n} \delta$, that equals $\delta \cdot (x -
-\bar{x}_{\text{new}})$. Nothing is approximated; the method only
-avoids forming large intermediate values.</p>
+ways.</p>
+<ul>
+<li><b>The old values are measured from a new mean.</b> It moved by $\delta / n$, so $x_i - \bar{x}_{\text{old}}$ becomes $x_i - \bar{x}_{\text{old}} - \delta / n$. Squaring that adds $(\delta / n)^2$ and a cross term $-2 (\delta / n)(x_i - \bar{x}_{\text{old}})$. Summed over the $n - 1$ old values the cross terms cancel, because distances from a mean add up to $0$. What remains is $(n - 1)(\delta / n)^2$.</li>
+<li><b>The new value adds its own square.</b> Its distance from the new mean is $x - \bar{x}_{\text{new}} = \delta - \delta / n = \frac{n-1}{n} \delta$.</li>
+</ul>
+<p>Add the two. Taking out the common factor $\frac{n-1}{n^2} \delta^2$
+leaves $1 + (n - 1) = n$, so</p>
+<p>$$
+\begin{aligned}
+\frac{n-1}{n^2} \delta^2 + \frac{(n-1)^2}{n^2} \delta^2
+&= \frac{n-1}{n} \delta^2 \\
+&= \delta \cdot (x - \bar{x}_{\text{new}})
+\end{aligned}
+$$</p>
+<p>When $13$ arrives, $n = 3$ and $\delta = 7.5$. The two old values add
+$2 \times 2.5^2 = 12.5$ and the new one adds $5^2 = 25$, which makes the
+$37.5$ from before. Nothing is approximated; the method only avoids
+forming large intermediate values.</p>
 
 <h3 id="merging">Merging</h3>
 <p>Chan, Golub and LeVeque gave the rule for combining two summaries
@@ -245,6 +263,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Old error times new error, and never a difference of two huge numbers.</p>
+<details class="recall"><summary>Why does the textbook formula fail on timestamps when it works on $4, 7, 13, 16$?</summary>
+<p>The squares of timestamps are so large that neighbouring doubles lie further apart than the variance itself. Subtracting two such sums leaves only rounding error.</p></details>
+<details class="recall"><summary>A new value equals the current mean exactly. What changes?</summary>
+<p>Only the count. $\delta = 0$, so the mean and $M_2$ stay as they are, and the variance $M_2 / (n - 1)$ shrinks a little.</p></details>
+<details class="recall"><summary>Two machines each hold half of the data. Why can't you just add their $M_2$ values?</summary>
+<p>Each one measures the spread around its own mean, and the gap between the means is missing. For $4, 7$ and $13, 16$ each half has $M_2 = 4.5$, and the gap adds the other $81$ of the $90$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

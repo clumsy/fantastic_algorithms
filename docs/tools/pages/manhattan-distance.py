@@ -2,12 +2,19 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>From the corner of $1$st Street and $1$st Avenue you want to get to $4$th
+Street and $5$th Avenue. You can't fly over the houses, so you walk three
+blocks one way and four the other, seven in all. Which two of a million
+corners are furthest apart? You don't have to compare them all. Four numbers
+are enough.</p>
 <p>This post describes three tricks for the Manhattan distance $|x_1 - x_2| + |y_1 - y_2|$, the distance
 along a street grid: the farthest pair of $n$ points in $O(n)$, a rotation by $45°$ that turns it into the
 Chebyshev distance $\max(|dx|, |dy|)$, and the minimum spanning tree of $n$ points under it in $O(n \log n)$,
-from at most $4n$ candidate edges instead of all $n(n-1)/2$. Manhattan distance measures travel along a
+from at most $4n$ candidate edges instead of all $n(n-1)/2$.</p>
+<p>Manhattan distance measures travel along a
 street grid and the length of wires on a chip, where wires run only horizontally and vertically. The
-spanning tree is the first step in approximating the rectilinear Steiner tree that routes a net of pins. I
+spanning tree is the first step in approximating the rectilinear Steiner tree that routes a net of pins.</p>
+<p>I
 like these because the absolute values, which look like they make everything harder, split into a handful
 of linear cases.</p>
 
@@ -15,7 +22,9 @@ of linear cases.</p>
 <p>For any numbers, $|a| + |b| = \max(a + b,\ a - b,\ -a + b,\ -a - b)$. So the Manhattan distance between $p$ and $q$
 is the largest of $\pm(s_p - s_q)$ and $\pm(t_p - t_q)$, where $s = x + y$ and $t = x - y$. The farthest pair
 is therefore the larger of two spreads: the largest $s$ minus the smallest $s$, and the same for $t$. Four
-passes, or one, over the points, instead of comparing every pair. The same identity works in $d$ dimensions
+passes, or one, over the points, instead of comparing every pair. For
+$(1, 1)$ and $(4, 5)$, $s$ goes from $2$ to $9$ and $t$ from $0$ to $-1$. The
+larger change is $7$, the distance. The same identity works in $d$ dimensions
 with $2^{d-1}$ sign patterns.</p>
 <p>It also says that the map $(x, y) \mapsto (x + y,\ x - y)$ turns Manhattan distance into Chebyshev
 distance: $|dx| + |dy| = \max(|ds|, |dt|)$. The points within distance $r$ of a centre, a diamond, become
@@ -34,7 +43,8 @@ neighbour in each octant can be needed: at most $8n$ edges, and $4n$ by symmetry
 its neighbour in one octant is the edge from that neighbour to $p$ in the opposite octant.</p>
 <img src="img/octants.svg" alt="a blue point with the plane around it split into eight octants by dashed lines along the axes and diagonals; a red edge goes to the nearest other point in each octant" style="display: block; width: 55%; margin: 2em auto;"/>
 <p>One sweep finds, for every point, its nearest neighbour in the octant between the positive $x$ axis
-and the diagonal $y = x$. Visit the points in increasing order of $x + y$.
+and the diagonal $y = x$.</p>
+<p>Visit the points in increasing order of $x + y$.
 For $i$ in that octant of $j$, both $dx$ and $dy$ are non-negative, so their distance is
 $(x_i + y_i) - (x_j + y_j)$, and the first point to arrive in $j$'s octant is its nearest one there. Keep, in a
 map ordered by $y$, the points still looking for that neighbour. Each new point $i$ is the nearest such neighbour of every waiting point $j$ that

@@ -2,19 +2,28 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>A shop earns money on some days and loses money on others. When was its
+best stretch? You could compare every first day with every last day, half a
+million pairs in $1{,}000$ days. Or you read through the book once, and
+whenever things have gone so badly that the profit since the start of the
+stretch is gone, you start a new one.</p>
 <p>This post describes the maximum subarray problem: in an array of numbers, some negative, find the
-contiguous stretch with the largest sum. Kadane's algorithm solves it in one pass with two variables. Ulf
+contiguous stretch with the largest sum. Kadane's algorithm solves it in one pass with two variables.</p>
+<p>Ulf
 Grenander posed the two-dimensional version in 1977, as the brightest rectangle of a digitised picture, and the
 one-dimensional problem became the running example of Jon Bentley's 1984 Programming Pearls column, which traced
 it from a cubic method through quadratic and $O(n \log n)$ ones to Kadane's linear scan. It answers the best period
 to have held a stock, given daily changes, the strongest stretch of a signal above its mean, and the highest-scoring
-local alignment in a sequence of scores. I like it because the obvious method looks at every pair of endpoints,
+local alignment in a sequence of scores.</p>
+<p>I like it because the obvious method looks at every pair of endpoints,
 and one line of reasoning about where a best run can start removes all but one of them.</p>
 
 <h3 id="kadanes-scan">Kadane's Scan</h3>
 <p>Let $r_i$ be the best sum of a subarray that ends exactly at position $i$. Such a subarray either is $a_i$ alone, or
 extends the best one ending at $i - 1$, so $r_i = a_i + \max(r_{i-1}, 0)$: a run that has gone negative is never worth
-keeping, and the scan restarts. The answer is the largest $r_i$. Remembering where the current run started gives
+keeping, and the scan restarts. The answer is the largest $r_i$.</p>
+<p>For $-2, 1, -3, 4, -1, 2, 1, -5, 4$ the values of $r_i$ are $-2, 1, -2, 4, 3, 5, 6, 1, 5$. The largest is
+$6$, from the run $4, -1, 2, 1$. Remembering where the current run started gives
 the range as well as the sum:</p>
 <img src="img/scan.svg" alt="an array of twelve values as bars above and below zero, with the best sum of a run ending at each position drawn as an orange line that restarts whenever it would begin below zero; the best run, from the third to the sixth value with sum 6, is shaded green" style="display: block; width: 85%; margin: 2em auto;"/>
 <p>The divide and conquer that Bentley's column described first splits the array in half. The best run lies in

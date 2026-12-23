@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,13 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the treap, a binary search tree that stays
-balanced, in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span>, by giving every key a random priority. It is
+<p>Insert keys into a plain binary search tree in random order, and it
+stays shallow. Insert them in sorted order, and it turns into a linked
+list. You can't choose the order in which keys arrive. But you can give
+the tree the shape it would have had if they had come in random
+order.</p>
+<p>That's a treap. It gives every key a random priority, and that keeps
+it balanced in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span>. It is
 a search tree on the keys and a heap on the priorities at the same
 time, and that combination makes its shape exactly that of a tree built
 by inserting the keys in random order. I'm fond of it because the
@@ -81,7 +77,9 @@ of the tree. Splitting the treap above at $6$:</p>
 <p>Both halves are still treaps: no node's priority changed, and each
 one's subtree only lost keys.</p>
 <p><b>merge</b>($a$, $b$) is the reverse, for treaps where every key in
-$a$ is smaller than every key in $b$. Whichever root has the higher
+$a$ is smaller than every key in $b$. It works like merging two sorted
+lists: compare the two in front, take the higher, and go on with the
+rest. Whichever root has the higher
 priority becomes the root; if it's $a$'s, merge $b$ into $a$'s right
 subtree, otherwise merge $a$ into $b$'s left subtree. Again one level
 per step.</p>
@@ -263,6 +261,15 @@ function render(msg) {
 render('the treap from the figures');
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Sorted from left to right by key, and from top to bottom by a random number.</p>
+<details class="recall"><summary>Keys arrive in sorted order. Why doesn't the treap turn into a list?</summary>
+<p>Its shape depends only on the keys and their priorities, not on the order of arrival. The priorities are random, so the tree looks as if the keys had come in random order.</p></details>
+<details class="recall"><summary>Why is there only one treap for given keys and priorities?</summary>
+<p>The highest priority has to be the root. That decides which keys go left and which go right, and the same argument then applies to each side.</p></details>
+<details class="recall"><summary>What does an AVL tree promise that a treap doesn't?</summary>
+<p>A height of $O(\log n)$ every time. A treap's height is logarithmic in expectation, so an unlucky draw of priorities can make it taller.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

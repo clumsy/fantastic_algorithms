@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,10 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes ropes, a way to store a long string as a binary
+<p>Type one letter at the start of a megabyte of text. An ordinary
+string moves a million letters over to make room for it. A rope moves
+none of them. It changes a few links.</p>
+<p>A rope stores a long string as a binary
 tree of short strings. Concatenation becomes $O(1)$ node creation, and
 inserting or deleting in the middle of a megabyte of text costs
 $O(\log n)$ instead of a copy of everything after the cursor. Text
@@ -47,7 +41,8 @@ turn a tree of fragments back into an indexable string.</p>
 
 <h3 id="the-tree">The Tree</h3>
 <p>Leaves hold the text. Each internal node holds its <em>weight</em>,
-the length of the text in its left subtree. Reading the leaves left to
+the length of the text in its left subtree. It's a signpost at a fork:
+"this many letters to the left". Reading the leaves left to
 right gives the string. Here is "Hello_my_name_is_Simon", length $22$,
 in four leaves:</p>
 <img src="img/tree.svg" alt="a rope of four leaves with weights 11, 5 and 5" style="display: block; width: 50%; margin: 2em auto;"/>
@@ -73,7 +68,7 @@ an edit. Undo is free: keep the old root.</p>
 
 <h3 id="balance">Balance</h3>
 <p data-cue="1">Appending one character at a time builds a tree that leans
-right, and lookups degrade to linear. Boehm, Atkinson and Plass call a
+to one side, like a linked list, and lookups degrade to linear. Boehm, Atkinson and Plass call a
 rope of depth $d$ balanced when its length is at least $F_{d+2}$, the
 $(d+2)$-th Fibonacci number. That keeps the depth below about $1.44
 \log_2 n$, as in an AVL tree. When an edit breaks the condition, the
@@ -229,6 +224,15 @@ function ropeRender() {
 ropeRender();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Every fork says how many letters lie to its left.</p>
+<details class="recall"><summary>The root has weight $11$. Where is character $15$?</summary>
+<p>On the right, as character $15 - 11 = 4$ of the right part. Each step to the right subtracts the weight, and a step to the left subtracts nothing.</p></details>
+<details class="recall"><summary>Why is undo free?</summary>
+<p>An edit builds new nodes along a path and never changes an old one. The old root still describes the old text, so keeping it is enough.</p></details>
+<details class="recall"><summary>When is an ordinary string the better choice?</summary>
+<p>When the text is short, or mostly read from start to end. An ordinary string is one block of memory, with no nodes to store and no links to follow.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

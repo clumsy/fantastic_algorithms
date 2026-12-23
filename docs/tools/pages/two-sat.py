@@ -2,7 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the linear-time algorithm for 2-SAT: deciding
+<p>You are writing a guest list. Ann or Bob has to be there. If Ann
+comes, so must Cy. Bob and Cy can't be in the same room. Is there a list
+that works? As long as every condition is about two people, you can find
+out in linear time. With three people in a condition, nobody knows a
+fast way.</p>
+<p>This is 2-SAT: deciding
 whether a formula made of clauses with two literals each, such as $(a
 \lor b) \land (\lnot a \lor c)$, can be satisfied, and finding a
 satisfying assignment. General satisfiability is NP-complete, but with
@@ -32,10 +37,15 @@ and $\lnot x$ implies $x$.</p>
 <p>Otherwise, an assignment comes from the order of the components.
 Contract each component to a vertex; the result is acyclic. For every
 variable, set $x$ true when $x$'s component comes <em>after</em>
-$\lnot x$'s in topological order, and false otherwise. That never makes
-a true literal imply a false one: implications point forward in the
-order, and a literal is true only if it is later than its negation.
-Tarjan's algorithm already outputs components in reverse topological
+$\lnot x$'s in topological order, and false otherwise. So if $\lnot x$
+leads to $x$, then $x$ becomes true. It has to: assuming that it is
+false would force it to be true.</p>
+<p>A true literal never implies a false one. Suppose $p$ is true, $q$ is
+false and $p \to q$. Then $\lnot p$ comes before $p$, $p$ is not later
+than $q$, and $q$ comes before $\lnot q$. But the same clause also gives
+$\lnot q \to \lnot p$, so $\lnot q$ is not later than $\lnot p$. That
+closes a circle, and an order has none.</p>
+<p>Tarjan's algorithm already outputs components in reverse topological
 order, so the rule is a comparison of component numbers. In the example
 that sets $b$ true and $a$, $c$, $d$ false (shaded, bold): every clause
 holds.</p>

@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Record the hiss of an empty radio channel and play it at half speed. It
+sounds duller, because all the high tones have moved down. Now do the same with
+pink noise, and you hear no difference at all. It has the same strength in
+every octave, so when you shift it by one, everything is as before.</p>
 <p>This post describes coloured noise: random signals classified by how
 their power is spread over frequencies. White noise has equal power at
 every frequency, like white light. Brown noise, the path of a random
@@ -10,10 +14,12 @@ equal power in every octave. The colours are named by analogy with light,
 except brown, which is named after Robert Brown, who watched pollen
 grains jiggle in 1827. Pink noise turns up in electronics, heartbeats,
 river levels and, as Richard Voss and John Clarke found in 1975, the
-loudness and pitch of music. Audio engineers test speakers with it, and
+loudness and pitch of music.</p>
+<p>Audio engineers test speakers with it, and
 <a href="../fractal-noise/index.html">Perlin Noise and Fractal Brownian Motion</a> and
 <a href="../diamond-square/index.html">Diamond-Square Terrain</a> are
-its two-dimensional relatives. I like it because one number, the slope of
+its two-dimensional relatives.</p>
+<p>I like it because one number, the slope of
 a line in a log-log plot, says how a random signal will look and
 sound.</p>
 
@@ -45,7 +51,8 @@ mean $0$. Brown noise is its running sum, $y_t = y_{t-1} + w_t$. The sum
 multiplies each frequency component by about $1/(2\pi f)$, because
 summing is integration, so the power falls as $1/f^2$. As a walk it
 spreads like $\sqrt n$: after $100$ steps its standard deviation is $10$,
-after $400$ it is $20$. That is the same $\sqrt n$ as in
+after $400$ it is $20$.</p>
+<p>That is the same $\sqrt n$ as in
 <a href="../monte-carlo/index.html">Monte Carlo Estimation and the 1/√n Law</a>, for the same
 reason, because variances of independent steps add. A pure sum wanders off
 without bound, so audio uses a leaky integrator, $y_t = a\,y_{t-1} + w_t$
@@ -75,7 +82,8 @@ exactly as $1/f^\beta$, for any $\beta$, including fractions. The price is
 that the whole block must be made at once, and the result wraps around at
 its ends. In the demo's code synthesis hit every target from $\beta = -1$ to
 $3$ within $0.03$.</p>
-<p>Fractional values connect to the fractal posts. A profile whose
+<p>Fractional values connect to the fractal posts.</p>
+<p>A profile whose
 spectrum falls as $1/f^\beta$ with $1 &lt; \beta &lt; 3$ is <em>fractional
 Brownian motion</em>, as Benoit Mandelbrot and John Van Ness defined it in
 1968, with Hurst exponent $H = (\beta - 1)/2$. Points $d$ apart then differ

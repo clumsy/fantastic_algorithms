@@ -2,17 +2,26 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Who is important? Someone whom important people listen to. That sounds like a
+circle, but you can calculate it. Let somebody wander from page to page, always
+following a random link. Where he is most often, there it is important.</p>
 <p>This post describes PageRank, Sergey Brin and Larry Page's 1998 measure of a web page's importance: the share of time a random
 surfer spends on it, who keeps following a random link and now and then jumps to a random page. A page ranks high when pages that
-rank high link to it, which sounds circular and is exactly an eigenvector equation, solved by letting the surfer walk. The same
+rank high link to it, which is exactly an eigenvector equation, solved by letting the surfer walk.</p>
+<p>The same
 idea ranks scientific papers by citations, people in social networks, genes in interaction networks and the importance of
-functions in a call graph, and its personalised form recommends whatever is close to what someone already likes. I like it because
+functions in a call graph, and its personalised form recommends whatever is close to what someone already likes.</p>
+<p>I like it because
 a definition that refers to itself turns into a fixed point that simple repetition finds.</p>
 
 <h3 id="the-random-surfer">The Random Surfer</h3>
 <p>Let a page with $k$ outgoing links pass $1/k$ of its rank along each. With probability $d = 0.85$ the surfer follows a link, and
 otherwise it jumps to a page chosen uniformly, so
 $$r_j = \frac{1 - d}{n} + d \sum_{i \to j} \frac{r_i}{\text{out}(i)}.$$
+Leave out the jumps for a moment and take three pages: $A$ links to $B$ and $C$, $B$ links to $C$, and $C$ links to $A$.
+The ranks are $0.4$, $0.2$ and $0.4$. $A$ gives $0.2$ to each of its two, $B$ passes its $0.2$ on to $C$, and $C$ gives its
+$0.4$ back to $A$. Everyone gets what they had.</p>
+<p>
 A page with no outgoing links, a <em>dangling</em> page, would leak rank; the surfer there jumps anywhere, so its rank is spread over
 all pages. The ranks are the stationary distribution of this Markov chain, and they add up to $1$:</p>
 <img src="img/ranks.svg" alt="eight pages drawn as circles whose areas show their PageRank; C, linked from four pages, has 0.22; F, linked only from C, has 0.20; B, linked from A and D, has 0.11; G, with no incoming links, has 0.02" style="display: block; width: 80%; margin: 2em auto;"/>
@@ -23,7 +32,8 @@ chain has a unique stationary distribution, and every page gets at least $(1 - d
 <h3 id="power-iteration">Power Iteration</h3>
 <p>Start with every page at $1/n$ and apply one step of the surfer to the whole distribution, over and over. Each step costs one pass over
 the links, and the error shrinks at least by a factor $d$ per step, because the jump mixes a fraction $1 - d$ of the mass perfectly every
-time. That bound does not depend on the size of the web: about $170$ steps reach an error of $10^{-12}$, and the original crawl of $322$
+time.</p>
+<p>That bound does not depend on the size of the web: about $170$ steps reach an error of $10^{-12}$, and the original crawl of $322$
 million links needed about $50$ to rank pages usefully. On random graphs the walk mixes faster still; the demo's tests needed $33$ steps on
 $2{,}000$ random pages and found the worst case $0.85$ per step on two communities joined by one link. The results matched the exact
 solution of the linear system $(I - d M)\,r = (1 - d)/n$ on $200$ small graphs, and a simulated surfer's visit counts.</p>

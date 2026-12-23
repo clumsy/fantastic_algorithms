@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the power of two choices: when placing items
+<p>A supermarket has a hundred tills. Finding the shortest queue means
+walking past all of them. Joining a random one is quick but sometimes
+goes badly wrong. So glance at two, and join the shorter. It's almost as
+quick, and it goes wrong far less often.</p>
+<p>This is the power of two choices: when placing items
 into bins at random, look at two random bins and use the emptier one.
 With $n$ items in $n$ bins, one random choice leaves the fullest bin
 with about $\ln n / \ln \ln n$ items. Two choices bring that down to
@@ -23,8 +27,9 @@ that grows with the load, like $1/k!$; the blue bars fall off a cliff
 after $2$.</p>
 
 <h3 id="why-two-is-enough">Why Two Is Enough</h3>
-<p>A ball lands in a bin with at least $k + 1$ balls only if
-<em>both</em> of its choices already hold at least $k$. If a fraction
+<p>A ball lands in a bin with at least $k$ balls only if <em>both</em>
+of its choices hold that many, and only such a ball can bring a bin to
+$k + 1$. If a fraction
 $\beta_k$ of the bins hold at least $k$ balls, that happens with
 probability $\beta_k^2$, so roughly $\beta_{k+1} \leq \beta_k^2$. The
 fractions square at each level: $\frac{1}{4}, \frac{1}{16},

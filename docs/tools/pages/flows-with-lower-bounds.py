@@ -2,13 +2,18 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Every night shift needs at least two nurses and has room for at most five. Any program for
+flows can handle the five. But how do you tell it about the two? Don't tell it at all. Put two
+nurses on every shift yourself, and then let it sort out who is missing where.</p>
 <p>This post describes flows in which every edge has a lower bound as well as a capacity: at least $\ell$ and at most
 $c$ units must pass along it. Shifts that need at least two people and at most five, a factory that must ship a minimum
 to each customer, or a matrix of fractions to be rounded so that every row and column sum rounds too, are all such
 flows. A single reduction turns any of them into one ordinary maximum-flow problem, solved for instance by
 <a href="../dinic/index.html">Dinic's Maximum Flow</a>, which answers whether the bounds can be met at all, finds a
-flow that meets them, and then the largest or smallest such flow from $s$ to $t$. Alan Hoffman's circulation
-theorem of 1960 says exactly when the bounds are consistent. I like it because the trick is to pay the lower bounds
+flow that meets them, and then the largest or smallest such flow from $s$ to $t$.</p>
+<p>Alan Hoffman's circulation
+theorem of 1960 says exactly when the bounds are consistent.</p>
+<p>I like it because the trick is to pay the lower bounds
 first and only then ask the flow algorithm to clean up.</p>
 
 <h3 id="the-reduction">The Reduction</h3>
@@ -29,8 +34,10 @@ an edge $t \to s$ of unlimited capacity first, which lets any amount travel roun
 <p>A feasible flow is a start, not the answer. Remove the edge $t \to s$ and the edges of $S$ and $T$, remember how
 much the edge $t \to s$ carried, and run the maximum flow from $s$ to $t$ again in what is left: it can only use the
 spare room above the lower bounds, and residual edges never push an edge below $\ell$, since they hold exactly the flow
-above it. The largest flow is the amount on $t \to s$ plus the extra found. Running from $t$ to $s$ instead, at most
-as much as $t \to s$ carried, pushes flow back and gives the smallest feasible flow. The demo's code compared both feasibility and the largest value with
+above it. The largest flow is the amount on $t \to s$ plus the extra found.</p>
+<p>Running from $t$ to $s$ instead, at most
+as much as $t \to s$ carried, pushes flow back and gives the smallest feasible flow.</p>
+<p>The demo's code compared both feasibility and the largest value with
 a search over every integer flow on $1{,}500$ random networks: $409$ of them had a circulation and $638$ a flow
 from $s$ to $t$, and the reduction found exactly those, with the same largest and smallest values.</p>
 

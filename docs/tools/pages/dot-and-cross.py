@@ -2,14 +2,21 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You walk from $(0, 0)$ towards $(3, 1)$, and there is a tree at $(1, 2)$.
+Is it on your left or on your right? Compute
+$3 \cdot 2 - 1 \cdot 1 = 5$. It is positive, so the tree is on your left. That
+one little calculation, no angles and no roots, is behind nearly all of
+geometry on a computer.</p>
 <p>This post describes the two products of vectors that almost all plane geometry code is built from, and the
 basic tests they give: which side of a line a point is on, where two lines meet, whether two segments
-intersect and where, how far a point is from a segment, and how to sort directions by angle. The
+intersect and where, how far a point is from a segment, and how to sort directions by angle.</p>
+<p>The
 <em>dot product</em> $u \cdot v = u_x v_x + u_y v_y$ measures how far $v$ goes along $u$. The
 <em>cross product</em> $u \times v = u_x v_y - u_y v_x$ is the signed area of the parallelogram they span. Both
 use only multiplications and additions, so with integer coordinates every test below is exact, and no
 angle, square root or division is needed until an actual intersection point has to be written down. <a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a>, <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> and
-<a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> posts all use these tests. I like them because two
+<a href="../segment-intersection/index.html">Segment Intersection by Sweep</a> posts all use these tests.</p>
+<p>I like them because two
 lines of arithmetic replace all the trigonometry, and the special cases that make geometry code fragile come
 out as plain sign checks.</p>
 
@@ -18,7 +25,8 @@ out as plain sign checks.</p>
 $u \times v = |u||v| \sin\theta$. The dot product is $|u|$ times the length of $v$'s shadow on $u$: positive
 when $v$ points forward along $u$, zero when they are perpendicular, negative when backward. The cross
 product is the area of the parallelogram with sides $u$ and $v$, positive when $v$ is counter-clockwise from
-$u$, zero when they are parallel, negative when clockwise. Together they give the angle without any
+$u$, zero when they are parallel, negative when clockwise.</p>
+<p>Together they give the angle without any
 inverse cosine: $\theta = \operatorname{atan2}(u \times v,\ u \cdot v)$, which stays accurate where
 $\arccos$ of a dot product near $\pm 1$ does not. They also satisfy
 $(u \times v)^2 + (u \cdot v)^2 = |u|^2 |v|^2$.</p>

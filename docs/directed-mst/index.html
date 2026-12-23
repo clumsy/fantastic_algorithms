@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,14 +25,20 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>From a spring, water has to reach every village, and each pipe has a pump that pushes it one
+way only. Let each village choose the cheapest pipe that brings water to it. That is
+nearly right. But if village $B$ gets its water from $C$, and $C$ from $B$, both stay
+dry.</p>
 <p>This post describes the Chu-Liu/Edmonds algorithm for the minimum spanning arborescence: given a directed graph
 with edge weights and a root, the cheapest set of edges along which the root reaches every vertex. It is a tree with
 exactly one edge entering each vertex other than the root, a directed minimum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span>. The undirected methods
 of <a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal and Prim</a> fail here, because a
-cheap edge may point the wrong way, and the greedy choice can close a cycle that the root never reaches. Yoeng-jin
+cheap edge may point the wrong way, and the greedy choice can close a cycle that the root never reaches.</p>
+<p>Yoeng-jin
 Chu and Tseng-hong Liu published the algorithm in 1965, and Jack Edmonds found it independently in 1967. It builds
 broadcast trees in networks and is the decoder of graph-based dependency parsers, where every word picks the word it
-depends on. I like it because the obvious greedy choice is nearly right, and contracting each place where it goes
+depends on.</p>
+<p>I like it because the obvious greedy choice is nearly right, and contracting each place where it goes
 wrong repairs it.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -60,10 +57,12 @@ vertex $v$, and from there the cycle's own edges are the cheapest way to reach t
 edge of weight $w$ then costs $w$ instead of the cycle edge $e_v$ into $v$ that it replaces, so the extra cost is
 $$w - w(e_v). \tag{1}$$
 Contract the cycle into a single vertex, give every edge entering it the weight (1), keep the other edges, and
-solve the smaller graph the same way. In the example the edges into $\{b, c\}$ become $r \to b$: $9 - 1 = 8$,
+solve the smaller graph the same way.</p>
+<p>In the example the edges into $\{b, c\}$ become $r \to b$: $9 - 1 = 8$,
 $r \to c$: $8 - 2 = 6$ and $a \to b$: $6 - 1 = 5$. With $r \to a$ costing $4$, the cheapest way in is through $a$, at
 $4 + 5$, so $a \to b$ enters the cycle and replaces $c \to b$. Expanding gives $r \to a$, $a \to b$, $b \to c$ and
-$c \to d$, weight $4 + 6 + 2 + 5 = 17$. Each contraction removes at least one vertex, and each round costs $O(E)$, so
+$c \to d$, weight $4 + 6 + 2 + 5 = 17$.</p>
+<p>Each contraction removes at least one vertex, and each round costs $O(E)$, so
 the whole is $O(VE)$. If some vertex has no incoming edge at any level, the root cannot reach it and there is no
 arborescence. Robert Tarjan made the method $O(E \log V)$ in 1977 by keeping the incoming edges of each
 contracted vertex in mergeable heaps, and Gabow, Galil, Spencer and Tarjan reached $O(E + V \log V)$ in 1986.
@@ -174,6 +173,15 @@ function dmDraw() {
 dmNew();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Everyone takes the cheapest way in. If a ring closes, treat it as one place, and pay only the difference to break into it.</p>
+<details class="recall"><summary>Why does an edge into the ring cost only the difference?</summary>
+<p>Whoever enters the ring at a place saves the ring's own edge into that place. An edge of $6$ that replaces one of $1$ costs only $5$ more.</p></details>
+<details class="recall"><summary>Why doesn't Kruskal's method work here?</summary>
+<p>It takes cheap edges without looking at their direction. It may connect everything, and still no way leads from the root to some of the places.</p></details>
+<details class="recall"><summary>When is there no solution at all?</summary>
+<p>When the root can't reach some place. Then at some point a place, or a ring that was made into one, has no edge leading in.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

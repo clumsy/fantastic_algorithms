@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Moser-Tardos algorithm, which finds an object
+<p>A wedding has a thousand guests and hundreds of wishes about who should
+share a table and who had better not. Each wish is easy to meet, and each
+concerns only a handful of people. A mathematician proves to you that some
+seating plan meets them all. Splendid, but which one?</p>
+<p>The Moser-Tardos algorithm answers that kind of question. It finds an object
 that the Lovász Local Lemma only proves exists. The Local Lemma (Erdős
 and Lovász, 1975) says that if many bad events are each unlikely and
 each depends on only a few of the others, there is a positive chance
@@ -35,6 +39,11 @@ some clause is false, pick one, in any order, and draw new random values
 for its $k$ variables. Only the clauses that share one of those variables
 can change:</p>
 <img src="img/step.svg" alt="eight variables on top, filled when true, and six clauses below, each joined to its three variables; clause C3 is false and drawn in red, its variables x3, x4, x6 are ringed in blue for resampling, and the clauses C4 and C5 that share them are dashed" style="display: block; width: 92%; margin: 2em auto;"/>
+<p>Why should this ever end? Here is a rough count for $k = 7$. A redraw
+repairs its clause $127$ times in $128$. It may break some of the at most
+$46$ neighbours, each with a chance of about $1$ in $128$. That is about
+$0.4$ new failures per redraw. Each failure causes less than one other, so
+the trouble dies out.</p>
 <p>They proved that, under the Local Lemma's condition, the expected
 number of resamplings is at most $\sum_i x_i / (1 - x_i)$ for the
 weights $x_i$ of the general lemma; in the symmetric case that is at most

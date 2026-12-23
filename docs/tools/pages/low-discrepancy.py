@@ -2,7 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes low-discrepancy sequences, deterministic points
+<p>You want to know the average depth of a lake and may drop a plumb line
+a few hundred times. Drop it at random, and some spots are measured twice
+while whole bays are missed. Is there an order in which every new drop
+goes where the largest gap is?</p>
+<p>Low-discrepancy sequences are such orders. They are deterministic points
 that fill a square or cube more evenly than random ones: the van der
 Corput sequence, its multidimensional form the Halton sequence, and
 Roberts' R2 sequence. Averaging a function over random points estimates
@@ -23,6 +27,8 @@ about the point: $\phi_b(i) = \sum_k d_k b^{-k-1}$. In base $2$ the
 integers $1, 2, 3, 4, 5, 6, 7$ are $1, 10, 11, 100, 101, 110, 111$ and
 become $0.1, 0.01, 0.11, 0.001, 0.101, 0.011, 0.111$ in binary:
 $$\tfrac12, \tfrac14, \tfrac34, \tfrac18, \tfrac58, \tfrac38, \tfrac78, \dots$$
+$6$, for example, is $110$ in binary. Read backwards that is $011$, and
+$0.011$ stands for $\frac14 + \frac18 = \frac38$.
 Each new point lands in the largest gap left so far, and the first $b^k$
 points hit each interval $[j/b^k, (j+1)/b^k)$ exactly once: the lowest
 digit of $i$, which changes fastest, becomes the most significant digit

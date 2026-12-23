@@ -14,16 +14,7 @@
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
     <script src="../player.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -35,7 +26,9 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Manacher's algorithm, which finds the longest
+<p>Racecar reads the same both ways. So once you know what its left
+half looks like, you know its right half without reading it. Manacher's
+algorithm turns that remark into a search that finds the longest
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindrome</span> around <em>every</em> centre of a string in linear time.
 Expanding from each centre separately takes $O(n^2)$ on strings like
 aaaa…a. I'm fond of it because it is the same trick as <a href="../z-algorithm/index.html">Z-Algorithm</a>, reflected: inside a
@@ -75,6 +68,12 @@ $d_1[3] = 4$ (abacaba). The boundary only allows $r - i + 1 = 3$, so
 $d_1[7] \geq 3$ without any comparison. The next comparison, $s[4] =
 $ a against $s[10] = $ b, fails, so $d_1[7] = 3$: the palindrome bacab,
 of length $5$.</p>
+<p>So every centre is one of three cases:</p>
+<ul>
+<li><b>Outside the palindrome.</b> Nothing is known. Start from the single character.</li>
+<li><b>Inside, and the mirror's palindrome stays clear of the edge.</b> It was copied whole, with the mismatch that ends it, so $d_1[i] = d_1[j]$.</li>
+<li><b>Inside, and the mirror's palindrome reaches the edge.</b> Everything up to $r$ is known. Go on comparing beyond $r$.</li>
+</ul>
 
 <h3 id="why-its-linear">Why It's Linear</h3>
 <p>Each successful comparison beyond the mirrored value extends the
@@ -222,6 +221,15 @@ function run() {
 run();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Inside a palindrome, copy the mirror. At the edge, start comparing.</p>
+<details class="recall"><summary>Position $i$ is $6$ away from the edge $r$, and the longest palindrome at its mirror has $5$ letters. What is the longest one at $i$?</summary>
+<p>Also $5$ letters. It reaches only $2$ to each side, well inside the edge, so the mismatch that stops it was mirrored too.</p></details>
+<details class="recall"><summary>Why keep the palindrome that reaches furthest right, and not the longest one?</summary>
+<p>What matters is whether it covers the positions still to come. A long palindrome that ends before $i$ says nothing about $i$.</p></details>
+<details class="recall"><summary>Why do palindromes of even length need extra care?</summary>
+<p>Their centre lies between two letters. Either keep a second array for them or put a separator between all letters, which makes every length odd.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

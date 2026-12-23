@@ -2,8 +2,11 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Edmonds' blossom algorithm for maximum matching
-in a general graph, one that need not be bipartite. Pairing up players,
+<p>Match workers with jobs, and there are two sides to keep apart. Let
+anybody pair up with anybody, and three friends in a triangle are
+enough to confuse the search.</p>
+<p>Edmonds' blossom algorithm finds a maximum matching in such a general
+graph, one that need not be bipartite. Pairing up players,
 roommates or chemical bonds gives graphs with odd cycles, where the
 bipartite methods such as <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>
 fail. Edmonds' 1965 paper solved the problem in polynomial time and is
@@ -39,7 +42,9 @@ searching in the smaller graph:</p>
 contracted graph has an augmenting path exactly when the original one
 does. To lift the path back, enter the cycle at the base and go around
 whichever way leaves through the right vertex with the matching still
-alternating. Here that is $b, f, e, d, c$, and flipping the full path
+alternating. There always is one: the cycle is odd, so of the two ways
+round to a vertex, one has an even number of edges, and that's the one
+that fits. Here that is $b, f, e, d, c$, and flipping the full path
 gives a perfect matching of $4$ edges:</p>
 <img src="img/augmented.svg" alt="the perfect matching after flipping the lifted path" style="display: block; width: 45%; margin: 2em auto;"/>
 

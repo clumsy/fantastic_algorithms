@@ -2,13 +2,15 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes Hirschberg's algorithm, which finds an optimal
-alignment of two strings, not just its cost, in $O(mn)$ time and only
-$O(m + n)$ memory. The textbook dynamic program for edit distance or
+<p>Two sequences of 100,000 characters fit in a fraction of a megabyte.
+The table that compares them has $10^{10}$ cells and takes tens of
+gigabytes, and nearly all of it is kept for one purpose: to find the way
+back at the end. Can you find the way without the table?</p>
+<p>Hirschberg's algorithm can. It finds an optimal alignment of two
+strings, not just its cost, in $O(mn)$ time and only $O(m + n)$ memory.
+The textbook dynamic program for edit distance or
 sequence alignment fills an $(m + 1) \times (n + 1)$ table and walks back
-through it to recover the alignment. For two sequences of 100,000
-characters that table has $10^{10}$ cells, tens of gigabytes, while the
-two strings themselves fit in a fraction of a megabyte. Computing only
+through it to recover the alignment. Computing only
 the cost needs just two rows, but the walk back needs the whole table.
 Hirschberg's divide and conquer gets the alignment from two-row passes,
 for about twice the work. Hirschberg published it in 1975 for the longest
@@ -30,6 +32,11 @@ Row $i$ depends only on row $i - 1$, so the last row, and with it the
 distance, needs $O(n)$ memory.</p>
 
 <h3 id="split-in-the-middle">Split in the Middle</h3>
+<p>You are looking for the quickest way across a country with a river
+through the middle. Ask only one thing: at which bridge do you cross? For
+every bridge, add the time from the start to it and the time from it to
+the goal. The smallest sum names the bridge, and two shorter journeys are
+left to plan.</p>
 <p>Every path crosses the middle row $i^* = \lfloor m / 2 \rfloor$
 somewhere, at some column $k$. The best path through $(i^*, k)$ costs
 the distance from $a[0..i^*)$ to $b[0..k)$, plus the distance from
@@ -38,6 +45,10 @@ last row of the forward pass over the top half. The second are the last
 row of the same pass run on the bottom half with both strings reversed.
 Two passes, each with two rows of memory, and the $k$ with the smallest
 sum is where an optimal path crosses the middle.</p>
+<p>In the figure below, the middle row comes after DYN. Crossing at column
+$1$ turns DYN into D and AMIC into RAMATIC, which costs $2 + 3 = 5$.
+Crossing at column $2$ turns DYN into DR and AMIC into AMATIC, which costs
+$2 + 2 = 4$, and no column is cheaper.</p>
 <p>That splits the problem into two independent ones: align the top
 half of $a$ with $b[0..k)$, and the bottom half with $b[k..n)$. Recurse
 on each until $a$ has one character (match it to an equal character of

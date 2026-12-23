@@ -2,6 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>In an emergency room the most urgent patient goes first. New people keep
+arriving. Do you sort the whole waiting room each time? You don't need to. You
+only have to know who is next, and a heap keeps exactly that much order and no
+more.</p>
 <p>This post describes the binary heap, the usual priority queue: insert
 an item and remove the smallest in $O(\log n)$, look at the smallest in
 $O(1)$. It is a complete binary tree stored in a plain array, with no
@@ -9,7 +13,8 @@ pointers. J. W. J. Williams introduced it in 1964 as part of heapsort,
 and Robert Floyd showed the same year that a heap can be built from $n$
 items in linear time. Many posts on this site use one: to merge the
 lightest trees in <a href="../huffman-coding/index.html">Huffman Coding</a>, to keep the best $k$ keys in <a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a>, to order timers before
-<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> replace it. I like
+<a href="../timing-wheels/index.html">Hierarchical Timing Wheels</a> replace it.</p>
+<p>I like
 it because the whole tree structure is two lines of index arithmetic.</p>
 
 <h3 id="the-array-layout">The Array Layout</h3>
@@ -18,7 +23,8 @@ nodes in that order from $0$. The children of node $i$ are $2i + 1$ and
 $2i + 2$, its parent is $\lfloor (i - 1)/2 \rfloor$, and a tree of $n$
 nodes is exactly positions $0$ to $n - 1$ of an array. A <em>min-heap</em>
 also keeps the <em>heap property</em>: every node is at most its
-children. So the smallest item is at the root, $a[0]$, though the rest
+children. In $1, 4, 2, 7, 5, 6$ the children of position $1$ are at $3$ and
+$4$, and $4$ is indeed below $7$ and $5$. So the smallest item is at the root, $a[0]$, though the rest
 is only partly sorted. The tree has $\lfloor \log_2 n \rfloor + 1$ levels,
 and both updates walk one path between the root and a leaf.</p>
 
@@ -54,7 +60,9 @@ then $6$ step up, and $12$ fills the gap:</p>
 case, which happens when they arrive in decreasing order. Floyd's method
 treats the unsorted array as a tree and sifts down every node that has
 children, from the last one, $\lfloor n/2 \rfloor - 1$, back to the root.
-Each subtree is a heap by the time its root is sifted. A node at height
+Each subtree is a heap by the time its root is sifted.</p>
+<p>Half of the nodes are leaves and don't move at all. A quarter can sink one
+level, an eighth two levels. Only the root can sink all the way. In general, a node at height
 $h$ sifts at most $h$ levels, and only about $n / 2^{h+1}$ nodes have
 height $h$, so the total is at most $\sum_h h \, n / 2^{h+1} = n$ levels and
 under $2n$ comparisons. On $65{,}536$ keys in decreasing order, the

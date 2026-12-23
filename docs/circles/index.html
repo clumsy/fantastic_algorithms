@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,13 +25,19 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
+<p>You stand $5$ metres from the centre of a round pond with a radius of $3$
+metres, and stretch a string so that it just touches the edge. How long is it?
+$4$ metres. The string meets the radius at a right angle, and
+$3^2 + 4^2 = 5^2$. Almost everything about circles is this one triangle.</p>
 <p>This post describes the circle computations that contest notebooks and geometry libraries carry next to
 the line tests of <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>: where a circle
 meets a line, where two circles meet, the tangent lines from a point and the common tangents of two circles,
 and two areas, the lens two circles share and the part of a circle inside a polygon. Each one comes down to a
 right triangle. Drop a perpendicular from the centre, and Pythagoras says how far the answer lies from its
-foot. These come up when finding the coverage of a sensor or antenna, routing a belt or a cable around pulleys,
-which is what the common tangents give, and testing whether a robot of round shape fits through a gap. I like
+foot.</p>
+<p>These come up when finding the coverage of a sensor or antenna, routing a belt or a cable around pulleys,
+which is what the common tangents give, and testing whether a robot of round shape fits through a gap.</p>
+<p>I like
 them because one picture, a radius meeting a line at a right angle, solves all of them.</p>
 
 <h3 id="intuition">Intuition</h3>
@@ -90,7 +87,8 @@ the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-
 triangle from the origin to each edge; here, put the origin at the centre and add the signed area the disc
 shares with each triangle $(c, p, q)$. Edges entirely outside the circle contribute a sector,
 $\tfrac12 r^2 \theta$ for the angle $\theta$ the edge spans. An edge that cuts the circle contributes a sector, then a
-triangle up to the stretch of edge inside the circle, then another sector. Pieces from edges seen
+triangle up to the stretch of edge inside the circle, then another sector.</p>
+<p>Pieces from edges seen
 clockwise from the centre are negative and cancel what lies outside, so the method works for any simple polygon,
 <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> or not. The code matched counting the cells of a $600 \times 600$ grid for random circles and star-shaped
 polygons, to within the grid's own error.</p>
@@ -294,6 +292,15 @@ function ciPreset(name) {
 ciInit();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Drop a perpendicular from the centre, and let Pythagoras do the rest.</p>
+<details class="recall"><summary>A line passes a circle of radius $5$ at a distance of $3$ from the centre. How long is the piece inside?</summary>
+<p>$8$. From the foot of the perpendicular it is $\sqrt{25 - 9} = 4$ to either side.</p></details>
+<details class="recall"><summary>Two circles have radii $2$ and $3$, and their centres are $5$ apart. How many common tangents are there?</summary>
+<p>Three. The circles touch from outside, so the two inner tangents have become one, and there are the two outer ones.</p></details>
+<details class="recall"><summary>Why does subtracting the equations of two circles give a straight line?</summary>
+<p>Both contain the same $x^2 + y^2$. It cancels, and only $x$, $y$ and numbers are left.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

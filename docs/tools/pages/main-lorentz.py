@@ -2,7 +2,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Main-Lorentz algorithm, which finds all the
+<p>In "banana", "an" is followed at once by another "an", and "na" by
+another "na". How do you find all such echoes in a long text, without
+trying every piece of it?</p>
+<p>The Main-Lorentz algorithm finds all the
 <em>squares</em> of a string, substrings of the form $uu$ like
 <code>abab</code> or <code>aa</code>, also called tandem repeats.
 Checking every start and length is $O(n^3)$ with direct comparison, or
@@ -22,15 +25,21 @@ cleverly: the kind that straddles the cut.</p>
 inside $u$, inside $v$, or crosses the boundary; the first two kinds are
 found by recursion, so the work is in the third. Take a crossing square
 whose first copy of the repeated half ends at or before the boundary, a
-"left" square (the right ones are symmetric). Fix the position where the
-second copy starts, at distance $l$ before the boundary: then the half
-has length exactly $l$, and the square exists for some offset when two
-things line up. A suffix of $u$ before that position must match the end
-of the second copy before the boundary, and a prefix of $v$ must match the
-start of the first copy after it. The longest such matches, $k_1$ and
+"left" square (the right ones are symmetric).</p>
+<p>The first letter of $v$ then belongs to the second copy, and the same
+letter stands in the first copy, one half-length earlier. Fix that earlier
+position, at distance $l$ before the boundary, and the half has length
+exactly $l$. Now compare the text around the two places. Going left, the
+letters before the earlier position must agree with the letters before the
+boundary. Going right, the letters from the earlier position on must agree
+with $v$. The longest such matches, $k_1$ and
 $k_2$, come straight from Z-functions of $u$ reversed and of $v$ joined
 with $u$: if $k_1 + k_2 \ge l$, every split $l_1$ of the half with
 $l - k_2 \le l_1 \le k_1$ gives a square.</p>
+<p>Cut abcabcab into abca and bcab. The right half begins with b, and the
+b before it stands $l = 3$ letters earlier. To the left of both places
+stands an a, and then the text begins, so $k_1 = 1$. To the right, all
+three letters agree. So there are two squares, abcabc and bcabca.</p>
 <img src="img/split.svg" alt="the string abcababcabab split into halves u and v; four squares cross the boundary and are drawn as red pairs of equal bars, one square lies entirely inside v and is drawn in grey" style="display: block; width: 75%; margin: 2em auto;"/>
 <p>Each level of the recursion computes four Z-functions over strings of
 total length $O(n)$, then one constant-time check per position, so the
@@ -47,7 +56,7 @@ Thue-Morse sequence.</p>
   if |s| < 2: return
   u, v <- the two halves of s; squares(u); squares(v)
   z1 <- Z(reverse u); z2 <- Z(v # u); z3 <- Z(reverse u # reverse v); z4 <- Z(v)
-  for each centre position c {
+  for each position c {                  # the twin of the letter at the boundary
     l <- its distance from the boundary (the half-length)
     k1, k2 <- the two matches around it, from the Z-arrays
     if k1 + k2 >= l: report the squares for every split l1 in [l - k2, k1]

@@ -2,10 +2,12 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the Aho-Corasick algorithm, which finds every
-occurrence of many patterns in a text in a single pass. Searching for
-$k$ patterns one at a time reads the text $k$ times; Aho-Corasick reads
-it once, in time proportional to the text plus the number of matches,
+<p>A virus scanner knows ten thousand suspicious strings and has a
+gigabyte to check. Searching for them one at a time means reading the
+gigabyte ten thousand times. The Aho-Corasick algorithm reads it
+once.</p>
+<p>It finds every occurrence of many patterns in a text in a single
+pass, in time proportional to the text plus the number of matches,
 however many patterns there are. It powers <code>fgrep</code>, virus
 scanners and intrusion-detection systems. I'm fond of it because it is
 <a href="../kmp/index.html">Knuth-Morris-Pratt</a> generalised from one
@@ -25,7 +27,12 @@ search does.</p>
 <h3 id="failure-links">Failure Links</h3>
 <p>Give every node a <em>failure link</em> (gray, dashed) to the node
 for the longest proper suffix of its string that is also in the trie;
-links to the root $\varepsilon$ are not drawn. When no edge matches,
+links to the root $\varepsilon$ are not drawn.</p>
+<p>Say the text is "shers". After "she" comes an r, and <em>she</em> has
+no edge for it. But "she" ends with "he", which is in the trie too, and
+<em>he</em> does have an edge for r. So the walk goes on at
+<em>her</em>, and no letter is read twice.</p>
+<p>In general, when no edge matches,
 follow failure links until one does. Nothing is lost: the text read so
 far ends with the current node's string, so any match still in
 progress must end with one of its suffixes, and the failure link jumps

@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,8 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes coupling from the past, Propp and Wilson's 1996
-method for drawing an <em>exact</em> sample from the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A distribution over the states of a Markov chain that one more step leaves unchanged; a well-behaved chain settles into it whatever its start.">stationary
+<p>How long must you shuffle a deck until it is truly mixed? Stop too
+early, and traces of the old order are left, though you won't notice them.
+It would be good to have a shuffle that tells you when it is done.</p>
+<p>Coupling from the past is a method of that kind: Propp and Wilson's 1996
+way of drawing an <em>exact</em> sample from the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A distribution over the states of a Markov chain that one more step leaves unchanged; a well-behaved chain settles into it whatever its start.">stationary
 distribution</span> of a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A random process that moves between states, where the next state depends only on the current one, not on the history.">Markov chain</span>. Ordinary Markov chain Monte Carlo, such
 as <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>,
 runs a chain for a while and hopes it has forgotten where it started;
@@ -75,6 +69,12 @@ the state a chain started at time $-\infty$ would have at time $0$,
 since every start, however early, has reached it, and a chain started
 infinitely long ago is in its stationary distribution. Reusing the
 random numbers is essential; drawing them afresh is biased again.</p>
+<p>Try it on the two states. Call each coin flip "stay" or "go", for what a
+copy in state $1$ does. If the last flip was "stay", both copies are in $1$
+now. If it was "go" and the one before it "stay", both were in $1$ and have
+moved to $0$. In general, an even number of "go"s since the latest "stay"
+gives $1$, and an odd number gives $0$. So $1$ comes out with probability
+$\frac12 + \frac18 + \frac1{32} + \cdots = \frac23$, as it should.</p>
 <img src="img/doubling.svg" alt="four attempts at coupling from the past for a random walk on 0 to 6, starting the top chain at 6 and the bottom chain at 0 at times -2, -4, -8 and -16 with the same random numbers at each time; they have not met by time 0 for the first three, and for T = 16 they meet and stay together, giving the sample 5" style="display: block; width: 92%; margin: 2em auto;"/>
 <p>Running every state is hopeless for big state spaces, but many chains
 are <em>monotone</em>: the states have an order with a top and a bottom,
@@ -222,6 +222,15 @@ function cfRun(newSeed) {
 cfRun(false);
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Start infinitely long ago, and see where everybody has met by now.</p>
+<details class="recall"><summary>Why not run forwards and stop at the moment when all the copies have met?</summary>
+<p>The meeting itself favours certain states. In the example with two states the copies can only meet in $1$, so $0$ would never come out.</p></details>
+<details class="recall"><summary>The copies haven't met, and you go further back. Why must the old coin flips be kept?</summary>
+<p>The answer is where one fixed, infinitely long run stands now. New flips for the recent past would make it another run, chosen only because the first one took too long, and that biases the result.</p></details>
+<details class="recall"><summary>Why are two copies enough for the Ising model?</summary>
+<p>The update keeps the order. The run from all plus stays above every other, and the run from all minus below. When these two meet, everything in between has met as well.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

@@ -2,16 +2,23 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>Eight people sit at a round table. All of them shake hands at the same
+time, in pairs, and no arms may cross. In how many ways can they do it? In
+$14$. In how many ways can you nest four pairs of brackets? Also $14$. And
+cut a hexagon into triangles? $14$ again. These must be the same question in
+different clothes.</p>
 <p>This post describes the Catalan numbers
 $$C_n = \frac{1}{n+1}\binom{2n}{n}: \quad 1, 1, 2, 5, 14, 42, 132, 429, \ldots$$
-They count a long list of different-looking things. Examples are balanced strings of $n$ pairs of
+They count a long list of different-looking things.</p>
+<p>Examples are balanced strings of $n$ pairs of
 parentheses, binary trees with $n$ nodes, ways to cut an $(n+2)$-sided polygon into
 triangles, and paths on a grid that never cross the diagonal. Others are ways to pair up $2n$ points on a circle with
 chords that do not cross, and permutations that one pass through a stack can sort. Stanley's
 book lists over $200$ such families. Each family maps one-to-one onto the others, and the count
 shows up whenever something splits at its first "return" into an inside and an outside part. In
 programming it counts parse trees and the binary search trees on $n$ keys of <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>. It also gives the size of
-a search space before you decide to enumerate it. I like it because the reflection argument
+a search space before you decide to enumerate it.</p>
+<p>I like it because the reflection argument
 that proves the formula fits in one picture.</p>
 
 <h3 id="one-object-three-ways">One Object, Three Ways</h3>
@@ -25,12 +32,14 @@ $$C_{n+1} = \sum_{i=0}^{n} C_i\, C_{n-i}.$$</p>
 
 <h3 id="the-reflection">The Reflection</h3>
 <p>Write "(" as a step up and ")" as a step down. A balanced string is a path from height $0$
-back to $0$ in $2n$ steps that never goes below $0$. There are $\binom{2n}{n}$ paths from
+back to $0$ in $2n$ steps that never goes below $0$.</p>
+<p>There are $\binom{2n}{n}$ paths from
 $0$ to $0$ in all. A bad one touches $-1$ somewhere. Flip every step after the first such touch, and
 it becomes a path that ends at $-2$, with $n - 1$ ups and $n + 1$ downs. The flip is reversible,
 because every path to $-2$ must touch $-1$ and can be flipped back from there. So the bad paths number
 $\binom{2n}{n+1}$. Since $\binom{2n}{n+1} = \binom{2n}{n} \cdot \frac{n}{n + 1}$, the good paths number
 $$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \binom{2n}{n}\left(1 - \frac{n}{n+1}\right) = \frac{1}{n+1}\binom{2n}{n}.$$
+For $n = 4$ that is $70 - 56 = 14$.
 The same flip counts prefixes that stay ahead, the ballot numbers: strings with $a$ ups and
 $b \le a$ downs in which ups never fall behind number $\binom{a+b}{b} - \binom{a+b}{b-1}$.</p>
 

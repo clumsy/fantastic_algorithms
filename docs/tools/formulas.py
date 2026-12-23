@@ -132,7 +132,7 @@ TERMS = [
     (r"standard deviation", r"The square root of the variance, a measure of spread in the same units as the values.", {}),
     (r"expectation", r"The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.", {}),
     (r"expected value", r"The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.", {}),
-    (r"unbiased", r"An estimate is unbiased when its average over all random draws equals the true value, so it errs as often high as low.", {}),
+    (r"unbiased", r"An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.", {}),
     (r"uniformly at random", r"Chosen so that every possible outcome has the same probability.", {}),
     (r"uniformly random", r"Chosen so that every possible outcome has the same probability.", {}),
     (r"Markov chains?", r"A random process that moves between states, where the next state depends only on the current one, not on the history.", {}),

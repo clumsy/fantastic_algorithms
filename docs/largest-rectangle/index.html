@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,9 +25,12 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the stack algorithm for the largest rectangle
-in a histogram, and how it finds the largest all-ones rectangle in a
-binary grid. Trying every pair of left and right ends is quadratic; a
+<p>Houses of different heights stand wall to wall along a street. What is
+the largest rectangular banner that fits on their fronts without
+sticking out over a roof? A tall banner has to be narrow, and a wide one
+is only as tall as the lowest house behind it.</p>
+<p>This is the largest rectangle in a histogram. The same algorithm
+finds the largest all-ones rectangle in a binary grid. Trying every pair of left and right ends is quadratic; a
 stack of increasing bars does it in one linear pass. The grid version,
 a histogram per row, finds the largest empty area on a floor plan or in
 an image mask in time linear in the number of cells. These are LeetCode
@@ -56,8 +50,10 @@ is the bar just below it on the stack, since everything between them
 was taller. Pop it, record its rectangle, and repeat. A sentinel bar of
 height $-1$ at the end empties the stack.</p>
 <img src="img/histogram.svg" alt="a histogram of eight bars; the largest rectangle has height 5 over the bars of height 5 and 6" style="display: block; width: 50%; margin: 2em auto;"/>
-<p>Here the bar of height $2$ at position $4$ pops $6$ and then $5$:
-the $5$'s rectangle spans positions $2$ and $3$, area $10$, the
+<p>Here the bar of height $2$ at position $4$ pops $6$ and then $5$. The
+$6$ is shut in between the $5$ on its left and the $2$ on its right, so
+its rectangle is just itself, area $6$. The $5$ is lower and reaches
+further: the $5$'s rectangle spans positions $2$ and $3$, area $10$, the
 largest. Every bar is pushed and popped once, so the pass is linear.
 On $10^6$ random bars it took $11$ milliseconds in Node.</p>
 
@@ -196,6 +192,15 @@ function lrGrid() {
 lrHist(); lrGrid();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">A bar waits on the stack until a lower one comes. Then it knows both its limits.</p>
+<details class="recall"><summary>Why is the bar below it on the stack the left limit of a popped bar?</summary>
+<p>It is the nearest lower bar to the left. Everything that stood between the two was at least as tall and has been popped already.</p></details>
+<details class="recall"><summary>The bars are $1, 2, 3, 4$. When is the first one popped, and what is the answer?</summary>
+<p>Not until the sentinel at the end, because each bar is taller than the last. The answer is $6$, two bars of height $3$ or three of height $2$.</p></details>
+<details class="recall"><summary>Two bars of the same height stand side by side. The second pops the first too early. Is that a problem?</summary>
+<p>No. The first one's rectangle comes out too narrow, but the second reaches back over it, and its rectangle has the full width.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

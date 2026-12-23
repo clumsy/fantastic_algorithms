@@ -13,16 +13,7 @@
     <script src="../cue.js"></script>
     <script src="../figures.js"></script>
     <script src="../formula.js"></script>
-<script>
-MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']]
-  }
-};
-</script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-</script>
+    <script src="../mathjax.js"></script>
   </head>
   <body>
     <div id="wrapper">
@@ -34,7 +25,11 @@ MathJax = {
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>This post describes the suffix automaton: the smallest finite
+<p>A text of a million letters has about five hundred billion substrings,
+far too many to list. Yet there is a small map, with fewer than two
+million points, on which you can trace every one of them letter by letter,
+and nothing else.</p>
+<p>The map is the suffix automaton: the smallest finite
 automaton that accepts exactly the substrings of a string $s$. It has at
 most $2n - 1$ states and $3n - 4$ transitions for a string of length $n$,
 although $s$ can have $n(n + 1)/2$ substrings, and it is built one
@@ -69,17 +64,24 @@ anything else falls off the automaton.</p>
 The new suffixes ending in $c$ are found by walking the suffix links
 from the old last state: every state without a $c$-transition gets one
 to the new state. The walk stops at the first state $p$ that already has
-a $c$-transition, to some $q$. If $q$'s strings are exactly those of $p$
+a $c$-transition, to some $q$.</p>
+<p>If $q$'s strings are exactly those of $p$
 plus $c$, the new state's suffix link is $q$. Otherwise $q$ mixes strings
 that now end at the new position with longer ones that don't, so $q$ is
 split: a <em>clone</em> takes the shorter strings, and the transitions
 that led to $q$ along the rest of the walk are redirected to the clone.
-At most two states are added per character, which gives the $2n - 1$
+It happens when the last c of abcbc arrives. Until then "c", "bc" and
+"abc" all ended at position $3$ only and shared a state. Now "c" and "bc"
+end at position $5$ as well, and "abc" doesn't, so the two move out into a
+state of their own.</p>
+<p>At most two states are added per character, which gives the $2n - 1$
 bound, and an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Averaged over a whole sequence of operations: some may be slow, but the total for $n$ operations is bounded, so each costs that much on average, without any randomness.">amortised</span> argument on the length of the suffix-link path
 shows the whole construction is $O(n)$ for a fixed alphabet.</p>
 <p>A state $v$ holds $\text{len}(v) - \text{len}(\text{link}(v))$
 substrings, so summing that over all states counts the distinct
-substrings without listing them. Passing a count of $1$ for every prefix
+substrings without listing them. The state of "c" and "bc" holds
+$2 - 0 = 2$, and all states of abcbc together hold $12$.</p>
+<p>Passing a count of $1$ for every prefix
 up the suffix links, longest first, gives every state the number of
 times its substrings occur. On a million random DNA letters, the demo's
 code built $1{,}623{,}029$ states, $1.62n$, and counted $5.000 \times
@@ -225,6 +227,15 @@ function saGrowth() {
 saBuild(); saGrowth();
 </script>
 <br />
+
+<h3 id="recall">Check Yourself</h3>
+<p class="remember">Substrings that always end in the same places share one state.</p>
+<details class="recall"><summary>In abcbc, why do “c” and “bc” share a state, while “b” has another?</summary>
+<p>“c” and “bc” both end at positions $3$ and $5$ and nowhere else. “b” ends at $2$ and $4$.</p></details>
+<details class="recall"><summary>How do you find out whether a word occurs in the text?</summary>
+<p>Read it from the start state. If every letter has a transition, it occurs. If you get stuck, it doesn't. The length of the text plays no part.</p></details>
+<details class="recall"><summary>Why are all the strings of a state endings of its longest one?</summary>
+<p>They end at the same place in the text. Of two strings that end at the same place, the shorter one is the end of the longer one.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

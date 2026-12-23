@@ -3,19 +3,25 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
+<p>You are looking for the exit of a maze. With a crowd of helpers you would
+send one down every passage at once, and the first to get out has found the
+shortest way. Alone you would follow one passage to its end, come back, and
+try the next, marking the walls with chalk. These are the two ways to search
+anything.</p>
 <p>This post describes the two ways to visit every vertex of a graph
 that the graph posts on this site build on. Breadth-first search (BFS)
 visits vertices in order of their distance in edges from a start, and so
 finds shortest paths when every edge counts the same. Depth-first search
 (DFS) goes as deep as it can before backing up, and the times at which
 it enters and leaves each vertex reveal cycles, a topological order and
-the components that Tarjan's algorithm finds. Both take $O(V + E)$ time.
-Depth-first search is older than computers: Charles Trémaux described it
+the components that Tarjan's algorithm finds. Both take $O(V + E)$ time.</p>
+<p>Depth-first search is older than computers: Charles Trémaux described it
 in the 19th century as a way out of a maze, marking passages with chalk.
 Edward Moore published BFS for shortest paths through mazes in 1959, and
 C. Y. Lee used it in 1961 to route wires on circuit boards. Robert
 Tarjan's 1972 paper showed how much more a depth-first search can
-compute. I like how small the difference between them is: the same loop
+compute.</p>
+<p>I like how small the difference between them is: the same loop
 with a queue or with a stack.</p>
 
 <h3 id="breadth-first-search">Breadth-First Search</h3>
@@ -25,7 +31,8 @@ $\text{dist}(v) = \text{dist}(u) + 1$, remember $u$ as its parent and add
 $v$ at the back. The queue always holds vertices of at most two
 consecutive distances, smaller ones in front, so vertices leave it in
 order of distance, and the first time $v$ is seen is along a path with
-the fewest edges. The parents form a tree of shortest paths. Here the
+the fewest edges.</p>
+<p>The parents form a tree of shortest paths. Here the
 small numbers are distances from $s$, solid edges are the BFS tree and
 dashed edges are the rest:</p>
 <img src="img/bfs.svg" alt="a graph of 9 vertices laid out in columns by BFS distance from s: s at 0; a and b at 1; c and d at 2; e and f at 3; g at 4; h at 5. Tree edges are solid, other edges dashed and gray" style="display: block; width: 85%; margin: 2em auto;"/>
@@ -49,7 +56,8 @@ the top vertex $u$ it takes the next edge it has not looked at; if that
 edge leads to an undiscovered vertex $v$, it pushes $v$ and continues
 from there, and when $u$ has no edges left it pops $u$. A counter gives
 each vertex a <em>discovery time</em> when it is pushed and a <em>finish
-time</em> when it is popped. The intervals $[\text{disc}(u),
+time</em> when it is popped.</p>
+<p>The intervals $[\text{disc}(u),
 \text{fin}(u)]$ nest like parentheses: two of them are either disjoint
 or one contains the other, and $v$ is a descendant of $u$ in the DFS
 tree exactly when $u$'s interval contains $v$'s. Here a search from $a$,
