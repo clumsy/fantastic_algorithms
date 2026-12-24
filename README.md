@@ -49,6 +49,18 @@ ask and to suggest. Edit those sources, not
 the generated HTML: CI regenerates the posts and fails if they differ
 from the committed ones.
 
+The maths in the labels of the figures, margin cues and demos is typeset by
+MathJax, like the maths in the text, and stored as outlines:
+`docs/tools/mathlabel.py` finds it in a label such as `log2(1/eps) from 2 to 9`,
+and a label it can't judge says so itself with `Tex("the $k$-th item")` or
+`Plain("a = b")`. The outlines come from `docs/tools/mathsvg.json`, so a build
+needs MathJax only when a label has a new formula:
+
+```sh
+npm install --prefix /tmp/mathjax mathjax-full@3.2.2
+NODE_PATH=/tmp/mathjax/node_modules docs/build.sh
+```
+
 To regenerate everything, figures included, with Graphviz and Python 3
 installed:
 

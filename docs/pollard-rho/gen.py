@@ -17,7 +17,7 @@ while True:
     d = gcd(abs(t - h), N)
     if d != 1: break
 with open("dot/rho.dot", "w") as out:
-    out.write('digraph rho {\n  rankdir=LR;\n  node [shape=circle, fontname="Times", width=0.55, fixedsize=true, fontsize=12];\n')
+    out.write('digraph rho {\n  rankdir=LR;\n  node [shape=circle, fontname="Times", width=0.66, fixedsize=true, fontsize=12];\n')
     for i in range(mu + lam):
         hl = ', penwidth=2, color=red, fontcolor=red' if i == mu else ''
         out.write(f'  n{i} [label=<{mod[i]}<br/><font point-size="8" color="gray">x{i}={xs[i]}</font>>{hl}];\n')

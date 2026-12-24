@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -12,7 +12,7 @@ def inner(s):
 # ---------------------------------------------------------------- zero knowledge (Schnorr)
 def zk_moves():
     out = [lab(30, 14, "prover", B), lab(190, 14, "verifier", G)]
-    msgs = [("t = gʳ", 34, B, True), ("c", 64, G, False), ("s = r + cx", 94, B, True)]
+    msgs = [("t = gʳ", 34, B, True), ("c", 64, G, False), (Tex("$s = r + cx$"), 94, B, True)]
     for t, y, col, right in msgs:
         out.append(arrow(50 if right else 170, y, 170 if right else 50, y, col)); out.append(lab(110, y - 6, t, col))
     out.append(lab(110, 124, "gˢ = t · yᶜ ?", Rd))

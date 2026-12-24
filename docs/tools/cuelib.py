@@ -17,10 +17,14 @@ Specs are short strings, so a post's cues stay readable in cues*.py:
   bars([3, 1, 4], hi={0: "red"})              a bar chart
   flow(["input", "hash", "bits"])             boxes joined by arrows
   stack(a, b)                                 two drawings, one above the other
+The maths in the labels ("x mod 5", "2³² cells") is typeset by mathlabel.py; Tex(...) and Plain(...) say what is maths
+where it can't tell. Monospaced labels stay as they are.
 """
 import html
 import math
 import re
+
+from mathlabel import label, Plain, Tex  # noqa: F401  (Tex and Plain for the cues)
 
 W = 220
 LIGHT = {"blue": "#dde6ff", "red": "#ffe5e5", "darkgreen": "#dff2dd", "green": "#dff2dd", "darkorange": "#ffe2d9",
@@ -32,6 +36,9 @@ def esc(s):
 
 
 def svg(body, h):
+    if "data-box" in body:                   # beside a formula, a letter on its own (a node, an axis) is a variable too
+        body = re.sub(r'<text x="([^"]*)" y="([^"]*)" font-size="([^"]*)" text-anchor="([^"]*)"(?: fill="([^"]*)")?>([A-Za-z])</text>',
+                      lambda m: label(m[1], m[2], Tex(f"${m[6]}$"), float(m[3]) if "." in m[3] else int(m[3]), m[5] or "black", m[4], "sans", box=True), body)
     return (f'<svg class="fig" viewBox="0 0 {W} {h:.0f}" xmlns="http://www.w3.org/2000/svg" '
             f'font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif">{body}</svg>')
 
@@ -62,6 +69,9 @@ def roots(s):
 
 
 def T(x, y, s, size=13, color=None, anchor="middle", italic=False, mono=False, weight=None):
+    maths = None if mono or weight else label(f"{x:.1f}", f"{y:.1f}", s, size, color or "black", anchor, "sans", ' font-style="italic"' if italic else "", italic, box=True)
+    if maths:
+        return maths
     a = f' fill="{color}"' if color else ""
     a += ' font-style="italic"' if italic else ""
     a += ' font-family="Menlo, monospace"' if mono else ""

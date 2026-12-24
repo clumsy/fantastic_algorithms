@@ -4,20 +4,20 @@ edges. Right: uv chosen, x matched to a copy of u and y to a copy of v (worth 3w
 one unit of each capacity."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 s = SVG(500, 210)
 
 
 def node(x, y, label, dash=False, color="black"):
     s.circle(x, y, 15, stroke=color, fill="white", dash=dash)
-    s.text(x, y + 5, label, size=13, italic=True, color=color, raw=True)
+    s.text(x, y + 5, label, size=13, italic=True, color=color)
 
 
-def sub(a, i): return f'{a}<tspan font-size="9" dy="3">{i}</tspan>'
+def sub(a, i): return Tex(f"${a}_{i}$")
 
 
-for k, (title, chosen) in enumerate((("uv not chosen: 4w", False), ("uv chosen: 3w + 3w = 6w", True))):
+for k, (title, chosen) in enumerate(((Tex("$uv$ not chosen: $4w$"), False), (Tex("$uv$ chosen: $3w + 3w = 6w$"), True))):
     x0 = 20 + k * 250
     U = [(x0 + 30, 50), (x0 + 30, 130)]
     V = [(x0 + 200, 90)]

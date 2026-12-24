@@ -1,6 +1,6 @@
 import math, random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 ITEMS = [("a", 1), ("b", 5), ("c", 2), ("d", 8), ("e", 1), ("f", 3)]
 rng = random.Random(7)
@@ -17,7 +17,7 @@ for r, (k, name, w, u) in enumerate(rows):
     y = 30 + r * RH
     chosen = r < K
     col = "red" if chosen else "black"
-    s.text(L - 12, y + 16, f"{name}: w = {w}, u = {u:.2f}", anchor="end", size=13, color=col)
+    s.text(L - 12, y + 16, Tex(f"{name}: $w = {w}$, $u = {u:.2f}$"), anchor="end", size=13, color=col)
     s.rect(L, y + 4, px(k) - L, RH - 10, stroke=col, sw=2 if chosen else 1, fill="none")
     s.text(px(k) + 6, y + 16, f"{k:.3f}", anchor="start", size=12, color=col)
 base = 30 + RH * len(rows) + 6

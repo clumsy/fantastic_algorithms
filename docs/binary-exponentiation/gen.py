@@ -2,13 +2,13 @@
 x, x^2, x^4, x^8, and the ones multiplied into the result where the bit is 1."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 n = 13
 bits = [int(b) for b in bin(n)[2:][::-1]]          # lowest first
 s = SVG(480, 250)
 X0, DX = 60, 100
-sup = lambda k: "x" + "".join("\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"[int(d)] for d in str(k)) if k > 1 else "x"
+sup = lambda k: "x" + "".join("\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079"[int(d)] for d in str(k)) if k > 1 else Tex("$x$")
 for i, b in enumerate(bits):
     x = X0 + i * DX
     s.text(x, 30, f"bit {i}: {b}", size=13, color="blue" if b else "gray")
@@ -62,6 +62,6 @@ s.text(X, 30, "same, with powers", size=17, color="gray")
 for i, (a, _) in enumerate(rows):
     y = 66 + i * 34; odd = a % 2
     s.text(X - 40, y, a, size=19, color="black" if odd else "gray", anchor="end")
-    s.text(X - 10, y, "x" + ["", "²", "⁴", "⁸"][i], size=19, color="blue" if odd else "gray", anchor="start")
+    s.text(X - 10, y, sup(2 ** i), size=19, color="blue" if odd else "gray", anchor="start")
 s.text(X, 66 + len(rows) * 34 + 6, "x¹³ = x · x⁴ · x⁸", size=18, color="red")
 s.save("img/peasant.svg")

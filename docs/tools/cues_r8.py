@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Plain
 
 
 def inner(s):
@@ -310,7 +310,7 @@ def sam_states():
         out.append(edge(*nodes[a][:2], *nodes[b][:2], r=11, color=col if col != Gy else "#999999", label=c, arrow=True))
     for k, (x, y, t) in nodes.items():
         out.append(node(x, y, t, r=11, stroke=B if k == "4" else "black"))
-    out.append(lab(140, 120, "b, ab", B))
+    out.append(lab(140, 120, Plain("b, ab"), B))
     return pic(*out, h=124)
 
 

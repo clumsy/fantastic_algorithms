@@ -3,7 +3,7 @@ points at the owner of their favourite house; the cycle a -> c -> a and the self
 round 2 among b, d, f, pointing at their favourites among the houses left, which forms the cycle b -> d -> f -> b."""
 import math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 names = "abcdef"
 P = {"a": "cbad ef", "b": "adcbef", "c": "afcbde", "d": "cfebda", "e": "eabcdf", "f": "abcedf"}
@@ -47,5 +47,5 @@ for k, (point, cyc) in enumerate(rounds):
         gone = k == 1 and v not in point
         s.circle(x, y, 14, stroke="#cccccc" if gone else "black", fill="white", dash=gone)
         s.text(x, y + 5, v, size=14, italic=True, color="#cccccc" if gone else "black")
-    s.text(cx, 232, f"round {k + 1}: " + ", ".join(" → ".join(c) + (" → " + c[0] if len(c) > 1 else " keeps its own") for c in cyc), size=12, color="red")
+    s.text(cx, 232, Tex(f"round {k + 1}: " + ", ".join("$" + r" \to ".join(c) + (r" \to " + c[0] + "$" if len(c) > 1 else "$ keeps its own") for c in cyc)), size=12, color="red")
 s.save("img/rounds.svg")

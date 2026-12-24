@@ -3,7 +3,7 @@ way, for k = 0 .. 4; entries that improve at step k are red, and the row and col
 D[i][k] + D[k][j] are combined) are shaded. Computed below."""
 import sys, math
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 V = "abcd"
 E = [("a", "b", 3), ("a", "d", 7), ("b", "a", 8), ("b", "c", 2), ("c", "a", 5), ("c", "d", 1), ("d", "a", 2)]
@@ -29,7 +29,7 @@ for v, (x, y) in P.items(): s.circle(x, y, 14, fill="white"); s.text(x, y + 5, v
 C = 22
 for m, M in enumerate(mats):
     X0 = 200 + (m % 3) * 170; Y0 = 20 + (m // 3) * 140
-    s.text(X0 + 2 * C, Y0 + 6, "D₀: direct edges" if m == 0 else f"D{'₁₂₃₄'[m - 1]}: stops among {V[:m]}", size=11, color="gray")
+    s.text(X0 + 2 * C, Y0 + 6, "D₀: direct edges" if m == 0 else Tex(rf"$D_{m}$: stops among {', '.join(f'${v}$' for v in V[:m])}"), size=11, color="gray")
     k = m - 1
     for t in range(n):
         s.text(X0 + t * C + C / 2 - 1, Y0 + 16 + n * C + 12, V[t], size=10, color="gray", italic=True)

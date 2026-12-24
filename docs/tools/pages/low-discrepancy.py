@@ -104,7 +104,7 @@ function ldDraw() {
     const lo = -8, hi = 0, ly = e => T + (hi - Math.max(lo, Math.log10(e))) / (hi - lo) * (B - T);
     let g = '<svg viewBox="0 0 ' + W + ' 240" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="integration error against the number of points">';
     g += '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#999999"/><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#999999"/>';
-    for (let p = hi; p >= lo; p -= 2) g += '<text x="' + (L - 5) + '" y="' + (ly(10 ** p) + 4) + '" text-anchor="end" font-size="10" fill="gray">1e' + p + '</text>';
+    [[0, /*math 10 gray end 1*/''], [-2, /*math 10 gray end 10^{-2}*/''], [-4, /*math 10 gray end 10^{-4}*/''], [-6, /*math 10 gray end 10^{-6}*/''], [-8, /*math 10 gray end 10^{-8}*/'']].forEach(([p, power]) => g += '<g transform="translate(' + (L - 5) + ',' + (ly(10 ** p) + 4) + ')">' + power + '</g>');
     [16, 128, 1024, 16384].forEach(m => g += '<text x="' + lx(m) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="10" fill="gray">' + m + '</text>');
     g += '<text x="' + ((L + R) / 2) + '" y="' + (B + 30) + '" text-anchor="middle" font-size="11" fill="gray">points</text>';
     [['random', 'black', 'random'], ['halton', 'blue', 'Halton'], ['r2', 'red', 'R2']].forEach(([k, c, name], i) => {

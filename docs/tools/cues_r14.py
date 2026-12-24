@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -79,8 +79,8 @@ def rsa_clock():
     out = [lab(110, 14, "n = 61·53")]
     out.append(boxes(20, 36, ["65"], w=40, h=24, hi={0: B})); out.append(boxes(160, 36, [str(c)], w=44, h=24, hi={0: Rd}))
     out.append(arc(40, 182, 36, h=22, color=Rd, arrow=True)); out.append(lab(110, 22 + 4, "", Rd))
-    out.append(lab(110, 34, "^17", Rd))
-    out.append(arc(182, 40, 60, h=22, color=B, arrow=True, up=False)); out.append(lab(110, 82, "^2753", B))
+    out.append(lab(110, 34, Tex(r"$(\cdot)^{17}$"), Rd))
+    out.append(arc(182, 40, 60, h=22, color=B, arrow=True, up=False)); out.append(lab(110, 73, Tex(r"$(\cdot)^{2753}$"), B))
     return pic(*out, h=90)
 
 
@@ -88,7 +88,7 @@ def rsa_crt():
     out = [lab(110, 14, "d = 2753")]
     out.append(boxes(20, 26, ["mod 61"], w=70, h=22, size=12, mono=False, hi={0: B})); out.append(boxes(130, 26, ["mod 53"], w=70, h=22, size=12, mono=False, hi={0: G}))
     out.append(lab(55, 66, "dₚ = 53", B)); out.append(lab(165, 66, "d_q = 49", G))
-    out.append(lab(110, 92, "Garner → m", Rd))
+    out.append(lab(110, 92, Tex("Garner → $m$"), Rd))
     return pic(*out, h=98)
 
 
@@ -125,7 +125,7 @@ def x_ladder():
             r0, r1 = 2 * r0, r0 + r1
         steps.append((b, r0, r1))
     w = 46; x0 = 40
-    out.append(lab(x0 - 6, 37, "R₀,R₁", anchor="end")); out.append(boxes(x0, 22, ["1,2"] + [f"{a},{c}" for _, a, c in steps], w=w, h=22, size=12, mono=False, hi={3: B}))
+    out.append(lab(x0 - 3, 37, Tex("$R_0,\\!R_1$"), anchor="end")); out.append(boxes(x0, 22, ["1,2"] + [f"{a},{c}" for _, a, c in steps], w=w, h=22, size=12, mono=False, hi={3: B}))
     for i, (b, _, _) in enumerate(steps):
         out.append(lab(x0 + (i + 1) * w + w / 2, 62, f"bit {b}", Gy))
     out.append(lab(110, 84, "add + double", B))
@@ -169,7 +169,7 @@ def cc_rounds():
 
 
 def cc_nonce():
-    w = 15; x0 = 74
+    w = 15; x0 = 77
     a = "01101001"; b = "11000111"
     x = "".join("1" if p != q else "0" for p, q in zip(a, b))
     out = [lab(x0 - 6, 21, "c₁ = p₁⊕K", anchor="end"), boxes(x0, 8, list(a), w=w, h=20, size=12),
@@ -240,7 +240,7 @@ def avl_heights():
     for c, p_ in (("2", "4"), ("6", "4"), ("1", "2"), ("3", "2"), ("5", "6"), ("7", "6"), ("8", "7")):
         out.append(edge(*pos[p_], *pos[c], r=11, color="#999999"))
     for k, (x, y) in pos.items():
-        out.append(node(x, y, k, r=11)); out.append(lab(x + 15, y - 6, f"h{hts[k]}", B, anchor="start"))
+        out.append(node(x, y, k, r=11)); out.append(lab(x + 15, y - 4, f"h{hts[k]}", B, anchor="start"))
     out.append(lab(20, 112, "|2 − 3| ≤ 1", B, anchor="start"))
     return pic(*out, h=124)
 
@@ -409,7 +409,7 @@ def lp_bound():
     poly = [(0, 0), (4, 0), (4, 1), (2, 3), (0, 3)]
     out = [P([X(p) for p in poly], color="black", w=1.4, close=True, fill="#eeeeee")]
     out.append(L(*X((0, 4.5)), *X((4.5, 0)), color=B, w=1.6, dash=True))
-    out.append(C(*X((2, 3)), 4, fill=Rd, stroke=Rd)); out.append(lab(X((2, 3))[0] + 6, X((2, 3))[1] - 6, "x + y = 5", Rd, anchor="start"))
+    out.append(C(*X((2, 3)), 4, fill=Rd, stroke=Rd)); out.append(lab(X((2, 3))[0] + 6, X((2, 3))[1] - 5, "x + y = 5", Rd, anchor="start"))
     out.append(lab(206, 30, "bound", B, anchor="end"))
     return pic(*out, h=112)
 

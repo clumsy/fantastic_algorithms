@@ -4,7 +4,7 @@ tools/cores/retrograde-analysis.js (run with node). The worst cases are in the m
 defender loses fastest."""
 import json, subprocess, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import Plain, SVG
 
 JS = r"""
 const fs = require('fs');
@@ -32,5 +32,5 @@ for r in range(8):
 s.text(X0 + 8 * CELL + 14, Y0 + 40, "longest mate,", size=12, color="gray", anchor="start")
 s.text(X0 + 8 * CELL + 14, Y0 + 56, "in moves, by the", size=12, color="gray", anchor="start")
 s.text(X0 + 8 * CELL + 14, Y0 + 72, "defending king's", size=12, color="gray", anchor="start")
-s.text(X0 + 8 * CELL + 14, Y0 + 88, "square (K+R v K)", size=12, color="gray", anchor="start")
+s.text(X0 + 8 * CELL + 14, Y0 + 88, Plain("square (K+R v K)"), size=12, color="gray", anchor="start")
 s.save("img/krk.svg")

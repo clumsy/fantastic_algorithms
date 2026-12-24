@@ -4,7 +4,7 @@ straddle: two segments cross exactly when each one's endpoints lie on opposite s
 the four orientation signs, for a crossing pair and for a pair that only one line separates."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 # products
 s = SVG(520, 250)
@@ -40,5 +40,5 @@ def pair(ox, a, b, c, d, title, extend=None):
     for k, line in enumerate(title):
         s.text(ox + 125, 196 + 18 * k, line, size=17)
 pair(15, (20, 150), (230, 60), (60, 30), (200, 170), ["each segment's ends are on", "opposite sides of the other: they cross"])
-pair(305, (10, 150), (170, 82), (230, 20), (255, 140), ["c, d straddle line ab, but a, b are", "both on one side of line cd: no crossing"], extend=0.35)
+pair(305, (10, 150), (170, 82), (230, 20), (255, 140), [Tex("$c$, $d$ straddle line $ab$, but $a$, $b$ are"), Tex("both on one side of line $cd$: no crossing")], extend=0.35)
 s.save("img/straddle.svg")

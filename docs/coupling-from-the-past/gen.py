@@ -4,7 +4,7 @@ T = 2, 4, 8, 16, with the same random number at each time step in every row. The
 when started at -16, and the state at 0 is then an exact sample."""
 import random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 random.seed(4)                    # a seed where the chains first meet when started at -16
 K, TOP = 16, 6
@@ -27,7 +27,7 @@ for r, T in enumerate(rows):
         s.path("M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in pts), color=col, arrow=False, sw=2 if col == "red" else 1.6, dash=col == "blue")
         s.circle(*pts[0], 3, stroke=col, fill=col)
     met = finals[0] == finals[1]
-    s.text(X(0) + 10, Y(finals[0]) + 4, f"met: sample {finals[0]}" if met else "not met: double T", size=12, color="black" if met else "gray", anchor="start")
+    s.text(X(0) + 10, Y(finals[0]) + 4, f"met: sample {finals[0]}" if met else Tex("not met: double $T$"), size=12, color="black" if met else "gray", anchor="start")
 for t in range(-K, 1, 4):
     s.text(X(t), 322, t, size=11, color="gray")
 s.save("img/doubling.svg")

@@ -1,6 +1,6 @@
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import Plain, SVG
 
 COLS = "ABCDEFG"
 ROWS = [("C", "E", "F"), ("A", "D", "G"), ("B", "C", "F"), ("A", "D"), ("B", "G"), ("D", "E", "G")]
@@ -37,5 +37,5 @@ for panel, (title, removed) in enumerate([("before", False), ("after remove(x)",
         s.path(f"M430,{y + 30} C360,{y + 6} 300,{y + 6} 222,{y + 30}", color="red")
         s.line(325, y + 20, 222, y + 18, color="blue", dash=True)
         s.line(325, y + 54, 428, y + 22, color="blue", dash=True)
-s.text(150, 222, "x.left.right = x.right;  x.right.left = x.left   (x still points at L and R)", anchor="start", size=12, color="blue")
+s.text(150, 222, Plain("x.left.right = x.right;  x.right.left = x.left   (x still points at L and R)"), anchor="start", size=12, color="blue")
 s.save("img/dance.svg")

@@ -1,7 +1,7 @@
 """Gale-Shapley on three proposers and three acceptors: preference lists and the rounds of proposals."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 P = {"A": ["y", "x", "z"], "B": ["x", "y", "z"], "C": ["x", "z", "y"]}
 Q = {"x": ["A", "C", "B"], "y": ["B", "A", "C"], "z": ["A", "B", "C"]}
 nxt = {p: 0 for p in P}; held = {}; free = ["A", "B", "C"]; log = []
@@ -21,7 +21,7 @@ for i, (p, a, r, dumped) in enumerate(log):
     col = "blue" if r == "accepted" else "red"
     txt = f"{i + 1}. {p} → {a}: {r}" + (f", {a} drops {dumped}" if dumped else "")
     s.text(275, 50 + 24 * i, txt, anchor="start", size=16, color=col)
-final = ", ".join(f"{p}–{a}" for a, p in sorted(held.items(), key=lambda t: t[1]))
-s.text(10, 50 + 24 * 4, f"stable matching: {final}", anchor="start", size=16)
+final = ", ".join(f"${p}$–${a}$" for a, p in sorted(held.items(), key=lambda t: t[1]))
+s.text(10, 50 + 24 * 4, Tex(f"stable matching: {final}"), anchor="start", size=16)
 s.save("img/rounds.svg")
 print(log, held)

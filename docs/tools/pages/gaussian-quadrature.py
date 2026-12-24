@@ -161,7 +161,7 @@ function gqDraw() {
     const gL = 60, gR = 450, gT = 15, gB = 200, gx = m => gL + (m - 1) / (GQ_MAX - 1) * (gR - gL), gy = e => gT + Math.log10(e) / -16 * (gB - gT);
     let g = '<svg viewBox="0 0 480 262" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the error of each rule against the number of evaluations">';
     g += '<line x1="' + gL + '" y1="' + gB + '" x2="' + gR + '" y2="' + gB + '" stroke="#999999"/><line x1="' + gL + '" y1="' + gT + '" x2="' + gL + '" y2="' + gB + '" stroke="#999999"/>';
-    for (let p = 0; p >= -16; p -= 4) g += '<text x="' + (gL - 6) + '" y="' + (gy(10 ** p) + 4) + '" text-anchor="end" font-size="10" fill="gray">' + (p ? '1e' + p : '1') + '</text>';
+    [[0, /*math 10 gray end 1*/''], [-4, /*math 10 gray end 10^{-4}*/''], [-8, /*math 10 gray end 10^{-8}*/''], [-12, /*math 10 gray end 10^{-12}*/''], [-16, /*math 10 gray end 10^{-16}*/'']].forEach(([p, power]) => g += '<g transform="translate(' + (gL - 6) + ',' + (gy(10 ** p) + 4) + ')">' + power + '</g>');
     [1, 10, 20, 30].forEach(m => g += '<text x="' + gx(m) + '" y="' + (gB + 14) + '" text-anchor="middle" font-size="10" fill="gray">' + m + '</text>');
     g += '<text x="' + ((gL + gR) / 2) + '" y="' + (gB + 32) + '" text-anchor="middle" font-size="11" fill="gray">evaluations</text>';
     g += '<line x1="' + gx(n) + '" y1="' + gT + '" x2="' + gx(n) + '" y2="' + gB + '" stroke="#999999" stroke-dasharray="4,3"/>';

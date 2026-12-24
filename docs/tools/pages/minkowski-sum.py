@@ -88,7 +88,7 @@ function mkDraw() {
         svg += poly(D, hit ? 'red' : 'gray', hit ? 'red' : 'gray', f);
     }
     svg += '<circle cx="370" cy="140" r="4" fill="black"/><text x="376" y="136" font-size="11" fill="gray">origin</text>';
-    svg += '<text x="370" y="270" text-anchor="middle" font-size="11" fill="gray">P + (-Q), half size</text>';
+    svg += '<g transform="translate(370,270)">' + /*math 11 gray middle P+(-Q)\text{, half size}*/'' + '</g>';
     mkPts.forEach(([x, y], i) => svg += '<circle data-i="' + i + '" cx="' + x + '" cy="' + y + '" r="6" fill="white" stroke="' + (i < 4 ? 'blue' : 'red') + '" stroke-width="1.5" style="cursor: grab;"/>');
     document.getElementById('mkfig').innerHTML = svg + '</svg>';
     document.getElementById('mknote').textContent = 'P has ' + P.length + ' corners, Q has ' + Q.length + '; P + (-Q) has ' + (P.length > 2 && Q.length > 2 ? minkowski(P, negate(Q)).length : 0) + '. ' + (hit ? 'The origin is inside: P and Q overlap.' : 'The origin is outside: P and Q do not touch.');

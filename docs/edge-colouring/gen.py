@@ -26,6 +26,6 @@ S = SVG(400, 290)
 cols = ["blue", "red", "darkgreen", "darkorange"]
 for (u, v), c in zip(E, col): S.line(*pos[u], *pos[v], color=cols[c], arrow=False, sw=3)
 for v, (x, y) in pos.items(): S.circle(x, y, 8, fill="white", sw=1.6)
-S.text(200, 284, "Delta = 3, four colours needed", size=15)
+S.text(200, 284, "Δ = 3, four colours needed", size=15)
 S.save("img/petersen.svg")
 print("colours", col)

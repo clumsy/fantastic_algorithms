@@ -16,7 +16,7 @@ digraph step4 {
       <tr><td border="0"><font point-size="11">1</font></td><td border="0"><font point-size="11">2</font></td><td border="0"><font point-size="11">3</font></td></tr>
     </table>>];
 
-  d -> R:s2:n [color=red, fontcolor=red, label=" j = 2"];
+  d -> R:s2:n [color=red, fontcolor=red, label="    j = 2"];
   out [label="b", color=gray, fontcolor=gray, style=dashed];
   R:s2:s -> out [color=gray, style=dashed, label=" evicted", fontcolor=gray];
 }

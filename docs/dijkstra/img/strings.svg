@@ -14,9 +14,9 @@
 <text x="30" y="243" text-anchor="end" font-family="Times,serif" font-size="16" fill="#999999">8</text>
 <path d="M36,286 L44,286" fill="none" stroke="#999999" stroke-width="1"/>
 <text x="30" y="291" text-anchor="end" font-family="Times,serif" font-size="16" fill="#999999">10</text>
-<text x="8" y="306" text-anchor="start" font-family="Times,serif" font-size="16" fill="#999999">distance below s</text>
+<g><text x="8" y="306" text-anchor="start" textLength="95.54" font-size="16" fill="#999999" font-family="Times,serif">distance below</text><path transform="translate(107.54,306) scale(0.01648)" fill="#999999" d="M131-289q0-32 16-65t56-61t97-27q62 0 90 27t29 60q0 32-17 47t-38 16q-13 0-24-8t-12-26q0-16 9-28t17-18t13-6q1 0 1-1q0-3-7-9t-25-11t-39-6q-48 0-70 26t-23 53q0 25 19 35t55 17t52 15q66 29 66 96q0 28-11 56t-33 56t-63 44t-94 17q-77 0-109-29t-33-68q0-39 21-56t44-17q15 0 28 9t14 31q0 26-18 44t-31 18q-2 1-3 1t-1 2q1 3 8 8t31 13t55 7q36 0 62-11t38-28t17-31t5-25q0-28-21-42t-48-17t-59-15t-47-35q-17-25-17-58z"/></g>
 <path d="M250,31 L250,8" fill="none" stroke="black" stroke-width="1.5" marker-end="url(#arrow-black)"/>
-<text x="258" y="22" text-anchor="start" font-family="Times,serif" font-size="17" fill="black">hold s up</text>
+<g><text x="258" y="22" text-anchor="start" textLength="30.23" font-size="17" fill="black" font-family="Times,serif">hold</text><path transform="translate(292.48,22) scale(0.01751)" fill="black" d="M131-289q0-32 16-65t56-61t97-27q62 0 90 27t29 60q0 32-17 47t-38 16q-13 0-24-8t-12-26q0-16 9-28t17-18t13-6q1 0 1-1q0-3-7-9t-25-11t-39-6q-48 0-70 26t-23 53q0 25 19 35t55 17t52 15q66 29 66 96q0 28-11 56t-33 56t-63 44t-94 17q-77 0-109-29t-33-68q0-39 21-56t44-17q15 0 28 9t14 31q0 26-18 44t-31 18q-2 1-3 1t-1 2q1 3 8 8t31 13t55 7q36 0 62-11t38-28t17-31t5-25q0-28-21-42t-48-17t-59-15t-47-35q-17-25-17-58z"/><text x="304.94" y="22" text-anchor="start" font-size="17" fill="black" font-family="Times,serif">up</text></g>
 <path d="M250,46 L130,94" fill="none" stroke="red" stroke-width="2"/>
 <text x="185.17192120739665" y="63.929803018491626" text-anchor="middle" font-family="Times,serif" font-size="17" fill="red">2</text>
 <path d="M250,46 Q290.0,96.0 330,118" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
@@ -40,24 +40,24 @@
 <path d="M300,214 Q410.0,271.0 520,286" fill="none" stroke="#999999" stroke-width="1" stroke-dasharray="5,2"/>
 <text x="410.0" y="277.5" text-anchor="middle" font-family="Times,serif" font-size="17" fill="#999999">6</text>
 <circle cx="250" cy="46" r="16" fill="white" stroke="red" stroke-width="1.5"/>
-<text x="250" y="52" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">s</text>
+<g><path transform="translate(245.65,52) scale(0.01854)" fill="black" d="M131-289q0-32 16-65t56-61t97-27q62 0 90 27t29 60q0 32-17 47t-38 16q-13 0-24-8t-12-26q0-16 9-28t17-18t13-6q1 0 1-1q0-3-7-9t-25-11t-39-6q-48 0-70 26t-23 53q0 25 19 35t55 17t52 15q66 29 66 96q0 28-11 56t-33 56t-63 44t-94 17q-77 0-109-29t-33-68q0-39 21-56t44-17q15 0 28 9t14 31q0 26-18 44t-31 18q-2 1-3 1t-1 2q1 3 8 8t31 13t55 7q36 0 62-11t38-28t17-31t5-25q0-28-21-42t-48-17t-59-15t-47-35q-17-25-17-58z"/></g>
 <text x="268" y="35" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">0</text>
 <circle cx="130" cy="94" r="16" fill="white" stroke="black" stroke-width="1.5"/>
-<text x="130" y="100" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">a</text>
+<g><path transform="translate(125.1,100) scale(0.01854)" fill="black" d="M33-157q0-101 76-192t171-92q51 0 90 49q16-30 46-30q13 0 23 8t10 20q0 13-37 160t-38 166q0 25 7 33t21 9q9-1 20-9q21-20 41-96q6-20 10-21q2-1 10-1h4q19 0 19 9q0 6-5 27t-20 54t-32 50q-13 13-32 21q-8 2-24 2q-34 0-57-15t-30-31l-6-15q-1-1-4 1q-2 2-4 4q-59 56-120 56q-55 0-97-40t-42-127zm318-171q0-6-5-22t-23-35t-46-20q-35 0-67 31t-50 81q-29 79-41 164q0 3 0 11t-1 12q0 45 18 62t43 18q38 0 75-33t44-51q2-4 27-107t26-111z"/></g>
 <text x="148" y="83" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">2</text>
 <circle cx="330" cy="118" r="16" fill="white" stroke="black" stroke-width="1.5"/>
-<text x="330" y="124" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">b</text>
+<g><path transform="translate(326.02,124) scale(0.01854)" fill="black" d="M73-647q0-10 4-23t12-13q1 0 72-5t73-6q12 0 12 9t-34 143q-8 34-17 70t-15 54l-4 19q0 3 6-3q49-40 101-40q62 0 100 46t39 116q0 111-79 201t-170 90q-50 0-91-38t-42-123v-9q0-21 8-58t49-197q50-197 50-209t-38-14q-5 0-8 0h-5q-10 0-13 0t-7-3t-3-7zm263 322v-6q0-74-61-74q-17 0-35 8t-33 21t-26 24t-18 22l-6 8l-21 86q-22 86-22 122q0 48 24 72q16 16 40 16q33 0 67-32q25-23 40-56t33-105q18-72 18-106z"/></g>
 <text x="348" y="107" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">3</text>
 <circle cx="120" cy="190" r="16" fill="white" stroke="black" stroke-width="1.5"/>
-<text x="120" y="196" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">c</text>
+<g><path transform="translate(115.99,196) scale(0.01854)" fill="black" d="M34-159q0-109 86-196t186-87q56 0 88 24t33 63q0 29-19 49t-48 21q-19 0-30-10t-11-30t11-34t22-21t14-6h1q0-2-6-6t-21-8t-34-4q-30 0-57 14q-21 9-43 31q-44 44-64 124t-21 116q0 46 26 69q22 24 58 24h4q112 0 185-85q9-10 12-10q4 0 13 9t10 14t-9 15t-29 28t-45 30t-64 25t-80 11q-75 0-121-48t-47-122z"/></g>
 <text x="138" y="179" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">6</text>
 <circle cx="450" cy="166" r="16" fill="white" stroke="black" stroke-width="1.5"/>
-<text x="450" y="172" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">d</text>
+<g><path transform="translate(445.18,172) scale(0.01854)" fill="black" d="M366-683q1 0 72-5t73-6q12 0 12 8q0 7-73 302t-75 301t-1 15q0 42 28 42q9-1 20-9q21-20 41-96q6-20 10-21q2-1 10-1h4h4q15 0 15 8q0 5-3 16q-13 50-30 81t-28 40t-28 16q-8 2-24 2q-34 0-57-15t-30-31l-6-15q-1-1-4 1q-2 2-4 4q-59 56-120 56q-55 0-97-40t-42-127q0-48 20-98t48-86q47-57 94-79t85-22q56 0 84 42q5 6 5 4q1-4 27-109t28-111q0-13-7-16t-39-5h-21q-6-6-6-8t2-19q5-19 13-19zm-14 357q-23-79-75-79q-35 0-67 31t-50 81q-29 79-41 164q0 3 0 11t-1 12q0 45 18 62t43 18q54 0 111-72l8-11l54-217z"/></g>
 <text x="468" y="155" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">5</text>
 <circle cx="300" cy="214" r="16" fill="white" stroke="black" stroke-width="1.5"/>
-<text x="300" y="220" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">e</text>
+<g><path transform="translate(295.68,220) scale(0.01854)" fill="black" d="M39-168q0-57 19-104t49-78t67-52t70-31t63-9h3q45 0 78 22t33 65q0 90-111 118q-49 13-134 14q-37 0-38 2q0 2-6 35t-7 58q0 47 21 74t63 28t93-19t92-66q9-10 12-10q4 0 13 9t10 14t-9 16t-30 27t-46 31t-63 25t-76 10q-79 0-122-53t-44-126zm334-185q-6-52-68-52q-33 0-61 14t-45 34t-29 41t-16 36t-5 19q0 1 20 1q113 0 158-24t46-69z"/></g>
 <text x="318" y="203" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">7</text>
 <circle cx="520" cy="286" r="16" fill="white" stroke="black" stroke-width="1.5"/>
-<text x="520" y="292" text-anchor="middle" font-family="Times,serif" font-size="18" fill="black" font-style="italic">t</text>
+<g><path transform="translate(516.65,292) scale(0.01854)" fill="black" d="M26-385q-7-7-7-10q0-4 3-16t5-14q2-5 9-5t51-1h53l19-80q3-11 7-29t7-26t6-20t8-17t10-12t14-9t18-2q18 1 25 11t7 19q0 7-9 47t-20 79l-10 37q0 2 50 2h51q7 7 7 11q0 22-13 35h-107l-36 145q-39 160-39 172q0 42 27 42q35 0 68-34t53-84q2-6 5-7t15-2h4q15 0 15 8q0 3-3 12q-5 16-18 38t-34 47t-51 42t-61 17q-30 0-57-15t-39-52q-2-8-2-27v-18l35-140q35-141 36-142q0-2-51-2h-51z"/></g>
 <text x="538" y="275" text-anchor="start" font-family="Times,serif" font-size="17" fill="blue">10</text>
 </svg>

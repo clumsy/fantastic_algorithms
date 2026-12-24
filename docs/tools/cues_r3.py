@@ -2,7 +2,7 @@
 import math
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -78,7 +78,7 @@ def lyndon_split():
     for f, c in zip(facs, cols):
         out.append(boxes(x0 + k * w, 14, list(f), w=w, hi={i: c for i in range(len(f))}))
         k += len(f)
-    out.append(lab(110, 60, "b ≥ an ≥ an ≥ a"))
+    out.append(lab(110, 60, Tex(r"b $\ge$ an $\ge$ an $\ge$ a")))
     return pic(*out, h=68)
 
 
@@ -154,7 +154,7 @@ def wr_keys():
 
 def wr_why():
     wts = [1, 2, 4]
-    return vbars([w / 7 for w in wts], hi={2: Rd, 1: B}, labels=["w=1", "w=2", "w=4"], h=100, show=False, top=0.6)
+    return vbars([w / 7 for w in wts], hi={2: Rd, 1: B}, labels=[Tex(f"$w{{=}}{w}$") for w in (1, 2, 4)], h=100, show=False, top=0.6)
 
 
 # ---------------------------------------------------------------- patience sorting

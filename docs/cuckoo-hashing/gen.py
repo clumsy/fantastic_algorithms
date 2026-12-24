@@ -1,6 +1,6 @@
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 from hashes import hash32
 
 M = 8
@@ -40,7 +40,7 @@ def tables(fname, T, hl=(), arrows=(), H=None, labels=None):
     s = SVG(X0 + 2 * CW + GAP + 60, (H or 30 + M * CH + 20))
     for t in range(2):
         x = X0 + t * (CW + GAP)
-        s.text(x + CW / 2, 18, f"T{t}  (h{t})", italic=True, size=13)
+        s.text(x + CW / 2, 18, Tex(f"$T_{t}$  $(h_{t})$"), italic=True, size=13)
         for k in range(M):
             on = (t, k) in hl
             col = hl[(t, k)] if on else "black"

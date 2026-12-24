@@ -2,7 +2,7 @@
 import math
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -26,7 +26,7 @@ def karger_contract():
     a = {"a": (24, 26, "a"), "b": (24, 86, "b"), "c": (80, 56, "c", Rd), "d": (140, 56, "d", Rd), "e": (196, 26, "e"), "f": (196, 86, "f")}
     e = [("a", "b"), ("a", "c"), ("b", "c"), ("c", "d", None, Rd), ("d", "e"), ("d", "f"), ("e", "f")]
     g = net(a, e, 0, r=11)
-    out = [inner(g), lab(110, 42, "merge", Rd), lab(110, 112, "cut c-d: k = 1", B)]
+    out = [inner(g), lab(110, 42, "merge", Rd), lab(110, 112, Tex("cut c-d: $k = 1$"), B)]
     return pic(*out, h=118)
 
 

@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Plain, Tex
 
 
 def inner(s):
@@ -41,14 +41,14 @@ def wh_xorconv():
     w = 30; x0 = 60
     out = [lab(x0 - 6, 23, "f", anchor="end"), boxes(x0, 8, [str(v) for v in f], w=w),
            lab(x0 - 6, 51, "g", anchor="end"), boxes(x0, 36, [str(v) for v in g], w=w),
-           lab(x0 - 6, 85, "f ⊛ g", B, anchor="end"), boxes(x0, 70, [str(v) for v in h], w=w, hi={i: B for i in range(4)}, sub=["00", "01", "10", "11"])]
+           lab(x0 - 6, 85, Tex(r"$f \circledast g$"), B, anchor="end"), boxes(x0, 70, [str(v) for v in h], w=w, hi={i: B for i in range(4)}, sub=["00", "01", "10", "11"])]
     return pic(*out, h=110)
 
 
 def wh_spectrum():
     f = lambda x: (x & 1) & (x >> 1 & 1)   # AND of two bits
     W_ = [sum((-1) ** (f(x) ^ bin(a & x).count("1") % 2) for x in range(4)) for a in range(4)]
-    return pic(inner(vbars([abs(v) for v in W_], hi={i: (B if v > 0 else Rd) for i, v in enumerate(W_)}, labels=["0", "x₁", "x₂", "x₁⊕x₂"], h=96, top=2)),
+    return pic(inner(vbars([abs(v) for v in W_], hi={i: (B if v > 0 else Rd) for i, v in enumerate(W_)}, labels=["0", "x₁", "x₂", Tex(r"$x_1{\oplus}x_2$")], h=96, top=2)),
                lab(212, 14, "f = x₁ x₂", Gy, anchor="end"), h=96)
 
 
@@ -99,7 +99,7 @@ def zk_extract():
 
 def zk_simulate():
     out = [lab(60, 14, "real", B), lab(160, 14, "simulated", G)]
-    for k, (a, b) in enumerate((("t = gʳ", "c, s random"), ("c", "t = gˢ y⁻ᶜ"), ("s = r + cx", ""))):
+    for k, (a, b) in enumerate((("t = gʳ", "c, s random"), ("c", "t = gˢ y⁻ᶜ"), (Tex("$s = r + cx$"), ""))):
         y = 30 + k * 22
         out.append(lab(60, y + 4, a, B)); out.append(lab(160, y + 4, b, G))
     out.append(lab(110, 104, "identical", Rd))
@@ -130,7 +130,7 @@ def gc_cost():
 
 # ---------------------------------------------------------------- PSI
 def psi_hash():
-    out = [boxes(20, 22, ["H(555-0100)"], w=96, h=22, size=12, mono=False, hi={0: B}), lab(126, 37, "sent", Gy, anchor="start")]
+    out = [boxes(20, 22, [Tex("$H($555-0100$)$")], w=96, h=22, size=12, mono=False, hi={0: B}), lab(126, 37, "sent", Gy, anchor="start")]
     out.append(lab(68, 64, "hash all 10⁴", Rd))
     out.append(arrow(68, 70, 68, 82, Rd)); out.append(boxes(20, 84, ["555-0100"], w=96, h=22, size=12, mono=False, hi={0: Rd})); out.append(lab(126, 99, "found", Rd, anchor="start"))
     return pic(*out, h=112)
@@ -224,7 +224,7 @@ def vc_compare():
 def crdt_orset():
     out = [lab(50, 14, "replica 1", Gy), lab(170, 14, "replica 2", Gy)]
     out.append(boxes(20, 22, ["x#a"], w=60, h=22, size=12, mono=False, hi={0: B})); out.append(boxes(140, 22, ["x#a"], w=60, h=22, size=12, mono=False))
-    out.append(lab(50, 62, "add → x#b", G)); out.append(lab(170, 62, "remove #a", Rd))
+    out.append(lab(50, 62, Plain("add → x#b"), G)); out.append(lab(170, 62, "remove #a", Rd))
     out.append(boxes(80, 76, ["x#b"], w=60, h=22, size=12, mono=False, hi={0: G})); out.append(lab(110, 112, "x stays", G))
     return pic(*out, h=116)
 
@@ -342,7 +342,7 @@ def cr_any():
         out.append(C(X(v), 50, 4, fill=G, stroke=G))
     for v in (10, 22):
         out.append(L(X(v), 22, X(v), 70, color=Rd, w=1.4, dash=True)); out.append(lab(X(v), 86, str(v), Rd))
-    out.append(lab(212, 34, "≡2 (4)", B, anchor="end")); out.append(lab(212, 54, "≡4 (6)", G, anchor="end"))
+    out.append(lab(62, 13, Tex(r"$\equiv 2\ (4)$"), B)); out.append(lab(162, 13, Tex(r"$\equiv 4\ (6)$"), G))
     return pic(*out, h=92)
 
 CUES = {

@@ -2,7 +2,7 @@
 import sys
 from math import gcd
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 POLY = [(1, 1), (8, 2), (9, 6), (5, 5), (3, 8), (0, 5)]
 A2 = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(POLY, POLY[1:] + POLY[:1]))
 B = sum(gcd(abs(x2 - x1), abs(y2 - y1)) for (x1, y1), (x2, y2) in zip(POLY, POLY[1:] + POLY[:1]))
@@ -28,7 +28,7 @@ for x in range(0, 11):
         r = inside((x, y))
         if r == 1: I += 1; s.circle(X(x), Y(y), 3.5, stroke="blue", fill="blue")
         elif r == 0: s.circle(X(x), Y(y), 3.5, stroke="red", fill="red")
-s.text(X0, Y0 + 10 * S + 20, f"shoelace area {A2 / 2:g}; interior points I = {I} (blue), boundary points B = {B} (red)", anchor="start", size=12, color="gray")
+s.text(X0, Y0 + 10 * S + 20, f"area {A2 / 2:g}; interior points I = {I} (blue), boundary points B = {B} (red)", anchor="start", size=12, color="gray")
 s.text(X0, Y0 + 10 * S + 38, f"Pick's theorem: I + B/2 - 1 = {I + B / 2 - 1:g}", anchor="start", size=12, color="gray")
 s.save("img/lattice.svg")
 print("area", A2 / 2, "I", I, "B", B)
@@ -90,11 +90,11 @@ for p in pts:
     s.circle(X(p[0]), Y(p[1]), 2, stroke=col, fill=col)
 Xt = X0 + 10 * S + 10
 B_edge = B - nV
-s.text(Xt, 60, f"inside: {I} × 1", size=17, color="blue", anchor="start")
-s.text(Xt, 90, f"on edges: {B_edge} × 1/2", size=17, color="darkorange", anchor="start")
+s.text(Xt, 60, Tex(rf"inside: ${I} \times 1$"), size=17, color="blue", anchor="start")
+s.text(Xt, 90, Tex(rf"on edges: ${B_edge} \times 1/2$"), size=17, color="darkorange", anchor="start")
 s.text(Xt, 120, f"{nV} corners:", size=17, color="red", anchor="start")
-s.text(Xt, 142, f"{nV - 2} × 180° in all", size=17, color="red", anchor="start")
-s.text(Xt, 182, f"{I} + {B_edge}/2 + {nV - 2}/2", size=17, anchor="start")
-s.text(Xt, 206, f"= {I + B_edge / 2 + (nV - 2) / 2:g}, the area", size=17, anchor="start")
+s.text(Xt, 142, Tex(rf"${nV - 2} \times 180^\circ$ in all"), size=17, color="red", anchor="start")
+s.text(Xt, 182, Tex(f"${I} + {B_edge}/2 + {nV - 2}/2$"), size=17, anchor="start")
+s.text(Xt, 206, Tex(f"$= {I + B_edge / 2 + (nV - 2) / 2:g}$, the area"), size=17, anchor="start")
 s.save("img/angles.svg")
 print("angles", total, I, B_edge, nV)

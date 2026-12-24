@@ -2,7 +2,7 @@
 P[6] - P[2]. diff: adding 5 to a[1..4) and 2 to a[3..7) as four entries of a difference array, then one running sum."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 a = [3, -1, 4, 1, -5, 9, 2, 6]
 P = [0]
@@ -12,7 +12,7 @@ assert P[r] - P[l] == sum(a[l:r]) == 9
 C = 46
 s = SVG(560, 330)
 def row(y, vals, x0, label, hi=lambda i: None):
-    s.text(x0 - 12, y + 19, label, size=13, color="gray", anchor="end")
+    s.text(x0 - 12, y + 19, label, size=13, color="gray", anchor="end", italic=True)
     for i, v in enumerate(vals):
         col = hi(i)
         s.rect(x0 + i * C, y, C - 4, 28, stroke=col or "#bbbbbb", fill={"red": "#ffdede", "blue": "#dde6ff"}.get(col, "none"), sw=2 if col else 1)
@@ -59,5 +59,5 @@ for i, p in enumerate(P):
     s.text(x, Y + 26, names[i], size=18, italic=True)
     if i: s.text(X0 + (P[i - 1] + legs[i - 1] / 2) * sc, Y + 50, legs[i - 1], size=16, color="gray")
 s.text(X0 + (P[1] + P[5]) / 2 * sc, Y - 66, f"B to F: {P[5]} − {P[1]} = {P[5] - P[1]}", size=18, color="blue")
-s.text(320, 186, "green signs: distance from A", size=16, color="gray")
+s.text(320, 186, Tex("green signs: distance from $A$"), size=16, color="gray")
 s.save("img/markers.svg")

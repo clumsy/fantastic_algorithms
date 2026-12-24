@@ -2,7 +2,7 @@
 import math, random, itertools
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -359,7 +359,7 @@ def sha_schedule():
 def sha_ext():
     out = [boxes(10, 30, ["m", "pad"], w=40, h=22, size=12, mono=False, hi={0: G}), boxes(92, 30, ["x"], w=40, h=22, hi={0: Rd}, size=12)]
     out.append(lab(50, 18, "SHA(m)", B)); out.append(arrow(90, 18, 110, 28, B))
-    out.append(lab(112, 72, "SHA(m‖pad‖x)", Rd))
+    out.append(lab(112, 72, Tex(r"$\operatorname{SHA}(m \,\|\, \text{pad} \,\|\, x)$"), Rd))
     return pic(*out, h=78)
 
 

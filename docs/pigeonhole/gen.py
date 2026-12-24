@@ -3,7 +3,7 @@ so the run between them, 7 + 5 = 12, is a multiple of 6.
 birthday: the probability that k people out of 365 days include a shared birthday, crossing 1/2 at k = 23."""
 import sys, math
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 a, n = [4, 9, 1, 7, 5, 3], 6
 P = [0]
@@ -42,7 +42,7 @@ s.path("M" + " L".join(f"{fx(k):.1f},{fy(p):.1f}" for k, p in pts), color="blue"
 s.line(X0, fy(0.5), fx(23), fy(0.5), color="red", dash=True, arrow=False); s.line(fx(23), fy(0.5), fx(23), Y0, color="red", dash=True, arrow=False)
 for v in (0, 0.5, 1): s.text(X0 - 6, fy(v) + 4, v, size=10, color="gray", anchor="end")
 for k in (23, 50, 70): s.text(fx(k), Y0 + 14, k, size=10, color="red" if k == 23 else "gray")
-s.text(X0 + Wd / 2, 22, "P(two of k people share a birthday)", size=12, color="gray")
+s.text(X0 + Wd / 2, 22, Tex(r"$P($two of $k$ people share a birthday$)$"), size=12, color="gray")
 s.text(X0 + Wd / 2, Y0 + 32, "people k", size=11, color="gray")
 s.save("img/pigeonhole.svg")
 print(P, first)

@@ -2,14 +2,14 @@
 in red, and the reflection that builds n + 1 bits from n."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 n = 4
 s = SVG(480, 348)
 X0, Y0, DY = 60, 34, 17.5
-s.text(X0 + 30, 18, "i", size=12, color="gray")
+s.text(X0 + 30, 18, "i", size=12, color="gray", italic=True)
 s.text(X0 + 110, 18, "binary", size=12, color="gray")
-s.text(X0 + 230, 18, "Gray code i xor (i >> 1)", size=12, color="gray")
+s.text(X0 + 230, 18, Tex(r"Gray code $i \oplus (i \gg 1)$"), size=12, color="gray")
 for i in range(2 ** n):
     y = Y0 + i * DY
     g, gp = i ^ (i >> 1), (i - 1) ^ ((i - 1) >> 1) if i else None

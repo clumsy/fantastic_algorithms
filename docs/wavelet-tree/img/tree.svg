@@ -11,48 +11,48 @@
 <!-- n -->
 <g id="node1" class="node">
 <title>n</title>
-<polygon fill="none" stroke="red" stroke-width="2" points="313.5,-303 222.5,-303 222.5,-262 313.5,-262 313.5,-303"/>
-<text xml:space="preserve" text-anchor="start" x="230.5" y="-288.6" font-family="Times" font-size="12.00">3 1 6 4 7 2 5 0</text>
-<text xml:space="preserve" text-anchor="start" x="230.5" y="-276.6" font-family="Times" font-size="12.00" fill="blue">0 0 1 1 1 0 1 0</text>
-<text xml:space="preserve" text-anchor="start" x="242.12" y="-267.45" font-family="Times" font-size="9.00" fill="gray">[0..7], 0 = ≤ 3</text>
+<polygon fill="none" stroke="red" stroke-width="2" points="310.5,-303 219.5,-303 219.5,-262 310.5,-262 310.5,-303"/>
+<text xml:space="preserve" text-anchor="start" x="227.5" y="-288.6" font-family="Times" font-size="12.00">3 1 6 4 7 2 5 0</text>
+<text xml:space="preserve" text-anchor="start" x="227.5" y="-276.6" font-family="Times" font-size="12.00" fill="blue">0 0 1 1 1 0 1 0</text>
+<g><text x="241.75" y="-267.45" text-anchor="start" textLength="31" font-size="9.0" fill="gray" font-family="Times">[0..7], 0:</text><path transform="translate(275,-267.45) scale(0.00927)" fill="gray" d="M674-636q8 0 14 6t6 15t-7 14q-1 1-270 129l-266 126l248 118q288 136 292 141q3 6 3 11q0 18-18 20h-6l-288-136q-290-137-292-139q-7-5-7-17q1-11 13-17q8-4 286-135t283-134q4-2 9-2zm-590 754q0-10 15-20h579q16 6 16 20q0 12-15 20h-581q-14-7-14-20zM1183-463q-27 0-42-17t-16-44q0-55 48-98t116-43q35 0 44 1q74 12 113 53t40 89q0 52-34 101t-94 71l-3 2q0 1 9 3t29 9t38 21q82 53 82 140q0 79-62 138t-157 59q-80 0-138-43t-58-109q0-28 18-45t45-18q28 0 46 18t18 45q0 11-3 20t-7 16t-11 12t-12 8t-10 4t-8 3l-4 1q51 45 124 45q55 0 83-53q17-33 17-101v-20q0-95-64-127q-15-6-61-7l-42-1l-3-2q-2-3-2-16q0-18 8-18q28 0 58-5q34-5 62-42t28-112v-8q0-57-35-79q-22-14-47-14q-32 0-59 11t-38 23t-11 12h3q3 1 8 2t10 5t12 7t10 11t8 15t3 20q0 22-14 39t-45 18z"/></g>
 </g>
 <!-- n0 -->
 <g id="node2" class="node">
 <title>n0</title>
-<polygon fill="none" stroke="red" stroke-width="2" points="258.88,-214 191.12,-214 191.12,-173 258.88,-173 258.88,-214"/>
+<polygon fill="none" stroke="red" stroke-width="2" points="256.25,-214 193.75,-214 193.75,-173 256.25,-173 256.25,-214"/>
 <text xml:space="preserve" text-anchor="start" x="207" y="-199.6" font-family="Times" font-size="12.00">3 1 2 0</text>
 <text xml:space="preserve" text-anchor="start" x="207" y="-187.6" font-family="Times" font-size="12.00" fill="blue">1 0 1 0</text>
-<text xml:space="preserve" text-anchor="start" x="199.12" y="-178.45" font-family="Times" font-size="9.00" fill="gray">[0..3], 0 = ≤ 1</text>
+<g><text x="201.75" y="-178.45" text-anchor="start" textLength="31" font-size="9.0" fill="gray" font-family="Times">[0..3], 0:</text><path transform="translate(235,-178.45) scale(0.00927)" fill="gray" d="M674-636q8 0 14 6t6 15t-7 14q-1 1-270 129l-266 126l248 118q288 136 292 141q3 6 3 11q0 18-18 20h-6l-288-136q-290-137-292-139q-7-5-7-17q1-11 13-17q8-4 286-135t283-134q4-2 9-2zm-590 754q0-10 15-20h579q16 6 16 20q0 12-15 20h-581q-14-7-14-20zM1269-578l-13 5q-14 5-40 10t-58 7h-19v-46h19q47-2 87-15t56-24t28-22q2-3 12-3q9 0 17 6v299l1 300q7 7 12 9t24 4t62 2h26v46h-11q-21-3-159-3q-136 0-157 3h-12v-46h26q22 0 38 0t25-1t16-3t8-2t6-5t6-4v-517z"/></g>
 </g>
 <!-- n&#45;&gt;n0 -->
 <g id="edge13" class="edge">
 <title>n&#45;&gt;n0</title>
-<path fill="none" stroke="black" d="M258.03,-261.32C252.15,-249.44 244.65,-234.26 238.28,-221.37"/>
-<polygon fill="black" stroke="black" points="240.28,-220.68 235.74,-216.23 236.51,-222.54 240.28,-220.68"/>
-<text xml:space="preserve" text-anchor="middle" x="253.57" y="-233.55" font-family="Times" font-size="11.00"> 0</text>
+<path fill="none" stroke="black" d="M255.72,-261.32C250.26,-249.44 243.28,-234.26 237.35,-221.37"/>
+<polygon fill="black" stroke="black" points="239.41,-220.82 235,-216.25 235.6,-222.57 239.41,-220.82"/>
+<text xml:space="preserve" text-anchor="middle" x="251.89" y="-233.55" font-family="Times" font-size="11.00"> 0</text>
 </g>
 <!-- n1 -->
 <g id="node9" class="node">
 <title>n1</title>
-<polygon fill="none" stroke="black" points="366.88,-214 299.12,-214 299.12,-173 366.88,-173 366.88,-214"/>
-<text xml:space="preserve" text-anchor="start" x="315" y="-199.6" font-family="Times" font-size="12.00">6 4 7 5</text>
-<text xml:space="preserve" text-anchor="start" x="315" y="-187.6" font-family="Times" font-size="12.00" fill="blue">1 0 1 0</text>
-<text xml:space="preserve" text-anchor="start" x="307.12" y="-178.45" font-family="Times" font-size="9.00" fill="gray">[4..7], 0 = ≤ 5</text>
+<polygon fill="none" stroke="black" points="363.25,-214 300.75,-214 300.75,-173 363.25,-173 363.25,-214"/>
+<text xml:space="preserve" text-anchor="start" x="314" y="-199.6" font-family="Times" font-size="12.00">6 4 7 5</text>
+<text xml:space="preserve" text-anchor="start" x="314" y="-187.6" font-family="Times" font-size="12.00" fill="blue">1 0 1 0</text>
+<g><text x="308.75" y="-178.45" text-anchor="start" textLength="31" font-size="9.0" fill="gray" font-family="Times">[4..7], 0:</text><path transform="translate(342,-178.45) scale(0.00927)" fill="gray" d="M674-636q8 0 14 6t6 15t-7 14q-1 1-270 129l-266 126l248 118q288 136 292 141q3 6 3 11q0 18-18 20h-6l-288-136q-290-137-292-139q-7-5-7-17q1-11 13-17q8-4 286-135t283-134q4-2 9-2zm-590 754q0-10 15-20h579q16 6 16 20q0 12-15 20h-581q-14-7-14-20zM1220-157q0 24-16 40t-39 16h-7q46 79 122 79q70 0 102-60q19-33 19-128q0-103-27-139q-26-33-58-33h-6q-78 0-118 68q-4 7-7 8t-15 2q-17 0-19-6q-2-4-2-175v-129q0-50 5-50q2-2 4-2q1 0 21 8t55 16t75 8q71 0 136-28q8-4 13-4q8 0 8 18v13q-82 97-205 97q-31 0-56-6l-10-2v172q19-14 30-22t36-16t51-8q81 0 137 65t56 154q0 92-64 157t-156 66q-81 0-130-54t-49-122q0-24 11-38t23-18t23-4q25 0 41 17t16 40z"/></g>
 </g>
 <!-- n&#45;&gt;n1 -->
 <g id="edge14" class="edge">
 <title>n&#45;&gt;n1</title>
-<path fill="none" stroke="black" d="M283.08,-261.32C292.25,-249.05 304.05,-233.25 313.87,-220.1"/>
-<polygon fill="black" stroke="black" points="315.42,-221.54 317.32,-215.48 312.05,-219.03 315.42,-221.54"/>
-<text xml:space="preserve" text-anchor="middle" x="308.89" y="-233.55" font-family="Times" font-size="11.00"> 1</text>
+<path fill="none" stroke="black" d="M280.54,-261.32C289.99,-249.05 302.16,-233.25 312.28,-220.1"/>
+<polygon fill="black" stroke="black" points="313.86,-221.5 315.85,-215.47 310.53,-218.94 313.86,-221.5"/>
+<text xml:space="preserve" text-anchor="middle" x="307.01" y="-233.55" font-family="Times" font-size="11.00"> 1</text>
 </g>
 <!-- n00 -->
 <g id="node3" class="node">
 <title>n00</title>
-<polygon fill="none" stroke="black" points="132.88,-125 65.12,-125 65.12,-84 132.88,-84 132.88,-125"/>
+<polygon fill="none" stroke="black" points="130.25,-125 67.75,-125 67.75,-84 130.25,-84 130.25,-125"/>
 <text xml:space="preserve" text-anchor="start" x="90.75" y="-110.6" font-family="Times" font-size="12.00">1 0</text>
 <text xml:space="preserve" text-anchor="start" x="90.75" y="-98.6" font-family="Times" font-size="12.00" fill="blue">1 0</text>
-<text xml:space="preserve" text-anchor="start" x="73.12" y="-89.45" font-family="Times" font-size="9.00" fill="gray">[0..1], 0 = ≤ 0</text>
+<g><text x="75.75" y="-89.45" text-anchor="start" textLength="31" font-size="9.0" fill="gray" font-family="Times">[0..1], 0:</text><path transform="translate(109,-89.45) scale(0.00927)" fill="gray" d="M674-636q8 0 14 6t6 15t-7 14q-1 1-270 129l-266 126l248 118q288 136 292 141q3 6 3 11q0 18-18 20h-6l-288-136q-290-137-292-139q-7-5-7-17q1-11 13-17q8-4 286-135t283-134q4-2 9-2zm-590 754q0-10 15-20h579q16 6 16 20q0 12-15 20h-581q-14-7-14-20zM1152-585q56-81 153-81q48 0 96 26t78 92q37 83 37 228q0 155-43 237q-20 42-55 67t-61 31t-51 7q-26 0-52-6t-61-32t-55-67q-43-82-43-237q0-174 57-265zm225-12q-30-32-71-32q-42 0-72 32q-25 26-33 72t-8 192q0 158 8 208t36 79q28 30 69 30q40 0 68-30q29-30 36-84t8-203q0-145-8-191t-33-73z"/></g>
 </g>
 <!-- n0&#45;&gt;n00 -->
 <g id="edge5" class="edge">
@@ -64,10 +64,10 @@
 <!-- n01 -->
 <g id="node6" class="node">
 <title>n01</title>
-<polygon fill="none" stroke="red" stroke-width="2" points="258.88,-125 191.12,-125 191.12,-84 258.88,-84 258.88,-125"/>
+<polygon fill="none" stroke="red" stroke-width="2" points="256.25,-125 193.75,-125 193.75,-84 256.25,-84 256.25,-125"/>
 <text xml:space="preserve" text-anchor="start" x="216.75" y="-110.6" font-family="Times" font-size="12.00">3 2</text>
 <text xml:space="preserve" text-anchor="start" x="216.75" y="-98.6" font-family="Times" font-size="12.00" fill="blue">1 0</text>
-<text xml:space="preserve" text-anchor="start" x="199.12" y="-89.45" font-family="Times" font-size="9.00" fill="gray">[2..3], 0 = ≤ 2</text>
+<g><text x="201.75" y="-89.45" text-anchor="start" textLength="31" font-size="9.0" fill="gray" font-family="Times">[2..3], 0:</text><path transform="translate(235,-89.45) scale(0.00927)" fill="gray" d="M674-636q8 0 14 6t6 15t-7 14q-1 1-270 129l-266 126l248 118q288 136 292 141q3 6 3 11q0 18-18 20h-6l-288-136q-290-137-292-139q-7-5-7-17q1-11 13-17q8-4 286-135t283-134q4-2 9-2zm-590 754q0-10 15-20h579q16 6 16 20q0 12-15 20h-581q-14-7-14-20zM1165-429q-27 0-43-18t-16-44q0-71 53-123t132-52q91 0 152 56t62 145q0 43-20 82t-48 68t-80 74q-36 31-100 92l-59 56l76 1q157 0 167-5q7-2 24-89v-3h40v3q-1 3-13 91t-15 92v3h-371v-19v-12q0-7 6-15t30-35q29-32 50-56q9-10 34-37t34-37t29-33t28-34t23-30t21-32t15-29t13-32t7-30t3-33q0-63-34-109t-97-46q-33 0-58 17t-35 33t-10 19q0 1 5 1q18 0 37 14t19 46q0 25-16 42t-45 18z"/></g>
 </g>
 <!-- n0&#45;&gt;n01 -->
 <g id="edge6" class="edge">
@@ -135,32 +135,32 @@
 <!-- n10 -->
 <g id="node10" class="node">
 <title>n10</title>
-<polygon fill="none" stroke="black" points="366.88,-125 299.12,-125 299.12,-84 366.88,-84 366.88,-125"/>
-<text xml:space="preserve" text-anchor="start" x="324.75" y="-110.6" font-family="Times" font-size="12.00">4 5</text>
-<text xml:space="preserve" text-anchor="start" x="324.75" y="-98.6" font-family="Times" font-size="12.00" fill="blue">0 1</text>
-<text xml:space="preserve" text-anchor="start" x="307.12" y="-89.45" font-family="Times" font-size="9.00" fill="gray">[4..5], 0 = ≤ 4</text>
+<polygon fill="none" stroke="black" points="363.25,-125 300.75,-125 300.75,-84 363.25,-84 363.25,-125"/>
+<text xml:space="preserve" text-anchor="start" x="323.75" y="-110.6" font-family="Times" font-size="12.00">4 5</text>
+<text xml:space="preserve" text-anchor="start" x="323.75" y="-98.6" font-family="Times" font-size="12.00" fill="blue">0 1</text>
+<g><text x="308.75" y="-89.45" text-anchor="start" textLength="31" font-size="9.0" fill="gray" font-family="Times">[4..5], 0:</text><path transform="translate(342,-89.45) scale(0.00927)" fill="gray" d="M674-636q8 0 14 6t6 15t-7 14q-1 1-270 129l-266 126l248 118q288 136 292 141q3 6 3 11q0 18-18 20h-6l-288-136q-290-137-292-139q-7-5-7-17q1-11 13-17q8-4 286-135t283-134q4-2 9-2zm-590 754q0-10 15-20h579q16 6 16 20q0 12-15 20h-581q-14-7-14-20zM1518 0q-18-3-129-3q-116 0-134 3h-9v-46h31q20 0 27 0t17-2t14-5t7-8q1-2 1-54v-50h-259v-46l151-231q153-232 155-233q2-2 21-2h18l6 6v460h92v46h-92v51q0 41 0 48t6 12q8 7 57 8h29v46h-9zm-169-211v-334l-219 333l109 1h110z"/></g>
 </g>
 <!-- n1&#45;&gt;n10 -->
 <g id="edge11" class="edge">
 <title>n1&#45;&gt;n10</title>
-<path fill="none" stroke="black" d="M333,-172.76C333,-160.94 333,-145.75 333,-132.79"/>
-<polygon fill="black" stroke="black" points="335.1,-132.98 333,-126.98 330.9,-132.98 335.1,-132.98"/>
-<text xml:space="preserve" text-anchor="middle" x="337.5" y="-144.55" font-family="Times" font-size="11.00"> 0</text>
+<path fill="none" stroke="black" d="M332,-172.76C332,-160.94 332,-145.75 332,-132.79"/>
+<polygon fill="black" stroke="black" points="334.1,-132.98 332,-126.98 329.9,-132.98 334.1,-132.98"/>
+<text xml:space="preserve" text-anchor="middle" x="336.5" y="-144.55" font-family="Times" font-size="11.00"> 0</text>
 </g>
 <!-- n11 -->
 <g id="node13" class="node">
 <title>n11</title>
-<polygon fill="none" stroke="black" points="492.88,-125 425.12,-125 425.12,-84 492.88,-84 492.88,-125"/>
+<polygon fill="none" stroke="black" points="490.25,-125 427.75,-125 427.75,-84 490.25,-84 490.25,-125"/>
 <text xml:space="preserve" text-anchor="start" x="450.75" y="-110.6" font-family="Times" font-size="12.00">6 7</text>
 <text xml:space="preserve" text-anchor="start" x="450.75" y="-98.6" font-family="Times" font-size="12.00" fill="blue">0 1</text>
-<text xml:space="preserve" text-anchor="start" x="433.12" y="-89.45" font-family="Times" font-size="9.00" fill="gray">[6..7], 0 = ≤ 6</text>
+<g><text x="435.75" y="-89.45" text-anchor="start" textLength="31" font-size="9.0" fill="gray" font-family="Times">[6..7], 0:</text><path transform="translate(469,-89.45) scale(0.00927)" fill="gray" d="M674-636q8 0 14 6t6 15t-7 14q-1 1-270 129l-266 126l248 118q288 136 292 141q3 6 3 11q0 18-18 20h-6l-288-136q-290-137-292-139q-7-5-7-17q1-11 13-17q8-4 286-135t283-134q4-2 9-2zm-590 754q0-10 15-20h579q16 6 16 20q0 12-15 20h-581q-14-7-14-20zM1098-313q0-163 81-258t180-95q69 0 99 36t30 80q0 25-14 40t-39 15q-23 0-38-14t-15-39q0-44 47-53q-22-22-62-25q-71 0-117 60q-47 66-47 202l1 4q5-6 8-13q41-60 107-60h4q46 0 81 19q24 14 48 40t39 57q21 49 21 107v18q0 23-5 43q-11 59-64 115t-134 56q-28 0-54-8t-56-30t-51-59t-36-97t-14-141zm215-84q-30 0-52 17t-34 45t-17 57t-6 62q0 83 12 119t38 58q24 18 53 18q51 0 78-38q13-18 18-45t5-105q0-80-5-107t-18-45q-27-36-72-36z"/></g>
 </g>
 <!-- n1&#45;&gt;n11 -->
 <g id="edge12" class="edge">
 <title>n1&#45;&gt;n11</title>
-<path fill="none" stroke="black" d="M361.91,-172.54C380.39,-159.77 404.49,-143.14 424.05,-129.63"/>
-<polygon fill="black" stroke="black" points="425.24,-131.36 428.98,-126.23 422.85,-127.91 425.24,-131.36"/>
-<text xml:space="preserve" text-anchor="middle" x="408.04" y="-144.55" font-family="Times" font-size="11.00"> 1</text>
+<path fill="none" stroke="black" d="M361.14,-172.54C379.85,-159.72 404.27,-142.99 424.03,-129.46"/>
+<polygon fill="black" stroke="black" points="424.99,-131.35 428.75,-126.22 422.61,-127.88 424.99,-131.35"/>
+<text xml:space="preserve" text-anchor="middle" x="407.6" y="-144.55" font-family="Times" font-size="11.00"> 1</text>
 </g>
 <!-- n100 -->
 <g id="node11" class="node">
@@ -172,9 +172,9 @@
 <!-- n10&#45;&gt;n100 -->
 <g id="edge7" class="edge">
 <title>n10&#45;&gt;n100</title>
-<path fill="none" stroke="black" d="M328.83,-83.9C326.27,-71.92 322.99,-56.49 320.26,-43.68"/>
-<polygon fill="black" stroke="black" points="322.34,-43.39 319.04,-37.96 318.24,-44.27 322.34,-43.39"/>
-<text xml:space="preserve" text-anchor="middle" x="329.04" y="-55.55" font-family="Times" font-size="11.00"> 0</text>
+<path fill="none" stroke="black" d="M328.06,-83.9C325.65,-71.92 322.54,-56.49 319.96,-43.68"/>
+<polygon fill="black" stroke="black" points="322.06,-43.43 318.82,-37.97 317.94,-44.26 322.06,-43.43"/>
+<text xml:space="preserve" text-anchor="middle" x="328.51" y="-55.55" font-family="Times" font-size="11.00"> 0</text>
 </g>
 <!-- n101 -->
 <g id="node12" class="node">
@@ -186,9 +186,9 @@
 <!-- n10&#45;&gt;n101 -->
 <g id="edge8" class="edge">
 <title>n10&#45;&gt;n101</title>
-<path fill="none" stroke="black" d="M345.52,-83.9C353.4,-71.58 363.6,-55.62 371.92,-42.61"/>
-<polygon fill="black" stroke="black" points="373.55,-43.94 375.01,-37.76 370.01,-41.68 373.55,-43.94"/>
-<text xml:space="preserve" text-anchor="middle" x="367.73" y="-55.55" font-family="Times" font-size="11.00"> 1</text>
+<path fill="none" stroke="black" d="M344.76,-83.9C352.77,-71.58 363.17,-55.62 371.64,-42.61"/>
+<polygon fill="black" stroke="black" points="373.28,-43.93 374.79,-37.75 369.76,-41.63 373.28,-43.93"/>
+<text xml:space="preserve" text-anchor="middle" x="367.29" y="-55.55" font-family="Times" font-size="11.00"> 1</text>
 </g>
 <!-- n110 -->
 <g id="node14" class="node">

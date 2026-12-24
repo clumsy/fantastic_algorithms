@@ -102,7 +102,7 @@ function bcRun() {
     xs.forEach((x, i) => svg += '<circle cx="' + PX(x) + '" cy="' + PY(ys[i]) + '" r="3" fill="blue"/>');
     const my = ys.reduce((s, y) => s + y, 0) / ys.length, mx = xs.reduce((s, x) => s + x, 0) / xs.length;
     svg += '<line x1="' + PX(x0) + '" y1="' + PY(my + D * (x0 - mx)) + '" x2="' + PX(x1) + '" y2="' + PY(my + D * (x1 - mx)) + '" stroke="red" stroke-dasharray="4 3"/>';
-    svg += '<text x="375" y="252" text-anchor="middle" font-size="11" fill="gray">log N against log(1/eps)</text></svg>';
+    svg += '<g transform="translate(375,252)">' + /*math 11 gray middle \log N\text{ against }\log(1/\varepsilon)*/'' + '</g></svg>';
     document.getElementById('bcfig').innerHTML = svg;
     document.getElementById('bcnote').textContent = bcPts.length.toLocaleString('en-US') + ' points; boxes of side 1/' + base ** a + ' to 1/' + (base ** b).toLocaleString('en-US') + ' (shaded: side 1/' + base ** (a + Math.floor((b - a + 1) / 2)) + ', ' + seen.size.toLocaleString('en-US') + ' boxes). Fitted dimension ' + D.toFixed(3) + '; the true value is ' + exact.toFixed(3) + '.';
 }

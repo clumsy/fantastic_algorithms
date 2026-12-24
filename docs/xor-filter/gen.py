@@ -1,6 +1,6 @@
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import Plain, SVG, Tex
 
 # A tiny worked example with hand-chosen slots (3 blocks of 3), fingerprints 8-bit.
 KEYS = {"cat": ((0, 3, 6), 0x5A), "dog": ((0, 4, 7), 0x3C), "emu": ((1, 3, 7), 0xA1), "fox": ((2, 4, 6), 0x0F)}
@@ -47,7 +47,7 @@ def array(s, vals, hl=None, color="red", y=Y0, show=True):
         blockgap = (i // 3) * 10
         x = X0 + i * CW + blockgap
         s.rect(x, y, CW, 32, stroke=color if on else "black", sw=2 if on else 1)
-        s.text(x + CW / 2, y + 21, (f"{vals[i]:02X}" if show else "") if vals is not None else "", color=color if on else "black", size=14)
+        s.text(x + CW / 2, y + 21, (Plain(f"{vals[i]:02X}") if show else "") if vals is not None else "", color=color if on else "black", size=14)
         s.text(x + CW / 2, y + 48, i, size=11, color="gray")
     for b in range(3):
         s.text(X0 + b * (3 * CW + 10) + 1.5 * CW, y + 66, f"block {b}", size=12, color="gray")
@@ -88,7 +88,7 @@ s = SVG(X0 + M * CW + 40, 150)
 q = "cat"
 sl, fp = KEYS[q]
 array(s, B, hl=set(sl), color="blue", y=40)
-x = " ⊕ ".join(f"{B[i]:02X}" for i in sl)
-s.text(X0, 140, f"has({q}): B[{sl[0]}] ⊕ B[{sl[1]}] ⊕ B[{sl[2]}] = {x} = {B[sl[0]] ^ B[sl[1]] ^ B[sl[2]]:02X} = fingerprint({q})", anchor="start", size=13, color="blue")
+x = r" \oplus ".join(rf"\text{{{B[i]:02X}}}" for i in sl)
+s.text(X0, 140, Tex(rf"has({q}): $B[{sl[0]}] \oplus B[{sl[1]}] \oplus B[{sl[2]}] = {x} = \text{{{B[sl[0]] ^ B[sl[1]] ^ B[sl[2]]:02X}}} = \text{{fingerprint}}(\text{{{q}}})$"), anchor="start", size=13, color="blue")
 s.save("img/query.svg")
 print("order", order, "B", [f"{b:02X}" for b in B])

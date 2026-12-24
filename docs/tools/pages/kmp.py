@@ -119,8 +119,8 @@ function kmpDrawStep(f) {
         svg += '<text x="' + (x + CW / 2) + '" y="80" text-anchor="middle" font-size="18" fill="' + (matched ? 'blue' : 'black') + '">' + escapeHtml(p[q]) + '</text>';
         svg += '<text x="' + (x + CW / 2) + '" y="104" text-anchor="middle" font-size="10" fill="gray">' + pi[q] + '</text>';
     }
-    svg += '<text x="' + (X0 - 8) + '" y="104" text-anchor="end" font-size="11" fill="gray">π</text>';
-    svg += '<text x="' + X0 + '" y="130" font-size="12" fill="blue">k = ' + f.k + ' matched</text></svg>';
+    svg += '<g transform="translate(' + (X0 - 8) + ',104)">' + /*math 11 gray end \pi*/'' + '</g>';
+    svg += '<g transform="translate(' + (X0 + 20) + ',130)">' + /*math 12 blue end k=*/'' + '</g><text x="' + (X0 + 23) + '" y="130" font-size="12" fill="blue">' + f.k + ' matched</text></svg>';
     return svg;
 }
 function kmpPlay() {

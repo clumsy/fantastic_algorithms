@@ -2,7 +2,7 @@ digraph trace {
   node [shape=plaintext, fontname="Times"];
   T [label=<
     <table border="0" cellborder="0" cellspacing="0" cellpadding="6">
-      <tr><td><i>i</i></td><td><i>x<sub>i</sub></i></td><td><i>j</i></td><td colspan="3">reservoir</td></tr>
+      <tr><td>$i$</td><td>$x_i$</td><td>$j$</td><td colspan="3">reservoir</td></tr>
       <tr><td>1</td><td>a</td><td>–</td><td border="1">a</td><td border="1"> </td><td border="1"> </td></tr>
       <tr><td>2</td><td>b</td><td>–</td><td border="1">a</td><td border="1">b</td><td border="1"> </td></tr>
       <tr><td>3</td><td>c</td><td>–</td><td border="1">a</td><td border="1">b</td><td border="1">c</td></tr>

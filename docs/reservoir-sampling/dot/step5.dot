@@ -17,6 +17,6 @@ digraph step5 {
     </table>>];
 
   trash [shape=plaintext, label="discarded", fontcolor=gray];
-  e -> trash [style=dashed, color=gray, fontcolor=gray, label=" j = 5"];
+  e -> trash [style=dashed, color=gray, fontcolor=gray, label="    j = 5"];
   { rank=same; R; trash; }
 }

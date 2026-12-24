@@ -1,6 +1,6 @@
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import Plain, SVG, Tex
 
 STREAM = list("abacabdaeab")
 K = 3
@@ -24,7 +24,7 @@ for r, (x, cs, es, ev) in enumerate(rows):
     y = 30 + 24 * (r + 1) + 12
     s.text(xs[0] + 20, y, r + 1, size=13)
     s.text(xs[1] + 20, y, x, size=13, color="red" if ev else "black")
-    s.text(xs[2] + CWs[2] / 2, y, "  ".join(f"{k}:{cs[k]}" + (f" (±{es[k]})" if es[k] else "") for k in sorted(cs)), size=13)
-    if ev: s.text(xs[3] + 4, y, f"replaces {ev}", anchor="start", size=13, color="red")
+    s.text(xs[2] + CWs[2] / 2, y, Tex("  ".join(f"{k}:{cs[k]}" + (rf" $(\pm {es[k]})$" if es[k] else "") for k in sorted(cs))), size=13)
+    if ev: s.text(xs[3] + 4, y, Plain(f"replaces {ev}"), anchor="start", size=13, color="red")
 s.save("img/trace.svg")
 print(rows[-1])

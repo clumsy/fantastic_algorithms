@@ -110,7 +110,7 @@ function dcDraw(f) {
         grid += '<line x1="' + px(c.mid) + '" y1="' + py(c.optLo) + '" x2="' + px(c.mid) + '" y2="' + py(c.optHi) + '" stroke="blue" stroke-width="2.5"/>';
     }
     f.calls.concat(f.cur ? [f.cur] : []).forEach(c => grid += '<circle cx="' + px(c.mid) + '" cy="' + py(c.opt) + '" r="' + Math.max(2, C / 3) + '" fill="red"/>');
-    grid += '<text x="' + px(n / 2) + '" y="' + (T + (n + 1) * C + 14) + '" text-anchor="middle" font-size="11" fill="gray">i, with opt(i) above it</text>';
+    grid += '<g transform="translate(' + px(n / 2) + ',' + (T + (n + 1) * C + 14) + ')">' + /*math 11 gray middle i\text{, with }\operatorname{opt}(i)\text{ above it}*/'' + '</g>';
     return svg + grid + '</svg>';
 }
 function dcRun() {

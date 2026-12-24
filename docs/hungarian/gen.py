@@ -59,7 +59,7 @@ def matrix(fname, M, title_rows, hl=None, zeros=False, potentials=None):
         for i in range(N):
             s.text(X0 + N * CW + 14, Y0 + i * CW + CW / 2 + 5, f"u = {uu[i]}", anchor="start", size=12, color="gray")
         for j in range(N):
-            s.text(X0 + j * CW + CW / 2, Y0 + N * CW + 18, f"v = {vv[j]}", size=12, color="gray")
+            s.text(X0 + j * CW + CW / 2, Y0 + N * CW + 18, f"v = {vv[j]}", size=11, color="gray")
     s.save(fname)
 
 

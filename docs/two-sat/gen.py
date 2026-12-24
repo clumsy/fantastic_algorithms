@@ -29,7 +29,7 @@ with open("dot/implications.dot", "w") as f:
     for v in nodes:
         true = val[v] if not v.startswith("-") else not val[v[1:]]
         col = COL[comp[v] % len(COL)] if len(sizes[comp[v]]) > 1 else "black"
-        f.write(f'  "{v}" [label="{lab(v)}", color={col}, fontcolor={col}, penwidth={2.5 if true else 1}, style="{"filled" if true else ""}", fillcolor="#eeeeee"];\n')
+        f.write(f'  "{v}" [label="${lab(v)}$", color={col}, fontcolor={col}, penwidth={2.5 if true else 1}, style="{"filled" if true else ""}", fillcolor="#eeeeee"];\n')
     for u, v in edges:
         f.write(f'  "{u}" -> "{v}";\n')
     f.write("}\n")

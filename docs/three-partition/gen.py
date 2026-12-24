@@ -1,7 +1,7 @@
 """The reachable (sum of group 1, sum of group 2) pairs after each number, for 4 5 2 3 1 3."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 XS = [4, 5, 2, 3, 1, 3]
 S = sum(XS) // 3
 reach = {(0, 0)}
@@ -19,6 +19,6 @@ for k, st in enumerate(stages):
             on = (a, b) in st
             goal = (a, b) == (S, S) and k == len(stages) - 1
             s.rect(x0 + b * CS, 24 + (S - a) * CS, CS, CS, stroke="red" if goal and on else "#cccccc", fill="blue" if on else "white", sw=2 if goal and on else 1)
-s.text(20, (S + 1) * CS + 50, f"grid cell (a, b): group 1 sums to a, group 2 to b; each total is {S}, so the top-right cell means a solution", anchor="start", size=12, color="gray")
+s.text(20, (S + 1) * CS + 50, Tex(f"grid cell $(a, b)$: group 1 sums to $a$, group 2 to $b$; each total is {S}, so the top-right cell means a solution"), anchor="start", size=12, color="gray")
 s.save("img/reach.svg")
 print(S, [len(x) for x in stages], (S, S) in reach)

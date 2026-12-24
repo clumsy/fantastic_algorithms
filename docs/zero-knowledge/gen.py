@@ -15,7 +15,7 @@ for y, left, label, right, after in rows:
     if after: s.text(515, y + 5, after, size=15, color="darkgreen")
     if right: s.line(195, y, 425, y, color="gray", sw=1.5)
     else: s.line(425, y, 195, y, color="gray", sw=1.5)
-    s.text(310, y - 7, label, size=17, color="black")
+    s.text(310, y - 7, label, size=17, color="black", italic=True)
 s.save("img/protocol.svg")
 
 # the ali baba cave: a ring-shaped cave with one entrance and a locked door at the back. Peggy goes in by a path

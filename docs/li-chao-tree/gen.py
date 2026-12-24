@@ -3,7 +3,7 @@ D (bottom): each node shows its range and the line it keeps, the winner at its m
 among the lines that reached it. A query at x = 6 takes the lowest of the lines on its path."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 LINES = {"A": (0.0, 5.0), "B": (-1.0, 8.0), "C": (1.2, 0.5), "D": (-0.4, 5.2)}
 COL = {"A": "black", "B": "blue", "C": "red", "D": "#999999"}
@@ -60,6 +60,6 @@ for (lo, hi), n in nodes.items():
     s.text(cx, cy + 10, n, size=12, color=COL[n])
 best = min(at(LINES[nodes[p]], qx) for p in path if p in nodes)
 s.text(14, 238, f"inserted A, B, C, D in that order: A lost at the root, was pushed down to [4, 7], lost again and was dropped", size=11, color="gray", anchor="start")
-s.text(14, 254, f"a query at x = {qx} (red) checks {', '.join(nodes[p] for p in path if p in nodes)} on its path and returns {best:g}; dashed: the lower envelope", size=11, color="gray", anchor="start")
+s.text(14, 254, Tex(f"a query at $x = {qx}$ (red) checks {', '.join(nodes[p] for p in path if p in nodes)} on its path and returns {best:g}; dashed: the lower envelope"), size=11, color="gray", anchor="start")
 s.save("img/tree.svg")
 print(nodes, best)

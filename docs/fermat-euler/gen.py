@@ -4,7 +4,7 @@ every order divides p - 1 = 6: Fermat's little theorem."""
 import sys, math
 sys.path.insert(0, "../tools")
 import svg
-from svg import SVG
+from svg import SVG, Tex
 svg.COLORS["green"] = "#2a8a2a"
 
 p = 7
@@ -140,9 +140,9 @@ for (x, y) in above: s.circle(Xg(x), Yg(y), 6, stroke="red", fill="red")
 s.text(Xg(2.0), Yg(5.75), "y = 11x / 7", size=16, anchor="start")
 Xt = 270
 s.text(Xt, 60, "15 points in the box", size=17, anchor="start")
-s.text(Xt, 100, "8 below: (11 | 7) = +1", size=17, color="blue", anchor="start")
+s.text(Xt, 100, Tex(r"8 below: $(11 \mid 7) = +1$"), size=17, color="blue", anchor="start")
 s.text(Xt, 124, "11 ≡ 4 = 2² (mod 7)", size=16, color="gray", anchor="start")
-s.text(Xt, 164, "7 above: (7 | 11) = −1", size=17, color="red", anchor="start")
+s.text(Xt, 164, Tex(r"7 above: $(7 \mid 11) = -1$"), size=17, color="red", anchor="start")
 s.text(Xt, 188, "squares mod 11: 1, 3, 4, 5, 9", size=16, color="gray", anchor="start")
 s.text(Xt, 232, "the product: (−1)¹⁵ = −1,", size=17, anchor="start")
 s.text(Xt, 256, "as 7 and 11 are both 3 mod 4", size=17, anchor="start")

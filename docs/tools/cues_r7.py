@@ -2,7 +2,7 @@
 import math, heapq, itertools
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Plain
 
 
 def inner(s):
@@ -253,7 +253,7 @@ def lca_lift():
 def huff_merge():
     freq = {"a": 5, "b": 2, "r": 2, "c": 1, "d": 1}
     out = []
-    steps = [("c1 d1 → 2", Rd), ("b2 r2 → 4", Rd), ("2 4 → 6", Rd), ("a5 6 → 11", Rd)]
+    steps = [(Plain("c1 d1 → 2"), Rd), (Plain("b2 r2 → 4"), Rd), ("2 4 → 6", Rd), (Plain("a5 6 → 11"), Rd)]
     out.append(boxes(rowx(5, 34), 8, ["a 5", "b 2", "r 2", "c 1", "d 1"], w=34, size=12, mono=False, hi={3: Rd, 4: Rd}))
     for k, (t, c) in enumerate(steps):
         out.append(lab(110, 52 + k * 17, t, c if k == 0 else Gy))

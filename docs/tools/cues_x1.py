@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -102,7 +102,7 @@ def sa_kasai():
 def sa_apps():
     out, lc = sa_rows(hi_rows=(1, 2), show_lcp=True)
     n = 6; distinct = n * (n + 1) // 2 - sum(lc)
-    out.append(lab(212, 48, "max 3", Rd, anchor="end")); out.append(lab(212, 104, f"21 − {sum(lc)} = {distinct}", B, anchor="end"))
+    out.append(lab(212, 48, "max 3", Rd, anchor="end")); out.append(lab(212, 88, Tex(f"$21 - {sum(lc)}$"), B, anchor="end")); out.append(lab(212, 106, Tex(f"$= {distinct}$"), B, anchor="end"))
     return pic(*out, h=6 + 6 * 18 + 4)
 
 
@@ -258,7 +258,7 @@ def ts_intuition():
 def qf_split():
     out = [boxes(30, 20, list("101"), w=24, h=22, hi={0: B, 1: B, 2: B}), boxes(30 + 3 * 24 + 8, 20, list("0110"), w=24, h=22, hi={i: Rd for i in range(4)})]
     out.append(brace(30, 30 + 3 * 24, 46, "q: slot 5", B)); out.append(brace(30 + 3 * 24 + 8, 30 + 7 * 24 + 8, 46, "r: stored", Rd))
-    out.append(lab(110, 98, "false + ≈ α / 2ʳ", Gy))
+    out.append(lab(110, 98, Tex(r"false + $\approx \alpha / 2^r$"), Gy))
     return pic(*out, h=104)
 
 

@@ -3,7 +3,7 @@ import math, random
 from math import comb
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -23,7 +23,7 @@ def en_surprise():
     out = []
     for k, p in enumerate(ps):
         y = 8 + k * 24
-        out.append(R(60, y, p * 220, 18, fill=LB, stroke=B, sw=1)); out.append(lab(54, y + 14, f"p={p:g}", anchor="end"))
+        out.append(R(60, y, p * 220, 18, fill=LB, stroke=B, sw=1)); out.append(lab(54, y + 14, Tex(f"$p{{=}}{p:g}$"), anchor="end"))
         out.append(lab(212, y + 14, f"{-math.log2(p):g} bit" + ("s" if p < 0.5 else ""), Rd, anchor="end"))
     out.append(lab(110, 112, "H = 1.75 bits", B))
     return pic(*out, h=118)
@@ -42,7 +42,7 @@ def en_kraft():
             out.append(node(x, y, leaves[k], r=10, stroke=B))
         else:
             out.append(C(x, y, 4, fill="black", stroke="black"))
-    out.append(lab(30, 80, "½+¼+⅛+⅛", G, anchor="start")); out.append(lab(30, 98, "= 1", G, anchor="start"))
+    out.append(lab(12, 80, Tex(r"$\tfrac12 + \tfrac14 + \tfrac18 + \tfrac18$"), G, anchor="start")); out.append(lab(12, 98, Tex("$= 1$"), G, anchor="start"))
     return pic(*out, h=118)
 
 

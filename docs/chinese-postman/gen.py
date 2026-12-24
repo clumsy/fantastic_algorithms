@@ -3,7 +3,7 @@ paired up and the shortest path between partners walked twice. The three pairing
 4 + 4; the cheapest repeats ab and cd (dashed red), for a walk of 16 + 2 = 18."""
 import math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 s = SVG(480, 230)
 P = {"a": (60, 40), "b": (240, 40), "c": (60, 180), "d": (240, 180)}
@@ -29,7 +29,7 @@ for v, (x, y) in P.items():
 x0 = 300
 s.text(x0, 50, "pairings of the odd vertices", size=13, anchor="start")
 for k, (pairs, cost, best) in enumerate(((("a-b", "c-d"), "1 + 1 = 2", True), (("a-c", "b-d"), "3 + 3 = 6", False), (("a-d", "b-c"), "4 + 4 = 8", False))):
-    s.text(x0, 82 + 26 * k, f"{pairs[0]}, {pairs[1]}:  {cost}", size=13, color="red" if best else "gray", anchor="start")
+    s.text(x0, 82 + 26 * k, Tex(f"{pairs[0]}, {pairs[1]}:  ${cost}$"), size=13, color="red" if best else "gray", anchor="start")
 s.text(x0, 176, "walk: 16 + 2 = 18", size=13, color="red", anchor="start")
 s.text(x0, 200, "blue: odd degree", size=11, color="gray", anchor="start")
 s.save("img/k4.svg")

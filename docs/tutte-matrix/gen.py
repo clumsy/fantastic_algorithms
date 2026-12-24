@@ -25,6 +25,6 @@ for i in range(n):
         txt = "0" if not e else (f"x{min(i, j)}{max(i, j)}" if i < j else f"-x{min(i, j)}{max(i, j)}")
         s.rect(X0 + j * C, Y0 + i * C, C, C, stroke="#bbbbbb")
         s.text(X0 + j * C + C / 2, Y0 + i * C + C / 2 + 5, txt, size=11 if e else 12, color="blue" if e and i < j else ("red" if e else "#bbbbbb"), italic=e)
-s.text(14, 228, "det = (x01 x23 + x03 x12)^2 - its square root is the Pfaffian, one term per perfect matching:", size=11, color="gray", anchor="start")
+s.text(14, 228, "det = (x01 x23 + x03 x12)^2; its square root is the Pfaffian, one term per perfect matching:", size=11, color="gray", anchor="start")
 s.text(14, 244, "{01, 23} and {03, 12}. Random numbers for the x's leave it nonzero with high probability", size=11, color="gray", anchor="start")
 s.save("img/matrix.svg")

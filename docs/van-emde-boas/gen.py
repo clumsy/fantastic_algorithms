@@ -36,7 +36,7 @@ lv = 0
 while True:
     w = k * 14
     s.rect(20, y, w, 24, fill="white")
-    s.text(20 + w + 10, y + 17, f"universe 2<tspan baseline-shift=\"super\" font-size=\"9\">{k}</tspan>" + ("" if k > 1 else "  (base case)"), anchor="start", size=13, raw=True)
+    s.text(20 + w + 10, y + 17, f"universe 2^{k}" + ("" if k > 1 else "  (base case)"), anchor="start", size=13)
     if k == 1: break
     k = k - k // 2
     y += 34

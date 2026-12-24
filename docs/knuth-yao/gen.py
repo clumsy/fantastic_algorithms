@@ -4,7 +4,7 @@ from the left; the remaining nodes branch on. Here: no leaves at level 1, leaves
 at level 3, so the expected number of bits is 2 * 3/4 + 3 * 1/4 = 2.25, against an entropy of 1.906."""
 import math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 w, names, S = [3, 2, 2, 1], "abcd", 8
 s = SVG(520, 250)
@@ -45,10 +45,10 @@ for d, (nodes, leaves) in enumerate(levels, start=1):
     prev_internal = nxt
     s.text(20, Y(d) + 4, f"level {d}", size=11, color="gray", anchor="start")
 x0 = 330
-s.text(x0, 50, "a  3/8 = 0.011", size=13, anchor="start")
-s.text(x0, 72, "b  2/8 = 0.010", size=13, anchor="start")
-s.text(x0, 94, "c  2/8 = 0.010", size=13, anchor="start")
-s.text(x0, 116, "d  1/8 = 0.001", size=13, anchor="start")
+s.text(x0, 50, Tex("$a$  $3/8 = 0.011$"), size=13, anchor="start")
+s.text(x0, 72, Tex("$b$  $2/8 = 0.010$"), size=13, anchor="start")
+s.text(x0, 94, Tex("$c$  $2/8 = 0.010$"), size=13, anchor="start")
+s.text(x0, 116, Tex("$d$  $1/8 = 0.001$"), size=13, anchor="start")
 s.text(x0, 150, "level d has a leaf for each", size=12, color="gray", anchor="start")
 s.text(x0, 168, "1 in the d-th binary digit", size=12, color="gray", anchor="start")
 E = sum(d * len(lv) / 2 ** d for d, (_, lv) in enumerate(levels, start=1))

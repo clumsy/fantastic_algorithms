@@ -1,6 +1,6 @@
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 PATTERN, TEXT = "abab", "aabababb"
 APPROX_TEXT, K = "abxbab", 1
@@ -74,7 +74,7 @@ for j, c in enumerate(PATTERN):
     s.text(MX + j * CW + CW / 2, 20, c, italic=True)
 for r, ch in enumerate(["a", "b", "other"]):
     y = 28 + r * CW
-    s.text(MX - 12, y + CW / 2 + 5, f"B[{ch}]", anchor="end", italic=True)
+    s.text(MX - 12, y + CW / 2 + 5, Tex(rf"$B[\text{{{ch}}}]$"), anchor="end", italic=True)
     v = B.get(ch, 0)
     for j in range(m):
         bit = v >> j & 1
@@ -89,7 +89,7 @@ shifted = ((prev << 1) | 1) & mask_m
 mask = B.get(TEXT[i], 0)
 s = SVG(470, 40 + CW * m + 40)
 X = [40, 150, 260, 370]
-labels = [f"D after '{TEXT[i - 1]}'", "shift, set top", f"AND B[{TEXT[i]}]", f"D after '{TEXT[i]}'"]
+labels = [Tex(f"$D$ after '{TEXT[i - 1]}'"), "shift, set top", Tex(rf"AND $B[\text{{{TEXT[i]}}}]$"), Tex(f"$D$ after '{TEXT[i]}'")]
 vals = [prev, shifted, mask, cols[i]]
 for k, (x, lab, v) in enumerate(zip(X, labels, vals)):
     s.text(x + CW / 2, 20, lab, size=12)

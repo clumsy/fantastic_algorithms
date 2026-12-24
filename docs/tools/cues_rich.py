@@ -160,7 +160,7 @@ def crt_grid():
     for c in range(5): out.append(T(x0 + c * w + w / 2, 16, str(c), size=12, color=Gy))
     for r in range(3): out.append(T(x0 - 8, y0 + r * h + 16, str(r), size=12, color=Gy, anchor="end"))
     out.append(T(x0 + 2.5 * w, 110, "x mod 5", size=12, color=Gy))
-    out.append(f'<text x="18" y="{y0 + 1.5 * h:.0f}" font-size="12" text-anchor="middle" fill="gray" transform="rotate(-90 18 {y0 + 1.5 * h:.0f})">x mod 3</text>')
+    out.append(f'<g transform="rotate(-90 18 {y0 + 1.5 * h:.0f})">{T(18, y0 + 1.5 * h, "x mod 3", size=12, color="gray")}</g>')
     for x in range(15):
         r, c = x % 3, x % 5
         hi = x == 8

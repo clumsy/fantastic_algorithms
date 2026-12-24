@@ -2,7 +2,7 @@
 an order-4 recurrence (L climbs to 4 and stays) and one of random terms (L follows about i/2)."""
 import random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 P = 998244353
 
@@ -40,7 +40,7 @@ for i in (0, 10, 20, 30):
     s.text(X(i), Y(0) + 16, i, size=11, color="gray")
 s.text(X(N / 2), Y(0) + 34, "terms seen", size=12, color="gray")
 s.text(16, Y(8), "L", size=12, color="gray", italic=True)
-for seq, col, label, ly in ((rnd, "red", "random terms: L about i/2", Y(16) - 8), (rec, "blue", "order-4 recurrence: L stops at 4", Y(4) - 10)):
+for seq, col, label, ly in ((rnd, "red", "random terms: L about i/2", Y(16) - 8), (rec, "blue", Tex("order-4 recurrence: $L$ stops at 4"), Y(4) - 10)):
     L = lengths(seq)
     d = f"M{X(0)},{Y(0)}"
     for i, l in enumerate(L):

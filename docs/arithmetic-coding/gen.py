@@ -5,7 +5,7 @@ the shortest binary fraction inside it is computed below."""
 import sys, math
 from fractions import Fraction as F
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 names, probs = "abc", [F(6, 10), F(3, 10), F(1, 10)]
 msg = "bac"
@@ -40,6 +40,6 @@ for r, (lo, wd, chosen) in enumerate(rows):
 y = 30 + 3 * 80
 s.text(X0, y + 6, f"final interval [{float(low):.4f}, {float(low + width):.4f}), width 0.3 × 0.6 × 0.1 = 0.018", size=12, anchor="start")
 s.text(X0, y + 26, f"log2(1 / 0.018) = {math.log2(1 / 0.018):.2f} bits; the shortest binary fraction inside, 0.{code}₂ = {float(F(m, 2 ** k)):.6g}, sends {k} bits", size=12, color="red", anchor="start")
-s.text(X0 + W + 12, 50, "a 0.6", size=11, color="gray", anchor="start"); s.text(X0 + W + 12, 66, "b 0.3", size=11, color="gray", anchor="start"); s.text(X0 + W + 12, 82, "c 0.1", size=11, color="gray", anchor="start")
+s.text(X0 + W + 12, 50, Tex("$a$ 0.6"), size=11, color="gray", anchor="start"); s.text(X0 + W + 12, 66, Tex("$b$ 0.3"), size=11, color="gray", anchor="start"); s.text(X0 + W + 12, 82, Tex("$c$ 0.1"), size=11, color="gray", anchor="start")
 s.save("img/intervals.svg")
 print(float(low), float(low + width), code, k)

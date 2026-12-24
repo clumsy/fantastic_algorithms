@@ -1,12 +1,16 @@
 """Tiny SVG writer for figures Graphviz can't lay out nicely.
 
 Matches the Graphviz look used elsewhere: Times font, thin black strokes,
-red/blue highlights, filled triangular arrowheads.
+red/blue highlights, filled triangular arrowheads. The maths in the labels is
+typeset by mathlabel.py: SVG.text takes "log2(1/eps) from 2 to 9", or Tex(...) and
+Plain(...) where the label itself has to say what is maths.
 """
 
 import math
 import re
 from html import escape
+
+from mathlabel import label, Plain, Tex  # noqa: F401  (Tex and Plain for the gen.py files)
 
 COLORS = {"black": "black", "red": "red", "blue": "blue", "gray": "#999999"}
 
@@ -32,6 +36,10 @@ class SVG:
 
     def text(self, x, y, t, size=14, color="black", anchor="middle", italic=False, raw=False):
         style = ' font-style="italic"' if italic else ""
+        maths = None if raw else label(x, y, t, size, COLORS.get(color, color), anchor, attrs=f' font-family="Times,serif"{style}', italic=italic)
+        if maths:
+            self.parts.append(maths)
+            return
         body = t if raw else escape(str(t))
         self.parts.append(
             f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Times,serif" '

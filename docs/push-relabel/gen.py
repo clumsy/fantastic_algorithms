@@ -60,7 +60,7 @@ for u, v, c in E:
 for v in range(n):
     x, y = P(v)
     s.circle(x, y, 12, stroke="black", fill="#dde6ff" if ex[v] and v not in (s0, t0) else "white")
-    s.text(x, y + 4, names[v], size=12)
+    s.text(x, y + 4, names[v], size=12, italic=True)
     if ex[v] and v not in (s0, t0):
         s.text(x + 16, y - 10, ex[v], size=12, color="blue", anchor="start")
 s.text(14, 284, f"after {STOP} discharge steps: heights on the left axis, excess in blue, saturated edges red; t has received {ex[t0]}", size=11, color="gray", anchor="start")

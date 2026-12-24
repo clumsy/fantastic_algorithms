@@ -2,7 +2,7 @@
 import math, random
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def zarr(s):
@@ -47,7 +47,7 @@ def dp_robber():
 def dp_mask():
     out = [boxes(rowx(4, 34), 20, ["1", "0", "1", "1"], w=34, hi={0: B, 2: B, 3: Rd}, sub=["d", "c", "b", "a"])]
     out.append(lab(110, 12, "mask = 1011"))
-    out.append(lab(110, 82, "done: a, b, d", B)); out.append(lab(110, 98, "now at a", Rd))
+    out.append(lab(110, 82, "done: a, b, d", B)); out.append(lab(110, 98, Tex("now at $a$"), Rd))
     return pic(*out, h=104)
 
 
@@ -75,7 +75,7 @@ def res_intuition():
 def res_stream():
     w = 28; x0 = rowx(7, w)
     out = [boxes(x0, 10, ["x₁", "x₂", "x₃", "x₄", "x₅", "…", "?"], w=w, hi={6: Rd}, mono=False)]
-    out.append(lab(x0 + 6.5 * w, 54, "n = ?", Rd)); out.append(arrow(x0, 46, x0 + 4.5 * w, 46, Gy)); out.append(lab(x0 + 2 * w, 60, "one pass"))
+    out.append(lab(x0 + 6.5 * w, 54, Tex("$n =$ ?"), Rd)); out.append(arrow(x0, 46, x0 + 4.5 * w, 46, Gy)); out.append(lab(x0 + 2 * w, 60, "one pass"))
     return pic(*out, h=66)
 
 
@@ -83,7 +83,7 @@ def res_weighted():
     u = [0.6, 0.3, 0.8, 0.5, 0.9]; wt = [1, 4, 2, 1, 3]
     keys = [round(x ** (1 / v), 2) for x, v in zip(u, wt)]
     top = sorted(range(5), key=lambda i: -keys[i])[:2]
-    return vbars(keys, hi={i: B for i in top}, labels=[f"w={v}" for v in wt], h=110, top=1.0)
+    return vbars(keys, hi={i: B for i in top}, labels=[Tex(f"$w{{=}}{v}$") for v in wt], h=110, top=1.0)
 
 
 # ---------------------------------------------------------------- alias method
@@ -288,7 +288,7 @@ def floyd_rows():
             hi[t - 1] = Rd; hi[alt - 1] = G
         else:
             hi[t - 1] = B
-        out.append(lab(x0 - 4, y + 15, f"j={j}", anchor="end"))
+        out.append(lab(x0 - 4, y + 15, Tex(f"$j{{=}}{j}$"), anchor="end"))
         out.append(boxes(x0, y, [str(v) for v in range(1, j + 1)], w=w, h=20, size=12, hi=hi, fills=fills))
         chosen.add(alt or t)
     

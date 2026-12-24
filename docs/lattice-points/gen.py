@@ -26,7 +26,7 @@ for y in range(1, ymax + 1):
     cnt = sum(1 for x in range(n) if (a * x + b) // m >= y)
     s.text(X0 + n * U + 14, Y0 - y * U + 4, cnt, size=11, color="green", anchor="start")
 s.text(X0 + n * U + 14, Y0 + 16, "row", size=10, color="green", anchor="start")
-s.text(X0 + n * U - 30, Y0 - (a * n + b) / m * U - 8, "y = (5x + 3) / 8", size=11, color="blue", anchor="end", italic=True)
+s.text(X0 + 5 * U, Y0 - (a * 5 + b) / m * U - 16, "y = (5x + 3) / 8", size=11, color="blue", anchor="end", italic=True)
 s.text(14, 252, f"columns (red) add up to {total}: the floor sum; rows (green) count the same {total} points, and each row's", size=11, color="gray", anchor="start")
 s.text(14, 268, "count is itself a floor sum with slope 8/5 - swapping the axes is a step of Euclid's algorithm", size=11, color="gray", anchor="start")
 s.save("img/floor.svg")

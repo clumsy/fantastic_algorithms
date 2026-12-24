@@ -2,7 +2,7 @@
 multiple m n that clears t's low 7 bits, the sum, the shift right by 7, and the check against 45 * 78 mod 97."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 n, k = 97, 7
 R = 1 << k
@@ -27,7 +27,7 @@ rows = [
     ("t = (aR)(bR)", t, "black", False),
     ("m = (t mod R) · n′ mod R", m, "gray", True),
     ("m · n", m * n, "blue", False),
-    ("t + m n", s_, "black", False),
+    (Tex("$t + mn$"), s_, "black", False),
 ]
 X0, Y0 = 20, 90
 XE, CW = 480, 7.83          # right edge of the binary column, Menlo 13 px advance
@@ -46,7 +46,7 @@ y = Y0 + 32 * 4 + 14
 s.text(X0, y, "shift right by 7", size=13, anchor="start"); s.text(X0 + 260, y, f"{u:,}", size=13, anchor="end")
 s.parts.append(f'<text x="{XE - k * CW:.1f}" y="{y}" font-size="13" {mono} text-anchor="end">{u:b}</text>')
 y += 32
-s.text(X0, y, "minus n if ≥ n" if u >= n else "already below n", size=13, anchor="start"); s.text(X0 + 260, y, f"{res}", size=13, color="red", anchor="end")
+s.text(X0, y, Tex(r"minus $n$ if $\ge n$") if u >= n else "already below n", size=13, anchor="start"); s.text(X0 + 260, y, f"{res}", size=13, color="red", anchor="end")
 s.text(X0 + 290, y, f"= abR mod n = {a}·{b}·{R} mod {n}", size=13, anchor="start")
 y += 32
 s.text(X0, y, f"back from Montgomery form: {res} · R⁻¹ mod n = {res * pow(R, -1, n) % n} = {a}·{b} mod {n}, and no division by {n} was needed", size=12, color="gray", anchor="start")

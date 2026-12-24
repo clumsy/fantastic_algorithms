@@ -3,7 +3,7 @@ import math, random
 from math import gcd
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -91,7 +91,7 @@ def ld_error():
     ns = [2 ** k for k in range(4, 15)]
     mc = [(math.log2(n), math.log2(1 / math.sqrt(n))) for n in ns]
     qmc = [(math.log2(n), math.log2((math.log(n) ** 2) / n) - 2) for n in ns]
-    return plot([mc, qmc], 4, 14, h=100, colors=(Gy, B), labels=[(8, -4.0, "1/√n", Gy), (9, -9.5, "(log n)²/n", B)])
+    return plot([mc, qmc], 4, 14, h=100, colors=(Gy, B), labels=[(8, -3.0, "1/√n", Gy), (8, -8.8, "(log n)²/n", B)])
 
 
 # ---------------------------------------------------------------- Li Chao tree
@@ -129,7 +129,7 @@ def mi_trick():
     out = [lab(x0 - 6, 23, "a", anchor="end"), boxes(x0, 8, [str(v) for v in a], w=w),
            lab(x0 - 6, 53, "prefix", anchor="end"), boxes(x0, 38, [str(v) for v in pre], w=w, hi={2: B}),
            lab(x0 - 6, 83, "inverse", anchor="end"), boxes(x0, 68, [str(pow(v, -1, m)) for v in a], w=w, hi={0: G, 1: G, 2: G})]
-    out.append(lab(x0 + 3 * w + 6, 57, f"⁻¹={inv_all}", B, anchor="start"))
+    out.append(lab(x0 + 3 * w + 6, 57, Tex(rf"${{}}^{{-1}} = {inv_all}$"), B, anchor="start"))
     out.append(arrow(x0 + 2.5 * w, 64, x0 + 0.5 * w, 64, Rd))
     return pic(*out, h=98)
 
@@ -215,7 +215,7 @@ def sb_tree():
         out.append(edge(*pts[p], *pts[c], r=13, color=B if c in ("1/2", "2/3") else "#999999"))
     for k, (x, y) in pts.items():
         out.append(node(x, y, k, r=13, size=12, stroke=B if k in ("1/1", "1/2", "2/3") else "black"))
-    out.append(lab(86, 110, "(1+1)/(2+1)", B))
+    out.append(lab(86, 110, Tex("$(1 + 1)/(2 + 1)$"), B))
     return pic(*out, h=116)
 
 

@@ -1,7 +1,7 @@
 """Six segments, the sweep line at x = 6, the order of the segments it crosses, and the first pair found."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 SEG = [((1, 2), (9, 4)), ((2, 7), (8, 9)), ((3, 5), (11, 1)), ((5, 6.5), (12, 7)), ((7, 4.5), (10, 6)), ((4, 10), (6, 9))]
 def orient(a, b, c):
@@ -39,7 +39,7 @@ bx0 = X0 + 13 * S + 10
 s.text(bx0, Y0 + 20, f"order at x = {X_SWEEP}, top to bottom:", anchor="start", size=12)
 for k, i in enumerate(reversed(crossing)):
     s.text(bx0 + 10, Y0 + 44 + k * 18, chr(65 + i), anchor="start", size=13, color="red" if i in (0, 2) else "black")
-s.text(14, Y0 + 11 * S + 28, "A and C become neighbours when C enters at x = 3, so their test catches the crossing (red) before the sweep reaches it;", anchor="start", size=11, color="gray")
+s.text(14, Y0 + 11 * S + 28, Tex("A and C become neighbours when C enters at $x = 3$, so their test catches the crossing (red) before the sweep reaches it;"), anchor="start", size=11, color="gray")
 s.text(14, Y0 + 11 * S + 44, "segments that are never neighbours in the order are never compared", anchor="start", size=11, color="gray")
 s.save("img/sweep.svg")
 print([chr(65 + i) for i in crossing], round(px, 2), round(py, 2))

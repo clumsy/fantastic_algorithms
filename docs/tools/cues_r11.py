@@ -336,7 +336,7 @@ def tutte():
     for k, (x, y) in p.items():
         out.append(node(x, y, str(k), r=10))
     M = [["0", "x₁₂", "0", "x₁₄"], ["−x₁₂", "0", "x₂₃", "0"], ["0", "−x₂₃", "0", "x₃₄"], ["−x₁₄", "0", "−x₃₄", "0"]]
-    w = 28; x0 = 104
+    w = 31; x0 = 92
     for i, r_ in enumerate(M):
         out.append(boxes(x0, 6 + i * 22, r_, w=w, h=22, size=12, mono=False, hi={j: B for j, v in enumerate(r_) if v != "0"}))
     return pic(*out, h=98)

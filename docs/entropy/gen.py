@@ -28,7 +28,7 @@ s.line(X0, Y0 + Hh, X0 + W, Y0 + Hh, color="gray", arrow=False); s.line(X0, Y0, 
 s.path("M" + " L".join(f"{px(i / 200):.1f},{py(H(i / 200)):.1f}" for i in range(201)), color="blue", arrow=False, sw=2)
 for p, lab in ((0.5, "1 bit"), (0.9, "0.469")):
     s.circle(px(p), py(H(p)), 4, stroke="red", fill="red")
-    s.text(px(p) + (22 if p == 0.5 else 8), py(H(p)) + (24 if p == 0.5 else -9), f"p = {p}: {lab}", size=11, color="red", anchor="start")
+    s.text(px(p) + (0 if p == 0.5 else 8), py(H(p)) + (22 if p == 0.5 else -9), f"p = {p}: {lab}", size=11, color="red", anchor="middle" if p == 0.5 else "start")
 for v in (0, 0.5, 1): s.text(px(v), Y0 + Hh + 15, v, size=10, color="gray"); s.text(X0 - 6, py(v) + 4, v, size=10, color="gray", anchor="end")
 s.text(X0 + W / 2, Y0 + Hh + 32, "probability of heads p", size=11, color="gray")
 s.text(X0 + W / 2, 18, "entropy H(p) in bits per toss", size=12, color="gray")
@@ -66,7 +66,7 @@ for i, (c, p, o, u) in enumerate(zip(syms, P, own, used)):
     ex = u - o
     s.text(310, y + 25, ("+" if ex > 0 else "−" if ex < 0 else "") + f"{abs(ex):g} bit" + ("s" if abs(ex) != 1 else ""), size=12, color="red" if ex > 0 else "#2a8a2a" if ex < 0 else "gray", anchor="start")
     s.text(375, y + 25, f"× {['1/2', '1/4', '1/8', '1/8'][i]}", size=11, color="gray", anchor="start")
-s.text(120, 255, "average extra = (+1)·1/2 + 0·1/4 + (−1)·1/8 + (−1)·1/8 = +0.25 bits", size=12, color="red", anchor="start")
+s.text(24, 255, "average extra = (+1)·1/2 + 0·1/4 + (−1)·1/8 + (−1)·1/8 = +0.25 bits", size=12, color="red", anchor="start")
 # the stacked bar: entropy + KL = cross-entropy
 X, B = 500, 130 / 2.0                             # 130 px for 2 bits
 base = 250

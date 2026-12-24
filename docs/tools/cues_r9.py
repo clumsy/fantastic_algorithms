@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -37,7 +37,7 @@ def mr_seq():
     for _ in range(s):
         x = x * x % n; seq.append(x)
     w = 38; x0 = rowx(len(seq), w)
-    out = [lab(110, 14, "2³⁵·²ⁱ mod 561")]
+    out = [lab(110, 14, Tex(r"$2^{35 \cdot 2^i} \bmod 561$"))]
     hi = {i: Rd for i, v in enumerate(seq) if v == 1}
     k = seq.index(1)
     hi[k - 1] = O
@@ -202,7 +202,7 @@ def sx_walk():
 def sx_ratio():
     w = 30; x0 = 70
     rows_ = [("x₃", "1", "4", "4"), ("x₄", "2", "6", "3"), ("x₅", "−1", "2", "–")]
-    out = [lab(x0 + 0.5 * w, 12, "a_ie"), lab(x0 + 1.5 * w, 12, "b"), lab(x0 + 2.5 * w + 4, 12, "ratio")]
+    out = [lab(x0 + 0.5 * w, 12, Tex("$a_{ie}$")), lab(x0 + 1.5 * w, 12, Tex("$b$")), lab(x0 + 2.5 * w + 4, 12, "ratio")]
     for k, (nm, a, b, r) in enumerate(rows_):
         y = 18 + k * 24
         hi = {2: Rd} if k == 1 else {}

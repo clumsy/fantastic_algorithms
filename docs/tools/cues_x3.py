@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -169,7 +169,7 @@ def bf_rounds():
 
 
 def bf_potential():
-    out = [lab(40, 34, "edge", Gy), lab(100, 34, "w", Gy), lab(150, 34, "w'", B), lab(110, 14, "h: 0, −2, 0")]
+    out = [lab(40, 34, "edge", Gy), lab(100, 34, "w", Gy), lab(150, 34, "w'", B), lab(110, 14, Tex("$h$: 0, −2, 0"))]
     vals = [("u→v", -2, 0, -2), ("v→x", 3, -2, 0)]
     for k, (e, wv, hu, hv) in enumerate(vals):
         y = 54 + k * 22
@@ -198,7 +198,7 @@ def nt_reciprocal():
     for _ in range(3):
         x = x * (2 - d * x); rows_.append(x)
     errs = [abs(v - 1 / d) for v in rows_]
-    return hbars([(f"step {k}", -math.log2(e) if e > 0 else 60, B) for k, e in enumerate(errs)], fmt=lambda v: f"2⁻{v:.0f}" if v < 59 else "exact")
+    return hbars([(f"step {k}", -math.log2(e) if e > 0 else 60, B) for k, e in enumerate(errs)], fmt=lambda v: Tex(f"$2^{{-{v:.0f}}}$") if v < 59 else "exact")
 
 
 # ---------------------------------------------------------------- simulated annealing
@@ -239,7 +239,7 @@ def rng_bias():
     n = 3; counts = [0] * n
     for v in range(8):
         counts[v % n] += 1
-    return pic(inner(vbars(counts, hi={0: Rd, 1: Rd}, labels=["0", "1", "2"], h=96, top=3)), lab(212, 14, "x % 3, x < 8", Gy, anchor="end"), h=96)
+    return pic(inner(vbars(counts, hi={0: Rd, 1: Rd}, labels=["0", "1", "2"], h=96, top=3)), lab(212, 14, Tex(r"$x \bmod 3$, $x < 8$"), Gy, anchor="end"), h=96)
 
 
 # ---------------------------------------------------------------- JL cheaper matrices
@@ -274,10 +274,10 @@ def mg_redc():
 def mg_form():
     n, R_ = 13, 16
     a, b = 7, 11
-    out = [lab(110, 12, "ã = aR mod n")]
+    out = [lab(110, 12, Tex(r"$\tilde a = aR \bmod n$"))]
     for k, (nm, v) in enumerate((("7", a), ("11", b))):
         out.append(lab(60, 36 + k * 20, nm)); out.append(lab(110, 36 + k * 20, "→", Gy)); out.append(lab(160, 36 + k * 20, str(v * R_ % n), B))
-    out.append(lab(110, 90, "REDC: (ab)R", B))
+    out.append(lab(110, 90, Tex("REDC: $(ab)R$"), B))
     return pic(*out, h=96)
 
 

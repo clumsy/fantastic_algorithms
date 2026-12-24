@@ -1,7 +1,7 @@
 """A 3x3 example of Freivalds' check: A(Bx) against Cx for one random 0/1 vector."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 A = [[2, 1, 0], [1, 3, 1], [0, 2, 4]]
 B = [[1, 0, 2], [3, 1, 0], [0, 2, 1]]
@@ -38,9 +38,9 @@ x = matrix(s, x0, y, [[v] for v in X], "x", col="blue")
 s.text(x0 + 14, y + 106, "random 0/1 vector", size=12, color="blue")
 
 y2 = 215
-x = matrix(s, 20, y2 - 30, [[v] for v in BX], "Bx")
+x = matrix(s, 20, y2 - 30, [[v] for v in BX], Tex("$Bx$"))
 s.text(x + 14, y2 + 15, "→", size=16)
-x = matrix(s, x + 30, y2 - 30, [[v] for v in ABX], "A(Bx)", hl=lambda i, j: i == 1)
+x = matrix(s, x + 30, y2 - 30, [[v] for v in ABX], Tex("$A(Bx)$"), hl=lambda i, j: i == 1)
 s.text(x + 18, y2 + 15, "≠", size=20, color="red")
 x = matrix(s, x + 36, y2 - 30, [[v] for v in CX], "Cx", hl=lambda i, j: i == 1)
 s.text(x + 16, y2 + 15, "three matrix-vector products: 3n² multiplications instead of n³", anchor="start", size=12, color="gray")

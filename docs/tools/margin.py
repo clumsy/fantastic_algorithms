@@ -85,8 +85,9 @@ for slug in slugs:
                 if len(words) > 16:
                     sys.exit(f"{slug}: the cue for {section} has a sentence in it ({words!r}); the caption is the place for words")
             # every label must lie inside the drawing (estimated width: a sans-serif character is about 0.58 em)
+            # (the box of a label with maths is known: mathlabel.py measured it)
             vb_h = float(re.search(r'viewBox="0 0 [0-9.]+ ([0-9.]+)"', drawing).group(1))
-            for m in re.finditer(r'<g transform="translate\(0,([0-9.]+)\)">|<text ([^>]*)>(.*?)</text>', drawing):
+            for m in re.finditer(r'<g transform="translate\(0,([0-9.]+)\)">|<text ([^>]*)>(.*?)</text>', re.sub(r"<g data-box=.*?</g>", "", drawing)):
                 if m.group(1) is not None or 'transform="rotate' in m.group(2):
                     continue                     # stacked parts and rotated labels are checked by eye
                 a = m.group(2)
@@ -97,6 +98,10 @@ for slug in slugs:
                 x0 = x - wd / 2 if anc == "middle" else x - wd if anc == "end" else x
                 if "<g transform" not in drawing and (x0 < -2 or x0 + wd > 222 or y - size * 0.75 < -2 or y > vb_h + 3):
                     sys.exit(f"{slug}: a label in the cue for {section} runs off the drawing: {html.unescape(re.sub(r"<[^>]+>", "", m.group(3)))!r} at ({x:.0f}, {y:.0f})")
+            for m in re.finditer(r'data-box="([^"]*)"', drawing):
+                left, top, right, bottom = map(float, m.group(1).split())
+                if "<g transform" not in drawing and (left < -0.5 or right > 220.5 or top < -0.5 or bottom > vb_h + 1):
+                    sys.exit(f"{slug}: a label with maths in the cue for {section} runs off the drawing: {m.group(1)}")
             # and a drawing must not repeat a figure that stays in the text
             if re.search(r'<img src="img/', h2[hs:he]):
                 stays = [m.group(1) for m in re.finditer(r'<img src="(img/[^"]+)"', h2[hs:he])

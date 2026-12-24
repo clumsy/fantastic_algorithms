@@ -32,7 +32,7 @@
 <title>rest&#45;&gt;hold</title>
 <path fill="none" stroke="blue" d="M57.21,-37.34C80.37,-44.56 113.78,-54.98 139.49,-63"/>
 <polygon fill="blue" stroke="blue" points="138.31,-66.29 148.89,-65.93 140.39,-59.61 138.31,-66.29"/>
-<text xml:space="preserve" text-anchor="middle" x="101.85" y="-60.31" font-family="Times" font-size="14.00" fill="blue"> buy: −p </text>
+<g><text x="78.42" y="-60.31" text-anchor="start" textLength="24.89" font-size="14.0" fill="blue" font-family="Times">buy:</text><path transform="translate(106.81,-60.31) scale(0.01442)" fill="blue" d="M84-237t0-13t14-20h581q15 8 15 20t-15 20h-581q-14-7-14-20zM801-287q1-3 2-8t5-22t10-31t15-33t20-30t26-22t33-9q75 0 96 64l10-9q62-55 118-55q65 0 102 47t37 114q0 108-76 199t-172 92q-22 0-39-6q-11-5-23-15t-19-17l-7-8q-1 1-22 87t-21 87q0 6 8 7t37 3h25q6 7 6 9t-3 18q-3 12-6 15t-13 4q-2 0-11 0t-34-1t-62-1q-70 0-89 2h-8q-7-7-7-11q2-27 13-35h20q34-1 39-12q3-6 61-239t61-247q1-5 1-14q0-41-25-41q-22 0-37 28t-23 61t-12 36q-2 2-16 2h-14q-6-6-6-9zm155 185q22 76 74 76q30 0 58-23t46-58q18-34 36-108t19-110v-6q0-74-61-74q-11 0-22 3t-22 9t-20 13t-17 15t-15 15t-11 14t-8 10l-3 4q0 1-3 14t-11 44t-14 52q-26 106-26 110z"/></g>
 </g>
 <!-- hold&#45;&gt;hold -->
 <g id="edge5" class="edge">
@@ -52,7 +52,7 @@
 <title>hold&#45;&gt;sold</title>
 <path fill="none" stroke="red" d="M206.14,-66.36C229.09,-59.13 262.4,-48.64 287.99,-40.58"/>
 <polygon fill="red" stroke="red" points="288.85,-43.98 297.34,-37.64 286.75,-37.3 288.85,-43.98"/>
-<text xml:space="preserve" text-anchor="middle" x="254.1" y="-60.31" font-family="Times" font-size="14.00" fill="red"> sell: +p </text>
+<g><text x="231.44" y="-60.31" text-anchor="start" textLength="23.34" font-size="14.0" fill="red" font-family="Times">sell:</text><path transform="translate(258.28,-60.31) scale(0.01442)" fill="red" d="M56-237t0-13t14-20h299v-150l1-150q10-13 19-13q13 0 20 15v298h298q15 8 15 20t-15 20h-298v298q-8 14-18 14h-2h-2q-12 0-18-14v-298h-299q-14-7-14-20zM801-287q1-3 2-8t5-22t10-31t15-33t20-30t26-22t33-9q75 0 96 64l10-9q62-55 118-55q65 0 102 47t37 114q0 108-76 199t-172 92q-22 0-39-6q-11-5-23-15t-19-17l-7-8q-1 1-22 87t-21 87q0 6 8 7t37 3h25q6 7 6 9t-3 18q-3 12-6 15t-13 4q-2 0-11 0t-34-1t-62-1q-70 0-89 2h-8q-7-7-7-11q2-27 13-35h20q34-1 39-12q3-6 61-239t61-247q1-5 1-14q0-41-25-41q-22 0-37 28t-23 61t-12 36q-2 2-16 2h-14q-6-6-6-9zm155 185q22 76 74 76q30 0 58-23t46-58q18-34 36-108t19-110v-6q0-74-61-74q-11 0-22 3t-22 9t-20 13t-17 15t-15 15t-11 14t-8 10l-3 4q0 1-3 14t-11 44t-14 52q-26 106-26 110z"/></g>
 </g>
 <!-- sold&#45;&gt;rest -->
 <g id="edge3" class="edge">

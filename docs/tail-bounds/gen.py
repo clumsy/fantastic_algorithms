@@ -4,7 +4,7 @@ exactly and as bounded by Markov (mean / a), Chebyshev (variance / (a - mean)^2)
 exponentially like the truth, the others only polynomially."""
 import sys, math
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 n, p = 1000, 0.1
 mu, var = n * p, n * p * (1 - p)
@@ -26,9 +26,9 @@ py = lambda v: Y0 + H * (-max(LMIN, math.log10(max(v, 1e-300)))) / -LMIN
 s = SVG(680, 290)
 for e in range(0, LMIN - 1, -5):
     s.line(X0, py(10 ** e), X0 + W, py(10 ** e), color="#dddddd", arrow=False)
-    s.text(X0 - 6, py(10 ** e) + 4, "1" if e == 0 else f'10<tspan baseline-shift="super" font-size="7">−{-e}</tspan>', size=10, color="gray", anchor="end", raw=True)
+    s.text(X0 - 6, py(10 ** e) + 4, "1" if e == 0 else f"10^{e}", size=10, color="gray", anchor="end")
 for a in (100, 125, 150, 175, 200): s.text(px(a), Y0 + H + 16, a, size=10, color="gray")
-s.text(X0 + W / 2, Y0 + H + 32, "threshold a (the mean is 100)", size=11, color="gray")
+s.text(X0 + W / 2, Y0 + H + 32, Tex("threshold $a$ (the mean is 100)"), size=11, color="gray")
 for name, (f, col) in curves.items():
     pts = [(a, f(a)) for a in xs if f(a) >= 10 ** LMIN]
     s.path("M" + " L".join(f"{px(a):.1f},{py(v):.1f}" for a, v in pts), color=col, arrow=False, sw=2.5 if name == "exact" else 1.5)

@@ -2,7 +2,7 @@
 half-width q around the fit. scores: the 19 calibration scores sorted, the 18th (red) is q, k = ceil(20 * 0.9)."""
 import math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 s = [20260]
 def rnd():
@@ -48,6 +48,6 @@ for i, v in enumerate(scores):
     h = 200 * v / top; col = "red" if i == k - 1 else "gray"
     S.rect(x0 + i * bw, base - h, bw - 3, h, stroke=col, fill="#ffe5e5" if i == k - 1 else "#eeeeee")
 S.line(x0 - 4, base - 200 * q / top, x0 + 19 * bw + 2, base - 200 * q / top, color="red", dash=True, arrow=False)
-S.text(x0 + 9.5 * bw, 262, "19 scores |y − ŷ|, sorted", size=14)
+S.text(x0 + 9.5 * bw, 262, Tex(r"19 scores $|y - \hat y|$, sorted"), size=14)
 S.text(x0 + 9.5 * bw, 280, f"the 18th: q = {q:.2f}", size=14, color="red")
 S.save("img/band.svg")

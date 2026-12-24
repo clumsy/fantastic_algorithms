@@ -2,7 +2,7 @@
 Johnson's order it starts early and runs without a break."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 jobs = [(4, 2), (1, 5), (6, 6), (3, 1), (2, 4)]                # (time on A, time on B)
 COL = ["#dde6ff", "#f4d6b0", "#d4ecd4", "#ecd4ec", "#eeeeee"]
@@ -35,6 +35,6 @@ for k, (order, name) in enumerate(rows):
             s.rect(45 + st * U, y, (en - st) * U, 26, stroke="black", fill=COL[i])
             s.text(45 + (st + en) / 2 * U, y + 18, i + 1, size=12)
     s.line(45 + end * U, y0 - 2, 45 + end * U, y0 + 64, color="red", dash=True, arrow=False)
-s.text(14, 242, "jobs (a, b): " + ", ".join(f"{i + 1} ({a}, {b})" for i, (a, b) in enumerate(jobs)) + "; jobs with a <= b first by a, then the rest by b descending", size=10, color="gray", anchor="start")
+s.text(14, 242, Tex("jobs $(a, b)$: " + ", ".join(f"{i + 1} ({a}, {b})" for i, (a, b) in enumerate(jobs)) + r"; jobs with $a \le b$ first by $a$, then the rest by $b$ descending"), size=10, color="gray", anchor="start")
 s.save("img/gantt.svg")
 print(J, sched(list(range(5)))[1], sched(J)[1])

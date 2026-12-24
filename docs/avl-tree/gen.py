@@ -3,7 +3,7 @@ left-to-right order. sorted: keys 1..7 inserted in order into a plain search tre
 (perfect, after four rotations), computed below."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 def tri(s, x, y, label):
     s.path(f"M{x},{y} L{x - 16},{y + 34} L{x + 16},{y + 34} Z", color="gray", arrow=False)
@@ -23,7 +23,7 @@ edge(s, 420, 40, 380, 77); edge(s, 420, 40, 465, 85, "red"); edge(s, 465, 85, 43
 node(s, 420, 40, "y", "red"); node(s, 465, 85, "x"); tri(s, 380, 77, "A"); tri(s, 435, 112, "B"); tri(s, 495, 112, "C")
 s.path("M240,70 C270,55 300,55 330,70", color="black"); s.text(285, 48, "rotate right at x", size=12, color="gray")
 s.path("M330,100 C300,115 270,115 240,100", color="black"); s.text(285, 132, "rotate left at y", size=12, color="gray")
-s.text(280, 160, "in order: A  y  B  x  C on both sides", size=12, color="gray")
+s.text(280, 160, Tex("in order: $A$  $y$  $B$  $x$  $C$ on both sides"), size=12, color="gray")
 s.save("img/rotation.svg")
 
 # sorted insertion

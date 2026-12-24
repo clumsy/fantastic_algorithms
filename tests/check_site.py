@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site consistency checks: every relative link and image resolves, the index
 lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a complexity section with time and memory and
-a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet, the reading paths and the which-algorithm questions list every post, and no post links to the repository's code branches."""
+a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet, the reading paths and the which-algorithm questions list every post, no post links to the repository's code branches, and the maths in the labels of figures and margin cues is typeset."""
 import os
 import re
 import sys
@@ -69,6 +69,18 @@ if os.path.exists(os.path.join(DOCS, "find.html")):
     named = set(re.findall(r'<a href="([^"/]+)/index.html"', open(os.path.join(DOCS, "find.html")).read()))
     if named != set(listed):
         problems.append(f"find.html does not lead to every post: {sorted(set(listed) ^ named)[:5]}")
+
+# maths left as plain text in a drawing: log2(n), eps, x^2, x₁, or the $ signs of a Tex label that never reached mathlabel.py
+PLAIN = re.compile(r"log2\(|\beps\b|\w\^[\w({]|[₀-₉²³ⁿ√]|\$[A-Za-z\\][^$]*\$")
+for slug in listed:
+    drawings = [(f, open(os.path.join(DOCS, slug, "img", f)).read()) for f in sorted(os.listdir(os.path.join(DOCS, slug, "img"))) if f.endswith(".svg")] if os.path.isdir(os.path.join(DOCS, slug, "img")) else []
+    cues = re.search(r'<aside class="cues".*?</aside>', open(os.path.join(DOCS, slug, "index.html")).read(), re.S)
+    drawings += [("margin cue", svg) for svg in re.findall(r"<svg.*?</svg>", cues.group(0), re.S)] if cues else []
+    for name, svg in drawings:
+        for t in re.findall(r"<text[^>]*>(.*?)</text>", svg, re.S):
+            t = unescape(re.sub(r"<[^>]+>", "", t))
+            if PLAIN.search(t):
+                problems.append(f"{slug}, {name}: maths as plain text in the label {t!r} (see tools/mathlabel.py)")
 
 for p in problems:
     print("FAIL", p)

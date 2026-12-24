@@ -79,7 +79,7 @@ function knDraw(f) {
         const c = f.cells[i + ',' + j], cur = f.cur && f.cur.i === i && f.cur.j === j, inWin = f.cur && f.cur.i === i && f.cur.j === j;
         svg += '<rect x="' + X(j) + '" y="' + Y(i) + '" width="' + C + '" height="' + C + '" fill="' + (cur ? '#dde6ff' : 'none') + '" stroke="' + (cur ? 'blue' : '#999999') + '" stroke-width="' + (cur ? 2 : 0.6) + '"/>';
         if (j === i + 1) svg += '<text x="' + (X(j) + C / 2) + '" y="' + (Y(i) + C / 2 + 4) + '" text-anchor="middle" font-size="' + Math.min(11, C / 3) + '" fill="gray">' + knW[i] + '</text>';
-        else if (c) svg += '<text x="' + (X(j) + C / 2) + '" y="' + (Y(i) + C / 2) + '" text-anchor="middle" font-size="' + Math.min(12, C / 3) + '">' + c.cost + '</text><text x="' + (X(j) + C / 2) + '" y="' + (Y(i) + C / 2 + Math.min(12, C / 3)) + '" text-anchor="middle" font-size="' + Math.min(9, C / 4) + '" fill="' + (cur ? 'red' : 'gray') + '">k=' + c.opt + '</text>';
+        else if (c) svg += '<text x="' + (X(j) + C / 2) + '" y="' + (Y(i) + C / 2) + '" text-anchor="middle" font-size="' + Math.min(12, C / 3) + '">' + c.cost + '</text><g transform="translate(' + (X(j) + C / 2) + ',' + (Y(i) + C / 2 + Math.min(12, C / 3)) + ') scale(' + Math.min(9, C / 4) / 10 + ')" fill="' + (cur ? 'red' : 'gray') + '">' + /*math 10 inherit end k{=}*/'' + '<text x="1" y="0" font-size="10">' + c.opt + '</text></g>';
     }
     // the row of piles, with the merge being replayed
     const PY = Y(n) + 22;

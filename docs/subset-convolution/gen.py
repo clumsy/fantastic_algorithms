@@ -5,7 +5,7 @@ once, because there is exactly one monotone path of passes from T up to S."""
 import sys
 sys.path.insert(0, "../tools")
 import svg
-from svg import SVG
+from svg import SVG, Tex
 
 svg.COLORS["green"] = "#2a8a2a"      # a third pass colour, with its own arrowhead
 
@@ -23,7 +23,7 @@ for S, (x, y) in POS.items():
     s.rect(x - 26, y - 11, 52, 22, stroke="black", fill="white")
     s.text(x, y + 5, name(S), size=13)
 for k, i in enumerate(range(3)):
-    s.text(350, 120 + 22 * k, f"pass {E[i]}: sets with {E[i]} add the value of the set without {E[i]}", size=12, color=COL[i], anchor="start")
+    s.text(350, 120 + 22 * k, Tex(f"pass ${E[i]}$: sets with ${E[i]}$ add the value of the set without ${E[i]}$"), size=12, color=COL[i], anchor="start")
 s.text(350, 196, "after all three passes:", size=12, color="gray", anchor="start")
 s.text(350, 214, "F(S) = sum of f(T), T inside S", size=12, color="gray", anchor="start")
 s.save("img/lattice.svg")

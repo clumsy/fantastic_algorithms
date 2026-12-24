@@ -2,7 +2,7 @@
 import random
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
 ITEMS = [("a", 40), ("b", 3), ("c", 12), ("d", 1), ("e", 7), ("f", 25), ("g", 2), ("h", 9), ("i", 4), ("j", 15)]
 K = 4
@@ -16,7 +16,7 @@ s = SVG(760, Y0 + len(ITEMS) * RH + 70)
 qmax = max(t[2] for t in pr)
 sx = lambda v: 140 + 440 * v / qmax
 s.text(X0, Y0 - 14, "item  weight", anchor="start", size=12, color="gray")
-s.text(sx(0), Y0 - 14, "priority = weight / u", anchor="start", size=12, color="gray")
+s.text(sx(0), Y0 - 14, Tex("priority = weight $/\\,u$"), anchor="start", size=12, color="gray")
 s.text(700, Y0 - 14, "estimate", size=12, color="gray")
 for r, (key, w, q) in enumerate(order):
     y = Y0 + r * RH

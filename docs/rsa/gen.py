@@ -4,7 +4,7 @@ mod 61 with exponent 413 mod 60 = 53, mod 53 with 413 mod 52 = 49, then recombin
 import sys
 sys.path.insert(0, "../tools")
 import svg
-from svg import SVG
+from svg import SVG, Tex
 
 svg.COLORS["green"] = "#2a8a2a"
 p, q, e = 61, 53, 17
@@ -13,7 +13,7 @@ m1, m2 = pow(c, d % (p - 1), p), pow(c, d % (q - 1), q); qinv = pow(q, -1, p); h
 assert (n, d, c, mm) == (3233, 413, 2790, 65)
 s = SVG(560, 250)
 rows = [("key", "black", [f"p = {p}, q = {q}, n = p q = {n}", f"λ = lcm(p−1, q−1) = {lam}", f"e = {e}, d = e⁻¹ mod λ = {d}", "public (n, e); private d"]),
-        ("encrypt", "blue", [f"m = {m}", f"c = mᵉ mod n = {m}^{e} mod {n}", f"   = {c}"]),
+        ("encrypt", "blue", [f"m = {m}", f"c = mᵉ mod n = {m}^{e} mod {n}", Tex(rf"$\quad = {c}$")]),
         ("decrypt", "red", [f"m = cᵈ mod n = {c}^{d} mod {n} = {pow(c, d, n)}"]),
         ("with CRT", "green", [f"m₁ = c^(d mod 60) mod 61 = {c % p}^{d % (p - 1)} mod 61 = {m1}", f"m₂ = c^(d mod 52) mod 53 = {c % q}^{d % (q - 1)} mod 53 = {m2}", f"m = m₂ + q ((m₁ − m₂) q⁻¹ mod p) = {m2} + 53 × {h} = {mm}"])]
 y = 24

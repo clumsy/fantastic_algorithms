@@ -3,7 +3,7 @@ import math, random
 from math import comb
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -218,7 +218,7 @@ def lucas_kummer():
            lab(x0 - 6, 81, "n = 6", anchor="end"), boxes(x0, 66, list("110"), w=w, h=22, size=12)]
     out.append(L(x0, 60, x0 + 3 * w, 60, color=Gy, w=1))
     out.append(lab(x0 + 3 * w + 8, 50, "2 carries", Rd, anchor="start"))
-    out.append(lab(x0 + 3 * w + 8, 68, "4 | C(6,3)", Rd, anchor="start"))
+    out.append(lab(x0 + 3 * w + 8, 68, Tex(r"$4 \mid C(6, 3)$"), Rd, anchor="start"))
     return pic(*out, h=94)
 
 

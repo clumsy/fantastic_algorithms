@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -286,7 +286,7 @@ def mt_weights():
     out = [edge(*p[1], *p[2], r=11, color=B, label="2"), edge(*p[2], *p[3], r=11, color=B, label="3"), edge(*p[1], *p[3], r=11, color=B, label="1", off=-9)]
     for k, (x, y) in p.items():
         out.append(node(x, y, str(k), r=11))
-    out.append(lab(170, 40, "2·3 + 2·1", Gy)); out.append(lab(170, 58, "+ 3·1", Gy)); out.append(lab(170, 82, "= 11", Rd))
+    out.append(lab(170, 40, Tex(r"$2 \cdot 3 + 2 \cdot 1$"), Gy)); out.append(lab(170, 58, Tex(r"$+\ 3 \cdot 1$"), Gy)); out.append(lab(170, 82, Tex("$= 11$"), Rd))
     return pic(*out, h=112)
 
 

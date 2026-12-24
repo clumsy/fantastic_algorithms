@@ -3,7 +3,7 @@ import math, random
 from math import gcd
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -73,14 +73,14 @@ def eer_counts():
 # ---------------------------------------------------------------- Freivalds
 def frei_vec():
     w = 22
-    out = [lab(16, 12, "AB", anchor="start"), lab(110, 12, "C", anchor="middle")]
+    out = [lab(16, 12, Tex("$AB$"), anchor="start"), lab(110, 12, "C", anchor="middle")]
     AB = [["2", "1"], ["4", "3"]]; Cm = [["2", "1"], ["4", "5"]]
     for i in range(2):
         out.append(boxes(10, 18 + i * w, AB[i], w=w, h=w, size=12))
         out.append(boxes(88, 18 + i * w, Cm[i], w=w, h=w, size=12, hi={1: Rd} if i == 1 else {}))
     out.append(lab(178, 12, "x", B))
     out.append(boxes(167, 18, ["0"], w=w, h=w, size=12, hi={0: B})); out.append(boxes(167, 18 + w, ["1"], w=w, h=w, size=12, hi={0: B}))
-    out.append(lab(10, 90, "ABx = (1,3)", anchor="start")); out.append(lab(212, 90, "Cx = (1,5)", Rd, anchor="end"))
+    out.append(lab(10, 90, Tex("$ABx = (1, 3)$"), anchor="start")); out.append(lab(212, 90, Tex("$Cx = (1, 5)$"), Rd, anchor="end"))
     return pic(*out, h=98)
 
 
@@ -209,7 +209,7 @@ def ps_threshold():
         col = B if i < k else Rd if i == k else Gy
         out.append(boxes(x0 + i * w, 22, [n], w=w, h=22, hi={0: col}))
         out.append(lab(x0 + i * w + w / 2, 14, f"{q:.3g}", col))
-        out.append(lab(x0 + i * w + w / 2, 60, f"w={wt}", Gy))
+        out.append(lab(x0 + i * w + w / 2, 60, Tex(f"$w{{=}}{wt}$"), Gy))
     out.append(lab(x0 + 2.5 * w, 82, f"τ = {tau:g}", Rd))
     return pic(*out, h=88)
 
