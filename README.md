@@ -13,7 +13,9 @@ collects the bounds of every post on one page.
 
 Some pages around the posts help to find and to remember them:
 [yes-or-no questions](https://clumsy.github.io/fantastic_algorithms/find.html)
-lead from a problem to the posts that solve it, a
+lead from a problem to the posts that solve it,
+[today's practice](https://clumsy.github.io/fantastic_algorithms/today.html)
+asks ten questions a day from the two pages after it, a
 [quiz](https://clumsy.github.io/fantastic_algorithms/quiz.html) asks which
 algorithm solves a given problem, and the
 [daily review](https://clumsy.github.io/fantastic_algorithms/review.html)
@@ -107,6 +109,7 @@ questions, first their logic and then the pages in headless Chrome:
 ```sh
 node tests/progress.js
 node tests/quiz.js
+node tests/today.js
 python3 tests/pages.py
 ```
 

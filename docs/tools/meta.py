@@ -20,6 +20,7 @@ PAGES = {
     "index.html": "Short, illustrated posts on algorithms and data structures, each with the intuition, the complexity and a demo that runs in the page.",
     "find.html": "You have a problem and don't know what it is called: a few yes-or-no questions lead to the algorithms that solve it.",
     "quiz.html": "How would you find a modular inverse, or the closest restaurant? Name the algorithm for over a thousand problems, picked from four or typed from memory.",
+    "today.html": "Ten questions a day about algorithms: what you are about to forget, what you missed, and something new. Then one post to read.",
     "review.html": "Five questions a day about the algorithms you have read about, asked again just before you would forget them.",
     "reading-paths.html": "Which algorithms build on which: a map of what to read first and what comes next.",
     "lookalikes.html": "Pairs of algorithms that are easily mixed up, and the one difference that tells which to take.",

@@ -60,11 +60,13 @@ else:
     drawn = set(re.findall(r'<a href="([^"/]+)/index.html"', open(paths).read()))
     if drawn != set(listed):
         problems.append(f"reading-paths.html does not show every post: {sorted(set(listed) ^ drawn)[:5]}")
-for page in ["reading-paths.html", "find.html", "quiz.html", "review.html", "lookalikes.html"]:
+for page in ["reading-paths.html", "find.html", "quiz.html", "today.html", "lookalikes.html"]:
     if not os.path.exists(os.path.join(DOCS, page)):
         problems.append(f"{page} is missing (run tools/pages.py)")
     if f'href="{page}"' not in index:
         problems.append(f"the index does not link to {page}")
+if 'href="review.html"' not in open(os.path.join(DOCS, "today.html")).read():
+    problems.append("today.html does not link to review.html")
 if os.path.exists(os.path.join(DOCS, "find.html")):
     named = set(re.findall(r'<a href="([^"/]+)/index.html"', open(os.path.join(DOCS, "find.html")).read()))
     if named != set(listed):

@@ -1,18 +1,44 @@
 // The daily review (review.html): asks the questions that progress.js picks, one at a time. The reader answers in their
 // head, opens the answer and says whether they knew it.
 (function () {
+    var P = window.Progress, POSTS = window.POSTS, RECALL = window.RECALL;
+    if (!P || !POSTS || !RECALL) return;
+    var el = P.el, link = P.link;
+    function button(text, fn) { var b = el('button', null, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+    function typeset(e) {                            // MathJax may still be loading: it typesets the page itself when it is ready
+        if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([e]).catch(function () { });
+    }
+
+    // fill a card with a question, for the review and for today's practice (today.js). opts: place ('1 of 5'), moved (take
+    // the focus) and answered(knew)
+    function ask(card, key, opts) {
+        var slug = key.split('/')[0], qa = RECALL[slug][+key.split('/')[1]], top = el('p', 'left', opts.place + ' \u00b7 '), q = el('p', 'asked', qa[0]), row = el('p', 'choices');
+        if (window.MathJax && MathJax.typesetClear) MathJax.typesetClear([card]);
+        card.textContent = '';
+        top.appendChild(link(slug + '/index.html', POSTS.titles[slug]));
+        q.tabIndex = -1;
+        row.appendChild(button('Show the answer', function () {
+            card.insertBefore(el('p', 'answer', qa[1]), row);
+            row.textContent = '';
+            var knew = button('I knew it', function () { opts.answered(true); });
+            row.appendChild(knew);
+            row.appendChild(document.createTextNode(' '));
+            row.appendChild(button('Not quite', function () { opts.answered(false); }));
+            knew.focus({ preventScroll: true });
+            typeset(card);
+        }));
+        [top, q, row].forEach(function (e) { card.appendChild(e); });
+        typeset(card);
+        if (opts.moved) q.focus({ preventScroll: true });
+    }
+    window.Review = { ask: ask };
+
     document.addEventListener('DOMContentLoaded', function () {
-        var P = window.Progress, POSTS = window.POSTS, RECALL = window.RECALL, box = document.getElementById('review');
-        if (!P || !POSTS || !RECALL || !box) return;
-        var el = P.el, link = P.link;
+        var box = document.getElementById('review');
+        if (!box) return;
         var message = document.getElementById('review-message');
         var session = [], total = 0, practice = false, news = '';        // keys left to ask, how many there were, what was just learnt
 
-        function typeset() {                         // MathJax may still be loading: it typesets the page itself when it is ready
-            if (!window.MathJax || !MathJax.typesetPromise) return;
-            MathJax.typesetPromise([box]).catch(function () { });
-        }
-        function button(text, fn) { var b = el('button', null, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
         function clear() {
             if (window.MathJax && MathJax.typesetClear) MathJax.typesetClear([box]);
             box.textContent = '';
@@ -41,34 +67,14 @@
             clear();
             if (news) { box.appendChild(el('p', 'news', news)); news = ''; }
             if (session.length) card(session[0], moved); else end(moved);
-            typeset();
+            typeset(box);
             status();
         }
 
         function card(key, moved) {
-            var slug = key.split('/')[0], qa = RECALL[slug][+key.split('/')[1]], c = el('div', 'card');
-            var top = el('p', 'left');
-            top.appendChild(document.createTextNode((total - session.length + 1) + ' of ' + total + ' · '));
-            top.appendChild(link(slug + '/index.html', POSTS.titles[slug]));
-            c.appendChild(top);
-            var q = el('p', 'asked', qa[0]);
-            q.tabIndex = -1;
-            c.appendChild(q);
-            var row = el('p', 'choices');
-            row.appendChild(button('Show the answer', function () {
-                var a = el('p', 'answer', qa[1]);
-                c.insertBefore(a, row);
-                row.textContent = '';
-                var knew = button('I knew it', function () { answer(key, true); });
-                row.appendChild(knew);
-                row.appendChild(document.createTextNode(' '));
-                row.appendChild(button('Not quite', function () { answer(key, false); }));
-                knew.focus({ preventScroll: true });
-                typeset();
-            }));
-            c.appendChild(row);
+            var c = el('div', 'card');
             box.appendChild(c);
-            if (moved) q.focus({ preventScroll: true });
+            ask(c, key, { place: (total - session.length + 1) + ' of ' + total, moved: moved, answered: function (knew) { answer(key, knew); } });
         }
 
         function answer(key, knew) {

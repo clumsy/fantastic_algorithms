@@ -4,9 +4,11 @@
 //   seen:  {post: day it was last read}      known: {post: day it was marked}
 //   cards: {'post/question number': [step, day it is due]}      done: [day, questions answered on it]
 //   quiz:  {'post/use number': [times right, times asked, step, day it is due]}      days: {day: [right, asked] in the quiz}
+//   today: [day, questions asked in its practice, how many were right]
 (function () {
     // BEGIN core
-    var DAILY = 5;                                   // questions a day
+    var DAILY = 5;                                   // questions a day in the review
+    var PRACTICE = 10;                               // and in today's practice, which asks from the review and the quiz
     var STEPS = [1, 3, 7, 16, 35, 80];               // days until a question comes back: missed 1, then known once, twice, ...
 
     // days are whole numbers and change at the reader's own midnight
@@ -17,7 +19,7 @@
 
     // saved text back into a state; anything damaged or of another shape is dropped
     function parse(text) {
-        var raw, out = { seen: {}, known: {}, cards: {}, done: [0, 0], quiz: {}, days: {} };
+        var raw, out = { seen: {}, known: {}, cards: {}, done: [0, 0], quiz: {}, days: {}, today: [0, 0, 0] };
         try { raw = JSON.parse(text); } catch (e) { return out; }
         if (!raw || typeof raw !== 'object') return out;
         var int = function (x) { return typeof x === 'number' && isFinite(x) && Math.floor(x) === x && x >= 0; };
@@ -29,6 +31,7 @@
             if (/^[a-z0-9-]+\/\d+$/.test(c) && Array.isArray(v) && int(v[0]) && v[0] < STEPS.length && int(v[1])) out.cards[c] = [v[0], v[1]];
         });
         if (Array.isArray(raw.done) && int(raw.done[0]) && int(raw.done[1])) out.done = [raw.done[0], raw.done[1]];
+        if (Array.isArray(raw.today) && raw.today.length === 3 && raw.today.every(int) && raw.today[2] <= raw.today[1]) out.today = raw.today;
         Object.keys(raw.quiz || {}).forEach(function (c) {
             var v = raw.quiz[c];
             if (/^[a-z0-9-]+\/\d+$/.test(c) && Array.isArray(v) && v.length === 4 && v.every(int) && v[0] <= v[1] && v[1] && v[2] < STEPS.length) out.quiz[c] = v;
@@ -136,7 +139,7 @@
     }
     function forget() { try { localStorage.removeItem(KEY); } catch (e) { } }
 
-    var api = { DAILY: DAILY, STEPS: STEPS, today: today, parse: parse, queue: queue, left: left, grade: grade, isRead: isRead, has: has,
+    var api = { DAILY: DAILY, PRACTICE: PRACTICE, STEPS: STEPS, today: today, parse: parse, queue: queue, left: left, grade: grade, isRead: isRead, has: has,
         ancestors: ancestors, descendants: descendants, mark: mark, unmark: unmark, ready: ready, suggest: suggest, load: load, save: save, forget: forget };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     window.Progress = api;
@@ -169,7 +172,7 @@
         label.appendChild(document.createTextNode(' I know this'));
         line.appendChild(label);
         line.appendChild(document.createTextNode(' · '));
-        line.appendChild(link('../review.html', 'Daily review →'));
+        line.appendChild(link('../today.html', 'Today\'s practice →'));
         line.appendChild(document.createTextNode(' · '));
         line.appendChild(link('../quiz.html', 'Quiz →'));
         last.insertAdjacentElement('afterend', line);
@@ -194,19 +197,16 @@
         watch.observe(head);
     }
 
-    // ---- the index: a line with today's suggestion and what is waiting in the review
+    // ---- the index: how much of today's practice is left, and today's suggestion
     function index() {
-        var line = document.getElementById('today');
-        if (!line || !window.POSTS) return;
+        var line = document.getElementById('today'), rest = document.getElementById('practice-left');
+        if (!line || !rest || !window.POSTS) return;
         var show = function () {
-            var state = load(), day = today(), s = api.suggestion(state), n = queue(state, window.POSTS.questions, day, left(state, day)).length;
+            var state = load(), s = api.suggestion(state), t = state.today[0] === today() ? state.today : [0, 0, 0], n = PRACTICE - t[1];
+            rest.textContent = n <= 0 ? '✓ Done for today, ' + t[2] + ' of ' + t[1] + ' right' : t[1] ? n + (n === 1 ? ' question' : ' questions') + ' left' : PRACTICE + ' questions, a few minutes';
             line.textContent = '';
-            if (s) { line.appendChild(el('strong', null, 'Today: ')); line.appendChild(s); }
-            if (n) {
-                if (s) line.appendChild(document.createTextNode(' '));
-                line.appendChild(link('review.html', n + (n === 1 ? ' question' : ' questions') + ' to review →'));
-            }
-            line.hidden = !s && !n;
+            if (s) { line.appendChild(el('strong', null, 'Read today: ')); line.appendChild(s); }
+            line.hidden = !s;
         };
         show();
         window.addEventListener('pageshow', show);

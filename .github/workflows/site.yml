@@ -54,5 +54,8 @@ jobs:
       - name: Test the quiz
         run: node tests/quiz.js
 
+      - name: Test today's practice
+        run: node tests/today.js
+
       - name: Check links, index and page structure
         run: python3 tests/check_site.py

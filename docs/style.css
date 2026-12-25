@@ -1494,7 +1494,29 @@ html:not(.mj-ready) .desc .tex {
     }
 }
 
-#quiz .card, #review .card, #finder {
+p.practice {                            /* the index: the one thing to do today */
+    margin: 1em 0;
+}
+
+.practice .button {
+    font-size: 1.05em;
+    text-decoration: none;
+    border: 2px solid var(--link);
+    color: var(--link);
+    padding: 0.25em 1em;
+}
+
+#practice-left {
+    display: inline-block;              /* on a phone it goes below the button as a whole */
+    font-size: 0.85em;
+    color: var(--muted);
+}
+
+#practice .card {
+    min-height: 13em;
+}
+
+#practice .card, #quiz .card, #review .card, #finder {
     border: 1px solid var(--rule);
     border-radius: 6px;
     padding: 0.8em 1.1em 0.4em;

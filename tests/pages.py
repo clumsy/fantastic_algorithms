@@ -42,7 +42,7 @@ const button = label => $$('button').find(b => b.textContent === label);
     localStorage.clear();
     // ---- a new reader
     await open('index.html');
-    check(!$('#today').hidden && /^Today: .+ on it\.$/.test(text('#today')) && $$('#today a').length === 1, 'the index suggests a post that others build on: ' + text('#today'));
+    check(!$('#today').hidden && /^Read today: .+ on it\.$/.test(text('#today')) && $$('#today a').length === 1, 'the index suggests a post that others build on: ' + text('#today'));
     const today = text('#today');
     await open('index.html');
     check(text('#today') === today, 'the same one all day');
@@ -72,7 +72,7 @@ const button = label => $$('button').find(b => b.textContent === label);
     check(/Done for today\. The next question comes back tomorrow/.test(text('#review')) && !('dijkstra' in saved().known), 'done, and the missed one comes back tomorrow');
     let s = saved(); for (const k in s.cards) s.cards[k][1] -= 1; s.done[0] -= 1; localStorage.setItem('progress', JSON.stringify(s));      // a day later
     await open('index.html');
-    check(/1 question to review/.test(text('#today')) && /which you have read/.test(text('#today')), 'the next day the index says so, and suggests what builds on it');
+    check(/which you have read/.test(text('#today')) && /^10 questions/.test(text('#practice-left')), 'the next day the index suggests what builds on it');
     await open('review.html');
     button('Show the answer').click(); button('I knew it').click();
     check(/marked as known/.test(text('.news')) && 'dijkstra' in saved().known, 'once all are known, the post is marked as known');
@@ -147,6 +147,29 @@ const button = label => $$('button').find(b => b.textContent === label);
     await open('quiz.html');
     button('Forget my scores').click();
     check(!Object.keys(saved().quiz).length && !text('.board'), 'the scores can be forgotten');
+
+    // ---- today's practice
+    localStorage.setItem('progress', JSON.stringify({ seen: { kmp: w.Progress.today() } }));
+    await open('today.html');
+    check(/^1 of 10 /.test(text('.card')) && !(saved().today || [0, 0])[1], 'the practice has ten questions');
+    let kinds = {}, wrongs = 0;
+    for (let i = 0; i < 10; i++) {
+        if (button('Show the answer')) { kinds.recall = 1; button('Show the answer').click(); button('I knew it').click(); continue; }
+        kinds.quiz = 1;
+        const best = about();
+        if (i === 9) { $('.card > .left a').click(); await wait(60); check(!!input() && /^10 of 10/.test(text('.card')), 'a name can be typed there too'); button("I don't know").click(); wrongs++; }
+        else $$('.options button').find(b => b.dataset.post === best).click();
+        button('Next').click();
+    }
+    await wait(30);
+    check(kinds.recall && kinds.quiz && new RegExp('Done for today: ' + (10 - wrongs) + ' of 10 right').test(text('.card')) && /Now read: /.test(text('.card')), 'from the review and the quiz, and then a post to read');
+    check(Object.keys(saved().quiz).length > 5 && Object.keys(saved().cards).length === 1 && saved().today[1] === 10, 'the answers count in both');
+    await open('index.html');
+    check(/Done for today, /.test(text('#practice-left')), 'the index knows that it is done');
+    await open('today.html');
+    check(/Done for today/.test(text('.card')) && !!button('Ten more'), 'so does the page, which offers more');
+    button('Ten more').click();
+    check(/^1 of 10 /.test(text('.card')), 'and has more');
 
     // ---- which algorithm?
     await open('find.html');
