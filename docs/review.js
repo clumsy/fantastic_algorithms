@@ -117,8 +117,10 @@
         function status() {
             var state = P.load(), known = Object.keys(state.known).filter(function (s) { return POSTS.titles[s]; }).length;
             var read = POSTS.order.filter(function (s) { return P.isRead(state, s); }).length, line = document.getElementById('review-known');
-            document.getElementById('review-data').hidden = !read;
+            var quiz = Object.keys(state.quiz);
+            document.getElementById('review-data').hidden = !read && !quiz.length;
             line.textContent = 'Posts read: ' + read + '. Known: ' + known + '. ';
+            if (quiz.length) line.appendChild(document.createTextNode('Quiz questions known: ' + quiz.filter(function (k) { return state.quiz[k][2]; }).length + ' of ' + quiz.length + ' asked. '));
             line.appendChild(link('reading-paths.html', 'Your reading map →'));
         }
         document.getElementById('save-progress').addEventListener('click', function () {
@@ -136,9 +138,11 @@
             file.text().then(function (text) {
                 var state = P.parse(text), n = POSTS.order.filter(function (s) { return P.isRead(state, s); }).length;
                 input.value = '';
-                if (!n) { message.textContent = 'There is no progress in this file.'; return; }
+                var answered = function (st) { return Object.keys(st.quiz).length; };
+                if (!n && !answered(state)) { message.textContent = 'There is no progress in this file.'; return; }
                 var mine = POSTS.order.filter(function (s) { return P.isRead(P.load(), s); }).length;
-                if (mine && !window.confirm('Replace your progress here (' + plural(mine, 'post', 'posts') + ' read) with the copy (' + plural(n, 'post', 'posts') + ' read)?')) return;
+                var sum = function (posts, st) { return '(' + plural(posts, 'post', 'posts') + ' read, ' + plural(answered(st), 'quiz question', 'quiz questions') + ' answered)'; };
+                if ((mine || answered(P.load())) && !window.confirm('Replace your progress here ' + sum(mine, P.load()) + ' with the copy ' + sum(n, state) + '?')) return;
                 P.save(state);
                 start(P.left(state, P.today()));
                 message.textContent = 'The copy is loaded.';

@@ -17,8 +17,9 @@ const empty = () => P.parse(null);
 
 // ---- saved progress
 ok(same(P.parse('not json'), empty()) && same(P.parse('[1]'), empty()) && same(P.parse('null'), empty()), 'damaged progress is an empty start');
-const odd = P.parse(JSON.stringify({ seen: { fft: 3, 'a b': 4, kmp: 'x', '__proto__x': 1 }, known: null, cards: { 'fft/0': [2, 9], 'fft/1': [99, 9], 'fft/x': [1, 1], 'kmp/0': 5 }, done: ['a', 1] }));
-ok(same(odd, { seen: { fft: 3 }, known: {}, cards: { 'fft/0': [2, 9] }, done: [0, 0] }), 'only well-formed entries survive');
+const odd = P.parse(JSON.stringify({ seen: { fft: 3, 'a b': 4, kmp: 'x', '__proto__x': 1 }, known: null, cards: { 'fft/0': [2, 9], 'fft/1': [99, 9], 'fft/x': [1, 1], 'kmp/0': 5 }, done: ['a', 1],
+    quiz: { 'fft/0': [1, 2, 0, 9], 'fft/1': [3, 2, 0, 9], 'fft/2': [1, 2, 0], 'kmp/0': [1, 1, 99, 9], x: [1, 1, 1, 9] }, days: { 9: [1, 2], 8: [3, 2], y: [1, 1] } }));
+ok(same(odd, { seen: { fft: 3 }, known: {}, cards: { 'fft/0': [2, 9] }, done: [0, 0], quiz: { 'fft/0': [1, 2, 0, 9] }, days: { 9: [1, 2] } }), 'only well-formed entries survive');
 ok(P.today(new Date(2026, 11, 24, 0, 1)) === P.today(new Date(2026, 11, 23, 23, 59)) + 1, 'a day begins at local midnight');
 
 // ---- the review: spacing, order and the daily limit

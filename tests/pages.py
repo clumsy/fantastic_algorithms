@@ -132,6 +132,21 @@ const button = label => $$('button').find(b => b.textContent === label);
     check(back > 1 && back <= 5, 'a missed question comes back after a few others');
     $('.quiz-top select').value = '#sampling'; $('.quiz-top select').dispatchEvent(new w.Event('change'));
     check(w.TOPICS[about()].includes('sampling') && text('#quiz > .left') === '', 'the topic can be chosen, and the count starts again');
+    const kept = saved(), done = Object.values(kept.quiz), miss = Object.keys(kept.quiz).find(k => !kept.quiz[k][2]);
+    check(done.length > 2 && /Right today: 2 of \d+\./.test(text('.board')) && $$('.board tr').length > 2, 'the scores are kept: ' + text('.board p'));
+    for (const k in kept.quiz) kept.quiz[k][3] -= 1; kept.days = { [Object.keys(kept.days)[0] - 1]: Object.values(kept.days)[0] };      // a day later
+    localStorage.setItem('progress', JSON.stringify(kept));
+    await open('quiz.html');
+    check(/Right today: 0 of 0\. In 7 days: 2 of \d+\./.test(text('.board')) && Object.keys(kept.quiz).some(k => !kept.quiz[k][2] && w.USES[k.split('/')[0]][k.split('/')[1]][0] === text('.asked').slice(11, -1)), 'they are there the next day, and what was missed is asked first');
+    $('.quiz-top select').value = 'missed'; $('.quiz-top select').dispatchEvent(new w.Event('change'));
+    check(kept.quiz[miss] && about() && !$('.quiz-top select').children[2].hidden, 'what was missed can be asked on its own');
+    $('.board td button').click();
+    check($('.quiz-top select').value === '#' + text('.board td button'), 'a click on a topic asks about it');
+    await open('review.html');
+    check(!$('#review-data').hidden && /Quiz questions known: 2 of \d+ asked/.test(text('#review-known')), 'and a copy can be saved with them');
+    await open('quiz.html');
+    button('Forget my scores').click();
+    check(!Object.keys(saved().quiz).length && !text('.board'), 'the scores can be forgotten');
 
     // ---- which algorithm?
     await open('find.html');

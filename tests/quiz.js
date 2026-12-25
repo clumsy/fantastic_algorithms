@@ -36,6 +36,21 @@ ok(deck.length === keys.length && new Set(deck).size === keys.length, 'every que
 ok(new Set(deck.slice(0, posts.length).map(k => k.split('/')[0])).size === posts.length, 'and every post once before any comes twice');
 ok(Q.deck(data, ['kmp'], random).every(k => k.startsWith('kmp/')), 'only about the chosen posts');
 
+// ---- remembering the answers
+const P = require(path.join(DOCS, 'progress.js')), S = P.STEPS, st = P.parse(null), k0 = 'kmp/0', k1 = 'kmp/1';
+ok(Q.grade(st, k0, true, 100, S) && Q.grade(st, k1, false, 100, S) && String(st.quiz[k0]) === [1, 1, 1, 100 + S[1]].join() && String(st.quiz[k1]) === [0, 1, 0, 101].join(), 'a known question comes back in ' + S[1] + ' days, a missed one tomorrow');
+ok(!Q.grade(st, k1, true, 100, S) && String(st.quiz[k1]) === [0, 1, 0, 101].join() && String(st.days[100]) === '1,2', 'only the first answer of a day counts');
+ok(Q.grade(st, k1, true, 101, S) && String(st.quiz[k1]) === [1, 2, 1, 101 + S[1]].join() && Q.grade(st, k0, true, 120, S) && st.quiz[k0][3] === 120 + S[2], 'the next day it counts again, and the gaps grow');
+ok(String(P.parse(JSON.stringify(st)).quiz[k0]) === String(st.quiz[k0]) && String(P.parse(JSON.stringify(st)).days[101]) === '1,1', 'the scores survive saving and loading');
+ok(String(Q.lately(st.days, 120, 1)) === '1,1' && String(Q.lately(st.days, 120, 20)) === '2,2' && String(Q.lately(st.days, 120, 30)) === '3,4', 'counted by day');
+Q.grade(st, 'fft/0', true, 131, S);
+ok(!st.days[100] && !st.days[101] && st.days[120], 'single days are forgotten after a month');
+const table = Q.scores(data, st.quiz), strings = table.find(r => r.topic === 'strings');
+ok(strings.right === 3 && strings.asked === 4 && strings.known === 2 && strings.total === posts.filter(s => data.TOPICS[s].includes('strings')).reduce((n, s) => n + data.USES[s].length, 0) && table[0] === strings, 'and by topic, the weakest first');
+const later = P.parse(null); later.quiz = { 'kmp/0': [1, 1, 1, 90], 'kmp/1': [0, 1, 0, 80], 'kmp/2': [1, 1, 3, 400] };
+const next = Q.deck(data, posts, random, later.quiz, 100);
+ok(next[0] === 'kmp/1' && next[1] === 'kmp/0' && next[next.length - 1] === 'kmp/2' && next.length === keys.length && new Set(next).size === keys.length, 'what is due is asked first, what has time last');
+
 // ---- typing a name
 const first = t => Q.find(data, t, 8)[0], all = t => Q.find(data, t, 8);
 ok(!all('').length && !all('  ').length && !all('?').length, 'nothing is offered before something is typed');

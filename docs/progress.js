@@ -3,6 +3,7 @@
 // review.js asks the questions, map.js marks the reading paths, and the index shows the suggestion of the day.
 //   seen:  {post: day it was last read}      known: {post: day it was marked}
 //   cards: {'post/question number': [step, day it is due]}      done: [day, questions answered on it]
+//   quiz:  {'post/use number': [times right, times asked, step, day it is due]}      days: {day: [right, asked] in the quiz}
 (function () {
     // BEGIN core
     var DAILY = 5;                                   // questions a day
@@ -16,7 +17,7 @@
 
     // saved text back into a state; anything damaged or of another shape is dropped
     function parse(text) {
-        var raw, out = { seen: {}, known: {}, cards: {}, done: [0, 0] };
+        var raw, out = { seen: {}, known: {}, cards: {}, done: [0, 0], quiz: {}, days: {} };
         try { raw = JSON.parse(text); } catch (e) { return out; }
         if (!raw || typeof raw !== 'object') return out;
         var int = function (x) { return typeof x === 'number' && isFinite(x) && Math.floor(x) === x && x >= 0; };
@@ -28,6 +29,14 @@
             if (/^[a-z0-9-]+\/\d+$/.test(c) && Array.isArray(v) && int(v[0]) && v[0] < STEPS.length && int(v[1])) out.cards[c] = [v[0], v[1]];
         });
         if (Array.isArray(raw.done) && int(raw.done[0]) && int(raw.done[1])) out.done = [raw.done[0], raw.done[1]];
+        Object.keys(raw.quiz || {}).forEach(function (c) {
+            var v = raw.quiz[c];
+            if (/^[a-z0-9-]+\/\d+$/.test(c) && Array.isArray(v) && v.length === 4 && v.every(int) && v[0] <= v[1] && v[1] && v[2] < STEPS.length) out.quiz[c] = v;
+        });
+        Object.keys(raw.days || {}).forEach(function (d) {
+            var v = raw.days[d];
+            if (/^\d+$/.test(d) && Array.isArray(v) && v.length === 2 && v.every(int) && v[0] <= v[1]) out.days[d] = v;
+        });
         return out;
     }
 

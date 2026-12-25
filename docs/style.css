@@ -1449,6 +1449,51 @@ html:not(.mj-ready) .desc .tex {
     min-height: 13em;
 }
 
+#quiz .board {                          /* the reader's scores, by day and by topic */
+    font-size: 0.9em;
+}
+
+#quiz .board table {
+    border-collapse: collapse;
+    margin: 0.6em 0;
+}
+
+#quiz .board th, #quiz .board td {
+    text-align: left;
+    padding: 0.2em 1.2em 0.2em 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+#quiz .board td:not(:first-child) {     /* "15 of 28" stays on one line */
+    white-space: nowrap;
+}
+
+#quiz .board td button {                /* a topic, as a link */
+    font: inherit;
+    color: var(--link);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+#quiz .board td button:hover {
+    text-decoration: underline;
+}
+
+#quiz .board meter {
+    width: 6em;
+    height: 0.9em;
+    vertical-align: -0.1em;
+}
+
+@media (max-width: 480px) {
+    #quiz .board th:nth-child(3), #quiz .board td:nth-child(3) {
+        display: none;
+    }
+}
+
 #quiz .card, #review .card, #finder {
     border: 1px solid var(--rule);
     border-radius: 6px;
