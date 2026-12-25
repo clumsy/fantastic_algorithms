@@ -42,7 +42,7 @@ for k in range(0, 11, 2):
     g.text(30, 51 + k * 24, k, size=16, color="gray", anchor="end")
 g.text(8, 306, "distance below s", size=16, color="gray", anchor="start")
 g.line(HX["s"], Y("s") - 15, HX["s"], 8, color="black", sw=1.5)
-g.text(HX["s"] + 8, 22, "hold s up", size=17, anchor="start")
+g.text(HX["s"] + 8, 18, "hold s up", size=17, anchor="start")
 for u, v, w in E:
     x1, y1, x2, y2 = HX[u], Y(u), HX[v], Y(v)
     if (u, v, w) in taut:
@@ -59,5 +59,5 @@ for u, v, w in E:
 for v in names:
     g.circle(HX[v], Y(v), 16, stroke="red" if v == "s" else "black", fill="white", sw=1.5)
     g.text(HX[v], Y(v) + 6, v, size=18, italic=True)
-    g.text(HX[v] + 18, Y(v) - 11, dist[v], size=17, color="blue", anchor="start")
+    g.text(HX[v] + (20 if v == "s" else 18), Y(v) - (9 if v == "s" else 11), dist[v], size=17, color="blue", anchor="start")
 g.save("img/strings.svg")

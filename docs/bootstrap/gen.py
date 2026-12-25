@@ -13,7 +13,7 @@ boot = sorted(med([a[int(rnd() * 30)] for _ in range(30)]) for _ in range(2000))
 lo, hi, m = q(boot, 0.025), q(boot, 0.975), med(a)
 print("median", round(m, 3), "interval", round(lo, 3), round(hi, 3), "true", round(math.log(2), 3))
 assert lo < math.log(2) < hi
-S = SVG(660, 270)
+S = SVG(660, 273)
 X = lambda v: 40 + v * 360
 for v in a: S.circle(X(v), 30, 4, stroke="gray", fill="gray")
 S.text(330, 60, "the sample: 30 values", size=14)

@@ -139,7 +139,7 @@ function cnShow() {
     const mid = lp.reduce((a, p) => a + p[1], 0) / lp.length, ymin = mid - 3, ymax = mid + 3, x0 = Math.log10(2), x1 = Math.log10(seg / 2);   // a fixed 6 decades, so slopes compare between colours
     svg += '<rect x="0" y="' + (H + 10) + '" width="' + W + '" height="' + H + '" fill="none" stroke="gray" stroke-opacity="0.4"/>';
     svg += '<path d="M' + lp.map(([a, b]) => (W * (a - x0) / (x1 - x0)).toFixed(1) + ',' + Math.max(H + 12, Math.min(2 * H + 8, 2 * H + 5 - (H - 10) * (b - ymin) / (ymax - ymin))).toFixed(1)).join(' L') + '" fill="none" stroke="blue"/>';
-    svg += '<text x="4" y="' + (2 * H + 24) + '" font-size="10" fill="gray">power against frequency, log-log, 6 decades high: white is flat, brown falls 4 decades</text></svg>';
+    svg += '<g transform="translate(4,' + (2 * H + 24) + ')">' + /*text 10 gray start power against frequency, log-log, 6 decades high: white is flat, brown falls 4 decades*/'' + '</g></svg>';
     document.getElementById('cnfig').innerHTML = svg;
     document.getElementById('cnout').textContent = (kind === 'synth' ? 'Spectral synthesis with β = ' + document.getElementById('cnbeta').value : kind[0].toUpperCase() + kind.slice(1) + ' noise') + ': 65,536 samples, measured slope ' + fx(-beta) + ', so β ≈ ' + fx(beta) + '.';
 }

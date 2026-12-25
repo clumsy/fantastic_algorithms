@@ -26,10 +26,10 @@ def build(keys):
 
 trace = build(KEYS)
 CW = 40
-s = SVG(120 + 12 * CW + 30, 40 + len(trace) * 120)
+s = SVG(120 + 12 * CW + 30, 44 + len(trace) * 120)
 offset = 0
 for l, (size, pos, bits, settled) in enumerate(trace):
-    y = 40 + l * 120
+    y = 44 + l * 120
     s.text(20, y + 22, f"level {l}", anchor="start", italic=True)
     # keys above their cells
     by_pos = {}

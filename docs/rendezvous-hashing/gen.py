@@ -55,8 +55,7 @@ CW, RH, X0, Y0 = 34, 28, 110, 64
 s = SVG(X0 + CW * len(NAMES) + 20, Y0 + RH * 4 + 40)
 for j, k in enumerate(NAMES):
     x, y = X0 + j * CW + CW / 2, Y0 - 10
-    s.parts.append(f'<text x="{x}" y="{y}" text-anchor="start" font-family="Times,serif" font-size="12" '
-                   f'font-style="italic" transform="rotate(-45 {x} {y})">{k}</text>')
+    s.text(x, y, k, size=12, anchor="start", italic=True, rotate=-45)
 moved_counts = []
 for r, (label, owners) in enumerate(rows):
     y = Y0 + r * RH + (12 if r >= 2 else 0)

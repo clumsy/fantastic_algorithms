@@ -12,13 +12,13 @@
 <g id="node1" class="node">
 <title>r</title>
 <ellipse fill="none" stroke="black" stroke-dasharray="5,2" cx="14.4" cy="-79.2" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="14.4" y="-73.4" font-family="Times" font-size="14.00">r</text>
+<path transform="translate(12.07,-73.4) scale(0.014)" fill="black" d="M335-407c0-33-21-53-55-53c-42 0-71 23-120 94l0-92l-5-2c-53 22-89 35-148 54l0 16c14-3 23-4 35-4c25 0 34 16 34 60l0 250c0 50-7 57-71 69l0 15l240 0l0-15c-68-3-85-18-85-75l0-225c0-32 43-82 70-82c6 0 15 5 26 15c16 14 27 20 40 20c24 0 39-17 39-45z"/>
 </g>
 <!-- a -->
 <g id="node2" class="node">
 <title>a</title>
 <ellipse fill="none" stroke="black" cx="93.6" cy="-79.2" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="93.6" y="-73.4" font-family="Times" font-size="14.00">a</text>
+<path transform="translate(90.49,-73.4) scale(0.014)" fill="black" d="M442-40l0-26c-17 14-29 19-44 19c-23 0-30-14-30-58l0-195c0-51-5-79-19-102c-21-38-64-58-125-58c-51 0-99 14-127 37c-25 21-41 50-41 75c0 23 19 43 43 43c24 0 45-20 45-42c0-4-1-9-2-16c-2-9-3-17-3-24c0-27 32-49 72-49c49 0 76 29 76 83l0 61c-154 62-171 70-214 108c-22 20-36 54-36 87c0 63 43 107 105 107c44 0 85-21 146-73c5 53 23 73 64 73c34 0 55-12 90-50zm-155-83c0 31-5 40-26 53c-24 14-52 22-73 22c-35 0-63-34-63-77l0-4c0-59 41-95 162-139z"/>
 </g>
 <!-- r&#45;&#45;a -->
 <g id="edge1" class="edge">
@@ -29,7 +29,7 @@
 <g id="node3" class="node">
 <title>b</title>
 <ellipse fill="none" stroke="blue" stroke-width="2" cx="172.8" cy="-79.2" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="172.8" y="-73.4" font-family="Times" font-size="14.00" fill="blue">b</text>
+<path transform="translate(169.3,-73.4) scale(0.014)" fill="blue" d="M468-243c0-123-76-217-176-217c-61 0-119 36-139 85l0-306l-5-2c-42 15-69 23-116 36l-29 8l0 16c6-1 10-1 17-1c40 0 49 9 49 51l0 519c0 31 85 64 165 64c132 0 234-110 234-253zm-88 46c0 111-48 175-130 175c-52 0-97-23-97-48l0-252c0-39 47-75 99-75c78 0 128 78 128 200z"/>
 </g>
 <!-- a&#45;&#45;b -->
 <g id="edge2" class="edge">
@@ -40,7 +40,7 @@
 <g id="node4" class="node">
 <title>c</title>
 <ellipse fill="none" stroke="black" cx="220.32" cy="-144" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="220.32" y="-138.2" font-family="Times" font-size="14.00">c</text>
+<path transform="translate(217.21,-138.2) scale(0.014)" fill="black" d="M412-147l-14-9c-48 70-84 94-141 94c-92 0-155-80-155-195c0-104 55-174 136-174c36 0 49 11 59 48l6 22c8 29 26 46 48 46c26 0 47-19 47-42c0-56-70-103-154-103c-47 0-95 18-135 51c-54 45-84 114-84 197c0 129 79 222 190 222c43 0 81-14 115-42c30-24 50-53 82-115z"/>
 </g>
 <!-- b&#45;&#45;c -->
 <g id="edge3" class="edge">
@@ -51,7 +51,7 @@
 <g id="node5" class="node">
 <title>d</title>
 <ellipse fill="none" stroke="black" cx="296.64" cy="-119.52" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="296.64" y="-113.72" font-family="Times" font-size="14.00">d</text>
+<path transform="translate(293.14,-113.72) scale(0.014)" fill="black" d="M491-42l0-16c-18 1-20 1-23 1c-36 0-44-11-44-57l0-567l-5-2c-48 17-83 27-147 44l0 16c8-1 14-1 22-1c37 0 46 10 46 51l0 156c-38-32-65-43-105-43c-115 0-208 113-208 255c0 128 75 215 185 215c56 0 94-20 128-67l0 64l4 3zm-151-60c0 7-7 19-17 30c-18 20-43 30-72 30c-83 0-138-80-138-203c0-113 49-187 125-187c53 0 102 47 102 100z"/>
 </g>
 <!-- c&#45;&#45;d -->
 <g id="edge4" class="edge">
@@ -62,7 +62,7 @@
 <g id="node8" class="node">
 <title>g</title>
 <ellipse fill="none" stroke="black" stroke-dasharray="5,2" cx="234.72" cy="-216" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="234.72" y="-210.2" font-family="Times" font-size="14.00">g</text>
+<path transform="translate(231.22,-210.2) scale(0.014)" fill="black" d="M470-388l0-39l-77 0c-20 0-35-3-55-10l-22-8c-27-10-54-15-80-15c-93 0-167 72-167 163c0 63 27 101 93 134l-43 40c-33 29-46 49-46 69c0 21 12 33 53 53c-71 52-98 85-98 122c0 53 78 97 173 97c75 0 153-26 205-68c38-31 55-63 55-101c0-62-47-104-121-107l-129-6c-53-2-78-11-78-27c0-20 33-55 60-63c9 1 16 2 19 2c19 2 32 3 38 3c37 0 77-15 108-42c33-28 48-63 48-113c0-29-5-52-19-84zm-37 452c0 58-76 97-189 97c-88 0-146-29-146-73c0-23 7-36 49-86c33 7 113 13 162 13c91 0 124 13 124 49zm-104-329c0 56-29 91-75 91c-60 0-102-65-102-161l0-3c0-59 28-94 74-94c31 0 57 17 73 47c18 35 30 81 30 120z"/>
 </g>
 <!-- c&#45;&#45;g -->
 <g id="edge8" class="edge">
@@ -73,7 +73,7 @@
 <g id="node6" class="node">
 <title>e</title>
 <ellipse fill="none" stroke="black" cx="296.64" cy="-38.88" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="296.64" y="-33.08" font-family="Times" font-size="14.00">e</text>
+<path transform="translate(293.53,-33.08) scale(0.014)" fill="black" d="M424-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115z"/>
 </g>
 <!-- d&#45;&#45;e -->
 <g id="edge5" class="edge">
@@ -84,7 +84,7 @@
 <g id="node7" class="node">
 <title>f</title>
 <ellipse fill="none" stroke="black" cx="220.32" cy="-14.4" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="220.32" y="-8.6" font-family="Times" font-size="14.00">f</text>
+<path transform="translate(217.99,-8.6) scale(0.014)" fill="black" d="M383-621c0-36-44-62-104-62c-63 0-115 27-141 72c-26 45-34 81-35 161l-82 0l0 32l82 0l0 314c0 73-11 85-83 89l0 15l260 0l0-15c-82-3-93-14-93-89l0-314l122 0l0-32l-123 0l0-116c0-59 19-89 57-89c22 0 35 10 53 39c16 27 28 36 45 36c24 0 42-18 42-41z"/>
 </g>
 <!-- e&#45;&#45;f -->
 <g id="edge6" class="edge">

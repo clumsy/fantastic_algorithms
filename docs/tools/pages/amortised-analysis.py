@@ -130,7 +130,7 @@ function amRun() {
     [1, 3, 10, 100, 1000].filter(v => v <= maxC * 1.01).forEach(v => svg += '<line x1="40" x2="' + (W - 10) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="gray" stroke-opacity="0.25"/><text x="36" y="' + (ys(v) + 4) + '" text-anchor="end" font-size="9" fill="gray">' + v + '</text>');
     r.costs.forEach((c, i) => { if (c > 1 || n <= 200) svg += '<rect x="' + (40 + i * bw) + '" y="' + ys(c) + '" width="' + Math.max(1, bw * 0.8) + '" height="' + (ys(0) - ys(c)) + '" fill="' + (c > 1 ? 'red' : 'gray') + '" fill-opacity="' + (c > 1 ? 0.6 : 0.3) + '"/>'; });
     svg += '<path d="M' + r.avg.map((a, i) => (40 + (i + 0.5) * bw).toFixed(1) + ',' + ys(a).toFixed(1)).join(' L') + '" fill="none" stroke="blue" stroke-width="2"/>';
-    svg += '<text x="' + (W - 10) + '" y="12" text-anchor="end" font-size="10" fill="gray">cost per operation, log scale; blue: running average</text></svg>';
+    svg += '<g transform="translate(' + (W - 10) + ',12)">' + /*text 10 gray end cost per operation, log scale; blue: running average*/'' + '</g></svg>';
     document.getElementById('amfig').innerHTML = svg;
     let prev = 0, worst = 0;
     r.costs.forEach((c, i) => { worst = Math.max(worst, c + r.phi[i] - prev); prev = r.phi[i]; });

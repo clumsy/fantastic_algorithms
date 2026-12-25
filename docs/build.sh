@@ -18,7 +18,7 @@ for f in */dot/*.dot; do
   [ -e "$f" ] || continue
   post=${f%%/*}
   mkdir -p "$post/img"
-  # transparent background so dark themes can invert the figure
+  # transparent background so dark themes can invert the figure; mathlabel.py draws the labels as outlines
   dot -Tsvg -Gbgcolor=transparent "$f" -o "$post/img/$(basename "$f" .dot).svg"
   PYTHONDONTWRITEBYTECODE=1 python3 tools/mathlabel.py "$post/img/$(basename "$f" .dot).svg"
   echo "dot  $f"

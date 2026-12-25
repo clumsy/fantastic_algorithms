@@ -79,7 +79,7 @@ function csRun() {
     for (const k of [3, 4]) svg += '<path d="M' + rows.filter(r => r[0] >= 30).map(r => X(r[0]).toFixed(1) + ',' + Y(r[k]).toFixed(1)).join(' L') + '" fill="none" stroke="red" stroke-width="1.2"/>';
     svg += '<line x1="20" y1="' + Y(p) + '" x2="360" y2="' + Y(p) + '" stroke="black" stroke-width="1.5"/></g>';
     for (const dv of [-0.2, 0.2]) if (p + dv > 0 && p + dv < 1) svg += '<line x1="20" y1="' + Y(p + dv) + '" x2="360" y2="' + Y(p + dv) + '" stroke="gray" stroke-dasharray="3,3"/><text x="364" y="' + (Y(p + dv) + 4) + '" font-size="11">' + (p + dv).toFixed(1) + '</text>';
-    svg += '<text x="364" y="' + (Y(p) + 4) + '" font-size="11">' + p + '</text><text x="20" y="215" font-size="11">10</text><text x="190" y="215" font-size="11" text-anchor="middle">blue: sequence, red: fixed interval</text><text x="360" y="215" font-size="11" text-anchor="end">1000 flips</text>';
+    svg += '<text x="364" y="' + (Y(p) + 4) + '" font-size="11">' + p + '</text><g transform="translate(20,215)">' + /*text 11 black start 10*/'' + '</g><g transform="translate(190,215)">' + /*text 11 black middle blue: sequence, red: fixed interval*/'' + '</g><g transform="translate(360,215)">' + /*text 11 black end 1000 flips*/'' + '</g>';
     document.getElementById('csfig').innerHTML = svg + '</svg>';
     const last = rows[rows.length - 1];
     document.getElementById('csout').textContent = 'After 1,000 flips: confidence sequence [' + last[1].toFixed(3) + ', ' + last[2].toFixed(3) + '], fixed interval [' + last[3].toFixed(3) + ', ' + last[4].toFixed(3) + ']. ' + (miss > 0 ? 'The fixed interval first missed the true mean ' + p + ' after ' + miss + ' flips.' : 'The fixed interval did not miss this time.');

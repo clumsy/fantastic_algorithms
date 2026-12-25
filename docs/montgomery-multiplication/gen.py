@@ -30,21 +30,20 @@ rows = [
     (Tex("$t + mn$"), s_, "black", False),
 ]
 X0, Y0 = 20, 90
-XE, CW = 480, 7.83          # right edge of the binary column, Menlo 13 px advance
-mono = 'font-family="Menlo, monospace"'
+XE, CW = 480, 7.83          # right edge of the binary column, the advance of the monospaced face at 13 px
 for i, (label, v, col, small) in enumerate(rows):
     y = Y0 + 32 * i
     s.text(X0, y, label, size=13, color=col, anchor="start")
     s.text(X0 + 260, y, f"{v:,}", size=13, color=col, anchor="end")
     b_ = bits(v)
     hi, lo = b_[:-k], b_[-k:]
-    s.parts.append(f'<text x="{XE}" y="{y}" font-size="13" {mono} text-anchor="end" fill="{col}">{hi.strip()}<tspan fill="{"red" if i == 3 else col}">{lo}</tspan></text>')
+    s.text(XE - k * CW, y, hi.strip(), size=13, color=col, anchor="end", mono=True); s.text(XE, y, lo, size=13, color="red" if i == 3 else col, anchor="end", mono=True)
 yl = Y0 + 32 * 3 + 8
 s.line(XE - 14 * CW, yl - 30, XE, yl - 30, color="gray", arrow=False)
 s.text(XE + 14, Y0 + 32 * 3, "low 7 bits all zero", size=12, color="red", anchor="start")
 y = Y0 + 32 * 4 + 14
 s.text(X0, y, "shift right by 7", size=13, anchor="start"); s.text(X0 + 260, y, f"{u:,}", size=13, anchor="end")
-s.parts.append(f'<text x="{XE - k * CW:.1f}" y="{y}" font-size="13" {mono} text-anchor="end">{u:b}</text>')
+s.text(XE - k * CW, y, f"{u:b}", size=13, anchor="end", mono=True)
 y += 32
 s.text(X0, y, Tex(r"minus $n$ if $\ge n$") if u >= n else "already below n", size=13, anchor="start"); s.text(X0 + 260, y, f"{res}", size=13, color="red", anchor="end")
 s.text(X0 + 290, y, f"= abR mod n = {a}·{b}·{R} mod {n}", size=13, anchor="start")

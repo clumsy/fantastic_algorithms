@@ -94,7 +94,7 @@ function beDraw(f) {
         svg += '<rect x="' + x + '" y="' + y + '" width="' + (step - 3) + '" height="24" fill="' + (cur ? '#dde6ff' : 'none') + '" stroke="' + (cur ? 'blue' : '#999999') + '" stroke-width="' + (cur ? 2 : 1) + '"/>';
         svg += '<text x="' + (x + (step - 3) / 2) + '" y="' + (y + 12 + fs / 3) + '" text-anchor="middle" font-size="' + fs + '"' + (done ? ' fill="gray"' : '') + '>' + b + '</text>';
     });
-    svg += '<text x="20" y="' + (rows * 30 + 16) + '" font-size="11" fill="gray">the bits of n, highest first; the algorithm reads them from the end</text></svg>';
+    svg += '<g transform="translate(20,' + (rows * 30 + 16) + ')">' + /*text 11 gray start the bits of $n$, highest first; the algorithm reads them from the end*/'' + '</g></svg>';
     return svg + '<p class="benums">base = ' + escapeHtml(beShow(f.base)) + '<br>result = ' + escapeHtml(beShow(f.result)) + '</p>';
 }
 function beRun() {

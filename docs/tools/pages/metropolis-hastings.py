@@ -107,7 +107,7 @@ function mhRun() {
     [T.lo, (T.lo + T.hi) / 2, T.hi].forEach(v => svg += '<text x="' + X(v) + '" y="' + (H + 14) + '" text-anchor="middle" font-size="10" fill="gray">' + v + '</text>');
     const last = kept.slice(-2000), t0 = 192, t1 = 300, TY = v => t1 - (Math.min(Math.max(v, T.lo), T.hi) - T.lo) / (T.hi - T.lo) * (t1 - t0);
     svg += '<path d="M' + Array.from(last, (v, k) => (L + k * (R - L) / last.length).toFixed(1) + ',' + TY(v).toFixed(1)).join(' L') + '" fill="none" stroke="red" stroke-width="0.6"/>';
-    svg += '<text x="' + L + '" y="' + (t0 - 6) + '" font-size="10" fill="gray">the last 2000 states, time running right</text>';
+    svg += '<g transform="translate(' + L + ',' + (t0 - 6) + ')">' + /*text 10 gray start the last 2000 states, time running right*/'' + '</g>';
     document.getElementById('mhfig').innerHTML = svg + '</svg>';
     let m = 0; for (const v of kept) m += v; m /= kept.length;
     document.getElementById('mhnote').textContent = T.name + ', step ' + step + ': accepted ' + (100 * acceptance).toFixed(0) + '% of proposals; mean of the states ' + m.toFixed(2) + '; ' + kept.length + ' states are worth about ' + Math.round(effectiveSize(kept)) + ' independent draws.';

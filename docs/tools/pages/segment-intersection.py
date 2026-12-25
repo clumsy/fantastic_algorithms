@@ -87,7 +87,7 @@ function sxDraw(f) {
         svg += '<line x1="' + X(p[0]) + '" y1="' + Y(p[1]) + '" x2="' + X(q[0]) + '" y2="' + Y(q[1]) + '" stroke="' + col + '" stroke-width="' + (pair.has(i) ? 3.5 : 2) + '"/>';
         svg += '<text x="' + (X(Math.min(p[0], q[0])) - 4) + '" y="' + (Y(p[0] < q[0] ? p[1] : q[1]) + 4) + '" text-anchor="end" font-size="15" fill="' + col + '">' + name(i) + '</text>';
     });
-    svg += '<text x="' + (W + 20) + '" y="16" font-size="14" fill="gray">status, top down</text>';
+    svg += '<g transform="translate(' + (W + 20) + ',16)">' + /*text 14 gray start status, top down*/'' + '</g>';
     (f.status || []).slice().reverse().forEach((i, k) => svg += '<text x="' + (W + 30) + '" y="' + (38 + k * 19) + '" font-size="16" fill="' + (pair.has(i) ? (f.hit ? 'red' : 'darkorange') : 'black') + '">' + name(i) + '</text>');
     return svg + '</svg>';
 }

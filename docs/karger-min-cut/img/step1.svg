@@ -12,13 +12,13 @@
 <g id="node1" class="node">
 <title>g0</title>
 <ellipse fill="white" stroke="black" cx="27" cy="-18" rx="27" ry="18"/>
-<text xml:space="preserve" text-anchor="middle" x="27" y="-12.2" font-family="Times" font-size="14.00">0</text>
+<path transform="translate(23.5,-12.2) scale(0.014)" fill="black" d="M476-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322z"/>
 </g>
 <!-- g1 -->
 <g id="node2" class="node">
 <title>g1</title>
 <ellipse fill="white" stroke="black" cx="27" cy="-133.2" rx="27" ry="18"/>
-<text xml:space="preserve" text-anchor="middle" x="27" y="-127.4" font-family="Times" font-size="14.00">1</text>
+<path transform="translate(23.5,-127.4) scale(0.014)" fill="black" d="M394 0l0-15c-79-1-95-11-95-59l0-600l-8-2l-180 91l0 14c12-5 23-9 27-11c18-7 35-11 45-11c21 0 30 15 30 47l0 453c0 33-8 56-24 65c-15 9-29 12-71 13l0 15z"/>
 </g>
 <!-- g0&#45;&#45;g1 -->
 <g id="edge1" class="edge">
@@ -34,7 +34,7 @@
 <g id="node3" class="node">
 <title>g2</title>
 <ellipse fill="white" stroke="black" cx="120.6" cy="-75.6" rx="27" ry="18"/>
-<text xml:space="preserve" text-anchor="middle" x="120.6" y="-69.8" font-family="Times" font-size="14.00">2</text>
+<path transform="translate(117.1,-69.8) scale(0.014)" fill="black" d="M475-137l-13-5c-37 57-50 66-95 66l-239 0l168-176c89-93 128-169 128-247c0-100-81-177-185-177c-55 0-107 22-144 62c-32 34-47 66-64 137l21 5c40-98 76-130 145-130c84 0 141 57 141 141c0 78-46 171-130 260l-178 189l0 12l390 0z"/>
 </g>
 <!-- g0&#45;&#45;g2 -->
 <g id="edge2" class="edge">
@@ -50,7 +50,7 @@
 <g id="node4" class="node">
 <title>g3</title>
 <ellipse fill="white" stroke="black" stroke-width="2" cx="297" cy="-104.4" rx="27" ry="18"/>
-<text xml:space="preserve" text-anchor="middle" x="297" y="-98.6" font-family="Times" font-size="14.00">3,5</text>
+<path transform="translate(288.25,-98.6) scale(0.014)" fill="black" d="M432-219c0-51-16-98-45-129c-20-22-39-34-83-53c69-47 94-84 94-138c0-81-64-137-156-137c-50 0-94 17-130 49c-30 27-45 53-67 113l15 4c41-73 86-106 149-106c65 0 110 44 110 107c0 36-15 72-40 97c-30 30-58 45-126 69l0 13c59 0 82 2 106 11c62 22 101 79 101 148c0 84-57 149-131 149c-27 0-47-7-84-31c-30-18-47-25-64-25c-23 0-38 14-38 35c0 35 43 57 113 57c77 0 156-26 203-67c47-41 73-99 73-166zM695-13c0-50-35-89-80-89c-35 0-59 23-59 57c0 32 23 51 59 51c6 0 13-1 19-2c7-2 8-2 8-2c8 0 14 6 14 14c0 32-28 69-82 106l9 19c67-33 112-94 112-154zM1188-681l-9-7c-15 21-25 26-46 26l-209 0l-109 237c-1 2-1 5-1 5c0 5 4 8 12 8c32 0 72 7 113 20c115 37 168 99 168 198c0 96-61 171-139 171c-20 0-37-7-67-29c-32-23-55-33-76-33c-29 0-43 12-43 37c0 38 47 62 122 62c84 0 156-27 206-78c46-45 67-102 67-178c0-72-19-118-69-168c-44-44-101-67-219-88l42-85l196 0c16 0 20-2 23-9z"/>
 </g>
 <!-- g1&#45;&#45;g3 -->
 <g id="edge4" class="edge">
@@ -61,7 +61,7 @@
 <g id="node5" class="node">
 <title>g4</title>
 <ellipse fill="white" stroke="black" cx="250.2" cy="-18" rx="27" ry="18"/>
-<text xml:space="preserve" text-anchor="middle" x="250.2" y="-12.2" font-family="Times" font-size="14.00">4</text>
+<path transform="translate(246.7,-12.2) scale(0.014)" fill="black" d="M472-167l0-64l-102 0l0-445l-44 0l-314 445l0 64l281 0l0 167l77 0l0-167zm-180-64l-240 0l240-343z"/>
 </g>
 <!-- g2&#45;&#45;g4 -->
 <g id="edge7" class="edge">

@@ -8,7 +8,7 @@ from svg import SVG
 tree = [(0, 170), (1, 4878), (2, 914731), (3, 143660338)]
 chain = [(0, 170), (6, 15107), (12, 24449), (18, 34497), (24, 46354)]
 limit = 134217728
-s = SVG(600, 260)
+s = SVG(600, 263)
 X = lambda k: 70 + k * 20; Y = lambda v: 220 - math.log10(v) / 9 * 200
 s.line(70, 220, 570, 220, color="gray", arrow=False); s.line(70, 20, 70, 220, color="gray", arrow=False)
 for e in range(0, 10, 2):

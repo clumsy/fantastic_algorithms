@@ -116,7 +116,7 @@ function hlDraw() {
     const CW = 440 / n, AY = 280;
     for (let v = 0; v < n; v++) { const i = H.pos[v]; svg += '<rect x="' + (20 + i * CW) + '" y="' + AY + '" width="' + CW + '" height="14" fill="' + (onPath.has(v) ? '#dde6ff' : 'none') + '" stroke="' + col[H.head[v]] + '" stroke-width="0.8"/>'; }
     ranges.forEach(([l, r]) => svg += '<line x1="' + (21 + l * CW) + '" y1="' + (AY + 20) + '" x2="' + (19 + (r + 1) * CW) + '" y2="' + (AY + 20) + '" stroke="red" stroke-width="2.5"/>');
-    svg += '<text x="20" y="' + (AY - 6) + '" font-size="10" fill="gray">the array, chain after chain</text>';
+    svg += '<g transform="translate(20,' + (AY - 6) + ')">' + /*text 10 gray start the array, chain after chain*/'' + '</g>';
     document.getElementById('hlfig').innerHTML = svg + '</svg>';
     let note = 'Click a vertex, then another.';
     if (hlSel.length === 1) note = 'Now click a second vertex.';

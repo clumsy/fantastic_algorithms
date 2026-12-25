@@ -3,12 +3,12 @@
 Matches the Graphviz look used elsewhere: Times font, thin black strokes,
 red/blue highlights, filled triangular arrowheads. The maths in the labels is
 typeset by mathlabel.py: SVG.text takes "log2(1/eps) from 2 to 9", or Tex(...) and
-Plain(...) where the label itself has to say what is maths.
+Plain(...) where the label itself has to say what is maths. All labels are drawn as
+outlines, so they don't depend on the reader's fonts.
 """
 
 import math
 import re
-from html import escape
 
 from mathlabel import label, Plain, Tex  # noqa: F401  (Tex and Plain for the gen.py files)
 
@@ -34,17 +34,9 @@ class SVG:
             f'stroke="{COLORS.get(stroke, stroke)}" stroke-width="{sw}"{d}/>'
         )
 
-    def text(self, x, y, t, size=14, color="black", anchor="middle", italic=False, raw=False):
-        style = ' font-style="italic"' if italic else ""
-        maths = None if raw else label(x, y, t, size, COLORS.get(color, color), anchor, attrs=f' font-family="Times,serif"{style}', italic=italic)
-        if maths:
-            self.parts.append(maths)
-            return
-        body = t if raw else escape(str(t))
-        self.parts.append(
-            f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Times,serif" '
-            f'font-size="{size}" fill="{COLORS.get(color, color)}"{style}>{body}</text>'
-        )
+    def text(self, x, y, t, size=14, color="black", anchor="middle", italic=False, mono=False, rotate=0):
+        t = label(x, y, t, size, COLORS.get(color, color), anchor, "mono" if mono else "times", italic)
+        self.parts.append(f'<g transform="rotate({rotate} {x} {y})">{t}</g>' if rotate else t)
 
     def line(self, x1, y1, x2, y2, color="black", dash=False, arrow=True, sw=1):
         self.path(f"M{x1},{y1} L{x2},{y2}", color, dash, arrow, sw)

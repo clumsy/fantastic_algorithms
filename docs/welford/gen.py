@@ -49,7 +49,7 @@ def err(f, off):
 s.line(L, H - B, W - 10, H - B, arrow=False)
 s.line(L, H - B, L, 12, arrow=False)
 for e in range(0, 17, 2):
-    s.text(px(e), H - B + 18, f"10^{e}" if e else "1", size=11, raw=False)
+    s.text(px(e), H - B + 18, f"10^{e}" if e else "1", size=11)
 for v in range(LOGMIN + 1, LOGMAX + 1, 4):
     s.text(L - 8, py(v) + 4, f"1e{v}", size=11, anchor="end")
 s.text((L + W) / 2, H - 6, "offset added to 4, 7, 13, 16", size=13, italic=True)

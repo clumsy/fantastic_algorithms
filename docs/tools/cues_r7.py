@@ -43,7 +43,7 @@ def pa_shoelace():
         a, b = poly[i], poly[(i + 1) % 4]
         out.append(P([X((0, 0)), X(a), X(b)], color=cols[i], w=1, fill=FILL[cols[i]], close=True))
     out.append(P([X(p) for p in poly], color="black", w=1.6, close=True))
-    out.append(C(*X((0, 0)), 3, fill="black", stroke="black")); out.append(lab(ox - 4, oy + 4, "O", anchor="end"))
+    out.append(C(*X((0, 0)), 3, fill="black", stroke="black")); out.append(lab(ox - 5, oy + 1, "O", anchor="end"))
     for p in poly:
         x, y = X(p)
         out.append(lab(x + (8 if p[0] >= 2 else -8), y + (12 if p[1] < 2 else -4), f"({p[0]},{p[1]})", Gy, anchor="start" if p[0] >= 2 else "end"))

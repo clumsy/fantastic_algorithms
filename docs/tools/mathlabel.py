@@ -1,11 +1,12 @@
-"""Labels of the figures and margin cues, with their maths typeset by MathJax like the maths in the text.
+"""Labels of the figures and margin cues, drawn as outlines: the maths typeset by MathJax like the maths in the text, the
+words in the letters of letters.json. So they look the same on every system, whatever fonts it has.
 
 A label is written as plain text, "log2(1/eps) from 2 to 9", and mark() finds the maths in it: here log2(1/eps), which
 becomes \\log_2(1/\\varepsilon). Where it can't know, the label says so itself:
   Tex(r"the $k$-th $a$ in $L$")     the maths is what stands between $ signs, as TeX; \\$ is a dollar
   Plain("a = b")                  no maths at all
-label() draws the words as text and the maths as one outline per formula, side by side. The outlines come from
-mathsvg.json, a cache that mathsvg.js fills with MathJax when a formula is new.
+label() draws a label as one outline. The formulas come from mathsvg.json, a cache that mathsvg.js fills with MathJax when
+a formula is new.
 Used by svg.py (gen.py figures), cuelib.py (margin cues), mkpage.py (demos) and, for Graphviz figures, from build.sh:
   python3 mathlabel.py figure.svg ...
 """
@@ -254,37 +255,39 @@ _glyphs, _cache = json.load(open(CACHE)) if os.path.exists(CACHE) else ({}, {})
 _node, _new = None, False
 
 
+NUMBERS = {"M": 2, "L": 2, "T": 2, "Q": 4, "S": 4, "C": 6, "H": 1, "V": 1, "Z": 0}
+
+
 def _place(d, x, y, k, ys):
     """a glyph's outline, y upwards, scaled by k and moved to (x, y), y downwards, in whole units. After the first point the
     commands are relative, so a glyph looks the same wherever it stands, which compresses well. Its heights are added to ys"""
     out, px, py, sx, sy = [], 0, 0, 0, 0
     for c, args in re.findall(r"([A-Za-z])([^A-Za-z]*)", d):
         n = [float(v) for v in re.findall(r"-?\d*\.?\d+", args)]
+        if len(n) != NUMBERS.get(c):
+            raise ValueError(f"can't read {c}{args} in an outline")
         X, Y = (lambda v: round(x + k * v)), (lambda v: -round(y + k * v))
         if c == "Z":
             out.append("z"); px, py = sx, sy
             continue
         if c == "H": rel, px = [X(n[0]) - px], X(n[0])
         elif c == "V": rel, py = [Y(n[0]) - py], Y(n[0])
-        elif c in "MLQTCS":
+        else:
             at = [Y(v) if i % 2 else X(v) for i, v in enumerate(n)]
             if c == "M": sx, sy = at[-2:]
             rel = [v - (py if i % 2 else px) for i, v in enumerate(at)]
             if not out: c, rel = "", at
             px, py = at[-2:]
-        else:
-            raise ValueError(f"unexpected outline command {c}")
         ys.append(py)
         out.append((c.lower() or "M") + " ".join(map(str, rel)).replace(" -", "-"))
     return "".join(out)
 
 
-def outline(t):
-    """[width, height, depth, path] of a formula, in thousandths of an em, y downwards"""
-    (w, *parts), ys = _typeset(t), []
-    d = "".join(_place(_glyphs[p[0]], *p[1:], ys) if isinstance(p[0], str) else
-                _place(f"M{p[0]} {p[1]}H{p[0] + p[2]}V{p[1] + p[3]}H{p[0]}Z", 0, 0, 1, ys) for p in parts)
-    return w, -min(ys), max(ys), d
+def outline(t, x, k, ys):
+    """(width, outline) of a formula scaled by k, from x on, in thousandths of an em, y downwards"""
+    w, *parts = _typeset(t)
+    return k * w, "".join(_place(_glyphs[p[0]], x + k * p[1], k * p[2], k * p[3], ys) if isinstance(p[0], str) else
+                          _place(f"M{p[0]} {p[1]}H{p[0] + p[2]}V{p[1] + p[3]}H{p[0]}Z", x, 0, k, ys) for p in parts)
 
 
 def _typeset(t):
@@ -317,68 +320,54 @@ def _save():
 
 
 # ---- drawing
-# widths of the characters from the space to ~ in thousandths of an em, and of a few others
-WIDTHS = {
-    "times": ([250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 278, 278,
-               564, 564, 564, 444, 921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722, 556, 722, 667, 556, 611, 722, 722, 944,
-               722, 722, 611, 333, 278, 333, 469, 500, 333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778, 500, 500, 500, 500, 333, 389,
-               278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541],
-              {"’": 333, "‘": 333, "“": 444, "”": 444, "–": 500, "—": 1000, "…": 1000, "·": 250, "×": 564, "→": 1000}, 500),
-    "sans": ([278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278,
-              584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944,
-              667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500,
-              278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
-             {"’": 222, "‘": 222, "“": 333, "”": 333, "–": 556, "—": 1000, "…": 1000, "·": 278, "×": 584, "→": 1000}, 556),
-}
-SCALE = {"times": 1.03, "sans": 1.1}               # so that the letters of both are about equally tall
+_faces = json.load(open(os.path.join(TOOLS, "letters.json")))         # the letters of the words: see letters.py
+SCALE = {"times": 1.03, "sans": 1.1, "mono": 1.1}                     # so that the letters of maths and words are about equally tall
+LEFT = re.compile(r"log2\(|\beps\b|\w\^[\w({]|[₀-₉²³ⁿ√]|\$[A-Za-z\\][^$]*\$")          # maths that nothing recognised
 
 
-def width(t, font, size):
-    base, more, rest = WIDTHS[font]
-    return sum(base[ord(c) - 32] if 32 <= ord(c) < 127 else more.get(c, rest) for c in t) * size / 1000
+def words(t, face, x, ys):
+    """(width, outline) of some words, from x on, in thousandths of an em"""
+    glyphs, kern, out, start = _faces[face]["glyphs"], _faces[face]["kern"], [], x
+    for i, c in enumerate(t):
+        if c not in glyphs:
+            sys.exit(f"letters.json has no {c!r}, in the label {t!r}; letters.py says how to add it")
+        if glyphs[c][1]:
+            out.append(_place(glyphs[c][1], x, 0, 1, ys))
+        x += glyphs[c][0] + kern.get(t[i:i + 2], 0)
+    return x - start, "".join(out)
 
 
-def label(x, y, s, size, fill, anchor="middle", font="times", attrs="", italic=False, box=False):
-    """the label as SVG with its anchor at (x, y), or None when it holds no maths and is drawn as before. attrs are the
-    attributes of its text; box adds data-box="left top right bottom" for margin.py"""
-    ps = parts(s, italic)
-    if not any(m for m, _ in ps):
-        return None
-    k = SCALE[font] * size / 1000
-    laid, w, up, down = [], 0, 0, 0
-    for i, (m, t) in enumerate(ps):
-        if m:
-            o = outline(t)
-            laid.append((True, w, o, 0)); w += o[0] * k
-            up, down = max(up, o[1] * k), max(down, o[2] * k)
-        else:
-            lead = len(t) - len(t.lstrip())
-            inner = t.strip()
-            if inner:
-                laid.append((False, w + width(t[:lead], font, size), inner, width(inner, font, size)))
-                up, down = max(up, 0.7 * size), max(down, 0.21 * size if re.search("[gjpqy(),;|]", inner) else 0)
-            w += width(t, font, size)
-    x0 = float(x) - (w / 2 if anchor == "middle" else w if anchor == "end" else 0)
-    out = []
+def label(x, y, s, size, fill, anchor="middle", font="times", italic=False, bold=False, box=False):
+    """the label as one SVG outline, words and maths, with its anchor at (x, y), so that it looks the same on every system.
+    font is times, sans or mono, and mono has no maths; box adds data-box="left top right bottom", and data-maths where
+    there is maths, for cuelib.py and margin.py"""
+    ps = [(False, str(s))] if font == "mono" else parts(s, italic)
+    maths = any(m for m, _ in ps)
+    if not maths:
+        ps = [(False, " ".join(ps[0][1].split()) if ps else "")]
+    face, k, w, ys, out = font + ("-italic" if italic else "-bold" if bold else ""), SCALE[font], 0, [0], []
+    for m, t in ps:
+        if not m and not isinstance(s, Plain) and LEFT.search(t):
+            sys.exit(f"maths left as plain text in the label {str(s)!r}: write it as Tex, or Plain if it is none")
+        got, d = outline(t, w, k, ys) if m else words(t, face, w, ys)
+        w += got
+        out.append(d)
+    if not "".join(out):
+        return ""
+    unit = size / 1000
+    x0, y = float(x) - unit * {"start": 0, "middle": w / 2, "end": w}[anchor], float(y)
     n = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
-    for m, dx, t, tw in laid:
-        if m:
-            out.append(f'<path transform="translate({n(x0 + dx)},{n(float(y))}) scale({k:.5f})" fill="{fill}" d="{t[3]}"/>')
-        else:
-            fit = f' textLength="{n(tw)}"' if len(t) > 2 else ""     # another font than expected keeps to its place
-            out.append(f'<text x="{n(x0 + dx)}" y="{n(float(y))}" text-anchor="start"{fit} font-size="{size}" fill="{fill}"{attrs}>{html.escape(t)}</text>')
-    note = f' data-box="{n(x0)} {n(float(y) - up)} {n(x0 + w)} {n(float(y) + down)}"' if box else ""
-    return f'<g{note}>' + "".join(out) + "</g>"
+    note = f' data-box="{n(x0)} {n(y + unit * min(ys))} {n(x0 + unit * w)} {n(y + unit * max(ys))}"' + (' data-maths=""' if maths else "") if box else ""
+    return f'<path{note} transform="translate({n(x0)},{n(y)}) scale({unit:.5g})" fill="{fill}" d="{"".join(out)}"/>'
 
 
 def graphviz(svg):
-    """a drawing by dot, with the maths in its labels typeset; a label with $ signs is read as Tex"""
+    """a drawing by dot, with its labels as outlines; a label with $ signs is read as Tex"""
     def one(m):
         a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
-        s = html.unescape(m.group(2))
-        got = label(a["x"], a["y"], Tex(s) if s.count("$") > 1 else s, float(a["font-size"]), a.get("fill", "black"), a.get("text-anchor", "start"),
-                    attrs=f' font-family="{a.get("font-family", "Times,serif")}"')
-        return got or m.group(0)
+        s = html.unescape(m.group(2)).replace("\xa0", " ")
+        return label(a["x"], a["y"], Tex(s) if s.count("$") > 1 else s, float(a["font-size"]), a.get("fill", "black"), a.get("text-anchor", "start"),
+                     italic=a.get("font-style") == "italic", bold=a.get("font-weight") == "bold")
     return re.sub(r"<text ([^>]*)>([^<]*)</text>", one, svg)
 
 

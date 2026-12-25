@@ -18,7 +18,7 @@ Specs are short strings, so a post's cues stay readable in cues*.py:
   flow(["input", "hash", "bits"])             boxes joined by arrows
   stack(a, b)                                 two drawings, one above the other
 The maths in the labels ("x mod 5", "2³² cells") is typeset by mathlabel.py; Tex(...) and Plain(...) say what is maths
-where it can't tell. Monospaced labels stay as they are.
+where it can't tell. Monospaced labels have no maths. All labels are drawn as outlines.
 """
 import html
 import math
@@ -36,47 +36,29 @@ def esc(s):
 
 
 def svg(body, h):
-    if "data-box" in body:                   # beside a formula, a letter on its own (a node, an axis) is a variable too
-        body = re.sub(r'<text x="([^"]*)" y="([^"]*)" font-size="([^"]*)" text-anchor="([^"]*)"(?: fill="([^"]*)")?>([A-Za-z])</text>',
-                      lambda m: label(m[1], m[2], Tex(f"${m[6]}$"), float(m[3]) if "." in m[3] else int(m[3]), m[5] or "black", m[4], "sans", box=True), body)
-    return (f'<svg class="fig" viewBox="0 0 {W} {h:.0f}" xmlns="http://www.w3.org/2000/svg" '
-            f'font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif">{body}</svg>')
+    # beside a formula, a letter on its own (a node, an axis) is a variable too
+    lone = (lambda t: Tex(f"${t}$")) if "data-maths" in body else Plain
+    body = re.sub(r'<text x="([^"]*)" y="([^"]*)" font-size="([^"]*)" text-anchor="([^"]*)" fill="([^"]*)">([A-Za-z])</text>',
+                  lambda m: label(m[1], m[2], lone(m[6]), float(m[3]), m[5], m[4], "sans", box=True), body)
+    if "<g transform" not in body:           # a label that sticks out by a hair moves in; margin.py refuses one that is further out
+        def move(m):
+            left, top, right, bottom, x, y = map(float, m.group(1, 2, 3, 4, 6, 7))
+            dx, dy = max(0, -left) - max(0, right - W), max(0, -top) - max(0, bottom - h)
+            return m[0] if max(abs(dx), abs(dy)) > 2 else (f'<path data-box="{left + dx:.2f} {top + dy:.2f} {right + dx:.2f} {bottom + dy:.2f}"{m[5] or ""}'
+                                                          f' transform="translate({x + dx:.2f},{y + dy:.2f})')
+        body = re.sub(r'<path data-box="(\S+) (\S+) (\S+) (\S+)"( data-maths="")? transform="translate\(([-\d.]+),([-\d.]+)\)', move, body)
+    return f'<svg class="fig" viewBox="0 0 {W} {h:.0f}" xmlns="http://www.w3.org/2000/svg">{body}</svg>'
 
 
-def roots(s):
-    """escape s, and draw a square root's bar over what it covers: √(d² − r²) and √n become √ followed by an
-    overlined d² − r² or n (the brackets only marked the extent, the bar now shows it)"""
-    out, i = [], 0
-    s = str(s)
-    while i < len(s):
-        if s[i] == "√" and i + 1 < len(s):
-            if s[i + 1] == "(":
-                depth, j = 0, i + 1
-                while j < len(s):
-                    depth += s[j] == "("; depth -= s[j] == ")"
-                    if depth == 0:
-                        break
-                    j += 1
-                inner, i = s[i + 2:j], j + 1
-            else:
-                m = re.match(r"[\w²³ⁿπσ.]+", s[i + 1:])
-                inner = m.group(0) if m else s[i + 1]
-                i += 1 + len(inner)
-            out.append(esc("√") + f'<tspan text-decoration="overline">{esc(inner)}</tspan>')
-        else:
-            out.append(esc(s[i])); i += 1
-    return "".join(out)
-
-
-def T(x, y, s, size=13, color=None, anchor="middle", italic=False, mono=False, weight=None):
-    maths = None if mono or weight else label(f"{x:.1f}", f"{y:.1f}", s, size, color or "black", anchor, "sans", ' font-style="italic"' if italic else "", italic, box=True)
-    if maths:
-        return maths
-    a = f' fill="{color}"' if color else ""
-    a += ' font-style="italic"' if italic else ""
-    a += ' font-family="Menlo, monospace"' if mono else ""
-    a += f' font-weight="{weight}"' if weight else ""
-    return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}"{a}>{roots(s)}</text>'
+def T(x, y, s, size=13, color=None, anchor="middle", italic=False, mono=False):
+    s = s if isinstance(s, str) else str(s)
+    if size < 12:
+        raise ValueError(f"the label {s!r} is too small ({size}): the margin is drawn at about 1:1")
+    if len(s) > 16 and not isinstance(s, Tex):
+        raise ValueError(f"{s!r} is a sentence: the caption is the place for words")
+    if re.fullmatch("[A-Za-z]", s) and not (italic or mono):      # svg() decides whether it is a variable
+        return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" fill="{color or "black"}">{s}</text>'
+    return label(f"{x:.1f}", f"{y:.1f}", s, size, color or "black", anchor, "mono" if mono else "sans", italic, box=True)
 
 
 def L(x1, y1, x2, y2, color="black", w=1.2, dash=False, arrow=False):

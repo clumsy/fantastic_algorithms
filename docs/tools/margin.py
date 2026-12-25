@@ -76,32 +76,15 @@ for slug in slugs:
         elif not drawing.startswith("<svg"):
             sys.exit(f"{slug}: a cue must be an SVG or move:img/...")
         else:
-            # the margin is for pictures: labels inside them (a value, a name, an index) are fine, sentences are
-            # not, and nothing may be smaller than 12 units (about 11 px on screen), as the column is drawn at about 1:1
-            for m in re.finditer(r'<text[^>]*font-size="([0-9.]+)"[^>]*>(.*?)</text>', drawing):
-                size, words = float(m.group(1)), html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))
-                if size < 12:
-                    sys.exit(f"{slug}: a label in the cue for {section} is too small ({size} px): {words!r}")
-                if len(words) > 16:
-                    sys.exit(f"{slug}: the cue for {section} has a sentence in it ({words!r}); the caption is the place for words")
-            # every label must lie inside the drawing (estimated width: a sans-serif character is about 0.58 em)
-            # (the box of a label with maths is known: mathlabel.py measured it)
+            # the margin is for pictures: labels inside them (a value, a name, an index) are fine, sentences and small print are
+            # not (cuelib.T checks that), and every label must lie inside the drawing. mathlabel.py measured them; stacked parts
+            # and rotated labels are checked by eye
             vb_h = float(re.search(r'viewBox="0 0 [0-9.]+ ([0-9.]+)"', drawing).group(1))
-            for m in re.finditer(r'<g transform="translate\(0,([0-9.]+)\)">|<text ([^>]*)>(.*?)</text>', re.sub(r"<g data-box=.*?</g>", "", drawing)):
-                if m.group(1) is not None or 'transform="rotate' in m.group(2):
-                    continue                     # stacked parts and rotated labels are checked by eye
-                a = m.group(2)
-                x = float(re.search(r'\bx="(-?[0-9.]+)"', a).group(1)); y = float(re.search(r'\by="(-?[0-9.]+)"', a).group(1))
-                size = float(re.search(r'font-size="([0-9.]+)"', a).group(1))
-                wd = len(html.unescape(re.sub(r"<[^>]+>", "", m.group(3)))) * size * (0.62 if "monospace" in a else 0.58)
-                anc = re.search(r'text-anchor="(\w+)"', a); anc = anc.group(1) if anc else "start"
-                x0 = x - wd / 2 if anc == "middle" else x - wd if anc == "end" else x
-                if "<g transform" not in drawing and (x0 < -2 or x0 + wd > 222 or y - size * 0.75 < -2 or y > vb_h + 3):
-                    sys.exit(f"{slug}: a label in the cue for {section} runs off the drawing: {html.unescape(re.sub(r"<[^>]+>", "", m.group(3)))!r} at ({x:.0f}, {y:.0f})")
             for m in re.finditer(r'data-box="([^"]*)"', drawing):
                 left, top, right, bottom = map(float, m.group(1).split())
                 if "<g transform" not in drawing and (left < -0.5 or right > 220.5 or top < -0.5 or bottom > vb_h + 1):
-                    sys.exit(f"{slug}: a label with maths in the cue for {section} runs off the drawing: {m.group(1)}")
+                    sys.exit(f"{slug}: a label in the cue for {section} runs off the drawing ({vb_h:g} high): {m.group(1)}")
+            drawing = re.sub(r' data-(?:box|maths)="[^"]*"', "", drawing)
             # and a drawing must not repeat a figure that stays in the text
             if re.search(r'<img src="img/', h2[hs:he]):
                 stays = [m.group(1) for m in re.finditer(r'<img src="(img/[^"]+)"', h2[hs:he])

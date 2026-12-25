@@ -51,6 +51,6 @@ for k in range(n):
     s.text(X(k), Y(k) + 2, K[k], size=13)
     s.text(X(k), Y(k) + 13, W[k], size=9, color="gray")
 s.text(14, Y0 + depth * DY + 46, f"the optimal tree for these search counts (grey): total cost {tcost(opt)}, where each search costs the depth of its word;", anchor="start", size=11, color="gray")
-s.text(14, Y0 + depth * DY + 62, f'the balanced tree, with the rare "{K[bal[0]]}" at the root, costs {tcost(bal)}; here the frequent "{K[opt[0]]}" is the root and "{K[bal[0]]}" sinks to the bottom', anchor="start", size=11, color="gray")
+s.text(14, Y0 + depth * DY + 62, f'the balanced tree, with the rare "{K[bal[0]]}" at the root, costs {tcost(bal)}; here "{K[opt[0]]}" is the root and "{K[bal[0]]}" is at the bottom', anchor="start", size=11, color="gray")
 s.save("img/tree.svg")
 print(tcost(opt), tcost(bal), K[opt[0]])

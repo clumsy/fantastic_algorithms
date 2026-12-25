@@ -12,13 +12,13 @@
 <g id="node1" class="node">
 <title>z</title>
 <ellipse fill="none" stroke="black" cx="60.4" cy="-208.8" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="60.4" y="-203" font-family="Times" font-size="14.00">z</text>
+<path transform="translate(57.29,-203) scale(0.014)" fill="black" d="M418-135l-18-4c-10 50-16 66-29 83c-14 17-48 26-99 26l-138 0l269-405l0-15l-347 0l-3 118l18 0c9-73 24-88 84-88l138 0l-266 405l0 15l377 0z"/>
 </g>
 <!-- y -->
 <g id="node2" class="node">
 <title>y</title>
 <ellipse fill="none" stroke="black" cx="37.4" cy="-144" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="37.4" y="-138.2" font-family="Times" font-size="14.00">y</text>
+<path transform="translate(33.9,-138.2) scale(0.014)" fill="black" d="M475-435l0-15l-135 0l0 15c32 0 48 9 48 25c0 4-1 10-4 17l-97 276l-115-253c-6-14-10-27-10-38c0-18 15-25 58-27l0-15l-206 0l0 14c26 4 43 15 51 32l165 348c7 17 11 29 11 37c0 15-23 78-40 108c-14 26-36 45-50 45c-6 0-15-2-25-7c-19-7-36-11-53-11c-23 0-43 20-43 44c0 33 32 58 74 58c67 0 115-56 169-200l154-408c13-32 24-42 48-45z"/>
 </g>
 <!-- z&#45;&gt;y -->
 <g id="edge1" class="edge">
@@ -29,7 +29,7 @@
 <g id="node7" class="node">
 <title>D</title>
 <polygon fill="none" stroke="black" points="98.8,-158.4 70,-158.4 70,-129.6 98.8,-129.6 98.8,-158.4"/>
-<text xml:space="preserve" text-anchor="middle" x="84.4" y="-138.2" font-family="Times" font-size="14.00">D</text>
+<path transform="translate(79.35,-138.2) scale(0.014)" fill="black" d="M685-334c0-90-30-168-85-223c-68-69-177-105-314-105l-270 0l0 19c79 7 88 16 88 90l0 444c0 72-12 85-88 90l0 19l284 0c116 0 221-33 283-89c65-59 102-148 102-245zm-109 7c0 118-41 202-122 249c-51 29-109 41-196 41c-40 0-52-9-52-41l0-508c0-31 11-39 52-39c86 0 151 16 199 50c78 54 119 140 119 248z"/>
 </g>
 <!-- z&#45;&gt;D -->
 <g id="edge6" class="edge">
@@ -40,7 +40,7 @@
 <g id="node3" class="node">
 <title>A</title>
 <polygon fill="none" stroke="black" points="28.8,-93.6 0,-93.6 0,-64.8 28.8,-64.8 28.8,-93.6"/>
-<text xml:space="preserve" text-anchor="middle" x="14.4" y="-73.4" font-family="Times" font-size="14.00">A</text>
+<path transform="translate(9.35,-73.4) scale(0.014)" fill="black" d="M706 0l0-19c-45-3-55-13-90-87l-249-568l-20 0l-208 491c-64 146-76 161-124 164l0 19l198 0l0-19c-48 0-68-13-68-41c0-12 3-26 8-39l46-117l262 0l41 96c12 28 19 53 19 68c0 9-6 20-14 24c-12 7-20 9-56 9l0 19zm-259-257l-231 0l115-275z"/>
 </g>
 <!-- y&#45;&gt;A -->
 <g id="edge2" class="edge">
@@ -51,7 +51,7 @@
 <g id="node4" class="node">
 <title>x</title>
 <ellipse fill="none" stroke="red" stroke-width="2" cx="61.4" cy="-79.2" rx="14.4" ry="14.4"/>
-<text xml:space="preserve" text-anchor="middle" x="61.4" y="-73.4" font-family="Times" font-size="14.00" fill="red">x</text>
+<path transform="translate(57.9,-73.4) scale(0.014)" fill="red" d="M479 0l0-15c-31 0-51-16-82-60l-128-196l83-120c19-27 49-43 81-44l0-15l-158 0l0 15c30 2 40 8 40 22c0 12-12 34-37 65c-5 6-17 24-30 44l-14-20c-28-42-46-76-46-89c0-14 13-21 43-22l0-15l-207 0l0 15l9 0c30 0 46 13 77 60l94 144l-114 165c-30 41-40 48-73 51l0 15l145 0l0-15c-28 0-40-5-40-18c0-6 7-21 20-41l79-123l91 140c4 6 6 12 6 18c0 18-7 22-40 24l0 15z"/>
 </g>
 <!-- y&#45;&gt;x -->
 <g id="edge3" class="edge">
@@ -62,7 +62,7 @@
 <g id="node5" class="node">
 <title>B</title>
 <polygon fill="none" stroke="black" points="51.8,-28.8 23,-28.8 23,0 51.8,0 51.8,-28.8"/>
-<text xml:space="preserve" text-anchor="middle" x="37.4" y="-8.6" font-family="Times" font-size="14.00">B</text>
+<path transform="translate(32.73,-8.6) scale(0.014)" fill="black" d="M593-180c0-44-18-84-49-113c-30-27-57-39-122-55c52-13 73-23 97-44c25-22 40-59 40-100c0-112-89-170-262-170l-280 0l0 19c84 5 96 16 96 90l0 444c0 74-13 87-96 90l0 19l334 0c78 0 149-21 186-55c36-32 56-77 56-125zm-115 1c0 54-21 93-61 116c-32 18-73 26-139 26c-49 0-63-9-63-41l0-248c97 0 143 5 179 20c57 24 84 64 84 127zm-21-309c0 78-53 122-147 122l-95 0l0-229c0-21 7-30 22-30l44 0c115 0 176 48 176 137z"/>
 </g>
 <!-- x&#45;&gt;B -->
 <g id="edge4" class="edge">
@@ -73,7 +73,7 @@
 <g id="node6" class="node">
 <title>C</title>
 <polygon fill="none" stroke="black" points="98.8,-28.8 70,-28.8 70,0 98.8,0 98.8,-28.8"/>
-<text xml:space="preserve" text-anchor="middle" x="84.4" y="-8.6" font-family="Times" font-size="14.00">C</text>
+<path transform="translate(79.73,-8.6) scale(0.014)" fill="black" d="M633-113l-18-18c-74 71-140 101-223 101c-60 0-114-18-156-53c-59-49-92-139-92-255c0-181 93-298 238-298c58 0 109 21 149 61c32 32 47 60 66 125l23 0l-9-226l-21 0c-6 21-22 33-41 33c-10 0-24-3-40-9c-49-16-98-24-147-24c-77 0-156 29-217 79c-76 63-117 158-117 272c0 203 133 339 332 339c113 0 212-46 273-127z"/>
 </g>
 <!-- x&#45;&gt;C -->
 <g id="edge5" class="edge">

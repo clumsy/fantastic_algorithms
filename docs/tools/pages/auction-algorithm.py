@@ -84,7 +84,7 @@ function auDraw(f) {
         }
     }
     for (let j = 0; j < n; j++) svg += '<text x="' + (30 + j * C + C / 2) + '" y="' + (20 + n * C + 16) + '" text-anchor="middle" font-size="9" fill="red">' + f.price[j] + '</text>';
-    svg += '<text x="' + (40 + n * C) + '" y="' + (20 + n * C + 16) + '" font-size="10" fill="gray">prices (scaled)</text>';
+    svg += '<g transform="translate(' + (40 + n * C) + ',' + (20 + n * C + 16) + ')">' + /*text 10 gray start prices (scaled)*/'' + '</g>';
     return svg + '</svg>';
 }
 function auRun() {

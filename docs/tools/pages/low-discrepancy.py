@@ -106,7 +106,7 @@ function ldDraw() {
     g += '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#999999"/><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + B + '" stroke="#999999"/>';
     [[0, /*math 10 gray end 1*/''], [-2, /*math 10 gray end 10^{-2}*/''], [-4, /*math 10 gray end 10^{-4}*/''], [-6, /*math 10 gray end 10^{-6}*/''], [-8, /*math 10 gray end 10^{-8}*/'']].forEach(([p, power]) => g += '<g transform="translate(' + (L - 5) + ',' + (ly(10 ** p) + 4) + ')">' + power + '</g>');
     [16, 128, 1024, 16384].forEach(m => g += '<text x="' + lx(m) + '" y="' + (B + 14) + '" text-anchor="middle" font-size="10" fill="gray">' + m + '</text>');
-    g += '<text x="' + ((L + R) / 2) + '" y="' + (B + 30) + '" text-anchor="middle" font-size="11" fill="gray">points</text>';
+    g += '<g transform="translate(' + ((L + R) / 2) + ',' + (B + 30) + ')">' + /*text 11 gray middle points*/'' + '</g>';
     [['random', 'black', 'random'], ['halton', 'blue', 'Halton'], ['r2', 'red', 'R2']].forEach(([k, c, name], i) => {
         g += '<path d="M' + ns.map((m, j) => lx(m).toFixed(1) + ',' + ly(E[k][j]).toFixed(1)).join(' L') + '" fill="none" stroke="' + c + '" stroke-width="1.5"/>';
         g += '<text x="' + (R - 4) + '" y="' + (T + 14 + 16 * i) + '" text-anchor="end" font-size="12" fill="' + c + '">' + name + '</text>';

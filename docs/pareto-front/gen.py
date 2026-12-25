@@ -30,7 +30,7 @@ on = set(front)
 for p in P:
     s.circle(X(p[0]), Y(p[1]), 5, fill="red" if p in on else "white", stroke="red" if p in on else "black")
 s.text(X(fx) - 10, Y(fy) + 18, "this laptop dominates the shaded region", anchor="end", size=11, color="blue")
-s.text(14, Y0 + 10 * S + 46, f"{len(front)} of {len(P)} laptops are on the Pareto front (red): each is faster or lasts longer than every other one;", anchor="start", size=11, color="gray")
+s.text(14, Y0 + 10 * S + 46, f"{len(front)} of {len(P)} laptops are on the Pareto front (red): each is faster or lasts longer than any other;", anchor="start", size=11, color="gray")
 s.text(14, Y0 + 10 * S + 62, "every other laptop is beaten on both counts by one on the front", anchor="start", size=11, color="gray")
 s.save("img/front.svg")
 print(len(front), front)

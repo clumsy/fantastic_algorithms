@@ -150,7 +150,7 @@ function gqDraw() {
         svg += '<line x1="' + sx + '" y1="200" x2="' + sx + '" y2="' + (200 + 40 * w[i] / wmax) + '" stroke="blue" stroke-width="' + Math.max(1, Math.min(4, 60 / n)) + '"/>';
         svg += '<circle cx="' + sx + '" cy="' + Y(F.f(t)) + '" r="3.5" fill="red"/>';
     });
-    svg += '<text x="' + L + '" y="256" font-size="11" fill="gray">the weights</text>';
+    svg += '<g transform="translate(' + L + ',256)">' + /*text 11 gray start the weights*/'' + '</g>';
     [F.a, F.b].forEach(t => svg += '<text x="' + X(t) + '" y="' + (B + 16) + '" text-anchor="middle" font-size="11" fill="gray">' + (+t.toFixed(3)) + '</text>');
     document.getElementById('gqfig').innerHTML = svg + '</svg>';
 
@@ -163,7 +163,7 @@ function gqDraw() {
     g += '<line x1="' + gL + '" y1="' + gB + '" x2="' + gR + '" y2="' + gB + '" stroke="#999999"/><line x1="' + gL + '" y1="' + gT + '" x2="' + gL + '" y2="' + gB + '" stroke="#999999"/>';
     [[0, /*math 10 gray end 1*/''], [-4, /*math 10 gray end 10^{-4}*/''], [-8, /*math 10 gray end 10^{-8}*/''], [-12, /*math 10 gray end 10^{-12}*/''], [-16, /*math 10 gray end 10^{-16}*/'']].forEach(([p, power]) => g += '<g transform="translate(' + (gL - 6) + ',' + (gy(10 ** p) + 4) + ')">' + power + '</g>');
     [1, 10, 20, 30].forEach(m => g += '<text x="' + gx(m) + '" y="' + (gB + 14) + '" text-anchor="middle" font-size="10" fill="gray">' + m + '</text>');
-    g += '<text x="' + ((gL + gR) / 2) + '" y="' + (gB + 32) + '" text-anchor="middle" font-size="11" fill="gray">evaluations</text>';
+    g += '<g transform="translate(' + ((gL + gR) / 2) + ',' + (gB + 32) + ')">' + /*text 11 gray middle evaluations*/'' + '</g>';
     g += '<line x1="' + gx(n) + '" y1="' + gT + '" x2="' + gx(n) + '" y2="' + gB + '" stroke="#999999" stroke-dasharray="4,3"/>';
     [['gauss', 'Gauss', 'blue'], ['simpson', 'Simpson', 'red'], ['trapezoid', 'trapezoid', 'black']].forEach(([k, name, c], i) => {
         g += '<path d="M' + S[k].map(([m, e]) => gx(m).toFixed(1) + ',' + gy(e).toFixed(1)).join(' L') + '" fill="none" stroke="' + c + '" stroke-width="1.5"/>';
