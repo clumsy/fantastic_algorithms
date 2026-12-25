@@ -332,6 +332,14 @@ reset();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Keep a million timeouts, most of which are cancelled before they fire.</strong> Setting and cancelling take $O(1)$ each. Kafka and Netty keep theirs in wheels.</li>
+<li><strong>Schedule retries and delayed messages, seconds to days ahead.</strong> Near ones sit in the fast wheel, distant ones in slower wheels until their time comes closer.</li>
+<li><strong>Log users out 30 minutes after their last click.</strong> Every click cancels one timer and sets another, both in $O(1)$.</li>
+<li><strong>Run the timers of an operating system with constant work per tick.</strong> Linux used cascading wheels until 2016, and still uses wheels today.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">File it under the month now, under the day when the month comes, and under the hour when the day comes.</p>
 <details class="recall"><summary>It is time $20$ and a timer is due at $29$, only $9$ ticks away. Why isn't it on the finest wheel?</summary>

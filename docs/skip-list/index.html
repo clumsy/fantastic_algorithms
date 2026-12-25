@@ -340,6 +340,14 @@ doSearch();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Keep a leaderboard sorted, and ask who is at rank 500.</strong> Express lanes that count what they skip lead straight there. Redis builds its sorted sets on this.</li>
+<li><strong>Let many threads insert into one sorted map at the same time.</strong> An insertion changes only a few neighbouring links. Java's ConcurrentSkipListMap relies on that.</li>
+<li><strong>Collect new writes of a database in key order before they go to disk.</strong> LevelDB and RocksDB do this in memory.</li>
+<li><strong>List all events between two times while new ones arrive.</strong> Find the first, then follow the bottom list.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Ride the express until it would go too far, then change to the slower line.</p>
 <details class="recall"><summary>Why not give exactly every second node an extra level?</summary>

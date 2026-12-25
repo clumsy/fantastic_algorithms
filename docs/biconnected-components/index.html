@@ -228,6 +228,14 @@ bcRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the router whose failure would split the network.</strong> Nothing below it has a way around it.</li>
+<li><strong>Find cables that have no backup.</strong> An edge that lies on no cycle is a bridge. LeetCode 1192.</li>
+<li><strong>Check whether all streets of a town can become one-way with every place still reachable.</strong> It works exactly when no street is a bridge.</li>
+<li><strong>Find parts of a power grid that stay connected when any one line fails.</strong> Remove the bridges; what stays together is such a part.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">If what is below can't climb past you, you hold the graph together.</p>
 <details class="recall"><summary>Is every end of a bridge a cut vertex?</summary>

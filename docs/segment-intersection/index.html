@@ -219,6 +219,14 @@ sxRandom();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Check a map for roads that cross without a junction.</strong> Only neighbours on a moving line need testing.</li>
+<li><strong>Check whether a polygon crosses itself.</strong> Its edges are the segments.</li>
+<li><strong>Find wires that touch by mistake in a plan with 100,000 of them.</strong> $n \log n$ instead of all pairs.</li>
+<li><strong>Tell whether two maps can be laid over each other without crossing borders.</strong> Stop at the first crossing.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Before two segments can cross, they have to be neighbours. So test only neighbours.</p>
 <details class="recall"><summary>A segment ends. Why are the two on either side of it tested?</summary>

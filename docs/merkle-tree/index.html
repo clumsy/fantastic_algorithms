@@ -274,6 +274,14 @@ mkRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Prove that one payment is in a block without sending the whole block.</strong> A few hashes along one branch are enough. Bitcoin wallets do this.</li>
+<li><strong>Find out which part of two large copies differs.</strong> Compare the tops and follow the difference down. Cassandra repairs replicas this way.</li>
+<li><strong>Prove that a public log was only ever added to.</strong> The log of web certificates works like this.</li>
+<li><strong>Check each piece of a download as it comes in.</strong> Every piece has its own short proof.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Hash in pairs up to one root. To prove an item, show the neighbours along its way up.</p>
 <details class="recall"><summary>The list doubles in length. How much longer is a proof?</summary>

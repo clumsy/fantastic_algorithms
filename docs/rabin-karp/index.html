@@ -196,6 +196,14 @@ rkRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Search for many patterns of the same length at once.</strong> Put their hashes into a table and roll one window over the text.</li>
+<li><strong>Find all 10-letter pieces of DNA that occur more than once.</strong> Roll the hash and remember the values seen. LeetCode 187.</li>
+<li><strong>Cut files into blocks at places that depend on the content, so that an insertion changes few blocks.</strong> Cut where the rolling hash has a certain pattern. Deduplicating backup tools do so.</li>
+<li><strong>Synchronise a changed file by sending only what is new.</strong> rsync rolls a checksum over the file to find blocks the other side has.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Compare numbers first, and letters only when the numbers agree.</p>
 <details class="recall"><summary>The hashes agree. Why compare the letters as well?</summary>

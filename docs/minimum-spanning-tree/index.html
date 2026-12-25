@@ -331,6 +331,14 @@ msRun('kruskal'); msStep(1e9);
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Connect all houses to the network with as little cable as possible.</strong> The cheapest edge between two parts is always right.</li>
+<li><strong>Sort points into $k$ groups by joining close ones first.</strong> Build the tree and leave out its $k - 1$ longest edges.</li>
+<li><strong>Find a round trip that is at most twice as long as the best one.</strong> Walk around the tree and skip places already visited. It works when no detour is shorter than the direct way.</li>
+<li><strong>Connect all points of a map at the lowest total cost.</strong> Start anywhere and always add the closest point outside. LeetCode 1584.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Divide the towns into two groups any way you like. The cheapest link between them is always a good one.</p>
 <details class="recall"><summary>Why may Kruskal take the cheapest edge first without thinking ahead?</summary>

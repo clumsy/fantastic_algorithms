@@ -260,6 +260,14 @@ rfInit(); rfStep(400);
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Keep a service running when one of three servers dies.</strong> Two agree, and that is a majority.</li>
+<li><strong>Make sure all servers carry out the same commands in the same order.</strong> A leader hands out numbered entries.</li>
+<li><strong>Store the settings of a cluster so that they can't be lost or contradict each other.</strong> etcd, on which Kubernetes stands, uses it.</li>
+<li><strong>Choose one leader among computers that may fail.</strong> Whoever gets most votes leads until it goes silent.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">What a majority has written down stays, because any two majorities share a member.</p>
 <details class="recall"><summary>Five servers split into groups of three and two. Which one can go on working?</summary>

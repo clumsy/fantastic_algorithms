@@ -12,6 +12,7 @@
 3. nav.py adds the scripts and icons;
 4. cheatsheet.py writes complexity.html, finder.py find.html (yes-or-no questions that lead to a post), lookalikes.py
    lookalikes.html (pairs that are easily mixed up) and review.py review.html with its data (posts-data.js, recall-data.js);
+   quiz.py quiz.html, which asks where each algorithm is used, with uses-data.js;
 5. codehl.py colours the pseudocode, last, as it needs the finished pages.
 
 Posts without a script in pages/ are edited in place: their index.html is the source.
@@ -38,5 +39,5 @@ subprocess.run([sys.executable, os.path.join(TOOLS, "index.py")], check=True, en
 for s in scripts:
     subprocess.run([sys.executable, os.path.join(PAGES, s)], check=True, env=env)
 print(f"pages: {len(scripts)} posts regenerated")
-for tool in ["sections.py", "crosslinks.py", "readpaths.py", "margin.py", "formulas.py", "demolabels.py", "nav.py", "cheatsheet.py", "finder.py", "lookalikes.py", "review.py", "codehl.py"]:
+for tool in ["sections.py", "crosslinks.py", "readpaths.py", "margin.py", "formulas.py", "demolabels.py", "nav.py", "cheatsheet.py", "finder.py", "lookalikes.py", "review.py", "quiz.py", "codehl.py"]:
     subprocess.run([sys.executable, os.path.join(TOOLS, tool)], check=True, env=env)

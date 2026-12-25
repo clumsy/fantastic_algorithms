@@ -265,6 +265,14 @@ query();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Avoid a disk read for a key that isn't in the file.</strong> The filter says "surely not" or "maybe", and only "maybe" costs a read. Cassandra and RocksDB do this.</li>
+<li><strong>Tell a new user at once that a name is still free.</strong> If the filter says no, nobody has it. Only a "maybe" needs the database.</li>
+<li><strong>Keep a web crawler from fetching pages it has already seen.</strong> A few bits per address are enough. Now and then it skips a page by mistake.</li>
+<li><strong>Keep things that are asked for only once out of a cache.</strong> Store an item on its second request; the filter remembers the first. Akamai found that most objects are never asked for again.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">One switch off means never added. All switches on means probably.</p>
 <details class="recall"><summary>The filter says no. Can it be wrong?</summary>

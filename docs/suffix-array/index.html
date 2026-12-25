@@ -241,6 +241,14 @@ saGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the longest piece of a text that occurs twice.</strong> Neighbours in the sorted list of endings share the most. LeetCode 1044.</li>
+<li><strong>Look up any phrase in a fixed text, again and again.</strong> Binary search in the sorted endings.</li>
+<li><strong>Count the different substrings of a text.</strong> Each ending adds its length minus what it shares with its neighbour.</li>
+<li><strong>Find the longest passage two documents have in common.</strong> Sort the endings of both together and compare neighbours.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Sort the suffixes, and everything that starts alike stands together.</p>
 <details class="recall"><summary>Why do all occurrences of a pattern form one block of the suffix array?</summary>

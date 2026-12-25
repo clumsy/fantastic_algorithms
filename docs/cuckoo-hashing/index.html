@@ -287,6 +287,14 @@ doInsert();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Look up a key with at most two memory reads, every single time.</strong> A key can only be in one of two places, so there is nothing else to check.</li>
+<li><strong>Match packets to connections when every lookup must finish on time.</strong> No lookup is ever slow; only an insertion can be. The packet library DPDK uses such a table.</li>
+<li><strong>Fill a hash table to 95% and still find everything quickly.</strong> Buckets of four slots, with two buckets per key, reach that load.</li>
+<li><strong>Build a filter like Bloom's from which keys can be deleted.</strong> A cuckoo filter stores a short fingerprint in one of two buckets, and deleting removes it.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Two homes per key. A newcomer always gets in, and whoever it evicts goes to their other home.</p>
 <details class="recall"><summary>A new key finds both of its slots taken. Is the table too full?</summary>

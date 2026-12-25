@@ -1,0 +1,150 @@
+bitap
+  find a word in a text even if it is misspelt by a letter or two :: One machine word per allowed error, updated with a few bit operations per character. :: also myers-bit-parallel bk-tree
+  search for a short pattern with alternatives in some places, like gr[ae]y :: Each letter has a mask of the places where it may stand, so a choice costs nothing.
+  build a fuzzy search for short words into a tool :: The Unix tool agrep and the JavaScript library Fuse.js are built on it. :: also myers-bit-parallel
+  find a short pattern without any preparation of the text :: A shift and an AND per character. :: also kmp z-algorithm rabin-karp
+
+z-algorithm
+  find all places where a pattern occurs, in linear time and with one simple array :: Put the pattern in front of the text with a separator, and look for values equal to its length. :: also kmp rabin-karp bitap
+  find the shortest piece that repeated makes up the whole string :: The first position whose match reaches the end gives it. LeetCode 459. :: also kmp
+  find out for every position how far the text there agrees with its beginning :: That is exactly what the array says.
+  add up how similar all endings of a string are to the string itself :: Sum the array. LeetCode 2223.
+
+suffix-array
+  find the longest piece of a text that occurs twice :: Neighbours in the sorted list of endings share the most. LeetCode 1044. :: also suffix-automaton ukkonen rabin-karp
+  look up any phrase in a fixed text, again and again :: Binary search in the sorted endings. :: also suffix-automaton ukkonen
+  count the different substrings of a text :: Each ending adds its length minus what it shares with its neighbour. :: also suffix-automaton ukkonen
+  find the longest passage two documents have in common :: Sort the endings of both together and compare neighbours. :: also suffix-automaton ukkonen
+
+suffix-automaton
+  count how often each substring of a text occurs :: Every state stands for substrings that occur at the same places. :: also suffix-array ukkonen
+  find the $k$-th substring in alphabetical order :: Count the ways onward from each state and walk along. :: also suffix-array ukkonen
+  check while a text is growing whether a piece has appeared in it before :: The automaton grows with each letter, in constant time on average. :: also ukkonen
+  find the longest passage that one text shares with another, reading the second only once :: Follow the second text through the automaton of the first. :: also suffix-array ukkonen
+
+ukkonen
+  look up phrases in a book in time that depends only on the phrase :: Follow its letters from the root of a tree of all endings. :: also suffix-automaton
+  find the shortest piece that occurs only once in a text :: Look for the branch to a single leaf that is closest to the root. :: also suffix-automaton suffix-array
+  find repeats in a genome with a tree built in one pass :: Every inner node is a repeat, and the deepest is the longest. :: also suffix-automaton suffix-array
+  store all endings of a text in a tree of linear size :: Edges hold positions in the text and not copies of it.
+
+myers-bit-parallel
+  compute how many letters must change between two long lines, 64 cells at a time :: A whole column of the table fits in a few machine words.
+  place short pieces of DNA in a genome with a few errors allowed :: Fast programs for this check their candidates with it. :: also bitap
+  rank suggestions for a typo by how many letters differ :: Short words need a few operations per letter. :: also bk-tree
+  find the places in a text that resemble a pattern best :: Let the match start anywhere for free and watch the last row. :: also bitap
+
+lyndon-factorization
+  find the alphabetically smallest version of a word you may turn around in a circle :: Run it on the word written twice. :: also booth-rotation
+  find the largest ending of a string in alphabetical order :: The last factors tell where it starts. LeetCode 1163. :: also suffix-array
+  cut a string into words that never increase, each smaller than all of its own rotations :: There is exactly one such way, found in linear time.
+  list the building blocks of a shortest string that contains all words of length $n$ :: Lyndon words in order, put one after another. :: also de-bruijn
+
+booth-rotation
+  tell whether two necklaces of coloured beads are the same :: Turn both to their smallest form and compare. :: also lyndon-factorization
+  store ring-shaped DNA so that equal rings get equal text :: Start each at its smallest rotation. :: also lyndon-factorization
+  recognise a closed outline wherever its description starts :: Write it as a chain of directions and rotate to the smallest. :: also lyndon-factorization
+  find duplicates among circular lists :: The smallest rotation is the same for all copies. :: also lyndon-factorization
+
+manacher
+  find the longest palindrome in a text :: Inside a known palindrome, the left half already tells about the right. LeetCode 5. :: also eertree
+  count all palindromes in a string :: Add up the radii of all centres. LeetCode 647. :: also eertree
+  find out for every position how far the text is mirrored around it :: The radii are the output, in linear time.
+  cut a string into as few palindromes as possible :: Whether a piece is a palindrome is then known at once. LeetCode 132. :: also eertree dynamic-programming
+
+eertree
+  list all different palindromes of a string :: Every node is one of them, and there are at most $n$.
+  count how often each palindrome occurs :: Counts are passed along the links from longer to shorter ones.
+  keep track of palindromes while letters are added at the end :: Each letter adds at most one new node.
+  find the palindrome for which length times number of occurrences is largest :: Walk over all nodes once.
+
+kmp
+  find a word in a text that comes in as a stream and can't be read again :: The text position never moves back. :: also z-algorithm bitap
+  find the shortest palindrome you get by adding letters in front :: The prefix function of the string joined to its reverse gives the part that already is one. LeetCode 214. :: also z-algorithm manacher
+  find the longest beginning of a word that is also its end :: That is the last value of the prefix function. LeetCode 1392. :: also z-algorithm
+  find out whether a string is a repetition of a shorter one :: Length minus the last value is the period. LeetCode 459. :: also z-algorithm
+
+aho-corasick
+  search a text for 10,000 forbidden words at once :: One pass, however many words there are.
+  find known virus signatures in files :: ClamAV and the intrusion detector Snort use it.
+  mark every name from a long list in an article :: All matches come out in the order of the text.
+  tell after each typed letter whether one of many words has just been completed :: The state says it at once. LeetCode 1032.
+
+rabin-karp
+  search for many patterns of the same length at once :: Put their hashes into a table and roll one window over the text. :: also aho-corasick
+  find all 10-letter pieces of DNA that occur more than once :: Roll the hash and remember the values seen. LeetCode 187. :: also suffix-array
+  cut files into blocks at places that depend on the content, so that an insertion changes few blocks :: Cut where the rolling hash has a certain pattern. Deduplicating backup tools do so.
+  synchronise a changed file by sending only what is new :: rsync rolls a checksum over the file to find blocks the other side has.
+
+burrows-wheeler
+  make a text easier to compress without losing anything :: Equal letters end up next to each other. bzip2 does this first.
+  find where millions of short pieces of DNA belong in a genome, in the memory of a laptop :: The programs BWA and Bowtie search backwards through it. :: also wavelet-tree
+  look up phrases in a text that stays compressed :: The last column and a few counts are enough to find them. :: also wavelet-tree
+  turn a sorted jumble of letters back into the original text :: The $k$-th "a" of the last column is the $k$-th "a" of the first.
+
+hirschberg
+  compare two long genes letter by letter without a table that fills the memory :: Two rows are kept, and the middle of the best way is found from both ends.
+  show the differences between two versions of a huge file :: The longest common part in memory of one line.
+  align two texts when the score is not enough and you need the alignment itself :: It takes twice the time and a fraction of the memory.
+  recover the best way through a grid table without storing the table :: Split at the row in the middle, then again in both halves.
+
+main-lorentz
+  find all places where a piece is directly followed by its copy :: Split in the middle, and search those that cross it.
+  find short pieces of DNA that repeat right after each other :: Such tandem repeats differ between people and are used for genetic fingerprints.
+  find words that were doubled by mistake, like "the the", at any length :: Every doubled piece is a square $uu$.
+  check that a string contains no repetition at all :: The list of squares is empty.
+
+de-bruijn
+  open a code lock without an enter key by typing as few digits as possible :: One string contains every code once. LeetCode 753. :: also eulerian-tour
+  find the lowest set bit of a number with a multiplication and a table :: The multiplication moves a different pattern to the top for every position. Chess programs did this for years.
+  let a robot find out where it is from a strip of black and white marks :: Every short stretch of the strip occurs only once.
+  test a machine with every sequence of $n$ inputs in the shortest time :: The sequences overlap as much as possible. :: also eulerian-tour
+
+huffman-coding
+  store a text in fewer bits when some letters are more frequent than others :: Frequent letters get short codes. :: also arithmetic-coding asymmetric-numeral-systems
+  give frequent values short codes as the last step of JPEG and ZIP :: The rare values pay with longer ones.
+  merge files of different sizes in pairs with the least copying :: Always merge the two smallest. LeetCode 1167 is the same with sticks.
+  find something with yes-or-no questions when some answers are more likely :: Ask so that likely things need few questions. :: also entropy
+
+arithmetic-coding
+  compress symbols that need much less than one bit each :: A message is one number, so a symbol may cost a fraction of a bit. :: also asymmetric-numeral-systems
+  compress with probabilities that change after every symbol :: Any prediction can be used for the next step. Video formats such as H.264 do this.
+  turn a good language model into a good compressor :: The better it predicts, the shorter the file. :: also asymmetric-numeral-systems
+  get within two bits of the best possible length for a whole message :: The rounding happens once and not for each symbol.
+
+asymmetric-numeral-systems
+  compress nearly as well as arithmetic coding and nearly as fast as Huffman :: One whole number holds everything. Zstandard and JPEG XL use it.
+  unpack game files quickly while playing :: Decoding a symbol takes a table lookup and a multiplication. :: also huffman-coding
+  compress data with a skewed distribution in a fast database :: Tables with fractional bits per symbol. :: also arithmetic-coding
+  compress so that the last symbol packed is the first one out :: The state works like a stack.
+
+lz77-deflate
+  shrink a web page before sending it :: What was seen before is replaced by "go back 120, copy 15". gzip does this.
+  store screenshots without losing a pixel :: PNG filters the rows and then does exactly this.
+  pack a folder of source files :: ZIP does it, since names and words come back all the time.
+  compress text without knowing anything about its language :: Repeats are found in the last 32 KB of the text itself.
+
+entropy
+  find the smallest size to which a file can be compressed on average :: No code for independent symbols can beat it.
+  find the best next guess in a word game :: Choose the guess whose answers are the hardest to predict.
+  prove that no sorting by comparisons can take fewer than about $n \log_2 n$ steps :: Each comparison gives at most one bit, and $\log_2 n!$ are needed.
+  choose the question for the next branch of a decision tree :: Take the one that removes the most uncertainty.
+  measure how badly a model's probabilities fit the data :: Cross-entropy is the loss most classifiers are trained with.
+
+hamming-codes
+  repair a flipped bit in computer memory :: The failed checks spell out its position. ECC memory works like this.
+  find out which of 1,000 bottles is poisoned with ten tests :: Number them in binary and mix one sample per digit.
+  send short messages over a line that rarely flips a bit :: Three check bits protect four. :: also reed-solomon
+  protect data with the fewest check bits when only one can go wrong :: No code needs fewer.
+
+reed-solomon
+  read a scratched CD or a dirty QR code :: Whole bytes are lost, and any few of them can be calculated again.
+  survive the loss of any two disks in a storage system :: Two extra blocks per stripe are enough. RAID 6 does this.
+  talk to a space probe over a noisy link :: Voyager used it from Uranus on.
+  rebuild a file from any 10 of its 14 pieces :: The pieces are points on a curve of degree 9. :: also shamir-secret-sharing
+
+expression-parsing
+  calculate what someone types into a calculator, like 3 + 4 * 2 :: Operators wait on a stack until a weaker one comes. LeetCode 227.
+  write a small programming language :: Each operator has a number for how strongly it binds.
+  read the search query "cats and (dogs or birds)" :: "and" binds more strongly than "or", and brackets come first.
+  turn a formula in a spreadsheet cell into something that can be computed :: The result is a tree or a list in postfix order.

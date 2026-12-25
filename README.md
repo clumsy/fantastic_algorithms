@@ -14,6 +14,8 @@ collects the bounds of every post on one page.
 Some pages around the posts help to find and to remember them:
 [yes-or-no questions](https://clumsy.github.io/fantastic_algorithms/find.html)
 lead from a problem to the posts that solve it, a
+[quiz](https://clumsy.github.io/fantastic_algorithms/quiz.html) asks which
+algorithm solves a given problem, and the
 [daily review](https://clumsy.github.io/fantastic_algorithms/review.html)
 asks a few questions about what you have read,
 [reading paths](https://clumsy.github.io/fantastic_algorithms/reading-paths.html)
@@ -43,7 +45,9 @@ one-line caption to help the intuition, shown beside their paragraphs by `docs/c
 edge implied by a longer path. The questions of `docs/find.html` come from
 `docs/tools/finder.py`, which must lead to every post, and the pairs of
 `docs/lookalikes.html` from `docs/tools/lookalikes.py`. The review
-(`docs/review.html`) takes its questions from `recall.py`;
+(`docs/review.html`) takes its questions from `recall.py`; the "Where to Use
+It" list of every post and the questions of the quiz (`docs/quiz.html`) come from
+`docs/tools/uses/*.txt`, whose format `uses.py` explains;
 `docs/progress.js` remembers in the browser what was read and picks what to
 ask and to suggest. Edit those sources, not
 the generated HTML: CI regenerates the posts and fails if they differ
@@ -100,6 +104,7 @@ questions, first their logic and then the pages in headless Chrome:
 
 ```sh
 node tests/progress.js
+node tests/quiz.js
 python3 tests/pages.py
 ```
 

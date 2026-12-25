@@ -415,6 +415,14 @@ fenGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Keep running totals up to date while single values change.</strong> Both reading and changing touch only $\log n$ cells. LeetCode 307.</li>
+<li><strong>Count for every number how many smaller ones come after it.</strong> Go from the right and count what has already been seen. LeetCode 315.</li>
+<li><strong>Find the symbol that belongs to a cumulative frequency, while the frequencies change.</strong> Walking down the powers of two finds it in $O(\log n)$. Adaptive arithmetic coders need this for every symbol.</li>
+<li><strong>Tell a player how many others have a higher score, while scores keep changing.</strong> Count players per score and ask for the total above.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">To sum, drop the lowest bit. To update, add it.</p>
 <details class="recall"><summary>Which entries does $\text{prefix}(6)$ add up?</summary>

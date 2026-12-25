@@ -285,6 +285,14 @@ rsGen();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Let anyone send you a message that only you can read.</strong> The lock is public and the key is not.</li>
+<li><strong>Sign a certificate that every browser can check.</strong> Checking is fast because the public exponent is small.</li>
+<li><strong>Send a random key for a faster cipher.</strong> RSA carries the key, and the cipher carries the data.</li>
+<li><strong>Build encryption on the fact that factoring is hard.</strong> Whoever factors $n$ has the key.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Two powers that cancel out. Anyone may know the first, and only the factors of $n$ give you the second.</p>
 <details class="recall"><summary>With $p = 3$, $q = 11$ and $e = 3$, why is $d = 7$?</summary>

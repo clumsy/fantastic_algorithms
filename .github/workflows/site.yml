@@ -51,5 +51,8 @@ jobs:
       - name: Test the daily review and the suggestions
         run: node tests/progress.js
 
+      - name: Test the quiz
+        run: node tests/quiz.js
+
       - name: Check links, index and page structure
         run: python3 tests/check_site.py

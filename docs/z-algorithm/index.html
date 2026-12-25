@@ -244,6 +244,14 @@ search();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find all places where a pattern occurs, in linear time and with one simple array.</strong> Put the pattern in front of the text with a separator, and look for values equal to its length.</li>
+<li><strong>Find the shortest piece that repeated makes up the whole string.</strong> The first position whose match reaches the end gives it. LeetCode 459.</li>
+<li><strong>Find out for every position how far the text there agrees with its beginning.</strong> That is exactly what the array says.</li>
+<li><strong>Add up how similar all endings of a string are to the string itself.</strong> Sum the array. LeetCode 2223.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Inside the box, copy the mirror. At its edge, start comparing.</p>
 <details class="recall"><summary>Position $i$ has $5$ characters left in the box, and its mirror has $Z[i - l] = 2$. What is $Z[i]$?</summary>

@@ -348,6 +348,14 @@ rgRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Get the same "random" world in a game from the same seed.</strong> The whole sequence follows from its start.</li>
+<li><strong>Give each of 100 processes its own random numbers.</strong> Jump far ahead in the sequence for each.</li>
+<li><strong>Draw a number from 1 to 6 without favouring any.</strong> Throw away the few values that don't divide evenly.</li>
+<li><strong>Repeat a failed random test exactly.</strong> Store the seed.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">A small state, stirred the same way every time. It isn't random, it only hides its pattern.</p>
 <details class="recall"><summary>Why is rand() % 2 a bad coin?</summary>

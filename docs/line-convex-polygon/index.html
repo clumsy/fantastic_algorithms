@@ -202,6 +202,14 @@ lhInit();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find where a ray of light enters and leaves a convex lens with many corners.</strong> Find the two extreme corners, then the crossed edges.</li>
+<li><strong>Find the corner of a convex shape that is farthest in a direction.</strong> There is a single peak, so binary search works.</li>
+<li><strong>Tell whether a straight path hits a convex obstacle.</strong> Look only at the extreme corners on both sides.</li>
+<li><strong>Cut a convex shape with many corners by many lines quickly.</strong> Each cut costs $\log n$ to find.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">First find the two corners furthest from the line. Then the border between them crosses the line exactly once on each side.</p>
 <details class="recall"><summary>How can you tell that the line misses the polygon?</summary>

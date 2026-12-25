@@ -279,6 +279,14 @@ feRun(); feTest();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the last digits of a gigantic power such as $7^{7^{7}}$.</strong> Powers repeat, so the exponent can be reduced. LeetCode 372.</li>
+<li><strong>Invert a number modulo a prime with nothing but multiplication.</strong> $a^{p-2}$ is the inverse.</li>
+<li><strong>Show quickly that a large number isn't prime.</strong> If $a^{n-1}$ isn't 1, it is composite.</li>
+<li><strong>Understand why decrypting RSA gives the message back.</strong> The two exponents cancel by Euler's theorem.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Powers walk in a circle, and after $p - 1$ steps you are always back at $1$.</p>
 <details class="recall"><summary>What is $3^{100}$ modulo $7$?</summary>

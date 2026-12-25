@@ -222,6 +222,14 @@ hmEncode(); hmFlip(4);
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Repair a flipped bit in computer memory.</strong> The failed checks spell out its position. ECC memory works like this.</li>
+<li><strong>Find out which of 1,000 bottles is poisoned with ten tests.</strong> Number them in binary and mix one sample per digit.</li>
+<li><strong>Send short messages over a line that rarely flips a bit.</strong> Three check bits protect four.</li>
+<li><strong>Protect data with the fewest check bits when only one can go wrong.</strong> No code needs fewer.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">XOR the places of all the ones. Zero means fine, and anything else is the place of the mistake.</p>
 <details class="recall"><summary>Why are the check bits at places $1$, $2$ and $4$?</summary>

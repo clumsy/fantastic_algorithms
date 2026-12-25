@@ -277,6 +277,14 @@ zkNew("honest"); zkSign();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Prove that you know a password without sending it.</strong> Answer a random question that only the owner can answer.</li>
+<li><strong>Sign a message with a key on an elliptic curve.</strong> Schnorr's proof with a hash as the question. Ed25519 works like this.</li>
+<li><strong>Prove that you are over 18 without showing your birthday.</strong> Prove a statement about a number and nothing else.</li>
+<li><strong>Log in so that a recording of it is worthless.</strong> Every question is new.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">First promise, then be asked, then answer. If you can answer every question, you know the secret.</p>
 <details class="recall"><summary>Why must the promise come before the question?</summary>

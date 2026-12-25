@@ -267,6 +267,14 @@ threshold();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Test an address against a fixed list of dangerous sites, in about ten bits per entry.</strong> Three reads and two XORs give a fingerprint to compare.</li>
+<li><strong>Skip a disk read for keys that a file doesn't contain, when the file never changes.</strong> The filter is built once with the file and is smaller than Bloom's at the same error rate.</li>
+<li><strong>Ship a blocklist inside an app and replace it as a whole with each update.</strong> It can't be changed, only rebuilt, which is all you need here.</li>
+<li><strong>Check a password against a list of leaked ones on the user's own device.</strong> The filter holds fingerprints only, at 1.23 times their size.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Three cells XOR to the key's fingerprint. Peel the keys off one by one, then fill the cells backwards.</p>
 <details class="recall"><summary>Why are the cells filled in the reverse of the peeling order?</summary>

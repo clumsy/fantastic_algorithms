@@ -172,6 +172,14 @@ vtNew();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Answer thousands of questions about a handful of vertices each, in a tree with a million.</strong> Keep only those vertices and where their ways meet, at most $2k - 1$.</li>
+<li><strong>Add up the distances between all vertices of the same colour, for every colour.</strong> Build one small tree per colour. All of them together have $O(n)$ vertices.</li>
+<li><strong>Draw the family tree of 20 chosen species out of millions.</strong> Keep the chosen ones and the places where their lines split.</li>
+<li><strong>Find the cheapest roads to close so that certain towns are cut off from the capital, for many sets of towns.</strong> A small calculation on the compressed tree answers each question.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Keep the chosen places and the junctions between neighbours, and turn everything else into the length of a line.</p>
 <details class="recall"><summary>Why are there at most $2k - 1$ points for $k$ chosen ones?</summary>

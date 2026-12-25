@@ -265,6 +265,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Show the average and standard deviation of response times while they come in, without storing them.</strong> Three numbers are enough: how many, the mean, and the sum of squared deviations.</li>
+<li><strong>Combine the mean and variance that ten machines computed separately.</strong> The merging formula adds what the distance between the two means contributes.</li>
+<li><strong>Raise an alarm when a reading is three standard deviations away from all those before it.</strong> The running variance is always up to date.</li>
+<li><strong>Compute a variance when all values are huge and close together.</strong> Subtracting two huge sums would lose every digit. Here only small differences are squared.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Old error times new error, and never a difference of two huge numbers.</p>
 <details class="recall"><summary>Why does the textbook formula fail on timestamps when it works on $4, 7, 13, 16$?</summary>

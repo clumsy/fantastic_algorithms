@@ -247,6 +247,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the fewest cables whose failure would split a network.</strong> Merge random neighbours until two groups are left. Repeat, and keep the best.</li>
+<li><strong>Find a smallest cut with an algorithm of ten lines.</strong> All it does is pick a random edge and merge.</li>
+<li><strong>Show that a graph can't have more than $n(n - 1)/2$ smallest cuts.</strong> Each survives the merging with a chance of at least $2/(n(n - 1))$, and the chances add up to at most 1.</li>
+<li><strong>List all the weakest places of a network, not just one.</strong> Repeated often enough, every smallest cut turns up.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Small cuts are hard to hit by accident. Try often and keep the smallest.</p>
 <details class="recall"><summary>Edges are picked blindly. Why does the smallest cut tend to survive?</summary>

@@ -215,6 +215,15 @@ shRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Check that a download arrived complete and unchanged.</strong> Compare its short fingerprint with the published one.</li>
+<li><strong>Prove that you wrote something before a certain date, without showing it.</strong> Publish the hash now and the text later.</li>
+<li><strong>Sign a long document quickly.</strong> Only the hash is signed.</li>
+<li><strong>Make sure nobody changed a message between two people who share a key.</strong> HMAC mixes the key into the hash.</li>
+<li><strong>Find the "work" that secures Bitcoin's blocks.</strong> Try numbers until the hash begins with enough zeros.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Pad, chop into blocks, and stir each block into the state $64$ times.</p>
 <details class="recall"><summary>Why does the padding contain the length of the message?</summary>

@@ -187,6 +187,14 @@ bkInit();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Suggest words that are at most two letters away from a typo.</strong> The triangle inequality rules out most branches.</li>
+<li><strong>Find pictures whose fingerprints differ in at most ten bits.</strong> The number of different bits is a distance too, so the same tree works.</li>
+<li><strong>Find customer names that are almost the same.</strong> Ask for all names within a small edit distance.</li>
+<li><strong>Look up a part number that was read with one wrong digit.</strong> The tree works for any whole-number distance, not just for words.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Sort everyone by the distance to one word. Close to you means nearly the same distance to it.</p>
 <details class="recall"><summary>Your word is $4$ edits from the root, and you look for words within $1$. Which branches do you open?</summary>

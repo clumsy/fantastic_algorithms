@@ -190,6 +190,14 @@ psData();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Estimate how much traffic any one customer caused, from a small sample of the connections.</strong> Keep the $k$ largest values of weight divided by a random number. The estimate is right on average for every group. It was invented for this.</li>
+<li><strong>Answer "what did we sell in this category?" from a few thousand receipts.</strong> The category can be chosen after the sample was taken.</li>
+<li><strong>Estimate how much disk space any folder uses without visiting every file later.</strong> A sample of files, weighted by size, gives unbiased sums for all folders.</li>
+<li><strong>Keep a few records out of millions so that later questions about sums can still be answered.</strong> Large records are kept almost surely, small ones stand in for others like them.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Kept one time in four? Then count it four times.</p>
 <details class="recall"><summary>The threshold is $12$ and an item weighs $3$. How often is it kept, and what does it count as?</summary>

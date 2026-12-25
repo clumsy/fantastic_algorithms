@@ -227,6 +227,14 @@ chRandom(30, true); hullInit();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Put a fence around all trees using as little rope as possible.</strong> Only the outermost points matter. LeetCode 587.</li>
+<li><strong>Find the two points that are farthest from each other.</strong> Both are corners of the hull.</li>
+<li><strong>Find out whether two groups of points can be separated by a straight line.</strong> They can when their hulls don't touch.</li>
+<li><strong>Describe the rough shape of an object in a picture.</strong> The hull ignores dents and has few corners.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Go round and only ever turn left. A right turn means the last point was inside.</p>
 <details class="recall"><summary>The path turns right at $a$. Why can't $a$ be on the lower hull?</summary>

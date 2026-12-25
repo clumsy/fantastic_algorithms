@@ -271,6 +271,14 @@ kmpRun(); kmpPlay(); kmpGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find a word in a text that comes in as a stream and can't be read again.</strong> The text position never moves back.</li>
+<li><strong>Find the shortest palindrome you get by adding letters in front.</strong> The prefix function of the string joined to its reverse gives the part that already is one. LeetCode 214.</li>
+<li><strong>Find the longest beginning of a word that is also its end.</strong> That is the last value of the prefix function. LeetCode 1392.</li>
+<li><strong>Find out whether a string is a repetition of a shorter one.</strong> Length minus the last value is the period. LeetCode 459.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">On a mismatch, keep the longest border and try the same letter again.</p>
 <details class="recall"><summary>Why fall back to the longest border and not to a shorter one?</summary>

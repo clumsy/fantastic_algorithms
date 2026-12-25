@@ -299,6 +299,14 @@ act('insert');
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Test membership in a few bits per key when keys are also deleted.</strong> The remainders are really stored, so one can be taken out again. A Bloom filter can't do that.</li>
+<li><strong>Make a membership filter bigger without having the original keys any more.</strong> One bit moves from the remainder to the slot number, which doubles the table.</li>
+<li><strong>Merge the filters of two sorted files into one.</strong> Both are sorted by fingerprint, so they merge like two sorted lists.</li>
+<li><strong>Test membership with one short stretch of memory per lookup.</strong> A run of remainders lies side by side, while a Bloom filter jumps to a new place for every hash.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">The slot remembers the first half of the fingerprint, so store only the second half.</p>
 <details class="recall"><summary>In the figure, slot $4$ holds a remainder that isn't at home. How do you find out whose it is?</summary>

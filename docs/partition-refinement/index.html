@@ -215,6 +215,14 @@ prReset(); prDFA();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Make a state machine as small as possible.</strong> Split the states until those in a group can't be told apart.</li>
+<li><strong>Find parts of a system that behave the same from outside.</strong> Two states stay together until some step tells them apart.</li>
+<li><strong>Sort vertices for recognising graphs that have no long empty circles.</strong> Lexicographic breadth-first search splits the groups by each neighbourhood.</li>
+<li><strong>Split every group by whether its members are in a given set, in time proportional to the set.</strong> Members move to the front of their group, and nobody else is touched.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Those in the set step forward. Every group they leave behind is split.</p>
 <details class="recall"><summary>All the members of a class are in $S$. Does the class split?</summary>

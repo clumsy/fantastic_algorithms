@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the pages around the posts in headless Chrome, as one reader would use them: the index suggests a post, reading
 it is noticed, the daily review asks its questions and brings them back, the reading paths show what is known and what
-comes next, and the questions of find.html lead to a post. The site is served on a free port of 127.0.0.1 meanwhile.
+comes next, the quiz asks and judges in both of its ways, and the questions of find.html lead to a post. The site is served on a free port of 127.0.0.1 meanwhile.
 The logic itself (spacing, order, suggestions) is tested by tests/progress.js.
 Usage: python3 tests/pages.py      CHROME=/path/to/chrome to override
 """
@@ -102,6 +102,36 @@ const button = label => $$('button').find(b => b.textContent === label);
     check($('.progress-line input').checked, 'the post shows the mark');
     $('.progress-line input').click();
     check(!('dijkstra' in saved().known) && 'a-star' in saved().known, 'and can take back its own');
+
+    // ---- the quiz
+    localStorage.clear();
+    await open('quiz.html');
+    const about = () => { const q = text('.asked').replace(/^How do you /, '').replace(/\?$/, ''); return Object.keys(w.USES).find(s => w.USES[s].some(u => u[0] === q)); };
+    check($$('.options button').length === 4 && about(), 'the quiz asks: ' + text('.asked'));
+    let right = about();
+    $$('.options button').find(b => b.dataset.post === right).click(); await wait(50);
+    check(/^✓ Yes, /.test(text('.verdict')) && $$('.options .right').length === 1 && $$('.options button').every(b => b.disabled) && /^1 of 1 right/.test(text('#quiz > .left')), 'the right one of four is accepted');
+    button('Next').click();
+    const missed = about(), asked = text('.asked');
+    $$('.options button').find(b => b.dataset.post !== missed).click();
+    check(/^✗ Not .+ here, but /.test(text('.verdict')) && $('.verdict a').getAttribute('href') === missed + '/index.html#where-to-use' && $$('.options .wrong').length === 1, 'a wrong one is shown with the right one and its post');
+    button('Type the name').click(); await wait(60);
+    const input = () => $('.finder-box input'), type = t => { input().value = t; input().dispatchEvent(new w.Event('input')); };
+    const press = k => input().dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    check(w.location.hash === '#type' && input() && !$('.options') && $('.finder-box ul').hidden && !$('.finder-box li'), 'typing offers nothing to choose from');
+    input().focus(); type('t');
+    check(!$('.finder-box ul').hidden && $$('.finder-box [role=option]').length === 8, 'until there is a letter');
+    type('zzz');
+    check(/No post has this name/.test(text('.finder-box')) && !$('.finder-box [role=option]'), 'and says when nothing fits');
+    right = about(); type(w.POSTS.titles[right]); press('ArrowDown');
+    check($('.finder-box [aria-selected=true]').textContent === w.POSTS.titles[right], 'the arrow keys choose');
+    press('Enter');
+    check(/^✓ Yes, /.test(text('.verdict')) && /^2 of 3 right/.test(text('#quiz > .left')), 'and Enter answers');
+    let back = 0;
+    while (back < 9 && text('.asked') !== asked) { back++; button('Next').click(); if (text('.asked') !== asked) button("I don't know").click(); }
+    check(back > 1 && back <= 5, 'a missed question comes back after a few others');
+    $('.quiz-top select').value = '#sampling'; $('.quiz-top select').dispatchEvent(new w.Event('change'));
+    check(w.TOPICS[about()].includes('sampling') && text('#quiz > .left') === '', 'the topic can be chosen, and the count starts again');
 
     // ---- which algorithm?
     await open('find.html');

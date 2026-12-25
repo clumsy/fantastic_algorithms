@@ -159,6 +159,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Show the ten hashtags people use most right now.</strong> A few hundred counters are enough. When a new tag needs one, it takes over the smallest.</li>
+<li><strong>List the 100 most visited pages from a stream of clicks.</strong> Every page above the error bound is guaranteed to be on the list. ClickHouse's topK is based on this.</li>
+<li><strong>Find the most active customers without a counter for everyone.</strong> The counter that is taken over carries its old count as the possible error.</li>
+<li><strong>Tell which of the top items are certain and which only might be.</strong> Each counter knows its largest possible error, so count minus error is a guaranteed minimum.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">The newcomer takes the smallest counter, and its count as a possible debt.</p>
 <details class="recall"><summary>Why does a new item inherit the old count and not start at $1$?</summary>

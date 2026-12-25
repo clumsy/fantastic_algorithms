@@ -329,6 +329,14 @@ acRun(); acCoin();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Compress symbols that need much less than one bit each.</strong> A message is one number, so a symbol may cost a fraction of a bit.</li>
+<li><strong>Compress with probabilities that change after every symbol.</strong> Any prediction can be used for the next step. Video formats such as H.264 do this.</li>
+<li><strong>Turn a good language model into a good compressor.</strong> The better it predicts, the shorter the file.</li>
+<li><strong>Get within two bits of the best possible length for a whole message.</strong> The rounding happens once and not for each symbol.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Zoom into the slice of each symbol. The final slice is the message, and its width is the message's probability.</p>
 <details class="recall"><summary>Why does a likely symbol cost so little?</summary>

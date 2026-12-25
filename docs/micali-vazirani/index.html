@@ -472,6 +472,14 @@ mvRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Pair up the most people among 100,000 when there are no two sides.</strong> Many shortest improvements per round, so about $\sqrt V$ rounds.</li>
+<li><strong>Join the triangles of a large surface mesh in pairs into four-sided pieces.</strong> Neighbouring triangles are joined by an edge, and a largest matching pairs the most.</li>
+<li><strong>Find the largest number of two-way swaps in a very large exchange.</strong> The graph isn't bipartite, and it is too big for one improvement at a time.</li>
+<li><strong>Find a largest matching in a general graph as fast as in a bipartite one.</strong> Both take $O(E \sqrt V)$.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Two searches race downhill. Two different huts mean a longer matching, and a single pass means a petal.</p>
 <details class="recall"><summary>Why does every vertex need two distances?</summary>

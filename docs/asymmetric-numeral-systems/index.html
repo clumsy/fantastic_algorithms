@@ -180,6 +180,14 @@ anRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Compress nearly as well as arithmetic coding and nearly as fast as Huffman.</strong> One whole number holds everything. Zstandard and JPEG XL use it.</li>
+<li><strong>Unpack game files quickly while playing.</strong> Decoding a symbol takes a table lookup and a multiplication.</li>
+<li><strong>Compress data with a skewed distribution in a fast database.</strong> Tables with fractional bits per symbol.</li>
+<li><strong>Compress so that the last symbol packed is the first one out.</strong> The state works like a stack.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Append a digit to a number, but let common digits take little room and rare ones a lot.</p>
 <details class="recall"><summary>The state is $8014$ and there are $16$ slots. Which symbol was written last?</summary>

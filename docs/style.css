@@ -362,6 +362,11 @@ details.recall summary {
     color: var(--muted);
 }
 
+/* Where to Use It (tools/uses.py): the problem, then how the algorithm solves it */
+#content ul.uses li {
+    margin-bottom: 0.35em;
+}
+
 table.trace {
     border-collapse: collapse;
     margin: 1em auto;
@@ -1335,7 +1340,116 @@ html:not(.mj-ready) .desc .tex {
     opacity: 0;
 }
 
-#review .card, #finder {
+/* the quiz (quiz.js): right and wrong are told apart by a sign and the border, not by colour alone */
+.quiz-top button[aria-pressed="true"] {
+    border-color: var(--link);
+    box-shadow: inset 0 0 0 1px var(--link);
+}
+
+.quiz-top label {
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.quiz-top select, .finder-box input {
+    font: inherit;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    padding: 0.15em 0.5em;
+    max-width: 100%;
+}
+
+.options button {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.5em;
+    padding: 0.35em 0.9em;
+    font: inherit;
+    font-size: 0.95em;
+    line-height: 1.4;
+    text-align: left;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.options button:hover:enabled {
+    border-color: var(--link);
+    color: var(--link);
+}
+
+.options button:disabled {
+    cursor: default;
+    color: var(--muted);
+}
+
+.options button.right:disabled {
+    color: var(--fg);
+    font-weight: bold;
+    border: 2px solid var(--link);
+}
+
+.options button.wrong:disabled {
+    color: var(--fg);
+    border: 2px dashed var(--muted);
+}
+
+.finder-box {
+    position: relative;
+    max-width: 28em;
+    margin-bottom: 0.8em;
+}
+
+.finder-box input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.35em 0.6em;
+}
+
+#content .finder-box ul {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    margin: 2px 0 0;
+    padding: 0.2em 0;
+    max-height: 17em;
+    overflow-y: auto;
+    list-style: none;
+    background: var(--bg);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+#content .finder-box li {
+    margin: 0;
+    padding: 0.25em 0.7em;
+    font-size: 0.92em;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+}
+
+#content .finder-box li[aria-selected="true"], #content .finder-box li[role="option"]:hover {
+    background: var(--link);
+    color: var(--bg);
+}
+
+#content .finder-box li.none {
+    color: var(--muted);
+    cursor: default;
+}
+
+#quiz .card {
+    min-height: 13em;
+}
+
+#quiz .card, #review .card, #finder {
     border: 1px solid var(--rule);
     border-radius: 6px;
     padding: 0.8em 1.1em 0.4em;

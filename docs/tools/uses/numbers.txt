@@ -1,0 +1,260 @@
+modular-inverse
+  find the inverse of a number modulo a prime, in order to divide by it :: Extended Euclid gives it, or Fermat: $a^{p-2}$. Dividing is then multiplying. :: also extended-euclid fermat-euler
+  find the number that times 3 leaves 1 when divided by 11 :: It is the inverse of 3 modulo 11. Here it is 4, since $3 \cdot 4 = 11 + 1$. :: also extended-euclid fermat-euler
+  compute many binomial coefficients modulo $10^9 + 7$ :: Prepare all factorials and their inverses once. :: also lucas-theorem
+  invert a million numbers modulo a prime with a single slow inversion :: Montgomery's trick needs three multiplications per number.
+  average many fractions modulo a prime :: Division becomes multiplication.
+
+extended-euclid
+  measure exactly 1 litre with jugs of 3 and 5 litres :: Find $x$ and $y$ with $3x + 5y = 1$. LeetCode 365.
+  reduce a fraction as far as possible :: Divide both parts by their greatest common divisor.
+  compute the private key of RSA from the public one :: It is an inverse modulo $(p - 1)(q - 1)$. :: also modular-inverse
+  find all ways to pay a sum with notes of 6 and 10 :: One solution and a step give them all.
+  find a number's inverse when the modulus isn't a prime :: It works whenever the two have no common factor. :: also modular-inverse fermat-euler
+
+fermat-euler
+  find the last digits of a gigantic power such as $7^{7^{7}}$ :: Powers repeat, so the exponent can be reduced. LeetCode 372. :: also binary-exponentiation
+  invert a number modulo a prime with nothing but multiplication :: $a^{p-2}$ is the inverse. :: also modular-inverse extended-euclid
+  show quickly that a large number isn't prime :: If $a^{n-1}$ isn't 1, it is composite. :: also miller-rabin
+  understand why decrypting RSA gives the message back :: The two exponents cancel by Euler's theorem.
+
+binary-exponentiation
+  compute $3^{1000000}$ modulo a number in about 30 multiplications :: Square again and again, and multiply where the exponent has a 1. LeetCode 50.
+  find the $10^{18}$-th Fibonacci number modulo $m$ :: Raise a small matrix to that power. :: also berlekamp-massey
+  count the walks of exactly $k$ steps in a network :: The $k$-th power of its matrix holds them.
+  apply the same transformation a billion times :: Combine it with itself 30 times.
+
+montgomery-multiplication
+  speed up thousands of multiplications modulo the same large number :: Dividing by a power of two is only a shift.
+  write RSA or elliptic curves so that the time reveals nothing :: No division, whose time would depend on the numbers.
+  compute remainders on hardware that has no division :: Multiply and shift instead.
+  test large numbers for primality faster :: The test is one long chain of such multiplications.
+
+miller-rabin
+  find the huge primes for an RSA key :: Try random numbers until one passes many rounds.
+  tell whether a 300-digit number is prime :: Factoring it would be hopeless, but testing takes a moment.
+  check whether any 64-bit number is prime, without error :: A few fixed bases are proven to be enough.
+  choose a prime size for a hash table :: Test one number after another. :: also linear-sieve
+
+pollard-rho
+  split a 60-bit number into its prime factors :: The steps grow with the root of the smallest factor.
+  find a small factor of a huge number :: A walk modulo that factor soon runs in a circle.
+  check how weak a short RSA key is :: Factor it.
+  count the divisors of a very large number :: Factor first, then multiply the exponents plus one.
+
+linear-sieve
+  list all primes below ten million :: Cross out every other number exactly once. LeetCode 204.
+  factor many numbers up to a million quickly :: Look up the smallest factor and divide.
+  compute the number of divisors of all numbers up to $n$ :: Each comes from a smaller number and one prime.
+  prepare Euler's function for every number up to $n$ :: It is filled in while the numbers are crossed out.
+
+chinese-remainder
+  find a number from its remainders by 3, 5 and 7 :: There is exactly one below 105.
+  find when two buses with different intervals leave together next :: Their times are remainders. :: also extended-euclid
+  calculate with huge numbers on small processors :: Compute modulo several primes and join the results.
+  make RSA decryption four times as fast :: Work modulo each of the two primes.
+
+lucas-theorem
+  compute $\binom{n}{k}$ for $n = 10^{18}$ modulo a small prime :: Multiply binomials of the digits.
+  tell whether a binomial coefficient is odd without computing it :: It is when no binary digit of $k$ exceeds that of $n$.
+  draw Pascal's triangle modulo 2 as a fractal :: The digits explain the Sierpinski pattern.
+  find how often a prime divides a binomial coefficient :: Count the carries when adding. That is Kummer's theorem.
+
+square-roots-mod-p
+  find a number whose square is 10 modulo 13 :: Tonelli-Shanks or Cipolla compute it.
+  unpack a point of an elliptic curve that was stored with one coordinate :: The other one is a square root.
+  tell whether a number is a square modulo a prime :: Raise it to the power $(p - 1)/2$. :: also fermat-euler
+  solve a quadratic equation modulo a prime :: The school formula works if the root exists.
+
+pell-equation
+  find whole numbers with $x^2 - 61 y^2 = 1$ :: The smallest solution already has ten digits.
+  find numbers that are both square and triangular :: They come from $x^2 - 8y^2 = 1$.
+  approximate $\sqrt{7}$ by fractions with a very small error :: Every solution gives a better one. :: also stern-brocot newtons-method
+  solve Archimedes' puzzle of the cattle of the sun :: It leads to such an equation with a gigantic answer.
+
+stern-brocot
+  choose gear wheels for a ratio close to $\pi$ :: Walk down the tree until the wheels get too large.
+  find the simplest fraction between two numbers :: It is the first one on the way.
+  turn 0.3333 back into 1/3 :: Look for the simplest fraction nearby.
+  list all fractions up to a certain denominator in order :: They appear between their neighbours. LeetCode 1447.
+
+berlekamp-massey
+  find the rule behind a row of numbers :: It returns the shortest linear rule that fits.
+  find a far term of a sequence whose formula you don't know :: Compute a few dozen terms slowly and jump.
+  find out how a simple random generator made its bits :: The length of the rule shows how weak it is.
+  find the errors in a Reed-Solomon code :: The syndromes follow a rule that names the positions.
+
+gauss-jordan
+  solve three equations with three unknowns :: Clear one column after another.
+  find the currents in an electric circuit :: Each node gives one equation.
+  invert a matrix :: Do the same steps to the identity.
+  balance a chemical equation :: Each element gives an equation for the amounts.
+
+xor-basis
+  find the largest XOR you can make from some of the numbers :: Take each basis number if it makes the result larger.
+  solve the puzzle Lights Out :: Every button flips lights, and pressing twice does nothing. :: also gauss-jordan
+  count the different XORs of all subsets :: There are $2^r$ for $r$ basis numbers.
+  let the first player win at Nim by removing whole heaps first :: Leave heaps of which no choice has XOR 0.
+
+newtons-method
+  compute $\sqrt{2}$ to 1,000 digits :: Every step doubles the correct ones.
+  find the interest rate behind a loan's payments :: Follow the tangent to where the formula is zero. :: also binary-search
+  divide large numbers with multiplications only :: Improve a guess for $1/d$.
+  find where a robot arm's joints must be for a target :: Several equations at once, a linear system per step.
+
+durand-kerner
+  find all solutions of an equation of degree ten :: All guesses move at once and push each other away.
+  tell whether a control loop will settle down or start to swing :: Look at all roots of its polynomial.
+  find the complex roots of a polynomial, not just the real ones :: Start from points on a circle.
+  find where a Bézier curve crosses a line :: The crossings are roots of a cubic. :: also newtons-method
+
+kahan-summation
+  add up ten million prices without drifting away from the right total :: A second variable keeps what was rounded off.
+  keep the time in a simulation exact after billions of small steps :: The small step isn't lost in the large sum.
+  get the same average from single precision as from double :: The error no longer grows with the number of terms.
+  find out why 0.1 added ten times isn't 1 :: Each addition rounds a little.
+
+fast-inverse-sqrt
+  bring a million arrows to length 1 per frame on old hardware :: One subtraction gives a good first guess. Quake III did this.
+  get a rough logarithm of a number for free :: The bits of a float are nearly its logarithm.
+  find a good starting value for Newton's method :: Shift the exponent by hand.
+  divide by a length without a division or a root :: One step of refinement is enough for light and shadow.
+
+pi-spigot
+  print the digits of $\pi$ on a computer that only knows whole numbers :: Each digit drops out of a row of remainders.
+  produce 1,000 digits of $\pi$ in a few lines :: No long arithmetic is needed.
+  produce digits of $e$ in the same way :: Its series suits the method even better.
+  test the integer arithmetic of a new machine :: The digits are known, and any error shows.
+
+karatsuba
+  multiply two numbers with 1,000 digits :: Three products of half the size instead of four. Python does this. :: also fft number-theoretic-transform
+  multiply polynomials of medium size :: Below a few hundred terms it beats the Fourier transform. :: also fft number-theoretic-transform
+  make long multiplication faster with a trick you can check by hand :: $(a + b)(c + d) - ac - bd$.
+  multiply large numbers when memory for a transform is missing :: Halve and recurse.
+
+fft
+  find the notes in a recording :: Each frequency gets its own number.
+  remove a hum from a sound :: Transform, erase one frequency, transform back.
+  multiply two numbers with a million digits :: Digits become a polynomial, and points are multiplied. :: also number-theoretic-transform
+  blur a large picture with a large filter :: Multiplying spectra replaces the sliding window.
+  send data over Wi-Fi on many frequencies at once :: The transmitter runs the transform backwards.
+
+number-theoretic-transform
+  multiply polynomials with exact whole-number results :: It is the Fourier transform modulo a prime, without rounding.
+  count the ways to reach each sum, modulo 998244353 :: Multiply the counts as polynomials. :: also fft
+  multiply quickly in post-quantum encryption :: ML-KEM multiplies all its polynomials this way.
+  divide one long polynomial by another :: Invert a power series by doubling its length.
+
+discrete-cosine-transform
+  make a photo ten times smaller without visible loss :: Keep the few waves that matter. JPEG does this to blocks of 8 by 8. :: also haar-wavelet
+  compress music :: MP3 and AAC use a variant with overlapping blocks.
+  recognise a picture that was resized or changed slightly :: Its slow waves stay the same. The perceptual hash pHash compares them.
+  keep a smooth curve in a few numbers :: Its energy gathers in the first ones. :: also haar-wavelet
+
+haar-wavelet
+  remove noise from a signal but keep its sharp jumps :: Set small differences to zero.
+  show a picture coarsely at first and then sharper :: Averages first, differences later.
+  estimate how many rows of a database match a range from a small summary :: Keep the largest coefficients.
+  find sudden changes in a series of measurements :: They leave large differences at one place.
+
+walsh-hadamard
+  count the pairs of numbers with a given XOR :: Transform, square, transform back.
+  find out how well a table in a cipher hides its input :: The largest value of the spectrum shows the best linear guess.
+  separate phone calls that share one frequency :: CDMA gives each a row of this matrix.
+  find the chance that the first player wins at Nim with random heaps :: Raise the distribution to a power under XOR.
+
+subset-convolution
+  compute for every set the sum over all of its subsets :: Go through the elements one by one.
+  count the ways to split a set of $n$ people into groups with certain costs :: Combine disjoint parts for all sets at once.
+  find how many given words use only letters from a set, for all sets :: Add up over subsets of letters.
+  find the fewest colours for a graph with 20 vertices :: Combine independent sets until all vertices are covered. :: also inclusion-exclusion
+
+freivalds
+  check a product of two large matrices without computing it again :: Multiply both sides by a random vector.
+  find out whether a graphics card made a calculation error :: The test costs far less than the calculation.
+  accept results from strangers' computers :: A wrong product is caught with probability at least one half per try.
+  check whether two long products of matrices are equal :: A vector goes through each chain cheaply.
+
+permutation-rank
+  store the order of 12 items as a single number :: Each position counts how many smaller ones are left.
+  find the millionth arrangement of ten digits directly :: Divide by factorials. LeetCode 60.
+  give every state of a puzzle a place in a table :: The table needs exactly $n!$ entries.
+  hide a small number in the order of a deck of cards :: 52 cards hold about 225 bits.
+
+next-permutation
+  find the next larger number with the same digits :: Swap at the first place from the right that can grow. LeetCode 556.
+  try all orders of a few items without recursion :: Go from one to the next until the first comes again.
+  list all different arrangements of the letters in "banana" :: Equal letters cause no repeats. LeetCode 47.
+  step backwards through arrangements :: Turn the comparisons around.
+
+gray-code
+  read the angle of a turning wheel without wrong values between two positions :: Only one track changes at each step.
+  try all subsets by adding or removing one item at a time :: Neighbours differ in one element.
+  solve the Tower of Hanoi without recursion :: The bit that changes names the disk.
+  label the rows of a table so that neighbours differ in one variable :: Karnaugh maps use it to simplify circuits.
+
+josephus
+  find out who is left when every third person in a circle leaves :: Work backwards from a circle of one. LeetCode 1823.
+  find the safe place in a counting-out rhyme before it starts :: The rhyme's length is $k$.
+  find the last card when you put one aside and one at the bottom :: It is the case $k = 2$, with a formula.
+  find the last of $10^{18}$ people for a small $k$ :: Whole rounds are skipped at once.
+
+burnside
+  count the different necklaces with six beads of three colours :: Average over all turns how many colourings stay the same.
+  count the ways to paint a cube when it may be turned :: 24 turns are averaged.
+  count the molecules you get by swapping atoms in a ring :: Pólya developed the theory for this.
+  count game boards that differ in more than their orientation :: Turned and mirrored boards count once.
+
+inclusion-exclusion
+  count the numbers up to 1,000 that no small prime divides :: Subtract multiples, and add back what was subtracted twice. :: also linear-sieve
+  find the chance that nobody gets their own hat :: About 37% for any number of people.
+  count the numbers up to $n$ divisible by 2, 3 or 5 :: Singles minus pairs plus the triple. LeetCode 878 builds on it.
+  count the ways to give out presents so that every child gets one :: Subtract the ways in which some child gets nothing.
+
+catalan-numbers
+  count the ways to place brackets in a product :: The same as counting valid rows of brackets. LeetCode 22 lists them.
+  count the search trees with $n$ keys :: The root splits the rest into two smaller cases. LeetCode 96.
+  count the ways to cut a polygon into triangles :: One triangle on a fixed edge splits it in two.
+  draw a random valid arrangement of brackets, each equally likely :: Exactly one rotation of a random row works.
+
+partition-numbers
+  count the ways to write 100 as a sum, in any order :: There are 190,569,292, and a short rule finds them.
+  count the ways to put $n$ equal coins into stacks :: Only the sizes of the stacks matter.
+  count shapes of $n$ boxes in rows that don't get longer :: Each is a partition.
+  find how many energy arrangements $n$ units allow :: Physicists count states of a string in this way.
+
+cycle-detection
+  find out whether a linked list runs in a circle :: A fast and a slow walker meet if it does. LeetCode 141.
+  find the one number that appears twice without changing the list :: Follow the values as links. LeetCode 287.
+  find how long a random generator runs before it repeats :: Two variables, however long it takes.
+  tell whether repeated squaring of digits ever reaches 1 :: It ends at 1 or in a circle. LeetCode 202.
+
+pigeonhole
+  prove that two people in London have the same number of hairs :: There are more people than possible numbers.
+  find how many people it takes for two to share a birthday, more likely than not :: 23, since pairs grow fast.
+  choose how long a hash must be so that no two files will ever clash :: Clashes start near the square root of the possibilities.
+  find a stretch of $n$ numbers whose sum is divisible by $n$ :: Two running totals have the same remainder. :: also prefix-sums
+
+pairwise-sums
+  find out how heavy each parcel is from the weights of all pairs :: The smallest sum left always belongs to a known one.
+  find where an enzyme cuts DNA from the lengths of the pieces :: The largest distance left must reach one of the ends.
+  find the exits of a road from all distances between them :: The turnpike problem gave this its name.
+  find the marks on a ruler from the lengths it can measure :: Place the largest first and take back what fails.
+
+gaussian-quadrature
+  compute an integral from five values of a function that is expensive to compute :: Choose the places well, and it is exact up to degree 9.
+  find the stiffness of an element in a strength calculation :: Finite element programs do this for every element.
+  find an average over a bell curve from a few points :: Variants exist for such weights.
+  integrate a smooth function more exactly than Simpson with the same work :: The error falls much faster.
+
+runge-kutta
+  calculate the path of a ball with air resistance :: Look at the slope four times per step.
+  simulate how an epidemic spreads :: Its equations have no simple solution.
+  follow a planet for thousands of years :: Take a method that keeps the energy.
+  let a program choose how finely to compute in time :: Two formulas side by side show the error.
+
+nelder-mead
+  find the best settings of a machine when you can only try them out :: A triangle of trials moves downhill.
+  fit a curve to data when the formula has no usable derivative :: It only compares values. SciPy and MATLAB offer it. :: also simulated-annealing
+  tune three numbers of a game's artificial player :: Every trial is a series of games. :: also simulated-annealing
+  find the lowest point of a function of a few variables that comes from a simulation :: No slopes are needed. :: also simulated-annealing

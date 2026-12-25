@@ -271,6 +271,14 @@ sccRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find groups of web pages that can all reach one another.</strong> A page starts a group when nothing below it leads further up.</li>
+<li><strong>Find modules that depend on each other in circles.</strong> Every group with more than one module is such a circle.</li>
+<li><strong>Find the fewest people to tell a piece of news so that it reaches everybody.</strong> Shrink each group to a point, and tell one person in each group that nobody else leads to.</li>
+<li><strong>Turn any directed graph into one without circles, so that it can be processed in order.</strong> Each group becomes a single vertex.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">If you can't get back above yourself, you are the entrance of a component.</p>
 <details class="recall"><summary>Why is an edge to a vertex that has left the stack ignored?</summary>

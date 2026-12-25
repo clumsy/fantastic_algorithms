@@ -1,0 +1,210 @@
+welzl
+  place a siren so that it reaches all houses with the smallest range :: The centre of the smallest circle around them. LeetCode 1924.
+  give a game object a round border for quick collision checks :: The smaller the circle, the fewer false alarms.
+  find the best meeting point when the longest way should be as short as possible :: The centre of the circle has the shortest longest distance.
+  measure how closely shots are grouped on a target :: The diameter of the smallest circle is a usual measure.
+
+closest-pair
+  find the two aircraft that are closest to each other :: Split the map, solve both halves, and look at a narrow strip in between. :: also kd-tree delaunay
+  find records of measurements that are probably the same point :: The smallest distance of all shows up first. :: also kd-tree
+  find the two most similar of a million points in the plane :: $n \log n$ instead of all pairs. :: also kd-tree delaunay
+  check that no two holes on a drilling plan are too close :: It is enough to know the smallest distance. :: also kd-tree delaunay
+
+convex-hull
+  put a fence around all trees using as little rope as possible :: Only the outermost points matter. LeetCode 587.
+  find the two points that are farthest from each other :: Both are corners of the hull. :: also rotating-calipers
+  find out whether two groups of points can be separated by a straight line :: They can when their hulls don't touch. :: also half-plane-intersection simplex
+  describe the rough shape of an object in a picture :: The hull ignores dents and has few corners.
+
+convex-hull-3d
+  wrap a cloud of points in space with the tightest surface without dents :: Each new point removes the faces it can see.
+  give a complicated model a simple shape for collision checks :: Physics engines use such hulls.
+  compute the volume a set of points encloses :: Add up the tetrahedra under the faces.
+  find the triangulation of points in the plane with a hull in space :: Lift the points onto a bowl and look from below. :: also delaunay
+
+rotating-calipers
+  cut a shape out of the narrowest possible strip of cloth :: The width is measured between two parallel lines, one of them along an edge.
+  find the smallest box into which a flat part fits, turned as you like :: One side of the best rectangle lies along an edge.
+  find out which way a photographed page is turned :: Its smallest rectangle gives the angle. OpenCV's minAreaRect does this.
+  measure the largest and smallest diameter of a grain in a microscope picture :: Turn two parallel lines around it once.
+
+polygon-area
+  calculate the area of a plot of land from its corners :: One product per edge.
+  find out in which district an address lies :: Count how often a ray from it crosses the border. :: also planar-faces trapezoidal-map
+  tell whether a click was inside a shape on the screen :: An odd number of crossings means inside. :: also planar-faces trapezoidal-map
+  count the grid points inside a polygon without looking at each :: Area and border points are enough. That is Pick's theorem. :: also lattice-points
+
+polygon-operations
+  cut a room's floor plan along a line :: Keep the corners on one side and add the crossing points.
+  find the point on which a flat shape balances :: The average of its triangles, weighted by area.
+  find how much ground several overlapping shapes cover together :: Count only the pieces of edges that nothing else covers.
+  clip a shape at the edge of the screen :: Cut it along each of the four sides.
+
+rectangle-union
+  find how much area overlapping windows cover on the screen :: Move a line across and keep the covered length up to date. LeetCode 850.
+  find how much of a city several rectangular radio zones reach :: Overlaps count once.
+  measure the metal on one layer of a chip :: It consists of millions of rectangles.
+  find the outline of overlapping posters :: The same sweep adds up the changes instead of the length.
+
+union-of-intervals
+  merge appointments that overlap :: Sort by start and go through once. LeetCode 56.
+  find how many meeting rooms are needed :: The largest number of meetings at one moment. LeetCode 253. :: also segment-tree
+  burst all balloons with as few arrows as possible :: Shoot at the first end, again and again. LeetCode 452.
+  calculate how long at least one machine was running :: The length of all running times together.
+
+segment-intersection
+  check a map for roads that cross without a junction :: Only neighbours on a moving line need testing.
+  check whether a polygon crosses itself :: Its edges are the segments. :: also dot-and-cross
+  find wires that touch by mistake in a plan with 100,000 of them :: $n \log n$ instead of all pairs.
+  tell whether two maps can be laid over each other without crossing borders :: Stop at the first crossing.
+
+delaunay
+  turn measured heights into a landscape of triangles :: It avoids long thin triangles.
+  find the area that is closer to each shop than to any other :: The borders lie between the neighbours in this net. It is called the Voronoi diagram.
+  divide a machine part into triangles for a strength calculation :: Good angles give good results.
+  estimate the temperature between weather stations :: Mix the values at the three corners around the place.
+
+half-plane-intersection
+  find the places in a gallery from which every wall can be seen :: Each wall allows one side of its line. What is left is the kernel.
+  find out whether a few linear conditions on two numbers can all be true :: Each is a half of the plane. :: also simplex
+  find the region that is closest to one of several antennas :: Every other antenna cuts off a half. :: also delaunay
+  find the largest circle that fits into a convex shape :: Move all sides inwards and search for the last moment something is left.
+
+minkowski-sum
+  find out whether a robot fits between obstacles :: Make the obstacles bigger by the robot's shape and move a single point.
+  tell quickly whether two convex shapes overlap :: They do when the origin lies in the sum of one and the mirrored other.
+  find the smallest distance between two convex shapes :: It is the distance of the origin from that same sum.
+  leave a safety margin around a flat part :: Add a small circle or square to it.
+
+point-in-convex-polygon
+  answer a million questions whether a point lies in a convex region :: Binary search over the corners. :: also trapezoidal-map
+  tell whether a character stands in a zone with hundreds of corners :: A few comparisons instead of one per corner. :: also polygon-area
+  check whether a colour can be shown on a screen :: The colours it can mix form a convex shape. :: also polygon-area
+  test new points against a hull that doesn't change :: Prepare nothing, and search in the order of the corners.
+
+line-convex-polygon
+  find where a ray of light enters and leaves a convex lens with many corners :: Find the two extreme corners, then the crossed edges.
+  find the corner of a convex shape that is farthest in a direction :: There is a single peak, so binary search works. :: also ternary-search
+  tell whether a straight path hits a convex obstacle :: Look only at the extreme corners on both sides.
+  cut a convex shape with many corners by many lines quickly :: Each cut costs $\log n$ to find.
+
+trapezoidal-map
+  find out which country was clicked on a map with detailed borders :: Walk down a graph of simple left-right and above-below questions. :: also planar-faces
+  divide a complicated polygon into simple pieces :: Draw vertical walls at all corners.
+  find the first wall above a point :: The point's trapezoid knows its ceiling. :: also planar-faces
+  plan a robot's way through a room with obstacles :: Neighbouring trapezoids form a road map.
+
+planar-faces
+  list all blocks of houses between the streets of a map :: Walk along each street with the block on the left.
+  colour the areas that a line drawing encloses :: Every area is one round trip. :: also flood-fill
+  find out in which area of a plan a point lies :: Cut the plan into vertical strips and search twice. :: also trapezoidal-map
+  find a building's rooms from its walls :: Walls are edges, and rooms are the faces between them.
+
+dot-and-cross
+  tell whether a robot must turn left or right to reach a point :: The sign of one product says it.
+  tell whether two walls cross :: Each must have the ends of the other on both sides. :: also segment-intersection
+  find the distance from a house to a road :: Project onto the road, unless the foot lies beyond an end.
+  tell whether a guard sees somebody :: Compare the direction with the middle of the field of view.
+  sort points around a centre without computing an angle :: The sign of a cross product is a comparison.
+
+circles
+  find a position from the distances to three known points :: Three circles meet in one place.
+  find how much two radio ranges overlap :: The lens is two slices of circles minus a kite.
+  lay a belt around two wheels :: Its straight parts are common tangents.
+  find where a ball will touch a round obstacle :: A line meets a circle whose radius is the sum of both.
+
+manhattan-distance
+  find the two farthest corners in a city where you can only walk along the grid :: Only four sums matter. LeetCode 1131.
+  connect the pins of a chip with the least wire running across and up :: At most four candidates per point need to be looked at.
+  turn a diamond-shaped range into a square one :: Use $x + y$ and $x - y$ as coordinates.
+  find a meeting point in a street grid with the least walking in total :: Both coordinates can be handled on their own, and the middle one is best.
+
+lattice-points
+  count the whole-number points under a line up to $10^{18}$ :: The two axes swap roles as in Euclid's algorithm.
+  add up $\lfloor (an + b)/m \rfloor$ for huge ranges :: That sum counts exactly these points.
+  count the grid points in an enlarged polygon :: The number is a polynomial in the scale.
+  count how often a value modulo $m$ falls into a range, over a billion steps :: Write it as a difference of two such sums.
+
+hilbert-curve
+  store places so that neighbours on the map are close on the disk :: Sort them by their position on the curve. Databases for maps do this.
+  order the points for a quick round trip :: Visiting them along the curve is a decent route after one sort.
+  split a picture among computers so that each gets a compact part :: Cut the curve into equal lengths.
+  sort range questions so that little has to move between them :: Use the curve instead of blocks in Mo's algorithm. :: also mo-algorithm
+
+poisson-disk
+  plant trees in a game so that it looks natural but never crowded :: No two are closer than a given distance.
+  choose where to sample a picture to avoid visible patterns :: The eye's own cells are arranged in this way. :: also low-discrepancy
+  place dots for a drawing made of points :: Even, but without rows or columns.
+  spread objects over a map without overlaps :: The distance is the size of an object.
+
+bresenham
+  draw a line on a screen with whole numbers only :: Add the error up and step sideways when it gets too large.
+  move a plotter or a 3D printer's head along a straight line :: Two motors, and one of them sometimes waits.
+  find out which squares lie between a player and a monster :: Walk along the line and look for walls.
+  spread $k$ beats as evenly as possible over $n$ steps :: The same rule of adding and overflowing gives the rhythm.
+
+flood-fill
+  fill an area with colour like the paint bucket does :: Spread to all neighbours of the same colour. LeetCode 733. :: also bfs-dfs union-find
+  count the islands on a map :: Start a new fill on every piece of land not reached yet. LeetCode 200. :: also union-find bfs-dfs
+  uncover all empty squares after one click in Minesweeper :: Go on while no mine is near. LeetCode 529. :: also bfs-dfs
+  separate the letters in a scanned text :: Every connected blob gets its own number. :: also union-find
+
+dithering
+  print a photo with black ink only :: Hand each rounding error on to the neighbours.
+  show many colours on a screen that has only sixteen :: The eye mixes neighbouring dots.
+  remove the stripes from a smooth sky with few colours :: A little pattern hides the steps.
+  show pictures on an e-paper display :: It has black and white and perhaps two greys.
+
+seam-carving
+  make a photo narrower without squeezing the people in it :: Take out the path of pixels with the least detail.
+  fit a picture to a phone and a wide screen :: Remove or repeat quiet paths.
+  remove an object from a photo :: Give its pixels a negative weight so that every path goes through it.
+  find the cheapest way from top to bottom of a grid, one step at a time :: The cheapest way to each cell comes from one of three above. LeetCode 931. :: also dynamic-programming
+
+fractal-noise
+  make mountains and clouds that look natural and are the same each time :: Add up smooth noise at finer and finer scales. :: also diamond-square
+  make an endless landscape without storing it :: The height is computed from the position alone.
+  give wood or marble a natural pattern :: Bend stripes with noise.
+  let a camera shake as if held by hand :: Smooth noise over time instead of random jumps. :: also coloured-noise
+
+diamond-square
+  make a rough mountain landscape for a game in a few lines :: Middle points are the average of their neighbours plus some chance. :: also fractal-noise
+  draw a lightning bolt :: The same in one dimension: move the middle, then the middles of both halves.
+  add believable detail between coarse measured heights :: Start from the known points and go on halving.
+  choose how rugged a surface looks with a single number :: The random part shrinks by $2^{-H}$ in each round.
+
+box-counting
+  measure how ragged a coastline is :: Count boxes of different sizes and see how fast the number grows.
+  compare the branching of blood vessels in healthy and ill eyes :: One number describes how they fill the picture.
+  check whether a pattern looks the same at all scales :: Then the points lie on a straight line.
+  describe the roughness of a broken surface :: Its dimension lies between 2 and 3.
+
+chaos-game
+  draw a fern from 24 numbers :: Apply four small maps in random order to one point.
+  store a picture as a few rules :: Find maps whose copies together make up the picture. Fractal compression does this.
+  show patterns in a DNA sequence at a glance :: Give each letter a corner and always jump halfway there.
+  draw the Sierpinski triangle with a die :: Jump halfway to a random corner, again and again.
+
+l-systems
+  grow plants for a film or a game :: Replace each branch by a small pattern of branches.
+  draw the dragon curve with a turtle :: A short rule, repeated ten times.
+  lay out the streets of an imaginary city :: Roads grow new roads by rules.
+  describe how cells of an alga divide :: This is what they were invented for.
+
+mandelbrot
+  draw smooth colours around a fractal instead of bands :: Use a fractional number of steps.
+  decide where a formula, repeated again and again, stays small :: Count the steps until it is larger than 2.
+  measure the speed of a new processor with an embarrassingly parallel task :: Every pixel is computed on its own.
+  skip large areas of a picture that all have the same value :: If the border of a rectangle is uniform, the inside is too.
+
+diffusion-limited-aggregation
+  draw frost on a window :: Particles wander until they touch the ice.
+  simulate how copper grows on an electrode :: It branches because tips catch the most.
+  imitate coral or lichen :: The same rule in two or three dimensions.
+  explain why lightning burns branching figures into plastic :: The pattern grows fastest at its tips.
+
+coloured-noise
+  make a sound to fall asleep by :: Pink or brown noise has less hiss than white.
+  test a loudspeaker with the same energy in every octave :: That is pink noise.
+  simulate how a price or a drifting sensor wanders :: Brown noise is the sum of white noise.
+  find out what kind of noise is in a measurement :: The slope of its spectrum tells. :: also fft

@@ -256,6 +256,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Estimate how often every search term was typed, in a few kilobytes.</strong> Each term adds to one counter per row, and the smallest of its counters is the estimate. It is never too low.</li>
+<li><strong>Decide whether a new item is popular enough to enter a cache.</strong> The cache library Caffeine compares its estimated frequency with that of the item it would replace.</li>
+<li><strong>Spot an address that floods a network while the packets fly past.</strong> Its counters grow fast in every row, so its estimate gives it away.</li>
+<li><strong>Keep word counts for a stream whose vocabulary keeps growing.</strong> The grid of counters stays the same size however many different words arrive.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Collisions only ever add, so trust the smallest counter.</p>
 <details class="recall"><summary>Why take the minimum of the counters and not their average?</summary>

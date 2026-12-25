@@ -239,6 +239,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Report the 99th percentile of response times over 100 servers.</strong> Each server keeps a small digest, and digests can be merged. Elasticsearch computes percentiles this way.</li>
+<li><strong>Show the median of a stream that never ends.</strong> The clusters hold the whole distribution in a few kilobytes.</li>
+<li><strong>Find the response time that only one request in 1,000 exceeds.</strong> The clusters at the tails hold very few values each, so the extremes stay accurate.</li>
+<li><strong>Compare how two versions of a program are distributed in speed, from small summaries.</strong> Any percentile can be read off either digest afterwards.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Small clusters at the ends, large ones in the middle.</p>
 <details class="recall"><summary>Why not give every cluster the same number of points?</summary>

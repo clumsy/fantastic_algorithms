@@ -250,6 +250,14 @@ hlInit(); hlGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the highest toll on the way between two towns in a road network without loops, while tolls change.</strong> Every way consists of $O(\log n)$ stretches of an array.</li>
+<li><strong>Add 5 to every vertex on the way between two vertices of a tree.</strong> Update the same few stretches in a segment tree.</li>
+<li><strong>Change values along paths and in whole subtrees of the same tree.</strong> The chains are laid out so that a subtree is one stretch too.</li>
+<li><strong>Add up the lengths along any path of a tree while single edges change.</strong> The stretches of each chain are summed in a segment tree.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Follow the bigger branch and you stay on your chain. Every change of chain halves what is left.</p>
 <details class="recall"><summary>A path crosses five chains. What does a query do?</summary>

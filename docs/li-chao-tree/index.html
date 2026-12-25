@@ -257,6 +257,14 @@ lcRun(); lcGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the cheapest tariff for a usage while new tariffs come in, in any order.</strong> Each node keeps the line that wins in its middle.</li>
+<li><strong>Ask for the lowest of many lines at any point, mixed with new lines.</strong> No order of slopes is needed.</li>
+<li><strong>Add straight lines that hold only between two dates.</strong> Put each into $O(\log n)$ parts of the tree.</li>
+<li><strong>Find the best offer when each grows with its own speed.</strong> Offers are lines over time.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Fight in the middle. The winner stays, and the loser moves to the only side where it can still win.</p>
 <details class="recall"><summary>Why can the loser only be useful on one side?</summary>

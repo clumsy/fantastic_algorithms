@@ -294,6 +294,14 @@ lsNew(); lsSign(); lsReuse();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Sign software so that not even a quantum computer can forge it.</strong> Only a hash function is needed.</li>
+<li><strong>Sign a single message with the simplest scheme there is.</strong> Reveal one of two secrets per bit.</li>
+<li><strong>Turn a hash function into a way to sign, without number theory.</strong> There is nothing to factor.</li>
+<li><strong>Get many signatures from one small public key.</strong> A tree of hashes joins the one-time keys.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Two secrets per bit, and you show the one that fits. Show both, and anyone can sign for you.</p>
 <details class="recall"><summary>Why must each key be used only once?</summary>

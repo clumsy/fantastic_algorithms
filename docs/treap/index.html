@@ -263,6 +263,14 @@ render('the treap from the figures');
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Keep a sorted set that can be cut in two at any key and joined again.</strong> Split and merge are its two basic operations, in $O(\log n)$ each.</li>
+<li><strong>Move or reverse a block in the middle of a long sequence.</strong> Use positions as keys: cut the block out, mark it as reversed, join it again.</li>
+<li><strong>Find the $k$-th smallest value of a set that keeps changing.</strong> Every node also knows how many are below it.</li>
+<li><strong>Write a balanced search tree from memory in a few lines.</strong> Random priorities do the balancing, so there are no cases to get wrong.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Sorted from left to right by key, and from top to bottom by a random number.</p>
 <details class="recall"><summary>Keys arrive in sorted order. Why doesn't the treap turn into a list?</summary>

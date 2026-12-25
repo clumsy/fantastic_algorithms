@@ -218,6 +218,14 @@ compare();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Compute how many letters must change between two long lines, 64 cells at a time.</strong> A whole column of the table fits in a few machine words.</li>
+<li><strong>Place short pieces of DNA in a genome with a few errors allowed.</strong> Fast programs for this check their candidates with it.</li>
+<li><strong>Rank suggestions for a typo by how many letters differ.</strong> Short words need a few operations per letter.</li>
+<li><strong>Find the places in a text that resemble a pattern best.</strong> Let the match start anywhere for free and watch the last row.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Neighbours differ by at most one, so store the steps and let the adder's carry run down the column.</p>
 <details class="recall"><summary>Why store differences and not the distances themselves?</summary>

@@ -215,6 +215,14 @@ swRun(); swGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the longest stretch of text without a repeated character.</strong> Move the right end on, and the left end only when something repeats. LeetCode 3.</li>
+<li><strong>Find the longest stretch of trees with at most two kinds of fruit.</strong> Shrink from the left as soon as a third kind appears. LeetCode 904.</li>
+<li><strong>Count the stretches with exactly $k$ different values.</strong> Those with at most $k$, minus those with at most $k - 1$. LeetCode 992.</li>
+<li><strong>Find the shortest passage that contains all the words you search for.</strong> Grow until all are there, then shrink while they still are. LeetCode 76.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Push the front until it's too much. Pull the back until it fits again.</p>
 <details class="recall"><summary>Why does the left pointer never have to go back?</summary>

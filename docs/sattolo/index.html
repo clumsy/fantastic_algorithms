@@ -254,6 +254,14 @@ over single cycles; the bars that sit at zero are permutations it can
 never produce.</p>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Shuffle a deck of cards so that every order is equally likely.</strong> Swap each card with a random one among those not placed yet, itself included. That is Fisher-Yates.</li>
+<li><strong>Draw names so that everybody gives a present and nobody draws their own name.</strong> Leave out "itself" and the result is one big cycle, so nobody is left with their own.</li>
+<li><strong>Shuffle a playlist in place, without extra memory.</strong> One swap per song. LeetCode 384.</li>
+<li><strong>Build a chain of pointers that visits every memory cell once in random order, to measure memory speed.</strong> One single cycle makes sure that the walk doesn't get stuck in a short loop.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Draw from $[0, i]$ to shuffle, and from $[0, i)$ to get one big cycle.</p>
 <details class="recall"><summary>Swapping each element with any position looks fair at every step. Why is the result biased?</summary>

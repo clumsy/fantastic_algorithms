@@ -249,6 +249,14 @@ feed(10000);
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Count far past 255 in a single byte, if a rough number is enough.</strong> Store the exponent, and raise it with a chance that halves each time.</li>
+<li><strong>Keep a count of accesses for every key of a cache, with 8 bits to spare for each.</strong> Redis does this to find the least used keys.</li>
+<li><strong>Count the events of a billion sources at once.</strong> Each needs about $\log \log n$ bits instead of $\log n$.</li>
+<li><strong>Count how often each pair of words occurs in a huge text when memory runs out.</strong> The counts only need to be roughly right, so a few bits each will do.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">The higher the count, the rarer the step, and the more each step is worth.</p>
 <details class="recall"><summary>The register reads $c = 10$. How likely is the next event to change it, and what happens to the estimate if it does?</summary>

@@ -255,6 +255,14 @@ lcReset();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the largest edge on the way between two vertices while edges come and go.</strong> Every path can be brought into one splay tree and asked as a whole.</li>
+<li><strong>Keep a minimum spanning tree up to date while edges are added.</strong> A new edge replaces the heaviest one on the cycle it closes.</li>
+<li><strong>Tell whether two computers are connected when cables are pulled and plugged, with never a loop.</strong> Find the root of both and compare.</li>
+<li><strong>Push flow along long paths without walking through each vertex every time.</strong> Sleator and Tarjan invented it to speed up maximum flow.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Set the switches so that one line runs from the root to $v$, then ask that line.</p>
 <details class="recall"><summary>Neither $u$ nor $v$ is the root. How do you get the sum along the path between them?</summary>

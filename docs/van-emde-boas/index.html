@@ -280,6 +280,14 @@ act('query');
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the next larger number in a set of 32-bit integers in about five steps.</strong> Halve the number of bits each time: 32, 16, 8, 4, 2.</li>
+<li><strong>Keep a priority queue of small whole numbers faster than with comparisons.</strong> The smallest is stored at the top, and the next one is found in $O(\log \log U)$.</li>
+<li><strong>Find the address range that contains a given IP address.</strong> Look for the largest range start that isn't above it.</li>
+<li><strong>Find the next free slot after a given time, when times are small whole numbers.</strong> "What comes next?" is exactly the question this tree is fast at.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Look in your own block. If nothing follows there, ask the summary for the next block and take its minimum.</p>
 <details class="recall"><summary>Why does storing each cluster's maximum save a recursive call?</summary>

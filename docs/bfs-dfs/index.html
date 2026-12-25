@@ -381,6 +381,15 @@ bdRun('bfs');
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the way out of a maze with the fewest steps.</strong> Look at everything one step away, then two steps, and so on.</li>
+<li><strong>Put courses in an order in which every course comes after what it requires.</strong> Go in depth and note each course when it is finished. The reverse is the order. LeetCode 210.</li>
+<li><strong>Find out over how many acquaintances two people know each other.</strong> The layers around one person give the distance.</li>
+<li><strong>Tell whether a network can be split into two teams with links only between them.</strong> Colour each layer differently and look for an edge inside a layer. LeetCode 785.</li>
+<li><strong>Tell whether some tasks wait for each other in a circle.</strong> A link back to something that isn't finished yet closes a circle. LeetCode 207.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">A queue spreads out like a ripple, a stack follows one path to the end. Everything else is the same.</p>
 <details class="recall"><summary>Why doesn't depth-first search find shortest paths?</summary>

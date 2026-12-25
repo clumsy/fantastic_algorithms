@@ -3,6 +3,7 @@
 - Intuition, right after the Introduction, from intuition.py
 - Complexity, time and memory, right before the Demo, from complexity.py,
   with the one-line bounds for the cheat sheet in data attributes
+- Where to Use It, before Check Yourself, from uses.py
 - Check Yourself, right before Further Reading, from recall.py, for the posts it lists, with links to
   the look-alikes page (lookalikes.py) from the posts that are easily mixed up with another
 
@@ -20,6 +21,7 @@ from intuition import TEXT as INTUITION            # noqa: E402
 from complexity import TEXT as COMPLEXITY, SHORT   # noqa: E402
 from recall import RECALL                          # noqa: E402
 from lookalikes import links                       # noqa: E402
+from uses import USES                              # noqa: E402
 
 index = open(os.path.join(DOCS, "index.html")).read()
 slugs = re.findall(r'<li><a href="([^"/]+)/index.html">', index)
@@ -70,7 +72,13 @@ for slug in slugs:
     i = h.index('<h3 id="demo">')
     h = h[:i] + block + h[i:]
 
+    h = re.sub(r'<h3 id="where-to-use">.*?(?=<h3 id="(?:recall|further-reading)">)', '', h, flags=re.S)
     h = re.sub(r'<h3 id="recall">.*?(?=<h3 id="further-reading">)', '', h, flags=re.S)
+    text = lambda t: html.escape(t, quote=False)
+    block = '<h3 id="where-to-use">Where to Use It</h3>\n<ul class="uses">\n' + ''.join(
+        f'<li><strong>{text(cap(problem))}.</strong> {text(how)}</li>\n' for problem, how, _ in USES[slug]) + '</ul>\n\n'
+    i = h.index('<h3 id="further-reading">')
+    h = h[:i] + block + h[i:]
     if slug in RECALL:
         line, questions = RECALL[slug]
         block = f'<h3 id="recall">Check Yourself</h3>\n<p class="remember">{html.escape(line, quote=False)}</p>\n' + ''.join(

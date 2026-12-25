@@ -180,6 +180,14 @@ shReset();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Merge two priority queues into one, quickly.</strong> Merging is its basic operation. Inserting and removing are merges too.</li>
+<li><strong>Hand over all waiting jobs of a server that shuts down to another one.</strong> Merging the two queues takes $O(\log n)$ amortised instead of one insertion per job.</li>
+<li><strong>Collect the incoming edges of vertices that are being merged, and always take the cheapest.</strong> The fast version of the cheapest directed spanning tree needs such queues.</li>
+<li><strong>Write a priority queue in a dozen lines, without an array.</strong> Merge, then swap the children. There is no balance to keep track of.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Swap without looking, and the long path you just walked ends up out of the way.</p>
 <details class="recall"><summary>Why does a meld walk down the right edges only?</summary>

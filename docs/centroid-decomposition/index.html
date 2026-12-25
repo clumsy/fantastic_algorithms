@@ -245,6 +245,14 @@ cdInit(); cdGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Count the pairs of towns that are exactly $k$ apart in a tree.</strong> Every way goes through one centre. Count those through it, then go on in the pieces.</li>
+<li><strong>Find the nearest charging station in a road network without loops, while stations open.</strong> Each vertex looks only at its $\log n$ centres.</li>
+<li><strong>Count the ways in a tree that are at most 10 km long.</strong> At each centre, sort the distances and count pairs.</li>
+<li><strong>Split a tree again and again so that every piece is at most half as big.</strong> Remove the vertex that leaves no piece larger than half.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Cut where no piece is larger than half, count what goes through the cut, and repeat.</p>
 <details class="recall"><summary>Every path is counted exactly once. At which cut?</summary>

@@ -180,6 +180,14 @@ odRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find out from a log which servers could reach each other while links failed and came back.</strong> Every link lives on a few stretches of time, and unions are undone on the way back.</li>
+<li><strong>Count the separate groups after each friendship that was made or ended, once all are known.</strong> Each step merges, counts and undoes.</li>
+<li><strong>Tell whether a graph stays two-colourable while edges come and go, with all changes known in advance.</strong> Store with each vertex on which side of its group it is.</li>
+<li><strong>Undo the last merges of a structure of groups.</strong> Keep a stack of changes, and don't shorten paths.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Never delete, only undo. The tree over time makes sure that the last union is always the first to go.</p>
 <details class="recall"><summary>Why must you know all the operations beforehand?</summary>

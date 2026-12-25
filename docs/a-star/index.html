@@ -221,6 +221,14 @@ asNewGrid('wall');
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Lead a game character around obstacles to its target.</strong> The straight-line distance tells where to look first.</li>
+<li><strong>Solve a sliding puzzle in the fewest moves.</strong> Every tile needs at least its distance to its place, which is a safe guess of what is left.</li>
+<li><strong>Find a route across a country without looking at roads in the wrong direction.</strong> Add the distance left as the crow flies to the distance driven so far.</li>
+<li><strong>Find the cheapest plan when you can guess the remaining cost but never too high.</strong> Such a guess keeps the answer exact and the search small.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Distance so far plus an honest guess of the rest. The guess may be too low, but never too high.</p>
 <details class="recall"><summary>What goes wrong if the estimate is too high somewhere?</summary>

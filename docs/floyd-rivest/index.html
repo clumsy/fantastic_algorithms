@@ -210,6 +210,14 @@ frRun(); frGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the median of ten million numbers without sorting them.</strong> A small sample tells roughly where it lies, so most numbers need only one comparison.</li>
+<li><strong>Split points at the middle value, again and again, to build a tree of them.</strong> Only the middle has to be right, not the order. The library kdbush does it this way.</li>
+<li><strong>Report the 95th percentile of measurements that are all in memory.</strong> It is the $k$-th smallest for $k = 0.95n$.</li>
+<li><strong>Put the 100 best of a million scores in front, in any order.</strong> Selection leaves everything better on one side and everything worse on the other.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Ask a small sample where the answer lies, then search only there.</p>
 <details class="recall"><summary>Why two pivots and not one?</summary>

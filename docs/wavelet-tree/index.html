@@ -199,6 +199,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the median of any stretch of an array without sorting it.</strong> At each level, count how many values in the stretch go left, and follow the right side.</li>
+<li><strong>Count how many values between 10 and 20 lie at positions 1,000 to 5,000.</strong> Two counting questions, one for each limit.</li>
+<li><strong>Look up patterns in a compressed genome.</strong> The search needs "how often does this letter occur before position $i$?", and that is what each level answers.</li>
+<li><strong>Find the $k$-th smallest value in many ranges of a fixed array.</strong> One walk down the levels per question, in $O(\log \sigma)$.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Lower half or upper half? Count the zeros in the range, and follow.</p>
 <details class="recall"><summary>Why must the elements keep their order when they are sent left and right?</summary>

@@ -230,6 +230,14 @@ ghBuild();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the capacity between every two cities with few calculations.</strong> $n - 1$ maximum flows are enough for all pairs.</li>
+<li><strong>Find the pair of computers with the weakest connection between them.</strong> The lightest edge of the tree says which, and how weak.</li>
+<li><strong>Split a network into $k$ parts by cutting little.</strong> Remove the $k - 1$ lightest edges of the tree. The result is at most twice the best.</li>
+<li><strong>Group web pages that link to each other more than to the rest.</strong> Cut the weak edges of the tree of minimum cuts.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">One tree of $n - 1$ cuts. The weakest link on the path is the answer.</p>
 <details class="recall"><summary>The tree path from $u$ to $v$ has edges of weight $17$, $14$ and $20$. What is the minimum cut between them?</summary>

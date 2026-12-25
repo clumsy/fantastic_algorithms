@@ -197,6 +197,14 @@ dsRun(false);
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Make a rough mountain landscape for a game in a few lines.</strong> Middle points are the average of their neighbours plus some chance.</li>
+<li><strong>Draw a lightning bolt.</strong> The same in one dimension: move the middle, then the middles of both halves.</li>
+<li><strong>Add believable detail between coarse measured heights.</strong> Start from the known points and go on halving.</li>
+<li><strong>Choose how rugged a surface looks with a single number.</strong> The random part shrinks by $2^{-H}$ in each round.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Take the average of the neighbours, nudge it, halve the step, make the nudge smaller, and repeat.</p>
 <details class="recall"><summary>Why must the nudges get smaller?</summary>

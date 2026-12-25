@@ -223,6 +223,14 @@ prExample();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the largest flow through a dense network with many pipes.</strong> Flood it from the source and let the excess run downhill.</li>
+<li><strong>Cut a person out of a photo along the best outline.</strong> Pixels are vertices, and the cut runs where neighbours differ most.</li>
+<li><strong>Compute a maximum flow with many processors at once.</strong> Each vertex only looks at its neighbours, so many can push at the same time.</li>
+<li><strong>Find the bottleneck between a dam and a city.</strong> The pipes that are full on the edge of the flooded part are the smallest cut.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Pour in too much, let it run downhill, and raise whatever is stuck.</p>
 <details class="recall"><summary>Why does the source stand at height $V$?</summary>

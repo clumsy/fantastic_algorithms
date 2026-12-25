@@ -228,6 +228,14 @@ spReset();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Keep keys that were just used near the top of a search tree, without storing anything extra.</strong> Each access moves its key to the root, so popular keys stay close.</li>
+<li><strong>Look up addresses when the same few regions are asked for again and again.</strong> A small working set stays near the root, so its lookups are short.</li>
+<li><strong>Reverse a stretch of a sequence, then cut and join pieces.</strong> Bring both ends to the top, and the stretch is a single subtree.</li>
+<li><strong>Search a dictionary almost as fast as the best fixed tree, without knowing the frequencies.</strong> Over time the tree adapts to them by itself.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Whatever you touch goes to the top, two levels at a time.</p>
 <details class="recall"><summary>Why not simply rotate $x$ up one level at a time?</summary>

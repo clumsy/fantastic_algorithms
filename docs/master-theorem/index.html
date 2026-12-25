@@ -211,6 +211,14 @@ mtRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Tell how fast a program is that splits its work into halves.</strong> Compare the work at the top with that at the bottom.</li>
+<li><strong>Decide whether three calls on halves beat four.</strong> $n^{1.585}$ against $n^2$.</li>
+<li><strong>Find out where a recursive program spends its time.</strong> At the top, at the bottom or evenly.</li>
+<li><strong>Choose where to stop splitting.</strong> The leaves dominate, so make them fast.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Compare the leaves with the root. The larger one wins, and if they tie, multiply by the number of levels.</p>
 <details class="recall"><summary>Four halves each time: $T(n) = 4\,T(n/2) + f(n)$. What do you get for $f(n) = n$, $n^2$ and $n^3$?</summary>

@@ -1,0 +1,90 @@
+monte-carlo
+  estimate the value of $\pi$ by throwing darts :: Count how many land in the circle. LeetCode 478 asks for such points. :: also low-discrepancy
+  find the price of an option with complicated rules :: Simulate many futures and take the average. :: also low-discrepancy
+  compute an integral in ten dimensions :: The error doesn't depend on the dimension. :: also low-discrepancy metropolis-hastings
+  find the chance that a project takes longer than a year :: Simulate the tasks thousands of times.
+  render soft shadows in a film :: Average many random rays of light. :: also low-discrepancy
+
+low-discrepancy
+  render an image with less grain from the same number of rays :: Spread the samples evenly instead of at random. :: also monte-carlo poisson-disk
+  try combinations of settings so that no region is left out :: Better coverage than random tries and than a grid.
+  price an option with fewer simulations :: The error falls almost like $1/n$. :: also monte-carlo
+  place test points evenly without knowing how many there will be :: Each new point falls into the largest gap.
+
+metropolis-hastings
+  find which parameters fit your data, with all their uncertainty :: Walk through them, more often where they fit well.
+  simulate how atoms arrange themselves at a temperature :: Accept a worse state with the right chance. It was invented for this.
+  break a secret alphabet :: Swap two letters and keep what looks more like English. :: also simulated-annealing
+  draw from a distribution whose total you can't compute :: Only ratios are needed.
+
+coupling-from-the-past
+  draw a perfectly random arrangement of a magnetic model :: Start further back until all starts lead to the same end.
+  draw an exact sample when you don't know how long to wait :: When all meet, nobody remembers the start.
+  draw a random domino tiling without any bias :: Run the highest and the lowest one together.
+  check a simulation that only comes close to the right distribution :: Compare it with exact samples.
+
+particle-filter
+  find out where a robot is on a known map :: A cloud of guesses moves with it, and wrong ones die out.
+  follow a person through a video :: Keep guesses that match the picture.
+  estimate a ship's position from depth measurements :: Compare each guess with the sea chart.
+  keep track of something hidden whose noise isn't bell-shaped :: A cloud can take any shape.
+
+knuth-yao
+  make a fair decision with a bent coin :: Throw twice: heads-tails or tails-heads counts, the rest is repeated.
+  throw a fair die with a coin :: Three throws, and two of the eight results are repeated. LeetCode 470 is similar.
+  draw from exact probabilities without any rounding :: Walk down a tree, one bit per step.
+  waste as few random bits as possible when they are precious :: At most two more than the entropy.
+
+random-number-generators
+  get the same "random" world in a game from the same seed :: The whole sequence follows from its start.
+  give each of 100 processes its own random numbers :: Jump far ahead in the sequence for each.
+  draw a number from 1 to 6 without favouring any :: Throw away the few values that don't divide evenly.
+  repeat a failed random test exactly :: Store the seed.
+
+tail-bounds
+  find how often you must repeat a test that is right two times out of three :: A majority of a few dozen is almost never wrong.
+  find how many people to ask for a result within 3% :: About 1,000, whatever the size of the country. :: also monte-carlo counting-intervals
+  promise that no server gets far more work than the average :: The chance falls exponentially with the excess.
+  tell whether 60 heads in 100 throws are suspicious :: Compare with the bound for a fair coin. :: also counting-intervals
+
+moser-tardos
+  colour the edges of a network so that no small part has a single colour :: Colour at random, and colour again what went wrong.
+  satisfy a long formula in which each part shares few variables with others :: Redraw the variables of a part that fails.
+  give out exam versions so that no row has the same one :: Repeat only the rows with a problem.
+  find something that a proof only says must exist :: The Local Lemma promises it, and this finds it.
+
+bootstrap
+  give an error range for a median :: Draw from your own data again and again. :: also counting-intervals
+  tell how sure you can be of a correlation :: No formula is needed.
+  compare two versions of a web page by average sales with a few huge orders :: The bell curve doesn't fit, but resampling does.
+  find how stable the ranking of three models is :: Resample the test cases and rank again.
+
+counting-intervals
+  say how rare something is that never happened in 300 tries :: At most 1 in 100, with 95% confidence. That is the rule of three.
+  give an honest range for 9 out of 10 good reviews :: The usual formula fails here. Wilson's doesn't.
+  give a range for the median salary without assuming anything :: Two of the sorted salaries bracket it. :: also bootstrap
+  rank products by their ratings when some have only two :: Sort by the lower end of the range.
+
+confidence-sequences
+  look at the results of a test every day without fooling yourself :: The range holds at all times at once.
+  stop an experiment as soon as the result is clear :: You may stop whenever you like.
+  watch the error rate of a machine and raise an alarm in time :: False alarms stay rare however long you watch.
+  check an election by drawing ballots until you are sure :: Audits that limit the risk do this.
+
+conformal-prediction
+  add an honest error range to any model's forecast :: See how wrong it was on data it didn't learn from.
+  let a classifier name several answers when it isn't sure :: The right one is among them in 90% of cases.
+  promise that a delivery forecast is right 9 times out of 10 :: The promise holds without knowing the distribution.
+  compare models by how wide their ranges are at equal reliability :: Narrower is better.
+
+johnson-lindenstrauss
+  compare documents with 100,000 different words quickly :: Multiply by a random matrix, and distances hardly change.
+  make points with a million coordinates small enough for a search :: A few hundred are enough, whatever the data.
+  shrink data before clustering it :: Clusters depend on distances, and those survive.
+  store measurements in less space without looking at them first :: The matrix is chosen before the data is known.
+
+k-means
+  reduce a photo to 16 colours :: Each group of pixels gets its average colour.
+  divide customers into groups with similar habits :: Assign, average, repeat.
+  decide where to build five warehouses :: The centres of the groups are good places.
+  speed up a search among a billion vectors :: Compare with the centres first, then look into the nearest groups.

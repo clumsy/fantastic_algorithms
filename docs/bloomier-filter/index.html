@@ -226,6 +226,14 @@ bfBuild();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Store a small number for each of a million fixed keys, without storing the keys.</strong> Three cells XOR to the value, in 1.23 cells per key.</li>
+<li><strong>Remember which of 16 servers each of your files is on, in a few bits per file.</strong> Four bits of value per file, times 1.23.</li>
+<li><strong>Keep the scores of a language model for millions of word groups in memory.</strong> The word groups themselves are never stored, only their values.</li>
+<li><strong>Return a value for known keys and usually notice an unknown one.</strong> A few extra check bits give an unknown key away most of the time.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">The value is in no single cell. It is the XOR of three.</p>
 <details class="recall"><summary>"cy" was the first key to be peeled off. Why is its cell filled last?</summary>

@@ -345,6 +345,14 @@ trials();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Pick 100 lines at random from a log too big to store, each with the same chance.</strong> Keep 100 lines. Line number $i$ replaces a random one of them with chance $100/i$.</li>
+<li><strong>Pick a random line of a file in one pass, without knowing how many lines it has.</strong> The case $k = 1$: line $i$ replaces the current pick with chance $1/i$.</li>
+<li><strong>Pick a random node of a linked list of unknown length.</strong> Walk it once and let node $i$ take over with chance $1/i$. LeetCode 382.</li>
+<li><strong>Keep a fair sample of a sensor's readings when it may be switched off at any moment.</strong> After every reading, the reservoir is already a uniform sample of everything so far.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Item number $i$ gets in with chance $k/i$, and evicts someone at random.</p>
 <details class="recall"><summary>The first item gets in for certain. Why doesn't that give it an advantage?</summary>

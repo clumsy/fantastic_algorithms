@@ -288,6 +288,14 @@ avDo('ins');
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Keep a sorted dictionary in which no operation is ever slow.</strong> The height stays below $1.44 \log_2 n$ whatever is inserted.</li>
+<li><strong>Check whether a new appointment overlaps an existing one.</strong> Look at the ones just before and just after it. LeetCode 729.</li>
+<li><strong>Keep an index in memory that is read far more often than it is changed.</strong> Its strict balance costs a little on writes and saves on every read.</li>
+<li><strong>Find the first departure after 9:15 in a timetable that keeps changing.</strong> The next larger key is found on the way down.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Left and right may differ by one level. At two, rotate, and the order stays the same.</p>
 <details class="recall"><summary>Why does a rotation never break the order of the keys?</summary>

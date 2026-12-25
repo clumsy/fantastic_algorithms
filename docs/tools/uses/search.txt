@@ -1,0 +1,181 @@
+dynamic-programming
+  pay an amount with as few coins as possible, whatever the coins are :: The best for each amount follows from smaller ones. LeetCode 322.
+  pack a suitcase with the most valuable things that fit :: The best for each weight, one item after another.
+  find the longest part that two texts have in common, letters in order but with gaps :: A table over both. LeetCode 1143. :: also hirschberg
+  find the best days to buy and sell a share :: The state says whether you hold one. LeetCode 121 and its sequels. :: also maximum-subarray
+  break a paragraph into lines that look even :: The best ending at each word. TeX does this.
+
+binary-search
+  find a word in a sorted list of a million in 20 steps :: Halve what is left each time.
+  find the version of a program in which an error first appeared :: Good, good, bad: find where it switches. git bisect does this.
+  find the smallest ship that carries everything within five days :: Test a size, and halve the range. LeetCode 1011.
+  find the largest font size at which a text still fits :: It fits up to a point and then no more.
+  find the square root of a number without a formula :: Too large or too small? :: also newtons-method
+
+ternary-search
+  find the angle at which a throw goes farthest :: The distance rises and then falls.
+  find the peak of a hill from few measurements, each of them expensive :: The golden ratio reuses one measurement in each step.
+  find the price with the highest profit :: Too cheap and too dear both lose.
+  find the moment when two moving objects are closest :: The distance first falls and then rises.
+
+maximum-subarray
+  find the best time to have held a share, from its daily changes :: The stretch with the largest sum. LeetCode 53. :: also dynamic-programming
+  find the brightest rectangle in a picture :: Fix the top and bottom rows and scan the sums between them.
+  find the stretch of a protein that repels water most :: Give each building block a positive or negative score.
+  find the days on which sales were best compared with normal :: Subtract the average first.
+
+patience-sorting
+  find the longest run of growing values if you may skip some :: Deal the numbers onto piles and count them. LeetCode 300. :: also dynamic-programming fenwick-tree
+  put envelopes into each other :: Sort by width and look for growing heights. LeetCode 354.
+  move as few songs as possible to sort a playlist :: Those of the longest growing run stay where they are.
+  compare two versions of a file by lines that occur once :: "Patience diff" is built on this.
+
+pareto-front
+  leave out every laptop that another one beats in price and speed :: Sort by price and keep those that are faster than all before.
+  show the sensible trade-offs between cost and safety :: Nobody would choose the rest.
+  answer "best hotel, cheap and near the beach" without weights :: Databases call the result a skyline.
+  count the players that are weaker than another one in both attack and defence :: Sort by one and compare the other. LeetCode 1996.
+
+meet-in-the-middle
+  find out whether some of 40 numbers add up to a target :: Try all halves and match them up. LeetCode 1755.
+  split 30 numbers into two groups with sums as equal as possible :: Two halves with 32,768 choices each. LeetCode 2035.
+  show why encrypting twice with short keys hardly helps :: Encrypt from the front, decrypt from the back, and compare.
+  find a short way between two states by searching from both ends :: Two small searches instead of a large one. :: also bfs-dfs
+
+three-partition
+  share presents between three children so that all get the same value :: Keep the pairs of sums that can be reached.
+  spread jobs over three identical machines so that they finish together :: The third sum follows from the other two.
+  tell whether three trucks can carry equally heavy loads :: A table over two of the loads.
+  divide a pile of coins fairly among three heirs :: The coins are whole numbers, so the table is finite.
+
+countdown
+  reach 952 with 25, 50, 75, 100, 3 and 6 :: List every value each group of numbers can make.
+  make 24 out of four cards :: Combine two, then go on with three. LeetCode 679.
+  find a solution closest to the target when none is exact :: All reachable values are listed anyway.
+  make puzzles that have exactly one solution :: Count the ways to each target.
+
+dancing-links
+  solve a Sudoku :: Every cell, row, column and box must be covered exactly once. LeetCode 37.
+  fill a box with puzzle pieces without gaps :: Each piece covers some cells, each cell once.
+  list all ways to put eight queens on a board :: Rows and columns must be covered, diagonals may be. LeetCode 51.
+  plan shifts from ready-made blocks so that every shift is taken exactly once :: Choose blocks that cover everything without overlap.
+
+held-karp
+  find the shortest round trip through 15 cities, exactly :: Remember only which cities were visited and where you are.
+  visit all vertices of a small graph with the fewest steps :: The same table over sets. LeetCode 847.
+  find the shortest text that contains 12 given pieces :: Overlaps are the savings between "cities". LeetCode 943.
+  order ten jobs when the time to refit the machine depends on what comes next :: The refitting times are distances.
+
+simulated-annealing
+  find a good round trip through 1,000 cities :: Change a piece, and sometimes accept a worse tour.
+  place the parts of a chip so that the wires are short :: One of its first great successes.
+  make a timetable with as few clashes as possible :: Move lessons around and cool down slowly.
+  get out of a solution that no small change can improve :: Early on, steps in the wrong direction are allowed.
+
+greedy-exchange
+  prove that it is right to always take the best next step :: Swap a step of any other solution for yours, and it doesn't get worse.
+  put tasks in an order that makes customers wait least, some counting more than others :: Sort by time divided by importance.
+  attend as many talks as possible :: Always take the one that ends first. LeetCode 435. :: also union-of-intervals
+  order deadlines so that the worst delay is smallest :: The earliest deadline first.
+
+johnson-scheduling
+  wash and dry several loads so that everything is finished early :: Short washes first, short dryings last.
+  plan print jobs that are printed and then bound :: Two machines, always in the same order.
+  order repairs that need taking apart and then painting :: The second machine should never wait.
+  find the best order of ten jobs on two machines without trying 3.6 million :: One rule and a sort.
+
+knuth-optimization
+  merge neighbouring piles at the lowest cost in $O(n^2)$ :: The best place to split moves in one direction only.
+  cut a rod at given marks as cheaply as possible :: Look only between two earlier answers. LeetCode 1547. :: also dynamic-programming
+  build the best search tree for 5,000 words :: It was invented for this. :: also optimal-bst
+  speed up a table over all intervals :: It works when the costs satisfy an inequality on four points.
+
+divide-and-conquer-dp
+  divide a row of numbers into $k$ groups with little spread :: The best start of a group never moves left.
+  place five post offices along a road :: Each serves a stretch, and the borders move in order. LeetCode 1478.
+  draw a map with six colour classes that fit the values best :: Sort the values and cut them into groups.
+  approximate a curve by $k$ flat steps :: Each step covers a stretch at the cost of its error.
+
+convex-hull-trick
+  speed up a formula that takes the best of many straight lines :: Only the lines on the lower edge can win. :: also li-chao-tree
+  cut a row of tasks into batches when each batch costs time to start :: The cost for each start is a line. :: also li-chao-tree
+  find the best plan among many with a basic fee and a price per unit :: Every plan is a line, and the usage tells which is lowest. :: also li-chao-tree
+  let a car stop on a long road at the lowest squared cost :: Squares of distances turn into lines. :: also li-chao-tree
+
+li-chao-tree
+  find the cheapest tariff for a usage while new tariffs come in, in any order :: Each node keeps the line that wins in its middle. :: also convex-hull-trick
+  ask for the lowest of many lines at any point, mixed with new lines :: No order of slopes is needed.
+  add straight lines that hold only between two dates :: Put each into $O(\log n)$ parts of the tree.
+  find the best offer when each grows with its own speed :: Offers are lines over time. :: also convex-hull-trick
+
+optimal-bst
+  arrange a menu so that popular entries are quick to reach :: The most frequent near the top, in alphabetical order.
+  build a search tree for words whose frequencies are known :: Try every root and add up. :: also knuth-optimization
+  lay out a decision tree over ordered answers with known chances :: Fewer questions on average.
+  find how much a balanced tree loses when a few keys are asked for all the time :: Compare it with the best one.
+
+broken-profile
+  count the ways to cover a chessboard with dominoes :: Remember only which cells of the edge are already covered. LeetCode 790 is a narrow case.
+  count seating plans in which nobody sits next to another :: Go seat by seat and remember one row's width. LeetCode 1349.
+  colour a narrow grid so that neighbours differ, and count the ways :: The last few cells are all that matters. LeetCode 1931.
+  place as many pieces as possible on a narrow board with rules for neighbours :: The table is exponential only in the width.
+
+master-theorem
+  tell how fast a program is that splits its work into halves :: Compare the work at the top with that at the bottom.
+  decide whether three calls on halves beat four :: $n^{1.585}$ against $n^2$.
+  find out where a recursive program spends its time :: At the top, at the bottom or evenly.
+  choose where to stop splitting :: The leaves dominate, so make them fast.
+
+simplex
+  mix animal feed that contains enough of everything at the lowest price :: Conditions are linear, and the best is at a corner.
+  decide how much of each product to make from limited material :: Walk from corner to corner while profit grows.
+  plan crews for an airline :: Large plans are solved as linear programs first.
+  blend petrol to a given quality as cheaply as possible :: One of the first uses in industry.
+
+lp-duality
+  prove that a plan can't be improved :: Give prices that add up to the same number.
+  find what one more hour of machine time is worth :: It is that hour's price in the twin problem.
+  show that the largest flow equals the smallest cut :: The two are twins.
+  bound a hard problem from below to see how good a solution is :: Any solution of the twin is a bound.
+
+sprague-grundy
+  find out who wins a game in which players take turns removing stones :: XOR the heaps. LeetCode 292 is the smallest case. :: also retrograde-analysis
+  play several small games at once and know the right move :: Each has a number, and the numbers are combined by XOR.
+  find the winner of a game of splitting heaps :: Each position gets the smallest number that its moves don't have. :: also retrograde-analysis
+  find a winning move in Nim :: Make the XOR zero.
+
+retrograde-analysis
+  play chess endings perfectly :: Work backwards from every mate. Endgame tables are made this way.
+  find out whether a small board game is a win, a loss or a draw :: Start from the finished positions.
+  play cat and mouse on a graph :: Positions that nobody can force are draws. LeetCode 913.
+  find the largest number of moves any position needs :: The distance to the end is stored too.
+
+monte-carlo-tree-search
+  play Go without knowing how to judge a position :: Play many random games to the end and grow the tree where it goes well.
+  choose a move in a new game when you know only its rules :: No knowledge is needed, only a simulator.
+  plan a few steps ahead when chance plays a part :: Averages take care of the dice.
+  search for a way to build a molecule :: Chemists use it to plan syntheses backwards.
+
+regret-matching
+  find a poker strategy that nobody can exploit :: Play against yourself and regret what you didn't do.
+  find the best mix in rock, paper, scissors when wins count differently :: The average of all rounds approaches it. :: also multiplicative-weights simplex
+  decide how to share guards between two gates when the attacker knows your habits :: An equilibrium is a mix of plans. :: also multiplicative-weights simplex
+  decide when to bluff :: In games with hidden cards, regret is counted for each situation.
+
+multiplicative-weights
+  follow weather forecasters without knowing who is best :: Lower the weight of those who were wrong.
+  combine many weak rules into a strong one :: AdaBoost raises the weight of what was got wrong.
+  spread money over shares and do nearly as well as the best one :: Shift weight towards those that did well.
+  solve a zero-sum game approximately by repeated play :: The average of both sides approaches the equilibrium. :: also regret-matching
+
+shapley-value
+  divide the bill of a shared taxi fairly :: Average what each person adds, over all orders.
+  explain how much each input contributed to a model's answer :: The method SHAP does exactly this.
+  measure how much power a party has in a parliament :: Count the orders in which its votes decide.
+  share the profit of a joint project :: Everyone gets their average contribution.
+
+fifteen-puzzle
+  tell whether a sliding puzzle can be solved at all :: Count the pairs in the wrong order. LeetCode 773 has a small one.
+  mix a puzzle without making it impossible :: Swap two tiles if the parity is wrong.
+  show that a prize for swapping 14 and 15 was safe :: The swap changes the parity, and moves can't.
+  check whether a mixed-up cube was taken apart and put together wrongly :: Parity rules decide there too.

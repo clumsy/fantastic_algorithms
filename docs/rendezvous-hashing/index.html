@@ -266,6 +266,14 @@ document.getElementById('servers').value = 'A, B, D';
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Decide which cache server holds a key, so that a lost server moves only its own keys.</strong> Every server gets a score for the key and the highest wins. If the winner goes, only its keys go to the runner-up.</li>
+<li><strong>Choose three servers for the copies of a file, without a central list.</strong> Take the three highest scores. Everyone who knows the servers finds the same three.</li>
+<li><strong>Let all clients agree on the server for a page without talking to each other.</strong> The scores depend only on the names, so everyone computes the same winner.</li>
+<li><strong>Add a server and move as few keys as possible.</strong> The new server takes the keys for which it now has the highest score, and nothing else moves.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Every key ranks all the servers. The first on its list owns it, and if that one leaves, the next one does.</p>
 <details class="recall"><summary>Server C leaves. Why can't a key owned by A move?</summary>

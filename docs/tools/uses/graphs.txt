@@ -1,0 +1,271 @@
+bfs-dfs
+  find the way out of a maze with the fewest steps :: Look at everything one step away, then two steps, and so on. :: also a-star dijkstra zero-one-bfs flood-fill
+  put courses in an order in which every course comes after what it requires :: Go in depth and note each course when it is finished. The reverse is the order. LeetCode 210.
+  find out over how many acquaintances two people know each other :: The layers around one person give the distance. :: also dijkstra
+  tell whether a network can be split into two teams with links only between them :: Colour each layer differently and look for an edge inside a layer. LeetCode 785.
+  tell whether some tasks wait for each other in a circle :: A link back to something that isn't finished yet closes a circle. LeetCode 207. :: also tarjan-scc
+
+dijkstra
+  find the fastest route when every road has a travel time :: Always settle the closest place that isn't settled yet. :: also a-star bellman-ford floyd-warshall
+  find out how long a message takes to reach every computer in a network :: The last one to be settled gives the answer. LeetCode 743. :: also bellman-ford floyd-warshall
+  let routers find the best way to every network when they all know the whole map :: The routing protocol OSPF runs it on every router. :: also bellman-ford floyd-warshall
+  hike over a mountain so that the steepest single climb is as small as possible :: Take the larger of the two numbers instead of their sum. LeetCode 1631. :: also binary-search minimum-spanning-tree union-find
+
+a-star
+  lead a game character around obstacles to its target :: The straight-line distance tells where to look first. :: also dijkstra
+  solve a sliding puzzle in the fewest moves :: Every tile needs at least its distance to its place, which is a safe guess of what is left.
+  find a route across a country without looking at roads in the wrong direction :: Add the distance left as the crow flies to the distance driven so far. :: also dijkstra
+  find the cheapest plan when you can guess the remaining cost but never too high :: Such a guess keeps the answer exact and the search small.
+
+zero-one-bfs
+  reach the exit by breaking through as few walls as possible :: A free step costs 0 and goes to the front of the queue, a wall costs 1 and goes to the back. LeetCode 2290. :: also dijkstra
+  find the route with the fewest changes of train :: Riding on costs 0, changing costs 1. :: also dijkstra
+  turn as few one-way signs as possible to make a way through :: Following a sign costs 0, turning it costs 1. LeetCode 1368. :: also dijkstra
+  find shortest paths without a priority queue when every edge costs 0 or 1 :: A queue open at both ends stays sorted by itself.
+
+bellman-ford
+  find shortest paths when some edges have a negative cost :: Try to improve along every edge, $V - 1$ times. :: also floyd-warshall
+  find out whether changing money in a circle makes a profit :: With $-\log$ of the rates as lengths, a profit is a negative cycle. :: also floyd-warshall
+  find start times that satisfy rules like "B at least 3 days after A" :: Each rule is an edge. Shortest distances satisfy all of them, unless there is a negative cycle.
+  find the cheapest flight with at most two stops :: After $k$ rounds, the best ways with at most $k$ edges are known. LeetCode 787.
+  let routers find the best way when each knows only its neighbours :: Each passes on its own distances. The protocol RIP works like this.
+
+floyd-warshall
+  make a table of the distances between all pairs of 300 towns :: Allow one more town in between at a time. Three short loops do it. :: also dijkstra bellman-ford
+  find out for all pairs of tasks whether one depends on the other, directly or not :: The same loops with "or" and "and" instead of minimum and plus. :: also bfs-dfs
+  find for every pair of cities the route that lets the tallest truck through :: Take the lowest bridge along a route and the best over all routes. :: also dijkstra minimum-spanning-tree
+  find the city with the fewest others within 100 km by road :: Make the table of all distances, then count in each row. LeetCode 1334. :: also dijkstra
+
+minimum-spanning-tree
+  connect all houses to the network with as little cable as possible :: The cheapest edge between two parts is always right.
+  sort points into $k$ groups by joining close ones first :: Build the tree and leave out its $k - 1$ longest edges.
+  find a round trip that is at most twice as long as the best one :: Walk around the tree and skip places already visited. It works when no detour is shorter than the direct way.
+  connect all points of a map at the lowest total cost :: Start anywhere and always add the closest point outside. LeetCode 1584. :: also manhattan-distance
+
+directed-mst
+  broadcast from one transmitter to all stations at the lowest cost, when links work in one direction only :: Take the cheapest link into every station, then resolve the circles.
+  find out which word in a sentence depends on which other :: Each word gets one head, and the best scores must form a tree. Some language parsers work like this.
+  work out who most likely passed a disease on to whom :: Everyone except the first case has exactly one source.
+  store many versions of a file as differences, using the least space :: Each version is stored as its difference from another one, starting from one in full. Differences can cost more one way than the other.
+
+tarjan-scc
+  find groups of web pages that can all reach one another :: A page starts a group when nothing below it leads further up.
+  find modules that depend on each other in circles :: Every group with more than one module is such a circle. :: also bfs-dfs
+  find the fewest people to tell a piece of news so that it reaches everybody :: Shrink each group to a point, and tell one person in each group that nobody else leads to.
+  turn any directed graph into one without circles, so that it can be processed in order :: Each group becomes a single vertex.
+
+biconnected-components
+  find the router whose failure would split the network :: Nothing below it has a way around it.
+  find cables that have no backup :: An edge that lies on no cycle is a bridge. LeetCode 1192.
+  check whether all streets of a town can become one-way with every place still reachable :: It works exactly when no street is a bridge.
+  find parts of a power grid that stay connected when any one line fails :: Remove the bridges; what stays together is such a part.
+
+eulerian-tour
+  draw a figure without lifting the pen or going over a line twice :: It works when at most two points have an odd number of lines.
+  put a pile of plane tickets into the order of the journey :: Every ticket is an edge and must be used once. LeetCode 332.
+  put a genome together from millions of overlapping fragments :: Each fragment is an edge between its beginning and its end, and the genome uses all of them.
+  plan a walk that uses every bridge of a city exactly once :: Euler's question about Königsberg, where the answer was no.
+
+chinese-postman
+  plan the shortest round for a letter carrier who must walk along every street :: Crossings with an odd number of streets are paired up, and the ways between them are walked twice.
+  plan the route of a snow plough back to its depot :: Every street once, and as few of them twice as possible.
+  inspect every pipe of a network with the least walking :: The pipes are the edges, and only the repeats can be saved.
+  draw a circuit diagram with a plotter and the shortest moves of the raised pen :: The lifts are the repeated ways between odd points.
+
+min-mean-cycle
+  find the route a ship should repeat forever to earn the most per day :: Look for the cycle with the best average, not the best sum.
+  find what limits the speed of a process that repeats itself :: The slowest circle of dependencies, measured per step, sets the pace.
+  find the circle of trades with the best average gain per trade :: With gains as negative weights, it is the cycle with the smallest mean.
+  choose which cycle to improve first when making a flow cheaper :: Always taking the one with the smallest mean needs only polynomially many steps.
+
+shortest-cycle
+  find the shortest round trip in a network without using a road twice :: Start a search at every place and see where two branches meet. LeetCode 2608.
+  find the smallest ring in a molecule :: The atoms are vertices and the bonds are edges.
+  check that a code's graph has no short loops, which would confuse its decoder :: The length of the shortest cycle is called the girth.
+  tell how far a network looks like a tree from any place in it :: Up to half of the girth there is only one way to everything.
+
+dinic
+  find out how much water, data or traffic a network can carry from one place to another :: Send as much as possible along all shortest ways at once, then look again. :: also push-relabel
+  find as many routes as possible between two places that share no road :: Give every road the capacity 1. :: also push-relabel min-cost-flow
+  find out whether a team can still win the league :: The remaining games must fit into what the other teams may still win. :: also push-relabel
+  choose projects with the most profit when some require others :: The cheapest cut separates what you do from what you leave. :: also push-relabel
+
+push-relabel
+  find the largest flow through a dense network with many pipes :: Flood it from the source and let the excess run downhill. :: also dinic
+  cut a person out of a photo along the best outline :: Pixels are vertices, and the cut runs where neighbours differ most. :: also dinic
+  compute a maximum flow with many processors at once :: Each vertex only looks at its neighbours, so many can push at the same time.
+  find the bottleneck between a dam and a city :: The pipes that are full on the edge of the flooded part are the smallest cut. :: also dinic
+
+gomory-hu
+  find the capacity between every two cities with few calculations :: $n - 1$ maximum flows are enough for all pairs.
+  find the pair of computers with the weakest connection between them :: The lightest edge of the tree says which, and how weak. :: also stoer-wagner
+  split a network into $k$ parts by cutting little :: Remove the $k - 1$ lightest edges of the tree. The result is at most twice the best.
+  group web pages that link to each other more than to the rest :: Cut the weak edges of the tree of minimum cuts.
+
+karger-min-cut
+  find the fewest cables whose failure would split a network :: Merge random neighbours until two groups are left. Repeat, and keep the best. :: also stoer-wagner gomory-hu
+  find a smallest cut with an algorithm of ten lines :: All it does is pick a random edge and merge.
+  show that a graph can't have more than $n(n - 1)/2$ smallest cuts :: Each survives the merging with a chance of at least $2/(n(n - 1))$, and the chances add up to at most 1.
+  list all the weakest places of a network, not just one :: Repeated often enough, every smallest cut turns up.
+
+stoer-wagner
+  find the weakest place of a network whose links have different strengths :: No source and no sink have to be named. :: also gomory-hu
+  split a program into two parts that call each other as little as possible :: The number of calls is the weight of an edge. :: also gomory-hu
+  find a separate round trip in a half-finished travelling salesman solution :: A cut lighter than 2 shows a group of cities that isn't joined to the rest properly. :: also gomory-hu
+  find out how much must fail before a power grid falls apart :: The weight of the lightest cut is the answer. :: also gomory-hu
+
+min-cost-flow
+  ship goods from factories to shops as cheaply as possible :: Send one unit after another along the cheapest way still open.
+  assign classes to teachers when each can take several :: A teacher's capacity is the number of classes. :: also b-matching hungarian
+  find two routes that share no road and are shortest together :: Send two units through roads of capacity 1.
+  plan production and storage over the year at the lowest cost :: Storing means sending goods to the next month. :: also simplex
+
+flows-with-lower-bounds
+  plan shifts with at least three and at most five nurses each :: The lower bounds are sent first, and what is missing is settled by one maximum flow.
+  operate every flight of a timetable with as few planes as possible :: Every flight carries exactly one plane, and the flow is made as small as possible.
+  round all numbers of a table so that rows and columns still add up :: Each entry may go down or up, so it has a lower and an upper bound.
+  give every question of a survey to between 50 and 80 people :: Both limits are on the edge from the question.
+
+hopcroft-karp
+  give as many applicants as possible a job they are qualified for :: Improve along many shortest alternating paths at once. :: also dinic push-relabel
+  cover a board with holes by as many dominoes as possible :: Black squares on one side, white ones on the other. :: also dinic push-relabel
+  find the fewest rows and columns that contain all marked squares of a table :: It equals the largest matching between rows and columns. That is König's theorem. :: also dinic push-relabel
+  match 100,000 riders with drivers nearby within a second :: About $\sqrt V$ rounds are enough.
+
+blossom
+  pair up as many people as possible when anyone may go with anyone they like :: Odd circles are the difficulty. Each is shrunk to a point. :: also micali-vazirani weighted-matching b-matching
+  find as many swaps as possible between patients with willing but unsuitable donors :: Two pairs are joined when each donor fits the other patient. :: also micali-vazirani weighted-matching b-matching
+  pair up chess players who haven't met yet, leaving out as few as possible :: Edges join players who may still meet. :: also micali-vazirani weighted-matching b-matching
+  let two pilots fly each plane when only some speak a common language :: The classic story behind matching in general graphs. :: also micali-vazirani weighted-matching b-matching
+
+micali-vazirani
+  pair up the most people among 100,000 when there are no two sides :: Many shortest improvements per round, so about $\sqrt V$ rounds. :: also blossom weighted-matching
+  join the triangles of a large surface mesh in pairs into four-sided pieces :: Neighbouring triangles are joined by an edge, and a largest matching pairs the most. :: also blossom weighted-matching
+  find the largest number of two-way swaps in a very large exchange :: The graph isn't bipartite, and it is too big for one improvement at a time. :: also blossom weighted-matching
+  find a largest matching in a general graph as fast as in a bipartite one :: Both take $O(E \sqrt V)$.
+
+weighted-matching
+  pair the players of the next round so that opponents are as equal as possible :: The weight of a pair is how well it fits. Pairing programs for chess tournaments do this.
+  correct errors in a quantum computer's surface code :: Error signals are paired up by the most likely chains between them.
+  find a round trip at most 1.5 times as long as the best :: Christofides' method pairs the odd places of a spanning tree at the lowest cost.
+  form teams of two so that the sum of how well they work together is largest :: Prices on people and odd groups prove that nothing is better.
+
+b-matching
+  give every paper three reviewers and every reviewer at most four papers :: Each person or paper has its own limit. :: also min-cost-flow flows-with-lower-bounds
+  let everybody have up to three partners in a project week, with the best total fit :: Copies of each person turn it into ordinary pairing.
+  connect each data point to its best few neighbours without making some of them hubs :: The limit holds for the popular ones too.
+  plan games between clubs when each club can play a certain number :: The club's number is its limit.
+
+tutte-matrix
+  find out whether everybody can be paired up, without saying who with whom :: One determinant with random numbers tells it. :: also blossom micali-vazirani weighted-matching
+  get the size of a largest matching from the rank of a matrix :: The rank is twice that size.
+  test for a perfect pairing with many processors at once :: Determinants can be computed in parallel, the search for paths hardly.
+  find out whether a board with holes can be covered completely by dominoes :: Neighbouring squares are joined, and the determinant isn't zero. :: also hopcroft-karp blossom micali-vazirani
+
+online-matching
+  show each visitor an ad at once, when every advertiser pays for a limited number :: Fix one random order of the advertisers in advance and take the first that fits.
+  give each guest a room on arrival, without knowing who comes later :: Any rule gets half of the best possible. A fixed random ranking gets 63%.
+  assign helpers to requests that can't wait :: What was assigned stays assigned, so the choice must be good on average.
+  decide on the spot who gets a donated organ among those it fits :: Decisions can't be taken back, which is what this problem is about.
+
+gale-shapley
+  assign young doctors to hospitals so that no two would rather have each other :: The matching programme for US hospitals runs a version of it. :: also stable-roommates
+  assign pupils to schools by their wishes and the schools' priorities :: Those who propose have no reason to lie. New York and Boston introduced it. :: also stable-roommates top-trading-cycles
+  assign users to servers when both sides have preferences :: Akamai balances its load with a version of it. :: also stable-roommates
+  match students with supervisors so that nobody has a reason to swap :: Proposals and rejections end in a stable result every time. :: also stable-roommates
+
+stable-roommates
+  put students into double rooms so that no two would rather move in together :: There is only one group, so a solution may not exist, and the algorithm says so.
+  form pairs for lab work from everybody's ranking of everybody else :: First proposals, then the circles that are left are resolved.
+  find partners for a file exchange when every computer ranks the others :: Each one wants the fastest partner it can get. :: also gale-shapley
+  prove that no peaceful arrangement of pairs exists :: Someone's list becomes empty.
+
+top-trading-cycles
+  swap dorm rooms so that nobody wants to trade again :: Everybody points at the owner of the best room left. Circles trade and leave.
+  find circles of patients and donors who can help each other :: A patient's donor gives to the next one in the circle.
+  let employees exchange holiday weeks without money :: Nobody ends up with something worse than what they brought.
+  assign school places when pupils may trade their priorities :: New Orleans used it in 2012.
+
+auction-algorithm
+  assign tasks to robots that decide for themselves :: Each bids for its best task at the current prices, so no central planner is needed.
+  solve a large assignment problem on many processors :: Bids can be made at the same time.
+  match the points of two shapes at the lowest total distance :: Points bid for points until everyone has one. :: also hungarian min-cost-flow
+  sell different items to people who each want one, with prices that make everyone content :: The prices at the end do exactly that. :: also hungarian
+
+hungarian
+  assign ten workers to ten jobs at the lowest total cost :: Prices on both sides show where to go on, and at the end that nothing is cheaper. :: also auction-algorithm min-cost-flow weighted-matching
+  recognise which object in one video frame is which in the next :: Assign them so that the total distance moved is smallest. The tracker SORT does this. :: also auction-algorithm min-cost-flow weighted-matching
+  compare a detector's boxes with the true ones while it is trained :: Each prediction gets the one true box that fits best. The model DETR is trained like this. :: also auction-algorithm min-cost-flow weighted-matching
+  send taxis to waiting passengers with the least driving in total :: One taxi per passenger, and the sum counts. :: also auction-algorithm min-cost-flow weighted-matching
+
+dilworth
+  serve all booked taxi rides with as few taxis as possible :: One taxi can do a chain of rides, each reachable after the one before.
+  find the largest number of tasks that could run at the same time :: None of them depends on another. It equals the fewest chains.
+  nest boxes into each other so that as few stacks as possible are left :: Every stack is a chain.
+  find the most people of whom nobody is both taller and heavier than another :: The largest set without comparable pairs. :: also patience-sorting
+
+two-sat
+  put every label on a map above or below its point so that none overlap :: Every conflict is a rule: not both this and that.
+  give each flight one of two possible slots without conflicts :: One yes-or-no choice per flight, two per rule.
+  seat guests at two tables when some pairs insist on and others refuse sitting together :: Each wish becomes two implications.
+  decide which of two layers each wire of a chip goes on :: Crossing wires must be on different layers.
+
+horn-sat
+  find out everything that follows from rules like "if A and B, then C" :: Start with the facts, and fire each rule when its last condition comes true.
+  find out which programs can be installed with what is there :: A package becomes possible when all it needs is there.
+  list the dishes you can cook, when some ingredients are dishes themselves :: Every recipe is a rule. LeetCode 2115. :: also bfs-dfs
+  find out how far an attacker could get from one stolen password :: "With access to X and the key of Y, Y is open" is a rule.
+
+partition-refinement
+  make a state machine as small as possible :: Split the states until those in a group can't be told apart.
+  find parts of a system that behave the same from outside :: Two states stay together until some step tells them apart.
+  sort vertices for recognising graphs that have no long empty circles :: Lexicographic breadth-first search splits the groups by each neighbourhood.
+  split every group by whether its members are in a given set, in time proportional to the set :: Members move to the front of their group, and nobody else is touched.
+
+pagerank
+  put the most important web pages first :: A page matters when pages that matter link to it. Google began with this.
+  find the most influential papers from who cites whom :: A citation from an important paper counts more.
+  suggest accounts to follow, starting from the ones you follow :: Let the surfer always jump back to your own accounts.
+  pick the key sentences of a text for a summary :: Sentences that resemble many others get a high rank. TextRank does this.
+
+matrix-tree
+  count the ways to connect $n$ places with $n - 1$ of the possible cables :: Write down degrees and neighbours in a matrix and take a determinant.
+  count the different mazes without loops on a 10 by 10 grid :: Each one is a spanning tree of the grid.
+  find the chance that a certain cable is in a randomly chosen network without loops :: Compare the counts with and without it. :: also wilson
+  compute the electrical resistance between two points of a network of equal resistors :: It is the ratio of two such counts.
+
+prufer-code
+  store a tree with $n$ numbered vertices as $n - 2$ numbers :: Remove the smallest leaf again and again, and note its neighbour.
+  draw a random numbered tree, each with the same chance :: Any $n - 2$ random numbers are a tree. :: also wilson
+  count the trees on $n$ numbered vertices :: Every row of $n - 2$ numbers is one tree, so $n^{n-2}$. :: also matrix-tree
+  count the trees in which vertex 1 has exactly three neighbours :: A vertex appears one time less often than it has neighbours.
+
+wilson
+  draw a maze that favours no pattern :: Walk at random until you hit the maze, and erase loops on the way.
+  pick a random spanning tree of a network, each equally likely :: Any road network will do, not only a complete one.
+  make random connected networks for tests :: Start with a fair random tree and add some edges. :: also prufer-code
+  estimate how important a link is by how often random trees use it :: The share of trees with the link is what a determinant would give exactly. :: also matrix-tree
+
+approximation-algorithms
+  choose few radio stations that together reach every state :: Always take the one that reaches the most states still missing.
+  keep as few tests as possible that still run every line of a program :: Greedily take the test that adds the most lines.
+  put cameras at crossings so that every corridor is watched :: Take both ends of a corridor nobody watches yet. That is at most twice the fewest.
+  hire a small team that has all the skills a project needs :: The best team is hard to find, a good one is not. LeetCode 1125 asks for the best.
+
+bron-kerbosch
+  find all groups of people in which everybody knows everybody :: Grow a group, and keep the people who could still join.
+  find the largest set of appointments that all fit together :: Join those that don't clash and look for the largest complete group.
+  find the largest part that two molecules have in common :: Pairs of matching atoms that fit together form a complete group.
+  find proteins that all interact with each other :: Such complete groups often do one job together.
+
+edge-colouring
+  plan a timetable in which no teacher and no class has two lessons at once :: A lesson is an edge, and a colour is a period.
+  give radio links their time slots so that no station has two at once :: Links that meet at a station need different colours.
+  plan file transfers between computers that can each do one at a time :: Transfers of the same colour run together.
+  plan the rounds of a tournament in which everyone meets everyone :: The games are the edges of a complete graph, and each colour is a round.
+
+line-graphs
+  plan routes in which turning left costs extra :: Make every road a vertex. Then a turn is an edge and can have a cost.
+  turn pairing people into choosing vertices that don't touch :: A matching in a graph is an independent set among its edges.
+  recognise whether a network could be the network of roads of another one :: Three neighbours that don't know each other rule it out.
+  colour edges with a program that can only colour vertices :: Edges that meet become neighbours.

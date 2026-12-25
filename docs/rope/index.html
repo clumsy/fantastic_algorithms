@@ -226,6 +226,14 @@ ropeRender();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Insert a word in the middle of a 100 MB text without moving the rest.</strong> Only a few nodes of a tree change. The editor Zed keeps its text this way.</li>
+<li><strong>Join two very long strings without copying them.</strong> A new root over the two is enough.</li>
+<li><strong>Keep every earlier version of a document for undo.</strong> New versions share all fragments that didn't change.</li>
+<li><strong>Cut ten pages out of a book and paste them elsewhere.</strong> Two splits and two joins, each in $O(\log n)$.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Every fork says how many letters lie to its left.</p>
 <details class="recall"><summary>The root has weight $11$. Where is character $15$?</summary>

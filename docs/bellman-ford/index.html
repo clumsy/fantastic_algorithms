@@ -270,6 +270,15 @@ bfRun(); bfArb();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find shortest paths when some edges have a negative cost.</strong> Try to improve along every edge, $V - 1$ times.</li>
+<li><strong>Find out whether changing money in a circle makes a profit.</strong> With $-\log$ of the rates as lengths, a profit is a negative cycle.</li>
+<li><strong>Find start times that satisfy rules like "B at least 3 days after A".</strong> Each rule is an edge. Shortest distances satisfy all of them, unless there is a negative cycle.</li>
+<li><strong>Find the cheapest flight with at most two stops.</strong> After $k$ rounds, the best ways with at most $k$ edges are known. LeetCode 787.</li>
+<li><strong>Let routers find the best way when each knows only its neighbours.</strong> Each passes on its own distances. The protocol RIP works like this.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Improve everything with every edge, $V - 1$ times. If it still gets better after that, you are going round in circles.</p>
 <details class="recall"><summary>Why are $V - 1$ rounds enough?</summary>

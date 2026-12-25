@@ -261,6 +261,14 @@ epRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Calculate what someone types into a calculator, like 3 + 4 * 2.</strong> Operators wait on a stack until a weaker one comes. LeetCode 227.</li>
+<li><strong>Write a small programming language.</strong> Each operator has a number for how strongly it binds.</li>
+<li><strong>Read the search query "cats and (dogs or birds)".</strong> "and" binds more strongly than "or", and brackets come first.</li>
+<li><strong>Turn a formula in a spreadsheet cell into something that can be computed.</strong> The result is a tree or a list in postfix order.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">An operator waits until it is sure that nothing stronger follows.</p>
 <details class="recall"><summary>In 8 - 3 - 2, why does the second minus send the first one out?</summary>

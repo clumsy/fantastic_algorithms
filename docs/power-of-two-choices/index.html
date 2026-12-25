@@ -148,6 +148,14 @@ ptRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Spread requests over 1,000 servers without asking all of them how busy they are.</strong> Ask two at random and take the less busy one. Envoy's and nginx's load balancers offer exactly this.</li>
+<li><strong>Keep the longest chain in a hash table short.</strong> Put each key into the shorter of two lists. The longest then grows like $\log \log n$.</li>
+<li><strong>Place blocks on disks so that none fills up much earlier than the others.</strong> Two random candidates per block are almost as good as knowing them all.</li>
+<li><strong>Choose a checkout queue by looking at only two of them.</strong> The second look brings nearly the whole gain; a third adds little.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">One look can be unlucky. Two looks have to be unlucky together.</p>
 <details class="recall"><summary>A tenth of the bins are crowded. How often does a ball land in a crowded one, with one choice and with two?</summary>

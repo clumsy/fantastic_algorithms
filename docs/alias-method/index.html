@@ -260,6 +260,14 @@ draw(100000);
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Draw loot from a table of drop rates, millions of times.</strong> One die picks a column and one coin picks the outcome, however long the table is.</li>
+<li><strong>Roll a loaded die with 1,000 faces in constant time.</strong> Setting up takes $O(n)$ once. After that a roll costs the same as with a fair die.</li>
+<li><strong>Take the next step of a random walk on a graph whose edges have fixed weights.</strong> The reference code of node2vec builds such a table for every edge.</li>
+<li><strong>Send each request to a random server, in proportion to capacities that rarely change.</strong> A table of the capacities answers in $O(1)$ and is rebuilt when one of them changes. LeetCode 528 asks for the same kind of draw.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Level the bars into columns of two outcomes each. Then a die picks the column and a coin picks the outcome.</p>
 <details class="recall"><summary>Why can't the construction run out of large bars while a small one is left?</summary>

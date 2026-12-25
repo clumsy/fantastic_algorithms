@@ -161,6 +161,8 @@
         line.appendChild(label);
         line.appendChild(document.createTextNode(' · '));
         line.appendChild(link('../review.html', 'Daily review →'));
+        line.appendChild(document.createTextNode(' · '));
+        line.appendChild(link('../quiz.html', 'Quiz →'));
         last.insertAdjacentElement('afterend', line);
         var show = function () { box.checked = has(load().known, slug); };
         show();

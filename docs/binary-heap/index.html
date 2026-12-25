@@ -327,6 +327,15 @@ bhHeapify();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Always work on the most urgent task next, while new ones arrive.</strong> The most urgent is at the root. Adding and removing take $O(\log n)$.</li>
+<li><strong>Keep the 100 largest numbers of a stream.</strong> A min-heap of 100 has the one to beat at its root. LeetCode 703.</li>
+<li><strong>Merge 20 sorted files into one.</strong> Keep the first line of each in the heap and take the smallest. LeetCode 23.</li>
+<li><strong>Show the median of numbers as they come in, exactly.</strong> One heap for the lower half, one for the upper. The median is at their roots. LeetCode 295.</li>
+<li><strong>Sort in place, never slower than $n \log n$.</strong> Build a max-heap and move its root to the end, again and again.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Every parent beats its children. New ones climb up from the end, and the last one sinks down from the top.</p>
 <details class="recall"><summary>Where can the second smallest item be?</summary>

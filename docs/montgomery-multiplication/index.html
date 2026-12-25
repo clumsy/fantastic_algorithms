@@ -267,6 +267,14 @@ mmRun(); mmTime();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Speed up thousands of multiplications modulo the same large number.</strong> Dividing by a power of two is only a shift.</li>
+<li><strong>Write RSA or elliptic curves so that the time reveals nothing.</strong> No division, whose time would depend on the numbers.</li>
+<li><strong>Compute remainders on hardware that has no division.</strong> Multiply and shift instead.</li>
+<li><strong>Test large numbers for primality faster.</strong> The test is one long chain of such multiplications.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Add multiples of $n$ until the low digits are zero, then strike them out.</p>
 <details class="recall"><summary>Why are you allowed to add multiples of $n$?</summary>

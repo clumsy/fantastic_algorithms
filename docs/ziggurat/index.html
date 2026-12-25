@@ -186,6 +186,14 @@ zgRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Generate the millions of normal random numbers that a simulation needs.</strong> Almost always one random number, one table lookup and one comparison. NumPy draws its normal numbers this way.</li>
+<li><strong>Add realistic noise to a picture without slowing the program down.</strong> Bell-shaped noise costs hardly more than uniform noise.</li>
+<li><strong>Give the weights of a neural network their random starting values.</strong> They are usually drawn from a bell curve, and there may be billions.</li>
+<li><strong>Draw from any density that only falls, much faster than by inverting its integral.</strong> Cover it with layers of equal area; only the edges need the exact formula.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Pick a random layer and a random spot in it. Nearly always it is safely under the curve.</p>
 <details class="recall"><summary>Why do all the layers have the same area?</summary>

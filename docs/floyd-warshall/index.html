@@ -241,6 +241,14 @@ fwRun(); fwPick(0, 3);
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Make a table of the distances between all pairs of 300 towns.</strong> Allow one more town in between at a time. Three short loops do it.</li>
+<li><strong>Find out for all pairs of tasks whether one depends on the other, directly or not.</strong> The same loops with "or" and "and" instead of minimum and plus.</li>
+<li><strong>Find for every pair of cities the route that lets the tallest truck through.</strong> Take the lowest bridge along a route and the best over all routes.</li>
+<li><strong>Find the city with the fewest others within 100 km by road.</strong> Make the table of all distances, then count in each row. LeetCode 1334.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">One city after another: is it shorter through this one? The stop is the outermost loop.</p>
 <details class="recall"><summary>The best way goes through Berlin and Cologne. How is it found, when only one stop is tried at a time?</summary>

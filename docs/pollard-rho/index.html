@@ -194,6 +194,14 @@ prRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Split a 60-bit number into its prime factors.</strong> The steps grow with the root of the smallest factor.</li>
+<li><strong>Find a small factor of a huge number.</strong> A walk modulo that factor soon runs in a circle.</li>
+<li><strong>Check how weak a short RSA key is.</strong> Factor it.</li>
+<li><strong>Count the divisors of a very large number.</strong> Factor first, then multiply the exponents plus one.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">A walk modulo $n$ is secretly a walk modulo $p$. It repeats there first, and the gcd notices.</p>
 <details class="recall"><summary>Why does the walk repeat modulo $p$ long before it repeats modulo $n$?</summary>

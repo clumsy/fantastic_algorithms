@@ -176,6 +176,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Bring a million arrows to length 1 per frame on old hardware.</strong> One subtraction gives a good first guess. Quake III did this.</li>
+<li><strong>Get a rough logarithm of a number for free.</strong> The bits of a float are nearly its logarithm.</li>
+<li><strong>Find a good starting value for Newton's method.</strong> Shift the exponent by hand.</li>
+<li><strong>Divide by a length without a division or a root.</strong> One step of refinement is enough for light and shadow.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">A float's bits are roughly its logarithm. Halve it, negate it, fix the offset, and polish once.</p>
 <details class="recall"><summary>What does halving an integer have to do with a square root?</summary>

@@ -262,6 +262,14 @@ mqRandom(); mqGrowth();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Find the maximum of every window of $k$ values.</strong> A value that is older and smaller will never be the maximum again, so drop it. LeetCode 239.</li>
+<li><strong>Show the highest price of the last 30 days, every day.</strong> The largest is always at the front of the queue.</li>
+<li><strong>Find the best way to jump along a row when each jump may cover up to $k$ fields.</strong> The best of the last $k$ results is needed at every step. LeetCode 1696.</li>
+<li><strong>Find the shortest stretch with a sum of at least $k$ when there are negative numbers.</strong> Keep the starting totals increasing and take from both ends. LeetCode 862.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Whoever is older and no better can go. The head of the queue is the maximum.</p>
 <details class="recall"><summary>Why can the $3$ be forgotten as soon as the $6$ arrives?</summary>

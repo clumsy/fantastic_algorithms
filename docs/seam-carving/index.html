@@ -179,6 +179,14 @@ scRun();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Make a photo narrower without squeezing the people in it.</strong> Take out the path of pixels with the least detail.</li>
+<li><strong>Fit a picture to a phone and a wide screen.</strong> Remove or repeat quiet paths.</li>
+<li><strong>Remove an object from a photo.</strong> Give its pixels a negative weight so that every path goes through it.</li>
+<li><strong>Find the cheapest way from top to bottom of a grid, one step at a time.</strong> The cheapest way to each cell comes from one of three above. LeetCode 931.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Take one pixel from every row, all in one connected line, where the least is going on.</p>
 <details class="recall"><summary>Why may the line move by at most one pixel per row?</summary>

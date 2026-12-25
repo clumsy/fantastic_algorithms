@@ -191,6 +191,14 @@ lpFloor(); lpPick();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Count the whole-number points under a line up to $10^{18}$.</strong> The two axes swap roles as in Euclid's algorithm.</li>
+<li><strong>Add up $\lfloor (an + b)/m \rfloor$ for huge ranges.</strong> That sum counts exactly these points.</li>
+<li><strong>Count the grid points in an enlarged polygon.</strong> The number is a polynomial in the scale.</li>
+<li><strong>Count how often a value modulo $m$ falls into a range, over a billion steps.</strong> Write it as a difference of two such sums.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Take out the whole steps, turn the picture on its side, and repeat. That is Euclid's algorithm.</p>
 <details class="recall"><summary>Why does it help to count by rows once the line is shallow?</summary>

@@ -217,6 +217,14 @@ run();
 </script>
 <br />
 
+<h3 id="where-to-use">Where to Use It</h3>
+<ul class="uses">
+<li><strong>Give a million fixed words the numbers 0 to 999,999, without gaps or repeats.</strong> About three bits per word are enough, because collisions are resolved level by level.</li>
+<li><strong>Look up the reserved words of a programming language with a single comparison.</strong> The tool gperf generates such a function for compilers.</li>
+<li><strong>Keep the values of a fixed dictionary in a plain array without empty slots.</strong> The function gives each key its own position.</li>
+<li><strong>Count the short subsequences of a genome in one flat array.</strong> They are known after a first pass, and then each gets a slot of its own.</li>
+</ul>
+
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Land alone and you stay. Your number is how many settled seats come before yours.</p>
 <details class="recall"><summary>Two keys hit the same position. Why do both move on, and not just one of them?</summary>

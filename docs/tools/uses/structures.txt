@@ -1,0 +1,187 @@
+treap
+  keep a sorted set that can be cut in two at any key and joined again :: Split and merge are its two basic operations, in $O(\log n)$ each. :: also splay-tree
+  move or reverse a block in the middle of a long sequence :: Use positions as keys: cut the block out, mark it as reversed, join it again. :: also splay-tree
+  find the $k$-th smallest value of a set that keeps changing :: Every node also knows how many are below it. :: also avl-tree splay-tree skip-list
+  write a balanced search tree from memory in a few lines :: Random priorities do the balancing, so there are no cases to get wrong. :: also skip-list
+
+van-emde-boas
+  find the next larger number in a set of 32-bit integers in about five steps :: Halve the number of bits each time: 32, 16, 8, 4, 2.
+  keep a priority queue of small whole numbers faster than with comparisons :: The smallest is stored at the top, and the next one is found in $O(\log \log U)$.
+  find the address range that contains a given IP address :: Look for the largest range start that isn't above it. :: also binary-search
+  find the next free slot after a given time, when times are small whole numbers :: "What comes next?" is exactly the question this tree is fast at. :: also avl-tree treap skip-list
+
+fenwick-tree
+  keep running totals up to date while single values change :: Both reading and changing touch only $\log n$ cells. LeetCode 307. :: also segment-tree
+  count for every number how many smaller ones come after it :: Go from the right and count what has already been seen. LeetCode 315. :: also counting-inversions
+  find the symbol that belongs to a cumulative frequency, while the frequencies change :: Walking down the powers of two finds it in $O(\log n)$. Adaptive arithmetic coders need this for every symbol. :: also segment-tree
+  tell a player how many others have a higher score, while scores keep changing :: Count players per score and ask for the total above. :: also avl-tree treap skip-list
+
+wavelet-tree
+  find the median of any stretch of an array without sorting it :: At each level, count how many values in the stretch go left, and follow the right side.
+  count how many values between 10 and 20 lie at positions 1,000 to 5,000 :: Two counting questions, one for each limit. :: also mo-algorithm
+  look up patterns in a compressed genome :: The search needs "how often does this letter occur before position $i$?", and that is what each level answers. :: also burrows-wheeler
+  find the $k$-th smallest value in many ranges of a fixed array :: One walk down the levels per question, in $O(\log \sigma)$. :: also mo-algorithm
+
+rope
+  insert a word in the middle of a 100 MB text without moving the rest :: Only a few nodes of a tree change. The editor Zed keeps its text this way. :: also treap splay-tree
+  join two very long strings without copying them :: A new root over the two is enough. :: also treap splay-tree
+  keep every earlier version of a document for undo :: New versions share all fragments that didn't change. :: also treap
+  cut ten pages out of a book and paste them elsewhere :: Two splits and two joins, each in $O(\log n)$. :: also treap splay-tree
+
+skew-heap
+  merge two priority queues into one, quickly :: Merging is its basic operation. Inserting and removing are merges too.
+  hand over all waiting jobs of a server that shuts down to another one :: Merging the two queues takes $O(\log n)$ amortised instead of one insertion per job.
+  collect the incoming edges of vertices that are being merged, and always take the cheapest :: The fast version of the cheapest directed spanning tree needs such queues.
+  write a priority queue in a dozen lines, without an array :: Merge, then swap the children. There is no balance to keep track of.
+
+splay-tree
+  keep keys that were just used near the top of a search tree, without storing anything extra :: Each access moves its key to the root, so popular keys stay close.
+  look up addresses when the same few regions are asked for again and again :: A small working set stays near the root, so its lookups are short. :: also avl-tree treap skip-list
+  reverse a stretch of a sequence, then cut and join pieces :: Bring both ends to the top, and the stretch is a single subtree. :: also treap
+  search a dictionary almost as fast as the best fixed tree, without knowing the frequencies :: Over time the tree adapts to them by itself.
+
+link-cut-tree
+  find the largest edge on the way between two vertices while edges come and go :: Every path can be brought into one splay tree and asked as a whole.
+  keep a minimum spanning tree up to date while edges are added :: A new edge replaces the heaviest one on the cycle it closes.
+  tell whether two computers are connected when cables are pulled and plugged, with never a loop :: Find the root of both and compare.
+  push flow along long paths without walking through each vertex every time :: Sleator and Tarjan invented it to speed up maximum flow.
+
+skip-list
+  keep a leaderboard sorted, and ask who is at rank 500 :: Express lanes that count what they skip lead straight there. Redis builds its sorted sets on this. :: also treap avl-tree splay-tree
+  let many threads insert into one sorted map at the same time :: An insertion changes only a few neighbouring links. Java's ConcurrentSkipListMap relies on that.
+  collect new writes of a database in key order before they go to disk :: LevelDB and RocksDB do this in memory. :: also treap avl-tree splay-tree
+  list all events between two times while new ones arrive :: Find the first, then follow the bottom list. :: also treap avl-tree splay-tree
+
+union-find
+  tell whether two computers are connected while cables are added :: Each group has a representative. Compare the two. :: also link-cut-tree
+  count the islands on a map as land rises from the sea piece by piece :: Every new piece merges with its neighbours. LeetCode 305.
+  merge customer accounts that share an e-mail address :: Accounts with a common address go into one group. LeetCode 721. :: also bfs-dfs
+  work out which variables of a program must have the same type :: Every use that ties two together merges their groups. Type checkers call it unification.
+  decide whether a new edge would close a loop :: It does exactly when both ends are already in the same group. :: also link-cut-tree
+
+segment-tree
+  raise all values in a range and ask for the smallest in another, again and again :: Whole blocks get a note that is passed on only when needed.
+  find the largest value in any stretch of an array while values change :: Every stretch is made of at most $2 \log n$ stored blocks.
+  find out how many bookings overlap at the busiest moment, after every new booking :: Add 1 to a range, then ask for the maximum. LeetCode 732.
+  set all lights in a range to on, and count how many are on :: The note says "all on", and a block's count is its length.
+
+interval-tree
+  list all meetings that are going on at 3 pm :: Walk down one path and stop in each list as soon as an interval is too far. :: also segment-tree
+  find the genes that overlap a stretch of DNA :: Each gene is an interval, and only those that match are visited. :: also segment-tree
+  find every programme that is on air at a given minute :: The answer takes $O(\log n + k)$ for $k$ programmes.
+  find out which clips of a film are visible at the current moment :: Every clip is an interval on the timeline.
+
+kd-tree
+  find the restaurant closest to you :: Search your own box first, then only boxes that could hold something closer. :: also delaunay
+  replace each colour of a photo by the closest one in a palette :: Colours are points in three dimensions.
+  find the neighbours of every point in a laser scan :: Millions of points in three dimensions is where it shines.
+  list all points inside a rectangle on a map :: Whole subtrees lie inside or outside, and are taken or skipped at once.
+
+bk-tree
+  suggest words that are at most two letters away from a typo :: The triangle inequality rules out most branches. :: also myers-bit-parallel bitap
+  find pictures whose fingerprints differ in at most ten bits :: The number of different bits is a distance too, so the same tree works.
+  find customer names that are almost the same :: Ask for all names within a small edit distance. :: also myers-bit-parallel bitap
+  look up a part number that was read with one wrong digit :: The tree works for any whole-number distance, not just for words. :: also myers-bit-parallel bitap
+
+binary-heap
+  always work on the most urgent task next, while new ones arrive :: The most urgent is at the root. Adding and removing take $O(\log n)$. :: also skew-heap
+  keep the 100 largest numbers of a stream :: A min-heap of 100 has the one to beat at its root. LeetCode 703. :: also skew-heap
+  merge 20 sorted files into one :: Keep the first line of each in the heap and take the smallest. LeetCode 23. :: also skew-heap
+  show the median of numbers as they come in, exactly :: One heap for the lower half, one for the upper. The median is at their roots. LeetCode 295. :: also avl-tree treap skip-list
+  sort in place, never slower than $n \log n$ :: Build a max-heap and move its root to the end, again and again.
+
+avl-tree
+  keep a sorted dictionary in which no operation is ever slow :: The height stays below $1.44 \log_2 n$ whatever is inserted.
+  check whether a new appointment overlaps an existing one :: Look at the ones just before and just after it. LeetCode 729. :: also treap skip-list splay-tree segment-tree
+  keep an index in memory that is read far more often than it is changed :: Its strict balance costs a little on writes and saves on every read. :: also treap skip-list splay-tree
+  find the first departure after 9:15 in a timetable that keeps changing :: The next larger key is found on the way down. :: also treap skip-list splay-tree van-emde-boas
+
+morris-traversal
+  walk through a binary tree in order with no stack and no recursion :: Empty links lead back up for a while and are removed afterwards.
+  repair a search tree in which two values were swapped, in constant memory :: In order, exactly two values are out of place. LeetCode 99.
+  check whether a tree is a valid search tree without risking a stack overflow :: Walk it in order and compare each value with the one before. LeetCode 98.
+  list the contents of a very deep tree on a device with little memory :: It needs two pointers, however deep the tree is.
+
+predictive-text
+  suggest the rest of a word while someone types :: Every node of the trie knows its most likely completion, so the answer is there at once.
+  turn the phone keys 4663 into "good" or "home" :: Follow all letters of each key at the same time.
+  complete a search with what most people ask for :: Store the best completions at each node instead of searching below it.
+  suggest three products after every letter typed into a shop's search box :: One step down the trie per letter. LeetCode 1268.
+
+amortised-analysis
+  prove that adding to a growing array takes constant time on average :: Every cheap step pays a little in advance for the next copy.
+  decide when a dynamic array should give memory back :: At a quarter full, not at half. At half, it could grow and shrink again and again.
+  show that a queue made of two stacks is fast :: Each item moves from one stack to the other only once. LeetCode 232.
+  promise a bound for a long run of operations when single ones can be slow :: Save up a potential in good steps and spend it in bad ones.
+
+mo-algorithm
+  count the different values in many ranges of an array that doesn't change :: Sort the questions so that one window slides from each to the next. :: also fenwick-tree
+  find the most frequent value in each of many ranges :: Keep a count per value while the window grows and shrinks.
+  answer range questions about sums and updates with nothing but blocks of $\sqrt n$ :: Each block has a summary, and only the two at the ends are read one by one.
+  answer range questions when all you can do is add or remove one element :: The order of the questions keeps the total number of steps near $n \sqrt q$.
+
+offline-dynamic-connectivity
+  find out from a log which servers could reach each other while links failed and came back :: Every link lives on a few stretches of time, and unions are undone on the way back.
+  count the separate groups after each friendship that was made or ended, once all are known :: Each step merges, counts and undoes.
+  tell whether a graph stays two-colourable while edges come and go, with all changes known in advance :: Store with each vertex on which side of its group it is.
+  undo the last merges of a structure of groups :: Keep a stack of changes, and don't shorten paths.
+
+virtual-tree
+  answer thousands of questions about a handful of vertices each, in a tree with a million :: Keep only those vertices and where their ways meet, at most $2k - 1$.
+  add up the distances between all vertices of the same colour, for every colour :: Build one small tree per colour. All of them together have $O(n)$ vertices. :: also centroid-decomposition
+  draw the family tree of 20 chosen species out of millions :: Keep the chosen ones and the places where their lines split.
+  find the cheapest roads to close so that certain towns are cut off from the capital, for many sets of towns :: A small calculation on the compressed tree answers each question.
+
+lowest-common-ancestor
+  find the closest boss that two employees have in common :: Lift both to the same level, then jump up together. :: also heavy-light link-cut-tree
+  find the distance between two places in a tree :: Add the depths of both and take away twice the depth of the point where the ways meet. :: also heavy-light link-cut-tree
+  find the point where two species split in an evolutionary tree :: It is the deepest ancestor they share. :: also heavy-light link-cut-tree
+  tell in one step whether one folder lies inside another :: The meeting point of the two is then the outer folder itself. :: also heavy-light link-cut-tree
+
+heavy-light
+  find the highest toll on the way between two towns in a road network without loops, while tolls change :: Every way consists of $O(\log n)$ stretches of an array. :: also link-cut-tree
+  add 5 to every vertex on the way between two vertices of a tree :: Update the same few stretches in a segment tree. :: also link-cut-tree
+  change values along paths and in whole subtrees of the same tree :: The chains are laid out so that a subtree is one stretch too.
+  add up the lengths along any path of a tree while single edges change :: The stretches of each chain are summed in a segment tree. :: also link-cut-tree
+
+centroid-decomposition
+  count the pairs of towns that are exactly $k$ apart in a tree :: Every way goes through one centre. Count those through it, then go on in the pieces.
+  find the nearest charging station in a road network without loops, while stations open :: Each vertex looks only at its $\log n$ centres.
+  count the ways in a tree that are at most 10 km long :: At each centre, sort the distances and count pairs.
+  split a tree again and again so that every piece is at most half as big :: Remove the vertex that leaves no piece larger than half.
+
+prefix-sums
+  get the sum of any stretch of an array at once :: Subtract two running totals. LeetCode 303. :: also fenwick-tree segment-tree
+  count the stretches of an array that add up to $k$ :: Remember how often each running total has occurred. LeetCode 560.
+  get the average brightness of any rectangle in a picture :: Four corners of a table of sums are enough. Fast face detection was built on this.
+  add passengers to many stretches of a bus route, then read how full it is at every stop :: Add at the start, subtract after the end, and sum up once. LeetCode 1094. :: also segment-tree fenwick-tree
+
+sliding-window
+  find the longest stretch of text without a repeated character :: Move the right end on, and the left end only when something repeats. LeetCode 3.
+  find the longest stretch of trees with at most two kinds of fruit :: Shrink from the left as soon as a third kind appears. LeetCode 904.
+  count the stretches with exactly $k$ different values :: Those with at most $k$, minus those with at most $k - 1$. LeetCode 992.
+  find the shortest passage that contains all the words you search for :: Grow until all are there, then shrink while they still are. LeetCode 76.
+
+monotonic-queue
+  find the maximum of every window of $k$ values :: A value that is older and smaller will never be the maximum again, so drop it. LeetCode 239. :: also segment-tree
+  show the highest price of the last 30 days, every day :: The largest is always at the front of the queue. :: also segment-tree
+  find the best way to jump along a row when each jump may cover up to $k$ fields :: The best of the last $k$ results is needed at every step. LeetCode 1696. :: also segment-tree
+  find the shortest stretch with a sum of at least $k$ when there are negative numbers :: Keep the starting totals increasing and take from both ends. LeetCode 862.
+
+largest-rectangle
+  find the largest rectangle that fits under a bar chart :: A bar that gets blocked by a lower one knows both of its limits. LeetCode 84.
+  find for every day how long you must wait for a warmer one :: Days still waiting sit on a stack, and a warm day answers all colder ones. LeetCode 739.
+  find the largest poster that fits on the front of a row of houses :: The houses are the bars.
+  find for each value the nearest smaller one to its left :: It is what is left on the stack when the value arrives.
+
+histogram-method
+  find the largest rectangle of ones in a table of zeros and ones :: Treat each row as the ground of a bar chart. LeetCode 85. :: also largest-rectangle
+  find the largest square of free cells on a floor plan :: Each cell knows the largest square that ends there. LeetCode 221.
+  count all rectangles that contain only ones :: For each cell, count those that have it as their lower right corner. LeetCode 1504.
+  cut the largest flawless pane from a sheet of glass with marked flaws :: The flaws are zeros. :: also largest-rectangle
+
+counting-inversions
+  measure how much two rankings of the same films differ :: Count the pairs they order differently. Kendall's tau is built on that number. :: also fenwick-tree
+  count how many swaps of neighbours it takes to sort a list :: Exactly one for every pair in the wrong order. :: also fenwick-tree
+  find people whose taste is close to yours from ranked lists :: The fewer pairs you order differently, the closer you are. :: also fenwick-tree
+  count the pairs in which an earlier value is more than twice a later one :: Count while merging two sorted halves. LeetCode 493. :: also fenwick-tree
