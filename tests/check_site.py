@@ -81,6 +81,22 @@ for slug in listed:
         if live:
             problems.append(f"{slug}, {name}: the label {unescape(live.group(1))!r} is text, not an outline (see tools/mathlabel.py)")
 
+# every page tells search engines and link previews what it is about, in its own words, and is in the sitemap
+site, described = "https://clumsy.github.io/fantastic_algorithms/", {}
+for page in [f"{s}/index.html" for s in listed] + sorted(f for f in os.listdir(DOCS) if f.endswith(".html")):
+    s = open(os.path.join(DOCS, page)).read()
+    text, at = re.findall(r'<meta name="description" content="([^"]*)"', s), site + page.removesuffix("index.html")
+    if len(text) != 1 or not 40 <= len(unescape(text[0])) <= 201 or re.search(r"[\\\\$]", text[0]):
+        problems.append(f"{page}: needs one description of 40 to 200 plain characters (run tools/meta.py)")
+    elif described.setdefault(text[0], at) != at:
+        problems.append(f"{page}: has the same description as {described[text[0]]}")
+    if s.count(f'<link rel="canonical" href="{at}"/>') != 1:
+        problems.append(f"{page}: its canonical address is missing or wrong")
+    described.setdefault(at, at)
+sitemap = re.findall(r"<loc>([^<]+)</loc>", open(os.path.join(DOCS, "sitemap.xml")).read()) if os.path.exists(os.path.join(DOCS, "sitemap.xml")) else []
+if len(sitemap) != len(set(sitemap)) or set(sitemap) != {a for a in described.values()}:
+    problems.append("sitemap.xml does not list every page once (run tools/meta.py)")
+
 for p in problems:
     print("FAIL", p)
 print(f"{len(listed)} posts checked, {len(problems)} problem(s)")

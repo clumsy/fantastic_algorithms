@@ -49,7 +49,9 @@ edge implied by a longer path. The questions of `docs/find.html` come from
 It" list of every post and the questions of the quiz (`docs/quiz.html`) come from
 `docs/tools/uses/*.txt`, whose format `uses.py` explains;
 `docs/progress.js` remembers in the browser what was read and picks what to
-ask and to suggest. Edit those sources, not
+ask and to suggest. `docs/tools/meta.py`
+gives every page its description for search engines and link previews, the posts'
+from `posts.py`, and writes `docs/sitemap.xml`. Edit those sources, not
 the generated HTML: CI regenerates the posts and fails if they differ
 from the committed ones.
 
