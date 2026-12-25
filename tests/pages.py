@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the pages around the posts in headless Chrome, as one reader would use them: the index suggests a post, reading
-it is noticed, the daily review asks its questions and brings them back, the reading paths show what is known and what
-comes next, the quiz asks and judges in both of its ways, and the questions of find.html lead to a post. The site is served on a free port of 127.0.0.1 meanwhile.
+it is noticed, the daily review asks its questions and brings them back, the reading paths show the way to a post and
+what is known, the quiz asks and judges in both of its ways, and the questions of find.html lead to a post. The site is served on a free port of 127.0.0.1 meanwhile.
 The logic itself (spacing, order, suggestions) is tested by tests/progress.js.
 Usage: python3 tests/pages.py      CHROME=/path/to/chrome to override
 """
@@ -88,16 +88,45 @@ const button = label => $$('button').find(b => b.textContent === label);
     // ---- the reading paths
     localStorage.clear();
     await open('reading-paths.html');
-    check(/Most paths begin with/.test(text('#my-map')) && $$('.tick').length + $$('.reading-alone input').length === w.POSTS.order.length, 'every post on the reading paths has a box');
-    const tick = title => $$('.tick').find(t => t.getAttribute('aria-label') === 'I know ' + title);
+    const B = w.POSTS.before, alone = w.POSTS.order.find(s => !B[s] && !Object.values(B).some(l => l.includes(s)));
+    const nodes = sel => $$(sel).map(n => n.dataset.post).sort().join();
+    check(/Most paths begin with/.test(text('#my-map')) && text('.one-path h3') === 'A* Search' && nodes('.one-path .node') === 'a-star,bfs-dfs,binary-heap,dijkstra', 'the reading paths begin with an example, the way to one post');
+    check($$('.reading-list input').length === w.POSTS.order.length && !$('.whole-map').open && $$('.whole-map .tick').length === $$('.whole-map .node').length, 'every post has a box in the lists, and the whole map is folded away');
+    const tick = title => $$('.one-path .tick').find(t => t.getAttribute('aria-label') === 'I know ' + title);
     tick("Dijkstra's Algorithm").dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-    check($$('.node.known').map(n => n.id).sort().join() === 'bfs-dfs,binary-heap,dijkstra' && tick("Dijkstra's Algorithm").getAttribute('aria-checked') === 'true', 'ticking a post also ticks what it builds on');
-    check($$('.node.ready').some(n => n.id === 'a-star') && !$$('.node.ready').some(n => n.id === 'minimum-spanning-tree'), 'what is ready stands out, what needs more does not');
+    check(nodes('.one-path .node.known') === 'bfs-dfs,binary-heap,dijkstra' && nodes('.whole-map .node.known') === nodes('.one-path .node.known') && tick("Dijkstra's Algorithm").getAttribute('aria-checked') === 'true', 'ticking a post also ticks what it builds on, in the lists and on the map too');
+    check(nodes('.one-path .node.ready') === 'a-star' && !nodes('.whole-map .node.ready').split(',').includes('minimum-spanning-tree'), 'what is ready stands out, what needs more does not');
     button('Undo').click();
-    check($$('.node.known, .node.ready').length === 0, 'and it can be undone');
+    check($$('.node.known, .node.ready, .reading-list .known').length === 0, 'and it can be undone');
     tick('A* Search').dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-    $('.reading-alone input').click();
-    check($$('.node.known').length === 4 && $('.reading-alone li').classList.contains('known') && Object.keys(saved().known).length === 5, 'with the keyboard, and for posts that stand alone');
+    $$('.reading-list li').find(l => l.querySelector('a').getAttribute('href') === '#' + alone).querySelector('input').click();
+    check($$('.reading-list li.known').length === 5 && $('.one-path .progress-line input').checked && Object.keys(saved().known).length === 5, 'with the keyboard, and for posts that stand alone');
+    const search = $('#path input');
+    search.focus(); search.value = 'rsa'; search.dispatchEvent(new w.Event('input'));
+    search.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await wait(80);
+    check(w.location.hash === '#rsa' && text('.one-path h3') === 'RSA' && $$('.one-path .node').length === w.Progress.ancestors('rsa', B).length + 1 && d.activeElement === $('.one-path h3') && !search.value, 'typing a name chooses a post');
+    const at = s => $('.one-path .node[data-post="' + s + '"]').closest('a');
+    at('miller-rabin').dispatchEvent(new w.MouseEvent('mouseenter'));
+    check(nodes('.one-path .node.near') === w.Progress.ancestors('miller-rabin', B).concat('rsa').sort().join(), 'hovering over a post highlights everything to read before it');
+    at('miller-rabin').dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await wait(80);
+    check(text('.one-path h3') === 'Miller-Rabin Primality Test' && at('miller-rabin').getAttribute('href') === 'miller-rabin/index.html', 'a click on it shows the way to it, and there it leads to the post');
+    w.history.back(); await wait(80);
+    check(text('.one-path h3') === 'RSA', 'and the back button returns');
+    const tight = [];
+    for (const width of ['1300px', '360px']) {       // real letters in a real browser: every tenth path
+        f.style.width = width; await wait(80);
+        const all = w.POSTS.order.filter(s => B[s]).filter((_, i) => i % 10 === 0).concat('gsw-homomorphic');
+        for (const s of all) {
+            w.location.hash = s; await wait(30);
+            const map = $('.one-path .reading-map'), box = $('.one-path').getBoundingClientRect(), at = map.getBoundingClientRect();
+            if (map.scrollWidth > map.clientWidth || at.left < box.left - 1 || at.right > box.right + 1) tight.push(s + ' is wider than ' + width);
+            $$('.one-path .node').forEach(n => { if (n.querySelector('text').getBBox().width > n.querySelector('rect').getBBox().width - 4) tight.push(s + ': ' + n.dataset.post + ' at ' + width); });
+        }
+    }
+    f.style.width = '1300px';
+    check(!tight.length, 'the drawings and their titles fit, on a phone too ' + tight.slice(0, 4).join('; '));
+    await open('a-star/index.html');
+    check($('.reading-order a[href$="reading-paths.html#a-star"]'), 'a post links to its own path');
     await open('dijkstra/index.html');
     check($('.progress-line input').checked, 'the post shows the mark');
     $('.progress-line input').click();
@@ -106,13 +135,20 @@ const button = label => $$('button').find(b => b.textContent === label);
     // ---- the quiz
     localStorage.clear();
     await open('quiz.html');
-    const about = () => { const q = text('.asked').replace(/^How do you /, '').replace(/\?$/, ''); return Object.keys(w.USES).find(s => w.USES[s].some(u => u[0] === q)); };
+    // the question on the card without its maths, whose text MathJax replaces
+    const bare = s => s.replace(/\$[^$]*\$/g, ' ').replace(/\s+/g, ' ').trim();
+    const question = () => { const q = $('.asked').cloneNode(true); q.querySelectorAll('mjx-container').forEach(m => m.replaceWith(' ')); return bare(bare(q.textContent).replace(/^How do you /, '').replace(/\?$/, '')); };
+    const about = () => { const q = question(); return Object.keys(w.USES).find(s => w.USES[s].some(u => bare(u[0]) === q)); };
     check($$('.options button').length === 4 && about(), 'the quiz asks: ' + text('.asked'));
+    const maths = Object.keys(w.USES).flatMap(s => w.USES[s].map((u, i) => [s, i, u[0]])).filter(q => q[2].includes('$')), lost = [];
+    for (const [s, i] of maths) { w.Quiz.ask($('.card'), s + '/' + i, { answered() {}, next() {} }); if (about() !== s) lost.push(s + '/' + i); }
+    check(!lost.length, 'this test knows its questions, also the ' + maths.length + ' with maths ' + lost.slice(0, 3));
+    await open('quiz.html');
     let right = about();
     $$('.options button').find(b => b.dataset.post === right).click(); await wait(50);
     check(/^✓ Yes, /.test(text('.verdict')) && $$('.options .right').length === 1 && $$('.options button').every(b => b.disabled) && /^1 of 1 right/.test(text('#quiz > .left')), 'the right one of four is accepted');
     button('Next').click();
-    const missed = about(), asked = text('.asked');
+    const missed = about(), asked = question();
     $$('.options button').find(b => b.dataset.post !== missed).click();
     check(/^✗ Not .+ here, but /.test(text('.verdict')) && $('.verdict a').getAttribute('href') === missed + '/index.html#where-to-use' && $$('.options .wrong').length === 1, 'a wrong one is shown with the right one and its post');
     button('Type the name').click(); await wait(60);
@@ -128,7 +164,7 @@ const button = label => $$('button').find(b => b.textContent === label);
     press('Enter');
     check(/^✓ Yes, /.test(text('.verdict')) && /^2 of 3 right/.test(text('#quiz > .left')), 'and Enter answers');
     let back = 0;
-    while (back < 9 && text('.asked') !== asked) { back++; button('Next').click(); if (text('.asked') !== asked) button("I don't know").click(); }
+    while (back < 9 && question() !== asked) { back++; button('Next').click(); if (question() !== asked) button("I don't know").click(); }
     check(back > 1 && back <= 5, 'a missed question comes back after a few others');
     $('.quiz-top select').value = '#sampling'; $('.quiz-top select').dispatchEvent(new w.Event('change'));
     check(w.TOPICS[about()].includes('sampling') && text('#quiz > .left') === '', 'the topic can be chosen, and the count starts again');
@@ -137,7 +173,7 @@ const button = label => $$('button').find(b => b.textContent === label);
     for (const k in kept.quiz) kept.quiz[k][3] -= 1; kept.days = { [Object.keys(kept.days)[0] - 1]: Object.values(kept.days)[0] };      // a day later
     localStorage.setItem('progress', JSON.stringify(kept));
     await open('quiz.html');
-    check(/Right today: 0 of 0\. In 7 days: 2 of \d+\./.test(text('.board')) && Object.keys(kept.quiz).some(k => !kept.quiz[k][2] && w.USES[k.split('/')[0]][k.split('/')[1]][0] === text('.asked').slice(11, -1)), 'they are there the next day, and what was missed is asked first');
+    check(/Right today: 0 of 0\. In 7 days: 2 of \d+\./.test(text('.board')) && Object.keys(kept.quiz).some(k => !kept.quiz[k][2] && bare(w.USES[k.split('/')[0]][k.split('/')[1]][0]) === question()), 'they are there the next day, and what was missed is asked first');
     $('.quiz-top select').value = 'missed'; $('.quiz-top select').dispatchEvent(new w.Event('change'));
     check(kept.quiz[miss] && about() && !$('.quiz-top select').children[2].hidden, 'what was missed can be asked on its own');
     $('.board td button').click();

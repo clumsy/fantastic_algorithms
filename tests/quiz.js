@@ -5,11 +5,11 @@
 const fs = require('fs');
 const path = require('path');
 const DOCS = path.join(__dirname, '..', 'docs');
-const Q = require(path.join(DOCS, 'quiz.js'));
+const Q = require(path.join(DOCS, 'quiz.js')), N = require(path.join(DOCS, 'names.js'));
 
 const w = {};
 for (const name of ['posts-data.js', 'uses-data.js']) new Function('window', fs.readFileSync(path.join(DOCS, name), 'utf8'))(w);
-const data = { USES: w.USES, NEAR: w.NEAR, TOPICS: w.TOPICS, NAMES: w.NAMES, titles: w.POSTS.titles };
+const data = { USES: w.USES, NEAR: w.NEAR, TOPICS: w.TOPICS };
 let failed = 0, seed = 1;
 const ok = (c, what) => { if (!c) failed++; console.log((c ? 'ok   ' : 'FAIL ') + what); };
 const random = () => { seed = Math.imul(seed, 48271) >>> 0; seed %= 2147483647; return seed / 2147483647; };
@@ -52,11 +52,11 @@ const next = Q.deck(data, posts, random, later.quiz, 100);
 ok(next[0] === 'kmp/1' && next[1] === 'kmp/0' && next[next.length - 1] === 'kmp/2' && next.length === keys.length && new Set(next).size === keys.length, 'what is due is asked first, what has time last');
 
 // ---- typing a name
-const first = t => Q.find(data, t, 8)[0], all = t => Q.find(data, t, 8);
+const first = t => N.find(w.POSTS, t, 8)[0], all = t => N.find(w.POSTS, t, 8);
 ok(!all('').length && !all('  ').length && !all('?').length, 'nothing is offered before something is typed');
-const unfound = posts.filter(s => !Q.find(data, data.titles[s], 8).includes(s));
+const unfound = posts.filter(s => !N.find(w.POSTS, w.POSTS.titles[s], 8).includes(s));
 ok(!unfound.length, 'every post is found by its title ' + unfound);
-const lost = posts.filter(s => !Q.find(data, s.replace(/-/g, ' '), 20).includes(s));
+const lost = posts.filter(s => !N.find(w.POSTS, s.replace(/-/g, ' '), 20).includes(s));
 ok(!lost.length, 'and by its address ' + lost);
 const want = { bfs: 'bfs-dfs', dsu: 'union-find', mst: 'minimum-spanning-tree', scc: 'tarjan-scc', lca: 'lowest-common-ancestor', crt: 'chinese-remainder', gcd: 'extended-euclid',
     'modular inv': 'modular-inverse', 'modulo inverse': 'modular-inverse', 'dijkstras': 'dijkstra', "Dijkstra's": 'dijkstra', 'a*': 'a-star', prufer: 'prufer-code', 'Prüfer': 'prufer-code',

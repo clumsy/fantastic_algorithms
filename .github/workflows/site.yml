@@ -57,5 +57,8 @@ jobs:
       - name: Test today's practice
         run: node tests/today.js
 
+      - name: Test the drawings of the reading paths
+        run: node tests/map.js
+
       - name: Check links, index and page structure
         run: python3 tests/check_site.py

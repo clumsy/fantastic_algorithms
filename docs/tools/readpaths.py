@@ -4,8 +4,8 @@
    its own prerequisite), and that no edge is implied by a longer path, so prereqs.py stays minimal.
 2. Under each post's title, writes "Read first" (its prerequisites, with what it needs from each) and "Leads
    to" (the posts that list it), between <!-- reading --> markers, replaced on every run.
-3. Writes reading-paths.html: one left-to-right drawing per group of connected posts, largest first, and the
-   list of posts that stand alone. map.js adds the reader's own marks to it.
+3. Writes reading-paths.html: a place where map.js draws the way to one post, the list of all posts by topic, and
+   the whole map, folded away: one left-to-right drawing per group of connected posts, largest first.
 """
 import html
 import os
@@ -18,6 +18,7 @@ DOCS = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 from prereqs import PREREQS   # noqa: E402
 from posts import POSTS       # noqa: E402
+from sitepage import write_page    # noqa: E402
 
 titles = {s: t for s, t, _, _ in POSTS}
 tags = {s: tg for s, _, _, tg in POSTS}
@@ -112,7 +113,6 @@ groups = defaultdict(list)
 for s in order:
     groups[find(s)].append(s)
 connected = sorted((g for g in groups.values() if len(g) > 1), key=lambda g: (-len(g), order.index(g[0])))
-alone = [s for s in order if len(groups[find(s)]) == 1]
 
 BOX_W, COL_W, LINE_H, PAD, GAP = 156, 200, 15, 7, 12
 def wrap(t, width=22):
@@ -202,7 +202,7 @@ def draw(g):
     for s in g:
         lines = wrap(titles[s])
         text = "".join(f'<tspan x="{x(s) + BOX_W / 2:.0f}" y="{y[s] + PAD + LINE_H * (k + 0.78):.0f}">{esc(t)}</tspan>' for k, t in enumerate(lines))
-        out.append(f'<a href="{s}/index.html"><g class="node" id="{s}"><rect x="{x(s)}" y="{y[s]:.0f}" width="{BOX_W}" height="{height[s]}" rx="6"/>'
+        out.append(f'<a href="{s}/index.html"><g class="node" data-post="{s}"><rect x="{x(s)}" y="{y[s]:.0f}" width="{BOX_W}" height="{height[s]}" rx="6"/>'
                    f'<text text-anchor="middle">{text}</text></g></a>')
     return "\n".join(out) + "\n</svg>"
 
@@ -215,81 +215,35 @@ for g in connected:
                 if n not in seen: seen.add(n); stack.append(n)
         return len(seen)
     hub = max(g, key=lambda r: (descendants(r), len(before[r]) + len(after[r]), -order.index(r)))
-    roots = [s for s in g if not any(f in g for f in before[s])]
-    sections.append(f'<h3>{esc(titles[hub])}</h3>\n<p>Start with ' + ", ".join(link(r, "") for r in roots) + '.</p>\n'
-                    f'<div class="reading-map">\n{draw(g)}\n</div>')
-alone_list = "".join(f"<li>{link(s, '')}</li>" for s in sorted(alone, key=lambda s: titles[s].lower()))
-edges = len(PREREQS)
-page = f"""<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Reading Paths - Fantastic Algorithms</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <script src="theme.js"></script>
-    <script src="posts-data.js"></script>
-    <script src="progress.js"></script>
-    <script src="map.js"></script>
-  </head>
-  <body>
-    <div id="wrapper">
-      <nav class="home"><a href="index.html">← All posts</a></nav>
-      <div id="content">
-        <h1>Reading Paths</h1>
-        <p>Most posts stand on their own, but some explain an idea by building on another post. An arrow from one post to another means the second is easier after the first; hover over a post to highlight everything to read before it and what it leads to, or over an arrow to see what it needs. Each drawing is one group of connected posts, read from left to right, named after the post most others build on.</p>
+    sections.append(f'<h3>{esc(titles[hub])}</h3>\n<div class="reading-map">\n{draw(g)}\n</div>')
+
+# every post once, under its first tag; those with the shortest way to them come first
+steps = {}
+def way(s):
+    if s not in steps:
+        steps[s] = 1 + max((way(f) for f in before[s]), default=-1)
+    return steps[s]
+topics = defaultdict(list)
+for s in order:
+    topics[tags[s][0]].append(s)
+lists = "\n".join(
+    f'        <details class="topic"><summary>{esc(t[0].upper() + t[1:])}<span class="topic-known"></span></summary>\n        <ul class="reading-list">'
+    + "".join(f"<li>{link(s, '')}</li>" for s in sorted(topics[t], key=lambda s: (way(s), titles[s].lower()))) + "</ul></details>"
+    for t in sorted(topics))
+
+EXAMPLE = "a-star"                               # what a new reader sees first: a short way with a fork
+if not before[EXAMPLE]:
+    sys.exit(f"readpaths.py: the example {EXAMPLE} needs no other post")
+body = f"""<h1>Reading Paths</h1>
+        <p>Some posts build on others. Choose one, and see what to read before it, from top to bottom, and what it leads to. Tick what you know, and the posts you are ready for stand out: outlined in a drawing, underlined in a list.</p>
+        <div id="path" data-example="{EXAMPLE}"><noscript><p>Choosing a post needs JavaScript. The lists and the whole map below work without it.</p></noscript></div>
         <p id="my-map" aria-live="polite"></p>
+        <h2>All posts by topic</h2>
+{lists}
+        <h2>The whole map</h2>
+        <details class="whole-map"><summary>Every post that builds on another, in one large drawing</summary>
+        <p>Read it from left to right. Hover over a post to highlight everything to read before it, or over an arrow to see what it needs.</p>
 {chr(10).join(sections)}
-        <h3>Posts that stand alone</h3>
-        <p>These posts need nothing else from this site.</p>
-        <ul class="reading-alone">{alone_list}</ul>
-      </div>
-    </div>
-    <script>
-    // hovering or focusing a post highlights everything to read before it: all its ancestors, with the arrows
-    // between them, and the arrows out of it to what it leads to (dashed); the rest of that drawing fades
-    document.querySelectorAll('.reading-map svg').forEach(function (svg) {{
-        var links = Array.prototype.slice.call(svg.querySelectorAll('.link')), into = {{}};
-        links.forEach(function (l) {{ (into[l.dataset.to] = into[l.dataset.to] || []).push(l); }});
-        function show(id) {{
-            svg.classList.add('focus');
-            svg.getElementById(id).classList.add('current');
-            var seen = {{}}, stack = [id];
-            seen[id] = true;
-            while (stack.length) {{                  // walk the prerequisites back to the first posts
-                var v = stack.pop();
-                (into[v] || []).forEach(function (l) {{
-                    l.classList.add('into');
-                    var u = l.dataset.from;
-                    if (!seen[u]) {{ seen[u] = true; stack.push(u); svg.getElementById(u).classList.add('near'); }}
-                }});
-            }}
-            links.forEach(function (l) {{
-                if (l.dataset.from === id) {{ l.classList.add('out'); svg.getElementById(l.dataset.to).classList.add('near'); }}
-            }});
-        }}
-        function clear() {{
-            svg.classList.remove('focus');
-            links.forEach(function (l) {{ l.classList.remove('into', 'out'); }});
-            svg.querySelectorAll('.near, .current').forEach(function (n) {{ n.classList.remove('near', 'current'); }});
-        }}
-        svg.querySelectorAll('a').forEach(function (a) {{
-            var id = a.querySelector('.node').id;
-            a.addEventListener('mouseenter', function () {{ show(id); }});
-            a.addEventListener('focus', function () {{ show(id); }});
-            a.addEventListener('mouseleave', clear);
-            a.addEventListener('blur', clear);
-        }});
-    }});
-    </script>
-  </body>
-</html>
-"""
-out_path = os.path.join(DOCS, "reading-paths.html")
-old = open(out_path).read() if os.path.exists(out_path) else ""
-if page != old:
-    open(out_path, "w").write(page)
-print(f"readpaths: {edges} edges, {len(connected)} groups, {len(alone)} standalone posts, {changed} posts updated")
+        </details>"""
+state = write_page("reading-paths.html", "Reading Paths", body, ["posts-data.js", "progress.js", "names.js", "map.js"], maths=False)
+print(f"readpaths: {len(PREREQS)} edges, {len(connected)} groups, {len(topics)} topics, {changed} posts updated{state}")

@@ -1,7 +1,7 @@
 """Write the daily review: review.html, and the data that the pages around the posts read in the browser.
 
-posts-data.js   window.POSTS: the posts' order, titles, posts to read first and number of questions, for progress.js
-                (the index), review.js and map.js
+posts-data.js   window.POSTS: the posts' order, titles, other names, posts to read first and number of questions, for
+                progress.js (the index), review.js, names.js and map.js
 recall-data.js  window.RECALL: the questions and answers of recall.py, for review.js only
 """
 import html
@@ -15,6 +15,7 @@ from posts import POSTS                        # noqa: E402
 from prereqs import PREREQS                    # noqa: E402
 from recall import RECALL                      # noqa: E402
 from sitepage import write_file, write_page    # noqa: E402
+from uses import NAMES                         # noqa: E402
 
 order = [s for s, *_ in POSTS]
 if set(order) != set(RECALL):
@@ -28,6 +29,7 @@ note = "// written by tools/review.py\n"
 write_file("posts-data.js", note + "window.POSTS = " + dump({
     "order": order,
     "titles": {s: html.unescape(t) for s, t, _, _ in POSTS},
+    "names": NAMES,
     "before": {s: sorted(before[s], key=order.index) for s in order if s in before},
     "questions": {s: len(RECALL[s][1]) for s in order},
 }) + ";\n")

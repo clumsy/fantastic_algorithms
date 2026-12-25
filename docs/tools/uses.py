@@ -16,7 +16,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 from posts import POSTS    # noqa: E402
 
-# other names a reader may type for a post in the quiz; its title and address are searched anyway
+# other names a reader may type for a post in the quiz and on the reading paths; its title and address are searched anyway
 NAMES = {
     "aho-corasick": "multiple pattern matching automaton", "approximation-algorithms": "greedy", "auction-algorithm": "assignment",
     "avl-tree": "balanced binary search tree bst", "bfs-dfs": "topological sort", "biconnected-components": "articulation points cut vertices",

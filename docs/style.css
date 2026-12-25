@@ -1250,7 +1250,7 @@ p.reading-order {
     stroke: var(--rule);
     stroke-width: 1.5;
 }
-.reading-map a:hover .node rect, .reading-map .node:target rect {
+.reading-map a:hover .node rect {
     stroke: var(--link);
 }
 .reading-map .node text {
@@ -1298,9 +1298,53 @@ p.reading-order {
 .reading-map .node.near rect {
     stroke: var(--link);
 }
-ul.reading-alone {
-    columns: 2;
-    font-size: 0.8em;
+.reading-map .node.chosen rect {         /* the post whose path is drawn */
+    fill: var(--input-bg);
+    stroke: var(--link);
+    stroke-width: 2;
+}
+.reading-map .node.chosen text {
+    font-weight: 600;
+}
+.one-path .reading-map {                /* map.js lays it out to fit the column */
+    max-width: 100%;
+}
+.one-path h3 {
+    margin-top: 0.8em;
+    outline: none;
+}
+.one-path .progress-line {
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+.path-why {
+    font-size: 0.85em;
+    line-height: 1.6;
+}
+.topic summary, .whole-map summary {
+    cursor: pointer;
+}
+.topic-known {
+    font-size: 0.85em;
+    color: var(--muted);
+}
+#content ul.reading-list {
+    columns: 17em 2;
+    font-size: 0.85em;
+    margin: 0.4em 0 1em;
+    padding-left: 1.2em;
+}
+#content ul.reading-list li {
+    list-style: none;
+    break-inside: avoid;
+    padding-left: 1.4em;                  /* a second line begins below the title, not below the box */
+    text-indent: -1.4em;
+}
+.reading-list input {
+    text-indent: 0;
+}
+.reading-list li.ready a {               /* as on the map, but thinner */
+    border-bottom: 2px solid var(--heading);
 }
 
 /* the home page's descriptions: TeX waits, invisible but in place, until MathJax has typeset it (index.py) */
@@ -1631,7 +1675,7 @@ article .progress-line a[href^="../"]::before, article .alike a[href^="../"]::be
     white-space: nowrap;
 }
 
-.progress-line input, .reading-alone input {
+.progress-line input, .reading-list input {
     width: 1em;
     height: 1em;
     margin-right: 0.25em;

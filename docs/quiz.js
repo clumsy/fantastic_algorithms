@@ -3,7 +3,7 @@
 // Scores are kept with the reading progress in this browser (progress.js: quiz and days).
 (function () {
     // BEGIN core
-    // a question is 'post/number'; data: {USES, NEAR, TOPICS, NAMES, titles}; random() is in [0, 1)
+    // a question is 'post/number'; data: {USES, NEAR, TOPICS}; random() is in [0, 1)
     function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
     function draw(list, random) { return list.splice(Math.floor(random() * list.length), 1)[0]; }
     function shuffle(list, random) { var rest = list.slice(), out = []; while (rest.length) out.push(draw(rest, random)); return out; }
@@ -82,28 +82,13 @@
         return Object.keys(days).reduce(function (sum, d) { return +d > day - n && +d <= day ? [sum[0] + days[d][0], sum[1] + days[d][1]] : sum; }, [0, 0]);
     }
 
-    function plain(text) { return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-
-    // the posts whose names hold every typed word at the start of a word; those whose title begins with the text come first
-    function find(data, text, limit) {
-        var typed = plain(text);
-        if (!typed) return [];
-        var hits = Object.keys(data.titles).map(function (s) {
-            var title = plain(data.titles[s]), all = ' ' + title + ' ' + plain(s) + ' ' + plain(data.NAMES[s] || '');
-            var ok = typed.split(' ').every(function (w) { return all.indexOf(' ' + w) !== -1; });
-            var inTitle = typed.split(' ').every(function (w) { return (' ' + title).indexOf(' ' + w) !== -1; });
-            return { slug: s, title: data.titles[s], rank: !ok ? -1 : title.indexOf(typed) === 0 ? 0 : inTitle ? 1 : 2 };
-        }).filter(function (h) { return h.rank >= 0; });
-        hits.sort(function (a, b) { return a.rank - b.rank || (a.title < b.title ? -1 : 1); });
-        return hits.slice(0, limit).map(function (h) { return h.slug; });
-    }
     // END core
 
-    if (typeof module !== 'undefined' && module.exports) { module.exports = { judge: judge, options: options, deck: deck, find: find, use: use, grade: grade, scores: scores, lately: lately }; return; }
+    if (typeof module !== 'undefined' && module.exports) { module.exports = { judge: judge, options: options, deck: deck, use: use, grade: grade, scores: scores, lately: lately }; return; }
 
     var P = window.Progress, POSTS = window.POSTS;
     if (!P || !POSTS || !window.USES) return;
-    var data = { USES: window.USES, NEAR: window.NEAR, TOPICS: window.TOPICS, NAMES: window.NAMES, titles: POSTS.titles }, el = P.el;
+    var data = { USES: window.USES, NEAR: window.NEAR, TOPICS: window.TOPICS }, el = P.el;
     function button(text, fn) { var b = el('button', null, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
     function link(slug, text) { return P.link(slug + '/index.html#where-to-use', text || POSTS.titles[slug]); }
     function typeset(card) { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([card]).catch(function () { }); }
@@ -139,60 +124,11 @@
             });
         }
 
-        // ---- a name to type: the list opens with the first letter and holds only what fits
+        // ---- a name to type, in the box of names.js
         function typing() {
-            var wrap = el('div', 'finder-box'), input = el('input'), list = el('ul'), hits = [], at = -1;
-            input.type = 'text';
-            input.autocomplete = 'off';
-            input.spellcheck = false;
-            input.placeholder = 'Type its name';
-            input.setAttribute('role', 'combobox');
-            input.setAttribute('aria-label', 'The name of the algorithm');
-            input.setAttribute('aria-autocomplete', 'list');
-            input.setAttribute('aria-controls', 'quiz-names');
-            list.id = 'quiz-names';
-            list.setAttribute('role', 'listbox');
-            list.setAttribute('aria-label', 'Matching posts');
-            function open(yes) { list.hidden = !yes; input.setAttribute('aria-expanded', String(yes)); if (!yes) go(-1); }
-            function go(i) {
-                at = i;
-                Array.prototype.forEach.call(list.children, function (li, k) { li.setAttribute('aria-selected', String(k === i)); });
-                if (i >= 0) { input.setAttribute('aria-activedescendant', 'quiz-name-' + i); list.children[i].scrollIntoView({ block: 'nearest' }); }
-                else input.removeAttribute('aria-activedescendant');
-            }
             function choose(s) { wrap.remove(); row.remove(); answer(s); }
-            input.addEventListener('input', function () {
-                hits = find(data, input.value, 8);
-                list.textContent = '';
-                hits.forEach(function (s, i) {
-                    var li = el('li', null, POSTS.titles[s]);
-                    li.id = 'quiz-name-' + i;
-                    li.setAttribute('role', 'option');
-                    li.addEventListener('mousedown', function (ev) { ev.preventDefault(); });      // keep the focus in the box
-                    li.addEventListener('click', function () { choose(s); });
-                    list.appendChild(li);
-                });
-                if (!hits.length && input.value.trim()) { var none = el('li', 'none', 'No post has this name'); none.setAttribute('role', 'presentation'); list.appendChild(none); }
-                open(!!list.firstChild);
-                go(-1);
-            });
-            input.addEventListener('keydown', function (ev) {
-                if (ev.isComposing) return;
-                if ((ev.key === 'ArrowDown' || ev.key === 'ArrowUp') && hits.length) {
-                    ev.preventDefault();
-                    if (list.hidden) open(true);
-                    go(ev.key === 'ArrowDown' ? (at + 1) % hits.length : (at <= 0 ? hits.length : at) - 1);
-                } else if (ev.key === 'Enter' && !list.hidden && (at >= 0 || hits.length === 1)) {
-                    ev.preventDefault();
-                    choose(hits[Math.max(at, 0)]);
-                } else if (ev.key === 'Escape') open(false);
-            });
-            input.addEventListener('blur', function () { open(false); });
-            input.addEventListener('focus', function () { if (list.firstChild) open(true); });
-            wrap.appendChild(input);
-            wrap.appendChild(list);
+            var wrap = window.Names.box({ id: 'quiz-names', label: 'The name of the algorithm', placeholder: 'Type its name', choose: choose });
             card.appendChild(wrap);
-            open(false);
             var row = el('p', 'choices');
             row.appendChild(button('I don\'t know', function () { choose(null); }));
             card.appendChild(row);

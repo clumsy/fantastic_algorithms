@@ -21,7 +21,7 @@ algorithm solves a given problem, and the
 [daily review](https://clumsy.github.io/fantastic_algorithms/review.html)
 asks a few questions about what you have read,
 [reading paths](https://clumsy.github.io/fantastic_algorithms/reading-paths.html)
-show what to read next, and
+show what to read before a post and what it leads to, and
 [look-alikes](https://clumsy.github.io/fantastic_algorithms/lookalikes.html)
 tell apart algorithms that are easily mixed up. What you have read is
 kept in your browser only.
@@ -44,7 +44,8 @@ one-line caption to help the intuition, shown beside their paragraphs by `docs/c
 `docs/tools/cues.py`, drawn with `docs/tools/cuelib.py`, the complexity cheat sheet
 (`docs/complexity.html`) from `complexity.py`, and the reading-order map
 (`docs/reading-paths.html`) from `prereqs.py`, which must stay a DAG with no
-edge implied by a longer path. The questions of `docs/find.html` come from
+edge implied by a longer path; `docs/map.js` draws the way to one post in the
+browser. The questions of `docs/find.html` come from
 `docs/tools/finder.py`, which must lead to every post, and the pairs of
 `docs/lookalikes.html` from `docs/tools/lookalikes.py`. The review
 (`docs/review.html`) takes its questions from `recall.py`; the "Where to Use
@@ -110,6 +111,7 @@ questions, first their logic and then the pages in headless Chrome:
 node tests/progress.js
 node tests/quiz.js
 node tests/today.js
+node tests/map.js
 python3 tests/pages.py
 ```
 
