@@ -153,20 +153,19 @@ def kmp_pi():
 
 
 # ---------------------------------------------------------------- Chinese remainder
-def crt_grid():
-    # the numbers 0..14 placed by (x mod 3, x mod 5): every cell gets exactly one
-    w, h, x0, y0 = 30, 24, 50, 22
-    out = []
-    for c in range(5): out.append(T(x0 + c * w + w / 2, 16, str(c), size=12, color=Gy))
-    for r in range(3): out.append(T(x0 - 8, y0 + r * h + 16, str(r), size=12, color=Gy, anchor="end"))
-    out.append(T(x0 + 2.5 * w, 110, "x mod 5", size=12, color=Gy))
-    out.append(f'<g transform="rotate(-90 18 {y0 + 1.5 * h:.0f})">{T(18, y0 + 1.5 * h, "x mod 3", size=12, color="gray")}</g>')
-    for x in range(15):
-        r, c = x % 3, x % 5
-        hi = x == 8
-        out.append(R(x0 + c * w, y0 + r * h, w, h, fill=LR if hi else "white", stroke=Rd if hi else "#999999", sw=1.6 if hi else 0.8))
-        out.append(T(x0 + c * w + w / 2, y0 + r * h + 16, str(x), size=12, color=Rd if hi else None))
-    return svg("".join(out), 116)
+def crt_walk():
+    # from 2 in steps of 3 to 8, then one step of 15 to 23
+    X = lambda v: 14 + v * 8
+    walk = [2, 5, 8, 23]
+    assert [v % 3 for v in walk] == [2] * 4 and walk[2] % 5 == walk[3] % 5 == 3 and walk[3] % 7 == 2
+    out = [L(8, 74, 214, 74, color="#999999", w=1)]
+    for v in range(25): out.append(L(X(v), 71, X(v), 77, color="#cccccc", w=1))
+    for a, b, h, col in ((2, 5, 22, B), (5, 8, 22, B), (8, 23, 62, Rd)):
+        out.append(f'<path d="M{X(a)},70 Q{(X(a) + X(b)) / 2},{70 - 2 * h + 14} {X(b)},70" fill="none" stroke="{col}" stroke-width="1.8"/>')
+    out.append(T((X(2) + X(8)) / 2, 44, "+3 +3", size=12, color=B)); out.append(T((X(8) + X(23)) / 2, 30, "+15", size=12, color=Rd))
+    for v, col in zip(walk, (B, B, Rd, Rd)):
+        out.append(C(X(v), 74, 3.6, fill=col, stroke=col)); out.append(T(X(v), 94, str(v), size=13, color=col))
+    return svg("".join(out), 100)
 
 
 def crt_basis():
@@ -200,7 +199,7 @@ CUES = {
     ("computing-pi", kmp_pi(), "$\\pi[i]$: the longest proper border of the first $i + 1$ characters.", "The prefix function is computed"),
 ],
 "chinese-remainder": [
-    ("intuition", crt_grid(), "Each pair of remainders mod $3$ and mod $5$ belongs to exactly one $x < 15$."),
-    ("gausss-formula", crt_basis(), "$x = \\sum r_i e_i$, where $e_i$ is $1$ mod $m_i$ and $0$ mod the rest.", "the product of all of them except"),
+    ("intuition", crt_walk(), "Steps of $3$ until rows of five are right as well, then a step of $15$ for rows of seven."),
+    ("gausss-formula", crt_basis(), "Each weight leaves $1$ for its own modulus and $0$ for the others.", "The weight for rows of three"),
 ],
 }

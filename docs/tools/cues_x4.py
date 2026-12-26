@@ -415,6 +415,6 @@ CUES = {
     ("all-regions-at-once", ff_twopass(), "Two-pass labelling: the first pass gives provisional labels and records that $1$ and $3$ meet; union-find then merges them."),
 ],
 "chinese-remainder": [
-    ("any-moduli", cr_any(), "$x \\equiv 2 \\pmod 4$ and $x \\equiv 4 \\pmod 6$: $2 \\equiv 4 \\pmod 2$, so they meet, at $10$ and then every $\\text{lcm} = 12$.", "Two congruences"),
+    ("any-moduli", cr_any(), "Numbers that are $2$ mod $4$ (blue) and $4$ mod $6$ (green): all are even, so they can meet, at $10$ and then every $12$.", "So a number that is"),
 ],
 }

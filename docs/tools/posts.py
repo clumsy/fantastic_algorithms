@@ -378,7 +378,7 @@ POSTS = [
      'Van der Corput, Halton and R2 points that fill a square more evenly than random ones, and quasi-Monte Carlo integration with error near $1/n$ instead of $1/\\sqrt n$.',
      ['sampling', 'numeric']),
     ('chinese-remainder', 'Chinese Remainder Theorem',
-     "A number is its remainders modulo coprime moduli: compute in small residues, then rebuild the result with Gauss's formula or Garner's mixed-radix algorithm.",
+     "Count soldiers in rows of 3, 5 and 7, and the leftovers give their number. Huge numbers can be multiplied the same way, on small remainders that Garner's algorithm puts together at the end.",
      ['numeric']),
     ('li-chao-tree', 'Li Chao Trees',
      'The lowest of a set of lines at any $x$, with lines and queries in any order, in $O(\\log U)$: a segment tree where each node keeps the line that wins at its midpoint.',

@@ -995,7 +995,7 @@ RECALL = {
     ("You have used $1{,}000$ points and want one more correct digit. How many do you need?",
      "About $100{,}000$ random ones, because their error shrinks like $1/\\sqrt n$. With a low-discrepancy sequence it shrinks almost like $1/n$, so a little more than $10{,}000$."),
 ]),
-"chinese-remainder": ("Keep only the remainders. If the clocks share no factor, their readings name exactly one number.", [
+"chinese-remainder": ("Get one remainder right at a time, in steps that don't spoil the earlier ones.", [
     ("A number leaves $1$ when divided by $2$ and $2$ when divided by $3$. What can it be?",
      "$5$, $11$, $17$ and so on. There is one solution below $2 \\cdot 3 = 6$, and it repeats every $6$."),
     ("$x$ leaves $1$ modulo $4$ and $2$ modulo $6$. What is wrong?",
