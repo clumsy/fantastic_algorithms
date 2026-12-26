@@ -279,7 +279,7 @@ POSTS = [
      'Adding to a range and asking for its sum or minimum in $O(\\log n)$, by leaving notes on whole blocks.',
      ['data structures']),
     ('counting-inversions', 'Counting Inversions',
-     'How far a sequence is from sorted, and how much two rankings disagree, counted during a merge sort.',
+     'How mixed up is a queue, and how differently do two friends rank the same films? Count the pairs in the wrong order while sorting, without looking at every pair.',
      ['sorting and searching', 'combinatorics']),
     ('pareto-front', 'Pareto Fronts',
      'The points no other point beats in every coordinate, by one sort and a sweep, and why there are so few of them.',

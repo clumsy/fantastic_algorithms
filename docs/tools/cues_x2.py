@@ -123,15 +123,14 @@ def fft_values():
 
 
 # ---------------------------------------------------------------- counting inversions
-def ci_pairs():
-    a = [3, 1, 4, 2]
-    X = lambda i: 30 + i * 50
-    out = []
-    for i, v in enumerate(a):
-        out.append(node(X(i), 20, str(v), r=11)); out.append(node(X(v - 1), 90, str(v), r=11))
-        out.append(L(X(i), 31, X(v - 1), 79, color=[B, G, O, Pu][v - 1], w=1.6))
-    out.append(lab(110, 116, "3 crossings = 3", Rd))
-    return pic(*out, h=120)
+def ci_jump():
+    # the halves 2 5 8 and 1 6 7: the 1 goes first
+    w = 28
+    out = [boxes(20, 46, ["2", "5", "8"], w=w, hi={0: Rd, 1: Rd, 2: Rd}), boxes(126, 46, ["1", "6", "7"], w=w, hi={0: B})]
+    out.append(arc(126 + w / 2, 10, 44, h=40, color=B, arrow=True)); out.append(lab(76, 10, "1 goes first", B))
+    out.append(lab(20 + 1.5 * w, 86, "front half")); out.append(lab(126 + 1.5 * w, 86, "back half"))
+    out.append(lab(110, 108, "+3 wrong pairs", Rd))
+    return pic(*out, h=114)
 
 
 # ---------------------------------------------------------------- union-find
@@ -316,7 +315,7 @@ CUES = {
     ("intuition", fft_values(), "In value form, multiplying two polynomials is one product per point, $O(n)$; the FFT converts in $O(n \\log n)$."),
 ],
 "counting-inversions": [
-    ("intuition", ci_pairs(), "Ranking $3, 1, 4, 2$ against $1, 2, 3, 4$: the lines cross three times, one crossing per inversion."),
+    ("intuition", ci_jump(), "The $1$ jumps ahead of the three people still waiting in the front half. All three are larger."),
 ],
 "union-find": [
     ("intuition", uf_compress(), "Path compression: after one find from the bottom of a chain, every node on the path points straight at the root."),

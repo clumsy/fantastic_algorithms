@@ -19,6 +19,25 @@ function countInversions(a, stats = null) {
     return sort(0, b.length);
 }
 
+// the merges of countInversions in their order: the two sorted halves, and each jump as
+// [who, those still waiting in the left half]
+function mergeSteps(a) {
+    const steps = [];
+    const sort = b => {
+        if (b.length < 2) return b;
+        const mid = b.length >> 1, left = sort(b.slice(0, mid)), right = sort(b.slice(mid)), out = [], jumps = [];
+        let i = 0, j = 0;
+        while (i < left.length || j < right.length) {
+            if (j >= right.length || (i < left.length && left[i] <= right[j])) out.push(left[i++]);
+            else { if (i < left.length) jumps.push([right[j], left.slice(i)]); out.push(right[j++]); }
+        }
+        steps.push({ left, right, jumps, count: jumps.reduce((sum, jump) => sum + jump[1].length, 0) });
+        return out;
+    };
+    sort(a);
+    return steps;
+}
+
 // for every position, how many larger elements come before it (left) and how
 // many smaller ones after it (right); both sum to the inversion count
 function inversionVectors(a) {

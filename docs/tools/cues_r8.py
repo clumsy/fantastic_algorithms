@@ -10,15 +10,17 @@ def inner(s):
 
 
 # ---------------------------------------------------------------- counting inversions
-def ci_merge():
-    Lh, Rh = [2, 5, 7], [3, 4, 9]
-    w = 26
-    out = [lab(14, 14, "left", anchor="start"), boxes(14, 20, [str(v) for v in Lh], w=w, hi={1: Rd, 2: Rd}),
-           lab(126, 14, "right", anchor="start"), boxes(126, 20, [str(v) for v in Rh], w=w, hi={0: B})]
-    out.append(arrow(126 + w / 2, 46, 70, 72, B))
-    out.append(boxes(rowx(6, w), 74, ["2", "3", "", "", "", ""], w=w, hi={1: B}))
-    out.append(lab(110, 116, "3 jumps 5, 7: +2", Rd))
-    return pic(*out, h=120)
+def ci_kinds():
+    # the wrong pairs of the queue 5 2 8 7 1 6, inside the halves and across the middle
+    q, w, x0, y = [5, 2, 8, 7, 1, 6], 30, 20, 82
+    X = lambda i: x0 + i * w + w / 2
+    pairs = [(i, j) for i in range(6) for j in range(i + 1, 6) if q[i] > q[j]]
+    kind = lambda i, j: B if j < 3 else G if i > 2 else Rd
+    assert [sum(kind(i, j) == c for i, j in pairs) for c in (B, G, Rd)] == [1, 2, 5]
+    out = [arc(X(i), X(j), y - 2, h=10 + (j - i) * 17, color=kind(i, j)) for i, j in pairs]
+    out.append(boxes(x0, y, [str(v) for v in q], w=w)); out.append(L(110, y - 6, 110, y + 30, color="black", w=2))
+    out += [lab(110, 14, "5 across", Rd), lab(65, y + 40, "1 inside", B), lab(155, y + 40, "2 inside", G)]
+    return pic(*out, h=128)
 
 
 # ---------------------------------------------------------------- Pareto front
@@ -332,7 +334,7 @@ def apx_cover():
 
 CUES = {
 "counting-inversions": [
-    ("counting-while-merging", ci_merge(), "Merging $2, 5, 7$ with $3, 4, 9$: when $3$ goes first it jumps the $2$ left elements still waiting, $5$ and $7$: two inversions at once."),
+    ("counting-while-merging", ci_kinds(), "The eight wrong pairs: one inside the front half, two inside the back half, five across the middle.", "Cut the queue in the middle"),
 ],
 "pareto-front": [
     ("intuition", pf_intuition(), "Ten laptops by speed and battery: the red ones are beaten by no other in both, the Pareto front."),

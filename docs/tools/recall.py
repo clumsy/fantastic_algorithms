@@ -732,12 +732,12 @@ RECALL = {
      "Every element adds its own $v$ to the sum. The smallest element is still the smallest, and it is $v$ larger."),
 ]),
 "counting-inversions": ("Whoever jumps the queue is out of order with everybody still waiting in it.", [
-    ("Why is nothing counted when the left half supplies the next element?",
-     "It goes ahead only of elements that stood behind it from the start. No pair changes its order, so none was wrong."),
+    ("Why is nothing counted when somebody from the front half goes next?",
+     "They go ahead only of people who stood behind them from the start. No pair changes its order, so none was wrong."),
     ("The halves are sorted before they are merged. Doesn't that spoil the count?",
-     "No. The inversions inside each half have been counted by then. For a pair across the middle, all that matters is that one element is in the left half and the other in the right, and sorting a half doesn't change that."),
-    ("How many inversions does $5, 4, 3, 2, 1$ have?",
-     "Ten. All $5 \\cdot 4 / 2$ pairs are in the wrong order, which is the most that five elements can have."),
+     "No. The wrong pairs inside each half have been counted by then. For a pair across the middle, all that matters is that one person is in the front half and the other in the back half, and sorting a half doesn't change that."),
+    ("How many pairs stand the wrong way round in $5, 4, 3, 2, 1$?",
+     "All ten. Each of the five has four others, which makes $5 \\cdot 4 / 2 = 10$ pairs, and more there can't be."),
 ]),
 "pareto-front": ("From the fastest to the slowest, keep whatever sets a new record for battery life.", [
     ("Why is the best $y$ so far all you have to remember?",

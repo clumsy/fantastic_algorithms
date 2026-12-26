@@ -274,7 +274,7 @@ TEXT = {
  "$O(\\log n)$ per range update or range query, since at most two nodes per level straddle an end of the range; $O(n)$ to build.",
  "$O(n)$: the demo uses arrays of $4n$ entries for the sums, minima and pending notes."),
 "counting-inversions": (
- "$O(n \\log n)$: merge sort with one addition per element taken from the right half. Checking every pair would take $O(n^2)$. Kendall's tau distance between two rankings adds a lookup table, $O(n)$.",
+ "$O(n \\log n)$: merge sort, with one addition whenever an element of the back half goes first. Checking every pair would take $O(n^2)$. Kendall's tau distance between two rankings adds a lookup table, $O(n)$.",
  "$O(n)$ for the copy being sorted and the merge buffer; the recursion is $O(\\log n)$ deep."),
 "pareto-front": (
  "$O(n \\log n)$ in two and three dimensions: one sort, then a sweep with a constant-time check in 2D and a binary search on the staircase in 3D. Comparing every pair is $O(n^2)$.",
