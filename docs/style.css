@@ -826,8 +826,22 @@ article img {
     }
 }
 
-#demo input[type="text"], #demo textarea {
+#demo input[type="text"], #demo input:not([type]), #demo textarea {
     max-width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    mjx-container[display="true"] {
+        min-width: 0 !important;        /* MathJax makes a numbered formula as wide as it is; wider windows have a margin for that */
+    }
+
+    #demo table {
+        display: block;
+        width: max-content;
+        max-width: 100%;
+        overflow-x: auto;
+    }
 }
 
 /* section headings link to themselves (toc.js); a # appears on hover */
