@@ -121,9 +121,9 @@ manhattan-distance
 
 lattice-points
   find how many grid crossings lie under a straight line, up to $x = 10^{18}$ :: The two axes swap roles as in Euclid's algorithm.
-  add up $\lfloor (an + b)/m \rfloor$ for huge ranges :: That sum counts exactly these points.
+  add up $7x / 11$, always rounded down, for a billion values of $x$ in a few steps :: The sum counts the grid points under a line.
   find how many grid crossings lie in a shape when it is enlarged :: The number is a polynomial in the scale. :: also polygon-area
-  find how often a value modulo $m$ falls into a range, over a billion steps :: Write it as a difference of two such sums.
+  find how often a wheel that turns 100 degrees at a time stops in its first 50 degrees, over a billion turns :: Write it as a difference of two sums of rounded values.
 
 hilbert-curve
   store places so that neighbours on the map are close on the disk :: Sort them by their position on the curve. Databases for maps do this.
@@ -141,7 +141,7 @@ bresenham
   connect two pixels as straight as possible, with whole numbers only :: Add the error up and step sideways when it gets too large.
   move a plotter's pen or a 3D printer's head straight from one place to another :: Two motors, and one of them sometimes waits.
   find out which squares lie between a player and a monster :: Walk along the line and look for walls.
-  spread $k$ beats as evenly as possible over $n$ steps :: The same rule of adding and overflowing gives the rhythm.
+  spread 5 beats as evenly as possible over 16 steps :: The same rule of adding and overflowing gives the rhythm.
 
 flood-fill
   colour an area like the paint bucket does :: Spread to all neighbours of the same colour. LeetCode 733. :: also bfs-dfs union-find

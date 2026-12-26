@@ -18,8 +18,8 @@ majority-vote
 
 morris-counter
   keep a tally that goes far past 255 in a single byte, if a rough number is enough :: Store the exponent, and raise it with a chance that halves each time.
-  remember how often each key of a cache was used, with 8 bits to spare for each :: Redis does this to find the least used keys. :: also count-min
-  track how many events each of a billion sources sends, with a few bits for each :: Each needs about $\log \log n$ bits instead of $\log n$.
+  remember how often each key of a cache was used, with 8 bits to spare for each :: Redis does this to find the least used keys. :: also count-min count-sketch
+  store how many events each of a billion sources has sent, in 5 bits each :: A count up to a billion takes 30 bits. Its exponent is at most 30, and that takes only 5.
   learn how often each pair of words occurs in a huge text when memory runs out :: The counts only need to be roughly right, so a few bits each will do. :: also count-min count-sketch
 
 sparse-set
@@ -114,7 +114,7 @@ perfect-hashing
 
 power-of-two-choices
   spread requests over 1,000 servers without asking all of them how busy they are :: Ask two at random and take the less busy one. Envoy's and nginx's load balancers offer exactly this.
-  keep the longest chain in a hash table short :: Put each key into the shorter of two lists. The longest then grows like $\log \log n$.
+  keep the longest chain in a hash table short :: Put each key into the shorter of two lists. With a million keys in a million lists, the longest then has about 4 keys instead of 9.
   place blocks on disks so that none fills up much earlier than the others :: Two random candidates per block are almost as good as knowing them all.
   choose a checkout queue by looking at only two of them :: The second look brings nearly the whole gain; a third adds little.
 

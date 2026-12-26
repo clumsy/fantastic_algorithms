@@ -216,7 +216,7 @@ prRun();
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">A walk modulo $n$ is secretly a walk modulo $p$. It repeats there first, and the gcd notices.</p>
 <details class="recall"><summary>Why does the walk repeat modulo $p$ long before it repeats modulo $n$?</summary>
-<p>Modulo $p$ there are only $p$ values, so a repeat is due after about $\sqrt{p}$ steps. Modulo $n$ it takes about $\sqrt{n}$.</p></details>
+<p>If $p$ is about a million, a repeat modulo $p$ is due after about $1{,}000$ steps. Modulo $n$, with a trillion values, it takes about a million.</p></details>
 <details class="recall"><summary>$p$ is unknown. How can you tell that two values agree modulo $p$?</summary>
 <p>Their difference is then a multiple of $p$, and so is $n$. The gcd of the two is larger than $1$.</p></details>
 <details class="recall"><summary>The gcd comes out as $n$ itself. What happened?</summary>

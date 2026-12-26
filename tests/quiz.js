@@ -49,6 +49,14 @@ const given = keys.filter(key => {
 });
 ok(!given.length && guessed < 0.27 * keys.length, 'matching words with the titles is right ' + Math.round(100 * guessed / keys.length) + '% of the time, like guessing ' + given.slice(0, 5));
 
+// a word that the question hints at must not stand in the right title alone
+const alone = keys.filter(key => { for (let k = 0; k < 10; k++) { const o = Q.options(data, key, random); if ((Q.use(data, key)[3] || []).some(twins => !twins.some(s => o.includes(s)))) return true; } });
+const hinted = keys.filter(key => Q.use(data, key)[3]), root = s => /square root/i.test(w.POSTS.titles[s]);
+ok(hinted.length > 50 && !alone.length, 'where a question hints at a word of the title, another answer has it too: ' + hinted.length + ' questions ' + alone.slice(0, 5));
+ok(['square-roots-mod-p/0', 'square-roots-mod-p/2', 'mo-algorithm/2'].every(key => Q.options(data, key, random).filter(root).length > 1), 'as with square roots');
+const formula = keys.filter(key => /\\sqrt|\\log|O\(/.test(Q.use(data, key)[0]));
+ok(!formula.length, 'and sizes are numbers, not formulas ' + formula.slice(0, 5));
+
 // ---- the order of the questions
 const deck = Q.deck(data, posts, random);
 ok(deck.length === keys.length && new Set(deck).size === keys.length, 'every question once');

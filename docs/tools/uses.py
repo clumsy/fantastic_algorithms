@@ -4,9 +4,10 @@ the quiz (quiz.py) come from the files in uses/. A post there is its slug on a l
   problem :: how the algorithm solves it :: also other-post another-post
 
 The problem completes "How do you ...?", so it starts with a verb and has no full stop. It describes the task without the
-words of the post's title, which would give the answer away (tests/quiz.js checks this). The last part names the
-posts that solve it as well, and is left out when there are none: the quiz accepts them, says that they work too, and never
-offers one of them as a wrong answer. Maths is $TeX$.
+words of the post's title, which would give the answer away (tests/quiz.js checks this), and gives sizes as numbers that a
+reader can picture, "a list of a million" and not "n". The last part names the posts that solve it as well, and is left out
+when there are none: the quiz accepts them, says that they work too, and never offers one of them as a wrong answer.
+Maths is $TeX$.
 """
 import glob
 import os
@@ -72,6 +73,8 @@ def load():
                 problem, how = part[:2]
                 if problem[0] != problem[0].lower() or problem[-1] in ".?!:" or not re.search(r'[.?!]"?$', how):
                     bad("the problem starts small and has no full stop, the explanation has one")
+                if re.search(r"\\sqrt|\\log|O\(", problem):
+                    bad("give the size as a number, not as a formula")
                 if problem in where:
                     bad(f"also a use of {where[problem]}")
                 where[problem] = post

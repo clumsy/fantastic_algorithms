@@ -229,8 +229,8 @@ moRun(); moGrowth();
 <ul class="uses">
 <li><strong>Count the different values in many ranges of an array that doesn't change.</strong> Sort the questions so that one window slides from each to the next.</li>
 <li><strong>Find the most frequent value in each of many ranges.</strong> Keep a count per value while the window grows and shrinks.</li>
-<li><strong>Answer range questions about sums and updates with nothing but blocks of $\sqrt n$.</strong> Each block has a summary, and only the two at the ends are read one by one.</li>
-<li><strong>Answer range questions when all you can do is add or remove one element.</strong> The order of the questions keeps the total number of steps near $n \sqrt q$.</li>
+<li><strong>Answer range questions about sums and updates in a list of a million with nothing but blocks of 1,000.</strong> Each block has a summary. A question reads at most 1,000 summaries, and single values only in the two blocks at its ends.</li>
+<li><strong>Answer range questions when all you can do is add or remove one element.</strong> The order of the questions keeps the work small: about 30 million steps for 100,000 questions about 100,000 values, instead of 10 billion.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>

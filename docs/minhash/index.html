@@ -227,7 +227,7 @@ run();
 <details class="recall"><summary>Two sets have $30$ elements in common out of $40$ in total. How often do their smallest hashes agree?</summary>
 <p>With probability $30/40 = 0.75$. Each of the $40$ elements is equally likely to have the smallest hash, and the two minimums agree when it is one of the $30$.</p></details>
 <details class="recall"><summary>Why is one hash function not enough?</summary>
-<p>It only answers yes or no. The share of agreeing answers over $k$ functions estimates the similarity, with an error that shrinks like $1/\sqrt{k}$.</p></details>
+<p>It only answers yes or no. The share of agreeing answers over $k$ functions estimates the similarity: $100$ functions are typically off by at most $0.05$, and $400$ by half of that.</p></details>
 <details class="recall"><summary>What happens if you use more rows per band and keep the number of bands?</summary>
 <p>Each band becomes a stricter test, so the threshold moves up. Fewer unlike pairs get through, and more similar ones are missed.</p></details>
 

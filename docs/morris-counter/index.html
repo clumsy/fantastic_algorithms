@@ -264,7 +264,7 @@ feed(10000);
 <ul class="uses">
 <li><strong>Keep a tally that goes far past 255 in a single byte, if a rough number is enough.</strong> Store the exponent, and raise it with a chance that halves each time.</li>
 <li><strong>Remember how often each key of a cache was used, with 8 bits to spare for each.</strong> Redis does this to find the least used keys.</li>
-<li><strong>Track how many events each of a billion sources sends, with a few bits for each.</strong> Each needs about $\log \log n$ bits instead of $\log n$.</li>
+<li><strong>Store how many events each of a billion sources has sent, in 5 bits each.</strong> A count up to a billion takes 30 bits. Its exponent is at most 30, and that takes only 5.</li>
 <li><strong>Learn how often each pair of words occurs in a huge text when memory runs out.</strong> The counts only need to be roughly right, so a few bits each will do.</li>
 </ul>
 

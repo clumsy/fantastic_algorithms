@@ -251,13 +251,13 @@ phRun(); phBirthday(); phCollide();
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
 <li><strong>Prove that two people in London have the same number of hairs.</strong> There are more people than possible numbers.</li>
-<li><strong>Find how many people it takes for two to be born on the same day of the year, more likely than not.</strong> 23, since pairs grow fast.</li>
-<li><strong>Choose how long a hash must be so that no two files will ever clash.</strong> Clashes start near the square root of the possibilities.</li>
-<li><strong>Find a stretch of $n$ numbers whose sum is divisible by $n$.</strong> Two running totals have the same remainder.</li>
+<li><strong>Find how many customers can get a random code out of a million before two codes are probably the same.</strong> About 1,200. Pairs count and not customers, and 1,200 customers make 719,400 pairs.</li>
+<li><strong>Choose how long a hash must be so that no two files will ever clash.</strong> Out of a million possible hashes, two of 1,200 files probably have the same. So there must be far more hashes than files.</li>
+<li><strong>Find a stretch among 100 numbers whose sum is divisible by 100.</strong> Two running totals have the same remainder.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">More things than places, and two must share. If the places are drawn at random, about $\sqrt n$ things are enough.</p>
+<p class="remember">More things than places, and two must share. If the places are drawn at random, two probably share much sooner: $23$ things in $365$ places are enough.</p>
 <details class="recall"><summary>Why are only $23$ people enough for two to share a birthday, more likely than not?</summary>
 <p>Because pairs count and not people. $23$ people make $253$ pairs, and each has a chance of one in $365$.</p></details>
 <details class="recall"><summary>Can a program make every file shorter?</summary>

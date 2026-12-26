@@ -249,7 +249,7 @@ lwInit(); lwSum(100);
 <details class="recall"><summary>Why is the message multiplied by a large number first?</summary>
 <p>To lift it far above the error. Then the error changes only the low digits, and rounding brings the message back.</p></details>
 <details class="recall"><summary>How many ciphertexts can you add?</summary>
-<p>Until the sum of the errors passes half a slot. Errors with random signs grow like $\sqrt k$, so with a slot of $262{,}144$ and a first error of about $60$ there is a lot of room.</p></details>
+<p>Until the sum of the errors passes half a slot. Errors with random signs partly cancel: a first error of about $60$ grows to only about $19{,}000$ in $100{,}000$ additions, and half a slot is $131{,}072$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>

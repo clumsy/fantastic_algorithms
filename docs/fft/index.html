@@ -357,7 +357,7 @@ ffSpectrum(); ffRun(); ffGrowth();
 <details class="recall"><summary>Why the roots of unity, and not simple points such as $1, 2, 3, 4$?</summary>
 <p>The squares of those are four different numbers, so nothing is shared. Roots of unity come in opposite pairs, and so do their squares, level after level.</p></details>
 <details class="recall"><summary>Why do two quiet tones stand out from louder noise in the spectrum?</summary>
-<p>A tone collects all its samples in one bin and grows like $n$. The noise is spread over all the bins and grows only like $\sqrt{n}$ in each.</p></details>
+<p>A tone collects all its samples in one bin, so $10{,}000$ samples make it $10{,}000$ times as large. The noise is spread over all the bins and gets only about $100$ times as large in each.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#fft-or-ntt">NTT</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>

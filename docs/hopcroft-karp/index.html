@@ -296,7 +296,7 @@ hkRun();
 <li><strong>Give as many applicants as possible a job they are qualified for.</strong> Improve along many shortest alternating paths at once.</li>
 <li><strong>Cover a board with holes by as many dominoes as possible.</strong> Black squares on one side, white ones on the other.</li>
 <li><strong>Find the fewest rows and columns that contain all marked squares of a table.</strong> It equals the largest matching between rows and columns. That is König's theorem.</li>
-<li><strong>Give as many of 100,000 riders as possible a driver nearby, within a second.</strong> About $\sqrt V$ rounds are enough.</li>
+<li><strong>Give as many of 100,000 riders as possible a driver nearby, within a second.</strong> Every round finds many improvements at once, so fewer than a thousand rounds are enough.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
@@ -304,7 +304,7 @@ hkRun();
 <details class="recall"><summary>An augmenting path has five edges. How many of them are matched before the flip, and how many after?</summary>
 <p>Two before and three after. The path starts and ends outside the matching, so it always has one more unmatched edge than matched ones.</p></details>
 <details class="recall"><summary>Why can't many long augmenting paths be left?</summary>
-<p>They share no vertices, and each one uses more than $\sqrt{V}$ of them. Fewer than $\sqrt{V}$ such paths fit into the graph.</p></details>
+<p>They share no vertices. In a graph of $10{,}000$ vertices, fewer than $100$ paths of more than $100$ vertices each can fit.</p></details>
 <details class="recall"><summary>Why does a phase flip only the shortest paths?</summary>
 <p>The search can then stay within the layers, so a whole phase costs $O(E)$. And once no more of them fit, the next shortest path is longer, which is what keeps the number of phases small.</p></details>
 

@@ -1,7 +1,7 @@
 treap
   keep a sorted set that can be cut in two at any key and joined again :: Split and merge are its two basic operations, in $O(\log n)$ each. :: also splay-tree
   move or reverse a block in the middle of a long sequence :: Use positions as keys: cut the block out, mark it as reversed, join it again. :: also splay-tree
-  find the $k$-th smallest value of a set that keeps changing :: Every node also knows how many are below it. :: also avl-tree splay-tree skip-list
+  find the 500th smallest value of a set that keeps changing :: Every node also knows how many are below it. :: also avl-tree splay-tree skip-list
   write a sorted set with fast insertion from memory in a few lines :: Random priorities do the balancing, so there are no cases to get wrong. :: also skip-list
 
 van-emde-boas
@@ -20,7 +20,7 @@ wavelet-tree
   find the median of any stretch of an array without sorting it :: At each level, count how many values in the stretch go left, and follow the right side.
   count how many values between 10 and 20 lie at positions 1,000 to 5,000 :: Two counting questions, one for each limit. :: also mo-algorithm
   look up patterns in a compressed genome :: The search needs "how often does this letter occur before position $i$?", and that is what each level answers. :: also burrows-wheeler
-  find the $k$-th smallest value in many ranges of a fixed array :: One walk down the levels per question, in $O(\log \sigma)$. :: also mo-algorithm
+  find the 500th smallest value in many ranges of a fixed array :: One walk down the levels per question, 30 of them for values up to a billion. :: also mo-algorithm
 
 rope
   insert a word in the middle of a 100 MB text without moving the rest :: Only a few nodes of a tree change. The editor Zed keeps its text this way. :: also treap splay-tree
@@ -61,7 +61,7 @@ union-find
 
 segment-tree
   raise all values in a stretch and ask for the smallest in another, again and again :: Whole blocks get a note that is passed on only when needed.
-  find the largest value in any stretch of an array while values change :: Every stretch is made of at most $2 \log n$ stored blocks.
+  find the largest value in any stretch of an array while values change :: Every stretch of a million values is made of at most 40 stored blocks.
   find out how many bookings overlap at the busiest moment, after every new booking :: Add 1 to a range, then ask for the maximum. LeetCode 732.
   switch on a whole stretch of lights at once, and count how many are on :: The note says "all on", and a block's count is its length.
 
@@ -88,10 +88,10 @@ binary-heap
   keep the 100 largest numbers of a stream :: A min-heap of 100 has the one to beat at its root. LeetCode 703. :: also skew-heap
   merge 20 sorted files into one :: Keep the first line of each in the heap and take the smallest. LeetCode 23. :: also skew-heap
   show the median of numbers as they come in, exactly :: One heap for the lower half, one for the upper. The median is at their roots. LeetCode 295. :: also avl-tree treap skip-list
-  sort in place, never slower than $n \log n$ :: Build a max-heap and move its root to the end, again and again.
+  sort a million numbers in place with some 40 million comparisons at worst :: Build a max-heap and move its root to the end, again and again.
 
 avl-tree
-  keep a sorted dictionary in which no operation is ever slow :: The height stays below $1.44 \log_2 n$ whatever is inserted.
+  keep a sorted dictionary in which no operation is ever slow :: With a million keys the tree is at most 28 levels high, whatever is inserted.
   check whether a new appointment overlaps an existing one :: Look at the ones just before and just after it. LeetCode 729. :: also treap skip-list splay-tree segment-tree
   keep an index in memory that is read far more often than it is changed :: Its strict balance costs a little on writes and saves on every read. :: also treap skip-list splay-tree
   find the first departure after 9:15 in a timetable that keeps changing :: The next larger key is found on the way down. :: also treap skip-list splay-tree van-emde-boas
@@ -117,8 +117,8 @@ amortised-analysis
 mo-algorithm
   count the different values in many ranges of an array that doesn't change :: Sort the questions so that one window slides from each to the next. :: also fenwick-tree
   find the most frequent value in each of many ranges :: Keep a count per value while the window grows and shrinks.
-  answer range questions about sums and updates with nothing but blocks of $\sqrt n$ :: Each block has a summary, and only the two at the ends are read one by one.
-  answer range questions when all you can do is add or remove one element :: The order of the questions keeps the total number of steps near $n \sqrt q$.
+  answer range questions about sums and updates in a list of a million with nothing but blocks of 1,000 :: Each block has a summary. A question reads at most 1,000 summaries, and single values only in the two blocks at its ends.
+  answer range questions when all you can do is add or remove one element :: The order of the questions keeps the work small: about 30 million steps for 100,000 questions about 100,000 values, instead of 10 billion.
 
 offline-dynamic-connectivity
   tell from a log which servers could reach each other while links failed and came back :: Every link lives on a few stretches of time, and unions are undone on the way back.
@@ -145,28 +145,28 @@ heavy-light
   add up the lengths along any path of a tree while single edges change :: The stretches of each chain are summed in a segment tree. :: also link-cut-tree
 
 centroid-decomposition
-  count the pairs of towns that are exactly $k$ apart in a tree :: Every way goes through one centre. Count those through it, then go on in the pieces.
+  count the pairs of towns that are exactly 10 apart in a tree :: Every way goes through one centre. Count those through it, then go on in the pieces.
   find the nearest charging station in a road network without loops, while stations open :: Each vertex looks only at its $\log n$ centres.
   count the ways in a tree that are at most 10 km long :: At each centre, sort the distances and count pairs.
   split a tree again and again so that every piece is at most half as big :: Remove the vertex that leaves no piece larger than half.
 
 prefix-sums
   get the total of any stretch of a list at once :: Subtract two running totals. LeetCode 303. :: also fenwick-tree segment-tree
-  count the stretches of a list that add up to $k$ :: Remember how often each running total has occurred. LeetCode 560.
+  count the stretches of a list that add up to 100 :: Remember how often each running total has occurred. LeetCode 560.
   get the average brightness of any rectangle in a picture :: Four corners of a table of sums are enough. Fast face detection was built on this.
   add passengers to many stretches of a bus route, then read how full it is at every stop :: Add at the start, subtract after the end, and sum up once. LeetCode 1094. :: also segment-tree fenwick-tree
 
 sliding-window
   find the longest stretch of text without a repeated character :: Move the right end on, and the left end only when something repeats. LeetCode 3.
   find the longest stretch of trees with at most two kinds of fruit :: Shrink from the left as soon as a third kind appears. LeetCode 904.
-  count the stretches that contain exactly $k$ different numbers :: Those with at most $k$, minus those with at most $k - 1$. LeetCode 992.
+  count the stretches that contain exactly 3 different numbers :: Those with at most 3, minus those with at most 2. LeetCode 992.
   find the shortest passage that contains all the words you search for :: Grow until all are there, then shrink while they still are. LeetCode 76.
 
 monotonic-queue
-  find the largest of every $k$ values in a row :: A value that is older and smaller will never be the maximum again, so drop it. LeetCode 239. :: also segment-tree
+  find the largest of every 100 values in a row :: A value that is older and smaller will never be the maximum again, so drop it. LeetCode 239. :: also segment-tree
   show the highest price of the last 30 days, every day :: The largest is always at the front of the queue. :: also segment-tree
-  find the best way to jump along a row when each jump may cover up to $k$ fields :: The best of the last $k$ results is needed at every step. LeetCode 1696. :: also segment-tree
-  find the shortest stretch with a sum of at least $k$ when there are negative numbers :: Keep the starting totals increasing and take from both ends. LeetCode 862.
+  find the best way to jump along a row when each jump may cover up to 10 fields :: The best of the last 10 results is needed at every step. LeetCode 1696. :: also segment-tree
+  find the shortest stretch with a sum of at least 100 when there are negative numbers :: Keep the starting totals increasing and take from both ends. LeetCode 862.
 
 largest-rectangle
   find the biggest box that fits under a bar chart :: A bar that gets blocked by a lower one knows both of its limits. LeetCode 84.

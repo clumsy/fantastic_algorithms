@@ -14,7 +14,8 @@
         return slug === key.split('/')[0] ? 'best' : use(data, key)[2].indexOf(slug) !== -1 ? 'also' : 'no';
     }
 
-    // the right post and three wrong ones: two that are close to it, then one of the same topic, then any
+    // the right post and three wrong ones: a twin for each word of the right title that the question hints at (quiz.py), then
+    // posts that are close to it, up to two wrong ones in all, then one of the same topic, then any
     function options(data, key, random) {
         var right = key.split('/')[0], out = [right], topics = data.TOPICS[right];
         var take = function (from, until) {
@@ -22,6 +23,9 @@
             while (pool.length && out.length < until) out.push(draw(pool, random));
         };
         var all = Object.keys(data.USES);
+        (use(data, key)[3] || []).forEach(function (twins) {
+            if (!twins.some(function (s) { return out.indexOf(s) !== -1; })) take(twins, Math.min(out.length + 1, 4));
+        });
         take(data.NEAR[right] || [], 3);
         take(all.filter(function (s) { return data.TOPICS[s].some(function (t) { return topics.indexOf(t) !== -1; }); }), 4);
         take(all, 4);

@@ -38,7 +38,7 @@ floyd-warshall
 
 minimum-spanning-tree
   connect all houses to the network with as little cable as possible :: The cheapest edge between two parts is always right.
-  sort points into $k$ groups by joining close ones first :: Build the tree and leave out its $k - 1$ longest edges.
+  sort points into 5 groups by joining close ones first :: Build the tree and leave out its 4 longest edges.
   find a round trip that is at most twice as long as the best one :: Walk around the tree and skip places already visited. It works when no detour is shorter than the direct way.
   connect all points of a map at the lowest total cost :: Start anywhere and always add the closest point outside. LeetCode 1584. :: also manhattan-distance
 
@@ -99,18 +99,18 @@ push-relabel
 gomory-hu
   find the capacity between every two cities with few calculations :: $n - 1$ maximum flows are enough for all pairs.
   find the pair of computers with the weakest connection between them :: The lightest edge of the tree says which, and how weak. :: also stoer-wagner
-  split a network into $k$ parts by cutting little :: Remove the $k - 1$ lightest edges of the tree. The result is at most twice the best.
+  split a network into 5 parts by cutting little :: Remove the 4 lightest edges of the tree. The result is at most twice the best.
   group web pages that link to each other more than to the rest :: Cut the weak edges of the tree of minimum cuts.
 
 karger-min-cut
   find the fewest cables whose failure would split a network :: Merge random neighbours until two groups are left. Repeat, and keep the best. :: also stoer-wagner gomory-hu
   split a network at its weakest place with ten lines of code and some luck :: All it does is pick a random edge and merge.
-  show that a graph has at most $n(n - 1)/2$ ways to be split by the fewest edges :: Each survives the merging with a chance of at least $2/(n(n - 1))$, and the chances add up to at most 1.
+  show that a network of 100 places has at most 4,950 ways to be split by the fewest cables :: Each survives the merging with a chance of at least 1 in 4,950, and the chances add up to at most 1.
   list all the weakest places of a network, not just one :: Repeated often enough, every smallest cut turns up.
 
 stoer-wagner
   find the weakest place of a network whose links have different strengths :: No source and no sink have to be named. :: also gomory-hu
-  split a program into two parts that call each other as little as possible :: The number of calls is the weight of an edge. :: also gomory-hu
+  split a program into two parts that call each other as little as possible :: The number of calls is the weight of an edge. :: also gomory-hu karger-min-cut
   find a separate round trip in a half-finished travelling salesman solution :: A cut lighter than 2 shows a group of cities that isn't joined to the rest properly. :: also gomory-hu
   find out how much must fail before a power grid falls apart :: The weight of the lightest cut is the answer. :: also gomory-hu
 
@@ -130,7 +130,7 @@ hopcroft-karp
   give as many applicants as possible a job they are qualified for :: Improve along many shortest alternating paths at once. :: also dinic push-relabel
   cover a board with holes by as many dominoes as possible :: Black squares on one side, white ones on the other. :: also dinic push-relabel
   find the fewest rows and columns that contain all marked squares of a table :: It equals the largest matching between rows and columns. That is König's theorem. :: also dinic push-relabel
-  give as many of 100,000 riders as possible a driver nearby, within a second :: About $\sqrt V$ rounds are enough.
+  give as many of 100,000 riders as possible a driver nearby, within a second :: Every round finds many improvements at once, so fewer than a thousand rounds are enough.
 
 blossom
   pair up as many people as possible when anyone may go with anyone they like :: Odd circles are the difficulty. Each is shrunk to a point. :: also micali-vazirani weighted-matching b-matching
@@ -139,10 +139,10 @@ blossom
   let two pilots fly each plane when only some speak a common language :: The classic story behind matching in general graphs. :: also micali-vazirani weighted-matching b-matching
 
 micali-vazirani
-  pair up the most people among 100,000 when there are no two sides :: Many shortest improvements per round, so about $\sqrt V$ rounds. :: also blossom weighted-matching
+  pair up the most people among 100,000 when there are no two sides :: Every round finds many of the shortest improvements at once, so a few hundred rounds are enough. :: also blossom weighted-matching
   join the triangles of a large surface mesh in pairs into four-sided pieces :: Neighbouring triangles are joined by an edge, and a largest matching pairs the most. :: also blossom weighted-matching
   find the largest number of two-way swaps in a very large exchange :: The graph isn't bipartite, and it is too big for one improvement at a time. :: also blossom weighted-matching
-  pair up as many as possible in any graph as fast as in one with two sides :: Both take $O(E \sqrt V)$.
+  pair up as many as possible in any graph as fast as in one with two sides :: Both need a few hundred rounds at worst for 100,000 vertices, and a round looks at every edge about once.
 
 weighted-matching
   pair the players of the next round so that opponents are as equal as possible :: The weight of a pair is how well it fits. Pairing programs for chess tournaments do this.
@@ -229,15 +229,15 @@ pagerank
   pick the key sentences of a text for a summary :: Sentences that resemble many others get a high rank. TextRank does this.
 
 matrix-tree
-  count the ways to connect $n$ places with $n - 1$ of the possible cables :: Write down degrees and neighbours in a matrix and take a determinant.
+  count the ways to connect 10 places with 9 of the possible cables :: Write down degrees and neighbours in a matrix and take a determinant.
   count the different mazes without loops on a 10 by 10 grid :: Each one is a spanning tree of the grid.
   find the chance that a certain cable is in a randomly chosen network without loops :: Compare the counts with and without it. :: also wilson
   compute the electrical resistance between two points of a network of equal resistors :: It is the ratio of two such counts.
 
 prufer-code
-  store a tree with $n$ numbered vertices as $n - 2$ numbers :: Remove the smallest leaf again and again, and note its neighbour.
-  draw a random numbered tree, each with the same chance :: Any $n - 2$ random numbers are a tree. :: also wilson
-  count the trees on $n$ numbered vertices :: Every row of $n - 2$ numbers is one tree, so $n^{n-2}$. :: also matrix-tree
+  store a tree with 100 numbered vertices as 98 numbers :: Remove the smallest leaf again and again, and note its neighbour.
+  draw a random numbered tree, each with the same chance :: Any 98 random numbers from 1 to 100 are a tree on 100 vertices. :: also wilson
+  count the trees on 10 numbered vertices :: Every row of 8 numbers from 1 to 10 is one tree, so there are $10^8$. :: also matrix-tree
   count the trees in which vertex 1 has exactly three neighbours :: A vertex appears one time less often than it has neighbours.
 
 wilson

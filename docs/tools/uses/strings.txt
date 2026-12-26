@@ -18,7 +18,7 @@ suffix-array
 
 suffix-automaton
   count how often each substring of a text occurs :: Every state stands for substrings that occur at the same places. :: also suffix-array ukkonen
-  find the $k$-th substring in alphabetical order :: Count the ways onward from each state and walk along. :: also suffix-array ukkonen
+  find the 1,000th substring in alphabetical order :: Count the ways onward from each state and walk along. :: also suffix-array ukkonen
   check while a text is growing whether a piece has appeared in it before :: The automaton grows with each letter, in constant time on average. :: also ukkonen
   find the longest passage that one text shares with another, reading the second only once :: Follow the second text through the automaton of the first. :: also suffix-array ukkonen
 
@@ -38,7 +38,7 @@ lyndon-factorization
   find the alphabetically smallest version of a word you may turn around in a circle :: Run it on the word written twice. :: also booth-rotation
   find the largest ending of a string in alphabetical order :: The last factors tell where it starts. LeetCode 1163. :: also suffix-array
   cut a string into words that never increase, each smaller than all of its own rotations :: There is exactly one such way, found in linear time.
-  list the building blocks of a shortest string that contains all words of length $n$ :: Lyndon words in order, put one after another. :: also de-bruijn
+  list the building blocks of a shortest string that contains every 8-bit word :: Lyndon words in order, put one after another. :: also de-bruijn
 
 booth-rotation
   tell whether two necklaces of coloured beads are the same :: Turn both to their smallest form and compare. :: also lyndon-factorization
@@ -98,7 +98,7 @@ de-bruijn
   open a code lock without an enter key by typing as few digits as possible :: One string contains every code once. LeetCode 753. :: also eulerian-tour
   find the lowest set bit of a number with a multiplication and a table :: The multiplication moves a different pattern to the top for every position. Chess programs did this for years.
   let a robot find out where it is from a strip of black and white marks :: Every short stretch of the strip occurs only once.
-  test a machine with every possible row of $n$ inputs in the shortest time :: The sequences overlap as much as possible. :: also eulerian-tour
+  test a machine with every possible row of 8 inputs in the shortest time :: The sequences overlap as much as possible. :: also eulerian-tour
 
 huffman-coding
   store a text in fewer bits when some letters are more frequent than others :: Frequent letters get short codes. :: also arithmetic-coding asymmetric-numeral-systems
@@ -127,7 +127,7 @@ lz77-deflate
 entropy
   find the smallest size to which a file can be compressed on average :: No code for independent symbols can beat it.
   find the best next guess in a word game :: Choose the guess whose answers are the hardest to predict.
-  prove that no sorting by comparisons can take fewer than about $n \log_2 n$ steps :: Each comparison gives at most one bit, and $\log_2 n!$ are needed.
+  prove that sorting a million numbers takes at least 18 million comparisons :: Each comparison gives at most one bit, and it takes 18.5 million bits to tell all orders apart.
   choose the question for the next branch of a decision tree :: Take the one that removes the most uncertainty.
   measure how badly a model's probabilities fit the data :: Cross-entropy is the loss most classifiers are trained with.
 

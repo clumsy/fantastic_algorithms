@@ -271,11 +271,11 @@ mcPi(); mcReduce();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Sample, average, and expect an error of $\sigma / \sqrt n$. Ten times better costs a hundred times more.</p>
+<p class="remember">Sample and average. An answer that is ten times better costs a hundred times as many samples.</p>
 <details class="recall"><summary>You have $1{,}000$ samples and an error of $2\%$. How many do you need for $1\%$?</summary>
 <p>$4{,}000$. Half the error costs four times as many samples.</p></details>
-<details class="recall"><summary>Why does the error shrink only with $\sqrt n$ and not with $n$?</summary>
-<p>The errors have random signs and only partly cancel. The sum of $n$ of them grows like $\sqrt n$, and dividing by $n$ leaves $1/\sqrt n$.</p></details>
+<details class="recall"><summary>Why do $100$ times as many samples make the error only $10$ times smaller?</summary>
+<p>The errors have random signs and partly cancel. The sum of $100$ of them is only about $10$ times as large as a single one. The average divides it by $100$, and a tenth is left.</p></details>
 <details class="recall"><summary>When is averaging useless?</summary>
 <p>When a single sample can be huge, as with the Cauchy distribution. One giant then outweighs all the others, however many there are.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#monte-carlo-or-low-discrepancy-points">Low-discrepancy points</a>.</p>
