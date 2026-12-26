@@ -27,7 +27,7 @@ maximum-subarray
 patience-sorting
   find the longest run of growing values if you may skip some :: Deal the numbers onto piles and count them. LeetCode 300. :: also dynamic-programming fenwick-tree
   put envelopes into each other :: Sort by width and look for growing heights. LeetCode 354.
-  move as few songs as possible to sort a playlist :: Those of the longest growing run stay where they are.
+  put a playlist in order by moving as few songs as possible :: Those of the longest growing run stay where they are.
   compare two versions of a file by lines that occur once :: "Patience diff" is built on this.
 
 pareto-front
@@ -82,7 +82,7 @@ johnson-scheduling
   wash and dry several loads so that everything is finished early :: Short washes first, short dryings last.
   plan print jobs that are printed and then bound :: Two machines, always in the same order.
   order repairs that need taking apart and then painting :: The second machine should never wait.
-  find the best order of ten jobs on two machines without trying 3.6 million :: One rule and a sort.
+  find the best order for ten cars that are first washed and then polished, without trying all 3.6 million orders :: One rule and a sort.
 
 knuth-optimization
   merge neighbouring piles at the lowest cost in $O(n^2)$ :: The best place to split moves in one direction only.
@@ -91,7 +91,7 @@ knuth-optimization
   speed up a table over all intervals :: It works when the costs satisfy an inequality on four points.
 
 divide-and-conquer-dp
-  divide a row of numbers into $k$ groups with little spread :: The best start of a group never moves left.
+  cut a row of numbers into $k$ groups with little spread :: The best start of a group never moves left.
   place five post offices along a road :: Each serves a stretch, and the borders move in order. LeetCode 1478.
   draw a map with six colour classes that fit the values best :: Sort the values and cut them into groups.
   approximate a curve by $k$ flat steps :: Each step covers a stretch at the cost of its error.
@@ -110,12 +110,12 @@ li-chao-tree
 
 optimal-bst
   arrange a menu so that popular entries are quick to reach :: The most frequent near the top, in alphabetical order.
-  build a search tree for words whose frequencies are known :: Try every root and add up. :: also knuth-optimization
-  lay out a decision tree over ordered answers with known chances :: Fewer questions on average.
-  find how much a balanced tree loses when a few keys are asked for all the time :: Compare it with the best one.
+  arrange a sorted dictionary for the fewest comparisons when the frequencies of its words are known :: Try every root and add up. :: also knuth-optimization
+  plan the order of bigger-or-smaller questions when the chance of each answer is known :: Fewer questions on average.
+  find how much plain halving loses when a few keys are asked for all the time :: Compare it with the best order of comparisons.
 
 broken-profile
-  count the ways to cover a chessboard with dominoes :: Remember only which cells of the edge are already covered. LeetCode 790 is a narrow case.
+  count the ways to cover a chessboard with pieces of two squares each :: Remember only which cells of the edge are already covered. LeetCode 790 is a narrow case.
   count seating plans in which nobody sits next to another :: Go seat by seat and remember one row's width. LeetCode 1349.
   colour a narrow grid so that neighbours differ, and count the ways :: The last few cells are all that matters. LeetCode 1931.
   place as many pieces as possible on a narrow board with rules for neighbours :: The table is exponential only in the width.
@@ -139,10 +139,10 @@ lp-duality
   bound a hard problem from below to see how good a solution is :: Any solution of the twin is a bound.
 
 sprague-grundy
-  find out who wins a game in which players take turns removing stones :: XOR the heaps. LeetCode 292 is the smallest case. :: also retrograde-analysis
-  play several small games at once and know the right move :: Each has a number, and the numbers are combined by XOR.
-  find the winner of a game of splitting heaps :: Each position gets the smallest number that its moves don't have. :: also retrograde-analysis
-  find a winning move in Nim :: Make the XOR zero.
+  find out who wins when players take turns removing stones :: XOR the heaps. LeetCode 292 is the smallest case. :: also retrograde-analysis
+  know the right move when several small boards are played at once :: Each has a number, and the numbers are combined by XOR.
+  find the winner when two players take turns splitting heaps :: Each position gets the smallest number that its moves don't have. :: also retrograde-analysis
+  find the winning move when each player takes any number of matches from one of several heaps :: Make the XOR zero. :: also retrograde-analysis
 
 retrograde-analysis
   play chess endings perfectly :: Work backwards from every mate. Endgame tables are made this way.
@@ -154,7 +154,7 @@ monte-carlo-tree-search
   play Go without knowing how to judge a position :: Play many random games to the end and grow the tree where it goes well.
   choose a move in a new game when you know only its rules :: No knowledge is needed, only a simulator.
   plan a few steps ahead when chance plays a part :: Averages take care of the dice.
-  search for a way to build a molecule :: Chemists use it to plan syntheses backwards.
+  plan the steps that build a molecule :: Chemists use it to plan syntheses backwards.
 
 regret-matching
   find a poker strategy that nobody can exploit :: Play against yourself and regret what you didn't do.
@@ -175,7 +175,7 @@ shapley-value
   share the profit of a joint project :: Everyone gets their average contribution.
 
 fifteen-puzzle
-  tell whether a sliding puzzle can be solved at all :: Count the pairs in the wrong order. LeetCode 773 has a small one.
-  mix a puzzle without making it impossible :: Swap two tiles if the parity is wrong.
+  tell whether mixed-up sliding tiles can be put in order at all :: Count the pairs in the wrong order. LeetCode 773 has a small one.
+  mix sliding tiles without making the game impossible :: Swap two tiles if the parity is wrong.
   show that a prize for swapping 14 and 15 was safe :: The swap changes the parity, and moves can't.
   check whether a mixed-up cube was taken apart and put together wrongly :: Parity rules decide there too.

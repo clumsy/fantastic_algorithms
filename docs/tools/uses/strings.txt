@@ -1,7 +1,7 @@
 bitap
   find a word in a text even if it is misspelt by a letter or two :: One machine word per allowed error, updated with a few bit operations per character. :: also myers-bit-parallel bk-tree
   search for a short pattern with alternatives in some places, like gr[ae]y :: Each letter has a mask of the places where it may stand, so a choice costs nothing.
-  build a fuzzy search for short words into a tool :: The Unix tool agrep and the JavaScript library Fuse.js are built on it. :: also myers-bit-parallel
+  build a search that forgives typing errors in short words into a tool :: The Unix tool agrep and the JavaScript library Fuse.js are built on it. :: also myers-bit-parallel
   find a short pattern without any preparation of the text :: A shift and an AND per character. :: also kmp z-algorithm rabin-karp
 
 z-algorithm
@@ -25,8 +25,8 @@ suffix-automaton
 ukkonen
   look up phrases in a book in time that depends only on the phrase :: Follow its letters from the root of a tree of all endings. :: also suffix-automaton
   find the shortest piece that occurs only once in a text :: Look for the branch to a single leaf that is closest to the root. :: also suffix-automaton suffix-array
-  find repeats in a genome with a tree built in one pass :: Every inner node is a repeat, and the deepest is the longest. :: also suffix-automaton suffix-array
-  store all endings of a text in a tree of linear size :: Edges hold positions in the text and not copies of it.
+  find the longest repeat in a genome with an index built in one pass :: Every inner node is a repeat, and the deepest is the longest. :: also suffix-automaton suffix-array
+  store all endings of a text in linear space :: Edges hold positions in the text and not copies of it. :: also suffix-array suffix-automaton
 
 myers-bit-parallel
   compute how many letters must change between two long lines, 64 cells at a time :: A whole column of the table fits in a few machine words.
@@ -89,20 +89,20 @@ hirschberg
   recover the best way through a grid table without storing the table :: Split at the row in the middle, then again in both halves.
 
 main-lorentz
-  find all places where a piece is directly followed by its copy :: Split in the middle, and search those that cross it.
-  find short pieces of DNA that repeat right after each other :: Such tandem repeats differ between people and are used for genetic fingerprints.
-  find words that were doubled by mistake, like "the the", at any length :: Every doubled piece is a square $uu$.
+  spot all places where a piece is directly followed by its copy :: Split in the middle, and search those that cross it.
+  spot short pieces of DNA that repeat right after each other :: Such tandem repeats differ between people and are used for genetic fingerprints.
+  catch words that were doubled by mistake, like "the the", at any length :: Every doubled piece is a square $uu$.
   check that a string contains no repetition at all :: The list of squares is empty.
 
 de-bruijn
   open a code lock without an enter key by typing as few digits as possible :: One string contains every code once. LeetCode 753. :: also eulerian-tour
   find the lowest set bit of a number with a multiplication and a table :: The multiplication moves a different pattern to the top for every position. Chess programs did this for years.
   let a robot find out where it is from a strip of black and white marks :: Every short stretch of the strip occurs only once.
-  test a machine with every sequence of $n$ inputs in the shortest time :: The sequences overlap as much as possible. :: also eulerian-tour
+  test a machine with every possible row of $n$ inputs in the shortest time :: The sequences overlap as much as possible. :: also eulerian-tour
 
 huffman-coding
   store a text in fewer bits when some letters are more frequent than others :: Frequent letters get short codes. :: also arithmetic-coding asymmetric-numeral-systems
-  give frequent values short codes as the last step of JPEG and ZIP :: The rare values pay with longer ones.
+  spend fewer bits on frequent values in the last step of JPEG and ZIP :: The rare values pay with more bits.
   merge files of different sizes in pairs with the least copying :: Always merge the two smallest. LeetCode 1167 is the same with sticks.
   find something with yes-or-no questions when some answers are more likely :: Ask so that likely things need few questions. :: also entropy
 
@@ -138,7 +138,7 @@ hamming-codes
   protect data with the fewest check bits when only one can go wrong :: No code needs fewer.
 
 reed-solomon
-  read a scratched CD or a dirty QR code :: Whole bytes are lost, and any few of them can be calculated again.
+  play a scratched CD without a gap in the music :: Whole bytes are lost, and any few of them can be calculated again. QR codes survive dirt in the same way.
   survive the loss of any two disks in a storage system :: Two extra blocks per stripe are enough. RAID 6 does this.
   talk to a space probe over a noisy link :: Voyager used it from Uranus on.
   rebuild a file from any 10 of its 14 pieces :: The pieces are points on a curve of degree 9. :: also shamir-secret-sharing

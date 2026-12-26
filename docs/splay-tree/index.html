@@ -241,10 +241,10 @@ spReset();
 
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
-<li><strong>Keep keys that were just used near the top of a search tree, without storing anything extra.</strong> Each access moves its key to the root, so popular keys stay close.</li>
+<li><strong>Keep keys that were just used quick to reach, without storing anything extra.</strong> Each access moves its key to the root, so popular keys stay close.</li>
 <li><strong>Look up addresses when the same few regions are asked for again and again.</strong> A small working set stays near the root, so its lookups are short.</li>
 <li><strong>Reverse a stretch of a sequence, then cut and join pieces.</strong> Bring both ends to the top, and the stretch is a single subtree.</li>
-<li><strong>Search a dictionary almost as fast as the best fixed tree, without knowing the frequencies.</strong> Over time the tree adapts to them by itself.</li>
+<li><strong>Look words up almost as fast as in the best fixed arrangement, without knowing their frequencies.</strong> Over time the tree adapts to them by itself.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>

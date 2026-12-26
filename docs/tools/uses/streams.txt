@@ -2,7 +2,7 @@ reservoir-sampling
   pick 100 lines at random from a log too big to store, each with the same chance :: Keep 100 lines. Line number $i$ replaces a random one of them with chance $100/i$. :: also weighted-reservoir priority-sampling
   pick a random line of a file in one pass, without knowing how many lines it has :: The case $k = 1$: line $i$ replaces the current pick with chance $1/i$. :: also weighted-reservoir priority-sampling
   pick a random node of a linked list of unknown length :: Walk it once and let node $i$ take over with chance $1/i$. LeetCode 382. :: also weighted-reservoir priority-sampling
-  keep a fair sample of a sensor's readings when it may be switched off at any moment :: After every reading, the reservoir is already a uniform sample of everything so far. :: also weighted-reservoir priority-sampling
+  keep a fair selection of a sensor's readings when it may be switched off at any moment :: After every reading, the reservoir is already a uniform sample of everything so far. :: also weighted-reservoir priority-sampling
 
 alias-method
   draw loot from a table of drop rates, millions of times :: One die picks a column and one coin picks the outcome, however long the table is.
@@ -17,13 +17,13 @@ majority-vote
   find all addresses that send more than 1% of the traffic, without a counter for each address :: Misra-Gries with 99 counters keeps every one of them, and a second look removes the false ones. :: also space-saving count-min
 
 morris-counter
-  count far past 255 in a single byte, if a rough number is enough :: Store the exponent, and raise it with a chance that halves each time.
-  keep a count of accesses for every key of a cache, with 8 bits to spare for each :: Redis does this to find the least used keys. :: also count-min
-  count the events of a billion sources at once :: Each needs about $\log \log n$ bits instead of $\log n$.
-  count how often each pair of words occurs in a huge text when memory runs out :: The counts only need to be roughly right, so a few bits each will do. :: also count-min count-sketch
+  keep a tally that goes far past 255 in a single byte, if a rough number is enough :: Store the exponent, and raise it with a chance that halves each time.
+  remember how often each key of a cache was used, with 8 bits to spare for each :: Redis does this to find the least used keys. :: also count-min
+  track how many events each of a billion sources sends, with a few bits for each :: Each needs about $\log \log n$ bits instead of $\log n$.
+  learn how often each pair of words occurs in a huge text when memory runs out :: The counts only need to be roughly right, so a few bits each will do. :: also count-min count-sketch
 
 sparse-set
-  empty a set of integers in one step, however full it is :: Set its size to $0$. The old entries are never read again, because each one is checked against the size.
+  empty a collection of integers in one step, however full it is :: Set its size to $0$. The old entries are never read again, because each one is checked against the size.
   keep the list of active states in a regular expression matcher, and clear it at every character :: Google's RE2 keeps its states this way.
   store which game objects have a certain property, and loop over them without gaps :: The dense array holds only the members, side by side. The C++ library EnTT is built on this.
   mark the visited vertices of a search that runs thousands of times, without wiping an array each time :: Clearing is free, so a small search costs only what it visits.
@@ -38,18 +38,18 @@ timing-wheels
   keep a million timeouts, most of which are cancelled before they fire :: Setting and cancelling take $O(1)$ each. Kafka and Netty keep theirs in wheels. :: also binary-heap
   schedule retries and delayed messages, seconds to days ahead :: Near ones sit in the fast wheel, distant ones in slower wheels until their time comes closer. :: also binary-heap
   log users out 30 minutes after their last click :: Every click cancels one timer and sets another, both in $O(1)$. :: also binary-heap
-  run the timers of an operating system with constant work per tick :: Linux used cascading wheels until 2016, and still uses wheels today.
+  let an operating system wake thousands of sleeping programs when each asked for it, with constant work per tick :: Linux used cascading wheels until 2016, and still uses wheels today.
 
 count-min
   estimate how often every search term was typed, in a few kilobytes :: Each term adds to one counter per row, and the smallest of its counters is the estimate. It is never too low. :: also count-sketch
   decide whether a new item is popular enough to enter a cache :: The cache library Caffeine compares its estimated frequency with that of the item it would replace. :: also count-sketch
   spot an address that floods a network while the packets fly past :: Its counters grow fast in every row, so its estimate gives it away. :: also count-sketch space-saving majority-vote
-  keep word counts for a stream whose vocabulary keeps growing :: The grid of counters stays the same size however many different words arrive. :: also count-sketch
+  track how often each word comes up in a stream whose vocabulary keeps growing :: The grid of counters stays the same size however many different words arrive. :: also count-sketch
 
 cuckoo-hashing
   look up a key with at most two memory reads, every single time :: A key can only be in one of two places, so there is nothing else to check.
   match packets to connections when every lookup must finish on time :: No lookup is ever slow; only an insertion can be. The packet library DPDK uses such a table.
-  fill a hash table to 95% and still find everything quickly :: Buckets of four slots, with two buckets per key, reach that load.
+  fill a lookup table to 95% and still find everything quickly :: Buckets of four slots, with two buckets per key, reach that load.
   build a filter like Bloom's from which keys can be deleted :: A cuckoo filter stores a short fingerprint in one of two buckets, and deleting removes it. :: also quotient-filter
 
 minhash
@@ -60,14 +60,14 @@ minhash
 
 weighted-reservoir
   draw ten winners in one pass over the participants, when some of them hold more tickets than others :: Give each the key $u^{1/w}$ with a random $u$, and keep the ten largest.
-  sample log lines so that errors are kept more often than routine messages :: Give errors a higher weight; the rest works as in any reservoir.
+  keep a few log lines at random, with errors more likely to stay than routine messages :: Give errors a higher weight; the rest works as in any reservoir. :: also priority-sampling
   choose three ads at random in proportion to what they pay, without adding up all the bids first :: The keys need no total, only a heap of the three largest. :: also priority-sampling
-  draw a weighted sample from data that is spread over many machines :: Each machine keeps its $k$ largest keys, and the $k$ largest of all of those are the sample. :: also priority-sampling
+  pick a few items in proportion to their size from data that is spread over many machines :: Each machine keeps its $k$ largest keys, and the $k$ largest of all of those are the sample. :: also priority-sampling
 
 quotient-filter
   test membership in a few bits per key when keys are also deleted :: The remainders are really stored, so one can be taken out again. A Bloom filter can't do that. :: also cuckoo-hashing
-  make a membership filter bigger without having the original keys any more :: One bit moves from the remainder to the slot number, which doubles the table.
-  merge the filters of two sorted files into one :: Both are sorted by fingerprint, so they merge like two sorted lists.
+  give a membership test more room when the original keys are gone :: One bit moves from the remainder to the slot number, which doubles the table.
+  merge the membership tests of two files into a larger one, without reading the files :: Both are sorted by fingerprint, so they merge like two sorted lists.
   test membership with one short stretch of memory per lookup :: A run of remainders lies side by side, while a Bloom filter jumps to a new place for every hash.
 
 t-digest
@@ -85,7 +85,7 @@ space-saving
 hyperloglog
   count the different visitors of a site in 12 kilobytes :: Redis does it in that space with an error below 1%.
   count the different visitors of a whole month from the daily summaries, counting nobody twice :: Take the larger register at each position. The result is the same as if one sketch had seen the whole month.
-  answer COUNT(DISTINCT ...) over billions of rows in seconds :: Every machine sketches its own part, and the sketches merge. BigQuery's APPROX_COUNT_DISTINCT works like this.
+  tell in seconds how many different customers billions of orders came from :: Every machine sketches its own part, and the sketches merge. BigQuery's APPROX_COUNT_DISTINCT works like this.
   notice that one computer contacts unusually many different addresses :: A sketch per computer counts different addresses, not packets.
 
 bloom-filter
@@ -121,19 +121,19 @@ power-of-two-choices
 count-sketch
   estimate the size of a database join from two small summaries :: The products of the counters add up to the right answer on average. :: also count-min
   find the search terms whose popularity changed most since yesterday :: Subtract yesterday's sketch from today's. The large entries of the difference are the changes. :: also count-min
-  estimate counts so that errors go up as often as down :: Random signs make the other items cancel on average instead of adding up.
+  estimate how often things occur so that errors go up as often as down :: Random signs make the other items cancel on average instead of adding up.
   estimate the sum of the squared frequencies of a stream in one pass :: The square of a randomly signed sum has exactly that average.
 
 priority-sampling
-  estimate how much traffic any one customer caused, from a small sample of the connections :: Keep the $k$ largest values of weight divided by a random number. The estimate is right on average for every group. It was invented for this.
+  estimate how much traffic any one customer caused, from a few of the connections :: Keep the $k$ largest values of weight divided by a random number. The estimate is right on average for every group. It was invented for this.
   answer "what did we sell in this category?" from a few thousand receipts :: The category can be chosen after the sample was taken.
   estimate how much disk space any folder uses without visiting every file later :: A sample of files, weighted by size, gives unbiased sums for all folders.
   keep a few records out of millions so that later questions about sums can still be answered :: Large records are kept almost surely, small ones stand in for others like them. :: also weighted-reservoir
 
 sattolo
-  shuffle a deck of cards so that every order is equally likely :: Swap each card with a random one among those not placed yet, itself included. That is Fisher-Yates.
+  mix a deck of cards so that every order is equally likely :: Swap each card with a random one among those not placed yet, itself included. That is Fisher-Yates.
   draw names so that everybody gives a present and nobody draws their own name :: Leave out "itself" and the result is one big cycle, so nobody is left with their own.
-  shuffle a playlist in place, without extra memory :: One swap per song. LeetCode 384.
+  put a playlist in random order in place, without extra memory :: One swap per song. LeetCode 384.
   build a chain of pointers that visits every memory cell once in random order, to measure memory speed :: One single cycle makes sure that the walk doesn't get stuck in a short loop.
 
 floyd-sampling
@@ -144,9 +144,9 @@ floyd-sampling
 
 welford
   show the average and standard deviation of response times while they come in, without storing them :: Three numbers are enough: how many, the mean, and the sum of squared deviations.
-  combine the mean and variance that ten machines computed separately :: The merging formula adds what the distance between the two means contributes.
+  combine the average and spread that ten machines computed separately :: The merging formula adds what the distance between the two means contributes.
   raise an alarm when a reading is three standard deviations away from all those before it :: The running variance is always up to date.
-  compute a variance when all values are huge and close together :: Subtracting two huge sums would lose every digit. Here only small differences are squared.
+  compute a standard deviation when all values are huge and close together :: Subtracting two huge sums would lose every digit. Here only small differences are squared.
 
 floyd-rivest
   find the median of ten million numbers without sorting them :: A small sample tells roughly where it lies, so most numbers need only one comparison. :: also t-digest

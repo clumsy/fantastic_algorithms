@@ -356,7 +356,7 @@ doSearch();
 <li><strong>Keep a leaderboard sorted, and ask who is at rank 500.</strong> Express lanes that count what they skip lead straight there. Redis builds its sorted sets on this.</li>
 <li><strong>Let many threads insert into one sorted map at the same time.</strong> An insertion changes only a few neighbouring links. Java's ConcurrentSkipListMap relies on that.</li>
 <li><strong>Collect new writes of a database in key order before they go to disk.</strong> LevelDB and RocksDB do this in memory.</li>
-<li><strong>List all events between two times while new ones arrive.</strong> Find the first, then follow the bottom list.</li>
+<li><strong>Show all events between two times while new ones arrive.</strong> Find the first, then follow the bottom list.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>

@@ -24,16 +24,16 @@ zero-one-bfs
   find shortest paths without a priority queue when every edge costs 0 or 1 :: A queue open at both ends stays sorted by itself.
 
 bellman-ford
-  find shortest paths when some edges have a negative cost :: Try to improve along every edge, $V - 1$ times. :: also floyd-warshall
+  find the cheapest way when some roads pay you for using them :: Try to improve along every edge, $V - 1$ times. :: also floyd-warshall
   find out whether changing money in a circle makes a profit :: With $-\log$ of the rates as lengths, a profit is a negative cycle. :: also floyd-warshall
   find start times that satisfy rules like "B at least 3 days after A" :: Each rule is an edge. Shortest distances satisfy all of them, unless there is a negative cycle.
   find the cheapest flight with at most two stops :: After $k$ rounds, the best ways with at most $k$ edges are known. LeetCode 787.
   let routers find the best way when each knows only its neighbours :: Each passes on its own distances. The protocol RIP works like this.
 
 floyd-warshall
-  make a table of the distances between all pairs of 300 towns :: Allow one more town in between at a time. Three short loops do it. :: also dijkstra bellman-ford
-  find out for all pairs of tasks whether one depends on the other, directly or not :: The same loops with "or" and "and" instead of minimum and plus. :: also bfs-dfs
-  find for every pair of cities the route that lets the tallest truck through :: Take the lowest bridge along a route and the best over all routes. :: also dijkstra minimum-spanning-tree
+  make a table of the distances from each of 300 towns to every other :: Allow one more town in between at a time. Three short loops do it. :: also dijkstra bellman-ford
+  find out which tasks depend on which others, directly or not :: The same loops with "or" and "and" instead of minimum and plus. :: also bfs-dfs
+  find the route that lets the tallest truck through, from every city to every other :: Take the lowest bridge along a route and the best over all routes. :: also dijkstra minimum-spanning-tree
   find the city with the fewest others within 100 km by road :: Make the table of all distances, then count in each row. LeetCode 1334. :: also dijkstra
 
 minimum-spanning-tree
@@ -76,12 +76,12 @@ min-mean-cycle
   find the route a ship should repeat forever to earn the most per day :: Look for the cycle with the best average, not the best sum.
   find what limits the speed of a process that repeats itself :: The slowest circle of dependencies, measured per step, sets the pace.
   find the circle of trades with the best average gain per trade :: With gains as negative weights, it is the cycle with the smallest mean.
-  choose which cycle to improve first when making a flow cheaper :: Always taking the one with the smallest mean needs only polynomially many steps.
+  choose which loop to improve first when making a transport plan cheaper :: Always taking the one with the smallest mean needs only polynomially many steps.
 
 shortest-cycle
-  find the shortest round trip in a network without using a road twice :: Start a search at every place and see where two branches meet. LeetCode 2608.
+  find the round trip that uses the fewest roads, none of them twice :: Start a search at every place and see where two branches meet. LeetCode 2608.
   find the smallest ring in a molecule :: The atoms are vertices and the bonds are edges.
-  check that a code's graph has no short loops, which would confuse its decoder :: The length of the shortest cycle is called the girth.
+  check that a code's graph has no tiny loops, which would confuse its decoder :: The length of the shortest cycle is called the girth.
   tell how far a network looks like a tree from any place in it :: Up to half of the girth there is only one way to everything.
 
 dinic
@@ -91,9 +91,9 @@ dinic
   choose projects with the most profit when some require others :: The cheapest cut separates what you do from what you leave. :: also push-relabel
 
 push-relabel
-  find the largest flow through a dense network with many pipes :: Flood it from the source and let the excess run downhill. :: also dinic
+  find how much water a dense network of many pipes can carry :: Flood it from the source and let the excess run downhill. :: also dinic
   cut a person out of a photo along the best outline :: Pixels are vertices, and the cut runs where neighbours differ most. :: also dinic
-  compute a maximum flow with many processors at once :: Each vertex only looks at its neighbours, so many can push at the same time.
+  find how much a network can carry, with many processors at once :: Each vertex only looks at its neighbours, so many can push at the same time.
   find the bottleneck between a dam and a city :: The pipes that are full on the edge of the flooded part are the smallest cut. :: also dinic
 
 gomory-hu
@@ -104,8 +104,8 @@ gomory-hu
 
 karger-min-cut
   find the fewest cables whose failure would split a network :: Merge random neighbours until two groups are left. Repeat, and keep the best. :: also stoer-wagner gomory-hu
-  find a smallest cut with an algorithm of ten lines :: All it does is pick a random edge and merge.
-  show that a graph can't have more than $n(n - 1)/2$ smallest cuts :: Each survives the merging with a chance of at least $2/(n(n - 1))$, and the chances add up to at most 1.
+  split a network at its weakest place with ten lines of code and some luck :: All it does is pick a random edge and merge.
+  show that a graph has at most $n(n - 1)/2$ ways to be split by the fewest edges :: Each survives the merging with a chance of at least $2/(n(n - 1))$, and the chances add up to at most 1.
   list all the weakest places of a network, not just one :: Repeated often enough, every smallest cut turns up.
 
 stoer-wagner
@@ -118,7 +118,7 @@ min-cost-flow
   ship goods from factories to shops as cheaply as possible :: Send one unit after another along the cheapest way still open.
   assign classes to teachers when each can take several :: A teacher's capacity is the number of classes. :: also b-matching hungarian
   find two routes that share no road and are shortest together :: Send two units through roads of capacity 1.
-  plan production and storage over the year at the lowest cost :: Storing means sending goods to the next month. :: also simplex
+  plan production and storage over the year as cheaply as possible :: Storing means sending goods to the next month. :: also simplex
 
 flows-with-lower-bounds
   plan shifts with at least three and at most five nurses each :: The lower bounds are sent first, and what is missing is settled by one maximum flow.
@@ -130,7 +130,7 @@ hopcroft-karp
   give as many applicants as possible a job they are qualified for :: Improve along many shortest alternating paths at once. :: also dinic push-relabel
   cover a board with holes by as many dominoes as possible :: Black squares on one side, white ones on the other. :: also dinic push-relabel
   find the fewest rows and columns that contain all marked squares of a table :: It equals the largest matching between rows and columns. That is König's theorem. :: also dinic push-relabel
-  match 100,000 riders with drivers nearby within a second :: About $\sqrt V$ rounds are enough.
+  give as many of 100,000 riders as possible a driver nearby, within a second :: About $\sqrt V$ rounds are enough.
 
 blossom
   pair up as many people as possible when anyone may go with anyone they like :: Odd circles are the difficulty. Each is shrunk to a point. :: also micali-vazirani weighted-matching b-matching
@@ -142,7 +142,7 @@ micali-vazirani
   pair up the most people among 100,000 when there are no two sides :: Many shortest improvements per round, so about $\sqrt V$ rounds. :: also blossom weighted-matching
   join the triangles of a large surface mesh in pairs into four-sided pieces :: Neighbouring triangles are joined by an edge, and a largest matching pairs the most. :: also blossom weighted-matching
   find the largest number of two-way swaps in a very large exchange :: The graph isn't bipartite, and it is too big for one improvement at a time. :: also blossom weighted-matching
-  find a largest matching in a general graph as fast as in a bipartite one :: Both take $O(E \sqrt V)$.
+  pair up as many as possible in any graph as fast as in one with two sides :: Both take $O(E \sqrt V)$.
 
 weighted-matching
   pair the players of the next round so that opponents are as equal as possible :: The weight of a pair is how well it fits. Pairing programs for chess tournaments do this.
@@ -158,7 +158,7 @@ b-matching
 
 tutte-matrix
   find out whether everybody can be paired up, without saying who with whom :: One determinant with random numbers tells it. :: also blossom micali-vazirani weighted-matching
-  get the size of a largest matching from the rank of a matrix :: The rank is twice that size.
+  learn how many pairs a group can form at most, when you don't need the pairs themselves :: The rank of a matrix with random entries is twice that number. :: also blossom micali-vazirani weighted-matching
   test for a perfect pairing with many processors at once :: Determinants can be computed in parallel, the search for paths hardly.
   find out whether a board with holes can be covered completely by dominoes :: Neighbouring squares are joined, and the determinant isn't zero. :: also hopcroft-karp blossom micali-vazirani
 
@@ -172,23 +172,23 @@ gale-shapley
   assign young doctors to hospitals so that no two would rather have each other :: The matching programme for US hospitals runs a version of it. :: also stable-roommates
   assign pupils to schools by their wishes and the schools' priorities :: Those who propose have no reason to lie. New York and Boston introduced it. :: also stable-roommates top-trading-cycles
   assign users to servers when both sides have preferences :: Akamai balances its load with a version of it. :: also stable-roommates
-  match students with supervisors so that nobody has a reason to swap :: Proposals and rejections end in a stable result every time. :: also stable-roommates
+  assign students to supervisors so that nobody has a reason to swap :: Proposals and rejections end in a stable result every time. :: also stable-roommates
 
 stable-roommates
-  put students into double rooms so that no two would rather move in together :: There is only one group, so a solution may not exist, and the algorithm says so.
+  put tennis players into pairs so that no two would rather play together :: There is only one group, so a solution may not exist, and the algorithm says so.
   form pairs for lab work from everybody's ranking of everybody else :: First proposals, then the circles that are left are resolved.
   find partners for a file exchange when every computer ranks the others :: Each one wants the fastest partner it can get. :: also gale-shapley
   prove that no peaceful arrangement of pairs exists :: Someone's list becomes empty.
 
 top-trading-cycles
-  swap dorm rooms so that nobody wants to trade again :: Everybody points at the owner of the best room left. Circles trade and leave.
+  swap dorm rooms so that nobody wants to swap again :: Everybody points at the owner of the best room left. Circles trade and leave.
   find circles of patients and donors who can help each other :: A patient's donor gives to the next one in the circle.
   let employees exchange holiday weeks without money :: Nobody ends up with something worse than what they brought.
-  assign school places when pupils may trade their priorities :: New Orleans used it in 2012.
+  assign school places when pupils may exchange their priorities :: New Orleans used it in 2012.
 
 auction-algorithm
   assign tasks to robots that decide for themselves :: Each bids for its best task at the current prices, so no central planner is needed.
-  solve a large assignment problem on many processors :: Bids can be made at the same time.
+  assign thousands of workers to tasks at the lowest cost on many processors :: Bids can be made at the same time.
   match the points of two shapes at the lowest total distance :: Points bid for points until everyone has one. :: also hungarian min-cost-flow
   sell different items to people who each want one, with prices that make everyone content :: The prices at the end do exactly that. :: also hungarian
 
@@ -223,7 +223,7 @@ partition-refinement
   split every group by whether its members are in a given set, in time proportional to the set :: Members move to the front of their group, and nobody else is touched.
 
 pagerank
-  put the most important web pages first :: A page matters when pages that matter link to it. Google began with this.
+  put the most important websites first :: A page matters when pages that matter link to it. Google began with this.
   find the most influential papers from who cites whom :: A citation from an important paper counts more.
   suggest accounts to follow, starting from the ones you follow :: Let the surfer always jump back to your own accounts.
   pick the key sentences of a text for a summary :: Sentences that resemble many others get a high rank. TextRank does this.
@@ -267,5 +267,5 @@ edge-colouring
 line-graphs
   plan routes in which turning left costs extra :: Make every road a vertex. Then a turn is an edge and can have a cost.
   turn pairing people into choosing vertices that don't touch :: A matching in a graph is an independent set among its edges.
-  recognise whether a network could be the network of roads of another one :: Three neighbours that don't know each other rule it out.
+  tell whether a network could be the network of roads of another one :: Three neighbours that don't know each other rule it out.
   colour edges with a program that can only colour vertices :: Edges that meet become neighbours.

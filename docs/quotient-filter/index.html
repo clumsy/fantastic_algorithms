@@ -313,8 +313,8 @@ act('insert');
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
 <li><strong>Test membership in a few bits per key when keys are also deleted.</strong> The remainders are really stored, so one can be taken out again. A Bloom filter can't do that.</li>
-<li><strong>Make a membership filter bigger without having the original keys any more.</strong> One bit moves from the remainder to the slot number, which doubles the table.</li>
-<li><strong>Merge the filters of two sorted files into one.</strong> Both are sorted by fingerprint, so they merge like two sorted lists.</li>
+<li><strong>Give a membership test more room when the original keys are gone.</strong> One bit moves from the remainder to the slot number, which doubles the table.</li>
+<li><strong>Merge the membership tests of two files into a larger one, without reading the files.</strong> Both are sorted by fingerprint, so they merge like two sorted lists.</li>
 <li><strong>Test membership with one short stretch of memory per lookup.</strong> A run of remainders lies side by side, while a Bloom filter jumps to a new place for every hash.</li>
 </ul>
 

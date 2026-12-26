@@ -3,7 +3,8 @@ the quiz (quiz.py) come from the files in uses/. A post there is its slug on a l
 
   problem :: how the algorithm solves it :: also other-post another-post
 
-The problem completes "How do you ...?", so it starts with a verb and has no full stop. The last part names the
+The problem completes "How do you ...?", so it starts with a verb and has no full stop. It describes the task without the
+words of the post's title, which would give the answer away (tests/quiz.js checks this). The last part names the
 posts that solve it as well, and is left out when there are none: the quiz accepts them, says that they work too, and never
 offers one of them as a wrong answer. Maths is $TeX$.
 """

@@ -251,9 +251,9 @@ run();
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
 <li><strong>Draw ten winners in one pass over the participants, when some of them hold more tickets than others.</strong> Give each the key $u^{1/w}$ with a random $u$, and keep the ten largest.</li>
-<li><strong>Sample log lines so that errors are kept more often than routine messages.</strong> Give errors a higher weight; the rest works as in any reservoir.</li>
+<li><strong>Keep a few log lines at random, with errors more likely to stay than routine messages.</strong> Give errors a higher weight; the rest works as in any reservoir.</li>
 <li><strong>Choose three ads at random in proportion to what they pay, without adding up all the bids first.</strong> The keys need no total, only a heap of the three largest.</li>
-<li><strong>Draw a weighted sample from data that is spread over many machines.</strong> Each machine keeps its $k$ largest keys, and the $k$ largest of all of those are the sample.</li>
+<li><strong>Pick a few items in proportion to their size from data that is spread over many machines.</strong> Each machine keeps its $k$ largest keys, and the $k$ largest of all of those are the sample.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>

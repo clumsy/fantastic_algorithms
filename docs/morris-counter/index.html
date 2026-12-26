@@ -262,10 +262,10 @@ feed(10000);
 
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
-<li><strong>Count far past 255 in a single byte, if a rough number is enough.</strong> Store the exponent, and raise it with a chance that halves each time.</li>
-<li><strong>Keep a count of accesses for every key of a cache, with 8 bits to spare for each.</strong> Redis does this to find the least used keys.</li>
-<li><strong>Count the events of a billion sources at once.</strong> Each needs about $\log \log n$ bits instead of $\log n$.</li>
-<li><strong>Count how often each pair of words occurs in a huge text when memory runs out.</strong> The counts only need to be roughly right, so a few bits each will do.</li>
+<li><strong>Keep a tally that goes far past 255 in a single byte, if a rough number is enough.</strong> Store the exponent, and raise it with a chance that halves each time.</li>
+<li><strong>Remember how often each key of a cache was used, with 8 bits to spare for each.</strong> Redis does this to find the least used keys.</li>
+<li><strong>Track how many events each of a billion sources sends, with a few bits for each.</strong> Each needs about $\log \log n$ bits instead of $\log n$.</li>
+<li><strong>Learn how often each pair of words occurs in a huge text when memory runs out.</strong> The counts only need to be roughly right, so a few bits each will do.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>

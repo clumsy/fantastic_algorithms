@@ -30,6 +30,25 @@ const places = [0, 0, 0, 0];
 for (let k = 0; k < 4000; k++) places[Q.options(data, keys[k % keys.length], random).indexOf(keys[k % keys.length].split('/')[0])]++;
 ok(places.every(n => n > 850 && n < 1150), 'the right one is in every place equally often: ' + places.join(', '));
 
+// a reader who knows nothing and picks the answer with the most words of the question must not get far
+const SMALL = new Set('and for from how into its per the with without which what can are that you not any all one two three'.split(' '));
+const ENDS = ['isation', 'ization', 'ations', 'ation', 'ings', 'ing', 'ies', 'ied', 'ers', 'er', 'ed', 'es', 's', 'e', 'y'];
+const stem = x => { const e = ENDS.find(e => x.endsWith(e) && x.length - e.length >= 3); return e ? x.slice(0, -e.length) : x; };
+const words = t => new Set((t.replace(/\$[^$]*\$/g, ' ').toLowerCase().replace(/['\u2019]s/g, '').match(/[a-z0-9]{3,}/g) || []).filter(x => !SMALL.has(x)).map(stem));
+const inTitle = Object.fromEntries(posts.map(s => [s, [...words(w.POSTS.titles[s])]]));
+let guessed = 0;
+const given = keys.filter(key => {
+    const q = words(Q.use(data, key)[0]), right = key.split('/')[0];
+    let hits = 0;
+    for (let k = 0; k < 30; k++) {
+        const o = Q.options(data, key, random), n = o.map(s => inTitle[s].filter(x => q.has(x)).length), most = Math.max(...n);
+        if (n[o.indexOf(right)] === most) hits += 1 / n.filter(x => x === most).length;
+    }
+    guessed += hits / 30;
+    return hits / 30 > 0.6;
+});
+ok(!given.length && guessed < 0.27 * keys.length, 'matching words with the titles is right ' + Math.round(100 * guessed / keys.length) + '% of the time, like guessing ' + given.slice(0, 5));
+
 // ---- the order of the questions
 const deck = Q.deck(data, posts, random);
 ok(deck.length === keys.length && new Set(deck).size === keys.length, 'every question once');

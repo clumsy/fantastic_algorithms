@@ -1,9 +1,9 @@
 modular-inverse
-  find the inverse of a number modulo a prime, in order to divide by it :: Extended Euclid gives it, or Fermat: $a^{p-2}$. Dividing is then multiplying. :: also extended-euclid fermat-euler
+  divide by a number when only remainders by a prime are kept :: Multiply by its inverse, which extended Euclid gives, or Fermat: $a^{p-2}$. :: also extended-euclid fermat-euler
   find the number that times 3 leaves 1 when divided by 11 :: It is the inverse of 3 modulo 11. Here it is 4, since $3 \cdot 4 = 11 + 1$. :: also extended-euclid fermat-euler
-  compute many binomial coefficients modulo $10^9 + 7$ :: Prepare all factorials and their inverses once. :: also lucas-theorem
-  invert a million numbers modulo a prime with a single slow inversion :: Montgomery's trick needs three multiplications per number.
-  average many fractions modulo a prime :: Division becomes multiplication.
+  compute many binomial coefficients when only their remainders by $10^9 + 7$ matter :: Prepare all factorials and their inverses once. :: also lucas-theorem
+  get ready to divide by each of a million remainders with a single slow step :: Montgomery's trick needs three multiplications per number.
+  average many fractions when only remainders by a prime are kept :: Division becomes multiplication.
 
 extended-euclid
   measure exactly 1 litre with jugs of 3 and 5 litres :: Find $x$ and $y$ with $3x + 5y = 1$. LeetCode 365.
@@ -25,16 +25,16 @@ binary-exponentiation
   apply the same transformation a billion times :: Combine it with itself 30 times.
 
 montgomery-multiplication
-  speed up thousands of multiplications modulo the same large number :: Dividing by a power of two is only a shift.
+  speed up thousands of products modulo the same large number :: Dividing by a power of two is only a shift.
   write RSA or elliptic curves so that the time reveals nothing :: No division, whose time would depend on the numbers.
   compute remainders on hardware that has no division :: Multiply and shift instead.
   test large numbers for primality faster :: The test is one long chain of such multiplications.
 
 miller-rabin
-  find the huge primes for an RSA key :: Try random numbers until one passes many rounds.
-  tell whether a 300-digit number is prime :: Factoring it would be hopeless, but testing takes a moment.
-  check whether any 64-bit number is prime, without error :: A few fixed bases are proven to be enough.
-  choose a prime size for a hash table :: Test one number after another. :: also linear-sieve
+  choose the two huge secret numbers for a new RSA key :: Try random numbers until one passes many rounds.
+  tell whether a 300-digit number has any divisors but 1 and itself :: Factoring it would be hopeless, but testing takes a moment.
+  tell without error whether any 64-bit number has divisors :: A few fixed bases are proven to be enough.
+  pick a size for a hash table that only 1 and itself divide :: Test one number after another. :: also linear-sieve
 
 pollard-rho
   split a 60-bit number into its prime factors :: The steps grow with the root of the smallest factor.
@@ -49,34 +49,34 @@ linear-sieve
   prepare Euler's function for every number up to $n$ :: It is filled in while the numbers are crossed out.
 
 chinese-remainder
-  find a number from its remainders by 3, 5 and 7 :: There is exactly one below 105.
+  find a number when you know what is left after dividing it by 3, by 5 and by 7 :: There is exactly one below 105.
   find when two buses with different intervals leave together next :: Their times are remainders. :: also extended-euclid
   calculate with huge numbers on small processors :: Compute modulo several primes and join the results.
   make RSA decryption four times as fast :: Work modulo each of the two primes.
 
 lucas-theorem
-  compute $\binom{n}{k}$ for $n = 10^{18}$ modulo a small prime :: Multiply binomials of the digits.
-  tell whether a binomial coefficient is odd without computing it :: It is when no binary digit of $k$ exceeds that of $n$.
-  draw Pascal's triangle modulo 2 as a fractal :: The digits explain the Sierpinski pattern.
-  find how often a prime divides a binomial coefficient :: Count the carries when adding. That is Kummer's theorem.
+  find the remainder of $\binom{n}{k}$ by a small prime for $n = 10^{18}$ :: Multiply binomials of the digits.
+  tell whether $\binom{n}{k}$ is odd without computing it :: It is when no binary digit of $k$ exceeds that of $n$.
+  draw a fractal by colouring the odd numbers in Pascal's triangle :: The digits explain the Sierpinski pattern.
+  find how often a prime divides $\binom{n}{k}$ :: Count the carries when adding. That is Kummer's theorem.
 
 square-roots-mod-p
-  find a number whose square is 10 modulo 13 :: Tonelli-Shanks or Cipolla compute it.
+  find a number that times itself leaves 10 when divided by 13 :: Tonelli-Shanks or Cipolla compute it.
   unpack a point of an elliptic curve that was stored with one coordinate :: The other one is a square root.
-  tell whether a number is a square modulo a prime :: Raise it to the power $(p - 1)/2$. :: also fermat-euler
-  solve a quadratic equation modulo a prime :: The school formula works if the root exists.
+  tell whether some number times itself leaves 10 when divided by $p$ :: For a prime $p$, raise 10 to the power $(p - 1)/2$ and see whether 1 is left. :: also fermat-euler
+  solve an equation with $x^2$ in it when only remainders by 101 count :: The school formula works if the root exists.
 
 pell-equation
   find whole numbers with $x^2 - 61 y^2 = 1$ :: The smallest solution already has ten digits.
   find numbers that are both square and triangular :: They come from $x^2 - 8y^2 = 1$.
-  approximate $\sqrt{7}$ by fractions with a very small error :: Every solution gives a better one. :: also stern-brocot newtons-method
+  approximate $\sqrt{7}$ by a ratio of whole numbers with a very small error :: Every solution gives a better one. :: also stern-brocot newtons-method
   solve Archimedes' puzzle of the cattle of the sun :: It leads to such an equation with a gigantic answer.
 
 stern-brocot
   choose gear wheels for a ratio close to $\pi$ :: Walk down the tree until the wheels get too large.
-  find the simplest fraction between two numbers :: It is the first one on the way.
+  find the ratio with the smallest whole numbers between two given values :: It is the first one on the way.
   turn 0.3333 back into 1/3 :: Look for the simplest fraction nearby.
-  list all fractions up to a certain denominator in order :: They appear between their neighbours. LeetCode 1447.
+  list all ratios of whole numbers up to 100 between 0 and 1, in order of size :: They appear between their neighbours. LeetCode 1447.
 
 berlekamp-massey
   find the rule behind a row of numbers :: It returns the shortest linear rule that fits.
@@ -85,15 +85,15 @@ berlekamp-massey
   find the errors in a Reed-Solomon code :: The syndromes follow a rule that names the positions.
 
 gauss-jordan
-  solve three equations with three unknowns :: Clear one column after another.
+  find the prices of three fruits from three receipts :: Clear one column after another.
   find the currents in an electric circuit :: Each node gives one equation.
   invert a matrix :: Do the same steps to the identity.
-  balance a chemical equation :: Each element gives an equation for the amounts.
+  balance a chemical reaction :: Each element gives an equation for the amounts.
 
 xor-basis
-  find the largest XOR you can make from some of the numbers :: Take each basis number if it makes the result larger.
+  find the largest value you can make from some of the numbers with exclusive or :: Take each basis number if it makes the result larger.
   solve the puzzle Lights Out :: Every button flips lights, and pressing twice does nothing. :: also gauss-jordan
-  count the different XORs of all subsets :: There are $2^r$ for $r$ basis numbers.
+  count the different results when any of the numbers are combined by exclusive or :: There are $2^r$ for $r$ basis numbers.
   let the first player win at Nim by removing whole heaps first :: Leave heaps of which no choice has XOR 0.
 
 newtons-method
@@ -105,7 +105,7 @@ newtons-method
 durand-kerner
   find all solutions of an equation of degree ten :: All guesses move at once and push each other away.
   tell whether a control loop will settle down or start to swing :: Look at all roots of its polynomial.
-  find the complex roots of a polynomial, not just the real ones :: Start from points on a circle.
+  find all solutions of $x^5 - x + 1 = 0$, not just the real one :: Start from points on a circle.
   find where a Bézier curve crosses a line :: The crossings are roots of a cubic. :: also newtons-method
 
 kahan-summation
@@ -118,7 +118,7 @@ fast-inverse-sqrt
   bring a million arrows to length 1 per frame on old hardware :: One subtraction gives a good first guess. Quake III did this.
   get a rough logarithm of a number for free :: The bits of a float are nearly its logarithm.
   find a good starting value for Newton's method :: Shift the exponent by hand.
-  divide by a length without a division or a root :: One step of refinement is enough for light and shadow.
+  shade a surface without a slow division at every point :: One step of refinement is enough for light and shadow.
 
 pi-spigot
   print the digits of $\pi$ on a computer that only knows whole numbers :: Each digit drops out of a row of remainders.
@@ -127,10 +127,10 @@ pi-spigot
   test the integer arithmetic of a new machine :: The digits are known, and any error shows.
 
 karatsuba
-  multiply two numbers with 1,000 digits :: Three products of half the size instead of four. Python does this. :: also fft number-theoretic-transform
-  multiply polynomials of medium size :: Below a few hundred terms it beats the Fourier transform. :: also fft number-theoretic-transform
-  make long multiplication faster with a trick you can check by hand :: $(a + b)(c + d) - ac - bd$.
-  multiply large numbers when memory for a transform is missing :: Halve and recurse.
+  find the product of two numbers with 1,000 digits :: Three products of half the size instead of four. Python does this. :: also fft number-theoretic-transform
+  find the product of two polynomials of medium size :: Below a few hundred terms it beats the Fourier transform. :: also fft number-theoretic-transform
+  get $ad + bc$ with one product instead of two, if $ac$ and $bd$ are known :: $(a + b)(c + d) - ac - bd$.
+  work out the product of large numbers when memory for a transform is missing :: Halve and recurse.
 
 fft
   find the notes in a recording :: Each frequency gets its own number.
@@ -140,7 +140,7 @@ fft
   send data over Wi-Fi on many frequencies at once :: The transmitter runs the transform backwards.
 
 number-theoretic-transform
-  multiply polynomials with exact whole-number results :: It is the Fourier transform modulo a prime, without rounding.
+  multiply two very long polynomials without any rounding error :: It is the Fourier transform modulo a prime. :: also karatsuba
   count the ways to reach each sum, modulo 998244353 :: Multiply the counts as polynomials. :: also fft
   multiply quickly in post-quantum encryption :: ML-KEM multiplies all its polynomials this way.
   divide one long polynomial by another :: Invert a power series by doubling its length.
@@ -164,7 +164,7 @@ walsh-hadamard
   find the chance that the first player wins at Nim with random heaps :: Raise the distribution to a power under XOR.
 
 subset-convolution
-  compute for every set the sum over all of its subsets :: Go through the elements one by one.
+  add up, for every set, the values of all sets inside it :: Go through the elements one by one.
   count the ways to split a set of $n$ people into groups with certain costs :: Combine disjoint parts for all sets at once.
   find how many given words use only letters from a set, for all sets :: Add up over subsets of letters.
   find the fewest colours for a graph with 20 vertices :: Combine independent sets until all vertices are covered. :: also inclusion-exclusion
@@ -182,7 +182,7 @@ permutation-rank
   hide a small number in the order of a deck of cards :: 52 cards hold about 225 bits.
 
 next-permutation
-  find the next larger number with the same digits :: Swap at the first place from the right that can grow. LeetCode 556.
+  find the smallest number above a given one that has the same digits :: Swap at the first place from the right that can grow. LeetCode 556.
   try all orders of a few items without recursion :: Go from one to the next until the first comes again.
   list all different arrangements of the letters in "banana" :: Equal letters cause no repeats. LeetCode 47.
   step backwards through arrangements :: Turn the comparisons around.
@@ -200,10 +200,10 @@ josephus
   find the last of $10^{18}$ people for a small $k$ :: Whole rounds are skipped at once.
 
 burnside
-  count the different necklaces with six beads of three colours :: Average over all turns how many colourings stay the same.
-  count the ways to paint a cube when it may be turned :: 24 turns are averaged.
-  count the molecules you get by swapping atoms in a ring :: Pólya developed the theory for this.
-  count game boards that differ in more than their orientation :: Turned and mirrored boards count once.
+  find how many different necklaces six beads of three colours can make :: Average over all turns how many colourings stay the same.
+  find how many ways there are to paint a cube that may be turned :: 24 turns are averaged.
+  find how many molecules you get by swapping atoms in a ring :: Pólya developed the theory for this.
+  find how many game boards differ in more than their orientation :: Turned and mirrored boards count once.
 
 inclusion-exclusion
   count the numbers up to 1,000 that no small prime divides :: Subtract multiples, and add back what was subtracted twice. :: also linear-sieve
@@ -231,12 +231,12 @@ cycle-detection
 
 pigeonhole
   prove that two people in London have the same number of hairs :: There are more people than possible numbers.
-  find how many people it takes for two to share a birthday, more likely than not :: 23, since pairs grow fast.
+  find how many people it takes for two to be born on the same day of the year, more likely than not :: 23, since pairs grow fast.
   choose how long a hash must be so that no two files will ever clash :: Clashes start near the square root of the possibilities.
   find a stretch of $n$ numbers whose sum is divisible by $n$ :: Two running totals have the same remainder. :: also prefix-sums
 
 pairwise-sums
-  find out how heavy each parcel is from the weights of all pairs :: The smallest sum left always belongs to a known one.
+  find out how heavy each parcel is when every two of them were weighed together :: The smallest sum left always belongs to a known one.
   find where an enzyme cuts DNA from the lengths of the pieces :: The largest distance left must reach one of the ends.
   find the exits of a road from all distances between them :: The turnpike problem gave this its name.
   find the marks on a ruler from the lengths it can measure :: Place the largest first and take back what fails.

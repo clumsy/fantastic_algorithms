@@ -299,7 +299,7 @@ act('has');
 
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
-<li><strong>Empty a set of integers in one step, however full it is.</strong> Set its size to $0$. The old entries are never read again, because each one is checked against the size.</li>
+<li><strong>Empty a collection of integers in one step, however full it is.</strong> Set its size to $0$. The old entries are never read again, because each one is checked against the size.</li>
 <li><strong>Keep the list of active states in a regular expression matcher, and clear it at every character.</strong> Google's RE2 keeps its states this way.</li>
 <li><strong>Store which game objects have a certain property, and loop over them without gaps.</strong> The dense array holds only the members, side by side. The C++ library EnTT is built on this.</li>
 <li><strong>Mark the visited vertices of a search that runs thousands of times, without wiping an array each time.</strong> Clearing is free, so a small search costs only what it visits.</li>

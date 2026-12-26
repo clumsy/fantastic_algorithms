@@ -283,7 +283,7 @@ bfRun(); bfArb();
 
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
-<li><strong>Find shortest paths when some edges have a negative cost.</strong> Try to improve along every edge, $V - 1$ times.</li>
+<li><strong>Find the cheapest way when some roads pay you for using them.</strong> Try to improve along every edge, $V - 1$ times.</li>
 <li><strong>Find out whether changing money in a circle makes a profit.</strong> With $-\log$ of the rates as lengths, a profit is a negative cycle.</li>
 <li><strong>Find start times that satisfy rules like "B at least 3 days after A".</strong> Each rule is an edge. Shortest distances satisfy all of them, unless there is a negative cycle.</li>
 <li><strong>Find the cheapest flight with at most two stops.</strong> After $k$ rounds, the best ways with at most $k$ edges are known. LeetCode 787.</li>

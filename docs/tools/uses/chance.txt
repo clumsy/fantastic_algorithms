@@ -1,5 +1,5 @@
 monte-carlo
-  estimate the value of $\pi$ by throwing darts :: Count how many land in the circle. LeetCode 478 asks for such points. :: also low-discrepancy
+  approximate $\pi$ by throwing darts :: Count how many land in the circle. LeetCode 478 asks for such points. :: also low-discrepancy
   find the price of an option with complicated rules :: Simulate many futures and take the average. :: also low-discrepancy
   compute an integral in ten dimensions :: The error doesn't depend on the dimension. :: also low-discrepancy metropolis-hastings
   find the chance that a project takes longer than a year :: Simulate the tasks thousands of times.
@@ -32,14 +32,14 @@ particle-filter
 knuth-yao
   make a fair decision with a bent coin :: Throw twice: heads-tails or tails-heads counts, the rest is repeated.
   throw a fair die with a coin :: Three throws, and two of the eight results are repeated. LeetCode 470 is similar.
-  draw from exact probabilities without any rounding :: Walk down a tree, one bit per step.
-  waste as few random bits as possible when they are precious :: At most two more than the entropy.
+  draw lots with given chances and no rounding at all :: Walk down a tree, one bit per step.
+  choose among outcomes with given chances with as few coin throws as possible :: At most two more than the entropy.
 
 random-number-generators
-  get the same "random" world in a game from the same seed :: The whole sequence follows from its start.
-  give each of 100 processes its own random numbers :: Jump far ahead in the sequence for each.
-  draw a number from 1 to 6 without favouring any :: Throw away the few values that don't divide evenly.
-  repeat a failed random test exactly :: Store the seed.
+  make the dice in a game fall the same way again from the same seed :: The whole sequence follows from its start.
+  give each of 100 processes its own dice, with no overlap :: Jump far ahead in the sequence for each.
+  throw a die in software without favouring any side :: Throw away the few values that don't divide evenly. :: also knuth-yao
+  repeat a failed test exactly, although it used chance :: Store the seed.
 
 tail-bounds
   find how often you must repeat a test that is right two times out of three :: A majority of a few dozen is almost never wrong.
@@ -60,22 +60,22 @@ bootstrap
   find how stable the ranking of three models is :: Resample the test cases and rank again.
 
 counting-intervals
-  say how rare something is that never happened in 300 tries :: At most 1 in 100, with 95% confidence. That is the rule of three.
+  say how likely something is that never happened in 300 tries :: At most 1 in 100, with 95% confidence. That is the rule of three.
   give an honest range for 9 out of 10 good reviews :: The usual formula fails here. Wilson's doesn't.
-  give a range for the median salary without assuming anything :: Two of the sorted salaries bracket it. :: also bootstrap
+  give a range for the middle salary from a survey without assuming anything :: Two of the sorted salaries bracket it. :: also bootstrap
   rank products by their ratings when some have only two :: Sort by the lower end of the range.
 
 confidence-sequences
   look at the results of a test every day without fooling yourself :: The range holds at all times at once.
   stop an experiment as soon as the result is clear :: You may stop whenever you like.
-  watch the error rate of a machine and raise an alarm in time :: False alarms stay rare however long you watch.
+  keep an eye on the error rate of a machine and raise an alarm in time :: False alarms stay rare however long you watch.
   check an election by drawing ballots until you are sure :: Audits that limit the risk do this.
 
 conformal-prediction
-  add an honest error range to any model's forecast :: See how wrong it was on data it didn't learn from.
+  add an honest error range to any forecast, however it was made :: See how wrong it was on data it didn't learn from.
   let a classifier name several answers when it isn't sure :: The right one is among them in 90% of cases.
   promise that a delivery forecast is right 9 times out of 10 :: The promise holds without knowing the distribution.
-  compare models by how wide their ranges are at equal reliability :: Narrower is better.
+  compare forecasts by how wide their ranges are at equal reliability :: Narrower is better.
 
 johnson-lindenstrauss
   compare documents with 100,000 different words quickly :: Multiply by a random matrix, and distances hardly change.

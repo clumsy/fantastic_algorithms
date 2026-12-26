@@ -269,7 +269,7 @@ lcReset();
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
 <li><strong>Find the largest edge on the way between two vertices while edges come and go.</strong> Every path can be brought into one splay tree and asked as a whole.</li>
-<li><strong>Keep a minimum spanning tree up to date while edges are added.</strong> A new edge replaces the heaviest one on the cycle it closes.</li>
+<li><strong>Update the cheapest network that joins all towns when a new road becomes possible, without starting over.</strong> A new edge replaces the heaviest one on the cycle it closes.</li>
 <li><strong>Tell whether two computers are connected when cables are pulled and plugged, with never a loop.</strong> Find the root of both and compare.</li>
 <li><strong>Push flow along long paths without walking through each vertex every time.</strong> Sleator and Tarjan invented it to speed up maximum flow.</li>
 </ul>

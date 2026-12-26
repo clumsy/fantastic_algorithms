@@ -250,11 +250,11 @@ miRun(); miGrowth();
 
 <h3 id="where-to-use">Where to Use It</h3>
 <ul class="uses">
-<li><strong>Find the inverse of a number modulo a prime, in order to divide by it.</strong> Extended Euclid gives it, or Fermat: $a^{p-2}$. Dividing is then multiplying.</li>
+<li><strong>Divide by a number when only remainders by a prime are kept.</strong> Multiply by its inverse, which extended Euclid gives, or Fermat: $a^{p-2}$.</li>
 <li><strong>Find the number that times 3 leaves 1 when divided by 11.</strong> It is the inverse of 3 modulo 11. Here it is 4, since $3 \cdot 4 = 11 + 1$.</li>
-<li><strong>Compute many binomial coefficients modulo $10^9 + 7$.</strong> Prepare all factorials and their inverses once.</li>
-<li><strong>Invert a million numbers modulo a prime with a single slow inversion.</strong> Montgomery's trick needs three multiplications per number.</li>
-<li><strong>Average many fractions modulo a prime.</strong> Division becomes multiplication.</li>
+<li><strong>Compute many binomial coefficients when only their remainders by $10^9 + 7$ matter.</strong> Prepare all factorials and their inverses once.</li>
+<li><strong>Get ready to divide by each of a million remainders with a single slow step.</strong> Montgomery's trick needs three multiplications per number.</li>
+<li><strong>Average many fractions when only remainders by a prime are kept.</strong> Division becomes multiplication.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>

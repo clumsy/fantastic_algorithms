@@ -348,7 +348,7 @@ reset();
 <li><strong>Keep a million timeouts, most of which are cancelled before they fire.</strong> Setting and cancelling take $O(1)$ each. Kafka and Netty keep theirs in wheels.</li>
 <li><strong>Schedule retries and delayed messages, seconds to days ahead.</strong> Near ones sit in the fast wheel, distant ones in slower wheels until their time comes closer.</li>
 <li><strong>Log users out 30 minutes after their last click.</strong> Every click cancels one timer and sets another, both in $O(1)$.</li>
-<li><strong>Run the timers of an operating system with constant work per tick.</strong> Linux used cascading wheels until 2016, and still uses wheels today.</li>
+<li><strong>Let an operating system wake thousands of sleeping programs when each asked for it, with constant work per tick.</strong> Linux used cascading wheels until 2016, and still uses wheels today.</li>
 </ul>
 
 <h3 id="recall">Check Yourself</h3>

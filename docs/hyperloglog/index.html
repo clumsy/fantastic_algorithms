@@ -299,7 +299,7 @@ addItems(10000);
 <ul class="uses">
 <li><strong>Count the different visitors of a site in 12 kilobytes.</strong> Redis does it in that space with an error below 1%.</li>
 <li><strong>Count the different visitors of a whole month from the daily summaries, counting nobody twice.</strong> Take the larger register at each position. The result is the same as if one sketch had seen the whole month.</li>
-<li><strong>Answer COUNT(DISTINCT ...) over billions of rows in seconds.</strong> Every machine sketches its own part, and the sketches merge. BigQuery's APPROX_COUNT_DISTINCT works like this.</li>
+<li><strong>Tell in seconds how many different customers billions of orders came from.</strong> Every machine sketches its own part, and the sketches merge. BigQuery's APPROX_COUNT_DISTINCT works like this.</li>
 <li><strong>Notice that one computer contacts unusually many different addresses.</strong> A sketch per computer counts different addresses, not packets.</li>
 </ul>
 
