@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Multiplicative Weights</title>
     <!-- preview -->
-    <meta name="description" content="Follow n options in proportion to weights, shrink each by e^(-η ℓ) after every round: within √(T ln n / 2) of the best option against any adversary, and against a best responder it solves zero-sum…"/>
+    <meta name="description" content="Three friends forecast the weather, and you don&#x27;t know who is any good. Trust each one half as much after every mistake, and you will never be far behind the best of them. The same rule learns to…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/multiplicative-weights/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Multiplicative Weights"/>
-    <meta property="og:description" content="Follow n options in proportion to weights, shrink each by e^(-η ℓ) after every round: within √(T ln n / 2) of the best option against any adversary, and against a best responder it solves zero-sum…"/>
+    <meta property="og:description" content="Three friends forecast the weather, and you don&#x27;t know who is any good. Trust each one half as much after every mistake, and you will never be far behind the best of them. The same rule learns to…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/multiplicative-weights/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,86 +37,133 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p data-cue="0">Ten friends give you a tip every morning: rain or no rain. You don't know
-who is any good. So trust them all equally at first, and whenever one is
-wrong, trust that one a little less. After a year you will have done almost as
-well as if you had listened to the best of them from the start.</p>
-<p>This post describes the multiplicative weights method, also called
-Hedge: keep a weight on each of $n$ options, follow them in proportion to
-their weights, and after each round shrink every weight by a factor that
-depends on how badly its option did. Littlestone and Warmuth's weighted
-majority algorithm (1994) and Freund and Schapire's Hedge (1997) proved
-that this loses, over any sequence of rounds, at most about
-$\sqrt{T \ln n}$ more than the best single option in hindsight. Freund
-and Schapire then used it to solve zero-sum games approximately, by
-playing it against a best-responding opponent. The same update drives
-boosting (AdaBoost), fast approximate solvers for <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear programs</span> and
-flows, and online portfolio and expert-advice algorithms; Arora, Hazan
-and Kale's survey calls it a meta-algorithm.</p>
-<p>I like it because a single
-line, multiply by $e^{-\eta \cdot \text{loss}}$, carries a guarantee
-against an adversary.</p>
+<p>Three friends tell you every morning whether it will rain. You don't know who is any good. So you
+trust all of them equally at first, and whenever one is wrong, you trust that one half as much as
+before.</p>
+<p>After a while you listen almost only to the best of the three. You never had to know who it was,
+and it even works if somebody is trying to fool you.</p>
+<p>The same rule helps with many choices that come back again and again: which shares to buy, which
+road to take, what to play against an opponent. It is also inside AdaBoost, which makes one good
+classifier out of many weak ones.</p>
+<p>Nick Littlestone and Manfred Warmuth published it in 1994. Yoav Freund and Robert Schapire extended
+it in 1997 and called it Hedge.</p>
+<p>I like it because one multiplication per friend is all you do, and you can still prove that you will
+never be far behind the best of them.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>When advisers disagree, follow each with a probability that reflects how well they have done, and after every round cut the trust in each by a factor that grows with its mistake. An adviser who keeps doing badly fades exponentially fast, while a good one keeps most of its weight, so you are never far behind the best of them, however the rounds are chosen. In a game, let one player learn this way while the other always answers with its best reply; their averages close in on optimal play from both sides.</p>
+<p data-cue="0">Give every friend the same number of points, and follow each as often as their points say. Whoever is wrong loses half of them. Friends who are often wrong soon have almost nothing, and the best one keeps the most. A day on which you are likely to be wrong is a day on which many points are lost. But the points of the best friend stay, so there can be only a few such days.</p>
 
-<h3 id="hedge">Hedge</h3>
-<p data-cue="1">Each round $t$, every option $i$ suffers a loss $\ell_t(i)$ in
-$[0, 1]$, possibly chosen by an adversary who knows the algorithm.
-Hedge picks option $i$ with probability $w_i / \sum_j w_j$ before the
-losses are revealed, then sets $w_i \leftarrow w_i e^{-\eta \ell_t(i)}$.</p>
-<p>Suppose each mistake halves a weight. Three friends with $3$, $0$ and $2$
-mistakes then have weights $\frac18$, $1$ and $\frac14$, and you follow them
-$9\%$, $73\%$ and $18\%$ of the time.</p>
-<p>Hedge's expected total loss $L$ satisfies
-$$L \le \min_i \sum_t \ell_t(i) + \frac{\ln n}{\eta} + \frac{\eta T}{8},$$
-and $\eta = \sqrt{8 \ln n / T}$ gives regret at most
-$\sqrt{T \ln(n)/2}$. For $10$ options and $1{,}000$ rounds that is $34$,
-and for a million options only $83$.</p>
-<p>The proof follows the total weight $W_t$ after $t$ rounds, with $W_0 = n$. It never
-falls below the weight of the best option alone:
-$$W_T \ge e^{-\eta L^*}, \qquad L^* = \min_i \textstyle\sum_t \ell_t(i). \tag{1}$$
-In each round, $W$ shrinks by the average of $e^{-\eta \ell}$ under the algorithm's own probabilities, which
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="E\!\left[e^{\lambda (X - E X)}\right] \le e^{\lambda^2 (b - a)^2 / 8} \quad \text{for } a \le X \le b">Hoeffding's lemma</span> bounds by $e^{-\eta \bar\ell_t + \eta^2/8}$ for an expected loss $\bar\ell_t$ that round.
-Multiplying the $T$ rounds together, with $L = \sum_t \bar\ell_t$:
-$$W_T \le n\, e^{-\eta L + \eta^2 T / 8}. \tag{2}$$
-Putting (1) and (2) together and taking logarithms gives
-$-\eta L^* \le \ln n - \eta L + \eta^2 T/8$, and dividing by $\eta$ is the bound above.</p>
-<p>Regret per round goes to
-zero, and only logarithmically in the number of options, so millions of
-options cost little more than a handful.</p>
+<h3 id="three-friends-four-days">Three Friends, Four Days</h3>
+<p>Give each friend $8$ points of trust. Every morning, draw one of them at random and do what that
+friend says. Somebody with twice the points is drawn twice as often. In the evening you know who was
+wrong, and they lose half of their points:</p>
+<table class="steps">
+<thead><tr><th>day</th><th>wrong</th><th>Ann</th><th>Bob</th><th>Carol</th></tr></thead>
+<tbody>
+<tr><td>start</td><td></td><td>8</td><td>8</td><td>8</td></tr>
+<tr><td>1</td><td>Ann, Carol</td><td>4</td><td>8</td><td>4</td></tr>
+<tr><td>2</td><td>Ann</td><td>2</td><td>8</td><td>4</td></tr>
+<tr><td>3</td><td>Carol</td><td>2</td><td>8</td><td>2</td></tr>
+<tr><td>4</td><td>Ann</td><td class="result">1</td><td class="result">8</td><td class="result">2</td></tr>
+</tbody>
+</table>
+<p>On the fifth morning there are $11$ points, and Bob has $8$ of them. So you follow him $73\%$ of the time,
+Carol $18\%$ and Ann $9\%$.</p>
+<p><b>How often were you wrong?</b> On the first day two of three friends were wrong, so your risk was $67\%$. On
+the second day only Ann was, and she had $4$ of $16$ points. That is a risk of $25\%$. Then it was $29\%$, and then
+$17\%$. Add them up, and you expect $1.4$ mistakes in four days. Bob made none. If you had always picked a
+friend blindly, it would be $1.7$.</p>
+<p><b>Why not just follow the best one so far?</b> Because you can be trapped. Suppose that the one you follow is
+always the one who is wrong. Then after $30$ days you have made $30$ mistakes, and each friend only $10$. If
+you draw as above, the same $30$ days cost you about $12$ mistakes.</p>
 
-<h3 id="zero-sum-games">Zero-Sum Games</h3>
-<p>In a zero-sum game with payoff matrix $A$, the row player chooses a
-mixed strategy $x$, the column player $y$, and the row player wins
-$x^T A y$. Von Neumann's minimax theorem says
-$\max_x \min_y x^T A y = \min_y \max_x x^T A y$, the value $v$. Freund and
-Schapire let the row player run Hedge on its payoffs (scaled to
-$[0, 1]$) while the column player answers each $x_t$ with a best
-response $j_t$. After $T$ rounds, the averages $\bar x$ and $\bar y$ (the
-frequency of each $j_t$) bracket the value:
-$$\min_j (\bar x^T A)_j \le v \le \max_i (A \bar y)_i,$$
-and the regret bound says the gap is at most $2\sqrt{\ln(m)/(2T)}$ times
-the payoff range. The proof of the minimax theorem drops out too: the
-gap tends to zero, so the two sides are equal.</p>
-<img src="img/bounds.svg" alt="for runs of T rounds from 10 to 20,000 on a 4 by 4 game, the value guaranteed by the row player's average strategy rises from below zero, and the best reply to the column player's average falls from 0.1, until both are near 0.015" style="display: block; width: 88%; margin: 2em auto;"/>
-<p>Each round costs $O(mn)$, so $\epsilon$-accuracy takes
-$O(mn \ln m / \epsilon^2)$, with no linear program solved. That is slow
-for high accuracy but needs only best responses, which can be computed by
-a separate algorithm when the column player's options are too many to
-list, such as paths in a network. This is how multiplicative weights
-gives fast approximate solutions to packing and covering linear
-programs and to multicommodity flow.</p>
-<p>The demo's code stayed within $56\%$ of the regret bound on random,
-drifting and adversarial loss sequences, and on $20$ random games its
-gap was within the bound and shrank about $4$ times as $T$ grew $16$
-times, as $1/\sqrt{T}$ predicts. Compared with
-<a href="../regret-matching/index.html">Regret Matching and CFR</a>, Hedge has a
-learning rate to choose but a better dependence on the number of
-options, $\sqrt{\ln n}$ instead of $\sqrt{n}$.</p>
+<h3 id="why-it-works">Why It Works</h3>
+<p>Watch the points of all three together. They start at $24$ and go down to $16$, $14$, $12$ and $11$.</p>
+<p><b>A risky day costs many points.</b> On the first day your risk was $\frac23$. So two thirds of the points belonged
+to friends who were wrong, and half of those are gone. That is one third of $24$. On the last day the risk was
+$\frac16$, and only one twelfth was lost.</p>
+<p data-cue="1"><b>But the points can't all go.</b> Bob still has his $8$, so together they never have less. Every day with a high
+risk eats up points, and there are only so many to eat. So there can't be many such days.</p>
+<p>That is the whole proof. It doesn't matter who was wrong on which day, or why. Even someone who knows all
+the points may decide it. Only your draw must stay secret until the evening.</p>
+
+<h3 id="how-hard-to-punish">How Hard to Punish</h3>
+<p>Must it be one half? You could also take away only a tenth for each mistake. Count your mistakes in two parts.
+Some you make while you get to know your friends. And for every mistake of the best friend, you make a little
+more than one. With three friends these are at most:</p>
+<table class="steps">
+<thead><tr><th>take away</th><th>at first</th><th>for each</th><th>in all</th></tr></thead>
+<tbody>
+<tr><td>1/2</td><td>2.2</td><td>1.39</td><td>72</td></tr>
+<tr><td>1/10</td><td>11</td><td>1.05</td><td class="result">64</td></tr>
+<tr><td>1/100</td><td>110</td><td>1.005</td><td>160</td></tr>
+</tbody>
+</table>
+<p>The last column is for a best friend who is wrong $50$ times. If you punish hard, you learn fast, but one unlucky
+day ruins a good friend. If you punish softly, you listen to the bad ones for too long. The more days there are, the
+softer you should be.</p>
+<p><b>Many friends cost little.</b> With the best choice for $1{,}000$ days, $10$ friends cost you at most $34$ mistakes more
+than the best of them makes. With a million friends it is $83$.</p>
+
+<h3 id="the-general-rule">The General Rule</h3>
+<p>There are $n$ friends, and each mistake takes away the part $c$. Call your risk on one day $r$. Then the points
+together are multiplied by $1 - cr$ on that day, and that is at most $e^{-cr}$.</p>
+<p>Start with one point each, so with $n$. After all days, your risks add up to $L$, and at most $n e^{-cL}$ points
+are left. The best friend was wrong $L^*$ times and still has $(1 - c)^{L^*}$. So
+$$(1 - c)^{L^*} \le n e^{-cL}.$$
+Take the logarithm and solve for $L$:
+$$L \le \frac{\ln n}{c} + \frac{L^*}{c} \ln \frac{1}{1 - c}$$
+These are the two parts from the table.</p>
+<p><b>More or less wrong.</b> Often a mistake isn't just yes or no. A share can fall by a little or by a lot. Then the loss
+$\ell$ is a number between $0$ and $1$, and you multiply the points by $e^{-\eta \ell}$. The number $\eta$ says how hard you
+punish. After $T$ rounds
+$$L \le L^* + \frac{\ln n}{\eta} + \frac{\eta T}{8}.$$
+The best choice is $\eta = \sqrt{8 \ln n / T}$. Then you lose at most $\sqrt{T \ln(n) / 2}$ more than the best one, and
+that is where the $34$ and the $83$ come from.</p>
+
+<h3 id="playing-a-game">Playing a Game</h3>
+<p>Play rock, paper, scissors, but rock against scissors counts double. How often should you show each? Too much
+rock, and the other one shows paper all the time.</p>
+<p>Use the rule from above. Rock, paper and scissors are now your three friends. In every round, the other player
+knows your points and gives the best answer to them. Then you see how each of the three would have done, and
+change the points.</p>
+<p>In the end, look at how often you have shown each of them on average:</p>
+<table class="steps">
+<thead><tr><th>rounds</th><th>rock</th><th>paper</th><th>scissors</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>29%</td><td>48%</td><td>23%</td></tr>
+<tr><td>1,000</td><td>26%</td><td>49%</td><td>25%</td></tr>
+<tr><td>20,000</td><td class="result">25%</td><td class="result">50%</td><td class="result">25%</td></tr>
+</tbody>
+</table>
+<p>One quarter, one half, one quarter is the best you can do. Whatever the other one shows, you neither win nor
+lose on average.</p>
+<p><b>How do you know when to stop?</b> Show your averages to the other player, who picks the best answer to them.
+What you win then is what you are sure to get. Now turn it round: take the other player's averages, and pick your
+own best answer. You can't get more than that. The two numbers come closer and closer:</p>
+<img src="img/bounds.svg" alt="for runs of 10 to 20,000 rounds of rock, paper, scissors with rock counting double against scissors, what you are sure to get rises from below minus 0.05 to nearly 0, and what you can get at most falls from 0.1 to nearly 0" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>In between lies what the game is worth for you, here $0$. John von Neumann proved in 1928 that the two always meet,
+for every game in which one player wins what the other loses. The rule with the points is another proof: you are
+never far behind your best choice, so the gap has to close.</p>
+<p>You can also find the best play exactly, with the <a href="../simplex/index.html">Simplex Method</a>. But
+if there are very many choices, such as all the roads through a city, it is easier to search for a best answer again
+and again. Many fast programs for traffic and networks work like this.</p>
+<p><a href="../regret-matching/index.html">Regret Matching and CFR</a> also learns by playing. There you don't have to
+choose how hard to punish, but many choices cost you more.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">zero_sum</span>(A, T) {          <span class="tk-com"># payoffs scaled to [0, 1]</span>
+<pre><code><span class="tk-com"># c is what a mistake takes away, for example 1/2</span>
+<span class="tk-fn">follow</span>(friends, c) {
+  w[i] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> <span class="tk-kw">for</span> every friend i
+  every day {
+    <span class="tk-kw">do</span> what i says, with probability w[i] / <span class="tk-fn">sum</span>(w)
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> friend i who was wrong:
+      w[i] <span class="tk-op">&lt;-</span> w[i] * (<span class="tk-num">1</span> - c)
+  }
+}
+
+<span class="tk-com"># a game in which you win A[i][j]; best play for you</span>
+<span class="tk-fn">zero_sum</span>(A, T) {          <span class="tk-com"># payoffs scaled to [0, 1]</span>
   w[i] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; eta <span class="tk-op">&lt;-</span> <span class="tk-fn">sqrt</span>(<span class="tk-num">8</span> * ln m / T)
   <span class="tk-kw">repeat</span> T times {
     x <span class="tk-op">&lt;-</span> w / <span class="tk-fn">sum</span>(w)
@@ -136,10 +183,10 @@ options, $\sqrt{\ln n}$ instead of $\sqrt{n}$.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter a payoff matrix for the row player, one row per
-line, and solve the game approximately. The plot shows the lower and
-upper bounds on the value after each part of the run; the strategies are
-the averages. The default is rock-paper-scissors where rock beats scissors by $2$; its value is $0$, with the row strategy $(1/4, 1/2, 1/4)$.</p>
+<p>First the three friends. Tick who was wrong today and go to the next day. You can also change how much a
+mistake takes away.</p>
+<p>Below them is the game. Each line of the table says what you win with one of your choices, for each choice
+of the other player. It starts with rock, paper and scissors.</p>
 
 <script>
 
@@ -194,6 +241,18 @@ function boundsOf(A, x, y, t) {               // the guaranteed value of x, and 
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+const mwNames = ['Ann', 'Bob', 'Carol'];
+let mwDays = [[1, 0, 1], [1, 0, 0], [0, 0, 1], [1, 0, 0]];
+function mwFriends() {
+    const c = Number(document.getElementById('mwc').value), risks = mwDays.length ? hedge(mwDays, -Math.log(1 - c)) : [], w = [8, 8, 8];
+    const show = v => +v.toPrecision(3), row = (day, risk) => '<tr><td>' + day + '</td>' + w.map(v => '<td>' + show(v) + '</td>').join('') + '<td>' + risk + '</td></tr>';
+    const rows = [row('start', '')];
+    mwDays.forEach((d, t) => { d.forEach((wrong, i) => { if (wrong) w[i] *= 1 - c; }); rows.push(row(t + 1, (100 * risks[t]).toFixed(0) + '%')); });
+    const all = w.reduce((x, y) => x + y, 0), missed = mwNames.map((_, i) => mwDays.reduce((x, d) => x + d[i], 0)), few = Math.min(...missed);
+    document.getElementById('mwfout').innerHTML = '<table class="steps"><thead><tr><th>day</th><th>Ann</th><th>Bob</th><th>Carol</th><th>risk</th></tr></thead><tbody>' + rows.slice(-8).join('') + '</tbody></table>' +
+        '<p>Tomorrow you follow ' + mwNames.map((n, i) => n + ' ' + (100 * w[i] / all).toFixed(0) + '%').join(', ') + ' of the time. So far you expect ' + risks.reduce((x, y) => x + y, 0).toFixed(1) + ' mistakes. The best friend made ' + few + '.</p>';
+}
+function mwNext() { mwDays.push([0, 1, 2].map(i => document.getElementById('mwd' + i).checked ? 1 : 0)); mwFriends(); }
 
 function mwRun() {
     const out = document.getElementById('mwout'), T = Math.floor(+document.getElementById('mwt').value);
@@ -207,20 +266,24 @@ function mwRun() {
     svg += '<text x="36" y="' + (Y(hi) + 4) + '" text-anchor="end" font-size="10" fill="gray">' + hi.toFixed(2) + '</text><text x="36" y="' + (Y(lo) + 4) + '" text-anchor="end" font-size="10" fill="gray">' + lo.toFixed(2) + '</text>' +
         '<text x="250" y="152" text-anchor="middle" font-size="11" fill="gray">rounds, log scale, to ' + T.toLocaleString('en-US') + '</text></svg>';
     const fmt = v => v.map(p => p.toFixed(3)).join(', ');
-    out.innerHTML = svg + '<p>Value between ' + r.lower.toFixed(4) + ' (blue) and ' + r.upper.toFixed(4) + ' (red) after ' + T.toLocaleString('en-US') + ' rounds, ' + ms.toFixed(0) + ' ms. Row strategy ' + fmt(r.x) + '; column strategy ' + fmt(r.y) + '.</p>';
+    out.innerHTML = svg + '<p>After ' + T.toLocaleString('en-US') + ' rounds, ' + ms.toFixed(0) + ' ms: you are sure to get ' + r.lower.toFixed(4) + ' (blue), and you can get ' + r.upper.toFixed(4) + ' at most (red). Your choices: ' + fmt(r.x) + '. The other player: ' + fmt(r.y) + '.</p>';
 }
 
 </script>
 <div id="demo">
+  wrong today: <label><input type="checkbox" id="mwd0"/> Ann</label> <label><input type="checkbox" id="mwd1" checked/> Bob</label> <label><input type="checkbox" id="mwd2"/> Carol</label>
+  <button onClick="mwNext()">Next day</button> <button onClick="mwDays = []; mwFriends()">Start again</button><br/>
+  a mistake takes away <select id="mwc" onchange="mwFriends()"><option value="0.5" selected>1/2</option><option value="0.1">1/10</option><option value="0.01">1/100</option></select>
+  <div id="mwfout"></div>
   <textarea id="mwa" rows="4" cols="30">0 -1 2
 1 0 -1
 -2 1 0</textarea><br/>
   <label>rounds <input id="mwt" size="7" value="20000"/></label>
-  <button onClick="mwRun()">Solve</button>
+  <button onClick="mwRun()">Play</button>
   <div id="mwout"></div>
 </div>
 <script>
-mwRun();
+mwFriends(); mwRun();
 </script>
 <br />
 
@@ -233,27 +296,26 @@ mwRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Each mistake costs a factor, not a fixed amount, so bad advice fades fast and the best adviser is never far away.</p>
+<p class="remember">Whoever is wrong loses half of their points, and you follow each as often as their points say.</p>
+<details class="recall"><summary>Three friends start with $8$ points each. Ann is wrong three times, Bob never, Carol twice. How often do you follow Bob now?</summary>
+<p>$8$ times out of $11$, which is $73\%$. Ann has $1$ point left, Carol has $2$, and Bob still has all $8$.</p></details>
 <details class="recall"><summary>Why not simply follow whoever has been best so far?</summary>
-<p>An opponent who knows this lets exactly that one fail every time. With $n$ options you can then lose $n$ times as much as the best of them. Mixed trust can't be exploited like that.</p></details>
-<details class="recall"><summary>What happens if the learning rate $\eta$ is too large or too small?</summary>
-<p>Too large, and one unlucky day ruins a good adviser. Too small, and you listen to the bad ones for too long. The two terms of the bound, $\frac{\eta T}{8}$ and $\frac{\ln n}{\eta}$, are these two costs.</p></details>
-<details class="recall"><summary>Why does a million options cost so little more than ten?</summary>
-<p>The weights start with total $n$, and only $\ln n$ goes into the bound. $\ln 10$ is about $2.3$ and $\ln 1{,}000{,}000$ about $13.8$.</p></details>
+<p>Someone who knows this can make exactly that friend fail every time. After $30$ days you have $30$ mistakes, and each of the three friends only $10$.</p></details>
+<details class="recall"><summary>What goes wrong if you punish mistakes too hard or too softly?</summary>
+<p>Too hard, and one unlucky day ruins a good friend. Too softly, and you listen to the bad ones for too long.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1006/jcss.1997.1504">A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting</a> - Freund and Schapire (1997), Hedge.</li>
 <li><a rel="external" href="https://doi.org/10.1006/game.1999.0738">Adaptive Game Playing Using Multiplicative Weights</a> - Freund and Schapire (1999).</li>
 <li><a rel="external" href="https://doi.org/10.4086/toc.2012.v008a006">The Multiplicative Weights Update Method: a Meta-Algorithm and Applications</a> - Arora, Hazan and Kale (2012).</li>
-<li class="related"><a href="../simplex/index.html">Simplex Method</a> - the exact solution of a game as a linear program.</li>
 <li class="related"><a href="../weighted-reservoir/index.html">Weighted Reservoir Sampling</a> - another algorithm built on exponentials of weights.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="introduction"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="86.0" x2="208.0" y2="86.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,10.0 28.3,32.8 44.7,32.8 61.0,32.8 77.3,48.8 93.7,48.8 110.0,48.8 126.3,48.8 142.7,48.8 159.0,48.8 175.3,48.8 191.7,48.8 208.0,48.8" fill="none" stroke="blue" stroke-width="1.8"/><polyline points="12.0,10.0 28.3,10.0 44.7,32.8 61.0,32.8 77.3,32.8 93.7,48.8 110.0,59.9 126.3,67.8 142.7,67.8 159.0,73.2 175.3,77.1 191.7,79.7 208.0,81.6" fill="none" stroke="darkgreen" stroke-width="1.8"/><polyline points="12.0,10.0 28.3,10.0 44.7,32.8 61.0,48.8 77.3,59.9 93.7,67.8 110.0,67.8 126.3,73.2 142.7,77.1 159.0,79.7 175.3,81.6 191.7,82.9 208.0,83.9" fill="none" stroke="red" stroke-width="1.8"/><path transform="translate(171.20,41.20) scale(0.012)" fill="blue" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM919 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1458 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2015-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Three experts wrong $20\%$, $50\%$, $70\%$ of the time: each mistake multiplies a weight by $1 - \eta$, and the best one keeps the most.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="hedge"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(85.05,12.00) scale(0.012)" fill="blue" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1z"/><path transform="translate(124.99,12.00) scale(0.012)" fill="darkgreen" d="M254-701q-30 0-35-1t-6-12q0-30 13-36q1-1 143-1q284 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-12 3q71 10 116 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-5-4-5-9q0-8 3-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-17-62t-53-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-21 11q-2 5-35 132q0 4-1 7l-34 139h89q89 0 102-3q66-11 118-63t53-121zm-60 346q0-48-25-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t57-136z"/><path transform="translate(164.98,12.00) scale(0.012)" fill="red" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219z"/><path transform="translate(35.03,33.00) scale(0.012)" fill="gray" d="M29-424q-8-7-8-11q0-4 3-17t6-16q2-5 10-5t56-1h58l21-88q3-12 8-32t7-29t7-22t9-18t11-13t15-10t20-3q20 1 27 13t8 20q0 8-10 52t-22 87l-11 41q0 2 55 2h56q8 8 8 12q0 24-14 38h-118l-40 160q-43 176-43 189q0 46 30 46q39 0 75-37t58-92q3-7 6-8t16-2h5q16 0 16 8q0 4-3 14q-6 17-20 41t-37 52t-56 46t-68 19q-32 0-62-16t-43-58q-2-8-2-29v-20l38-154q39-155 40-156q0-3-56-3h-56zM764-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM1970-644q61-89 168-89q53 0 106 29t85 101q41 91 41 251q0 170-47 261q-22 46-61 73t-67 34t-56 8q-29 0-57-6t-67-36t-61-73q-47-91-47-261q0-191 63-292zm247-13q-33-35-78-35q-46 0-79 35q-28 29-36 79t-9 212q0 173 9 228t39 87q31 33 76 33q44 0 75-33q32-33 39-92t9-223q0-160-9-210t-36-81z"/><rect x="70.0" y="18.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(87.56,32.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="110.0" y="18.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(127.56,32.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="150.0" y="18.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(167.56,32.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(35.03,55.00) scale(0.012)" fill="gray" d="M29-424q-8-7-8-11q0-4 3-17t6-16q2-5 10-5t56-1h58l21-88q3-12 8-32t7-29t7-22t9-18t11-13t15-10t20-3q20 1 27 13t8 20q0 8-10 52t-22 87l-11 41q0 2 55 2h56q8 8 8 12q0 24-14 38h-118l-40 160q-43 176-43 189q0 46 30 46q39 0 75-37t58-92q3-7 6-8t16-2h5q16 0 16 8q0 4-3 14q-6 17-20 41t-37 52t-56 46t-68 19q-32 0-62-16t-43-58q-2-8-2-29v-20l38-154q39-155 40-156q0-3-56-3h-56zM764-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2098-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q3-4 14-4q9 0 18 7v329l1 330q8 8 14 10t26 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569z"/><rect x="70.0" y="40.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(87.56,54.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="110.0" y="40.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.16,54.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1171 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="150.0" y="40.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(161.16,54.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1171 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(35.03,77.00) scale(0.012)" fill="gray" d="M29-424q-8-7-8-11q0-4 3-17t6-16q2-5 10-5t56-1h58l21-88q3-12 8-32t7-29t7-22t9-18t11-13t15-10t20-3q20 1 27 13t8 20q0 8-10 52t-22 87l-11 41q0 2 55 2h56q8 8 8 12q0 24-14 38h-118l-40 160q-43 176-43 189q0 46 30 46q39 0 75-37t58-92q3-7 6-8t16-2h5q16 0 16 8q0 4-3 14q-6 17-20 41t-37 52t-56 46t-68 19q-32 0-62-16t-43-58q-2-8-2-29v-20l38-154q39-155 40-156q0-3-56-3h-56zM764-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM1984-472q-30 0-47-20t-18-48q0-78 58-135t146-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-65 62l84 1q173 0 184-6q7-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t37-41t32-36t31-38t25-33t24-35t16-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20z"/><rect x="70.0" y="62.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(87.56,76.30) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="110.0" y="62.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.16,76.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1171 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="150.0" y="62.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(157.42,76.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM969 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1795 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(35.03,99.00) scale(0.012)" fill="gray" d="M29-424q-8-7-8-11q0-4 3-17t6-16q2-5 10-5t56-1h58l21-88q3-12 8-32t7-29t7-22t9-18t11-13t15-10t20-3q20 1 27 13t8 20q0 8-10 52t-22 87l-11 41q0 2 55 2h56q8 8 8 12q0 24-14 38h-118l-40 160q-43 176-43 189q0 46 30 46q39 0 75-37t58-92q3-7 6-8t16-2h5q16 0 16 8q0 4-3 14q-6 17-20 41t-37 52t-56 46t-68 19q-32 0-62-16t-43-58q-2-8-2-29v-20l38-154q39-155 40-156q0-3-56-3h-56zM764-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2004-509q-30 0-46-19t-18-48q0-61 53-108t127-48q39 0 49 2q81 13 124 58t44 98q0 57-37 111t-104 78l-3 2q0 1 10 3t32 10t42 24q90 58 90 153q0 87-68 152t-173 65q-88 0-152-47t-64-120q0-31 20-50t50-19q30 0 50 19t20 50q0 12-3 22t-8 18t-12 13t-13 9t-11 4t-9 3l-5 1q57 50 137 50q60 0 91-58q19-37 19-112v-22q0-104-71-139q-16-7-67-8l-46-1l-3-2q-2-4-2-18q0-20 8-20q31 0 64-5q38-6 68-46t31-124v-8q0-63-38-87q-24-16-52-16q-35 0-65 13t-42 25t-12 13h4q3 1 8 2t11 6t14 7t11 13t8 16t4 22q0 24-16 43t-49 20z"/><rect x="70.0" y="84.0" width="40.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(81.16,98.30) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1171 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="110.0" y="84.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(121.16,98.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1171 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="150.0" y="84.0" width="40.0" height="20.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(155.49,98.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35zM750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1127-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1290 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM2116 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/></svg><figcaption>With $\eta = \frac12$ and losses $(0, 1, 1)$, $(0, 0, 1)$, $(1, 0, 1)$, the weights halve per loss; $B$ and $A$ end level, $C$ far behind.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><path transform="translate(19.54,23.00) scale(0.012)" fill="gray" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81zM855-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1446-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><rect x="48.0" y="8.0" width="19.6" height="20.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><path transform="translate(71.60,23.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(19.61,51.00) scale(0.012)" fill="blue" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0zM953 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1585 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><rect x="48.0" y="36.0" width="157.0" height="20.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(209.00,51.00) scale(0.012)" fill="blue" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(12.08,79.00) scale(0.012)" fill="gray" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17zM960 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1369 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1950 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2416-728l0 728l-88 0l0-728z"/><rect x="48.0" y="64.0" width="39.3" height="20.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><path transform="translate(91.30,79.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/></svg><figcaption>The points after four days. Ann was wrong three times, Carol twice, and Bob never.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="why-it-works"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><rect x="37.0" y="18.0" width="26.0" height="78.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(42.56,14.00) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM653-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(46.21,109.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="67.0" y="44.0" width="26.0" height="52.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(73.84,40.00) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM722 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(77.56,109.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="97.0" y="50.5" width="26.0" height="45.5" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(103.68,46.50) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM466-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(106.34,109.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="127.0" y="57.0" width="26.0" height="39.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(133.90,53.00) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM482 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(136.29,109.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="157.0" y="60.2" width="26.0" height="35.8" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(165.12,56.20) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM726-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(166.12,109.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><line x1="33.0" y1="70.0" x2="187.0" y2="70.0" stroke="red" stroke-width="1.2" stroke-dasharray="4 3"/></svg><figcaption>The points of all three after each day. They can't fall below Bob's $8$, the dashed line.</figcaption></figure>
 </aside>
 </article>
       </div>

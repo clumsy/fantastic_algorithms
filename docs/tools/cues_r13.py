@@ -68,31 +68,26 @@ def rm_update():
 
 
 # ---------------------------------------------------------------- multiplicative weights
-def mw_intro():
-    rnd = random.Random(1)
-    eta = 0.3; w = [1.0, 1.0, 1.0]; hist = [[1.0], [1.0], [1.0]]
-    err = [0.2, 0.5, 0.7]
-    for t in range(12):
-        for i in range(3):
-            if rnd.random() < err[i]:
-                w[i] *= (1 - eta)
-            hist[i].append(w[i])
-    return plot([[(t, v) for t, v in enumerate(h)] for h in hist], 0, 12, y0=0, y1=1, h=96, colors=(B, G, Rd), labels=[(10.5, hist[0][-1] + 0.1, "best", B)])
+MW_DAYS = [(1, 0, 1), (1, 0, 0), (0, 0, 1), (1, 0, 0)]        # who was wrong: Ann, Bob, Carol
 
 
-def mw_hedge():
-    w = [1, 1, 1]; losses = [[0, 1, 1], [0, 0, 1], [1, 0, 1]]
-    eta = 0.5; rowsv = [w[:]]
-    for l in losses:
-        w = [wi * (1 - eta) ** li for wi, li in zip(w, l)]; rowsv.append(w[:])
-    x0 = 70; ww = 40; out = []
-    for i, nm in enumerate(["A", "B", "C"]):
-        out.append(lab(x0 + i * ww + ww / 2, 12, nm, [B, G, Rd][i]))
-    for k, r_ in enumerate(rowsv):
-        y = 18 + k * 22
-        out.append(lab(x0 - 6, y + 15, f"t={k}", anchor="end"))
-        out.append(boxes(x0, y, [f"{v:g}" for v in r_], w=ww, h=20, size=12, mono=False, hi={0: B} if k == 3 else {}))
-    return pic(*out, h=18 + 4 * 22 + 2)
+def mw_points():
+    w = [8, 8, 8]; total = [24]
+    for d in MW_DAYS:
+        w = [v // 2 if wrong else v for v, wrong in zip(w, d)]; total.append(sum(w))
+    assert w == [1, 8, 2] and total == [24, 16, 14, 12, 11]
+    return w, total
+
+
+def mw_trust():
+    w, _ = mw_points()
+    return hbars([("Ann", w[0], Gy), ("Bob", w[1], B), ("Carol", w[2], Gy)])
+
+
+def mw_total():
+    # the points of all three after each day, and Bob's 8, which they can't fall below
+    _, total = mw_points()
+    return vbars(total, hi={4: B}, sub=["0", "1", "2", "3", "4"], line=8, linecol=Rd, h=112)
 
 
 # ---------------------------------------------------------------- top trading cycles
@@ -408,8 +403,8 @@ CUES = {
     ("regret-matching", rm_update(), "We played rock against paper, payoff $-1$: paper would have earned $1$ more and scissors $2$ more, and those are added to the regrets.", "In round"),
 ],
 "multiplicative-weights": [
-    ("introduction", mw_intro(), "Three experts wrong $20\\%$, $50\\%$, $70\\%$ of the time: each mistake multiplies a weight by $1 - \\eta$, and the best one keeps the most."),
-    ("hedge", mw_hedge(), "With $\\eta = \\frac12$ and losses $(0, 1, 1)$, $(0, 0, 1)$, $(1, 0, 1)$, the weights halve per loss; $B$ and $A$ end level, $C$ far behind.", "Each round"),
+    ("intuition", mw_trust(), "The points after four days. Ann was wrong three times, Carol twice, and Bob never."),
+    ("why-it-works", mw_total(), "The points of all three after each day. They can't fall below Bob's $8$, the dashed line.", "But the points can't all go"),
 ],
 "top-trading-cycles": [
     ("intuition", ttc(), "Each points at the owner of what they want most: $A \\to B \\to C \\to A$ is a cycle and trades; $D$ waits for the next round."),

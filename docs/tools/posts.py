@@ -510,7 +510,7 @@ POSTS = [
      "Equilibria of zero-sum games by self-play: play each action in proportion to its regret, average the strategies; at every information set of a hidden-card game this is CFR, which solved Kuhn and then hold'em poker.",
      ['numeric', 'randomized']),
     ('multiplicative-weights', 'Multiplicative Weights',
-     'Follow $n$ options in proportion to weights, shrink each by $e^{-\\eta \\ell}$ after every round: within $\\sqrt{T \\ln n / 2}$ of the best option against any adversary, and against a best responder it solves zero-sum games.',
+     "Three friends forecast the weather, and you don't know who is any good. Trust each one half as much after every mistake, and you will never be far behind the best of them. The same rule learns to play games.",
      ['numeric', 'randomized', 'streaming']),
     ('top-trading-cycles', 'Top Trading Cycles',
      'Trading houses without money: everyone points at the owner of their favourite remaining house, cycles trade and leave. The result is the unique core allocation, and lying never helps.',

@@ -1347,13 +1347,13 @@ RECALL = {
     ("In poker, why is the regret kept per information set and not per deal?",
      "You can't see the other hand, so you can't play differently for each deal. All deals that look the same to you must share one decision."),
 ]),
-"multiplicative-weights": ("Each mistake costs a factor, not a fixed amount, so bad advice fades fast and the best adviser is never far away.", [
+"multiplicative-weights": ("Whoever is wrong loses half of their points, and you follow each as often as their points say.", [
+    ("Three friends start with $8$ points each. Ann is wrong three times, Bob never, Carol twice. How often do you follow Bob now?",
+     "$8$ times out of $11$, which is $73\\%$. Ann has $1$ point left, Carol has $2$, and Bob still has all $8$."),
     ("Why not simply follow whoever has been best so far?",
-     "An opponent who knows this lets exactly that one fail every time. With $n$ options you can then lose $n$ times as much as the best of them. Mixed trust can't be exploited like that."),
-    ("What happens if the learning rate $\\eta$ is too large or too small?",
-     "Too large, and one unlucky day ruins a good adviser. Too small, and you listen to the bad ones for too long. The two terms of the bound, $\\frac{\\eta T}{8}$ and $\\frac{\\ln n}{\\eta}$, are these two costs."),
-    ("Why does a million options cost so little more than ten?",
-     "The weights start with total $n$, and only $\\ln n$ goes into the bound. $\\ln 10$ is about $2.3$ and $\\ln 1{,}000{,}000$ about $13.8$."),
+     "Someone who knows this can make exactly that friend fail every time. After $30$ days you have $30$ mistakes, and each of the three friends only $10$."),
+    ("What goes wrong if you punish mistakes too hard or too softly?",
+     "Too hard, and one unlucky day ruins a good friend. Too softly, and you listen to the bad ones for too long."),
 ]),
 "top-trading-cycles": ("Everyone points at the house they want most. Follow the arrows, and every ring trades.", [
     ("Why is there always a ring?",

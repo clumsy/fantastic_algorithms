@@ -22,6 +22,18 @@ module.exports = (C, { R }) => {
         ok(played - best <= bound + 1e-9, 'regret ' + (played - best) + ' > bound ' + bound);
         worstRatio = Math.max(worstRatio, (played - best) / bound);
     }
+    // the post's three friends: a mistake takes away half. The risks of the four days, and the trap for following the leader
+    const near = (a, b) => Math.abs(a - b) < 1e-9, days = [[1, 0, 1], [1, 0, 0], [0, 0, 1], [1, 0, 0]], risk = C.hedge(days, Math.log(2));
+    ok([2 / 3, 4 / 16, 4 / 14, 2 / 12].every((v, i) => near(v, risk[i])) && Math.abs(risk.reduce((a, b) => a + b) - 1.4) < 0.05, 'four days ' + risk);
+    const miss = [0, 0, 0], trap = [];
+    for (let t = 0; t < 30; t++) { const lead = miss.indexOf(Math.min(...miss)), l = [0, 0, 0]; l[lead] = 1; miss[lead]++; trap.push(l); }
+    ok(miss.every(m => m === 10) && Math.abs(C.hedge(trap, Math.log(2)).reduce((a, b) => a + b) - 12) < 0.5, 'the trap');
+    // taking away the part c costs at most ln(n) / c + L* ln(1 / (1 - c)) / c, the table of the post, also when the leader is always wrong
+    const most = (c, n, best) => (Math.log(n) - best * Math.log(1 - c)) / c;
+    ok([[0.5, 72], [0.1, 64], [0.01, 160]].every(([c, v]) => Math.round(most(c, 3, 50)) === v), 'table');
+    for (const c of [0.5, 0.1, 0.01]) ok(C.hedge(trap, -Math.log(1 - c)).reduce((a, b) => a + b) <= most(c, 3, 10), 'bound for ' + c);
+    const rps = C.mwZeroSum([[0, -1, 2], [1, 0, -1], [-2, 1, 0]], 20000);
+    ok([0.25, 0.5, 0.25].every((v, i) => Math.abs(v - rps.x[i]) < 0.005) && rps.lower <= 0 && rps.upper >= 0 && rps.upper - rps.lower < 0.01, 'rock counts double');
     // zero-sum games: lower <= value <= upper, and the gap shrinks with T. Matching pennies: value 0; a 2 x 2 game
     // with no saddle point: value (ad - bc) / (a + d - b - c)
     const mp = C.mwZeroSum([[1, -1], [-1, 1]], 4000);
