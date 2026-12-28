@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the pages around the posts in headless Chrome, as one reader would use them: the index suggests a post, reading
 it is noticed, the daily review asks its questions and brings them back, the reading paths show the way to a post and
-what is known, the quiz asks and judges in both of its ways, and the questions of find.html lead to a post. The site is served on a free port of 127.0.0.1 meanwhile.
+what is known, the quiz asks and judges in both of its ways, and the questions of find.html lead to a post. In posts, a full stop
+after a formula stays with it. The site is served on a free port of 127.0.0.1 meanwhile.
 The logic itself (spacing, order, suggestions) is tested by tests/progress.js.
 Usage: python3 tests/pages.py      CHROME=/path/to/chrome to override
 """
@@ -207,6 +208,21 @@ const button = label => $$('button').find(b => b.textContent === label);
     button('Ten more').click();
     check(/^1 of 10 /.test(text('.card')), 'and has more');
 
+    // ---- formulas: what follows one must not begin a line, and a bracket before one must not end it
+    let ties = 0; const slipped = [];
+    for (const post of ['burnside', 'josephus', 'pell-equation']) for (const width of ['375px', '1250px']) {
+        f.style.width = width; await open(post + '/index.html');
+        for (let k = 0; k < 100 && !$('mjx-container'); k++) await wait(100);
+        await w.MathJax.startup.promise; await wait(200);
+        $$('.tied').forEach(t => { ties++; const m = t.querySelector('mjx-container').getBoundingClientRect(), last = t.lastChild, g = d.createRange();
+            if (last.nodeType !== 3 || !m.width) return;
+            g.setStart(last, 0); g.setEnd(last, 1); const c = g.getBoundingClientRect();
+            if (c.left < m.left && c.top > m.top + 8) slipped.push(post + ' ' + width + ': ' + t.textContent.slice(-20)); });
+        $$('mjx-container:not([display="true"])').forEach(m => { const next = m.nextSibling; if (!m.closest('.tied') && next && next.nodeType === 3 && /^[.,;:?!)]/.test(next.data)) slipped.push(post + ': not tied, ' + next.data.slice(0, 12)); });
+    }
+    f.style.width = '1300px';
+    check(ties > 100 && !slipped.length, 'a full stop stays with its formula, ' + ties + ' of them ' + slipped.slice(0, 3).join('; '));
+
     // ---- which algorithm?
     await open('find.html');
     const say = answers => { for (const a of answers) button(a === 'y' ? 'Yes' : 'No').click(); return wait(60); };
@@ -260,10 +276,10 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
     chrome = subprocess.Popen([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}", "--window-size=1400,1000",
                                f"http://127.0.0.1:{server.server_port}/__pages.html"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    done.wait(120)
+    done.wait(240)
     chrome.kill()
     chrome.wait()
-out = result[0] if result else "FAIL no result within two minutes"
+out = result[0] if result else "FAIL no result within four minutes"
 fails = sum(line.startswith("FAIL") for line in out.split("\n"))
 print(out)
 print(f"pages around the posts: {fails} failed")

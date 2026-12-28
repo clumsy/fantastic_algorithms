@@ -561,7 +561,7 @@ POSTS = [
      'Split a secret into $n$ shares so that any $k$ rebuild it and $k - 1$ reveal nothing at all: points on a random polynomial over a finite field, recombined by Lagrange interpolation, for numbers and byte strings.',
      ['cryptography', 'numeric']),
     ('x25519', 'X25519: Elliptic-Curve Diffie-Hellman',
-     'Diffie-Hellman on Curve25519, the key exchange in TLS 1.3, SSH and Signal: points of $y^2 = x^3 + 486662 x^2 + x \\bmod 2^{255} - 19$, the Montgomery ladder, clamping, checked against the RFC 7748 vectors.',
+     'Diffie-Hellman on Curve25519, the key exchange in TLS 1.3, SSH and Signal: points of $y^2 = x^3 + 486662 x^2 + x$ modulo $2^{255} - 19$, the Montgomery ladder, clamping, checked against the RFC 7748 vectors.',
      ['cryptography', 'numeric', 'geometry']),
     ('chacha20', 'ChaCha20',
      'The stream cipher of TLS 1.3 and WireGuard: a $4 \\times 4$ matrix of key, counter and nonce words stirred by 20 rounds of add, rotate and XOR, checked against the RFC 8439 vectors; and why a nonce must never repeat.',

@@ -804,6 +804,10 @@ article h3[id] {
     nav.toc { display: none !important; }
 }
 
+.tied {                                 /* a formula and the full stop after it: see mathjax.js */
+    white-space: nowrap;
+}
+
 /* narrow screens: wide formulas scroll sideways instead of widening the
    page, and figures and inputs never exceed the text column */
 mjx-container[display="true"] {
