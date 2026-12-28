@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Runge-Kutta Methods</title>
     <!-- preview -->
-    <meta name="description" content="Solving y&#x27; = f(t, y) step by step: Euler, midpoint and classical RK4 with errors of order 1, 2 and 4, the Dormand-Prince pair that chooses its own steps, stiff problems, and why a symplectic method…"/>
+    <meta name="description" content="You know how fast something changes, but not where it will be. Yeast that grows by its own weight per hour shows how four looks at the speed do the work of a hundred small steps, how a program…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/runge-kutta/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Runge-Kutta Methods"/>
-    <meta property="og:description" content="Solving y&#x27; = f(t, y) step by step: Euler, midpoint and classical RK4 with errors of order 1, 2 and 4, the Dormand-Prince pair that chooses its own steps, stiff problems, and why a symplectic method…"/>
+    <meta property="og:description" content="You know how fast something changes, but not where it will be. Yeast that grows by its own weight per hour shows how four looks at the speed do the work of a hundred small steps, how a program…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/runge-kutta/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,48 +37,116 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Something grows at a rate equal to its own size, starting from $1$. How large is
-it after one unit of time? The truth is $2.71828$. If you assume that it keeps
-growing as fast as at the start, you get $2$. If you use its speed at half-time,
-you get $2.5$. With four well-chosen looks you get $2.708$, all in a single
-step.</p>
-<p>This post describes Runge-Kutta methods, the standard way to solve an ordinary differential equation $y' = f(t, y)$ numerically: the
-motion of a pendulum or a planet, a chemical reaction, a population, the state of a circuit.</p>
-<p>Euler's method follows the slope at the start of
-each step and drifts off; Carl Runge (1895) and Wilhelm Kutta (1901) sampled the slope at a few points inside the step and combined them so
-that the errors cancel to high order. The classical fourth-order method, RK4, is a few lines and is accurate enough for most problems, and
-the embedded pairs of Dormand and Prince, behind MATLAB's ode45 and SciPy's default solver, choose their own step sizes.</p>
-<p>I like these
-methods because a weighted average of four slopes is as accurate as a fourth-order Taylor expansion, without computing a single
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of $f$.</p>
+<p>A lump of yeast weighs $1$ gram. At every moment it grows by its own weight per hour. At $1$ gram
+its speed is $1$ gram per hour, and at $2$ grams it is $2$. How much does it weigh after one hour?</p>
+<p>If it kept its first speed, it would weigh $2$ grams. But it gets faster all the time, and the
+truth is $2.718$. Look at the speed four times on the way, and you get $2.708$ in a single step.</p>
+<p>Many things are known only in this way. You can say how fast they change right now, but not where
+they will be later: a pendulum, a planet, an epidemic, the current in a circuit. A rule for the speed
+is called a differential equation, and most of them have no solution that you could write down.</p>
+<p>Carl Runge published the idea in 1895, and Wilhelm Kutta the method with four looks in 1901.</p>
+<p>I like it because you walk ahead, look, and go back, and four such looks are worth more than a
+hundred small steps.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Following the slope at the start of a step is like steering by looking at your feet: the path curves away and you drift. Peek ahead instead: take a trial half step, look at the slope there, try again from the start with that slope, and look at the end too. A weighted average of these few looks cancels the errors of each one, so a step of RK4 is as good as a much smaller step of the naive method.</p>
+<p data-cue="0">Yeast grows faster the heavier it is. If you use only its first speed for the whole hour, you end too low. So walk ahead with that speed, look how fast it is there, and go back to the start with what you have learnt. Two looks at half-time and one at the end are enough. Their average with the first speed is nearly right, because the errors of the looks cancel.</p>
 
-<h3 id="sampling-the-slope">Sampling the Slope</h3>
-<p>Euler's step is $y_{n+1} = y_n + h f(t_n, y_n)$, which follows the tangent line. Its error per step is $O(h^2)$, so over a fixed interval of
-$1/h$ steps it is $O(h)$: a method of order $1$. The midpoint method takes a half step with Euler, measures the slope there, and uses that
-slope for the whole step, which cancels the $h^2$ term: order $2$.</p>
-<p>RK4 measures four slopes,
-$$k_1 = f(t, y),\quad k_2 = f(t + \tfrac h2, y + \tfrac h2 k_1),\quad k_3 = f(t + \tfrac h2, y + \tfrac h2 k_2),\quad k_4 = f(t + h, y + h k_3),$$
-and steps by $\tfrac h6 (k_1 + 2k_2 + 2k_3 + k_4)$, which matches the Taylor series of the solution through $h^4$: order $4$. For $f$ that
-does not depend on $y$ this is exactly <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\int_a^b f(x)\, dx \approx \frac{b - a}{6} \left( f(a) + 4 f\!\left(\tfrac{a + b}{2}\right) + f(b) \right)">Simpson's rule</span>. Halving the step divides the error by $2$, $4$ and $16$:</p>
-<img src="img/orders.svg" alt="the error at t = 3 of y' = y cos t against the number of steps from 10 to 1,280 on log scales: Euler's line has slope minus 1, the midpoint method's minus 2 and RK4's minus 4, reaching about 1e-14" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>Each RK4 step costs four evaluations of $f$, but for a given accuracy it needs so many fewer steps that it wins by orders of magnitude.
-The demo's tests measured the ratios $2^{1.00}$, $2^{2.05}$ and $2^{4.02}$.</p>
+<h3 id="one-hour-in-one-step">One Hour in One Step</h3>
+<p><b>The first speed.</b> At the start the yeast weighs $1$ gram and grows by $1$ gram per hour. Keep
+this speed for the whole hour, and you get $1 + 1 = 2$. This is Euler's method. It gives too little,
+because the yeast gets faster on the way.</p>
+<p data-cue="1"><b>The speed at half-time.</b> A speed from the middle of the hour would be better. You don't know it,
+but you can try to find it. Walk half an hour with the first speed. Now you are at $1.5$ grams, and
+there the speed is $1.5$. Go back to the start, and use this speed for the whole hour:
+$1 + 1.5 = 2.5$. This is the midpoint method.</p>
+<p><b>Four looks.</b> Do the same a few more times. Every look begins at the start again, and walks with
+the speed that the look before has found:</p>
+<table class="steps">
+<thead><tr><th>look</th><th>walk</th><th>weight</th><th>speed</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>none</td><td>1</td><td class="result">1</td></tr>
+<tr><td>2</td><td>30 min at 1</td><td>1.5</td><td class="result">1.5</td></tr>
+<tr><td>3</td><td>30 min at 1.5</td><td>1.75</td><td class="result">1.75</td></tr>
+<tr><td>4</td><td>60 min at 1.75</td><td>2.75</td><td class="result">2.75</td></tr>
+</tbody>
+</table>
+<p>The speed at the start is too low for the whole hour, and the one at the end is too high. So take the
+average, and let the two from the middle count double:
+$$\frac{1 + 3 + 3.5 + 2.75}{6} = 1.708$$
+The yeast weighs $1 + 1.708 = 2.708$ grams. This method is called RK4.</p>
+
+<h3 id="why-these-weights">Why These Weights</h3>
+<p>Suppose you knew the speed at every moment. Then you could draw it as a curve, and the growth would be
+the area below. There is an old rule for such an area, named after Thomas Simpson: add the start, four
+times the middle, and the end, and divide by $6$. RK4 does the same. It has looked at the middle twice,
+so each of these looks counts $2$ and not $4$.</p>
+<p><b>You can see it in the numbers.</b> The true weight is a sum that never ends:
+$$1 + 1 + \frac{1}{2} + \frac{1}{6} + \frac{1}{24} + \frac{1}{120} + \dots = 2.71828\dots$$
+The first two terms make $2$, and that is Euler's answer. The first three make $2.5$, the answer from
+half-time. The first five make $2.7083$, and that is RK4. Each method gets the beginning of the sum
+right, and a better one gets more of it.</p>
+
+<h3 id="smaller-steps">Smaller Steps</h3>
+<p>You don't have to do the hour in one step. Take two steps of half an hour, or four of a quarter. Then
+you are this far from the truth:</p>
+<table class="steps">
+<thead><tr><th>steps</th><th>Euler</th><th>midpoint</th><th>RK4</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0.72</td><td>0.22</td><td>0.01</td></tr>
+<tr><td>2</td><td>0.47</td><td>0.08</td><td>0.0009</td></tr>
+<tr><td>4</td><td>0.28</td><td>0.02</td><td>0.00007</td></tr>
+<tr><td>8</td><td>0.15</td><td>0.006</td><td>0.000005</td></tr>
+</tbody>
+</table>
+<p>In every row there are twice as many steps. Further down, Euler's error is divided by about $2$ each time,
+the one of the midpoint method by $4$, and the one of RK4 by $16$. These are $2^1$, $2^2$ and $2^4$, so you
+say that the methods have order $1$, $2$ and $4$. In a drawing the order is how steeply the line falls:</p>
+<img src="img/orders.svg" alt="the error in the yeast's weight after one hour against the number of steps from 1 to 256, both on log scales: Euler's line falls slowly, the midpoint method's twice as steeply and RK4's four times as steeply, to below 1e-11" style="display: block; width: 80%; margin: 2em auto;"/>
+<p><b>What it costs.</b> You want the weight to be right to $0.0001$. RK4 needs $4$ steps with four looks each,
+so $16$ looks. The midpoint method needs $134$ looks, and Euler's more than $13{,}000$.</p>
+
+<h3 id="the-general-rule">The General Rule</h3>
+<p>Write $f(t, y)$ for the speed at the time $t$ when you are at $y$. For the yeast it is just $y$. A step
+of length $h$ has these four looks:
+$$\begin{aligned}
+k_1 &amp;= f(t, y) \\
+k_2 &amp;= f(t + \tfrac h2, y + \tfrac h2 k_1) \\
+k_3 &amp;= f(t + \tfrac h2, y + \tfrac h2 k_2) \\
+k_4 &amp;= f(t + h, y + h k_3)
+\end{aligned}$$
+and it ends at
+$$y + \tfrac h6 (k_1 + 2k_2 + 2k_3 + k_4).$$</p>
+<p>Here $y$ may also be a list of numbers. For a planet these are its position and its velocity. Then $f$
+gives the velocity and the pull of the sun.</p>
 
 <h3 id="choosing-the-step">Choosing the Step</h3>
-<p>A fixed step is wasteful when the solution is calm most of the time and fast now and then. An <em>embedded pair</em> computes two answers
-of different orders from the same slopes; their difference estimates the error of the step. If it is above the tolerance, the step is
-rejected and retried with a smaller $h$; either way the next $h$ is scaled by $(\text{tol}/\text{err})^{1/5}$, the factor that would make the
-error just right for a method whose error grows like $h^5$. Dormand and Prince's pair of 1980 uses seven slopes, the last of which is the first
-of the next step, for a fifth-order answer and a fourth-order check. In the tests it met tolerances of $10^{-4}$, $10^{-7}$ and $10^{-10}$ with
-$49$, $147$ and $441$ evaluations of $f$.</p>
-<p>Two kinds of problem need other methods. <em>Stiff</em> equations, with some components decaying much faster than the solution changes,
-force any explicit method to take tiny steps for stability, and implicit methods such as backward differentiation formulas are used instead.</p>
-<p>And long orbits drift: RK4 does not conserve energy, and its error in the energy grows steadily, by a factor of five over five times as many
-steps in the tests. The velocity Verlet method, only of order $2$, is <em>symplectic</em>: it exactly conserves a slightly perturbed energy,
-so its energy error stays bounded forever, which is why molecular dynamics and orbit simulations use it.</p>
+<p>How long should a step be? You don't know the truth, so you can't see your error. But you can take two
+methods and compare them. For one step of an hour, Euler says $2$ and the midpoint method says $2.5$. They
+are $0.5$ apart, so the step was too long.</p>
+<p><b>How much too long?</b> Say that a gap of $0.01$ is allowed. Then $0.5$ is $50$ times too much. For half
+an hour the two methods say $1.5$ and $1.625$. That gap is $0.125$, so half the step makes it four times
+smaller. A step $7$ times shorter makes it $49$ times smaller, and that is nearly enough. So forget this
+step, and try again with $8$ minutes.</p>
+<p>Real solvers do the same with better methods. John Dormand and Peter Prince found a pair in 1980 that
+takes seven looks and makes two answers from them, of order $5$ and $4$. The last look is also the
+first one of the next step. MATLAB's ode45 and SciPy use this pair. The gap now grows with $h^5$, so the new
+step is $h \cdot (\text{allowed} / \text{gap})^{1/5}$. Steps get long where little happens, and short where
+the curve bends.</p>
+<p>In the tests of this page it needed $49$ looks when $10^{-4}$ was allowed, $147$ for $10^{-7}$ and
+$441$ for $10^{-10}$.</p>
+
+<h3 id="when-it-goes-wrong">When It Goes Wrong</h3>
+<p data-cue="2"><b>Something dies out quickly.</b> Now let it shrink, by $50$ times its own size per hour. Start at $1$
+again. After a tenth of an hour almost nothing is left. But take one step of that length with Euler's
+method. The speed is $-50$, so you get $1 - 5 = -4$. The next step gives $16$, and the one after it
+$-64$. The truth is close to $0$, and your numbers explode.</p>
+<p>RK4 explodes too. Each step of this length makes the number about $14$ times larger. Such equations are
+called stiff. You need tiny steps for them, or an implicit method, which uses the speed at the end of the
+step instead of the one at the start.</p>
+<p><b>Something goes on for ever.</b> A planet should keep its energy. With RK4 there is a small error on every
+orbit, and these errors add up. In the tests, five times as many steps made it five times larger. The
+velocity Verlet method has only order $2$, but its error in the energy goes up and down and doesn't grow.
+Methods like this are called symplectic, and simulations of planets and molecules use them.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">clamp</span>(v, lo, hi) = <span class="tk-fn">min</span>(<span class="tk-fn">max</span>(v, lo), hi)
@@ -93,9 +161,10 @@ so its energy error stays bounded forever, which is why molecular dynamics and o
 
 <span class="tk-fn">adaptive</span>(f, t0, y0, t1, tol) {
   <span class="tk-kw">while</span> t &lt; t1 {
-    y5, y4 <span class="tk-op">&lt;-</span> the two answers of an embedded pair <span class="tk-kw">for</span> step h
+    y5, y4 <span class="tk-op">&lt;-</span> a step of h with both methods
     err <span class="tk-op">&lt;-</span> |y5 - y4| / tol
-    <span class="tk-kw">if</span> err <span class="tk-op">&lt;=</span> <span class="tk-num">1</span>: t <span class="tk-op">&lt;-</span> t + h; y <span class="tk-op">&lt;-</span> y5               <span class="tk-com"># accept</span>
+    <span class="tk-com"># good enough: take the step</span>
+    <span class="tk-kw">if</span> err <span class="tk-op">&lt;=</span> <span class="tk-num">1</span>: t <span class="tk-op">&lt;-</span> t + h; y <span class="tk-op">&lt;-</span> y5
     h <span class="tk-op">&lt;-</span> h * <span class="tk-fn">clamp</span>(<span class="tk-num">0.9</span> * err^(-<span class="tk-num">1</span>/<span class="tk-num">5</span>), <span class="tk-num">0.2</span>, <span class="tk-num">5</span>)
   }
 }
@@ -108,8 +177,10 @@ so its energy error stays bounded forever, which is why molecular dynamics and o
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>A planet on an elliptic orbit, integrated with a fixed step by each method. Pick a step size and a number of orbits: Euler spirals outwards,
-RK4 stays close for a long time, and Verlet keeps its energy over any number of orbits.</p>
+<p>First the yeast. Choose into how many steps you cut the hour, and compare the three methods. The bold
+digits are right.</p>
+<p>Below it, a planet goes round its sun. Euler's method spirals outwards. RK4 stays on the orbit for a
+long time, and Verlet keeps the energy however long you wait.</p>
 
 <script>
 
@@ -160,6 +231,16 @@ function verlet(a, x0, v0, h, n) {
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+function rkYeast() {
+    const n = Number(document.getElementById('rky').value), f = (t, y) => [y[0]];
+    const truth = Math.E.toFixed(9), mark = s => { let k = 0; while (k < s.length && s[k] === truth[k]) k++; return '<b>' + s.slice(0, k) + '</b>' + s.slice(k); };
+    let html = '<table class="steps"><thead><tr><th>method</th><th>looks</th><th>weight</th></tr></thead><tbody>';
+    for (const [name, step, looks] of [['Euler', eulerStep, 1], ['midpoint', midpointStep, 2], ['RK4', rk4Step, 4]]) {
+        const r = integrate(step, looks, f, 0, [1], 1, n);
+        html += '<tr><td>' + name + '</td><td>' + r.evals + '</td><td>' + mark(r.y[0].toFixed(9)) + '</td></tr>';
+    }
+    document.getElementById('rkyout').innerHTML = html + '<tr><td>the truth</td><td></td><td>' + truth + '</td></tr></tbody></table>';
+}
 
 function rkRun() {
     const h = Number(document.getElementById('rkh').value), orbits = Number(document.getElementById('rkn').value), out = document.getElementById('rkout');
@@ -185,13 +266,15 @@ function rkRun() {
 
 </script>
 <div id="demo">
+  steps in the hour <select id="rky" onchange="rkYeast()"><option selected>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>64</option></select>
+  <div id="rkyout"></div>
   step <select id="rkh" onchange="rkRun()"><option>0.01</option><option selected>0.05</option><option>0.2</option></select>
   orbits <select id="rkn" onchange="rkRun()"><option>1</option><option selected>10</option><option>100</option></select>
   <button onClick="rkRun()">Integrate</button>
   <div id="rkout"></div>
 </div>
 <script>
-rkRun();
+rkYeast(); rkRun();
 </script>
 <br />
 
@@ -205,12 +288,12 @@ rkRun();
 
 <h3 id="recall">Check Yourself</h3>
 <p class="remember">Look at the start, twice in the middle and at the end, weigh them $1, 2, 2, 1$, and take the step.</p>
+<details class="recall"><summary>The yeast weighs $1$ gram and grows by its own weight per hour. What does the speed at half-time give for one hour?</summary>
+<p>$2.5$ grams. Half an hour at speed $1$ leads to $1.5$ grams, so the speed there is $1.5$. Go back and use it for the whole hour: $1 + 1.5$.</p></details>
 <details class="recall"><summary>You halve the step. By how much does the error shrink with Euler, the midpoint method and RK4?</summary>
-<p>By $2$, $4$ and $16$. The order is the exponent of $2$.</p></details>
-<details class="recall"><summary>RK4 needs four times as much work per step. Why does it pay?</summary>
-<p>Because so few steps are enough. To get $2.71828$ in the example above right to within $10^{-8}$, Euler needs over $10^8$ steps, and RK4 about $40$.</p></details>
+<p>By about $2$, $4$ and $16$. So RK4 gets by with a few long steps, though each of them costs four looks.</p></details>
 <details class="recall"><summary>How does a program know whether its step was small enough?</summary>
-<p>It works out two answers of different accuracy from the same slopes. If they are far apart, the step was too long, and it tries again with a shorter one.</p></details>
+<p>It works out two answers of different accuracy from the same looks. If they are far apart, the step was too long, and it tries again with a shorter one.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -223,7 +306,9 @@ rkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="90.0" x2="208.0" y2="90.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,87.6 16.9,87.0 21.8,86.4 26.7,85.7 31.6,85.0 36.5,84.3 41.4,83.5 46.3,82.7 51.2,81.9 56.1,81.0 61.0,80.0 65.9,79.0 70.8,78.0 75.7,76.9 80.6,75.7 85.5,74.5 90.4,73.2 95.3,71.9 100.2,70.5 105.1,69.0 110.0,67.4 114.9,65.8 119.8,64.1 124.7,62.3 129.6,60.4 134.5,58.3 139.4,56.2 144.3,54.0 149.2,51.7 154.1,49.3 159.0,46.7 163.9,44.0 168.8,41.1 173.7,38.2 178.6,35.0 183.5,31.7 188.4,28.2 193.3,24.6 198.2,20.8 203.1,16.7 208.0,12.5" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="12.0,87.6 61.0,81.8 110.0,72.9 159.0,59.7 208.0,39.9" fill="none" stroke="red" stroke-width="1.8"/><polyline points="12.0,87.6 61.0,80.0 110.0,67.4 159.0,46.7 208.0,12.5" fill="none" stroke="blue" stroke-width="1.8"/><circle cx="12.0" cy="87.6" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="61.0" cy="81.8" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="110.0" cy="72.9" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="159.0" cy="59.7" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="208.0" cy="39.9" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="12.0" cy="87.6" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="61.0" cy="80.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="110.0" cy="67.4" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="159.0" cy="46.7" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="208.0" cy="12.5" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(169.14,57.10) scale(0.012)" fill="red" d="M88 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82zM863 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1357-728l0 728l-88 0l0-728zM1741 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2094 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(152.13,22.90) scale(0.012)" fill="blue" d="M88 0l0-728l249 0q85 0 140 30q55 29 81 79q27 51 27 116q0 65-27 115q-26 50-81 78q-55 28-140 28l-197 0l0-83l193 0q58 0 93-17q34-16 51-47q16-31 16-74q0-43-16-75q-17-32-52-50q-35-18-93-18l-151 0l0 646zm418 0l-176-328l105 0l178 328zM795-208l0-99q25-34 50-66q25-31 50-61q26-29 54-59l217-235l122 0l-311 333l-5 0zm-63 208l0-728l93 0l0 249l-2 157l2 46l0 276zm446 0l-263-370l58-72l315 442zM1375-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>$y' = y$ from $y(0) = 1$ with steps of $0.5$: Euler falls further below $e^t$ each step; RK4 stays on the curve.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="100.0" x2="208.0" y2="100.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,91.4 19.3,89.2 26.5,86.9 33.8,84.5 41.0,81.9 48.3,79.3 55.6,76.4 62.8,73.5 70.1,70.4 77.3,67.1 84.6,63.6 91.9,60.0 99.1,56.2 106.4,52.2 113.6,48.0 120.9,43.6 128.1,38.9 135.4,34.0 142.7,28.9 149.9,23.5 157.2,17.8" fill="none" stroke="gray" stroke-width="1.8"/><polyline points="12.0,91.4 157.2,48.6" fill="none" stroke="red" stroke-width="1.8"/><polyline points="12.0,91.4 157.2,27.1" fill="none" stroke="blue" stroke-width="1.8"/><circle cx="12.0" cy="91.4" r="3.2" fill="gray" stroke="gray" stroke-width="1.2"/><circle cx="157.2" cy="48.6" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="157.2" cy="27.1" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="157.2" cy="17.8" r="3.2" fill="gray" stroke="gray" stroke-width="1.2"/><path transform="translate(178.24,51.60) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(173.04,33.10) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1175 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(169.94,17.70) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM982 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM1769-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM2166 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/></svg><figcaption>One hour from $1$ gram. The first speed leads to $2$, the speed at half-time to $2.5$. The truth is the grey curve.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="one-hour-in-one-step"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="100.0" x2="208.0" y2="100.0" stroke="#999999" stroke-width="1"/><polyline points="12.0,91.0 84.6,68.5" fill="none" stroke="red" stroke-width="1.8" stroke-dasharray="4 3"/><polyline points="12.0,91.0 157.2,23.5" fill="none" stroke="blue" stroke-width="1.8"/><circle cx="12.0" cy="91.0" r="3.2" fill="gray" stroke="gray" stroke-width="1.2"/><circle cx="84.6" cy="68.5" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="157.2" cy="23.5" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(89.66,74.80) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM605 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1447 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2030 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2588 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM3518-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM3750 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM4171 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(173.04,27.10) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1175 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/></svg><figcaption>Walk half an hour (dashed) and read the speed there, $1.5$. Then go back and use it for the whole hour.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="when-it-goes-wrong"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="36.5" x2="208.0" y2="36.5" stroke="#999999" stroke-width="1"/><line x1="12.0" y1="36.5" x2="208.0" y2="36.5" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="12.0,35.6 68.0,40.0 124.0,22.4 180.0,92.9" fill="none" stroke="red" stroke-width="1.8"/><circle cx="12.0" cy="35.6" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="68.0" cy="40.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="124.0" cy="22.4" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="180.0" cy="92.9" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(65.75,55.90) scale(0.012)" fill="red" d="M560-327l0 84l-457 0l0-84zM721-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(117.84,15.30) scale(0.012)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM722 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(143.23,92.90) scale(0.012)" fill="red" d="M560-327l0 84l-457 0l0-84zM977 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM1341-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Each step should bring the number closer to $0$. Instead it jumps to the other side, four times as far away.</figcaption></figure>
 </aside>
 </article>
       </div>

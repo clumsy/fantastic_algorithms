@@ -1924,12 +1924,12 @@ RECALL = {
      "There all points are about equally far away, and that is far. Nearly every line is closer than the nearest point, so you have to cross nearly all of them."),
 ]),
 "runge-kutta": ("Look at the start, twice in the middle and at the end, weigh them $1, 2, 2, 1$, and take the step.", [
+    ("The yeast weighs $1$ gram and grows by its own weight per hour. What does the speed at half-time give for one hour?",
+     "$2.5$ grams. Half an hour at speed $1$ leads to $1.5$ grams, so the speed there is $1.5$. Go back and use it for the whole hour: $1 + 1.5$."),
     ("You halve the step. By how much does the error shrink with Euler, the midpoint method and RK4?",
-     "By $2$, $4$ and $16$. The order is the exponent of $2$."),
-    ("RK4 needs four times as much work per step. Why does it pay?",
-     "Because so few steps are enough. To get $2.71828$ in the example above right to within $10^{-8}$, Euler needs over $10^8$ steps, and RK4 about $40$."),
+     "By about $2$, $4$ and $16$. So RK4 gets by with a few long steps, though each of them costs four looks."),
     ("How does a program know whether its step was small enough?",
-     "It works out two answers of different accuracy from the same slopes. If they are far apart, the step was too long, and it tries again with a shorter one."),
+     "It works out two answers of different accuracy from the same looks. If they are far apart, the step was too long, and it tries again with a shorter one."),
 ]),
 "nelder-mead": ("Flip the worst corner over the others. If it goes well, go further. If it goes badly, take half.", [
     ("Why is it always the worst corner that moves?",

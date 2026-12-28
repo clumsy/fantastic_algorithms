@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import C, L, R, P, T, W, plot, Tex, Plain
 
 
 def inner(s):
@@ -193,19 +193,30 @@ def kd_search():
 
 
 # ---------------------------------------------------------------- Runge-Kutta
-def rk_drift():
-    f = lambda t, y: y
-    h = 0.5; exact = [(t / 20, math.exp(t / 20)) for t in range(0, 41)]
-    eu = [(0, 1)]; rk = [(0, 1)]
-    y = 1
-    for k in range(4):
-        y = y + h * y; eu.append(((k + 1) * h, y))
-    y = 1
-    for k in range(4):
-        k1 = y; k2 = y + h / 2 * k1; k3 = y + h / 2 * k2; k4 = y + h * k3
-        y = y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); rk.append(((k + 1) * h, y))
-    return plot([exact, eu, rk], 0, 2, y0=0.8, y1=7.6, h=100, colors=(Gy, Rd, B), dots=[(t, v, Rd) for t, v in eu] + [(t, v, B) for t, v in rk],
-                labels=[(1.75, 3.6, "Euler", Rd), (1.55, 6.5, "RK4", B)])
+def rk_hour():
+    # one hour of y' = y from 1: Euler's 2, the midpoint method's 2.5, and the truth e
+    exact = [(t / 20, math.exp(t / 20)) for t in range(21)]
+    return plot([exact, [(0, 1), (1, 2)], [(0, 1), (1, 2.5)]], 0, 1.35, y0=0.8, y1=2.9, h=110, colors=(Gy, Rd, B),
+                dots=[(0, 1, Gy), (1, 2, Rd), (1, 2.5, B), (1, math.e, Gy)],
+                labels=[(1.17, 1.93, "2", Rd), (1.17, 2.36, "2.5", B), (1.19, 2.72, "2.718", Gy)])
+
+
+def rk_half():
+    # the look at half-time: walk half an hour at speed 1 to 1.5, then start again at speed 1.5
+    return plot([[(0, 1), (0.5, 1.5)], [(0, 1), (1, 2.5)]], 0, 1.35, y0=0.8, y1=2.8, h=110, colors=(Rd, B), dashed=(0,),
+                dots=[(0, 1, Gy), (0.5, 1.5, Rd), (1, 2.5, B)],
+                labels=[(0.72, 1.36, "speed 1.5", Rd), (1.17, 2.42, "2.5", B)])
+
+
+def rk_stiff():
+    # Euler for y' = -50 y with step 0.1: each step multiplies by -4
+    ys = [1]
+    for _ in range(3):
+        ys.append(ys[-1] + 0.1 * -50 * ys[-1])
+    assert [round(v) for v in ys] == [1, -4, 16, -64]
+    return plot([[(k, v) for k, v in enumerate(ys)]], 0, 3.5, y0=-72, y1=30, h=110, colors=(Rd,), hlines=(0,),
+                dots=[(k, v, Rd) for k, v in enumerate(ys)],
+                labels=[(1.1, -22, Plain("\u22124"), Rd), (2, 24, "16", Rd), (2.55, -64, Plain("\u221264"), Rd)])
 
 
 # ---------------------------------------------------------------- Nelder-Mead
@@ -551,7 +562,9 @@ CUES = {
     ("intuition", kd_search(), "Splits alternate vertical (blue) and horizontal (green); from $q$'s cell, the best so far (dashed circle) crosses the vertical wall, so the other side is checked too."),
 ],
 "runge-kutta": [
-    ("intuition", rk_drift(), "$y' = y$ from $y(0) = 1$ with steps of $0.5$: Euler falls further below $e^t$ each step; RK4 stays on the curve."),
+    ("intuition", rk_hour(), "One hour from $1$ gram. The first speed leads to $2$, the speed at half-time to $2.5$. The truth is the grey curve."),
+    ("one-hour-in-one-step", rk_half(), "Walk half an hour (dashed) and read the speed there, $1.5$. Then go back and use it for the whole hour.", "A speed from the middle of the hour"),
+    ("when-it-goes-wrong", rk_stiff(), "Each step should bring the number closer to $0$. Instead it jumps to the other side, four times as far away.", "Something dies out quickly"),
 ],
 "nelder-mead": [
     ("intuition", nm_flip(), "The worst corner flips through the midpoint of the other two, down into the valley (blue)."),

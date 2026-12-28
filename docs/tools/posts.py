@@ -735,7 +735,7 @@ POSTS = [
      'Nearest-neighbour and box queries in a few dimensions: median splits that cycle through the coordinates, a search that skips every subtree beyond a splitting plane farther than the best point, and why it decays to a scan in high dimensions.',
      ['data structures', 'geometry']),
     ('runge-kutta', 'Runge-Kutta Methods',
-     "Solving $y' = f(t, y)$ step by step: Euler, midpoint and classical RK4 with errors of order $1$, $2$ and $4$, the Dormand-Prince pair that chooses its own steps, stiff problems, and why a symplectic method keeps an orbit's energy when RK4 does not.",
+     "You know how fast something changes, but not where it will be. Yeast that grows by its own weight per hour shows how four looks at the speed do the work of a hundred small steps, how a program chooses its steps, and why planets need another method.",
      ['numeric']),
     ('nelder-mead', 'Nelder-Mead Method',
      "Minimising without derivatives by moving a simplex: reflection, expansion, outside and inside contraction and shrinking, its walk along Rosenbrock's valley, and McKinnon's convex function on which it converges to a point that is not a minimum.",
