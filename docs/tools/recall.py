@@ -1283,13 +1283,13 @@ RECALL = {
     ("$n$ is $10^{18}$ and $p$ is $7$. How much work is one binomial coefficient modulo $p$?",
      "About $22$ small steps, one for each digit of $n$ in base $7$. The only table needed holds the factorials below $7$."),
 ]),
-"partition-numbers": ("Two endless products multiply to one, and one of them is almost empty. So each count is a short sum of earlier ones.", [
-    ("Which earlier values does $p(7)$ need?",
-     "$p(6)$, $p(5)$, $p(2)$ and $p(0)$, because $1$, $2$, $5$ and $7$ are the pentagonal numbers up to $7$. $11 + 7 - 2 - 1 = 15$."),
+"partition-numbers": ("Take away piles of different sizes, and nearly everything cancels. Each count is a short sum of earlier ones.", [
+    ("For $0$ to $6$ stones there are $1, 1, 2, 3, 5, 7$ and $11$ ways. How many are there for $7$?",
+     "$11 + 7 - 2 - 1 = 15$. You go back by $1$, $2$, $5$ and $7$ stones."),
+    ("Why do you never go back by $3$?",
+     "A pile of $3$ leaves four stones, and piles of $2$ and $1$ leave four as well. One is added and the other subtracted, so they cancel."),
     ("Do $3 + 1$ and $1 + 3$ count as two ways?",
-     "No, the order doesn't matter. If it did, there would be $2^{n-1}$ ways, eight for $n = 4$ and not five."),
-    ("Why does the short series give every partition number?",
-     "Multiplied by the series of the partition numbers it gives $1$. So from $x^1$ on everything cancels, and that ties each $p(n)$ to a few earlier values."),
+     "No, the order doesn't matter. If it did, there would be eight ways for $4$ stones and not five."),
 ]),
 "knuth-yao": ("Read a random number digit by digit, and stop as soon as you know whose slice it is in.", [
     ("A bent coin shows heads nine times in ten. How do you get a fair bit from it?",

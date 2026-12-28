@@ -240,22 +240,30 @@ def lu_fives():
 
 
 # ---------------------------------------------------------------- partition numbers
-def pn_ferrers():
-    parts = [4, 2, 1]
-    s = 16; out = []
-    for i, p_ in enumerate(parts):
-        for j in range(p_):
-            out.append(R(30 + j * s, 10 + i * s, s - 2, s - 2, fill=LB, stroke=B, sw=1))
-    out.append(lab(30, 10 + 3 * s + 16, "7 = 4 + 2 + 1", B, anchor="start"))
-    out.append(lab(206, 22, "p(7) = 15", Rd, anchor="end"))
-    return pic(*out, h=10 + 3 * s + 22)
+def pn_row(x, y, n, col, fill, r=6):
+    return "".join(C(x + i * (2 * r + 2), y, r, fill=fill, stroke=col, sw=1.2) for i in range(n))
+
+
+def pn_take():
+    # 7 = 4 + 2 + 1: take the pile of 1 away, and any split of the other 6 stones may be left
+    out = [pn_row(24, 16, 4, B, LB), pn_row(24, 32, 2, B, LB), pn_row(24, 48, 1, Rd, LR)]
+    out += [lab(100, 53, "take 1 away", Rd, anchor="start"), lab(100, 22, "6 are left:", B, anchor="start"), lab(100, 37, "11 ways", B, anchor="start")]
+    return pic(*out, h=62)
+
+
+def pn_cancel():
+    # both leave four stones, so both count p(4) = 5 ways, once with plus and once with minus
+    out = [pn_row(24, 20, 3, Rd, LR), pn_row(24, 58, 2, Rd, LR), pn_row(24, 74, 1, Rd, LR)]
+    out += [lab(82, 25, "4 left: + 5", B, anchor="start"), lab(82, 70, Plain("4 left: \u2212 5"), Rd, anchor="start")]
+    return pic(*out, h=88)
 
 
 def pn_recur():
     p = [1, 1, 2, 3, 5, 7, 11, 15]
+    assert p[7] == p[6] + p[5] - p[2] - p[0]
     w = 22; x0 = rowx(8, w)
-    out = [boxes(x0, 30, [str(v) for v in p], w=w, hi={7: Rd, 6: B, 5: B, 2: Rd, 0: Rd}, sub=[str(i) for i in range(8)])]
-    out.append(lab(110, 14, "11+7−2−1 = 15", Rd))
+    out = [boxes(x0, 30, [str(v) for v in p], w=w, hi={6: B, 5: B, 2: Rd, 0: Rd}, sub=[str(i) for i in range(8)])]
+    out.append(lab(110, 14, "11+7\u22122\u22121 = 15", Rd))
     return pic(*out, h=74)
 
 
@@ -377,8 +385,9 @@ CUES = {
     ("counting-the-carries", lu_fives(), "The fives in $13!$, $9!$ and $4!$. One of them is in neither part, and that is the carry.", "Why carries?"),
 ],
 "partition-numbers": [
-    ("intuition", pn_ferrers(), "The partition $7 = 4 + 2 + 1$ as rows that never get longer; $7$ has $15$ such shapes."),
-    ("the-recurrence", pn_recur(), "$p(7) = p(6) + p(5) - p(2) - p(0) = 11 + 7 - 2 - 1 = 15$, stepping back by the pentagonal numbers $1, 2, 5, 7$.", "the two series multiply to"),
+    ("intuition", pn_take(), "The split $4 + 2 + 1$. Without its pile of $1$, six stones are left, and they can be split in $11$ ways."),
+    ("seven-stones", pn_cancel(), "A pile of $3$, or piles of $2$ and $1$: four stones are left both times. One is added, the other subtracted.", "Two that cancel"),
+    ("the-rule", pn_recur(), "The ways for $0$ to $7$ stones. For $7$, go back by $1$ and $2$ and add, then by $5$ and $7$ and subtract.", "and you stop when there are no stones left"),
 ],
 "knuth-yao": [
     ("a-fair-bit-from-a-biased-coin", ky_vn(), "Von Neumann: $HT$ and $TH$ both have chance $q(1 - q)$, so output the first flip; on $HH$ or $TT$ flip again."),

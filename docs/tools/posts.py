@@ -486,7 +486,7 @@ POSTS = [
      "Choose $300$ million of a billion people. The number of ways has millions of digits, but eleven small steps tell what it leaves when divided by $7$. Round tables show why, and they draw a fractal.",
      ['numeric', 'combinatorics']),
     ('partition-numbers', 'Partition Numbers by the Pentagonal Theorem',
-     "The number of ways to write $n$ as a sum, order ignored, for all $n$ up to $N$ in $O(N \\sqrt N)$: Euler's pentagonal number theorem turns the coin-change DP into a recurrence of about $1.6 \\sqrt n$ terms.",
+     "In how many ways can you split $100$ stones into piles? There are $190{,}569{,}292$, and a thousand additions find them. Nearly everything you would have to count cancels, and only steps of $1, 2, 5, 7, 12, 15, \\dots$ are left.",
      ['combinatorics', 'dynamic programming', 'numeric']),
     ('knuth-yao', 'Exact Sampling from Random Bits (Knuth-Yao)',
      "Random choices from fair bits with no bias and almost no waste: von Neumann's fair coin from a biased one, the Fast Dice Roller for uniform integers, and the Knuth-Yao tree for any rational distribution.",
