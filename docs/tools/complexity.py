@@ -673,8 +673,8 @@ TEXT = {
  "$O(N \\log N)$ additions for $N = 2^n$ entries, with no multiplications; $O(N \\log N)$ for an XOR or AND convolution and $O(N \\log N + N \\log k)$ for a $k$-th XOR power.",
  "$O(N)$: the transform runs in place."),
 "paillier": (
- "One modular exponentiation modulo $n^2$ to encrypt or decrypt, $O(k^3)$ for a $k$-bit key with schoolbook multiplication; one multiplication modulo $n^2$ to add two ciphertexts.",
- "$O(k)$ bits per key and per ciphertext: a ciphertext is twice as long as the key."),
+ "One modular exponentiation modulo $n^2$ to encrypt or decrypt, $O(k^3)$ for a $k$-bit key with schoolbook multiplication; one multiplication modulo $n^2$ to add two locked numbers.",
+ "$O(k)$ bits per key and per locked number, which is twice as long as the key."),
 "learning-with-errors": (
  "$O(mn)$ to encrypt with $m$ public samples of dimension $n$, $O(n)$ to decrypt, and $O(n)$ to add two ciphertexts.",
  "$O(mn)$ numbers for the public key and $O(n)$ for a ciphertext, against one number for the message."),

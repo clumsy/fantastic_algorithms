@@ -1771,13 +1771,13 @@ RECALL = {
     ("Why does it need no multiplications, unlike the Fourier transform?",
      "There the entries are multiplied by complex roots of unity. Here these factors are only $1$ and $-1$, so adding and subtracting is enough, and nothing gets rounded."),
 ]),
-"paillier": ("The number sits in the exponent. Multiply the boxes, and the numbers inside add up.", [
-    ("Why does multiplying ciphertexts add the messages?",
-     "The messages are exponents of the same base, and $g^a \\cdot g^b = g^{a+b}$. The masks are multiplied too, and are still a mask."),
-    ("Everyone votes $0$ or $1$. Why can't you see from the ciphertext who voted what?",
-     "Every encryption uses a new random mask. Two votes for the same thing look completely different."),
+"paillier": ("Multiply the boxes, and the numbers inside add up. One power turns every mask into $1$.", [
+    ("On the clock with $225$ hours, Ann's $3$ is written as $46$ and Bob's $4$ as $61$. What does their product say?",
+     "$7$. The product is $106$ on the clock, and $106 = 15 \\cdot 7 + 1$. Multiplying has added the two numbers."),
+    ("Everyone votes $0$ or $1$. Why can't the server see who voted what?",
+     "Every vote gets a new random mask, so two votes for the same thing look different. Without masks it could lock a $0$ and a $1$ itself and compare."),
     ("What can the server not do?",
-     "Multiply two hidden numbers with each other. It can only add them, or multiply one by a number that it knows."),
+     "Multiply two hidden numbers by each other. It can only add them, or multiply one by a number that it knows."),
 ]),
 "learning-with-errors": ("A small error ruins the equations for everyone. If you know the secret, you just round it away.", [
     ("Why does Gaussian elimination fail here?",

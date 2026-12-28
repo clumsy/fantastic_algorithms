@@ -15,6 +15,15 @@ module.exports = (C, { rng }) => {
         }
         ok(seen.size === Number(n * (p - 1n) * (q - 1n)), 'onto the units');
     }
+    // the post's example: the key 15, Ann's 3 with the random number 2 and Bob's 4 with 7, on a clock with 225 hours
+    const tiny = { n: 15n, n2: 225n }, key = { lambda: 4n, mu: 4n }, pw = (b, e) => C.modPow(b, e, 225n);
+    ok(pw(2n, 15n) === 143n && pw(7n, 15n) === 118n && 46n * 61n % 225n === 106n && 143n * 118n % 225n === 224n, 'written numbers and masks');
+    ok(46n * 143n % 225n === 53n && 61n * 118n % 225n === 223n && 53n * 223n % 225n === 119n && 106n * 224n % 225n === 119n, 'what is sent');
+    ok(pw(143n, 4n) === 1n && pw(118n, 4n) === 1n && pw(119n, 4n) === 196n && C.decrypt(tiny, key, 119n) === 7n, 'opened');
+    ok(pw(53n, 2n) === 109n && C.decrypt(tiny, key, 109n) === 6n, 'twice');
+    const units = [1n, 2n, 4n, 7n, 8n, 11n, 13n, 14n];
+    ok(units.map(u => 46n * pw(u, 15n) % 225n).join() === '46,53,154,28,197,71,172,179', 'all the ways to lock 3');
+    for (let u = 1n; u < 225n; u++) if (C.gcd(u, 15n) === 1n) ok(pw(u, 60n) === 1n, 'back at 1 after 60 steps');
     // real-sized keys
     const t0 = Date.now(), { pub, priv } = C.paillierKeygen(1024, bytes), tk = Date.now() - t0;
     ok(pub.n.toString(2).length === 1024, 'key length');

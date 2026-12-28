@@ -678,7 +678,7 @@ POSTS = [
      'The Fourier transform on bit vectors in $n 2^n$ additions: one $(a + b, a - b)$ butterfly per bit, XOR convolution and XOR powers for counting, the AND and OR variants, and the Walsh spectrum that measures how linear an S-box is.',
      ['transforms', 'numeric']),
     ('paillier', 'Paillier: Adding Encrypted Numbers',
-     'Public-key encryption where multiplying two ciphertexts adds the numbers inside: the scheme modulo $n^2$, why the $r^n$ mask hides and $\\lambda$ removes it, encrypted tallies and dot products, and how it compares with RSA, ElGamal and secret sharing.',
+     "Ann has $3$ and Bob has $4$. A server adds the two numbers without being able to read them, and Carol learns the sum and nothing else. This is how you count votes without opening a single one.",
      ['cryptography', 'numeric']),
     ('learning-with-errors', 'Learning with Errors and Homomorphic Encryption',
      'Lattice encryption from noisy linear equations, the basis of post-quantum ML-KEM and of fully homomorphic encryption: why a little error defeats Gaussian elimination, messages in the high bits, adding ciphertexts, the noise budget, and bootstrapping.',

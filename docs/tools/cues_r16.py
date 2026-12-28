@@ -184,10 +184,11 @@ def wh_matrix():
 
 # ---------------------------------------------------------------- Paillier
 def pa_add():
-    out = [boxes(14, 20, ["E(3)"], w=56, h=24, size=12, mono=False, hi={0: B}), lab(84, 36, "×", Gy), boxes(98, 20, ["E(4)"], w=56, h=24, size=12, mono=False, hi={0: G})]
-    out.append(arrow(110, 50, 110, 64, Gy))
-    out.append(boxes(70, 66, ["E(7)"], w=80, h=24, size=12, mono=False, hi={0: Rd}))
-    out.append(lab(170, 36, "mod n²", Gy, anchor="start"))
+    # the locked 3 and the locked 4 of the post, multiplied on the clock with 225 hours, are a locked 7
+    assert 53 * 223 % 225 == 119
+    out = [boxes(24, 22, ["53"], w=56, h=24, size=13, hi={0: B}), lab(110, 38, "\u00d7", Gy), boxes(140, 22, ["223"], w=56, h=24, size=13, hi={0: G})]
+    out += [lab(52, 14, "holds 3", B), lab(168, 14, "holds 4", G), arrow(110, 48, 110, 64, Gy)]
+    out += [boxes(82, 66, ["119"], w=56, h=24, size=13, hi={0: Rd}), lab(146, 82, "holds 7", Rd, anchor="start")]
     return pic(*out, h=98)
 
 
@@ -296,7 +297,7 @@ CUES = {
     ("intuition", wh_matrix(), "The $4 \\times 4$ Hadamard matrix of signs; the transform of $a = (1, 0, 1, 0)$ is $(2, 2, 0, 0)$."),
 ],
 "paillier": [
-    ("intuition", pa_add(), "Multiplying the ciphertexts of $3$ and $4$ modulo $n^2$ gives a ciphertext of $7$, without decrypting either."),
+    ("intuition", pa_add(), "Multiply the two locked numbers. The result is locked as well, and it holds the sum."),
 ],
 "learning-with-errors": [
     ("intuition", lwe_budget(), "A value in slot $1$ with noise: each addition widens the noise; past half a slot (dashed) it would decode as a neighbour."),

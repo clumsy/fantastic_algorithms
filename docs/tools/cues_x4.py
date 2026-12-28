@@ -53,14 +53,16 @@ def wh_spectrum():
 
 
 # ---------------------------------------------------------------- Paillier
-def pa_scheme():
-    p, q = 5, 7; n = p * q; n2 = n * n; m, r = 4, 3
-    c = pow(1 + n, m, n2) * pow(r, n, n2) % n2
-    out = [lab(110, 12, "n = 35")]
-    out.append(boxes(30, 22, ["(1+n)ᵐ"], w=64, h=22, size=12, mono=False, hi={0: B})); out.append(lab(104, 37, "·", Gy))
-    out.append(boxes(116, 22, ["rⁿ"], w=50, h=22, size=12, mono=False, hi={0: Gy})); out.append(lab(64, 62, "m = 4", B)); out.append(lab(141, 62, "mask, r = 3", Gy))
-    out.append(lab(110, 88, f"c = {c}", Rd))
-    return pic(*out, h=94)
+def pa_open():
+    # Carol's steps: 119 to the power of 4 is 196; minus 1, over 15 is 13; 4 times 7 is 13 on the clock with 15 hours
+    assert pow(119, 4, 225) == 196 and (196 - 1) // 15 == 13 and 4 * 7 % 15 == 13
+    out = []
+    for k, (v, step) in enumerate((("119", "power of 4"), ("196", "less 1, by 15"), ("13", "by 4"), ("7", ""))):
+        y = 6 + k * 32
+        out.append(boxes(40, y, [v], w=48, h=20, size=13, hi={0: Rd if v == "7" else B}))
+        if step:
+            out += [arrow(64, y + 21, 64, y + 31, Gy), lab(98, y + 30, step, Gy, anchor="start")]
+    return pic(*out, h=128)
 
 
 # ---------------------------------------------------------------- LWE
@@ -354,7 +356,7 @@ CUES = {
     ("the-walsh-spectrum", wh_spectrum(), "The Walsh spectrum of $f = x_1 \\land x_2$: every linear function agrees with it on $3$ of $4$ inputs or $1$, so $|W| = 2$ everywhere.", "Write a Boolean function"),
 ],
 "paillier": [
-    ("the-scheme", pa_scheme(), "Toy Paillier with $n = 35$: $m = 4$ goes in the exponent of $1 + n$, multiplied by the random mask $r^n$, all modulo $n^2$.", "Choose two large primes"),
+    ("opening-the-box", pa_open(), "The power of $4$ removes the masks. The other steps read the sum. The last one divides on a clock with $15$ hours.", "Now she reads it"),
 ],
 "learning-with-errors": [
     ("noisy-linear-equations", lwe_equations(), "Samples $b = \\langle a, s \\rangle + e \\bmod 97$ for $s = (3, 5)$: without the small errors $e$, two samples would give $s$ away."),
