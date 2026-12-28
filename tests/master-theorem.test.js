@@ -16,6 +16,14 @@ module.exports = (C, { R }) => {
     ok(C.masterTheorem(2, 2, 1).text === 'Θ(n log n)' && C.masterTheorem(3, 2, 1).text === 'Θ(n^1.585)' && C.masterTheorem(1, 2, 0).text === 'Θ(log n)', 'merge sort, Karatsuba, binary search');
     ok(C.masterTheorem(2, 2, 2).text === 'Θ(n^2)' && C.masterTheorem(8, 2, 2).text === 'Θ(n^3)' && C.masterTheorem(7, 2, 2).text === 'Θ(n^2.807)', 'root, leaves, Strassen');
     ok(C.masterTheorem(2, 2, 1, 1).text === 'Θ(n log^2 n)', 'extended case 2');
+    // the three firms of the text, for jobs of size 8 and 2^20
+    const firm = (a, d, m) => C.evalRecurrence(a, 2, d, 0, m), near = (x, y) => Math.abs(x / y - 1) < 0.02;
+    ok(firm(2, 1, 3).levels.join() === '8,8,8,8' && firm(3, 1, 3).levels.join() === '8,12,18,27' && firm(2, 2, 3).levels.join() === '64,32,16,8', 'the firms');
+    ok([firm(2, 1, 3), firm(3, 1, 3), firm(2, 2, 3)].map(r => r.T).join() === '32,65,120', 'their hours');
+    const big = [firm(2, 1, 20), firm(3, 1, 20), firm(2, 2, 20)];
+    ok(near(big[0].T, 22e6) && near(big[1].T, 10.5e9) && near(big[2].T, 2.2e12) && near(big[1].levels[20], 3.5e9) && near(big[2].levels[0], 1.1e12), 'a job of a million');
+    ok(near(big[1].T, 3 * big[1].levels[20]) && near(big[2].T, 2 * big[2].levels[0]), 'the largest level decides');
+    ok(near(Math.pow(1000, Math.log2(3)), 57000) && C.masterTheorem(4, 2, 1).text === 'Θ(n^2)' && C.masterTheorem(1, 2, 1).text === 'Θ(n)', 'three products, four products, quickselect');
     // merge sort on random arrays: comparisons between n log2 n - n and n log2 n
     for (let t = 0; t < 200; t++) {
         const n = 1 + R(3000), a = Array.from({ length: n }, () => R(1e6)), r = C.mergeSortCount(a);

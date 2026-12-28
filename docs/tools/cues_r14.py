@@ -280,16 +280,15 @@ def am_thrash():
 
 # ---------------------------------------------------------------- master theorem
 def mt_tree():
+    # the first firm: a job of 8, two of 4, four of 2, eight of 1
     out = []
     for lv in range(4):
-        cnt = 2 ** lv; bw = 196 / cnt
+        cnt = 2 ** lv; bw = 200 / cnt
         for i in range(cnt):
-            out.append(R(12 + i * bw + 1, 8 + lv * 24, bw - 2, 18, fill=LB, stroke=B, sw=0.8))
-        out.append(lab(212, 21 + lv * 24, "", B, anchor="end"))
-    for lv, t in enumerate(("n", "n/2", "n/4", "n/8")):
-        out.append(T(12 + 196 / 2 ** lv / 2, 21 + lv * 24, t, size=12, color=B))
-    out.append(lab(110, 112, "n per level", B))
-    return pic(*out, h=118)
+            out.append(R(10 + i * bw + 1, 6 + lv * 24, bw - 2, 19, fill=LB, stroke=B, sw=0.8))
+            out.append(T(10 + (i + 0.5) * bw, 20 + lv * 24, str(8 // cnt), size=12, color=B))
+    out.append(lab(110, 116, "8 hours a level", B))
+    return pic(*out, h=122)
 
 
 def mt_harmonic():
@@ -299,9 +298,21 @@ def mt_harmonic():
 
 def mt_bits():
     out = []
-    for k, m in enumerate((64, 32, 16, 8)):
-        out.append(R(20, 8 + k * 22, m * 2.2, 16, fill=LB, stroke=B, sw=1)); out.append(lab(26 + m * 2.2, 21 + k * 22, f"{m}", B, anchor="start"))
-    return pic(*out, h=8 + 4 * 22 + 2)
+    for k, m in enumerate((32, 16, 8, 4, 2, 1)):
+        out.append(R(20, 6 + k * 20, m * 5, 14, fill=LB, stroke=B, sw=1)); out.append(lab(26 + m * 5, 18 + k * 20, f"{m}", B, anchor="start"))
+    return pic(*out, h=6 + 6 * 20 + 2)
+
+
+def mt_factor():
+    # the second firm: each level takes 1.5 times as long as the one above
+    v, w, x0 = [8, 12, 18, 27], 34, 18
+    assert all(2 * b == 3 * a for a, b in zip(v, v[1:]))
+    X = lambda i: x0 + i * 50
+    out = [boxes(X(i), 40, [str(x)], w=w, hi={0: Rd if i == 3 else B}) for i, x in enumerate(v)]
+    for i in range(3):
+        out.append(arc(X(i) + w / 2, X(i + 1) + w / 2, 38, h=20, color=Gy, arrow=True)); out.append(lab(X(i) + w / 2 + 25, 16, "× 1.5"))
+    out += [lab(X(0) + w / 2, 80, "boss"), lab(X(3) + w / 2, 80, "bottom", Rd)]
+    return pic(*out, h=86)
 
 
 # ---------------------------------------------------------------- prefix sums
@@ -494,9 +505,10 @@ CUES = {
     ("shrinking-without-thrashing", am_thrash(), "Halving at half full: at size $8$, push, pop, push each copy all $8$ items.", "An array that also shrinks"),
 ],
 "master-theorem": [
-    ("intuition", mt_tree(), "$T(n) = 2T(n/2) + n$: every level of the recursion tree costs $n$, and there are $\\log_2 n$ levels."),
-    ("the-three-cases", mt_harmonic(), "For $2T(n/2) + n/\\log n$ the level costs shrink like $1/i$, a harmonic sum: $\\Theta(n \\log\\log n)$.", "The theorem does not cover everything"),
-    ("changing-variables", mt_bits(), "A square root of $U = 2^m$ halves the bits: $64, 32, 16, 8$, so $\\log\\log U$ steps.", "The van Emde Boas tree recurses"),
+    ("intuition", mt_tree(), "Two helpers each: twice as many jobs, each half as long, so every level takes the same time."),
+    ("one-number-decides", mt_factor(), "Three helpers each: three times as many jobs, each half as long. Every level takes $1.5$ times as long as the one above."),
+    ("what-the-rule-leaves-out", mt_harmonic(), "Levels that cost $1, \\frac12, \\frac13, \\dots$ shrink slower and slower. Together they grow without end, but very slowly.", "There are gaps between these cases"),
+    ("halving-the-bits", mt_bits(), "Each step halves the bits that are left, so $32$ bits take $6$ steps.", "A van Emde Boas tree stores keys"),
 ],
 "prefix-sums": [
     ("difference-arrays", ps_diff(), "Add $2$ to $a[1..4)$ and $3$ to $a[3..6)$: mark $D$ at both ends of each, and one prefix sum gives $0, 2, 2, 5, 3, 3, 0$."),

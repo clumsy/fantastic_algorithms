@@ -1547,13 +1547,13 @@ RECALL = {
     ("Why shrink at a quarter and not at a half?",
      "Right after shrinking at a half the array is full, and the next push doubles it again. At a quarter it is half full afterwards, so many operations must follow before the next copy."),
 ]),
-"master-theorem": ("Compare the leaves with the root. The larger one wins, and if they tie, multiply by the number of levels.", [
-    ("Four halves each time: $T(n) = 4\\,T(n/2) + f(n)$. What do you get for $f(n) = n$, $n^2$ and $n^3$?",
-     "There are $n^2$ leaves. So it is $n^2$ for $n$, where the leaves win, $n^2 \\log n$ for $n^2$, a tie, and $n^3$ for $n^3$, where the root wins."),
-    ("Where does the $\\log n$ come from in merge sort?",
-     "Every level costs $n$ in total: twice as many calls, each half as large. There are $\\log_2 n$ levels."),
+"master-theorem": ("Does the work grow or shrink from level to level? The largest level decides, and if all are equal, count the levels.", [
+    ("Everybody has four helpers, each with a job of half the size, and a job takes as many hours as it is large. Who does the most?",
+     "The people at the bottom. There are four times as many jobs on the next level, each half as long, so every level takes twice as long as the one above. The time grows like $n^2$."),
+    ("Merge sort takes about $20$ million steps for a million numbers. Where does the $20$ come from?",
+     "A million can be halved about $20$ times, so there are $20$ levels. Each one costs a million steps in all: twice as many parts, each half as long."),
     ("Why do three products of half size beat four, when the rest of the work is the same?",
-     "The leaves are where the work is, and the saving repeats on every level. After ten levels it is $3^{10} = 59{,}049$ small products and not $4^{10} = 1{,}048{,}576$."),
+     "Most of the work is at the bottom, and the saving repeats on every level. After ten levels it is $3^{10} = 59{,}049$ small products and not $4^{10} = 1{,}048{,}576$."),
 ]),
 "prefix-sums": ("The total up to the end, minus the total before the start.", [
     ("$P = 0, 3, 2, 6, 7, 2, 11, 13, 19$. What is the sum of the items $2$ to $5$, counted from $0$?",

@@ -585,7 +585,7 @@ POSTS = [
      'Bounding a whole sequence of operations when single ones are sometimes expensive: the aggregate, accounting and potential methods on a doubling array, a binary counter and multipop, and why shrinking at half thrashes.',
      ['data structures']),
     ('master-theorem', 'Divide-and-Conquer Recurrences',
-     'Solving $T(n) = a T(n/b) + f(n)$ with the recursion tree and the master theorem: leaves dominate, every level equal, or root dominates, with Karatsuba, merge sort and Strassen, uneven splits and changing variables.',
+     'A job is split again and again. Who does most of the work: the boss, the people at the bottom, or every level alike? One number decides, and it tells how fast merge sort, Karatsuba and Strassen are.',
      ['numeric']),
     ('prefix-sums', 'Prefix Sums and Difference Arrays',
      'Any range sum in $O(1)$ after one $O(n)$ pass, as $P[r] - P[l]$; range additions as two point updates in a difference array; summed-area tables in two dimensions; and counting subarrays with a given sum in one pass with a hash map.',

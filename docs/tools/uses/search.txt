@@ -124,7 +124,7 @@ master-theorem
   tell how fast a program is that splits its work into halves :: Compare the work at the top with that at the bottom.
   decide whether three calls on halves beat four :: For 1,000 digits it is about 57,000 small products against a million.
   find out where a recursive program spends its time :: At the top, at the bottom or evenly.
-  choose where to stop splitting :: The leaves dominate, so make them fast.
+  choose where to stop splitting :: If most of the work is at the bottom, make the small cases fast.
 
 simplex
   mix animal feed that contains enough of everything at the lowest price :: Conditions are linear, and the best is at a corner.
