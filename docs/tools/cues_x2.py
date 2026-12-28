@@ -220,13 +220,13 @@ def mi_euclid():
 
 def mi_all():
     p = 11; inv = [0, 1]
-    for i in range(2, 8):
+    for i in range(2, p):
         inv.append((-(p // i) * inv[p % i]) % p)
-    w = 22; x0 = 46
-    out = [lab(x0 - 6, 23, "i", anchor="end"), boxes(x0, 8, [str(i) for i in range(1, 8)], w=w, stroke="#ffffff"),
-           lab(x0 - 6, 47, "i⁻¹", anchor="end"), boxes(x0, 32, [str(v) for v in inv[1:8]], w=w, hi={4: B, 0: G})]
-    out.append(lab(110, 78, "5⁻¹ = 9", B))
-    return pic(*out, h=84)
+    w = 18; x0 = 34
+    out = [lab(x0 - 6, 23, "i", anchor="end"), boxes(x0, 8, [str(i) for i in range(1, p)], w=w, stroke="#ffffff", hi={2: G, 3: B}),
+           lab(x0 - 6, 53, "i⁻¹", anchor="end"), boxes(x0, 38, [str(v) for v in inv[1:]], w=w, hi={2: G, 3: B})]
+    out.append(lab(110, 82, "3 known, 4 next", B))
+    return pic(*out, h=88)
 
 
 # ---------------------------------------------------------------- stable roommates
@@ -333,8 +333,8 @@ CUES = {
     ("intuition", ld_vdc(), "The van der Corput points: $k$ in binary, read backwards after the point; $7 = 111_2$ lands at $0.111_2 = 0.875$, into the largest gap."),
 ],
 "modular-inverse": [
-    ("one-inverse", mi_euclid(), "Extended Euclid on $3$ and $11$: the last row gives $3 \\cdot 4 - 11 = 1$, so $3^{-1} \\equiv 4 \\pmod{11}$."),
-    ("all-inverses-up-to-n", mi_all(), "Modulo $11$: $i^{-1} = -\\lfloor 11/i \\rfloor \\cdot (11 \\bmod i)^{-1}$, so $5^{-1} = -2 \\cdot 1^{-1} \\equiv 9$.", "When the numbers are"),
+    ("one-inverse", mi_euclid(), "The same steps in a table: every row is $3x + 11y$. In the last one it is $1$, so $x = 4$ is the inverse of $3$.", "Euclid's way"),
+    ("all-inverses-up-to-n", mi_all(), "All inverses on the clock with $11$ hours. The one of $4$ comes from the one of $3$, since $11 = 2 \\cdot 4 + 3$.", "Take $4$ on the clock"),
 ],
 "stable-roommates": [
     ("intuition", sr_cycle(), "When people still hold several names, a chain of second choices $A \\to B \\to C \\to D \\to A$ closes into a rotation, and everyone in it moves along."),

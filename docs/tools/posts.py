@@ -384,7 +384,7 @@ POSTS = [
      'The lowest of a set of lines at any $x$, with lines and queries in any order, in $O(\\log U)$: a segment tree where each node keeps the line that wins at its midpoint.',
      ['data structures', 'geometry', 'dynamic programming']),
     ('modular-inverse', 'Modular Inverses and Montgomery’s Trick',
-     "Division modulo $m$: one inverse by extended Euclid or Fermat, $n$ inverses for the price of one by Montgomery's trick, and all of $1, \\dots, n$ or inverse factorials in linear time.",
+     "How do you divide on a clock? Multiply by the number that undoes the other one. Finding it is slow, but Montgomery's trick gets a million of them for the price of one.",
      ['numeric']),
     ('sprague-grundy', 'Nim and the Sprague-Grundy Theorem',
      'Nim is lost exactly when the xor of the heaps is 0, and every impartial game is a Nim heap in disguise: Grundy values by mex, sums by xor.',

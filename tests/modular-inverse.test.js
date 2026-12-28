@@ -23,6 +23,11 @@ module.exports = (C, { R }) => {
         ok(b.every((x, i) => x === C.inverseEuclid(a[i], m)), 'batch = one by one');
         ok(cnt.inversions === 1 && cnt.muls === 3 * (n - 1), 'cost ' + cnt.muls + ' for n = ' + n);
     }
+    // the clock with 11 hours of the text
+    const small = C.inverseTable(10, 11n), cost = {};
+    ok(small.slice(1).join() === '1,6,4,3,9,2,8,7,5,10' && C.inverseEuclid(3n, 11n) === 4n && C.inverseFermat(3n, 11n) === 4n && C.inverseEuclid(3n, 12n) === null, 'the clock');
+    ok(C.batchInverse([3n, 5n], 11n).join() === '4,9' && C.batchInverse([3n, 5n, 7n], 11n, cost).join() === '4,9,8' && cost.muls === 6, 'two numbers and three');
+    ok(C.factorialTables(6, 11n).choose(6, 3) === 9n, 'three of six people');
     // the linear table and the factorial tables
     const p = 1000000007n, T = C.inverseTable(100000, p);
     for (let i = 1; i <= 100000; i += 97) ok(BigInt(i) * T[i] % p === 1n, 'table ' + i);

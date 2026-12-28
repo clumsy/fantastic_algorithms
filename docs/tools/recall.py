@@ -1012,8 +1012,8 @@ RECALL = {
      "Take a line out again. Its victories pushed other lines down or threw them away, and nobody remembers which."),
 ]),
 "modular-inverse": ("Pay for one inversion, and get the others by multiplying.", [
-    ("You know the inverse of $abc$ and the numbers $a$, $b$ and $c$. What is the inverse of $c$?",
-     "The inverse of $abc$ times $ab$. The $a$ and the $b$ cancel."),
+    ("You know the inverse of $3 \\cdot 5 \\cdot 7$. How do you get the inverse of $7$ with multiplications only?",
+     "Multiply it by $3 \\cdot 5$. The $3$ and the $5$ cancel, and the inverse of $7$ is left."),
     ("One of a thousand numbers is $0$. What happens to Montgomery's trick?",
      "The product is $0$ as well and has no inverse, so nothing comes out for any of them. Zeros have to be taken out first."),
     ("Why does $a^{p-2}$ give the inverse only for a prime $p$?",

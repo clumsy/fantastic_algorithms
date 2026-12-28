@@ -121,17 +121,23 @@ def lichao_seg():
 
 
 # ---------------------------------------------------------------- modular inverse (Montgomery's trick)
-def mi_trick():
-    m = 11; a = [3, 5, 7]
-    pre = [3, 15 % m, 15 * 7 % m]
-    inv_all = pow(pre[-1], -1, m)
-    w = 34; x0 = 70
-    out = [lab(x0 - 6, 23, "a", anchor="end"), boxes(x0, 8, [str(v) for v in a], w=w),
-           lab(x0 - 6, 53, "prefix", anchor="end"), boxes(x0, 38, [str(v) for v in pre], w=w, hi={2: B}),
-           lab(x0 - 6, 83, "inverse", anchor="end"), boxes(x0, 68, [str(pow(v, -1, m)) for v in a], w=w, hi={0: G, 1: G, 2: G})]
-    out.append(lab(x0 + 3 * w + 6, 57, Tex(rf"${{}}^{{-1}} = {inv_all}$"), B, anchor="start"))
-    out.append(arrow(x0 + 2.5 * w, 64, x0 + 0.5 * w, 64, Rd))
-    return pic(*out, h=98)
+def mi_clock():
+    # a clock with 11 hours: steps of 3 from 0 reach 1 after four steps
+    cx, cy, r = 110, 74, 56
+    P_ = lambda h, q=r: (cx + q * math.sin(2 * math.pi * h / 11), cy - q * math.cos(2 * math.pi * h / 11))
+    walk = [0, 3, 6, 9, 1]
+    assert all((a + 3) % 11 == b for a, b in zip(walk, walk[1:]))
+    out = [C(cx, cy, r, fill="none", stroke="#999999", sw=1)]
+    for a, b in zip(walk, walk[1:]):
+        (x1, y1), (x2, y2) = P_(a, r - 14), P_(b, r - 14)
+        d = math.hypot(x2 - x1, y2 - y1)
+        out.append(arrow(x1, y1, x2 - (x2 - x1) / d * 5, y2 - (y2 - y1) / d * 5, B))
+    for h in range(11):
+        x, y = P_(h)
+        col = Rd if h == 1 else B if h in walk else None
+        out.append(C(x, y, 9.5, fill="white", stroke=col or "#999999", sw=1.6 if col else 0.8)); out.append(T(x, y + 4.4, str(h), size=12, color=col or Gy))
+    out.append(lab(110, 154, "4 steps of 3", B))
+    return pic(*out, h=160)
 
 
 # ---------------------------------------------------------------- Sprague-Grundy
@@ -336,7 +342,7 @@ CUES = {
     ("segments", lichao_seg(), "A segment over $[l, r]$ is stored at the few nodes whose ranges it covers fully (blue), as a range update would be.", "A segment, a line valid only"),
 ],
 "modular-inverse": [
-    ("intuition", mi_trick(), "Modulo $11$: prefix products of $3, 5, 7$ are $3, 4, 6$; one inversion, $6^{-1} = 2$, then walking back gives $4, 9, 8$."),
+    ("intuition", mi_clock(), "Steps of $3$ on a clock with $11$ hours: $3$, $6$, $9$, and the fourth one ends at $1$. So $4$ undoes $3$."),
 ],
 "sprague-grundy": [
     ("intuition", sg_nim(), "Heaps $3, 5, 6$: their binary columns xor to $000$, every column even, so the player to move loses."),
