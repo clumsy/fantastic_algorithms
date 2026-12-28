@@ -56,7 +56,7 @@ window.addEventListener('load', () => setTimeout(async () => { const R = []; con
   } catch (e) { R.push('FAIL ' + e); }
   if (window.__err) R.push('FAIL page error ' + window.__err);
   const d = document.createElement('pre'); d.id = '__out'; d.textContent = R.join('\n'); document.body.appendChild(d); }, 2500));</script>" >> "$t"
-out=$("$CHROME" --headless=new --disable-gpu --window-size=1400,1000 --virtual-time-budget=30000 --timeout=60000 --dump-dom "http://127.0.0.1:8766/$post/__formula.html" 2>/dev/null | python3 -c "
+out=$("$CHROME" --headless=new --disable-gpu --window-size=1400,1000 --virtual-time-budget=30000 --timeout=60000 --dump-dom "file://$PWD/$t" 2>/dev/null | python3 -c "
 import sys, re, html
 m = re.search(r'<pre id=\"__out\">(.*?)</pre>', sys.stdin.read(), re.S)
 print(html.unescape(m.group(1)) if m else 'FAIL no output')")

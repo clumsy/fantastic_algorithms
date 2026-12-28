@@ -116,11 +116,15 @@ python3 tests/pages.py
 ```
 
 To check the margins of a post, the contents list on the left and the cues on the right (both shown
-only when there is room), also in headless Chrome:
+only when there is room), its page colours and its formula boxes, also in headless Chrome:
 
 ```sh
 sh tests/toc.sh [post]
+sh tests/reader.sh [post]
+sh tests/formula.sh [post]
 ```
+
+CI runs all of these on every push.
 
 To preview locally:
 

@@ -293,6 +293,10 @@
             one.appendChild(row);
             if (first.length) {
                 one.appendChild(draw(s, [s].concat(P.ancestors(s, POSTS.before))));
+                one.querySelectorAll('.node').forEach(function (n) {      // the lines are broken for usual letters; a wide font gets smaller ones
+                    var text = n.querySelector('text'), room = +n.querySelector('rect').getAttribute('width') - 8, width = text.getBBox().width;
+                    if (width > room) text.style.fontSize = Math.floor(120 * room / width) / 10 + 'px';
+                });
                 var why = el('p', 'path-why', 'Read first: ');
                 first.forEach(function (f, i) {
                     if (i) why.appendChild(document.createTextNode('; '));

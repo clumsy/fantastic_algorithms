@@ -62,3 +62,32 @@ jobs:
 
       - name: Check links, index and page structure
         run: python3 tests/check_site.py
+
+  # the pages as a reader sees them, in the Chrome that the image brings along; beside the other job, not after it
+  browser:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check that Chrome starts
+        run: |
+          google-chrome --version
+          google-chrome --headless=new --disable-gpu --dump-dom 'data:text/html,<p>it starts</p>' | grep 'it starts'
+
+      - name: Test the pages around the posts
+        run: python3 tests/pages.py
+
+      - name: Test the margins, the page colours and the formula boxes
+        run: |
+          sh tests/toc.sh
+          sh tests/reader.sh
+          sh tests/formula.sh
+
+      # four at a time; the output of a failing one is printed with the others
+      - name: Test the demo of every post
+        run: cut -d'|' -f1 tests/demos.txt | sort -u | xargs -P 4 -n 16 sh tests/demos.sh
