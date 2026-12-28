@@ -115,13 +115,12 @@ def zk_fs():
 
 # ---------------------------------------------------------------- garbled circuits
 def gc_ot():
-    out = [lab(50, 14, "garbler", B), lab(170, 14, "evaluator", G)]
-    out.append(boxes(20, 24, ["L₀"], w=30, h=22, size=12, mono=False, hi={0: B})); out.append(boxes(54, 24, ["L₁"], w=30, h=22, size=12, mono=False, hi={0: B}))
-    out.append(boxes(156, 24, ["b = 1"], w=46, h=22, size=12, mono=False, hi={0: G}))
-    out.append(L(84, 66, 156, 66, color=Gy, w=1.4, arrow=True)); out.append(lab(120, 60, "OT", Gy))
-    out.append(boxes(156, 74, ["L₁"], w=46, h=22, size=12, mono=False, hi={0: Rd}))
-    out.append(lab(50, 88, "b unseen", Gy))
-    return pic(*out, h=104)
+    out = [lab(50, 14, "Alice has", B), lab(170, 14, "Bob gets", G)]
+    out += [boxes(24, 24, [Plain("ink0")], w=52, h=22, size=12, mono=False, hi={0: B}), boxes(24, 52, [Plain("tea1")], w=52, h=22, size=12, mono=False, hi={0: B})]
+    out.append(L(82, 35, 140, 35, color=Gy, w=1.4, arrow=True))
+    out.append(boxes(144, 24, [Plain("ink0")], w=52, h=22, size=12, mono=False, hi={0: G}))
+    out.append(lab(110, 94, "which? unseen", Gy))
+    return pic(*out, h=100)
 
 
 def gc_cost():
@@ -367,8 +366,8 @@ CUES = {
     ("signatures-by-fiat-shamir", zk_fs(), "Fiat-Shamir: the challenge becomes $H(t, y, m)$, so $(t, s)$ is a signature on $m$ that anyone holding $y$ can check."),
 ],
 "garbled-circuits": [
-    ("oblivious-transfer", gc_ot(), "Oblivious transfer: the evaluator with bit $1$ gets label $L_1$ only, and the garbler never learns which one was taken."),
-    ("what-it-costs", gc_cost(), "Gate counts of the demo's circuits: $29$ and $61$ for $8$- and $16$-bit comparison, $77$ for a $16$-bit adder."),
+    ("oblivious-transfer", gc_ot(), "Bob gets one of the two passwords. Alice knows both, but not which one he took."),
+    ("what-it-costs", gc_cost(), "Gates in the demo's circuits: $29$ and $61$ to compare numbers of $8$ and $16$ bits, and $77$ to add two of $16$ bits."),
 ],
 "private-set-intersection": [
     ("why-hashes-are-not-enough", psi_hash(), "A hashed phone number is safe only if the space is large: hashing all $10^4$ numbers of an exchange finds it at once."),

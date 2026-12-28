@@ -1,25 +1,22 @@
-"""gate: an AND gate garbled. Left, its truth table on wire values; right, the same gate after garbling: every wire
-value is replaced by a random label (A0, A1, ...), each row encrypts the output label under the two input labels,
-and the rows are shuffled by the labels' pointer bits, so a row's position says nothing about the values."""
+"""gate: the four locked boxes for "do both say yes?". Each is locked with one password of Alice and one of Bob and holds
+the password for the answer. They are sorted by the last digits of the passwords, and Bob, with fox0 and ink0, opens 00."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Plain
 
-s = SVG(640, 220)
-def table(x0, title, head, rows, colw, col="black"):
-    s.text(x0 + sum(colw) / 2, 22, title, size=16, color="gray")
-    y = 44
-    x = x0
-    for h, w in zip(head, colw):
-        s.text(x + w / 2, y, h, size=15, color="gray"); x += w
-    for r, row in enumerate(rows):
-        y = 74 + r * 34; x = x0
-        s.rect(x0, y - 22, sum(colw), 30, stroke="#bbbbbb", fill="white", sw=0.8)
-        for v, w in zip(row, colw):
-            s.text(x + w / 2, y, v, size=16, color=col); x += w
-table(20, "truth table", [Tex("$a$"), Tex("$b$"), Tex("$a$ AND $b$")], [["0", "0", "0"], ["0", "1", "0"], ["1", "0", "0"], ["1", "1", "1"]], [50, 50, 80])
-s.line(225, 120, 285, 120, color="gray", sw=1.5)
-s.text(255, 108, "garble", size=14, color="gray")
-table(300, "garbled table, rows shuffled", ["row"], [["E(A1, B0; C0)"], ["E(A0, B1; C0)"], ["E(A1, B1; C1)"], ["E(A0, B0; C0)"]], [320], col="#2962ff")
-s.text(460, 210, "E(x, y; z): label z encrypted under labels x and y", size=13, color="gray")
+alice, bob, answer = {0: "owl1", 1: "fox0"}, {0: "ink0", 1: "tea1"}, {0: "sand", 1: "moon"}
+held = (alice[1], bob[0])                      # Alice says yes, Bob says no
+boxes = sorted((a[-1] + b[-1], a, b, answer[x & y]) for x, a in alice.items() for y, b in bob.items())
+assert [k for k, *_ in boxes] == ["00", "01", "10", "11"]
+s = SVG(470, 226)
+for x, t in ((44, "box"), (190, "locked with"), (366, "inside")):
+    s.text(x, 22, Plain(t), size=16, color="gray")
+for r, (k, a, b, inside) in enumerate(boxes):
+    y, mine = 36 + r * 46, (a, b) == held
+    col = "blue" if mine else "#777777"
+    s.text(44, y + 24, Plain(k), size=17, color=col)
+    s.rect(84, y, 212, 36, stroke=col, fill="#dfe6ff" if mine else "#f4f4f4", sw=1.6 if mine else 1)
+    s.text(190, y + 24, Plain(f"{a} and {b}"), size=17, color=col)
+    s.rect(322, y, 88, 36, stroke=col, fill="#dfe6ff" if mine else "#f4f4f4", sw=1.6 if mine else 1)
+    s.text(366, y + 24, Plain(inside), size=17, color=col)
 s.save("img/gate.svg")

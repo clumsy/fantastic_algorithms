@@ -1827,13 +1827,13 @@ RECALL = {
     ("What happens if you use the same random number for two answers?",
      "Anyone can subtract the two and compute your key. This is how the key of the PlayStation 3 was found."),
 ]),
-"garbled-circuits": ("Every $0$ and $1$ becomes a password. Two passwords open one box, and in it lies the next password.", [
-    ("Bob opens one box per gate. Why doesn't he know what goes on inside the circuit?",
-     "He sees only random passwords. Whether one of them means $0$ or $1$ is known to Alice alone."),
-    ("Why must Bob not get both passwords for one of his inputs?",
-     "He could then run the circuit twice, with $0$ and with $1$, and learn more about Alice's number than the one answer."),
-    ("Alice and Bob follow the rules. What does Alice see of Bob's number?",
-     "Nothing. In the transfer she gets a value that looks the same whichever password he takes."),
+"garbled-circuits": ("Every yes and every no becomes a password. Two passwords open one box, and in it lies the next password.", [
+    ("Bob holds fox0 from Alice and opens a box with it. Why doesn't he know whether she said yes?",
+     "The passwords are random, and only Alice knows what they mean. With her other password he would have found the same word."),
+    ("Why must Bob not get both passwords for his own answer?",
+     "He could then open two boxes, one for his yes and one for his no. Together they tell him what Alice said."),
+    ("What does Alice see when Bob fetches his password?",
+     "One number, and it comes up equally often whichever password he wants. So she learns nothing."),
 ]),
 "private-set-intersection": ("Lock, swap, lock again. The order of the locks doesn't matter, so equal things look equal in the end.", [
     ("Why isn't it enough to compare hashes?",

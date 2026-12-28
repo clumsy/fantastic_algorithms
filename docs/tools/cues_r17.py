@@ -21,17 +21,12 @@ def zk_moves():
 
 # ---------------------------------------------------------------- garbled circuits
 def gc_gate():
-    rows_ = [("A₀ B₀", "C₀"), ("A₀ B₁", "C₀"), ("A₁ B₀", "C₀"), ("A₁ B₁", "C₁")]
-    out = [lab(110, 12, "AND, shuffled")]
-    order = [2, 0, 3, 1]
-    for k, i in enumerate(order):
-        y = 20 + k * 22; ins, o = rows_[i]
-        opens = i == 2
-        out.append(R(30, y, 160, 20, fill=LB if opens else "#f2f2f2", stroke=B if opens else "#999999", sw=1.2))
-        out.append(T(70, y + 14, ins, size=12, color=B if opens else Gy))
-        out.append(T(150, y + 14, f"Enc({o})", size=12, color=B if opens else Gy))
-    out.append(lab(110, 116, "A₁ B₀ opens 1", B))
-    return pic(*out, h=120)
+    # two passwords open one box, and in it lies the next password
+    out = [boxes(14, 14, [Plain("fox0")], w=52, h=22, size=12, mono=False, hi={0: B}), boxes(14, 48, [Plain("ink0")], w=52, h=22, size=12, mono=False, hi={0: B})]
+    out += [arrow(68, 25, 96, 38, Gy), arrow(68, 59, 96, 46, Gy)]
+    out += [R(98, 27, 44, 30, fill=LB, stroke=B, sw=1.4), lab(120, 47, "box", B), arrow(144, 42, 162, 42, Gy)]
+    out.append(boxes(164, 31, [Plain("sand")], w=48, h=22, size=12, mono=False, hi={0: Rd}))
+    return pic(*out, h=80)
 
 
 # ---------------------------------------------------------------- PSI
@@ -526,7 +521,7 @@ CUES = {
     ("intuition", zk_moves(), "Schnorr's three moves: commit $t = g^r$, receive the challenge $c$, answer $s = r + cx$; the check $g^s = t \\cdot y^c$ needs $x$, but $s$ alone looks random."),
 ],
 "garbled-circuits": [
-    ("intuition", gc_gate(), "A garbled AND gate: four rows in shuffled order, each locked by two wire keys; holding $A_1$ and $B_0$ opens exactly one row and yields $C_0$."),
+    ("intuition", gc_gate(), "One password from Alice and one from Bob open one box. What lies in it is again a password."),
 ],
 "private-set-intersection": [
     ("intuition", psi_locks(), "Each side raises the hash to its own secret power and the other adds theirs: $H(x)^{ab} = H(x)^{ba}$, so common items match."),

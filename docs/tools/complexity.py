@@ -694,8 +694,8 @@ TEXT = {
  "Two modular exponentiations for the prover and two for the verifier per round, $O(k^3)$ each for a $k$-bit modulus; the same for a signature and its check.",
  "$O(k)$ bits: a commitment, a challenge and an answer."),
 "garbled-circuits": (
- "$4G$ hashes to garble a circuit of $G$ gates and $G$ to evaluate it; one oblivious transfer, a few modular exponentiations, per input bit of the evaluator.",
- "$4G$ encrypted rows of $128$ bits sent from the garbler to the evaluator."),
+ "$4G$ hashes to lock the boxes of $G$ gates, and $G$ to open one box for each gate; one oblivious transfer, which takes a few modular exponentiations, for each of Bob's input bits.",
+ "$4G$ boxes of $128$ bits, sent from Alice to Bob."),
 "private-set-intersection": (
  "Two exponentiations per item on each side, $O(n + m)$ exponentiations for sets of $n$ and $m$ items, and a hash table to compare.",
  "One group element per item in each direction: $O(n + m)$."),

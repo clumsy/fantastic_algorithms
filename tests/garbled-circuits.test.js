@@ -11,6 +11,16 @@ module.exports = (C, { rng }) => {
         // the sender sees B, which is a uniformly random group element whichever bit was chosen: g^k or A g^k
         ok(C.modPow(Rc.B, C.OT.q, C.OT.p) === 1n, 'B is in the group');
     }
+    // the post's example on a clock with 23 hours: Alice's secret 6, Bob's 3; his key 6 is the first of her keys, or the second if he sends 11
+    const pw = (b, e) => Number(C.modPow(BigInt(b), BigInt(e), 23n)), div = (x, y) => x * pw(y, 21) % 23, seen = [new Set(), new Set()];
+    ok(pw(5, 6) === 8 && pw(5, 3) === 10 && 10 * 8 % 23 === 11 && pw(8, 3) === 6 && div(10, 8) === 7, 'clock');
+    ok(pw(10, 6) === 6 && pw(div(10, 8), 6) === 4 && pw(11, 6) === 9 && pw(div(11, 8), 6) === 6, 'keys');
+    for (let k = 1; k <= 22; k++) { seen[0].add(pw(5, k)); seen[1].add(8 * pw(5, k) % 23); }
+    ok(seen[0].size === 22 && seen[1].size === 22, 'either choice can send every number');
+    // one AND gate: the answer is yes only for two yes, and for a no of Bob it is the same password whatever Alice said
+    const both = { wires: 3, inputs: 2, gates: [{ a: 0, b: 1, out: 2, table: C.G2.AND }], outputs: [2] };
+    for (const x of [0, 1]) for (const y of [0, 1]) ok(C.yao(both, [x], [y], bytes).out[0] === (x & y), 'both ' + [x, y]);
+    ok(C.greaterThan(2).gates.length === 5 && C.greaterThan(16).gates.length === 61 && C.adder(16).gates.length === 77, 'gate counts');
     // the circuits against plain arithmetic, exhaustively for 4 bits
     for (const n of [1, 2, 3, 4]) for (let a = 0; a < 1 << n; a++) for (let b = 0; b < 1 << n; b++) {
         ok(C.evalPlain(C.greaterThan(n), [...C.toBits(a, n), ...C.toBits(b, n)])[0] === (a > b ? 1 : 0), 'comparator');
