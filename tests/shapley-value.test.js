@@ -20,6 +20,14 @@ module.exports = (C, { R }) => {
         const v = S => { let s = 0; for (let i = 0; i < n; i++) if (S >> i & 1) s += w[i]; return s >= q ? 1 : 0; };
         ok(close(C.shapleyShubik(w, q), C.shapleyExact(n, v), 1e-9), 'DP vs exact ' + w + ' quota ' + q);
     }
+    // the post's taxi: the average over the six orders, the pieces of the road, and Carol's share from the groups before her
+    const fare = [6, 12, 42], taxi = S => Math.max(0, ...fare.filter((_, i) => S >> i & 1));
+    ok(close(C.shapleyExact(3, taxi), [2, 5, 35], 1e-9) && close(C.airport(fare), [2, 5, 35], 1e-9), 'taxi');
+    ok((2 * (taxi(4) - taxi(0)) + (taxi(5) - taxi(1)) + (taxi(6) - taxi(2)) + 2 * (taxi(7) - taxi(3))) / 6 === 35, 'groups before Carol');
+    const adds = [30, 36, 30, 30, 42, 42], sd = Math.sqrt(adds.reduce((s, x) => s + (x - 35) ** 2, 0) / 6);
+    ok([[100, 0.54], [400, 0.27], [1600, 0.13]].every(([m, e]) => Math.abs(sd / Math.sqrt(m) - e) < 0.006), 'typical errors');
+    ok(close(C.shapleyShubik([2, 1, 1], 3), [4 / 6, 1 / 6, 1 / 6], 1e-12), 'the club');
+    const more = C.shapleyShubik([4, 4, 4, 2, 2, 1], 13); ok(Math.abs(more[5] - more[4]) < 1e-12 && more[5] > 0.1, 'Luxembourg if 13 votes were needed');
     // the European Economic Community Council of 1958: Luxembourg's vote never matters
     const eec = C.shapleyShubik([4, 4, 4, 2, 2, 1], 12);
     ok(close(eec, [14 / 60, 14 / 60, 14 / 60, 9 / 60, 9 / 60, 0], 1e-12), 'EEC ' + eec);

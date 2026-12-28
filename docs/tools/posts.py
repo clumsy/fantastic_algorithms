@@ -516,7 +516,7 @@ POSTS = [
      'Trading houses without money: everyone points at the owner of their favourite remaining house, cycles trade and leave. The result is the unique core allocation, and lying never helps.',
      ['graphs', 'combinatorics']),
     ('shapley-value', 'Shapley Value',
-     "A fair split of what a group achieves together: each member's marginal contribution averaged over all orders of arrival. Exactly by a knapsack-style DP for voting power, by sampling orders in general.",
+     "Three friends share a taxi and get out one after the other. Who pays what? The answer comes from every order in which they could have got in. It also tells you who has the power in a parliament, and what a model's answer is based on.",
      ['combinatorics', 'dynamic programming', 'sampling']),
     ('hilbert-curve', 'Hilbert Curve',
      'A path through every cell of a $2^k \\times 2^k$ grid that only steps between neighbours, and $O(k)$ conversions between cells and positions on it: a 1D key that keeps nearby 2D points together, better than Morton order.',

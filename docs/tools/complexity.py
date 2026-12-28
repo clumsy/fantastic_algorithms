@@ -512,7 +512,7 @@ TEXT = {
  "$O(n)$ beyond the rankings."),
 "shapley-value": (
  "$O(n 2^n)$ evaluations of $v$ exactly; $O(n^2 W)$ per player for weighted voting with total weight $W$; $O(nM)$ evaluations for $M$ sampled orders, with error falling like $1/\\sqrt{M}$.",
- "$O(2^n)$ for the exact sum over coalitions; $O(nW)$ for the voting DP; $O(n)$ for sampling."),
+ "$O(2^n)$ for the exact sum over all groups; $O(nW)$ for the table of votes; $O(n)$ for sampling."),
 "hilbert-curve": (
  "$O(k)$ per conversion between $(x, y)$ and the position $d$ on a $2^k \\times 2^k$ grid.",
  "$O(1)$."),

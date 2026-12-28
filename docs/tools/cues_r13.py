@@ -106,27 +106,25 @@ def ttc():
 
 # ---------------------------------------------------------------- Shapley value
 def sh_orders():
-    v = {(): 0, ("a",): 1, ("b",): 2, ("c",): 0, ("a", "b"): 4, ("a", "c"): 3, ("b", "c"): 3, ("a", "b", "c"): 6}
-    def val(S): return v[tuple(sorted(S))]
+    # what each adds to the bill of 42 in two of the six orders: Ann, Bob, Carol and Carol, Ann, Bob
+    u, x0, out = 180 / 42, 20, []
+    for y, title, parts in ((22, "Ann, Bob, Carol", ((6, G), (6, O), (30, B))), (70, "Carol first", ((42, B),))):
+        assert sum(v for v, _ in parts) == 42
+        out.append(lab(x0, y - 6, title, anchor="start")); x = x0
+        for v, col in parts:
+            out.append(boxes(x, y, [str(v)], w=v * u, h=22, size=12, mono=False, hi={0: col})); x += v * u
+    return pic(*out, h=98)
+
+
+def sh_vote():
+    # Bob, then Ann, then Carol say yes: with Ann there are 3 votes, so she makes the difference
     out = []
-    phis = {"a": 0, "b": 0, "c": 0}
-    perms = list(itertools.permutations("abc"))
-    for k, o in enumerate(perms):
-        y = 6 + k * 16; S = []
-        out.append(T(14, y + 12, "".join(o), size=12, mono=True, anchor="start"))
-        for j, p_ in enumerate(o):
-            m = val(S + [p_]) - val(S); S.append(p_); phis[p_] += m
-            out.append(T(64 + "abc".index(p_) * 40, y + 12, str(m), size=12, color=[B, G, O]["abc".index(p_)]))
-    for j, p_ in enumerate("abc"):
-        out.append(T(64 + j * 40, 6 + 6 * 16 + 14, f"{phis[p_] / 6:.3g}", size=12, color=[B, G, O][j]))
-        out.append(T(64 + j * 40, 6 + 6 * 16 + 30, p_, size=12, color=Gy))
-    return pic(*out, h=6 + 6 * 16 + 34)
-
-
-def sh_sample():
-    ns = [4 * 2 ** k for k in range(9)]
-    pts = [(math.log2(n), 1 / math.sqrt(n)) for n in ns]
-    return plot([pts], 2, 10, y0=0, y1=0.55, h=90, colors=(B,), dots=[(x, y, B) for x, y in pts], labels=[(8, 0.25, "1/√samples", B)])
+    for k, (who, votes, total) in enumerate((("Bob", 1, 1), ("Ann", 2, 3), ("Carol", 1, 4))):
+        x = 24 + k * 60; hit = total >= 3 > total - votes
+        out.append(boxes(x, 24, [str(total)], w=50, h=24, size=13, hi={0: B} if hit else {}))
+        out.append(lab(x + 25, 16, who, B if hit else Gy))
+    out.append(lab(109, 66, "3 are enough", B))
+    return pic(*out, h=72)
 
 
 # ---------------------------------------------------------------- Hilbert curve
@@ -410,8 +408,8 @@ CUES = {
     ("intuition", ttc(), "Each points at the owner of what they want most: $A \\to B \\to C \\to A$ is a cycle and trades; $D$ waits for the next round."),
 ],
 "shapley-value": [
-    ("intuition", sh_orders(), "All $6$ orders of $a, b, c$ with each player's added worth on arrival; the averages, the Shapley values, add up to $v(abc) = 6$."),
-    ("sampling", sh_sample(), "The error of the sampled estimate falls like $1/\\sqrt{\\text{samples}}$: four times the samples, half the error.", "When nothing is known about"),
+    ("intuition", sh_orders(), "What each adds to the bill of $42$ euros. If Carol gets in first, the others add nothing."),
+    ("who-has-the-power", sh_vote(), "The votes after each one has come in. With Ann there are $3$, so she makes the difference.", "Let them come in one after the other again"),
 ],
 "hilbert-curve": [
     ("intuition", hil_curve(), "The order-$3$ Hilbert curve visits $64$ cells, each step to a neighbour; neighbours on the curve (red) are neighbours in the plane."),

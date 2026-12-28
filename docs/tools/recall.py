@@ -1363,13 +1363,13 @@ RECALL = {
     ("Why doesn't it help to pretend you want another house first?",
      "Pointing at a house you want less can only get you that house. The better ones went to people who were pointing at each other, and your arrow has no influence on that."),
 ]),
-"shapley-value": ("Let everyone walk in one at a time, pay each what they add, and average over all orders.", [
-    ("Why average over all orders and not take just one?",
-     "What you add depends on who is already there. With one order, somebody would profit or lose only because of their place in the queue."),
+"shapley-value": ("Let everyone get in one at a time, let each pay what they add, and take the average over all orders.", [
+    ("Three people live along one road. The ride costs $6$, $12$ and $42$ euros. What does the first one pay?",
+     "$2$ euros. All three use the first $6$ euros of the ride, so each pays a third. In two of the six orders this person adds $6$, and otherwise nothing."),
     ("How can a member have a vote and no power?",
-     "Luxembourg's vote never tipped the result, because the others always had an even total and the quota was $12$. Power counts how often you make the difference."),
-    ("There are $30$ features, and so about a billion coalitions. What do you do?",
-     "Draw random orders and average what each feature adds. The error depends on the number of samples, not on the number of coalitions."),
+     "Luxembourg had one vote and the others only even numbers, with $12$ votes needed. So there were never $11$ before it, and its vote never made the difference."),
+    ("There are $100$ members, far too many orders to go through. What do you do?",
+     "Draw random orders and take the average. The error depends on how many you draw, not on how many there are."),
 ]),
 "hilbert-curve": ("Four quarters along a U, each turned so that its end meets the next one's start, and again inside every quarter.", [
     ("Why must the lower quarters be turned?",
