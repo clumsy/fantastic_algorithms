@@ -45,50 +45,48 @@ def arc(x1, x2, y, h=14, color=B, up=True):
 
 # ---------------------------------------------------------------- Dijkstra
 def dijkstra_intuition():
-    # s(0) -2- a(2) -4- u(5 via b?) ; s -3- b(3); b -2- u; a -5- c ; settled: s, a, b; next: u at 5
-    pos = {"s": (24, 60), "a": (90, 22), "b": (90, 98), "u": (156, 60), "c": (200, 22)}
-    out = [edge(*pos["s"], *pos["a"], label="2"), edge(*pos["s"], *pos["b"], label="3", off=-9),
-           edge(*pos["a"], *pos["u"], label="4"), edge(*pos["b"], *pos["u"], label="2", off=-9, color=B, w=2),
-           edge(*pos["a"], *pos["c"], label="5"), edge(*pos["u"], *pos["c"], label="4", off=-9)]
-    dist = {"s": "0", "a": "2", "b": "3", "u": "5", "c": "7"}
-    for k, (x, y) in pos.items():
-        st = B if k in "sab" else Rd if k == "u" else "black"
-        fl = LB if k in "sab" else LR if k == "u" else "white"
-        out.append(node(x, y, dist[k], stroke=st, fill=fl))
-    out.append(T(30, 120, "settled", size=12, color=B, anchor="start")); out.append(T(156, 92, "next", size=12, color=Rd))
-    return svg(ARROWS + "".join(out), 128)
+    # the list of the post's net after each of the first four knots, the next one first
+    E = [("s", "a", 2), ("s", "b", 5), ("s", "c", 9), ("a", "b", 1), ("a", "d", 7), ("b", "c", 3), ("b", "d", 2), ("c", "e", 2), ("d", "e", 2), ("d", "t", 5), ("e", "t", 6)]
+    dist, burns, out = {"s": 0}, [], [T(16, 14, "burns", size=12, color=Gy, anchor="start"), T(66, 14, "expected", size=12, color=Gy, anchor="start")]
+    for k in range(4):
+        u = min((v for v in dist if v not in burns), key=dist.get); burns.append(u)
+        for a, b, w in E:
+            for x, y in ((a, b), (b, a)):
+                if x == u and y not in burns: dist[y] = min(dist.get(y, 99), dist[u] + w)
+        rest = sorted((v for v in dist if v not in burns), key=lambda v: (dist[v], v)); y = 20 + k * 25
+        out.append(T(32, y + 16, f"{u} {dist[u]}", size=14))
+        out.append(boxes(64, y, [f"{v} {dist[v]}" for v in rest], w=48, h=22, hi={0: Rd}))
+    assert burns == ["s", "a", "b", "d"] and dist["t"] == 10
+    return svg("".join(out), 124)
 
 
 def dijkstra_why():
-    # shaded settled set {s, a}; u at 5 is the smallest outside; a path to u via x leaves the set at x with d(x) = 6
+    # s and a burn; b is next at 3; the way through d is at 9 there
     out = [f'<ellipse cx="62" cy="50" rx="58" ry="38" fill="{LB}" stroke="{B}" stroke-width="1" stroke-dasharray="4 3"/>']
-    pos = {"s": (30, 50), "a": (88, 30), "u": (178, 30), "x": (150, 92)}
-    out += [edge(*pos["s"], *pos["a"], label="2"), edge(*pos["a"], *pos["u"], label="3", color=B, w=2),
-            edge(*pos["s"], *pos["x"], label="6", off=-9, dash=True, color=Gy), edge(*pos["x"], *pos["u"], label="≥0", off=-10, dash=True, color=Gy)]
-    for k, t, st in (("s", "0", B), ("a", "2", B), ("u", "5", Rd), ("x", "6", "black")):
-        out.append(node(*pos[k], t, stroke=st, fill=LR if k == "u" else LB if st == B else "white"))
-    out.append(T(194, 34, "u", size=13, color=Rd, anchor="start")); out.append(T(150, 120, "x", size=12, color=Gy))
-    return svg(ARROWS + "".join(out), 128)
+    pos = {"s": (30, 50), "a": (88, 34), "b": (186, 34), "d": (150, 96)}
+    out += [edge(*pos["s"], *pos["a"], label="2"), edge(*pos["a"], *pos["b"], label="1", color=B, w=2),
+            edge(*pos["a"], *pos["d"], label="7", off=-9, dash=True, color=Gy), edge(*pos["d"], *pos["b"], label="2", off=-10, dash=True, color=Gy)]
+    for k, t, st in (("s", "0", B), ("a", "2", B), ("b", "3", Rd), ("d", "9", "black")):
+        out.append(node(*pos[k], t, stroke=st, fill=LR if k == "b" else LB if st == B else "white"))
+    out.append(T(202, 38, "b", size=13, color=Rd, anchor="start")); out.append(T(168, 102, "d", size=13, color=Gy, anchor="start"))
+    return svg(ARROWS + "".join(out), 116)
 
 
 def dijkstra_heap():
-    # a min-heap of tentative distances; the root is popped
-    pos = [(110, 18), (60, 56), (160, 56), (32, 94), (88, 94), (132, 94), (188, 94)]
-    vals = ["5", "7", "6", "9", "8", "12", "7"]
-    out = [edge(*pos[p], *pos[c], color="#999999") for c, p in ((1, 0), (2, 0), (3, 1), (4, 1), (5, 2), (6, 2))]
-    for i, (x, y) in enumerate(pos):
-        out.append(node(x, y, vals[i], stroke=Rd if i == 0 else "black", fill=LR if i == 0 else "white"))
-    out.append(T(150, 22, "pop: u", size=12, color=Rd, anchor="start"))
-    return svg("".join(out), 112)
-
-
-def dijkstra_01():
-    # 0-1 BFS: the deque; a 0-edge goes to the front, a 1-edge to the back
-    out = [boxes(22, 34, ["2", "2", "3", "3"], w=44, fills={0: LB, 1: LB, 2: "white", 3: "white"}, sub=["a", "b", "c", "d"])]
-    out.append(L(30, 14, 40, 30, color=B, w=1.6, arrow=True)); out.append(T(26, 12, "0-edge", size=12, color=B, anchor="start"))
-    out.append(L(196, 14, 188, 30, color=O, w=1.6, arrow=True)); out.append(T(200, 12, "1-edge", size=12, color=O, anchor="end"))
-    out.append(T(22, 88, "front", size=12, color=Gy, anchor="start")); out.append(T(198, 88, "back", size=12, color=Gy, anchor="end"))
-    return svg(ARROWS + "".join(out), 96)
+    # the heap after b has burnt at minute 3: the old 5 of b is still in it
+    import heapq
+    h = []
+    for x in ((5, "b"), (9, "c"), (3, "b"), (9, "d")): heapq.heappush(h, x)
+    assert heapq.heappop(h) == (3, "b")
+    for x in ((6, "c"), (5, "d")): heapq.heappush(h, x)
+    assert sorted(h) == [(5, "b"), (5, "d"), (6, "c"), (9, "c"), (9, "d")]
+    pos = [(110, 20), (60, 60), (160, 60), (30, 100), (90, 100)]
+    out = [edge(*pos[(i - 1) // 2], *pos[i], r=15, color="#999999") for i in range(1, 5)]
+    for i, (d, v) in enumerate(h):
+        old = (d, v) in ((5, "b"), (9, "c"), (9, "d"))
+        out.append(C(*pos[i], 15, fill="white" if old else LB, stroke=Gy if old else B, sw=1.8, dash=old) + T(pos[i][0], pos[i][1] + 5, f"{v} {d}", size=12, color=Gy if old else B))
+    out.append(T(218, 104, "dashed: old", size=12, color=Gy, anchor="end"))
+    return svg("".join(out), 120)
 
 
 # ---------------------------------------------------------------- binary heap
@@ -184,10 +182,9 @@ def crt_basis():
 
 CUES = {
 "dijkstra": [
-    ("intuition", dijkstra_intuition(), "Settle the nearest unsettled vertex; nothing can reach it more cheaply."),
-    ("why-it-works", dijkstra_why(), "Any other path to $u$ leaves the settled set at a vertex already as far as $u$.", "Suppose"),
-    ("the-priority-queue", dijkstra_heap(), "A heap pops the smallest tentative distance in $O(\\log V)$."),
-    ("the-priority-queue", dijkstra_01(), "Weights $0$ and $1$: a deque replaces the heap.", "Special cases are faster"),
+    ("intuition", dijkstra_intuition(), "Always go to the knot with the smallest number. It is final, and it may bring sooner times for others."),
+    ("why-it-works", dijkstra_why(), "The other way to $b$ goes through $d$, and the fire gets there only at minute $9$.", "Another way would have to go through"),
+    ("which-knot-is-next", dijkstra_heap(), "The heap after minute $3$. The $5$ of $b$ and both nines have been overtaken.", "Leave the old times on the list"),
 ],
 "binary-heap": [
     ("intuition", heap_intuition(), "Every parent is at most its children, so the minimum is the root."),

@@ -42,6 +42,10 @@ module.exports = (C, { R }) => {
     // the demo's graph, s a b c d e t: with the oldest first, b is settled at 5 instead of 3, and t gets 14 instead of 10
     const td = [], demo = C.weightedAdj(7, [[0, 1, 2], [0, 2, 5], [0, 3, 9], [1, 2, 1], [1, 4, 7], [2, 3, 3], [2, 4, 2], [3, 5, 2], [4, 5, 2], [4, 6, 5], [5, 6, 6]], false);
     ok(C.dijkstraBroken(7, demo, 0, true, td).dist[6] === 14 && td[2].u === 2 && td[2].d === 5 && C.dijkstra(7, demo, 0).dist[6] === 10, 'the demo, broken');
+    // the post's list for the same net: who burns when, what is new on the list, and ten times written down, three of them old
+    const tl = [], dl = C.dijkstra(7, demo, 0, tl);
+    ok(tl.map(x => 'sabcdet'[x.u] + x.d + ':' + x.relaxed.map(v => 'sabcdet'[v] + x.dist[v]).sort().join(' ')).join(', ') === 's0:a2 b5 c9, a2:b3 d9, b3:c6 d5, d5:e7 t10, c6:, e7:, t10:', 'the list');
+    ok(dl.pushes === 10 && dl.stale === 3 && C.pathTo(dl.parent, 0, 6).map(v => 'sabcdet'[v]).join('') === 'sabdt', 'old times and the way');
     // big sparse graph
     const n = 200000, E = [];
     for (let i = 1; i < n; i++) E.push([R(i), i, 1 + R(100)]);

@@ -9,103 +9,100 @@ and light one knot. The fire runs along all of them at the same speed. The
 moment it reaches a knot is the length of the shortest way there. Dijkstra's
 algorithm works out this fire without watching it burn: it jumps from one
 knot that catches fire to the next.</p>
-<p>This post describes Dijkstra's algorithm, which finds the shortest
-paths from one vertex to all others in a graph whose edge weights are
-non-negative. With a binary heap it takes $O((V + E) \log V)$ time. Edsger
-Dijkstra designed it in 1956, he later said in about twenty minutes at a
-café in Amsterdam, to show off a new computer by finding routes between
-Dutch cities, and published it in 1959. Route planners, network routing
-protocols such as OSPF, and many other algorithms are built on it.</p>
-<p>I like
-it because it is <a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a>
-with the queue replaced by a priority queue, and the proof that this is
-enough takes three lines.</p>
+<p>Edsger Dijkstra found it in 1956. He later said that it took him about twenty minutes at a café in Amsterdam. He wanted
+to show off a new computer by finding routes between Dutch cities. Route planners still build on it, and so do the machines that send
+data through the internet.</p>
+<p>I like it because you never have to wait for anything. And three sentences are enough to prove that it is right.</p>
 
-<h3 id="settling-vertices-in-order">Settling Vertices in Order</h3>
-<p>Give the start $s$ the distance $0$ and every other vertex the
-tentative distance $\infty$. Repeatedly take the unsettled vertex $u$ with
-the smallest tentative distance, declare it <em>settled</em>, and
-<em>relax</em> each edge $u \to v$ of weight $w$: if
-$\text{dist}(u) + w &lt; \text{dist}(v)$, lower $\text{dist}(v)$ and remember
-$u$ as its parent. The parents form a tree of shortest paths. Here the
-numbers inside the vertices are the final distances from $s$, the gray
-numbers the order in which vertices were settled, and red edges the
-tree:</p>
-<img src="img/dijkstra.svg" alt="a weighted graph of 7 vertices s, a, b, c, d, e, t with the shortest-path tree from s in red: s 0, a 2, b 3, d 5, c 6, e 7, t 10, settled in the order s, a, b, d, c, e, t. The direct edge s to c of weight 9 is not used: s, a, b, c costs 6" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>The direct edge from $s$ to $c$ weighs $9$, but $c$ is settled at $6$,
-through $a$ and $b$. Vertices are settled in increasing order of
-distance, so the search grows outwards from $s$ the way a breadth-first
-search grows layer by layer.</p>
+<h3 id="a-net-of-fuses">A Net of Fuses</h3>
+<p>Here are seven knots. The numbers say how many minutes each fuse burns. Somebody has lit $s$, and this is the net four minutes
+later:</p>
+<img src="img/fire.svg" alt="a net of seven knots s, a, b, c, d, e and t, four minutes after s was lit: s, a and b burn, half of the fuse from b to d has burnt, a third of the one from b to c, and shorter parts of those from a to d and from s to c; e and t are untouched" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>When does the fire reach $t$? You can find out with a list. Write down for every knot when you expect the fire there, and always go to
+the knot that is next.</p>
+<p><b>At minute $0$</b> only $s$ burns. From there the fire gets to $a$ at minute $2$, to $b$ at $5$ and to $c$ at $9$.</p>
+<p><b>At minute $2$</b> it is at $a$. From $a$ to $b$ it needs one minute, and that makes $3$. This is sooner than $5$, so write down $3$
+instead. And now you expect it at $d$ as well, at $2 + 7 = 9$. Go on like this:</p>
+<table class="steps">
+<thead><tr><th>minute</th><th>burns</th><th>new on the list</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>s</td><td>a 2, b 5, c 9</td></tr>
+<tr><td>2</td><td>a</td><td>b 3, d 9</td></tr>
+<tr><td>3</td><td>b</td><td>c 6, d 5</td></tr>
+<tr><td>5</td><td>d</td><td>e 7, t 10</td></tr>
+<tr><td>6</td><td>c</td><td></td></tr>
+<tr><td>7</td><td>e</td><td></td></tr>
+<tr><td class="result">10</td><td class="result">t</td><td></td></tr>
+</tbody>
+</table>
+<p>At $c$ there is nothing new. From there the fire would be at $e$ at minute $8$, but it comes at $7$ from the other side. It reaches $t$
+at minute $10$, so the shortest way takes $10$ minutes.</p>
+
+<h3 id="the-way-back">The Way Back</h3>
+<p>And which way is it? Beside every time on your list, write where the fire comes from. Then go back from the end. It came to $t$
+from $d$, to $d$ from $b$, to $b$ from $a$ and to $a$ from $s$. So the way is $s, a, b, d, t$.</p>
+<p>In this way you get the shortest ways to all the knots at once. They make a tree, here in red. The blue numbers are the minutes:</p>
+<img src="img/dijkstra.svg" alt="the same net with the shortest ways from s in red: s to a, a to b, b to c, b to d, d to e and d to t; the fire arrives at s at 0, a 2, b 3, d 5, c 6, e 7 and t 10; the direct fuse from s to c takes 9 and isn't used" style="display: block; width: 85%; margin: 2em auto;"/>
+<p><b>What the books call it.</b> The knots are vertices, and the fuses are edges with a weight. A knot that burns is settled, and its number
+never changes again. To write down a sooner time is to relax an edge.</p>
 
 <h3 id="why-it-works">Why It Works</h3>
-<p>Suppose $u$ is the unsettled vertex with the smallest tentative
-distance $d$. Any path from $s$ to $u$ starts among settled vertices and
-has to leave them somewhere, along an edge to some unsettled vertex $x$.
-The part of the path up to $x$ is at least $\text{dist}(x) \ge d$, because
-that edge was relaxed when its settled end was settled. The rest of the
-path has weight $\ge 0$. So no path to $u$ is shorter than $d$, and $u$'s
-distance is final.</p>
-<p>The step "the rest has weight $\ge 0$" is the whole reason for the
-restriction. With a negative edge, a vertex can be settled before a
-cheaper route to it through a farther vertex is found. With edges
-$s \to a$ of weight $2$, $s \to b$ of weight $3$ and $b \to a$ of weight $-2$,
-$a$ is settled at $2$ although $s, b, a$ costs $1$.</p>
-<p>In the demo you can
-watch this happen. Bellman-Ford handles them in $O(VE)$, and Johnson's
-algorithm reweights the edges so that Dijkstra's algorithm can run
-afterwards, as <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>
-does with its potentials.</p>
+<p>At minute $3$ you go to $b$. Couldn't the fire get there even sooner, in some other way?</p>
+<p><b>No.</b> All the ways that use only burning knots are on the list already. Another way would have to go through one of the other knots,
+which don't burn yet. The fire gets to them at minute $9$ at the earliest, and that is too late.</p>
+<p><b>In general</b> let $u$ be the next knot on the list, at time $d$. Any other way to $u$ leaves the burning part somewhere. The first knot
+outside is on the list too, at time $d$ or later. The rest of the way takes no less than $0$, so it can't get to $u$ before $d$.</p>
+<p><b>With a negative number it goes wrong.</b> Then the rest of the way may take less than $0$. Say that $s$ leads to $a$ in $2$ and to $b$ in
+$3$, and $b$ leads to $a$ in $-2$. You go to $a$ at $2$ and never look at it again. But through $b$ it costs only $1$. You can watch this
+in the demo.</p>
+<p>For negative numbers take <a href="../bellman-ford/index.html">Bellman-Ford and Negative Cycles</a>. If you need many shortest ways, run it once
+and use it to change the numbers so that none is negative. After that Dijkstra's algorithm works again.
+<a href="../min-cost-flow/index.html">Minimum-Cost Flow</a> does this.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>Build the graph out of beads and strings, with each string cut to the
-weight of its edge, and lift it by $s$. Every bead sinks until some chain
-of tight strings holds it, so it hangs exactly its shortest distance below
-$s$. The tight strings are the shortest paths, and the slack ones are edges
-that no shortest path uses. George Minty described this model in 1957.
-Dijkstra's algorithm lifts the beads in the same order. At every moment the
-settled beads are those already off the table, and the next one to rise is
-the closest of the rest. Strings pull both ways, so the model is for
-undirected graphs:</p>
+<p>Make the same net out of beads and strings, put it on a table, and lift it by $s$. One bead after the other leaves the table. In the end
+each of them hangs on a chain of tight strings, exactly its shortest distance below $s$. The other strings are slack, and no shortest way
+uses them. George Minty described this in 1957:</p>
 <img src="img/strings.svg" alt="the example graph hung from s: each vertex hangs at its distance below s, 0 to 10 on a scale; the strings of the shortest-path tree are taut and red, the others are slack, dashed and sagging" style="display: block; width: 85%; margin: 2em auto;"/>
+<p>The beads leave the table in the same order in which the knots catch fire. But a string pulls both ways, so this doesn't work for one-way
+roads.</p>
 
-<h3 id="the-priority-queue">The Priority Queue</h3>
-<p>The algorithm needs "take the smallest" and "lower a key". The usual
-implementation uses <a href="../binary-heap/index.html">Binary Heaps</a>
-with <em>lazy deletion</em>: lowering $\text{dist}(v)$ just pushes a new
-entry $(\text{dist}(v), v)$. When an entry for an already settled vertex
-comes off the heap, it is stale and is skipped. The heap holds at most
-$E + 1$ entries, so each operation is $O(\log E) = O(\log V)$ and the total
-is $O((V + E) \log V)$.</p>
-<p>An indexed heap with a real decrease-key gives the
-same bound with a smaller heap. A Fibonacci heap makes decrease-key
-$O(1)$ amortised, for $O(E + V \log V)$, but its constant factors rarely pay
-off. On a dense graph with $E$ close to $V^2$, the plain array version is
-best: scan all vertices for the closest unsettled one, $O(V^2)$ with no
-heap at all.</p>
-<p>Special cases are faster. With all weights $1$, the priority queue can
-be a plain queue, which is breadth-first search. With weights $0$ and $1$
-it can be a double-ended queue, which is <a href="../zero-one-bfs/index.html">0-1
-BFS</a>. With a good estimate of the distance left to a single target,
-<a href="../a-star/index.html">A* Search</a> settles vertices in order of distance
-so far plus the estimate, and expands far fewer of them.</p>
-<p>The demo's code, both the heap and the array version, matched
-Bellman-Ford on $1{,}500$ random directed and undirected graphs with zero
-weights, loops and parallel edges. Vertices were always settled in order
-of distance, and every path found had the shortest length. On a random
-graph of $200{,}000$ vertices and $800{,}000$ edges the heap version took
-well under a second in Node.</p>
+<h3 id="which-knot-is-next">Which Knot Is Next?</h3>
+<p>Again and again you need the smallest time on the list. A <a href="../binary-heap/index.html">Binary Heap</a> finds it without looking at all
+of them.</p>
+<p><b>Leave the old times on the list.</b> When the time for $b$ went from $5$ to $3$, you would have to find the $5$ in the heap. It is easier to
+leave it there and to add the $3$. At minute $5$ the old one turns up. But $b$ has burnt for a while by then, so throw it away. In our net
+you write down ten times and throw away three.</p>
+<p><b>What it costs.</b> Each fuse puts at most one time on the list from each end. For a net with $200{,}000$ knots and $800{,}000$ fuses it takes
+about half a second. In general it takes $O((V + E) \log V)$ for $V$ knots and $E$ fuses.</p>
+<p><b>If nearly every knot is tied to every other,</b> forget the heap. Look through all the knots for the next one, and it takes $O(V^2)$. In
+theory a Fibonacci heap is best in both cases, with $O(E + V \log V)$. In practice it is seldom worth it.</p>
+
+<h3 id="easier-nets">Easier Nets</h3>
+<ul>
+<li><b>All the fuses are equally long.</b> Then the times come in order by themselves, and a plain queue will do. This is
+<a href="../bfs-dfs/index.html">Breadth-First Search</a>.</li>
+<li><b>They take either $0$ or $1$.</b> Put a knot at the front of the queue for a $0$ and at the end for a $1$. This is
+<a href="../zero-one-bfs/index.html">0-1 BFS</a>.</li>
+<li><b>You only want to get to $t$.</b> Stop as soon as $t$ burns. If you can guess how far it is from a knot to $t$, as the crow flies for example,
+look first where the whole way seems shortest. This is <a href="../a-star/index.html">A* Search</a>.</li>
+</ul>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dijkstra(G, s) {                    # all weights >= 0
-  dist(v) <- infinity for all v; dist(s) <- 0
-  H <- min-heap containing (0, s)
+<pre><code># no weight is negative
+dijkstra(G, s) {
+  dist(v) <- infinity for all v
+  dist(s) <- 0
+  H <- heap with (0, s)
   while H not empty {
     (d, u) <- pop H
-    if u is settled: continue       # a stale entry
+    # an old time: u burns already
+    if u is settled: continue
     settle u
     for each edge u -> v of weight w {
       if d + w < dist(v) {
-        dist(v) <- d + w; parent(v) <- u
+        dist(v) <- d + w
+        parent(v) <- u
         push (dist(v), v) on H
       }
     }
@@ -114,12 +111,11 @@ well under a second in Node.</p>
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the weighted edges, choose a start and a target,
-and step through the search. The red vertex has just been settled, blue
-ones have a tentative distance, red edges are the current tree, and the
-target's path is drawn in blue at the end.</p>
+<p>Step through the net from above, or write down one of your own. The red knot has just caught
+fire, the gray ones burn already, and the blue ones are on the list. At the end the
+shortest way is blue.</p>
 <p>Then <em>break it</em>: take the entry that has waited longest, and not the
-closest. Which vertex will be settled too early? Make a guess before you
+next one. Which knot will be settled too early? Make a guess before you
 step through it.</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
