@@ -73,23 +73,33 @@ def dh_mitm():
 
 
 # ---------------------------------------------------------------- RSA
-def rsa_clock():
-    n, e, d, m = 3233, 17, 2753, 65
-    c = pow(m, e, n)
-    out = [lab(110, 14, "n = 61·53")]
-    out.append(boxes(20, 36, ["65"], w=40, h=24, hi={0: B})); out.append(boxes(160, 36, [str(c)], w=44, h=24, hi={0: Rd}))
-    out.append(arc(40, 182, 36, h=22, color=Rd, arrow=True)); out.append(lab(110, 22 + 4, "", Rd))
-    out.append(lab(110, 34, Tex(r"$(\cdot)^{17}$"), Rd))
-    out.append(arc(182, 40, 60, h=22, color=B, arrow=True, up=False)); out.append(lab(110, 73, Tex(r"$(\cdot)^{2753}$"), B))
+def rsa_there():
+    n, e, d, m = 33, 3, 7, 4; c = pow(m, e, n); assert (c, pow(c, d, n)) == (31, 4)
+    out = [boxes(20, 36, [str(m)], w=40, h=24, hi={0: B}), boxes(160, 36, [str(c)], w=44, h=24, hi={0: Rd})]
+    out += [arc(40, 182, 36, h=22, color=Rd, arrow=True), lab(110, 38, Plain("power 3"), Rd)]
+    out += [arc(182, 40, 60, h=22, color=B, arrow=True, up=False), lab(110, 68, Plain("power 7"), B)]
     return pic(*out, h=90)
 
 
-def rsa_crt():
-    out = [lab(110, 14, "d = 2753")]
-    out.append(boxes(20, 26, ["mod 61"], w=70, h=22, size=12, mono=False, hi={0: B})); out.append(boxes(130, 26, ["mod 53"], w=70, h=22, size=12, mono=False, hi={0: G}))
-    out.append(lab(55, 66, "dₚ = 53", B)); out.append(lab(165, 66, "d_q = 49", G))
-    out.append(lab(110, 92, Tex("Garner → $m$"), Rd))
+def rsa_rounds():
+    # divided by 3 the powers of 2 come round every 2 steps, divided by 11 every 10
+    assert [k for k in range(1, 11) if pow(2, k, 3) == 1] == [2, 4, 6, 8, 10] and [k for k in range(1, 11) if pow(2, k, 11) == 1] == [10]
+    x0, s, y, out = 15, 19, 46, []
+    out.append(lab(110, 14, Plain("divided by 3"), B))
+    out += [arc(x0 + k * s, x0 + (k + 2) * s, y - 4, h=20, color=B, arrow=True) for k in range(0, 10, 2)]
+    out += [C(x0 + k * s, y, 2.5, fill="black", stroke="none") for k in range(11)]
+    out += [arc(x0, x0 + 10 * s, y + 4, h=30, color=G, arrow=True, up=False), lab(110, 92, Plain("divided by 11"), G)]
     return pic(*out, h=98)
+
+
+def rsa_halves():
+    assert (31 % 3, 31 % 11, pow(31 % 3, 7, 3), pow(31 % 11, 7, 11), 4 % 3, 4 % 11) == (1, 9, 1, 4, 1, 4)
+    out = [boxes(4, 40, ["31"], w=34, h=24, hi={0: Rd}), boxes(182, 40, ["4"], w=34, h=24, hi={0: B})]
+    for y, a, b, col in ((18, "1", "1", B), (62, "9", "4", G)):
+        out += [boxes(68, y, [a], w=26, h=24, hi={0: col}), boxes(126, y, [b], w=26, h=24, hi={0: col})]
+        out += [arrow(40, 52, 65, y + 12), arrow(96, y + 12, 123, y + 12, col), arrow(154, y + 12, 179, 52)]
+    out += [lab(110, 11, Plain("divided by 3"), B), lab(110, 101, Plain("divided by 11"), G)]
+    return pic(*out, h=107)
 
 
 # ---------------------------------------------------------------- Shamir
@@ -499,8 +509,9 @@ CUES = {
     ("choosing-the-group", dh_mitm(), "Mallory runs one exchange with Alice and another with Bob and relays everything, holding both keys.", "Plain Diffie-Hellman authenticates nobody"),
 ],
 "rsa": [
-    ("intuition", rsa_clock(), "$n = 61 \\cdot 53$, $e = 17$, $d = 2753$: $65^{17} \\equiv 2790$, and $2790^{2753} \\equiv 65 \\pmod{3233}$."),
-    ("the-chinese-remainder-theorem", rsa_crt(), "Decrypt modulo $61$ and $53$ with $d_p = 2753 \\bmod 60 = 53$ and $d_q = 2753 \\bmod 52 = 49$, then recombine.", "Decryption can work modulo"),
+    ("intuition", rsa_there(), "The message $4$ becomes $31$ and then $4$ again. Always divide by $33$, and keep what is left."),
+    ("where-the-ten-comes-from", rsa_rounds(), "Divided by $3$, powers come round every $2$ steps, and divided by $11$ every $10$. After $10$ steps both are back.", "Put them together"),
+    ("decrypting-in-two-halves", rsa_halves(), "Each half works with a small number. The $1$ and the $4$ together give the message, $4$.", "Decrypt each part alone"),
 ],
 "shamir-secret-sharing": [
     ("intuition", sh_line(), "The secret is $5$, where the line starts. Any two of the points give the line back."),

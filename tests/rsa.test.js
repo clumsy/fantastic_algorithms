@@ -12,6 +12,14 @@ module.exports = (C, { R }) => {
         const m = 12345n, c2 = C.malleate(k, C.rsaEncrypt(k, m), 2n);
         ok(C.rsaDecryptCRT(k, c2) === 2n * m, 'malleable');
     }
+    // the post's small numbers: n = 33, e = 3, d = 7; every message comes back, its circle fits into ten, and the tricks and the signature are right
+    const toy = { n: 33n, e: 3n, d: C.egcdInv(3n, 10n), p: 3n, q: 11n, dp: 1n, dq: 7n, qinv: C.egcdInv(11n, 3n) }, pow = (a, k) => Number(C.modPow(BigInt(a), BigInt(k), 33n));
+    ok(toy.d === 7n && [1, 2, 3, 4, 5, 6].map(k => pow(4, k)).join() === '4,16,31,25,1,4', 'powers of 4');
+    for (let m = 0n; m < 33n; m++) { const c = C.rsaEncrypt(toy, m); ok(C.rsaDecryptPlain(toy, c) === m && C.rsaDecryptCRT(toy, c) === m && pow(m, 11) === Number(m), 'message ' + m); }
+    const round = a => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(k => pow(a, k) === 1);
+    ok(round(4) === 5 && round(2) === 10 && round(10) === 2 && [2, 7, 8].map(m => pow(m, 3)).join() === '8,13,17', 'circles');
+    ok(C.modPow(9n, 7n, 11n) === 4n && C.malleate(toy, 31n, 2n) === 17n && C.rsaDecryptPlain(toy, 17n) === 8n && pow(4, 7) === 16 && pow(16, 3) === 4, 'halves, the doubled message and the signature');
+    ok(String(2n ** 2048n).length === 617 && 65537 === 2 ** 16 + 1, 'sizes');
     // interoperability with Node: import our 2048-bit key as a JWK and cross-check OAEP-SHA-256 both ways
     const k = C.rsaKeygen(2048, bytes), b64 = x => Buffer.from(C.i2osp(x, C.byteLen(x))).toString('base64url');
     const jwk = { kty: 'RSA', n: b64(k.n), e: b64(k.e), d: b64(k.d), p: b64(k.p), q: b64(k.q), dp: b64(k.dp), dq: b64(k.dq), qi: b64(k.qinv) };

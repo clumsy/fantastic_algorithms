@@ -1467,13 +1467,13 @@ RECALL = {
     ("What doesn't the exchange protect you from?",
      "From talking to the wrong person. Someone in the middle can do one exchange with each of you and pass everything on. You need a signature, or a key you already know."),
 ]),
-"rsa": ("Two powers that cancel out. Anyone may know the first, and only the factors of $n$ give you the second.", [
-    ("With $p = 3$, $q = 11$ and $e = 3$, why is $d = 7$?",
-     "The cycle length is the least common multiple of $2$ and $10$, which is $10$. $3 \\cdot 7 = 21$ is one more than a multiple of $10$, so the two powers together change nothing."),
+"rsa": ("Two powers that together go round the circle and end where they began. To know its length you need the primes.", [
+    ("$n$ is $33$ again, but the public power is $7$. What is the secret one?",
+     "$3$. The two have changed places. All that counts is that $3 \\cdot 7 = 21$ is one more than a multiple of ten."),
     ("Why is it dangerous to encrypt \"yes\" or \"no\" with plain RSA?",
-     "The result is always the same, so an attacker encrypts both words with your public key and compares. Padding adds randomness, and then every ciphertext is different."),
-    ("Someone multiplies your ciphertext by $2^e$. What do you decrypt?",
-     "Twice your message, because $2^e m^e = (2m)^e$. He has changed it without reading it. The check inside OAEP notices."),
+     "The result is always the same. An attacker encrypts both words with your public key and compares. OAEP mixes in random numbers, and then every result is different."),
+    ("Somebody multiplies the number on its way to you by $5^e$. What do you decrypt?",
+     "Five times the message, because $5^e m^e = (5m)^e$. It was changed without being read. With OAEP you would notice."),
 ]),
 "shamir-secret-sharing": ("Hide the secret where a curve starts, and hand out points. Enough points fix the curve, and one too few says nothing.", [
     ("Any three of five people should be able to open the safe. What do you draw?",

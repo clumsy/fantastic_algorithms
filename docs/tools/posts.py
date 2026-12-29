@@ -555,7 +555,7 @@ POSTS = [
      'Two strangers agree on a secret over an open channel: $g^a$ and $g^b$ travel in the clear, $g^{ab}$ stays private. Safe primes, checking public values, and baby-step giant-step breaking small groups in $\\sqrt q$ steps.',
      ['cryptography', 'numeric']),
     ('rsa', 'RSA',
-     'Public-key encryption from the difficulty of factoring: keys from two primes, decryption four times faster by the Chinese remainder theorem, why textbook RSA is malleable, and OAEP padding, checked against OpenSSL.',
+     "Publish the numbers $33$ and $3$, and everybody can send you secrets. Only someone who knows that $33$ is $3 \\cdot 11$ can read them. Why the powers cancel out, how safe real keys are, and why plain RSA is easy to trick.",
      ['cryptography', 'numeric']),
     ('shamir-secret-sharing', 'Shamir Secret Sharing',
      'The code of a safe is where a line starts, and three people know one other point each. Any two of them can draw the line and open the safe, and one alone knows nothing at all.',
