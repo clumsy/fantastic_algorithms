@@ -898,6 +898,10 @@ article img {
         overflow-wrap: break-word;      /* long numbers and keys in the demos, long words */
     }
 
+    #demo label {
+        white-space: normal !important;  /* a long field may go below its name; how wide it is differs between systems */
+    }
+
     #demo select, #demo canvas {
         max-width: 100%;
     }
