@@ -630,7 +630,7 @@ POSTS = [
      "Shortest paths when edges can be negative: V − 1 rounds of relaxing every edge, early stopping and the queue version, finding a negative cycle and the −∞ vertices, arbitrage, difference constraints, and Johnson's potentials.",
      ['graphs', 'dynamic programming']),
     ('floyd-warshall', 'Floyd-Warshall All-Pairs Shortest Paths',
-     'Shortest paths between every pair in $O(V^3)$ with three loops: allow one more intermediate vertex at a time, reconstruct paths with a next table, detect negative cycles, and reuse the loop for transitive closure and widest paths.',
+     "How do you make the table of distances at the back of a road atlas? Allow one city after the other as a stop, and ask for every pair whether it is shorter. Three loops do it, but only in the right order.",
      ['graphs', 'dynamic programming']),
     ('minimum-spanning-tree', 'Minimum Spanning Trees: Kruskal, Prim and Borůvka',
      "The cheapest set of edges connecting every vertex: the cut property that makes greedy choices safe, Kruskal with union-find, Prim with a heap, Borůvka's parallel rounds, the second-best tree, clustering and Euclidean trees.",

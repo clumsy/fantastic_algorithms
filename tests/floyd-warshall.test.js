@@ -42,10 +42,11 @@ module.exports = (C, { R }) => {
         graphs++;
     }
     ok(harmed > graphs / 30, 'k innermost does harm: ' + harmed);
-    // the demo's graph a b d c: two of the sixteen entries are wrong then, a -> d 7 instead of 6 and b -> a 7 instead of 5
-    const demo = [[0, 1, 3], [0, 2, 7], [1, 0, 8], [1, 3, 2], [3, 0, 5], [3, 2, 1], [2, 0, 2]], right = C.floydWarshall(4, demo).D, wrong = C.floydWarshallBroken(4, demo).D, diff = [];
+    // the four towns of the post: all distances, and with k innermost b -> a stays at 7 instead of 5
+    const demo = [[0, 1, 3], [1, 2, 2], [2, 3, 1], [3, 0, 2], [0, 3, 7], [1, 0, 8], [2, 0, 5]], right = C.floydWarshall(4, demo).D, wrong = C.floydWarshallBroken(4, demo).D, diff = [];
     right.forEach((r, i) => r.forEach((v, j) => { if (v !== wrong[i][j]) diff.push([i, j, wrong[i][j], v].join(' ')); }));
-    ok(diff.join() === '0 2 7 6,1 0 7 5', 'the demo, broken: ' + diff);
+    ok(diff.join() === '1 0 7 5', 'the demo, broken: ' + diff);
+    ok(right.map(r => [...r].join(' ')).join(', ') === '0 3 5 6, 5 0 2 3, 3 6 0 1, 2 5 7 0' && C.fwPath(C.floydWarshall(4, demo).next, 1, 0).join('') === '1230', 'the four towns');
     // speed: 400 vertices dense, and closure on 2,000 vertices with bitsets
     const n = 400, E = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && R(4) === 0) E.push([i, j, 1 + R(100)]);
     let t0 = Date.now(); C.floydWarshall(n, E); const tfw = Date.now() - t0;

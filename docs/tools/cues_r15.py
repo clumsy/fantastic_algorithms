@@ -3,7 +3,7 @@ import math, random
 from math import comb
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -226,21 +226,35 @@ def bf_arb():
 
 # ---------------------------------------------------------------- Floyd-Warshall
 def fw_via():
-    p = {"i": (24, 70), "k": (110, 20), "j": (196, 70)}
-    out = [edge(*p["i"], *p["j"], r=12, color="#999999", label="9", off=-10), edge(*p["i"], *p["k"], r=12, color=B, label="3"), edge(*p["k"], *p["j"], r=12, color=B, label="4")]
+    # the turn of d: b -> a is 7 so far, b -> d 3 and d -> a 2
+    p = {"b": (24, 72), "d": (110, 22), "a": (196, 72)}
+    out = [edge(*p["b"], *p["a"], r=12, color="#999999", label="7", off=-10, arrow=True), edge(*p["b"], *p["d"], r=12, color=B, label="3", arrow=True), edge(*p["d"], *p["a"], r=12, color=B, label="2", arrow=True)]
     for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=12, stroke=B if k == "k" else "black"))
-    out.append(lab(110, 104, "min(9, 7)", B))
-    return pic(*out, h=110)
+        out.append(node(x, y, k, r=12, stroke=B if k == "d" else "black"))
+    out.append(lab(110, 108, Plain("3 + 2 = 5"), B))
+    return pic(*out, h=114)
+
+
+def fw_next():
+    out, x = [], [22, 80, 138, 196]
+    out += [edge(x[i], 24, x[i + 1], 24, r=12, color=Rd, label=w, arrow=True) for i, w in enumerate("212")]
+    out += [node(x[i], 24, v, r=12) for i, v in enumerate("bcda")]
+    out.append(lab(110, 60, "5 hours", Rd))
+    return pic(*out, h=66)
 
 
 def fw_diag():
-    D = [["−1", "2", "4"], ["−3", "−1", "1"], ["−4", "−2", "−1"]]
-    w = 32; x0 = 62; out = []
+    # a circle of three roads, 2 + 1 - 4 = -1: after the loops the whole diagonal is negative
+    inf = math.inf; D = [[0, 2, inf], [inf, 0, 1], [-4, inf, 0]]
+    for k in range(3):
+        for i in range(3):
+            for j in range(3): D[i][j] = min(D[i][j], D[i][k] + D[k][j])
+    assert all(D[i][i] < 0 for i in range(3))
+    w = 36; x0 = 56; out = []
     for i, r_ in enumerate(D):
-        out.append(boxes(x0, 8 + i * 24, r_, w=w, h=22, size=12, mono=False, hi={i: Rd}))
-    out.append(lab(110, 96, "D[i][i] < 0", Rd))
-    return pic(*out, h=102)
+        out.append(boxes(x0, 8 + i * 26, [str(v).replace("-", "\u2212") for v in r_], w=w, h=24, mono=False, hi={i: Rd}))
+    out.append(lab(110, 104, Plain("all below 0"), Rd))
+    return pic(*out, h=110)
 
 
 # ---------------------------------------------------------------- MST
@@ -404,8 +418,9 @@ CUES = {
     ("negative-cycles", bf_arb(), "Rates $0.9 \\cdot 0.9 \\cdot 1.3 = 1.053 > 1$; with weights $-\\log r$ the cycle is negative.", "Negative cycles have uses"),
 ],
 "floyd-warshall": [
-    ("intuition", fw_via(), "Allowing stop $k$: the pair $i, j$ keeps $9$ or goes through $k$ for $3 + 4 = 7$, whichever is less."),
-    ("negative-weights", fw_diag(), "A negative cycle through all three vertices shows up as negative entries on the diagonal.", "Negative edges need no special care"),
+    ("intuition", fw_via(), "The turn of $d$. So far it takes $7$ hours from $b$ to $a$. Through $d$ it takes $5$."),
+    ("the-way-itself", fw_next(), "The best way from $b$ to $a$, one town after the other.", "To read off a way"),
+    ("negative-weights", fw_diag(), "Three roads in a circle, $2 + 1 - 4 = -1$. The loops leave a negative number for every place on it.", "But you must not win"),
 ],
 "minimum-spanning-tree": [
     ("intuition", mst_cut(), "For the split $\\{a, b, c\\}$ against the rest, the lightest crossing edge, $c$-$e$ of weight $4$, belongs to a minimum spanning tree."),
