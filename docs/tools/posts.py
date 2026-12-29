@@ -321,7 +321,7 @@ POSTS = [
      'Greedy set cover within ln d of the optimum and a factor-2 vertex cover from a matching, with the proofs that bound them.',
      ['graphs', 'combinatorics']),
     ('extended-euclid', 'Extended Euclidean Algorithm',
-     'The gcd with its Bézout coefficients, Lamé\'s bound on the steps, and modular inverses from the coefficients.',
+     "A shop has only coins of $5$ and $8$. Can you pay exactly $1$? Keep taking differences, and write down the coins for each amount. This is how the secret key of RSA is made, and how you divide on a clock.",
      ['numeric']),
     ('miller-rabin', 'Miller-Rabin Primality Test',
      'Deciding whether a huge number is prime from square roots of one, wrong with probability below $4^{-k}$ after $k$ random bases.',

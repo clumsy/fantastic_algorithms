@@ -26,9 +26,14 @@ module.exports = (C, { R }) => {
     }
     const E = C.diophantine(6n, 10n, 14n);
     ok(E.x === 14n && E.y === -7n && E.dx === 5n && E.dy === -3n, '6x + 10y = 14: ' + JSON.stringify(E, (k, v) => typeof v === 'bigint' ? String(v) : v));
+    // the post's tables: coins of 8 and 5, then of 240 and 46; the clocks with 8 and 10 hours
+    const table = (a, b) => { const t = []; C.extendedGcd(a, b, t); return t.map(s => [s.r, s.q, s.x, s.y].join(' ')).join(', '); };
+    ok(table(8n, 5n) === '8  1 0, 5 1 0 1, 3 1 1 -1, 2 1 -1 2, 1 2 2 -3, 0  -5 8', table(8n, 5n));
+    ok(table(240n, 46n) === '240  1 0, 46 5 0 1, 10 4 1 -5, 6 1 -4 21, 4 1 5 -26, 2 2 -9 47, 0  23 -120', table(240n, 46n));
+    ok(C.modInverse(5n, 8n) === 5n && C.modInverse(6n, 10n) === null, 'inverses on a clock');
     // big numbers: consecutive Fibonacci numbers make the most steps
     let f0 = 0n, f1 = 1n; for (let i = 0; i < 300; i++) [f0, f1] = [f1, f0 + f1];
     const steps = []; const [d] = C.extendedGcd(f1, f0, steps);
-    ok(d === 1n, 'Fibonacci gcd');
+    ok(d === 1n && steps.length - 2 === 299 && f1.toString().length === 63, 'Fibonacci gcd');
     return solvable + ' solvable equations a x + b y = c match brute force, every small solution in the family; F(301) and F(300), ' + f1.toString().length + ' digits: ' + (steps.length - 2) + ' division steps, the worst case (Lamé)';
 };

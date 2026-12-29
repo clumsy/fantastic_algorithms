@@ -11,21 +11,24 @@ def inner(s):
 
 # ---------------------------------------------------------------- extended Euclid
 def ee_table():
-    a, b = 240, 46
-    rows_ = [(a, 1, 0), (b, 0, 1)]
-    while rows_[-1][0]:
-        (r0, s0, t0), (r1, s1, t1) = rows_[-2], rows_[-1]
-        q = r0 // r1
-        rows_.append((r0 - q * r1, s0 - q * s1, t0 - q * t1))
-    rows_ = rows_[:-1]
-    out = [lab(52, 12, "r", anchor="middle"), lab(110, 12, "× 240", B), lab(170, 12, "× 46", G)]
-    for k, (r, s, t) in enumerate(rows_):
-        y = 18 + k * 17
-        last = k == len(rows_) - 1
-        out.append(T(52, y + 12, str(r), size=12, color=Rd if last else None))
-        out.append(T(110, y + 12, str(s), size=12, color=B))
-        out.append(T(170, y + 12, str(t), size=12, color=G))
-    return pic(*out, h=18 + len(rows_) * 17 + 4)
+    # coins of 8 and 5: each amount is the difference of the two above it, and so are the coins
+    rows_ = [(8, 1, 0), (5, 0, 1)]
+    while rows_[-1][0] > 1:
+        rows_.append(tuple(p - q for p, q in zip(rows_[-2], rows_[-1])))
+    assert rows_[-1] == (1, 2, -3) and all(r == 8 * x + 5 * y for r, x, y in rows_)
+    out = [lab(52, 13, "pay"), lab(110, 13, "8s", B), lab(168, 13, "5s", G)]
+    for k, (r, x, y) in enumerate(rows_):
+        yy, last = 34 + k * 19, k == len(rows_) - 1
+        for at, v, col in ((52, r, Rd if last else None), (110, x, B), (168, y, G)):
+            out.append(T(at, yy, str(v).replace("-", "\u2212"), size=14, color=col))
+    return pic(*out, h=34 + 4 * 19 + 8)
+
+
+def ee_swap():
+    # five sixes and three tens are both 30
+    out = [boxes(20, 10, ["6"] * 5, w=36, h=22, hi={i: B for i in range(5)}), boxes(20, 40, ["10"] * 3, w=60, h=22, hi={i: Rd for i in range(3)})]
+    out.append(lab(110, 80, "both are 30", Gy))
+    return pic(*out, h=86)
 
 
 # ---------------------------------------------------------------- Miller-Rabin
@@ -351,7 +354,8 @@ def hm_pop():
 
 CUES = {
 "extended-euclid": [
-    ("intuition", ee_table(), "$\\gcd(240, 46)$: each remainder is a combination of $240$ and $46$, down to $2 = -9 \\cdot 240 + 47 \\cdot 46$."),
+    ("intuition", ee_table(), "Coins of $8$ and $5$. Every row is the difference of the two rows above it, down to $1$."),
+    ("every-way-to-pay", ee_swap(), "Five sixes are worth as much as three tens, so you can always swap them.", "Swap some of them"),
 ],
 "miller-rabin": [
     ("intuition", mr_seq(), "$561 - 1 = 35 \\cdot 2^4$: from $2^{35}$ the squares reach $1$ through $67$, a square root of $1$ other than $\\pm 1$, so $561$ is composite."),

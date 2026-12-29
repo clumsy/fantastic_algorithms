@@ -843,13 +843,13 @@ RECALL = {
     ("Greedy chose a set with $8$ new elements, then one with $4$. Can a later set bring $5$ new ones?",
      "No. Those $5$ were uncovered before the second choice too, so greedy would have taken that set then."),
 ]),
-"extended-euclid": ("Every remainder is so many $a$'s plus so many $b$'s. Carry the two counts along.", [
-    ("What is the inverse of $3$ modulo $7$?",
-     "$5$, because $3 \\cdot 5 = 15 = 2 \\cdot 7 + 1$. The algorithm finds it as the coefficient of $3$ in $3 \\cdot 5 - 7 \\cdot 2 = 1$."),
-    ("Why has $6$ no inverse modulo $10$?",
-     "Every multiple of $6$ is even, and it stays even when you take away tens. So it can never leave the remainder $1$."),
-    ("Which pairs of numbers keep the algorithm busy longest?",
-     "Neighbouring Fibonacci numbers. Every quotient is $1$, so each step takes away as little as possible."),
+"extended-euclid": ("Every amount is the difference of two that you can pay already. Write the coins down with it.", [
+    ("Coins of $8$ and $5$ pay $1$ as two eights minus three fives. What is the inverse of $5$ on a clock with $8$ hours?",
+     "$-3$, which is $5$. On that clock the eights are nothing, so $-3$ times $5$ is $1$. And $5 \\cdot 5 = 25 = 3 \\cdot 8 + 1$."),
+    ("Why has $6$ no inverse on a clock with $10$ hours?",
+     "Every multiple of $6$ is even, and it stays even when you take away tens. So it can never be $1$."),
+    ("Which pairs of numbers take the most steps?",
+     "Neighbours in the Fibonacci sequence. The smaller one always fits only once, so each step takes away as little as possible."),
 ]),
 "miller-rabin": ("Modulo a prime, only $1$ and $-1$ square to $1$. Catch the number with any other root.", [
     ("The test says that a number is composite. Can it be wrong?",

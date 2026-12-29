@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Extended Euclidean Algorithm</title>
     <!-- preview -->
-    <meta name="description" content="The gcd with its Bézout coefficients, Lamé&#x27;s bound on the steps, and modular inverses from the coefficients."/>
+    <meta name="description" content="A shop has only coins of 5 and 8. Can you pay exactly 1? Keep taking differences, and write down the coins for each amount. This is how the secret key of RSA is made, and how you divide on a clock."/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/extended-euclid/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Extended Euclidean Algorithm"/>
-    <meta property="og:description" content="The gcd with its Bézout coefficients, Lamé&#x27;s bound on the steps, and modular inverses from the coefficients."/>
+    <meta property="og:description" content="A shop has only coins of 5 and 8. Can you pay exactly 1? Keep taking differences, and write down the coins for each amount. This is how the secret key of RSA is made, and how you divide on a clock."/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/extended-euclid/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,110 +37,130 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A shop takes only coins of $5$ and $8$, and gives change in them too.
-Can you pay exactly $1$? Yes: hand over five coins of $5$ and get three
-coins of $8$ back, $25 - 24 = 1$. With coins of $6$ and $10$ you can't,
+<p>A shop takes only coins of $5$ and $8$, and gives change in them too. Can you pay exactly $1$? Yes: hand over
+two coins of $8$ and get three coins of $5$ back, because $16 - 15 = 1$. With coins of $6$ and $10$ you can't,
 whatever you do, because every sum is even.</p>
-<p>The extended Euclidean algorithm says what the smallest amount is and
-which coins to use. It finds the greatest common divisor $g$ of two
-integers $a$ and $b$ together with integers $x$ and $y$ such that
-$ax + by = g$. Its main use is finding inverses <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $m$. Euclid's algorithm needs $O(\log \min(a, b))$
-divisions, and keeping track of the coefficients costs nothing more.
-Modular inverses are how RSA computes its private key, and they are the
-step that solves a system of <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A statement $a \equiv b \pmod m$: $a$ and $b$ leave the same remainder when divided by $m$, so $m$ divides $a - b$.">congruences</span>, as
-<a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a>
-shows. I'm fond of it because every remainder the algorithm computes is
-already written as a combination of $a$ and $b$; the algorithm only has
-to remember how.</p>
+<p>The extended Euclidean algorithm tells you the smallest amount that you can pay, and which coins you need for it. It is
+Euclid's old way to find the greatest common divisor, and it writes down a little more on the way.</p>
+<p>It sounds like a game, but every RSA key is made with it. It finds the number that undoes a multiplication on a
+clock, and with that you can divide there.</p>
+<p>I like it because nothing has to be guessed. Every line of the calculation is an amount that you can already pay.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Euclid's algorithm keeps subtracting multiples of the smaller number from the larger. Every number it produces is therefore some multiple of $a$ plus some multiple of $b$, and if you carry those two multipliers along, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span> at the end comes with them. When the gcd is 1, the multiplier of $a$ is its inverse modulo $b$.</p>
+<p data-cue="0">With coins of 8 and 5 you can pay 8 and 5, so you can pay their difference, 3. Then you can pay 5 and 3, so also 2, and 3 and 2, so also 1. Every new amount is the difference of two that you know, and so are the coins for it. The last amount before nothing is left is the smallest you can pay. It divides both coins, and it is their greatest common divisor.</p>
 
-<h3 id="bezout-coefficients">Bézout Coefficients</h3>
-<p>Euclid's algorithm replaces the pair $(a, b)$ with $(b, a \bmod b)$
-until the second number is $0$; the first is then the gcd. Each new
-remainder is $r_{i+1} = r_{i-1} - q_i r_i$ with $q_i = \lfloor r_{i-1} /
-r_i \rfloor$. Write every remainder as a combination $r_i = a x_i + b
-y_i$, starting from $a = a \cdot 1 + b \cdot 0$ and $b = a \cdot 0 + b
-\cdot 1$. The same subtraction applied to the coefficients keeps the
-equation true, $x_{i+1} = x_{i-1} - q_i x_i$ and likewise for $y$, so the
-row of the gcd comes with its coefficients:</p>
-<img src="img/steps.svg" alt="a table of remainders 240, 46, 10, 6, 4, 2, 0 with quotients and coefficients; the row of 2 shows 240 times -9 plus 46 times 47" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>Follow the first rows. $240 = 5 \cdot 46 + 10$, so
-$10 = 240 - 5 \cdot 46$. Next, $46 = 4 \cdot 10 + 6$, so
-$6 = 46 - 4 \cdot 10$. Put in what $10$ is, and
-$6 = -4 \cdot 240 + 21 \cdot 46$. Every remainder is rewritten in terms of
-$240$ and $46$, down to $2 = -9 \cdot 240 + 47 \cdot 46$.</p>
-<p>The number of steps is at most about $\log_\varphi \min(a, b)$, with
-the golden ratio $\varphi \approx 1.618$: <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\text{steps of Euclid&#x27;s algorithm} \lesssim \log_\varphi \min(a, b), \qquad \varphi = \tfrac{1 + \sqrt 5}{2}">Lamé's theorem</span>, whose worst
-case is two consecutive Fibonacci numbers, where every quotient is $1$.
-For the $63$-digit $F_{301}$ and $F_{300}$ the demo's code made $299$
-division steps.</p>
+<h3 id="paying-one">Paying One</h3>
+<p>You have coins of $8$ and of $5$, as many as you like, and so has the shop. Which amounts can you pay?</p>
+<p>The first two are easy: $8$ and $5$. Hand over an $8$ and get a $5$ back, and you have paid $3$. So now you can pay $5$ and $3$.
+Take the difference again, and you can pay $2$. And the difference of $3$ and $2$ is $1$.</p>
+<p>Write down how many coins it takes each time. A minus means that you get them back:</p>
+<table class="steps">
+<thead><tr><th>pay</th><th></th><th>8s</th><th>5s</th></tr></thead>
+<tbody>
+<tr><td>8</td><td></td><td>1</td><td>0</td></tr>
+<tr><td>5</td><td></td><td>0</td><td>1</td></tr>
+<tr><td>3</td><td>8 − 5</td><td>1</td><td>−1</td></tr>
+<tr><td>2</td><td>5 − 3</td><td>−1</td><td>2</td></tr>
+<tr><td>1</td><td>3 − 2</td><td class="result">2</td><td class="result">−3</td></tr>
+</tbody>
+</table>
+<p>Every row is the row two above it minus the row above it, and that is true for the coins as well. In the last row, two
+eights minus three fives make $1$.</p>
+
+<h3 id="as-often-as-it-fits">As Often as It Fits</h3>
+<p>With coins of $240$ and $46$ you can take the $46$ away five times before the rest gets smaller than $46$. You
+can do that in one go. So first ask how often the smaller number fits into the larger one:</p>
+<table class="steps">
+<thead><tr><th>pay</th><th>fits</th><th>240s</th><th>46s</th></tr></thead>
+<tbody>
+<tr><td>240</td><td></td><td>1</td><td>0</td></tr>
+<tr><td>46</td><td>5</td><td>0</td><td>1</td></tr>
+<tr><td>10</td><td>4</td><td>1</td><td>−5</td></tr>
+<tr><td>6</td><td>1</td><td>−4</td><td>21</td></tr>
+<tr><td>4</td><td>1</td><td>5</td><td>−26</td></tr>
+<tr><td>2</td><td>2</td><td class="result">−9</td><td class="result">47</td></tr>
+</tbody>
+</table>
+<p>$46$ fits into $240$ five times, and $10$ is left. $10$ fits into $46$ four times, and $6$ is left. For the coins do the
+same: $0 - 4 \cdot 1 = -4$ and $1 - 4 \cdot (-5) = 21$. In the end $2$ fits into $4$ exactly, and there you stop.</p>
+<p><b>Why is $2$ the smallest?</b> Go up the first column. $2$ fits into $4$, so it fits into $6$, which is $4 + 2$. So it
+fits into $10$, into $46$ and into $240$. Then every amount you can pay is a multiple of $2$, and there is nothing smaller.</p>
+<p>So $2$ divides both numbers, and no larger number does. It is their greatest common divisor, and you write
+$\gcd(240, 46) = 2$. In general, for any $a$ and $b$ you get whole numbers $x$ and $y$ with
+$$a x + b y = \gcd(a, b).$$
+They are called Bézout coefficients, after Étienne Bézout.</p>
+<p><b>How long does it take?</b> Not long, because the numbers shrink fast. The worst case is a pair of neighbours in the Fibonacci
+sequence, where the smaller one always fits only once. Even for two of them with $63$ digits it takes $299$ steps. In general there
+are $O(\log \min(a, b))$ steps. Gabriel Lamé proved this in 1844.</p>
 
 <h3 id="alternative-intuition">Alternative Intuition</h3>
-<p>The puzzle of the two jugs is <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a x + b y = \gcd(a, b) \text{ for some integers } x, y" data-aka="Bézout&#x27;s lemma">Bézout's identity</span> with water. With an
-unmarked $5$-litre jug, an unmarked $3$-litre jug and a tap, how do you
-measure $4$ litres? Keep filling the large jug, pouring it into the small
-one, and emptying the small one whenever it is full. After two fills and two
-emptyings, $4$ litres are left. Every amount that can be measured is some
-number of fills minus some number of emptyings, $5x - 3y$, so the amounts
-that can be measured are exactly the multiples of $\gcd(5, 3) = 1$ that fit in the
-large jug. With jugs of $4$ and $6$ litres, no sequence of pours ever gives an
-odd amount. The film <em>Die Hard with a Vengeance</em> made the $3$ and $5$
-version famous in 1995:</p>
+<p>The puzzle with the two jugs is the same thing with water. You have a jug for $5$ litres and one for $3$, without any marks, and
+a tap. How do you measure $4$ litres? Fill the large jug, pour it into the small one, and empty the small one whenever it is
+full. After filling twice and emptying twice, $4$ litres are left: $2 \cdot 5 - 2 \cdot 3 = 4$. With jugs for $4$ and $6$ litres you
+never get an odd amount. The film <em>Die Hard with a Vengeance</em> made this puzzle famous in 1995:</p>
 <img src="img/jugs.svg" alt="two jugs of 5 and 3 litres over eight steps: start, fill 5, pour 5 into 3, empty 3, pour, fill 5, pour, empty 3; the large jug holds 0, 5, 2, 2, 0, 5, 4, 4 and the small one 0, 0, 3, 0, 2, 2, 3, 0; the 5 is filled twice and the 3 emptied twice, so 4 = 2 times 5 minus 2 times 3" style="display: block; width: 90%; margin: 2em auto;"/>
 
 <h3 id="alternative-intuition-squares">Alternative Intuition: Squares in a Rectangle</h3>
-<p>Euclid's algorithm is a way of cutting a rectangle into squares. From a $26 \times 10$
-rectangle cut as many $10 \times 10$ squares as fit, two, leaving a $6 \times 10$ strip.
-From that cut one $6 \times 6$ square, leaving $6 \times 4$, then one $4 \times 4$,
-leaving $2 \times 4$, which two $2 \times 2$ squares fill exactly. The number of
-squares of each size is a quotient, $26 = 2 \cdot 10 + 6$ and so on, and the side of the
-last square is the gcd: a $2 \times 2$ square tiles every piece cut off before it, so it
-tiles the whole rectangle, and no larger square can, because it would have to tile the
-last strip too:</p>
+<p>Take a rectangle of $26$ by $10$ and cut off squares, always as large as possible. First two of $10$ by $10$, then one of $6$ by
+$6$, one of $4$ by $4$, and two of $2$ by $2$. Then nothing is left. How many squares there are of each size tells how often one
+number fits into the other. And the side of the last square is the greatest common divisor. It fits into every square before it,
+so it fits into the whole rectangle:</p>
 <img src="img/squares.svg" alt="a 26 by 10 rectangle cut into two 10 by 10 squares, one 6 by 6, one 4 by 4 and two 2 by 2 squares; the counts 2, 1, 1, 2 are the quotients of Euclid's algorithm and the last side, 2, is the gcd" style="display: block; width: 85%; margin: 2em auto;"/>
 
 <h3 id="inverses">Inverses</h3>
-<p>If $\gcd(a, m) = 1$, the coefficients give $ax + my = 1$, so $ax
-\equiv 1 \pmod m$ and $x \bmod m$ is the inverse of $a$; if the gcd is
-larger, $a$ has no inverse modulo $m$. This is how RSA's private exponent
-is computed. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> covers the alternatives: Fermat's $a^{m-2}$ for a prime
-$m$, Montgomery's trick for many inverses at once, and tables of inverses
-and inverse <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span>.</p>
+<p>On a clock with $8$ hours, which number times $5$ gives $1$? We know it already. Two eights minus three fives are $1$. On this clock
+an $8$ is nothing, so $-3$ times $5$ is $1$. And $-3$ is the same as $5$. Check it: $5 \cdot 5 = 25$, which is three rounds
+and $1$.</p>
+<p>This number is called the inverse of $5$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> $8$. Multiplying by it undoes multiplying by $5$, so it is how you divide on a
+clock. The secret key of <a href="../rsa/index.html">RSA</a> is found in this way.</p>
+<p>On a clock with $10$ hours, $6$ has no inverse. With tens and sixes you can't pay $1$. In general $a$ has an inverse
+modulo $m$ exactly when $\gcd(a, m) = 1$. <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>
+shows other ways to find it, and how to get very many at once.</p>
 
-<h3 id="linear-diophantine-equations">Linear Diophantine Equations</h3>
-<p>The same coefficients solve every equation
-$$a x + b y = c \tag{1}$$
-in integers. With $g = \gcd(a, b)$, the left side of (1) is always a multiple of $g$, so (1) has no solution
-unless $g$ divides $c$. If it does, the algorithm's coefficients satisfy
-$$a x_0 + b y_0 = g, \tag{2}$$
-and multiplying (2) by $c / g$ gives one solution of (1), $x = x_0 c / g$ and $y = y_0 c / g$. For any two
-solutions of (1), subtracting gives $a (x - x') = -b (y - y')$, and after dividing by $g$ the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Two integers are coprime when they share no factor other than $1$, that is $\gcd(a, b) = 1$, like $8$ and $15$.">coprime</span>
-$a / g$ and $b / g$ force $b / g$ to divide $x - x'$. So every solution is
-$$x = x_0 \frac{c}{g} + k \frac{b}{g}, \qquad y = y_0 \frac{c}{g} - k \frac{a}{g} \tag{3}$$
-for an integer $k$. For $6x + 10y = 14$, the algorithm gives $g = 2$ and $6 \cdot 2 + 10 \cdot (-1) = 2$, so (3)
-reads $x = 14 + 5k$ and $y = -7 - 3k$. The smallest non-negative $x$ is $4$, at $k = -2$, with $y = -1$:
-$24 - 10 = 14$. Counting the solutions with $x$ and $y$ in given ranges is then a matter of bounds on $k$. The
-demo's code checked (3) against a brute-force search on $3{,}000$ random equations, of which $2{,}244$ had
-solutions.</p>
+<h3 id="every-way-to-pay">Every Way to Pay</h3>
+<p>How do you pay $14$ with coins of $6$ and $10$? The algorithm says that $2 \cdot 6 - 1 \cdot 10 = 2$. You need seven times as
+much, so take seven times as many coins: $14$ sixes, and $7$ tens back. That is right, but it is a lot of coins.</p>
+<p data-cue="1"><b>Swap some of them.</b> Five sixes are worth as much as three tens. So hand over five sixes less, and get three tens less
+back:</p>
+<table class="steps">
+<thead><tr><th>6s</th><th>10s</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>14</td><td>−7</td><td>84 − 70</td></tr>
+<tr><td>9</td><td>−4</td><td>54 − 40</td></tr>
+<tr><td>4</td><td>−1</td><td>24 − 10</td></tr>
+<tr><td>−1</td><td>2</td><td>20 − 6</td></tr>
+</tbody>
+</table>
+<p>All of these are $14$, and there are no other ways than to go on like this in both directions. An odd amount can't be paid at
+all.</p>
+<p><b>In general</b> you look for whole numbers with $a x + b y = c$. Let $g = \gcd(a, b)$, and let $x_0$ and $y_0$ be what the
+algorithm finds. If $g$ doesn't divide $c$, there is no solution. Otherwise there is one for every whole number $k$:
+$$x = x_0 \frac{c}{g} + k \frac{b}{g}, \qquad y = y_0 \frac{c}{g} - k \frac{a}{g}$$
+Such equations are called Diophantine, after Diophantus of Alexandria.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">extended_gcd</span>(a, b) {
-  (r0, r1, x0, x1, y0, y1) <span class="tk-op">&lt;-</span> (a, b, <span class="tk-num">1</span>, <span class="tk-num">0</span>, <span class="tk-num">0</span>, <span class="tk-num">1</span>)
+<pre><code><span class="tk-com"># each row: an amount r, paid with x times a and y times b</span>
+<span class="tk-fn">extended_gcd</span>(a, b) {
+  (r0, x0, y0) <span class="tk-op">&lt;-</span> (a, <span class="tk-num">1</span>, <span class="tk-num">0</span>)
+  (r1, x1, y1) <span class="tk-op">&lt;-</span> (b, <span class="tk-num">0</span>, <span class="tk-num">1</span>)
   <span class="tk-kw">while</span> r1 <span class="tk-op">!=</span> <span class="tk-num">0</span> {
     q <span class="tk-op">&lt;-</span> r0 div r1
-    (r0, r1) <span class="tk-op">&lt;-</span> (r1, r0 - q * r1); (x0, x1) <span class="tk-op">&lt;-</span> (x1, x0 - q * x1); (y0, y1) <span class="tk-op">&lt;-</span> (y1, y0 - q * y1)
+    next <span class="tk-op">&lt;-</span> (r0 - q * r1, x0 - q * x1, y0 - q * y1)
+    (r0, x0, y0) <span class="tk-op">&lt;-</span> (r1, x1, y1)
+    (r1, x1, y1) <span class="tk-op">&lt;-</span> next
   }
-  <span class="tk-kw">return</span> (r0, x0, y0)                     <span class="tk-com"># a x0 + b y0 = r0 = gcd(a, b)</span>
+  <span class="tk-com"># a * x0 + b * y0 = r0 = gcd(a, b)</span>
+  <span class="tk-kw">return</span> (r0, x0, y0)
 }
 
-<span class="tk-fn">diophantine</span>(a, b, c) {                    <span class="tk-com"># all integer solutions of a x + b y = c</span>
+<span class="tk-com"># all whole numbers with a * x + b * y = c</span>
+<span class="tk-fn">diophantine</span>(a, b, c) {
   (g, x0, y0) <span class="tk-op">&lt;-</span> <span class="tk-fn">extended_gcd</span>(a, b)
   <span class="tk-kw">if</span> c mod g <span class="tk-op">!=</span> <span class="tk-num">0</span>: <span class="tk-kw">return</span> <span class="tk-str">"no solution"</span>
-  <span class="tk-kw">return</span> x = x0 * (c / g) + k * (b / g), y = y0 * (c / g) - k * (a / g) <span class="tk-kw">for</span> every integer k
+  <span class="tk-kw">for</span> every whole number k:
+    x = x0 * (c / g) + k * (b / g)
+    y = y0 * (c / g) - k * (a / g)
 }
-
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -150,8 +170,8 @@ solutions.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Enter two integers of any size to see the steps and the
-coefficients.</p>
+<p>Choose two coins, and see how to pay the smallest amount with them. The numbers may
+be as large as you like.</p>
 
 <script>
 
@@ -201,15 +221,16 @@ function euRun() {
     catch (e) { out.innerHTML = '<p>Enter two integers.</p>'; return; }
     const steps = [], [g, x, y] = extendedGcd(a, b, steps), shown = steps.length <= 14 ? steps : steps.slice(0, 6).concat([null], steps.slice(-6));
     const rows = shown.map(s => s ? '<tr><td>' + s.r + '</td><td>' + (s.q === null ? '' : s.q) + '</td><td>' + s.x + '</td><td>' + s.y + '</td></tr>' : '<tr><td colspan="4">… ' + (steps.length - 12) + ' more rows …</td></tr>').join('');
-    out.innerHTML = '<p style="word-break: break-all;">gcd = <b>' + g + '</b> = (' + a + ') · (' + x + ') + (' + b + ') · (' + y + '), after ' + Math.max(0, steps.length - 2) + ' division steps.</p>' +
-        '<table class="trace" style="word-break: break-all;"><tr><th>r</th><th>q</th><th>x</th><th>y</th></tr>' + rows + '</table>';
+    out.innerHTML = '<p style="word-break: break-all;">gcd = <b>' + g + '</b> = (' + a + ') · (' + x + ') + (' + b + ') · (' + y + '), after ' + Math.max(0, steps.length - 2) + ' steps. It is the smallest amount, and the greatest common divisor.</p>' +
+        '<table class="trace" style="word-break: break-all;"><tr><th>pay</th><th>fits</th><th>a</th><th>b</th></tr>' + rows + '</table>';
 }
 
 </script>
 <div id="demo">
-  <label>a <input type="text" id="eua" value="240" size="24" oninput="euRun()" /></label>
-  <label>b <input type="text" id="eub" value="46" size="24" oninput="euRun()" /></label>
+  <label>coin a <input type="text" id="eua" value="8" size="24" oninput="euRun()" /></label>
+  <label>coin b <input type="text" id="eub" value="5" size="24" oninput="euRun()" /></label>
   <button onClick="document.getElementById('eua').value = '359579325206583560961765665172189099052367214309267232255589801'; document.getElementById('eub').value = '222232244629420445529739893461909967206666939096499764990979600'; euRun()">Fibonacci worst case</button>
+  <button onClick="document.getElementById('eua').value = '240'; document.getElementById('eub').value = '46'; euRun()">240 and 46</button>
   <div id="euout"></div>
 </div>
 <script>
@@ -227,26 +248,28 @@ euRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Every remainder is so many $a$'s plus so many $b$'s. Carry the two counts along.</p>
-<details class="recall"><summary>What is the inverse of $3$ modulo $7$?</summary>
-<p>$5$, because $3 \cdot 5 = 15 = 2 \cdot 7 + 1$. The algorithm finds it as the coefficient of $3$ in $3 \cdot 5 - 7 \cdot 2 = 1$.</p></details>
-<details class="recall"><summary>Why has $6$ no inverse modulo $10$?</summary>
-<p>Every multiple of $6$ is even, and it stays even when you take away tens. So it can never leave the remainder $1$.</p></details>
-<details class="recall"><summary>Which pairs of numbers keep the algorithm busy longest?</summary>
-<p>Neighbouring Fibonacci numbers. Every quotient is $1$, so each step takes away as little as possible.</p></details>
+<p class="remember">Every amount is the difference of two that you can pay already. Write the coins down with it.</p>
+<details class="recall"><summary>Coins of $8$ and $5$ pay $1$ as two eights minus three fives. What is the inverse of $5$ on a clock with $8$ hours?</summary>
+<p>$-3$, which is $5$. On that clock the eights are nothing, so $-3$ times $5$ is $1$. And $5 \cdot 5 = 25 = 3 \cdot 8 + 1$.</p></details>
+<details class="recall"><summary>Why has $6$ no inverse on a clock with $10$ hours?</summary>
+<p>Every multiple of $6$ is even, and it stays even when you take away tens. So it can never be $1$.</p></details>
+<details class="recall"><summary>Which pairs of numbers take the most steps?</summary>
+<p>Neighbours in the Fibonacci sequence. The smaller one always fits only once, so each step takes away as little as possible.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm">Extended Euclidean algorithm</a> - Wikipedia, with the table method and polynomial version.</li>
 <li><a href="../pollard-rho/index.html">Pollard's Rho</a> - finding factors with gcds of differences.</li>
 <li class="related"><a href="../binary-exponentiation/index.html">Binary Exponentiation</a> - the other workhorse of modular arithmetic.</li>
+<li class="related"><a href="../chinese-remainder/index.html">Chinese Remainder Theorem</a> - an application: solving several congruences at once, coprime moduli or not.</li>
 <li class="related"><a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued Fractions</a> - the quotients of Euclid's algorithm as a continued fraction.</li>
 <li class="related"><a href="../lattice-points/index.html">Counting Lattice Points: Floor Sums, Pick and Ehrhart</a> - Euclid's recursion counting lattice points.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(49.74,12.00) scale(0.012)" fill="gray" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(93.12,12.00) scale(0.012)" fill="blue" d="M505-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM1018 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1596-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM2498 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(156.75,12.00) scale(0.012)" fill="darkgreen" d="M505-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM1002-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1904 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(40.77,30.00) scale(0.012)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM653-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1555 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(107.56,30.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(166.21,30.00) scale(0.012)" fill="darkgreen" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(44.40,47.00) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM961 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(106.21,47.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(167.56,47.00) scale(0.012)" fill="darkgreen" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(45.77,64.00) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM722 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(107.56,64.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(163.68,64.00) scale(0.012)" fill="darkgreen" d="M390-351l0 81l-320 0l0-81zM751 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(48.28,81.00) scale(0.012)" fill="black" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(103.36,81.00) scale(0.012)" fill="blue" d="M390-351l0 81l-320 0l0-81zM519-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(163.90,81.00) scale(0.012)" fill="darkgreen" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM929-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(48.12,98.00) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(106.44,98.00) scale(0.012)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(160.06,98.00) scale(0.012)" fill="darkgreen" d="M390-351l0 81l-320 0l0-81zM501 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1351 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(48.34,115.00) scale(0.012)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(103.52,115.00) scale(0.012)" fill="blue" d="M390-351l0 81l-320 0l0-81zM754 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><path transform="translate(162.73,115.00) scale(0.012)" fill="darkgreen" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM744 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/></svg><figcaption>$\gcd(240, 46)$: each remainder is a combination of $240$ and $46$, down to $2 = -9 \cdot 240 + 47 \cdot 46$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(41.61,13.00) scale(0.012)" fill="gray" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1237 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7z"/><path transform="translate(103.12,13.00) scale(0.012)" fill="blue" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM882 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(161.27,13.00) scale(0.012)" fill="darkgreen" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM856 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(47.67,34.00) scale(0.014)" fill="black" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(107.15,34.00) scale(0.014)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(163.58,34.00) scale(0.014)" fill="darkgreen" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(47.85,53.00) scale(0.014)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(105.58,53.00) scale(0.014)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(165.15,53.00) scale(0.014)" fill="darkgreen" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(47.67,72.00) scale(0.014)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(107.15,72.00) scale(0.014)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(160.52,72.00) scale(0.014)" fill="darkgreen" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(47.73,91.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(102.52,91.00) scale(0.014)" fill="blue" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(163.73,91.00) scale(0.014)" fill="darkgreen" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(49.15,110.00) scale(0.014)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(105.73,110.00) scale(0.014)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(159.04,110.00) scale(0.014)" fill="darkgreen" d="M560-327l0 84l-457 0l0-84zM972 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>Coins of $8$ and $5$. Every row is the difference of the two rows above it, down to $1$.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="every-way-to-pay"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="20.0" y="10.0" width="36.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(34.09,25.70) scale(0.013)" fill="blue" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="56.0" y="10.0" width="36.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(70.09,25.70) scale(0.013)" fill="blue" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="92.0" y="10.0" width="36.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(106.09,25.70) scale(0.013)" fill="blue" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="128.0" y="10.0" width="36.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(142.09,25.70) scale(0.013)" fill="blue" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="164.0" y="10.0" width="36.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(178.09,25.70) scale(0.013)" fill="blue" d="M484-713l0 91q-31-18-66-28q-34-9-72-9q-94 0-142 70q-48 71-48 208q23-49 65-75q41-26 95-26q105 0 163 65q58 64 58 183q0 118-59 183q-60 65-168 65q-127 0-186-91q-59-91-59-287q0-184 71-281q71-97 206-97q36 0 72 7q36 8 70 22zm-176 308q-63 0-99 46q-36 45-36 125q0 80 36 126q36 45 99 45q66 0 99-43q33-43 33-128q0-85-33-128q-33-43-99-43z"/><rect x="20.0" y="40.0" width="60.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(42.17,55.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM838-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="80.0" y="40.0" width="60.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(102.17,55.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM838-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="140.0" y="40.0" width="60.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(162.17,55.70) scale(0.013)" fill="red" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM838-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><path transform="translate(77.33,80.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1504-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1704-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2641 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3050 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3639 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4506 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM5129 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>Five sixes are worth as much as three tens, so you can always swap them.</figcaption></figure>
 </aside>
 </article>
       </div>
