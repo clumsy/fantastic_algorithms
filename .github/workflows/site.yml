@@ -88,6 +88,9 @@ jobs:
           sh tests/reader.sh
           sh tests/formula.sh
 
+      - name: Check that every post fits a phone
+        run: python3 tests/phone.py
+
       # four at a time; the output of a failing one is printed with the others
       - name: Test the demo of every post
         run: cut -d'|' -f1 tests/demos.txt | sort -u | xargs -P 4 -n 16 sh tests/demos.sh

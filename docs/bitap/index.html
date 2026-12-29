@@ -132,12 +132,14 @@ spend and is ordinary Bitap. For $d \geq 1$, each kind of edit
 adds a way to reach a state:</p>
 <p>$$
 \begin{aligned}
-R_d' = {} & \big( (R_d \ll 1) \mid 1 \big) \,\&\, B[c] && \text{match} \\
-\mid {} & R_{d-1} && \text{insertion: } c \text{ is extra} \\
-\mid {} & (R_{d-1} \ll 1) \mid 1 && \text{substitution} \\
-\mid {} & (R_{d-1}' \ll 1) \mid 1 && \text{deletion: skip } p_{j}
+R_d' = {} & \big( (R_d \ll 1) \mid 1 \big) \,\&\, B[c] \\
+\mid {} & R_{d-1} \\
+\mid {} & (R_{d-1} \ll 1) \mid 1 \\
+\mid {} & (R_{d-1}' \ll 1) \mid 1
 \end{aligned}
 $$</p>
+<p>The first line is a match. The others are an insertion, where $c$ is
+extra, a substitution, and a deletion, which skips $p_j$.</p>
 <p>Each error term uses the level below, so the error is paid for
 exactly once. The deletion term uses the <em>new</em> value $R_{d-1}'$
 because deleting a pattern character consumes no text. Before

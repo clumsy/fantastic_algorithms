@@ -44,7 +44,7 @@ $$f(p\, i) = f(p)\, f(i), \tag{1}$$
 with $\varphi(p) = p - 1$, $d(p) = 2$ and $\sigma(p) = p + 1$. If $p$ divides $i$, write $i = p^e r$ with $p$
 not dividing $r$. Then $m = p^{e+1} r$, only the power of $p$ grows, and from the formulas for a prime power,
 $\varphi(p^e) = p^e - p^{e-1}$, $d(p^e) = e + 1$ and $\sigma(p^e) = 1 + p + \dots + p^e$,
-$$\begin{gathered} \varphi(p\, i) = p\, \varphi(i), \qquad d(p\, i) = d(i) \frac{e + 2}{e + 1}, \\
+$$\begin{gathered} \varphi(p\, i) = p\, \varphi(i), \\ d(p\, i) = d(i) \frac{e + 2}{e + 1}, \\
 \sigma(p\, i) = \sigma(i) \frac{1 + p + \dots + p^{e+1}}{1 + p + \dots + p^e}. \end{gathered} \tag{2}$$
 So the sieve also keeps, for every number, the exponent $e$ of its smallest prime and the sum
 $1 + p + \dots + p^e$. For $12 = 2 \cdot 6$, $p = 2$ divides $6$ with $e = 1$, and (2) gives

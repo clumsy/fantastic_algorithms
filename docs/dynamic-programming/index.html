@@ -230,11 +230,10 @@ and $b[0..j)$.<br/>
 <b>Why:</b> look at the last characters. Each operation consumes the
 end of one prefix or both, so whatever was done earlier is an
 instance of the same problem on shorter prefixes.</p>
+<p>If $a_i = b_j$, there is nothing to do, and $dp[i][j] = dp[i-1][j-1]$.
+Otherwise it takes one operation, and you choose the best of three:</p>
 <p>$$
-dp[i][j] = \begin{cases}
-dp[i-1][j-1] & a_i = b_j \\
-1 + \min(\underbrace{dp[i-1][j-1]}_{\text{replace}},\; \underbrace{dp[i-1][j]}_{\text{delete } a_i},\; \underbrace{dp[i][j-1]}_{\text{insert } b_j}) & \text{otherwise}
-\end{cases}
+dp[i][j] = 1 + \min\big(\underbrace{dp[i-1][j-1]}_{\text{replace}},\; \underbrace{dp[i-1][j]}_{\text{delete } a_i},\; \underbrace{dp[i][j-1]}_{\text{insert } b_j}\big)
 $$</p>
 <p>Row $0$ and column $0$ represent the empty prefix $\varepsilon$:
 turning $i$ characters into nothing takes $i$ deletions. These edges
@@ -323,12 +322,10 @@ about a contiguous range and decisions can happen at either end,
 the state is the range.</p>
 <p><b>State:</b> $dp[i][j]$ is the answer for $s[i..j]$.<br/>
 <b>Why:</b> a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindrome</span> is defined from the outside in, by its
-two ends:</p>
+two ends. If $s_i = s_j$, both belong to it, and
+$dp[i][j] = dp[i+1][j-1] + 2$. Otherwise one of them has to go:</p>
 <p>$$
-dp[i][j] = \begin{cases}
-dp[i+1][j-1] + 2 & s_i = s_j \\
-\max(dp[i+1][j],\; dp[i][j-1]) & \text{otherwise}
-\end{cases}
+dp[i][j] = \max\big(dp[i+1][j],\; dp[i][j-1]\big)
 $$</p>
 <img src="img/interval.svg" alt="interval table for bbbab, filled by increasing length" style="display: block; width: 35%; margin: 2em auto;"/>
 <p>Each cell depends on shorter ranges, so fill the table by

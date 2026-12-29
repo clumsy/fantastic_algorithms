@@ -329,7 +329,7 @@ table.steps.words td:first-child {
 
 @media (max-width: 600px) {                        /* phones: narrower cells, so that the page doesn't scroll sideways */
     table.steps th, table.steps td {
-        padding: 0.2em 0.35em;
+        padding: 0.2em 0.28em;
     }
 
     table.steps.words td:first-child {
@@ -816,6 +816,53 @@ mjx-container[display="true"] {
     max-width: 100%;
 }
 
+/* a formula wider than its column: mathjax.js hides it and shows a copy, shrunk or on several lines */
+mjx-container.folded > mjx-math:not(.fold) {
+    display: none;
+}
+
+mjx-container.folded[display="true"] {
+    display: flex;
+    align-items: center;
+    overflow: visible;
+}
+
+mjx-container.folded[display="true"] > mjx-math.fold {
+    display: block;
+    margin: 0 auto;
+    text-align: left;
+}
+
+mjx-container.folded[display="true"] > mjx-math.number {
+    margin: 0;
+}
+
+mjx-math.fold > .line {
+    display: block;
+}
+
+mjx-math.fold > .line + .line {
+    margin-top: 0.4em;
+}
+
+mjx-math.fold > .more {
+    padding-left: 1.2em;
+}
+
+mjx-container.folded:not([display="true"]) > mjx-math.fold {
+    display: inline;
+}
+
+mjx-math.fold > .cut {                  /* a line may end only here: not between the formula and the comma after it */
+    white-space: normal;
+}
+
+mjx-math.fold > .piece {
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 0;
+}
+
 article img {
     max-width: 100%;
 }
@@ -845,6 +892,23 @@ article img {
         width: max-content;
         max-width: 100%;
         overflow-x: auto;
+    }
+
+    #content {
+        overflow-wrap: break-word;      /* long numbers and keys in the demos, long words */
+    }
+
+    #demo select, #demo canvas {
+        max-width: 100%;
+    }
+
+    #demo svg[viewBox] {                /* drawings with a fixed width */
+        max-width: 100%;
+        height: auto;
+    }
+
+    mjx-container[jax] > mjx-assistive-mml {      /* MathJax's hidden copy for screen readers can be wider than the formula, and then widens the page */
+        width: 1px !important;
     }
 }
 

@@ -170,9 +170,10 @@ $m_i$ and disappears, and by (2) the rest equals $r_i$:
 $$v_1 + v_2 m_1 + \dots + v_i m_1 \cdots m_{i-1} \equiv r_i \pmod{m_i}. \tag{3}$$
 Subtract $v_1$ from both sides of (3) and divide by $m_1$. What is left has the
 same form with one digit less. Do this for every digit you know, and $v_i$
-remains:
-$$t \leftarrow r_i; \quad t \leftarrow (t - v_j)\, m_j^{-1} \bmod m_i \text{ for } j = 1, \dots, i - 1; \quad v_i \leftarrow t.$$
-Here $m_j^{-1}$ is the inverse of $m_j$ modulo $m_i$.</p>
+remains. So start with $t = r_i$, and for $j = 1, \dots, i - 1$ replace $t$ by
+$$(t - v_j)\, m_j^{-1} \bmod m_i.$$
+At the end $t$ is the digit $v_i$. Here $m_j^{-1}$ is the inverse of $m_j$ modulo
+$m_i$.</p>
 <p>All of this happens with numbers below $m_i$, so for moduli below $2^{26}$ a
 machine word is enough. There are $O(k^2)$ such small operations. The inverses
 depend only on the moduli, so they can be computed once and kept. Only the sum

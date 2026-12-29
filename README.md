@@ -126,6 +126,13 @@ sh tests/formula.sh [post]
 
 CI runs all of these on every push.
 
+To check that posts fit a phone, with no formula cut off and no page that scrolls sideways
+(`docs/mathjax.js` breaks long formulas into lines there):
+
+```sh
+python3 tests/phone.py [post ...]
+```
+
 To preview locally:
 
 ```sh
