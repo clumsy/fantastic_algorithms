@@ -65,6 +65,10 @@ function measure(w, d, name) {
             }
         }
     }
+    for (const e of d.querySelectorAll('.break-it code')) {            // hidden ones have no width
+        const over = Math.round(e.getBoundingClientRect().right - right);
+        if (over > 1) out.inline.push([over, 'the line of the switch, ' + short(e.textContent)]);
+    }
     if (out.page > 0) for (const e of article.querySelectorAll('*')) {     // what is wider than the screen, unless it scrolls by itself
         const r = e.getBoundingClientRect();
         const word = e.children.length < 4 && e.scrollWidth > e.clientWidth + 1 && w.getComputedStyle(e).display === 'block' ? r.left + e.scrollWidth : 0;     // a word that can't break

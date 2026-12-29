@@ -195,17 +195,20 @@ has the same bound and needs no second loop.</p>
 <h3 id="demo">Demo</h3>
 <p>Below you can run a sequence of operations and see the resulting
 forest. Turn the heuristics off to watch the chains form.</p>
+<p>Then <em>break it</em>: let $b$ itself report to $a$, and not $b$'s root to $a$'s
+root. It is only a small shortcut. Who gets lost?</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/viz.js" integrity="sha512-vnRdmX8ZxbU+IhA2gLhZqXkX1neJISG10xy0iP0WauuClu3AIMknxyDjYHEpEhi8fTZPyOCWgqUCnEafDB/jVQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/full.render.js" integrity="sha512-1zKK2bG3QY2JaUPpfHZDUMe3dwBwFdCDwXQ01GrKSd+/l0hqPbF+aak66zYPUZtn+o2JYi1mjXAqy5mW04v3iA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 
 // BEGIN core
 class UnionFind {
-    constructor(n, { byRank = true, compress = true } = {}) {
+    constructor(n, { byRank = true, compress = true, roots = true } = {}) {
         this.parent = Array.from({ length: n }, (_, i) => i);
         this.rank = new Array(n).fill(0);
         this.byRank = byRank;
         this.compress = compress;
+        this.roots = roots;          // false: broken, for the demo
         this.hops = 0;               // parent pointers followed, for the demo
     }
 
@@ -229,6 +232,7 @@ class UnionFind {
     union(a, b) {
         let ra = this.find(a), rb = this.find(b);
         if (ra === rb) return false;
+        if (!this.roots) { this.parent[b] = a; return true; }      // broken: only b and those below it change sides
         if (this.byRank) {
             if (this.rank[ra] < this.rank[rb]) [ra, rb] = [rb, ra];
             this.parent[rb] = ra;                     // shorter tree goes under taller
@@ -239,12 +243,18 @@ class UnionFind {
         return true;
     }
 }
+// whom the last union lost: those who belong together with a in the right forest but not in the broken one
+function leftBehind(right, broken, a) {
+    const root = (f, x) => { while (f.parent[x] !== x) x = f.parent[x]; return x; };       // only looks: find would shorten the paths
+    return right.parent.map((_, x) => x).filter(x => root(right, x) === root(right, a) && root(broken, x) !== root(broken, a));
+}
 // END core
 
-function graphviz(uf) {
+function graphviz(uf, lost) {
     let out = 'digraph forest {\nrankdir=BT;\nnode [shape=circle, fontname="Times"];\n';
+    lost.forEach(i => out += i + ' [style=dashed, color=red];\n');
     uf.parent.forEach((p, i) => {
-        if (p === i) out += i + ' [penwidth=2' + (uf.byRank ? ', xlabel=<<font color="gray">' + uf.rank[i] + '</font>>' : '') + '];\n';
+        if (p === i) out += i + ' [penwidth=2' + (uf.byRank && uf.roots ? ', xlabel=<<font color="gray">' + uf.rank[i] + '</font>>' : '') + '];\n';
         else out += i + ' -> ' + p + ';\n';
     });
     return out + '}';
@@ -254,22 +264,29 @@ function run() {
     let n = Math.max(1, Math.min(200, parseInt(document.getElementById('n').value, 10) || 8));
     let uf = new UnionFind(n, {
         byRank: document.getElementById('byRank').checked,
-        compress: document.getElementById('compress').checked
+        compress: document.getElementById('compress').checked,
+        roots: !document.getElementById('ufbreak').checked
     });
-    let log = [], finds = 0;
+    let log = [], finds = 0, right = new UnionFind(n), first = null, lost = [];
     let ops = document.getElementById('ops').value.split(',').map(s => s.trim()).filter(s => s.length > 0);
     for (let op of ops) {
         let parts = op.split(/\s+/);
         let args = parts.slice(1).map(v => parseInt(v, 10));
         if (args.some(v => !(v >= 0 && v < n))) { log.push('skipped "' + op + '": elements are 0 to ' + (n - 1)); continue; }
-        if (parts[0] === 'union' && args.length === 2) uf.union(args[0], args[1]);
+        if (parts[0] === 'union' && args.length === 2) {
+            uf.union(args[0], args[1]); right.union(args[0], args[1]);
+            if (!uf.roots && !first) { let l = leftBehind(right, uf, args[0]); if (l.length) first = { op, b: args[1], lost: l }; }
+        }
         else if (parts[0] === 'find' && args.length === 1) { finds++; log.push('find(' + args[0] + ') = ' + uf.find(args[0])); }
         else log.push('skipped "' + op + '": use "union a b" or "find a"');
     }
-    let roots = uf.parent.filter((p, i) => p === i).length;
-    log.push(roots + ' group(s), ' + uf.hops + ' parent pointer(s) followed in total');
+    let groups = f => f.parent.filter((p, i) => p === i).length, hops = uf.hops, names = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] + '';
+    log.push(groups(uf) + ' group(s), ' + hops + ' parent pointer(s) followed in total');
+    let verdict = uf.roots ? '' : !first ? 'No harm this time: the groups are right.' :
+        'There should be ' + groups(right) + ' group' + (groups(right) === 1 ? '' : 's') + '. It first went wrong at ' + first.op + ': ' + first.b + ' changed sides, but ' + names(first.lost) + (first.lost.length > 1 ? ' were' : ' was') + ' left behind.';
+    if (first) lost = first.lost;
 
-    new Viz().renderSVGElement(graphviz(uf)).then(svg => {
+    new Viz().renderSVGElement(graphviz(uf, lost)).then(svg => {
         svg.style.maxWidth = '100%';
         svg.style.height = 'auto';
         // Viz writes #000000; the theme palette maps the colour names
@@ -279,7 +296,7 @@ function run() {
         el.innerHTML = '';
         el.appendChild(svg);
         let p = document.createElement('p');
-        p.textContent = log.join('; ') + '.';
+        p.textContent = log.join('; ') + '. ' + verdict;
         el.appendChild(p);
     }).catch(e => alert('dot: ' + e));
 }
@@ -319,6 +336,7 @@ function chainOps() {
   <button onClick="run()">Run</button>
   <button onClick="chainOps()">Chain</button>
   <button onClick="randomOps()">Random unions</button>
+  <div class="break-it"><input type="checkbox" id="ufbreak" onchange="run()"/> <label for="ufbreak">break it</label> <code class="right">parent[rb] &lt;- ra</code> <span class="wrong">&rarr; <code>parent[b] &lt;- a</code></span></div>
   <div id="forest"></div>
 </div>
 <script>

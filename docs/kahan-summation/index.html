@@ -134,6 +134,8 @@ and silently turn Kahan summation back into the naive loop.</p>
 <p>Below you can sum a value many times, or a list mixing very large
 and very small numbers, and compare the naive loop, Kahan, Neumaier and
 the exactly rounded result.</p>
+<p>Then <em>break it</em>. Since $t = s + y$, algebra says that $(t - s) - y$ is
+$0$, so write $0$. What is left of Kahan's sum?</p>
 
 <script>
 
@@ -150,6 +152,19 @@ function kahanSum(xs) {
         s = t;
     }
     return s;
+}
+
+// broken, for the demo: c simplified to what algebra says it is
+function kahanSimplified(xs) {
+    let s = 0, c = 0;
+    for (const x of xs) { const y = x - c; s = s + y; c = 0; }
+    return s;
+}
+
+function roundedAdditions(xs) {           // how many of Kahan's additions lose something, which c then catches
+    let s = 0, c = 0, n = 0;
+    for (const x of xs) { const y = x - c, t = s + y; c = (t - s) - y; s = t; if (c !== 0) n++; }
+    return n;
 }
 
 // Neumaier's variant also handles a term larger than the running sum
@@ -194,10 +209,15 @@ function exactSum(xs) {
 }
 // END core
 
+let kaLast = null;                        // what was summed last, to do it again when the switch changes
 function show(xs, label) {
-    const e = exactSum(xs), rows = [['naive', naiveSum(xs)], ['Kahan', kahanSum(xs)], ['Neumaier', neumaierSum(xs)], ['exact (fsum)', e]];
-    document.getElementById('out').innerHTML = '<p>' + label + '</p><table class="trace"><tr><th>method</th><th>result</th><th>error</th></tr>' +
-        rows.map(([n, v]) => '<tr><td>' + n + '</td><td style="font-family: monospace;">' + v.toPrecision(17) + '</td><td>' + (v === e ? '0' : (v - e).toExponential(2)) + '</td></tr>').join('') + '</table>';
+    kaLast = [xs, label];
+    const broken = document.getElementById('kabreak').checked, e = exactSum(xs), naive = naiveSum(xs), good = kahanSum(xs), bad = kahanSimplified(xs);
+    const rows = [['naive', naive], broken ? ['Kahan, broken', bad] : ['Kahan', good], ['Neumaier', neumaierSum(xs)], ['exact (fsum)', e]];
+    document.getElementById('out').innerHTML = '<p>' + label + '</p><table class="trace"><tr><th>method</th><th>error</th><th>result</th></tr>' +
+        rows.map(([n, v]) => '<tr><td>' + n + '</td><td style="white-space: nowrap;">' + (v === e ? '0' : (v - e).toExponential(2).replace('-', '−').replace('e-', 'e−')) + '</td><td style="font-family: monospace;">' + v.toPrecision(17) + '</td></tr>').join('') + '</table>' +
+        (!broken ? '' : '<p>' + roundedAdditions(xs).toLocaleString('en-US') + ' of the ' + xs.length.toLocaleString('en-US') + ' additions are rounded. ' + (bad === good ? 'It makes no difference this time.' :
+            'Nobody catches what they lose now, so this is the naive loop again, with the same error. A compiler that may rearrange sums (<code>-ffast-math</code>) does exactly this to your code.') + '</p>');
 }
 function repeat() {
     const x = parseFloat(document.getElementById('x').value), n = Math.min(1e7, parseInt(document.getElementById('n').value, 10) || 1e6);
@@ -215,6 +235,7 @@ function mixed() {
   <label>times <input type="number" id="n" value="1000000" style="width: 8em;" /></label>
   <button onClick="repeat()">Sum</button>
   <button onClick="mixed()">Mixed magnitudes</button>
+  <div class="break-it"><input type="checkbox" id="kabreak" onchange="show(...kaLast)"/> <label for="kabreak">break it</label> <code class="right">c &lt;- (t - s) - y</code> <span class="wrong">&rarr; <code>c &lt;- 0</code></span></div>
   <div id="out"></div>
 </div>
 <script>

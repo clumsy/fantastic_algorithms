@@ -11,6 +11,24 @@ module.exports = (C, { R }) => {
             }
         }
     }
+    // broken, as in the demo: it only ever loses people, and its first loss is found
+    let harmed = 0;
+    for (let t = 0; t < 300; t++) {
+        const n = 4 + R(12), good = new C.UnionFind(n), bad = new C.UnionFind(n, { roots: false, compress: t % 2 === 0 }); let lost = false;
+        for (let q = 0; q < n; q++) {
+            const a = R(n), b = R(n); good.union(a, b); bad.union(a, b);
+            lost = lost || C.leftBehind(good, bad, a).length > 0;
+            for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+                ok(bad.find(x) !== bad.find(y) || good.find(x) === good.find(y), 'broken: never joins strangers');
+                ok(lost || (bad.find(x) === bad.find(y)) === (good.find(x) === good.find(y)), 'broken: right until the first loss');
+            }
+        }
+        if (lost) harmed++;
+    }
+    ok(harmed > 200, 'joining the elements loses people: ' + harmed);
+    const g = new C.UnionFind(8), w = new C.UnionFind(8, { roots: false }), at = [];
+    for (const [a, b] of [[0, 1], [2, 3], [1, 3], [4, 5], [6, 7], [5, 7], [3, 7]]) { g.union(a, b); w.union(a, b); at.push(C.leftBehind(g, w, a).join(' ')); }
+    ok(at[1] === '' && at[2] === '2' && w.parent.filter((p, i) => p === i).length === 4, 'the demo: 1 3 leaves 2 behind, four groups in the end: ' + at.join('|'));
     // a bad sequence: naive unions build a chain, rank and compression keep finds short
     const n = 100000, hops = {};
     for (const [name, opts] of [['naive', { byRank: false, compress: false }], ['both', {}]]) {
