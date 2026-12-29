@@ -97,19 +97,26 @@ def sh_line():
     f = lambda x: 5 + 3 * x
     out = inner(plot([f], 0, 4, y0=0, y1=18, h=104, colors=(B,), dots=[(0, 5, Rd), (1, 8, B), (2, 11, B), (3, 14, B)]))
     X = lambda v: 12 + v / 4 * 196; Y = lambda v: 94 - v / 18 * 84
-    return pic(out, lab(X(0) + 4, Y(5) - 10, "secret 5", Rd, anchor="start"), lab(X(1) + 4, Y(8) + 16, "(1,8)", B, anchor="start"),
+    return pic(out, lab(X(0) + 2, Y(5) + 17, "secret 5", Rd, anchor="start"), lab(X(1) + 4, Y(8) + 16, "(1,8)", B, anchor="start"),
                lab(X(3) - 6, Y(14) - 6, "(3,14)", B, anchor="end"), h=108)
 
 
-def sh_field():
-    p = 11
-    pts = [(x, (5 + 3 * x) % p) for x in range(p)]
-    s = 16; ox, oy = 22, 100
-    out = [L(ox - 4, oy, ox + p * s, oy, color="#cccccc", w=1), L(ox, oy + 4, ox, oy - p * s * 0.52, color="#cccccc", w=1)]
-    for x, y in pts:
-        out.append(C(ox + x * s + 2, oy - y * 8.4, 3.2, fill=Rd if x == 0 else B, stroke=Rd if x == 0 else B))
-    out.append(lab(214, 14, "mod 11", Gy, anchor="end"))
-    return pic(*out, h=108)
+def sh_one():
+    # Ann's 8 at place 1 on the clock with 11 hours: one step for every secret
+    w, x0 = 17, 30
+    out = [lab(110, 12, "secret"), boxes(x0, 18, [str(s) for s in range(11)], w=w, h=20, size=12, hi={5: Rd}),
+           lab(110, 56, "step of the line"), boxes(x0, 62, [str((8 - s) % 11) for s in range(11)], w=w, h=20, size=12, hi={5: Rd})]
+    out.append(lab(110, 100, "all fit Ann's 8", B))
+    return pic(*out, h=106)
+
+
+def sh_rule():
+    # the parabola that is 1 at place 1 and 0 at places 2 and 3 starts at 3
+    f = lambda x: (x - 2) * (x - 3) / 2
+    out = inner(plot([f], 0, 3.6, y0=-0.6, y1=3.4, h=104, colors=(B,), dots=[(0, 3, Rd), (1, 1, B), (2, 0, B), (3, 0, B)]))
+    X = lambda v: 12 + v / 3.6 * 196; Y = lambda v: 94 - (v + 0.6) / 4 * 84
+    return pic(out, lab(X(0) + 8, Y(3) + 4, "starts at 3", Rd, anchor="start"), lab(X(1) + 7, Y(1) - 2, "1", B, anchor="start"),
+               lab(X(2), Y(0) - 8, "0", B), lab(X(3), Y(0) - 8, "0", B), h=108)
 
 
 # ---------------------------------------------------------------- X25519
@@ -475,8 +482,9 @@ CUES = {
     ("the-chinese-remainder-theorem", rsa_crt(), "Decrypt modulo $61$ and $53$ with $d_p = 2753 \\bmod 60 = 53$ and $d_q = 2753 \\bmod 52 = 49$, then recombine.", "Decryption can work modulo"),
 ],
 "shamir-secret-sharing": [
-    ("intuition", sh_line(), "Secret $5$ on the line $5 + 3x$: any two shares, such as $(1, 8)$ and $(3, 14)$, give back the line and $f(0) = 5$."),
-    ("finite-fields", sh_field(), "The same line modulo $11$: its points scatter, so a single share says nothing about $f(0)$.", "Over the real numbers, shares leak"),
+    ("intuition", sh_line(), "The secret is $5$, where the line starts. Any two of the points give the line back."),
+    ("on-a-clock", sh_one(), "For every secret there is exactly one step of the line that leads to Ann's $8$. She can't tell which.", "One share says nothing"),
+    ("finding-the-start", sh_rule(), "The parabola that is $1$ at place $1$ and $0$ at places $2$ and $3$. Its start is the first number of the rule.", "Where do they come from"),
 ],
 "x25519": [
     ("intuition", x_curve(), "A curve $y^2 = x^3 + \\cdots$; points add by a geometric rule, and $k \\cdot P$ is fast to compute but hard to undo."),

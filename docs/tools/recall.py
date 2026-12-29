@@ -1475,13 +1475,13 @@ RECALL = {
     ("Someone multiplies your ciphertext by $2^e$. What do you decrypt?",
      "Twice your message, because $2^e m^e = (2m)^e$. He has changed it without reading it. The check inside OAEP notices."),
 ]),
-"shamir-secret-sharing": ("Hide the secret where a curve starts, and hand out points. Enough points fix the curve, and one too few fix nothing.", [
+"shamir-secret-sharing": ("Hide the secret where a curve starts, and hand out points. Enough points fix the curve, and one too few says nothing.", [
     ("Any three of five people should be able to open the safe. What do you draw?",
      "A parabola through the secret, and five of its points. Three points fix a parabola, two do not."),
     ("Two of the three get together. Do they know at least a little about the secret?",
      "No. For every possible secret there is exactly one parabola through it and their two points, and all of them are equally likely."),
     ("Why isn't it done with ordinary numbers?",
-     "There you can't choose all numbers equally often, and a very large share would hint at a large secret. In a finite field every value is equally likely."),
+     "A small share would tell that the secret is small, if lines never fall. On a clock every number is equally likely, whatever the secret is."),
 ]),
 "x25519": ("Hop along the curve a secret number of times. Everyone sees where you land, and nobody can count the hops.", [
     ("How can you do $2^{252}$ hops when nobody can count them?",

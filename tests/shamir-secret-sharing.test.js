@@ -19,6 +19,15 @@ module.exports = (C, { R }) => {
         cnt.get(key).set(s, (cnt.get(key).get(s) || 0) + 1);
     }
     ok(cnt.size === 49 && [...cnt.values()].every(m => m.size === 7 && [...m.values()].every(c => c === 1)), 'every pair of shares fits every secret once');
+    // the clock with 11 hours of the text: the line 5 + 3x for two of three, the parabola 5 + x + x^2 for three of five
+    const at = (pts) => C.lagrangeAt(pts.map(([x, y]) => [BigInt(x), BigInt(y)]), 0n, 11n), line = [[1, 8], [2, 0], [3, 3]], par = [[1, 7], [2, 0], [3, 6], [4, 3], [5, 2]];
+    ok(line.every(([x, y]) => (5 + 3 * x) % 11 === y) && par.every(([x, y]) => (5 + x + x * x) % 11 === y), 'the shares');
+    for (let i = 0; i < 3; i++) for (let j = 0; j < i; j++) ok(at([line[i], line[j]]) === 5n, 'any two of three');
+    for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) for (let k = 0; k < j; k++) ok(at([par[i], par[j], par[k]]) === 5n, 'any three of five');
+    ok(at([[1, 10], [2, 0]]) === 9n && at([[1, 8], [3, 4]]) === 10n, 'added shares and a wrong one');
+    const rule = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(y => at([[1, y[0]], [2, y[1]], [3, y[2]]]));
+    ok(rule.join() === '3,8,1', 'three times, minus three times, once');
+    for (let s = 0; s < 11; s++) { let fit = 0; for (let a = 0; a < 11; a++) for (let b = 0; b < 11; b++) if ((s + a + b) % 11 === 7 && (s + 2 * a + 4 * b) % 11 === 0) fit++; ok(fit === 1, 'one parabola per secret'); }
     // GF(256): the field axioms on all pairs, and byte-string sharing
     for (let a = 1; a < 256; a++) { ok(C.gfMul(a, C.gfDiv(1, a)) === 1, 'inverse ' + a); for (let b = 0; b < 256; b += 17) ok(C.gfDiv(C.gfMul(a, b), a) === b, 'div'); }
     ok(C.gfMul(0x57, 0x83) === 0xc1, 'the AES specification example 57 * 83 = c1');

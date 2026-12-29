@@ -558,7 +558,7 @@ POSTS = [
      'Public-key encryption from the difficulty of factoring: keys from two primes, decryption four times faster by the Chinese remainder theorem, why textbook RSA is malleable, and OAEP padding, checked against OpenSSL.',
      ['cryptography', 'numeric']),
     ('shamir-secret-sharing', 'Shamir Secret Sharing',
-     'Split a secret into $n$ shares so that any $k$ rebuild it and $k - 1$ reveal nothing at all: points on a random polynomial over a finite field, recombined by Lagrange interpolation, for numbers and byte strings.',
+     'The code of a safe is where a line starts, and three people know one other point each. Any two of them can draw the line and open the safe, and one alone knows nothing at all.',
      ['cryptography', 'numeric']),
     ('x25519', 'X25519: Elliptic-Curve Diffie-Hellman',
      'Diffie-Hellman on Curve25519, the key exchange in TLS 1.3, SSH and Signal: points of $y^2 = x^3 + 486662 x^2 + x$ modulo $2^{255} - 19$, the Montgomery ladder, clamping, checked against the RFC 7748 vectors.',
