@@ -363,7 +363,7 @@ POSTS = [
      'Largest all-ones rectangle, largest square and the number of all-ones rectangles in a 0/1 grid, in linear time: a histogram per row and a monotonic stack.',
      ['dynamic programming', 'data structures']),
     ('binary-exponentiation', 'Binary Exponentiation',
-     '$x^n$ in $O(\\log n)$ multiplications by squaring along the bits of $n$, for numbers modulo $m$, matrices and any associative product; Fibonacci and walk counting by matrix powers.',
+     "Multiply thirteen threes with five multiplications: join them in pairs, and again, and again. The same trick takes powers with hundreds of digits for cryptography, and finds the Fibonacci number at place $10^{18}$.",
      ['numeric', 'dynamic programming']),
     ('poisson-disk', 'Poisson Disk Sampling',
      "Random points no two closer than $r$, packed until almost no room is left, in $O(n)$ by Bridson's algorithm: grow from active points and check a small grid.",

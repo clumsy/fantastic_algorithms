@@ -322,7 +322,7 @@ def bp_profile():
 
 CUES = {
 "binary-exponentiation": [
-    ("intuition", bexp(), "$x^{13}$: square to $x^2, x^4, x^8$, and multiply in the powers whose bit of $13 = 1101_2$ is set, three multiplications."),
+    ("intuition", bexp(), "$13 = 8 + 4 + 1$, so $x^{13} = x^8 \\cdot x^4 \\cdot x$. The bits of $13$ say which squares you need."),
 ],
 "poisson-disk": [
     ("growing-from-active-points", pd_annulus(), "Candidates around the active point land in the ring from $r$ to $2r$; one too close to an existing point (red) is rejected."),

@@ -21,6 +21,12 @@ module.exports = (C, { R }) => {
     ok(C.fibonacci(10n ** 18n, 1000000007n) === 209783453n, 'F(10^18) mod 1e9+7');
     ok(C.power(2n, 10n ** 18n, (x, y) => x * y % 1000n, 1n).muls === 82 && C.power(5n, 13, (x, y) => x * y, 1n).muls === 5, '82 multiplications for 10^18, 5 for 13');
     ok(C.power(7n, 0, (x, y) => x * y, 1n).value === 1n, 'x^0');
+    // the post's tables: 3^13, the same modulo 7, 3^1000 in 14 multiplications, and the rules for 1, 2, 4 and 8 Fibonacci steps
+    const rows = (mul, one) => { const t = []; const r = C.power(3n, 13, mul, one, s => t.push(s.bit + ' ' + s.base + ' ' + s.result)); return t.join(', ') + ' in ' + r.muls; };
+    ok(rows((x, y) => x * y, 1n) === '1 3 3, 0 9 3, 1 81 243, 1 6561 1594323 in 5' && rows((x, y) => x * y % 7n, 1n) === '1 3 3, 0 2 3, 1 4 5, 1 2 3 in 5', '3^13');
+    const k = C.power(3n, 1000, (x, y) => x * y, 1n); ok(k.muls === 14 && String(k.value).length === 478, '3^1000');
+    ok([1, 2, 4, 8].map(n => C.matPow([[1n, 1n], [1n, 0n]], n).flat().join(' ')).join(', ') === '1 1 1 0, 2 1 1 1, 5 3 3 2, 34 21 21 13', 'Fibonacci rules');
+    ok(C.power(1n, 16, (x, y) => x * y, 1n).muls === 4 && C.power(1n, 15, (x, y) => x * y, 1n).muls === 6 && 2 * (String((10n ** 300n - 1n).toString(2)).length - 1) < 2000, 'multiplications for 15, 16 and 300 digits');
     // walks against the step-by-step DP
     for (let t = 0; t < 200; t++) {
         const n = 1 + R(6), adj = Array.from({ length: n }, () => Array.from({ length: n }, () => +(R(3) === 0)));

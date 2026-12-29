@@ -955,13 +955,13 @@ RECALL = {
     ("A popped bar has height $5$ and could be $3$ wide. What is the largest square under it?",
      "$3 \\times 3$. The shorter of the two sides decides."),
 ]),
-"binary-exponentiation": ("Square at every step, and multiply where the exponent has a $1$.", [
+"binary-exponentiation": ("Halve the exponent and square the number. Whenever the exponent is odd, multiply it into the result.", [
     ("How many multiplications does $x^{16}$ take, and how many $x^{15}$?",
-     "Four and six. $16$ is a single one bit after four squarings. $15 = 1111_2$ takes three squarings, and three more multiplications to put the four powers together."),
-    ("What is $3^{13}$ modulo $7$?",
-     "$3$. Squaring gives $3, 2, 4, 2$ for the exponents $1, 2, 4, 8$. $13 = 8 + 4 + 1$, so the answer is $2 \\cdot 4 \\cdot 3 = 24$, which is $3$ modulo $7$."),
-    ("Matrix products can't be swapped. Why does the method still work for matrices?",
-     "All the factors are powers of the same matrix, so only the brackets change, never the order. That is allowed for anything associative."),
+     "Four and six. $16$ is halved to $1$ without anything left over, so there are only four squares. $15$ is odd every time, so three more multiplications come on top of three squares."),
+    ("What does $3^{13}$ leave when divided by $7$?",
+     "$3$. The squares leave $3, 2, 4, 2$, and $13$ is halved to $6$, $3$ and $1$. Three of these are odd, so you need $3 \\cdot 4 \\cdot 2 = 24$, which leaves $3$."),
+    ("The order matters when you multiply matrices. Why does the method work for them all the same?",
+     "All of them are the same matrix. Joining them in pairs only moves the brackets, and the order stays."),
 ]),
 "poisson-disk": ("Grow from the points you have, keep your distance, and give up on a point when there is no room left.", [
     ("Why are new points tried between $r$ and $2r$ from an existing one?",
