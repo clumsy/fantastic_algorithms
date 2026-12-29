@@ -1499,13 +1499,13 @@ RECALL = {
     ("You use the same key and nonce for two messages. What goes wrong?",
      "Both are hidden by the same noise. XOR the two ciphertexts and the noise is gone. What is left is the two messages mixed together, and that is often enough to read them."),
 ]),
-"binary-search": ("Left of $lo$ it's always no, from $hi$ on it's always yes. Halve what is unknown until the two meet.", [
+"binary-search": ("Before $lo$ it is always no, from $hi$ on always yes. Test the middle until the two meet.", [
     ("The list becomes a thousand times longer. How many more tests do you need?",
-     "Ten, since $2^{10} = 1{,}024$. A million items take $20$ tests, a thousand million $30$."),
-    ("When $p(mid)$ is true, why is it $hi = mid$ and not $hi = mid - 1$?",
-     "$mid$ itself may be the first yes. The rule for $hi$ is that everything from there on is yes, and $mid$ fits it. When $p(mid)$ is false, $mid$ is surely not the answer, so $lo = mid + 1$."),
-    ("Does binary search need a sorted array?",
-     "It needs a question that switches once from no to yes. A sorted array gives you one, and so does \"is this truck large enough?\"."),
+     "Ten, since $2^{10} = 1{,}024$. A million places take $20$ tests, and a thousand million $30$."),
+    ("When the answer in the middle is yes, $hi$ moves to $mid$. When it is no, $lo$ moves to $mid + 1$. Why the difference?",
+     "$mid$ itself may be the first yes, so it must not get lost. If it is a no, it surely isn't, and you can go past it. Without the $+ 1$ the loop never ends when one place is left."),
+    ("Does binary search need a sorted list?",
+     "It needs a question that switches once from no to yes. A sorted list gives you one, and so does \"is this truck large enough?\"."),
 ]),
 "bfs-dfs": ("A queue spreads out like a ripple, a stack follows one path to the end. Everything else is the same.", [
     ("Why doesn't depth-first search find shortest paths?",

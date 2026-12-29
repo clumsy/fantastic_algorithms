@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -187,31 +187,52 @@ def cc_nonce():
 
 
 # ---------------------------------------------------------------- binary search
-def bs_pred():
-    a = [2, 3, 5, 7, 11, 13, 17, 19]
-    p = [v >= 10 for v in a]
-    w = 24; x0 = rowx(8, w)
-    out = [boxes(x0, 10, [str(v) for v in a], w=w, hi={i: (B if p[i] else Gy) for i in range(8)}),
-           boxes(x0, 36, ["F" if not v else "T" for v in p], w=w, size=12, hi={4: Rd})]
-    out.append(arrow(x0 + 4.5 * w, 76, x0 + 4.5 * w, 60, Rd)); out.append(lab(x0 + 4.5 * w, 90, "first ≥ 10", Rd))
-    return pic(*out, h=94)
+def bs_versions():
+    # twelve versions: 0 to 4 work, 5 to 11 crash
+    w = 17; x0 = rowx(12, w)
+    out = [boxes(x0, 12, [str(i) for i in range(12)], w=w, h=22, size=12, hi={i: B if i < 5 else Rd for i in range(12)})]
+    out += [lab(x0 + 2.5 * w, 54, "work", B), lab(x0 + 8.5 * w, 54, "crash", Rd)]
+    return pic(*out, h=60)
+
+
+def bs_borders():
+    # after the tests of 6 and 3: lo = 4, hi = 6, and 4 and 5 are open
+    w = 17; x0 = rowx(12, w); lo, hi = 0, 12
+    for mid in (6, 3):
+        assert mid == lo + (hi - lo) // 2
+        if mid >= 5: hi = mid
+        else: lo = mid + 1
+    assert (lo, hi) == (4, 6)
+    out = [boxes(x0, 10, [str(i) for i in range(12)], w=w, h=22, size=12, hi={i: B if i < lo else Rd for i in range(12) if i < lo or i >= hi})]
+    out += [arrow(x0 + lo * w, 50, x0 + lo * w, 35, B), arrow(x0 + hi * w, 50, x0 + hi * w, 35, Rd)]
+    out += [lab(x0 + lo * w + 4, 64, Plain("lo = 4"), B, anchor="end"), lab(x0 + hi * w - 4, 64, Plain("hi = 6"), Rd, anchor="start")]
+    return pic(*out, h=70)
 
 
 def bs_bounds():
-    a = [1, 2, 2, 2, 5, 8]
-    w = 28; x0 = rowx(6, w)
-    out = [boxes(x0, 24, [str(v) for v in a], w=w, hi={1: B, 2: B, 3: B}, sub=[str(i) for i in range(6)])]
-    out.append(arrow(x0 + 1 * w, 6, x0 + 1 * w, 22, G)); out.append(lab(x0 + w - 4, 10, "lower 1", G, anchor="end"))
-    out.append(arrow(x0 + 4 * w, 6, x0 + 4 * w, 22, Rd)); out.append(lab(x0 + 4 * w + 4, 10, "upper 4", Rd, anchor="start"))
-    return pic(*out, h=68)
+    # the places 4 to 8 of the post's list: 7 begins at 5 and is over at 8
+    a = [1, 2, 4, 4, 6, 7, 7, 7, 9, 11, 12, 15]
+    lower, upper = sum(v < 7 for v in a), sum(v <= 7 for v in a); assert (lower, upper) == (5, 8)
+    w = 30; x0 = rowx(5, w)
+    out = [boxes(x0, 26, [str(v) for v in a[4:9]], w=w, hi={1: B, 2: B, 3: B}, sub=[str(i) for i in range(4, 9)])]
+    out += [arrow(x0 + 1.5 * w, 8, x0 + 1.5 * w, 24, B), lab(x0 + 1.5 * w - 6, 14, "lower 5", B, anchor="end")]
+    out += [arrow(x0 + 4.5 * w, 8, x0 + 4.5 * w, 24, Rd), lab(x0 + 4.5 * w - 6, 14, "upper 8", Rd, anchor="end")]
+    return pic(*out, h=70)
 
 
 def bs_answer():
-    caps = list(range(8, 16)); ok = [c >= 11 for c in caps]
-    w = 24; x0 = rowx(8, w)
-    out = [lab(110, 12, "capacity c"), boxes(x0, 18, [str(c) for c in caps], w=w, hi={i: (B if ok[i] else Gy) for i in range(8)}),
-           boxes(x0, 44, ["✗" if not v else "✓" for v in ok], w=w, size=12, hi={3: Rd})]
-    out.append(lab(110, 88, "within d days?", Gy))
+    w8 = [3, 2, 2, 4, 1, 4, 7, 2, 5, 1]
+    def days(c):
+        d, load = 1, 0
+        for w in w8:
+            if load + w > c: d += 1; load = 0
+            load += w
+        return d
+    caps = list(range(8, 16)); w = 24; x0 = rowx(8, w)
+    assert [days(c) <= 3 for c in caps] == [c >= 12 for c in caps]
+    out = [lab(110, 12, "truck size"), boxes(x0, 18, [str(c) for c in caps], w=w, hi={i: (Rd if c >= 12 else B) for i, c in enumerate(caps)}),
+           boxes(x0, 44, [str(days(c)) for c in caps], w=w, size=12)]
+    out.append(lab(110, 88, "days it takes", Gy))
     return pic(*out, h=94)
 
 
@@ -496,9 +517,10 @@ CUES = {
     ("quarter-rounds", cc_nonce(), "The same nonce twice: XORing the ciphertexts cancels the keystream and leaves $p_1 \\oplus p_2$.", "A nonce must never be used twice"),
 ],
 "binary-search": [
-    ("intuition", bs_pred(), "$a_i \\ge 10$ is false then true; binary search finds where it flips, at $11$, in $\\log_2 8 = 3$ tests."),
-    ("lower-and-upper-bounds", bs_bounds(), "For $x = 2$ in $1, 2, 2, 2, 5, 8$: lower bound $1$, the first $2$; upper bound $4$, just past the last.", "the loop is lower bound"),
-    ("searching-on-the-answer", bs_answer(), "Can capacity $c$ ship everything in $d$ days? No up to $10$, yes from $11$: search $c$ itself.", "The predicate need not come from an array"),
+    ("intuition", bs_versions(), "Versions $0$ to $4$ work, and from $5$ on they crash. Binary search finds the $5$."),
+    ("two-borders", bs_borders(), "After the tests of $6$ and $3$. Blue works, red crashes, and $4$ and $5$ are open.", "nothing is known, so"),
+    ("lower-and-upper-bounds", bs_bounds(), "The places $4$ to $8$ of the list. The first $7$ is at place $5$, and at $8$ they are over.", "Ask another question"),
+    ("searching-on-the-answer", bs_answer(), "Up to $11$ the truck needs four days or more. From $12$ on three days are enough.", "A larger truck never does worse"),
 ],
 "bfs-dfs": [
     ("intuition", bd_orders(), "Visit order from $a$: breadth-first (blue) finishes each ring first; depth-first (red) goes down $b, d$, then $e, f$, then back to $c$."),

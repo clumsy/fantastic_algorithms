@@ -567,7 +567,7 @@ POSTS = [
      'The stream cipher of TLS 1.3 and WireGuard: a $4 \\times 4$ matrix of key, counter and nonce words stirred by 20 rounds of add, rotate and XOR, checked against the RFC 8439 vectors; and why a nonce must never repeat.',
      ['cryptography']),
     ('binary-search', 'Binary Search on a Predicate',
-     'Find where a yes-or-no condition switches from no to yes in $\\log n$ tests: one half-open invariant gives lower and upper bounds, searching on the answer, and bisection, without the classic off-by-one and overflow bugs.',
+     "Which version brought the bug in? Test the middle one, and half of the versions are out. The same loop finds a number in a sorted list, counts its copies and tells how large a truck must be, and it needs only $20$ tests for a million.",
      ['sorting and searching']),
     ('bfs-dfs', 'Breadth-First and Depth-First Search',
      'The two ways to visit every vertex of a graph in $O(V + E)$: a queue gives shortest paths in edges and layers by distance, a stack gives discovery and finish times, edge types, cycles and topological order, without recursion.',
