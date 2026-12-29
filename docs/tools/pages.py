@@ -25,7 +25,7 @@ import sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 PAGES = os.path.join(TOOLS, "pages")
-HELPERS = {"mkpage.py", "graphdemo.py"}
+HELPERS = {"mkpage.py", "graphdemo.py", "breakit.py"}
 
 scripts = sorted(f for f in os.listdir(PAGES) if f.endswith(".py") and f not in HELPERS)
 wanted = sys.argv[1:]

@@ -1,6 +1,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 from graphdemo import GRAPH_JS
+from breakit import break_it
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>Knot fuses together into a net, each as long as the road it stands for,
@@ -49,8 +50,8 @@ restriction. With a negative edge, a vertex can be settled before a
 cheaper route to it through a farther vertex is found. With edges
 $s \to a$ of weight $2$, $s \to b$ of weight $3$ and $b \to a$ of weight $-2$,
 $a$ is settled at $2$ although $s, b, a$ costs $1$.</p>
-<p>The demo's code refuses
-negative weights. Bellman-Ford handles them in $O(VE)$, and Johnson's
+<p>In the demo you can
+watch this happen. Bellman-Ford handles them in $O(VE)$, and Johnson's
 algorithm reweights the edges so that Dijkstra's algorithm can run
 afterwards, as <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>
 does with its potentials.</p>
@@ -117,35 +118,48 @@ well under a second in Node.</p>
 and step through the search. The red vertex has just been settled, blue
 ones have a tentative distance, red edges are the current tree, and the
 target's path is drawn in blue at the end.</p>
+<p>Then <em>break it</em>: take the entry that has waited longest, and not the
+closest. Which vertex will be settled too early? Make a guess before you
+step through it.</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
 let djG = null, djTr = [], djK = 0;
+const djOff = (a, b) => Math.abs(a - b) > 1e-9;       // sums of decimals may differ in the last digit
 function djRun() {
     const { names, E } = gdParse(document.getElementById('djedges').value, true), dir = document.getElementById('djdir').checked, out = document.getElementById('djout');
     if (!names.length) { out.textContent = 'Enter some edges.'; return; }
     if (E.some(e => !isFinite(e[2]))) { out.textContent = 'Weights must be numbers.'; return; }
-    if (E.some(e => e[2] < 0)) { out.textContent = 'Dijkstra\'s algorithm needs non-negative weights; a negative edge can make it settle a vertex too early.'; return; }
     const s = Math.max(0, names.indexOf(document.getElementById('djs').value.trim())), t = names.indexOf(document.getElementById('djt').value.trim());
-    djG = { names, E, dir, s, t, adj: weightedAdj(names.length, E, dir) };
-    djTr = []; dijkstra(names.length, djG.adj, s, djTr); djK = 0; djDraw();
+    const adj = weightedAdj(names.length, E, dir), negative = E.some(e => e[2] < 0), oldest = document.getElementById('djbreak').checked;
+    djG = { names, E, dir, s, t, truth: negative || oldest ? trueDistances(names.length, adj, s) : null };
+    djTr = []; djK = 0;
+    if (negative && !djG.truth) { out.textContent = dir ? 'There is a cycle with a negative sum. You could go round for ever, so there is no shortest path.' : 'Without directions, a negative edge can be used back and forth for ever, so there is no shortest path. Tick "directed".'; return; }
+    if (djG.truth) dijkstraBroken(names.length, adj, s, oldest, djTr); else dijkstra(names.length, adj, s, djTr);
+    djDraw();
 }
 function djStep(d) { if (!djTr.length) return; djK = Math.max(0, Math.min(djTr.length - 1, djK + d)); djDraw(); }
 function djEnd() { if (!djTr.length) return; djK = djTr.length - 1; djDraw(); }
 function djDraw() {
-    const { names, E, dir, s, t } = djG, st = djTr[djK], nm = v => escapeHtml(names[v]), last = djK === djTr.length - 1;
+    const { names, E, dir, s, t, truth } = djG, st = djTr[djK], nm = v => escapeHtml(names[v]), last = djK === djTr.length - 1;
     const settled = new Set(djTr.slice(0, djK + 1).map(x => x.u));
-    const edgeOf = (p, v) => E.findIndex(([a, b, w]) => ((a === p && b === v) || (!dir && a === v && b === p)) && st.dist[p] + w === st.dist[v]);
+    const joins = ([a, b], p, v) => (a === p && b === v) || (!dir && a === v && b === p);
+    const edgeOf = (p, v) => { const k = E.findIndex(e => joins(e, p, v) && st.dist[p] + e[2] === st.dist[v]); return k < 0 ? E.findIndex(e => joins(e, p, v)) : k; };
+    const route = parent => pathTo(parent, s, t).map(nm).join(dir ? ' → ' : ' – ');
     const tree = new Set(), path = new Set();
     st.parent.forEach((p, v) => { if (p >= 0) tree.add(edgeOf(p, v)); });
-    if (last && t >= 0 && st.dist[t] < Infinity) { const p = pathTo(st.parent, s, t); for (let i = 1; i < p.length; i++) path.add(edgeOf(p[i - 1], p[i])); }
+    if (last && t >= 0 && st.dist[t] < Infinity && !(truth && djOff(truth.dist[t], st.dist[t]))) { const p = pathTo(st.parent, s, t); for (let i = 1; i < p.length; i++) path.add(edgeOf(p[i - 1], p[i])); }
     const html = gdDraw(names.map((x, v) => st.dist[v] < Infinity ? x + ' ' + st.dist[v] : x), E, { directed: dir,
         edgeColor: i => path.has(i) ? 'blue' : tree.has(i) ? 'red' : 'gray', edgeLabel: i => E[i][2],
         nodeStroke: v => v === st.u ? 'red' : !settled.has(v) && st.dist[v] < Infinity ? 'blue' : 'black', nodeFill: v => settled.has(v) ? '#dddddd' : 'white' });
-    let msg = 'Step ' + (djK + 1) + ' of ' + djTr.length + ': settle <b>' + nm(st.u) + '</b> at distance ' + st.d + (st.relaxed.length ? '; lowered ' + st.relaxed.map(v => nm(v) + ' to ' + st.dist[v]).join(', ') : '; nothing to lower') + '.';
+    let msg = 'Step ' + (djK + 1) + ' of ' + djTr.length + ': settle <b>' + nm(st.u) + '</b> at distance ' + st.d + (truth && djOff(truth.dist[st.u], st.d) ? ', <b>too early</b>: there is a way of ' + truth.dist[st.u] : '') + (st.relaxed.length ? '; lowered ' + st.relaxed.map(v => nm(v) + ' to ' + st.dist[v]).join(', ') : '; nothing to lower') + '.';
     if (last) {
         msg += '<br/>Settled in order: ' + djTr.map(x => nm(x.u)).join(' ') + '.';
-        if (t >= 0) msg += ' ' + (st.dist[t] < Infinity ? 'Shortest path to ' + nm(t) + ': ' + pathTo(st.parent, s, t).map(nm).join(dir ? ' → ' : ' – ') + ', length <b>' + st.dist[t] + '</b>.' : nm(t) + ' is unreachable.');
+        const early = truth && djTr.find(x => djOff(truth.dist[x.u], x.d));
+        if (early) msg += ' <b>' + nm(early.u) + '</b> was the first to be settled too early, at ' + early.d + ' and not at ' + truth.dist[early.u] + '.';
+        else if (truth) msg += ' No harm this time: every vertex was settled at the right distance.';
+        if (t >= 0 && truth && djOff(truth.dist[t], st.dist[t])) msg += ' So ' + nm(t) + ' gets <b>' + st.dist[t] + '</b>, which is <b>wrong</b>. The shortest path is ' + route(truth.parent) + ', length <b>' + truth.dist[t] + '</b>.';
+        else if (t >= 0) msg += ' ' + (st.dist[t] < Infinity ? 'Shortest path to ' + nm(t) + ': ' + route(truth ? truth.parent : st.parent) + ', length <b>' + st.dist[t] + '</b>.' : nm(t) + ' is unreachable.');
     }
     document.getElementById('djout').innerHTML = html + '<p>' + msg + '</p>';
 }
@@ -161,9 +175,10 @@ demo_html = r'''
   <button onClick="djStep(-1)">&larr;</button>
   <button onClick="djStep(1)">&rarr;</button>
   <button onClick="djEnd()">End</button>
-  <button onClick="djExample('s a 2, s b 3, b a -2', true, 's', 'a')">A negative edge</button>
+  <button onClick="djExample('s a 2, s b 3, b a -2, a t 1', true, 's', 't')">A negative edge</button>
+  BREAK_IT
   <div id="djout"></div>
-</div>'''
+</div>'''.replace('BREAK_IT', break_it('djbreak', 'djRun()', '(d, u) <- pop H', '(d, u) <- the oldest in H'))
 further = [
  '<li><a rel="external" href="https://doi.org/10.1007/BF01386390">A Note on Two Problems in Connexion with Graphs</a> - Dijkstra (1959), shortest paths and minimum spanning trees in three pages.</li>',
  '<li><a rel="external" href="https://doi.org/10.1145/1787234.1787249">An Interview with Edsger W. Dijkstra</a> - Frana and Misa (2010), Communications of the ACM, where he tells how he designed it.</li>',

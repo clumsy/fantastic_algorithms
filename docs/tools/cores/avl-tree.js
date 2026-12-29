@@ -18,6 +18,7 @@ function rotateLeft(t, stats) {
 }
 function avlBalance(t, stats) {                  // t's subtrees are AVL trees whose heights differ by at most 2
     avlFix(t);
+    if (stats && stats.broken) return t;         // for the demo: without rotations it is a plain search tree
     const b = avlH(t.left) - avlH(t.right);
     if (b > 1) {                                  // left-heavy; a left-right shape needs a rotation of the child first
         if (avlH(t.left.left) < avlH(t.left.right)) t.left = rotateLeft(t.left, stats);

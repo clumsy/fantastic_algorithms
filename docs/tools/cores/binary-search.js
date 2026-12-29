@@ -13,6 +13,17 @@ function partitionPoint(lo, hi, pred, steps) {   // first i in [lo, hi) with pre
     }
     return lo;
 }
+// the same loop broken, for the demo: with lo = mid in place of lo = mid + 1, a range of one element that is false never gets
+// shorter, and the loop runs for ever. Here it is stopped when the same range has come up three times; the result is null then
+function partitionPointBroken(lo, hi, pred, steps) {
+    let same = 1;
+    while (lo < hi) {
+        const mid = lo + Math.floor((hi - lo) / 2), p = pred(mid);
+        steps.push({ lo, hi, mid, p });
+        if (p) hi = mid; else { if (lo === mid && ++same > 3) return null; lo = mid; }
+    }
+    return lo;
+}
 const lowerBound = (a, x, steps) => partitionPoint(0, a.length, i => a[i] >= x, steps);   // first a[i] >= x
 const upperBound = (a, x, steps) => partitionPoint(0, a.length, i => a[i] > x, steps);    // first a[i] > x
 const countEqual = (a, x) => upperBound(a, x) - lowerBound(a, x);

@@ -1,6 +1,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 from graphdemo import GRAPH_JS
+from breakit import break_it
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>At the back of a road atlas is a table with the distance between any two
@@ -84,26 +85,42 @@ seconds.</p>
 <h3 id="demo">Demo</h3>
 <p>Below you can edit a weighted directed graph, see the table of all
 distances, and click a cell to draw its path.</p>
+<p>Then <em>break it</em>: put the stop into the innermost loop. The three lines
+are the same, only in another order. Will all of the table be wrong, or some of
+it, or nothing?</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
-let fwG = null, fwR = null, fwSel = null;
+let fwG = null, fwR = null, fwTrue = null, fwSel = null;
+const fwWrong = (i, j) => fwR !== fwTrue && fwR.D[i][j] - fwTrue.D[i][j] > 1e-9;      // sums of decimals may differ in the last digit
 function fwRun() {
     const { names, E } = gdParse(document.getElementById('fwedges').value, true), out = document.getElementById('fwout');
     if (!names.length || E.some(e => !isFinite(e[2]))) { out.textContent = 'Edges as "from to weight", separated by commas.'; return; }
-    fwG = { names, E }; fwR = floydWarshall(names.length, E); fwSel = null; fwDraw();
+    fwG = { names, E }; fwR = fwTrue = floydWarshall(names.length, E); fwSel = null;
+    if (document.getElementById('fwbreak').checked && !fwTrue.negative) fwR = floydWarshallBroken(names.length, E);
+    fwDraw();
+}
+function fwBreak() {                             // keep the chosen pair, but once broken go to the first wrong one
+    const sel = fwSel; fwRun();
+    if (!fwG) return;
+    const all = fwG.names.flatMap((_, i) => fwG.names.map((_, j) => [i, j]));
+    fwSel = all.find(([i, j]) => fwWrong(i, j)) || sel; fwDraw();
 }
 function fwPick(i, j) { fwSel = [i, j]; fwDraw(); }
 function fwDraw() {
-    const { names, E } = fwG, n = names.length, M = withMinusInfinity(n, E), nm = v => escapeHtml(names[v]);
+    const { names, E } = fwG, n = names.length, M = withMinusInfinity(n, E), nm = v => escapeHtml(names[v]), show = v => (v === Infinity ? '∞' : v === -Infinity ? '−∞' : v);
     let path = null; if (fwSel && !fwR.negative) path = fwPath(fwR.next, fwSel[0], fwSel[1]);
     const on = new Set(); if (path) for (let k = 1; k < path.length; k++) on.add(E.findIndex(([u, v, w]) => u === path[k - 1] && v === path[k] && w === Math.min(...E.filter(e => e[0] === u && e[1] === v).map(e => e[2]))));
     let tbl = '<table style="border-collapse: collapse; font-size: 0.85em;"><tr><td></td>' + names.map(x => '<td style="padding: 0 0.5em; color: gray;">' + escapeHtml(x) + '</td>').join('') + '</tr>';
-    for (let i = 0; i < n; i++) tbl += '<tr><td style="color: gray; padding-right: 0.5em;">' + nm(i) + '</td>' + M[i].map((v, j) => '<td onclick="fwPick(' + i + ',' + j + ')" style="cursor: pointer; text-align: center; padding: 0 0.5em;' + (fwSel && fwSel[0] === i && fwSel[1] === j ? ' outline: 2px solid var(--link);' : '') + (v === -Infinity ? ' color: red;' : '') + '">' + (v === Infinity ? '∞' : v === -Infinity ? '−∞' : v) + '</td>').join('') + '</tr>';
+    for (let i = 0; i < n; i++) tbl += '<tr><td style="color: gray; padding-right: 0.5em;">' + nm(i) + '</td>' + M[i].map((v, j) => '<td onclick="fwPick(' + i + ',' + j + ')" style="cursor: pointer; text-align: center; padding: 0 0.5em;' + (fwSel && fwSel[0] === i && fwSel[1] === j ? ' outline: 2px solid var(--link);' : '') + (v === -Infinity ? ' color: red;' : '') + '">' + (fwWrong(i, j) ? '<s>' + show(fwR.D[i][j]) + '</s> <b>' + show(v) + '</b>' : show(v)) + '</td>').join('') + '</tr>';
     tbl += '</table>';
-    const msg = fwR.negative ? 'Negative cycle: the red entries have no shortest path. ' : '';
+    const broken = document.getElementById('fwbreak').checked, wrong = M.flatMap((r, i) => r.filter((_, j) => fwWrong(i, j))).length;
+    const msg = fwTrue.negative ? 'Negative cycle: the red entries have no shortest path. ' + (broken ? 'There is nothing to compare then, so this is the right table. ' : '') :
+        !broken ? '' : wrong ? '<b>' + wrong + ' of ' + n * n + ' entries ' + (wrong === 1 ? 'is' : 'are') + ' wrong</b>: struck out, with the right number beside ' + (wrong === 1 ? 'it' : 'them') + '. ' : 'No harm this time: every entry is right. ';
     document.getElementById('fwout').innerHTML = gdDraw(names, E, { directed: true, edgeLabel: i => E[i][2], edgeColor: i => on.has(i) ? 'red' : 'gray' }) + tbl +
-        '<p>' + msg + (fwSel ? (path ? 'Shortest path ' + nm(fwSel[0]) + ' → ' + nm(fwSel[1]) + ': ' + path.map(nm).join(' → ') + ', length ' + fwR.D[fwSel[0]][fwSel[1]] + '.' : fwR.negative ? '' : nm(fwSel[1]) + ' cannot be reached from ' + nm(fwSel[0]) + '.') : 'Click a cell for its path.') + '</p>';
+        '<p>' + msg + (fwSel && fwWrong(fwSel[0], fwSel[1]) ? 'For ' + nm(fwSel[0]) + ' → ' + nm(fwSel[1]) + ' it found ' + (path ? path.map(nm).join(' → ') + ', length ' + fwR.D[fwSel[0]][fwSel[1]] : 'no way at all') +
+            ', and not ' + fwPath(fwTrue.next, fwSel[0], fwSel[1]).map(nm).join(' → ') + ', length ' + fwTrue.D[fwSel[0]][fwSel[1]] + '. This pair was finished before the parts of that way were known.' :
+        fwSel ? (path ? 'Shortest path ' + nm(fwSel[0]) + ' → ' + nm(fwSel[1]) + ': ' + path.map(nm).join(' → ') + ', length ' + fwR.D[fwSel[0]][fwSel[1]] + '.' : fwR.negative ? '' : nm(fwSel[1]) + ' cannot be reached from ' + nm(fwSel[0]) + '.') : 'Click a cell for its path.') + '</p>';
 }
 '''
 demo_html = r'''
@@ -111,8 +128,9 @@ demo_html = r'''
   <textarea id="fwedges" rows="3" cols="60">a b 3, a d 7, b a 8, b c 2, c a 5, c d 1, d a 2</textarea><br/>
   <button onClick="fwRun()">All pairs</button>
   <button onClick="document.getElementById('fwedges').value='a b 4, b c -2, c d -1, d b 2, a e 1, e d 3';fwRun()">With a negative cycle</button>
+  BREAK_IT
   <div id="fwout"></div>
-</div>'''
+</div>'''.replace('BREAK_IT', break_it('fwbreak', 'fwBreak()', 'for k, for i, for j', 'for i, for j, for k'))
 further = [
  '<li><a rel="external" href="https://doi.org/10.1145/367766.368168">Algorithm 97: Shortest Path</a> - Floyd (1962).</li>',
  '<li><a rel="external" href="https://doi.org/10.1145/321105.321107">A Theorem on Boolean Matrices</a> - Warshall (1962), the transitive closure.</li>',

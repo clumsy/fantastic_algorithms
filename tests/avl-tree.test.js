@@ -31,6 +31,14 @@ module.exports = (C, { R }) => {
     let a = null, b = null;
     for (let i = 0; i < n; i++) { a = C.avlInsert(a, i); b = C.bstInsert(b, i); }
     ok(a.h === 14 && C.bstHeight(b) === n, 'sorted: AVL ' + a.h);
+    // without rotations, as in the demo: the same keys as a plain search tree, and the same height
+    for (let trial = 0; trial < 100; trial++) {
+        let t = null, p = null; const ref = new Set(), sorted = trial % 2;
+        for (let i = 0; i < 60; i++) { const k = sorted ? i : R(1000); t = C.avlInsert(t, k, { rotations: 0, broken: true }); p = C.bstInsert(p, k); ref.add(k); }
+        ok(t.h === C.bstHeight(p) && (!sorted || t.h === 60) && JSON.stringify(C.avlKeys(t)) === JSON.stringify([...ref].sort((x, y) => x - y)), 'broken: a plain search tree');
+        for (const k of [...ref].slice(0, 20)) { t = C.avlDelete(t, k, { rotations: 0, broken: true }); ref.delete(k); }
+        ok(JSON.stringify(C.avlKeys(t)) === JSON.stringify([...ref].sort((x, y) => x - y)), 'broken: deletions keep the order');
+    }
     let worst = 0;
     for (let trial = 0; trial < 50; trial++) {
         let t = null; const m = 1 + R(3000);

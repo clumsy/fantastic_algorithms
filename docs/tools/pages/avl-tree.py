@@ -1,5 +1,6 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
+from breakit import break_it
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>Put $10{,}000$ words into a plain search tree in alphabetical order, and
@@ -107,36 +108,43 @@ rotate_right(x) {
 <p>Below you can insert and delete keys and watch the tree rebalance. The
 small numbers are each node's balance, and the message says how many
 rotations the last operation needed.</p>
+<p>Then <em>break it</em>: do everything as before, but never rotate. What will the
+tree look like when the keys come in order? And how much is lost when they come
+in random order?</p>
 '''
 demo_js = ESC + r'''
 
-let avT = null, avMsg = '', avHot = null;
+let avT = null, avMsg = '', avHot = null, avOps = [];       // avOps: all that was done, to do it again without rotations or with them
+const avBroken = () => document.getElementById('avbreak').checked;
+const avApply = (t, [op, k], st) => op === 'ins' ? avlInsert(t, k, st) : avlDelete(t, k, st);
+function avReplay(broken, st = { rotations: 0 }) { st.broken = broken; return avOps.reduce((t, o) => avApply(t, o, st), null); }
+function avBreak() { const st = { rotations: 0 }; avT = avReplay(avBroken(), st); avMsg = avBroken() ? 'The same keys without rotations.' : 'The same keys with ' + st.rotations + ' rotation' + (st.rotations === 1 ? '' : 's') + '.'; avDraw(); }
 function avNums() { return document.getElementById('avk').value.split(/[\s,]+/).filter(Boolean).map(Number); }
 function avDo(op) {
     const ks = avNums();
     if (!ks.length || ks.some(k => !isFinite(k))) { document.getElementById('avout').textContent = 'Numbers only.'; return; }
-    const st = { rotations: 0 }, before = avlSize(avT);
+    const st = { rotations: 0, broken: avBroken() }, before = avlSize(avT);
     for (const k of ks) {
         if (op === 'ins' && avlSize(avT) >= 63) { avMsg = 'The tree is full for drawing: 63 keys.'; avDraw(); return; }
-        avT = op === 'ins' ? avlInsert(avT, k, st) : avlDelete(avT, k, st);
+        avOps.push([op, k]); avT = avApply(avT, [op, k], st);
     }
     avHot = ks[ks.length - 1];
     const changed = Math.abs(avlSize(avT) - before);
-    avMsg = (op === 'ins' ? 'Inserted ' : 'Deleted ') + changed + ' key' + (changed === 1 ? '' : 's') + ' with ' + st.rotations + ' rotation' + (st.rotations === 1 ? '' : 's') + '.';
+    avMsg = (op === 'ins' ? 'Inserted ' : 'Deleted ') + changed + ' key' + (changed === 1 ? '' : 's') + (st.broken ? ' without rotations.' : ' with ' + st.rotations + ' rotation' + (st.rotations === 1 ? '' : 's') + '.');
     avDraw();
 }
 function avPreset(kind) {
-    avT = null;
+    avT = null; avOps = [];
     const ks = kind === 'sorted' ? Array.from({ length: 15 }, (_, i) => i + 1) : (() => { const s = new Set(); while (s.size < 15) s.add(1 + Math.floor(Math.random() * 99)); return [...s]; })();
     document.getElementById('avk').value = ks.join(' '); avDo('ins');
 }
-function avClear() { avT = null; avMsg = 'Empty tree.'; avDraw(); }
+function avClear() { avT = null; avOps = []; avMsg = 'Empty tree.'; avDraw(); }
 function avDraw() {
     const nodes = [], walk = (t, d) => { if (!t) return; walk(t.left, d + 1); nodes.push([t, d]); walk(t.right, d + 1); };
     walk(avT, 0);
-    const n = nodes.length, W = 560, X = new Map(), Y = new Map();
-    nodes.forEach(([t, d], i) => { X.set(t, 20 + (i + 0.5) * (W - 40) / Math.max(1, n)); Y.set(t, 24 + d * 50); });
-    const Ht = avT ? avT.h : 0, Hpx = 24 + Ht * 50;
+    const n = nodes.length, W = 560, X = new Map(), Y = new Map(), Ht = avT ? avT.h : 0, down = Math.max(20, Math.min(50, 460 / Math.max(1, Ht)));
+    nodes.forEach(([t, d], i) => { X.set(t, 20 + (i + 0.5) * (W - 40) / Math.max(1, n)); Y.set(t, 24 + d * down); });
+    const Hpx = 24 + Ht * down;
     let svg = '<svg viewBox="0 0 ' + W + ' ' + Hpx + '" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
     for (const [t] of nodes) for (const c of [t.left, t.right]) if (c) svg += '<line x1="' + X.get(t) + '" y1="' + Y.get(t) + '" x2="' + X.get(c) + '" y2="' + Y.get(c) + '" stroke="black"/>';
     const r = n > 31 ? 9 : 13, fs = n > 31 ? 9 : 12;
@@ -146,7 +154,8 @@ function avDraw() {
         svg += '<text x="' + (X.get(t) + r + 2) + '" y="' + (Y.get(t) - r + 2) + '" font-size="9" fill="gray">' + (b > 0 ? '+' + b : b) + '</text>';
     }
     document.getElementById('avfig').innerHTML = n ? svg + '</svg>' : '';
-    document.getElementById('avout').textContent = avMsg + ' Size ' + n + ', height ' + Ht + (n ? ' (a perfect tree of ' + n + ' keys has height ' + Math.ceil(Math.log2(n + 1)) + '); median ' + avlKth(avT, (n - 1) >> 1) : '') + '.';
+    document.getElementById('avout').textContent = avMsg + ' Size ' + n + ', height ' + Ht + (n ? ' (a perfect tree of ' + n + ' keys has height ' + Math.ceil(Math.log2(n + 1)) + '); median ' + avlKth(avT, (n - 1) >> 1) : '') + '.' +
+        (n && avBroken() ? ' With rotations the height would be ' + avlH(avReplay(false)) + '.' : '');
 }
 '''
 demo_html = r'''
@@ -157,9 +166,10 @@ demo_html = r'''
   <button onClick="avPreset('sorted')">1 to 15 in order</button>
   <button onClick="avPreset('random')">15 random</button>
   <button onClick="avClear()">Clear</button>
+  BREAK_IT
   <div id="avfig"></div>
   <p id="avout"></p>
-</div>'''
+</div>'''.replace('BREAK_IT', break_it('avbreak', 'avBreak()', 'return rebalance(t)', 'return t'))
 further = [
  '<li>An Algorithm for the Organization of Information - Adelson-Velsky and Landis (1962), Doklady Akademii Nauk SSSR 146, pages 263-266; English translation in Soviet Mathematics Doklady 3, pages 1259-1263.</li>',
  '<li><a rel="external" href="https://doi.org/10.1109/SFCS.1978.3">A Dichromatic Framework for Balanced Trees</a> - Guibas and Sedgewick (1978), red-black trees.</li>',

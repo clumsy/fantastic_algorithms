@@ -53,18 +53,30 @@ function dijkstraArray(n, adj, s) {              // O(V^2): scan for the closest
     }
     return { dist, parent };
 }
-// the same loop without the weight check, to show what a negative edge does: a vertex settled too early is never
-// revisited, so its distance (and everything computed from it) can be wrong
-function dijkstraUnchecked(n, adj, s) {
-    const dist = new Array(n).fill(Infinity), done = new Uint8Array(n), h = [];
-    dist[s] = 0; heapPush(h, [0, s]);
+// the same loop broken, for the demo: it lets negative weights through, and with oldest = true it takes the entry that was
+// pushed first and not the closest one. A vertex settled too early is never revisited, so what follows from it can be wrong
+function dijkstraBroken(n, adj, s, oldest, trace) {
+    const dist = new Array(n).fill(Infinity), parent = new Array(n).fill(-1), done = new Uint8Array(n), h = [[0, s]];
+    dist[s] = 0;
     while (h.length) {
-        const [d, u] = heapPop(h);
+        const [d, u] = oldest ? h.shift() : heapPop(h);
         if (done[u]) continue;
         done[u] = 1;
-        for (const [v, w] of adj[u]) if (!done[v] && d + w < dist[v]) { dist[v] = d + w; heapPush(h, [dist[v], v]); }
+        const relaxed = [];
+        for (const [v, w] of adj[u]) if (d + w < dist[v]) { dist[v] = d + w; parent[v] = u; relaxed.push(v); if (oldest) h.push([dist[v], v]); else heapPush(h, [dist[v], v]); }
+        if (trace) trace.push({ u, d, relaxed, dist: dist.slice(), parent: parent.slice() });
     }
-    return dist;
+    return { dist, parent };
+}
+function trueDistances(n, adj, s) {              // Bellman-Ford, to compare with: null if a negative cycle can be reached
+    const dist = new Array(n).fill(Infinity), parent = new Array(n).fill(-1);
+    dist[s] = 0;
+    for (let round = 0; round < n; round++) {
+        let changed = false;
+        for (let u = 0; u < n; u++) for (const [v, w] of adj[u]) if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; parent[v] = u; changed = true; }
+        if (!changed) return { dist, parent };
+    }
+    return null;
 }
 function pathTo(parent, s, t) {                  // the shortest path s .. t from the parent pointers, or null
     if (s !== t && parent[t] < 0) return null;

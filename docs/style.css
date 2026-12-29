@@ -265,6 +265,37 @@ pre .tk-com { color: var(--muted); font-style: italic; opacity: .8; }
     cursor: pointer;
 }
 
+/* the "break it" switch (tools/pages/breakit.py): the line that matters, and, once ticked, the wrong one in its place */
+.break-it {
+    margin: 0.4em 0;
+}
+
+.break-it label {
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 0.4em;
+}
+
+.break-it code, .break-it .wrong {
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 1.5;
+}
+
+.break-it input:not(:checked) ~ .wrong {
+    display: none;
+}
+
+.break-it input:checked ~ .right {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+#demo s {                               /* a wrong result, before the right one */
+    text-decoration-thickness: 2px;
+    margin-right: 0.2em;
+}
+
 #demo textarea {
     font-family: 'Source Code Pro', Menlo, monospace;
     font-size: 0.8em;

@@ -18,6 +18,14 @@ function floydWarshall(n, E) {                   // E: [u, v, w] directed
     const negative = D.some((r, i) => r[i] < 0);
     return { D, next, negative };
 }
+// the same loops broken, for the demo: with k innermost, each pair is finished before the parts of its way are known
+function floydWarshallBroken(n, E) {
+    const D = Array.from({ length: n }, (_, i) => Float64Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+    const next = Array.from({ length: n }, (_, i) => Int32Array.from({ length: n }, (_, j) => (i === j ? j : -1)));
+    for (const [u, v, w] of E) if (w < D[u][v]) { D[u][v] = w; next[u][v] = v; }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) if (D[i][k] + D[k][j] < D[i][j]) { D[i][j] = D[i][k] + D[k][j]; next[i][j] = next[i][k]; }
+    return { D, next };
+}
 function fwPath(next, i, j) {                    // the vertices of a shortest path, or null
     if (next[i][j] < 0) return null;
     const p = [i]; let guard = 0;

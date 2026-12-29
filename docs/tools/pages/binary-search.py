@@ -1,5 +1,6 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
+from breakit import break_it
 body = r'''
 <h3 id="introduction">Introduction</h3>
 <p>Version $1$ of your program worked, version $1{,}000$ has a bug. Which
@@ -89,20 +90,24 @@ upper_bound(a, x) = partition_point(0, n, i -> a[i] > x)
 <p>Below you can enter a sorted list and a value, and step through the
 search for its lower bound, then try searching on the answer: the least
 truck capacity that ships the packages within the given number of days.</p>
+<p>Then <em>break it</em>: leave out the $+ 1$. It looks harmless, since the
+range still gets smaller at first. What happens when only one place is left?</p>
 '''
 demo_js = ESC + r'''
 
-let bsSteps = [], bsK = 0, bsA = [], bsX = 0, bsRes = 0;
+let bsSteps = [], bsK = 0, bsA = [], bsX = 0, bsRes = 0, bsBroken = false;
 function bsRun() {
     const out = document.getElementById('bsout');
     bsA = document.getElementById('bsa').value.split(/[\s,]+/).filter(Boolean).map(Number); bsX = +document.getElementById('bsx').value;
     if (bsA.some(v => !isFinite(v)) || !isFinite(bsX)) { out.textContent = 'Numbers only.'; return; }
     if (bsA.some((v, i) => i && v < bsA[i - 1])) { out.textContent = 'The list must be sorted for the condition to be monotone.'; return; }
-    bsSteps = []; bsRes = lowerBound(bsA, bsX, bsSteps); bsK = 0; bsDraw();
+    bsBroken = document.getElementById('bsbreak').checked; bsSteps = []; bsK = 0;
+    bsRes = bsBroken ? partitionPointBroken(0, bsA.length, i => bsA[i] >= bsX, bsSteps) : lowerBound(bsA, bsX, bsSteps);       // null: it never ends
+    bsDraw();
 }
 function bsStep(d) { bsK = Math.max(0, Math.min(bsSteps.length, bsK + d)); bsDraw(); }
 function bsDraw() {
-    const n = bsA.length, C = Math.min(40, 460 / Math.max(1, n)), st = bsSteps[bsK], lo = st ? st.lo : bsRes, hi = st ? st.hi : bsRes;
+    const n = bsA.length, C = Math.min(40, 460 / Math.max(1, n)), st = bsSteps[bsK], end = bsSteps[bsSteps.length - 1], hangs = bsRes === null, lo = st ? st.lo : hangs ? end.lo : bsRes, hi = st ? st.hi : hangs ? end.hi : bsRes;
     let svg = '<svg viewBox="0 0 ' + (n * C + 10) + ' 52" width="' + (n * C + 10) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
     bsA.forEach((v, i) => {
         const fill = i < lo ? 'blue' : i >= hi ? 'red' : 'none', op = fill === 'none' ? 0 : 0.18;
@@ -111,7 +116,8 @@ function bsDraw() {
         svg += '<text x="' + (5 + i * C + (C - 3) / 2) + '" y="25" text-anchor="middle" font-size="12" fill="currentColor">' + v + '</text><text x="' + (5 + i * C + (C - 3) / 2) + '" y="48" text-anchor="middle" font-size="9" fill="gray">' + i + '</text>';
     });
     document.getElementById('bsfig').innerHTML = svg + '</svg>';
-    document.getElementById('bsout').textContent = st ? 'Step ' + (bsK + 1) + ' of ' + bsSteps.length + ': range [' + st.lo + ', ' + st.hi + '), probe ' + st.mid + ': a[' + st.mid + '] = ' + bsA[st.mid] + (st.p ? ' ≥ ' : ' < ') + bsX + ', so ' + (st.p ? 'hi ← ' + st.mid : 'lo ← ' + (st.mid + 1)) + '.'
+    const again = st && bsK && bsSteps[bsK - 1].lo === st.lo && bsSteps[bsK - 1].hi === st.hi;
+    document.getElementById('bsout').textContent = hangs && !st ? 'It never ends. Only place ' + end.lo + ' is left, and ' + bsA[end.lo] + ' < ' + bsX + '. So lo ← ' + end.lo + ', where it is already, and the next step is the same again. The program hangs. With mid + 1 the answer would be ' + lowerBound(bsA, bsX) + '.' : st ? 'Step ' + (bsK + 1) + ' of ' + bsSteps.length + ': range [' + st.lo + ', ' + st.hi + '), probe ' + st.mid + ': a[' + st.mid + '] = ' + bsA[st.mid] + (st.p ? ' ≥ ' : ' < ') + bsX + ', so ' + (st.p ? 'hi ← ' + st.mid : 'lo ← ' + (bsBroken ? st.mid : st.mid + 1)) + '.' + (again ? ' The same as before.' : '')
         : 'Done after ' + bsSteps.length + ' probe' + (bsSteps.length === 1 ? '' : 's') + ': the lower bound of ' + bsX + ' is ' + bsRes + (bsRes < n && bsA[bsRes] === bsX ? ', where it is; ' + countEqual(bsA, bsX) + ' cop' + (countEqual(bsA, bsX) === 1 ? 'y' : 'ies') + ' in all.' : ', where it would be inserted.');
 }
 function bsCap() {
@@ -129,13 +135,14 @@ demo_html = r'''
   <button onClick="bsRun()">Search</button>
   <button onClick="bsStep(-1)">&larr;</button>
   <button onClick="bsStep(1)">&rarr;</button>
+  BREAK_IT
   <div id="bsfig"></div>
   <p id="bsout"></p>
   <label>package weights <input id="bsw" size="30" value="3 2 2 4 1 4 7 2 5 1"/></label>
   <label>days <input id="bsd" size="3" value="3"/></label>
   <button onClick="bsCap()">Least capacity</button>
   <p id="bscap"></p>
-</div>'''
+</div>'''.replace('BREAK_IT', break_it('bsbreak', 'bsRun()', 'else: lo <- mid + 1', 'else: lo <- mid'))
 further = [
  '<li>The Art of Computer Programming, Volume 3: Sorting and Searching - Knuth (1973; second edition 1998), section 6.2.1, with the history of binary search.</li>',
  '<li>Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken - Bloch (2006), Google Research blog, the overflow.</li>',
