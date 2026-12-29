@@ -1275,7 +1275,7 @@ RECALL = {
     ("Why is there always a walk that uses every road exactly once?",
      "Every place has as many roads in as out, and all the places are connected. That is all an Eulerian tour needs."),
 ]),
-"lucas-theorem": ("Work digit by digit in base $p$, and count the carries to see how often $p$ divides.", [
+"lucas-theorem": ("Only whole tables count, so work digit by digit. The carries tell how often the prime divides.", [
     ("Is $\\binom{6}{2}$ odd or even? Decide without computing it.",
      "Odd. $6 = 110_2$ and $2 = 010_2$, and every one in $2$ is also a one in $6$. Its value is $15$."),
     ("How many times does $2$ divide $\\binom{8}{4}$?",

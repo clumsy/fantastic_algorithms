@@ -483,7 +483,7 @@ POSTS = [
      'A cyclic sequence holding every length-n word exactly once, as the Lyndon words in order (FKM) or an Euler tour of the de Bruijn graph; and the 32-bit one that finds the lowest set bit.',
      ['combinatorics', 'strings']),
     ('lucas-theorem', "Lucas' Theorem and Binomials Modulo m",
-     "$\\binom{n}{k} \\bmod m$ for $n$ like $10^{18}$: Lucas' theorem multiplies binomials of base-$p$ digits, Kummer counts the carries, and prime powers and the Chinese remainder theorem handle any modulus.",
+     "Choose $300$ million of a billion people. The number of ways has millions of digits, but eleven small steps tell what it leaves when divided by $7$. Round tables show why, and they draw a fractal.",
      ['numeric', 'combinatorics']),
     ('partition-numbers', 'Partition Numbers by the Pentagonal Theorem',
      "The number of ways to write $n$ as a sum, order ignored, for all $n$ up to $N$ in $O(N \\sqrt N)$: Euler's pentagonal number theorem turns the coin-change DP into a recurrence of about $1.6 \\sqrt n$ terms.",

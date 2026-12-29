@@ -17,6 +17,16 @@ module.exports = (C, { R }) => {
         ok(C.binomMod(n, k, m) === exact % BigInt(m), 'any m ' + n + ' ' + k + ' ' + m);
         count++;
     }
+    // the thirteen people of the text: choices that split a table of five come in fives, whole tables are left
+    let split = 0, whole = 0;
+    for (let s = 0; s < 1 << 13; s++) {
+        if ([...s.toString(2)].filter(b => b === '1').length !== 6) continue;
+        if ([s & 31, s >> 5 & 31].every(t => t === 0 || t === 31)) whole++; else split++;
+    }
+    ok(split === 1710 && whole === 6 && C.binomModPrime(13, 6, 5) === 1n, 'tables');
+    ok(C.binomModPrime(13, 4, 5) === 0n && C.carries(13, 4, 5) === 1 && C.carries(25, 1, 5) === 2 && C.binomModPrimePower(13, 4, 5, 2) === 15n, 'four people');
+    ok(B[63][31] === 916312070471295267n && C.binomModPrime(63, 31, 5) === 2n && C.binomMod(13, 6, 10) === 6n, 'larger tables and the last digit');
+    for (let n = 0; n < 16; n++) for (let k = 0; k <= n; k++) ok(B[n][k] % 2n === B[n + 16][k] % 2n && B[n][k] % 2n === B[n + 16][k + 16] % 2n, 'the first rows twice');
     // k out of range; Pascal's triangle mod 2 is Sierpinski's: C(n, k) odd exactly when k's bits are inside n's
     ok(C.binomMod(5, 7, 10) === 0n && C.binomModPrime(5, -1, 3) === 0n, 'out of range');
     for (let n = 0; n < 128; n++) for (let k = 0; k <= n; k++) ok((C.binomModPrime(n, k, 2) === 1n) === ((k & ~n) === 0), 'Sierpinski');

@@ -3,7 +3,7 @@ import math, random
 from math import comb
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import C, L, R, P, T, W, plot, Plain, Tex
 
 
 def inner(s):
@@ -202,24 +202,41 @@ def db_lyndon():
 
 
 # ---------------------------------------------------------------- Lucas
-def lucas_tri():
-    n = 16; s = 6.2; out = []
-    for r_ in range(n):
-        for k in range(r_ + 1):
-            if comb(r_, k) % 2:
-                out.append(R(110 - r_ * s / 2 + k * s - s / 2, 4 + r_ * s, s - 0.6, s - 0.6, fill=B, stroke="none", sw=0))
-    return pic(*out, h=4 + n * s + 4)
+def lu_seats(cx, cy, r, chosen, dot=6, off=0):
+    """a round table with five seats; the chosen ones are filled"""
+    out = C(cx, cy, r, fill="none", stroke="#999999", sw=1)
+    for i in range(5):
+        a = 2 * math.pi * (i + off) / 5
+        out += C(cx + r * math.sin(a), cy - r * math.cos(a), dot, fill=B if i in chosen else "white", stroke=B if i in chosen else "#999999", sw=1.2)
+    return out
 
 
-def lucas_kummer():
-    w = 22; x0 = 64
-    out = [lab(x0 - 6, 21, "k = 3", anchor="end"), boxes(x0, 6, list("011"), w=w, h=22, size=12),
-           lab(x0 - 6, 47, "n−k = 3", anchor="end"), boxes(x0, 32, list("011"), w=w, h=22, size=12),
-           lab(x0 - 6, 81, "n = 6", anchor="end"), boxes(x0, 66, list("110"), w=w, h=22, size=12)]
-    out.append(L(x0, 60, x0 + 3 * w, 60, color=Gy, w=1))
-    out.append(lab(x0 + 3 * w + 8, 50, "2 carries", Rd, anchor="start"))
-    out.append(lab(x0 + 3 * w + 8, 68, Tex(r"$4 \mid C(6, 3)$"), Rd, anchor="start"))
-    return pic(*out, h=94)
+def lu_tables():
+    # 13 people: two tables of five and three chairs; one whole table and one chair are chosen
+    out = [lu_seats(44, 42, 26, range(5)), lu_seats(118, 42, 26, ())]
+    for i in range(3):
+        out.append(C(172 + i * 18, 42, 6, fill=B if i == 0 else "white", stroke=B if i == 0 else "#999999", sw=1.2))
+    out += [lab(44, 92, "1 of 2 tables", B, anchor="middle"), lab(180, 92, "1 of 3 chairs", B)]
+    return pic(*out, h=98)
+
+
+def lu_turns():
+    # two of five seats, turned by one seat at a time: five different choices
+    out = [lu_seats(24 + i * 43, 30, 14, {i % 5, (i + 1) % 5}, dot=4.4) for i in range(5)]
+    assert len({frozenset({i % 5, (i + 1) % 5}) for i in range(5)}) == 5
+    out.append(lab(110, 70, "one group of 5", B))
+    return pic(*out, h=76)
+
+
+def lu_fives():
+    # the fives in 13!, 9! and 4!
+    w, x0, out = 14.6, 28, []
+    for r, n in enumerate((13, 9, 4)):
+        y = 6 + r * 30
+        out.append(lab(x0 - 5, y + 15, Plain(f"{n}!"), anchor="end"))
+        out.append(boxes(x0, y, [str(v) if v % 5 == 0 else "" for v in range(1, n + 1)], w=w, h=20, size=12, hi={v - 1: Rd for v in range(1, n + 1) if v % 5 == 0}))
+    out.append(lab(124, 81, Plain("2 − 1 − 0 = 1"), Rd, anchor="start"))
+    return pic(*out, h=96)
 
 
 # ---------------------------------------------------------------- partition numbers
@@ -355,8 +372,9 @@ CUES = {
     ("lyndon-words", db_lyndon(), "The Lyndon words whose length divides $3$, in order: $0, 001, 011, 1$; joined, they make the de Bruijn sequence.", "A Lyndon word is a nonempty word"),
 ],
 "lucas-theorem": [
-    ("intuition", lucas_tri(), "The odd entries of the first $16$ rows of Pascal's triangle: the pattern repeats at every power of $2$."),
-    ("kummer-and-prime-powers", lucas_kummer(), "$3 + 3$ in binary carries twice, so $2^2$ divides $\\binom{6}{3} = 20$.", "the exponent of"),
+    ("intuition", lu_tables(), "Thirteen people, six tickets. Only choices with whole tables are left: $2 \\cdot 3 = 6$ ways."),
+    ("whole-tables", lu_turns(), "Two of the five seats, turned by one seat at a time. After five turns the first choice is back.", "Choices that split a table"),
+    ("counting-the-carries", lu_fives(), "The fives in $13!$, $9!$ and $4!$. One of them is in neither part, and that is the carry.", "Why carries?"),
 ],
 "partition-numbers": [
     ("intuition", pn_ferrers(), "The partition $7 = 4 + 2 + 1$ as rows that never get longer; $7$ has $15$ such shapes."),
