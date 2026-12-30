@@ -160,6 +160,12 @@ function gcDraw(f) {
     f.pegs.forEach((p, k) => p.forEach((d, j) => { const w = 24 + d * (110 / Math.max(1, n - 1)); svg += '<rect x="' + (PX[k] - w / 2) + '" y="' + (base - (j + 1) * dh) + '" width="' + w + '" height="' + (dh - 2) + '" rx="3" fill="' + (f.i && d === f.flip ? '#f4b6b6' : '#dddddd') + '" stroke="' + (f.i && d === f.flip ? 'red' : 'black') + '"/>'; }));
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function gcAsk(f, g) {
+    const c = Player.choices(g.flip, [0, 1, 2].filter(d => d < gcN), d => 'disc ' + d);
+    return c && { ...c, q: 'Step ' + g.i + ' is ' + g.i.toString(2) + ' in binary. Which disc moves?', why: 'Count the zeros at the end of ' + g.i.toString(2) + '.' };
+}
+
 function gcRun() {
     gcN = +document.getElementById('gcn').value;
     const { moves } = hanoi(gcN), pegs = [Array.from({ length: gcN }, (_, k) => gcN - 1 - k), [], []];
@@ -168,7 +174,7 @@ function gcRun() {
         pegs[t].push(pegs[f].pop());
         frames.push({ line: k === moves.length - 1 ? 2 : 1, i: k + 1, flip: d, pegs: pegs.map(p => p.slice()), note: 'step ' + (k + 1) + ' = ' + (k + 1).toString(2) + ' in binary: its lowest set bit is ' + d + ', so bit ' + d + ' flips and disc ' + d + ' moves from peg ' + (f + 1) + ' to peg ' + (t + 1) + (k === moves.length - 1 ? '; done in ' + moves.length + ' = 2^' + gcN + ' - 1 moves' : '') });
     });
-    if (!gcPlayer) gcPlayer = new Player(document.getElementById('gcplayer'), { code: GC_CODE, frames: [], draw: gcDraw });
+    if (!gcPlayer) gcPlayer = new Player(document.getElementById('gcplayer'), { code: GC_CODE, frames: [], draw: gcDraw, ask: gcAsk });
     gcPlayer.load(frames);
     gcPlayer.go(0);
 }

@@ -24,6 +24,9 @@ if not CHROME:
 
 PAGE = r"""<!doctype html>
 <iframe id="f" style="width: 1300px; height: 900px"></iframe>
+<script>        // a mistake in the script below would otherwise only show as a test that never ends
+addEventListener('error', e => fetch('/__result', { method: 'POST', body: 'FAIL the test script: ' + e.message + ', line ' + e.lineno }));
+</script>
 <script>
 const R = [], f = document.getElementById('f'), wait = ms => new Promise(r => setTimeout(r, ms));
 const check = (c, what) => R.push((c ? 'ok   ' : 'FAIL ') + what);
@@ -222,6 +225,52 @@ const button = label => $$('button').find(b => b.textContent === label);
     }
     f.style.width = '1300px';
     check(ties > 100 && !slipped.length, 'a full stop stays with its formula, ' + ties + ' of them ' + slipped.slice(0, 3).join('; '));
+
+    // ---- "ask me what comes next" in the step-by-step demos
+    const demos = { kmp: 'kmpPlayer', 'largest-rectangle': 'lrPlayer', 'maximum-subarray': 'kdPlayer', 'monotonic-queue': 'mqPlayer', 'gale-shapley': 'gsPlayer', 'zero-one-bfs': 'zbPlayer', 'tarjan-scc': 'sccPlayer',
+        'convex-hull': 'hullPlayer', 'z-algorithm': 'zPlayer', manacher: 'manPlayer', 'huffman-coding': 'hfPlayer', josephus: 'joPlayer', 'gray-code': 'gcPlayer' };
+    localStorage.removeItem('guess');
+    let questions = 0; const odd = [], fixed = [];
+    for (const post in demos) {
+        await open(post + '/index.html');
+        const p = w.eval(demos[post]), n = p.frames().length, at = new Set(); let here = 0, most = 0;
+        p.go(0); for (let i = 1; i < n; i++) p.forward();
+        if (p.i !== n - 1 || p.asked) odd.push(post + ' asks though nobody wanted it');
+        p.guess.click();
+        if (!p.asked || p.askBox.hidden) odd.push(post + ' asks nothing when the box is ticked');
+        for (let guard = 0; p.i < n - 1 && guard < 3 * n; guard++) {
+            if (!p.asked && guard % 3) { const b = p.askBox.querySelector('button'); if (b && !/beginning/.test(b.textContent)) { b.click(); if (!p.asked) odd.push(post + ': the button asks nothing at ' + p.i); } }
+            const from = p.i, k = p.asked || (p.forward(), p.asked);
+            if (!k) { if (p.i !== from + 1) odd.push(post + ' is stuck at ' + from); continue; }
+            here++; at.add(k.right); most = Math.max(most, k.a.length);
+            const words = [k.q, k.why, ...k.a].join(' '), shown = p.askBox.querySelectorAll('button');
+            if (p.i !== from || p.askBox.hidden || shown.length !== k.a.length || new Set(k.a).size !== k.a.length || !(k.right >= 0 && k.right < k.a.length) || /undefined|NaN|null|Infinity/.test(words)) odd.push(post + ' at ' + from + ': ' + words);
+            const good = here % 2 === 0;             // every other guess is wrong, so that the questions go on
+            shown[good ? k.right : (k.right + 1) % k.a.length].click();
+            const said = p.note.textContent;
+            if (p.i !== from + 1 || p.asked || said.startsWith('Right.') !== good || (!good && !said.startsWith('Not quite. The answer is “' + k.a[k.right] + '”.'))) odd.push(post + ' at ' + from + ' answers ' + said.slice(0, 60));
+        }
+        if (p.i !== n - 1 || here >= n) odd.push(post + ' ends at ' + p.i + ' of ' + (n - 1) + ' after ' + here + ' questions');
+        const again = p.askBox.querySelector('button');
+        if (!again || !/beginning/.test(again.textContent)) odd.push(post + ' offers no new start at the end');
+        else { again.click(); if (!p.asked || p.score.all) odd.push(post + ' does not start anew'); }
+        if (here < 2) odd.push(post + ' has ' + here + ' questions');
+        if (here > 5 && at.size < 2) fixed.push(post);
+        questions += here;
+        p.guess.click();
+    }
+    check(!odd.length, Object.keys(demos).length + ' demos ask before a step, ' + questions + ' questions in all ' + odd.slice(0, 4).join('; '));
+    check(!fixed.length, 'and the right answer is not always in the same place ' + fixed.join(', '));
+    await open('gray-code/index.html');
+    {
+        const p = w.gcPlayer || w.eval('gcPlayer'), key = k => p.root.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }));
+        p.go(0); p.guess.click(); let k = 0;
+        while (k < 9) { if (!p.asked) key('ArrowRight'); if (!p.asked) break; key(String(p.asked.right + 1)); k++; }
+        check(k === 3 && /won.t be asked again/.test(p.root.textContent) === false && p.i === 4, 'number keys answer, and after three right ones in a row it stops asking');
+        await open('gray-code/index.html');
+        check(w.eval('gcPlayer').guess.checked, 'the wish to guess is remembered');
+        localStorage.removeItem('guess');
+    }
 
     // ---- which algorithm?
     await open('find.html');

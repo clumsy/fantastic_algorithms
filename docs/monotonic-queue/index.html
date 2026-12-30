@@ -230,6 +230,15 @@ function mqDraw(f) {
     svg += '<text x="10" y="' + (B + 60) + '" font-size="12" fill="gray">queue: [' + f.live.map(i => mqA[i]).join(', ') + ']</text>';
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function mqAsk(f, g) {
+    const n = f.live.length;
+    if (g.line !== 0 || !n) return null;
+    const c = Player.choices(g.popped.length, [0, 1, n], k => k ? f.live.slice(n - k).reverse().map(j => mqA[j]).join(', ') : 'nobody');
+    return c && { ...c, q: 'Next comes ' + mqA[g.i] + '. In the queue are ' + f.live.map(j => mqA[j]).join(', ') + '. Who leaves at the back?',
+        why: 'Whoever is not larger than ' + mqA[g.i] + ' and came before it can’t be the maximum any more.' };
+}
+
 function mqRun() {
     mqK = +document.getElementById('mqk').value;
     const a = mqA, frames = [{ line: 0, i: -1, live: [], popped: [], expired: [], out: [], front: -1, note: 'an empty queue; windows of ' + mqK }];
@@ -246,7 +255,7 @@ function mqRun() {
     }
     const check = windowMax(a, mqK);
     frames[frames.length - 1].note += '; all ' + out.length + ' maxima ' + (JSON.stringify(check) === JSON.stringify(out) ? 'match' : 'DIFFER FROM') + ' windowMax';
-    if (!mqPlayer) mqPlayer = new Player(document.getElementById('mqplayer'), { code: MQ_CODE, frames: [], draw: mqDraw });
+    if (!mqPlayer) mqPlayer = new Player(document.getElementById('mqplayer'), { code: MQ_CODE, frames: [], draw: mqDraw, ask: mqAsk });
     mqPlayer.load(frames);
     mqPlayer.go(1e9);
 }

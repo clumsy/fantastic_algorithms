@@ -87,9 +87,16 @@ function hullDrawStep(f) {
     });
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function hullAsk(f, g) {
+    if ((f.line !== 1 && f.line !== 2) || f[f.half].length < 2) return null;
+    return { q: 'Walk over the last two points of the ' + f.half + ' hull and on to the orange one. Do you turn left at the last point?', a: ['yes, so it stays', 'no, so it goes'], right: g.line === 3 ? 0 : 1,
+        why: 'Going round the hull you only ever turn left. ' + (g.line === 3 ? 'That is so here.' : 'Here you don’t, so the last point isn’t a corner.') };
+}
+
 function hullInit() {
     const host = document.getElementById('hullfig');
-    hullPlayer = new Player(host, { code: HULL_CODE, frames: [], draw: hullDrawStep });
+    hullPlayer = new Player(host, { code: HULL_CODE, frames: [], draw: hullDrawStep, ask: hullAsk });
     const steps = () => hullSteps(hullPts.map(([x, y]) => [x, 380 - y]));      // SVG y points down; the algorithm's points up
     const refresh = () => { const fr = steps(), at = hullPlayer.i; hullPlayer.load(fr); hullPlayer.go(at > 0 ? fr.length - 1 : 0); };
     editable(hullPlayer.view, { points: hullPts, add: true, remove: true, onChange: refresh });

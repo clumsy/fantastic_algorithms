@@ -158,13 +158,21 @@ function joDraw(f) {
     svg += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="13" fill="gray">' + (n - f.gone.size) + ' left</text>';
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function joAsk(f, g, player) {
+    if (g.line !== 1) return null;
+    const left = player.frames().filter(x => x.line > 0).map(x => x.line === 1 ? x.cur : x.survivor).filter(p => !g.gone.has(p)).sort((a, b) => a - b), at = left.indexOf(g.cur), n = left.length;
+    const c = Player.choices(g.cur, [left[(at + 1) % n], left[(at + n - 1) % n]]), k = document.getElementById('jok').value;
+    return c && { ...c, q: (f.line === 0 ? 'Counting begins.' : f.cur + ' is gone.') + ' Who is the next to go?', why: 'Count to ' + k + ', ' + (f.line === 0 ? 'and begin with the first person.' : 'beginning with the one after ' + f.cur + ', and leave out all who are gone.') };
+}
+
 function joRun() {
     joN = +document.getElementById('jon').value; const k = +document.getElementById('jok').value;
     const order = eliminationOrder(joN, k), J = josephus(joN, k), gone = new Set();
     const frames = [{ line: 0, gone: new Set(), cur: -1, survivor: -1, note: joN + ' people, every ' + k + (k === 2 ? 'nd' : k === 3 ? 'rd' : 'th') + ' removed; the recurrence says person ' + J + ' survives' + (k === 2 ? ' (and so does 2(n - 2^' + Math.floor(Math.log2(joN)) + ') = ' + josephusTwo(joN) + ')' : '') }];
     order.slice(0, -1).forEach((p, i) => { frames.push({ line: 1, gone: new Set(gone), cur: p, survivor: -1, note: 'round ' + (i + 1) + ': person ' + p + ' is removed' }); gone.add(p); });
     frames.push({ line: 2, gone: new Set(gone), cur: -1, survivor: order[joN - 1], note: 'person ' + order[joN - 1] + ' survives, as J(' + joN + ', ' + k + ') = ' + J + ' said' });
-    if (!joPlayer) joPlayer = new Player(document.getElementById('joplayer'), { code: JO_CODE, frames: [], draw: joDraw });
+    if (!joPlayer) joPlayer = new Player(document.getElementById('joplayer'), { code: JO_CODE, frames: [], draw: joDraw, ask: joAsk });
     joPlayer.load(frames);
     joPlayer.go(0);
 }

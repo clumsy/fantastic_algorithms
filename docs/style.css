@@ -1049,6 +1049,44 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     min-height: 1.8em;
 }
 
+.player-guess {
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* the question before a step */
+.player-ask {
+    margin-top: 0.4em;
+    padding: 0.5em 0.8em 0.7em;
+    border-left: 3px solid var(--link);
+    background: var(--code-bg);
+}
+
+.player-ask p {
+    margin: 0 0 0.4em;
+}
+
+.player-ask p:last-child {
+    margin: 0;
+}
+
+.player-ask button {
+    font: inherit;
+    font-size: 0.9em;
+    color: var(--fg);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+    padding: 0.1em 0.7em;
+    margin: 0.2em 0.4em 0.2em 0;
+    cursor: pointer;
+}
+
+.player-score {
+    color: var(--muted);
+    font-size: 0.85em;
+}
+
 /* Theme-aware figures and demo graphics: every colour they use is a variable, so
    each theme gets its own palette. figures.js inlines the figure SVGs so these rules
    reach them; light keeps the original colours. */

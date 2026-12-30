@@ -73,6 +73,14 @@ function lrDrawStep(f) {
     return svg + '</svg>';
 }
 
+// the question before a step (player.js)
+function lrAsk(f, g) {
+    const h = lrPlayer.h, top = f.stack[f.stack.length - 1];
+    if ((f.line !== 0 && f.line !== 2) || top === undefined || f.i >= h.length) return null;
+    return { q: 'Bar ' + top + ' is on top of the stack, with height ' + h[top] + '. Bar ' + f.i + ' has height ' + h[f.i] + '. What happens now?', a: ['pop bar ' + top, 'push bar ' + f.i], right: g.line === 2 ? 0 : 1,
+        why: 'A bar is popped when one arrives that isn’t higher, because its rectangle ends there.' };
+}
+
 function lrHist() {
     const h = document.getElementById('lrh').value.split(/[\s,]+/).map(Number).filter(x => Number.isFinite(x) && x >= 0);
     const b = largestRectangle(h), max = Math.max(1, ...h), W = 600, bw = Math.min(50, W / Math.max(1, h.length)), H = 180;
@@ -80,7 +88,7 @@ function lrHist() {
     h.forEach((v, i) => svg += '<rect x="' + (5 + i * bw) + '" y="' + (H - v / max * (H - 10)) + '" width="' + bw + '" height="' + v / max * (H - 10) + '" fill="#e8e8e8" stroke="black"/><text x="' + (5 + i * bw + bw / 2) + '" y="' + (H + 15) + '" text-anchor="middle" font-size="11" fill="gray">' + v + '</text>');
     if (b.area) svg += '<rect x="' + (5 + b.left * bw) + '" y="' + (H - b.height / max * (H - 10)) + '" width="' + (b.right - b.left) * bw + '" height="' + b.height / max * (H - 10) + '" fill="none" stroke="red" stroke-width="2.5"/>';
     document.getElementById('lrout').innerHTML = svg + '</svg><p>Largest rectangle: area <b>' + b.area + '</b>, height ' + b.height + ', bars ' + b.left + ' to ' + (b.right - 1) + '.</p>';
-    if (!lrPlayer) lrPlayer = new Player(document.getElementById('lrplayer'), { code: LR_CODE, frames: [], draw: lrDrawStep });
+    if (!lrPlayer) lrPlayer = new Player(document.getElementById('lrplayer'), { code: LR_CODE, frames: [], draw: lrDrawStep, ask: lrAsk });
     lrPlayer.h = h.slice(0, 16);                                   // read by lrDrawStep
     lrPlayer.load(largestRectangleSteps(lrPlayer.h));
 }

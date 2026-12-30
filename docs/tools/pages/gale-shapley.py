@@ -88,6 +88,14 @@ function gsNote(f) {
 }
 
 
+// the question before a step (player.js)
+function gsAsk(f, g) {
+    const q = f.partner[f.a], L = i => String.fromCharCode(65 + i), a = String.fromCharCode(97 + f.a);
+    if (f.line !== 0 || q < 0) return null;
+    return { q: a + ' is with ' + L(q) + ', and now ' + L(f.p) + ' proposes. What does ' + a + ' do?', a: ['stay with ' + L(q), 'change to ' + L(f.p)], right: g.line === 3 ? 0 : 1,
+        why: 'In ' + a + '’s list on the right, ' + (g.line === 3 ? L(q) + ' comes before ' + L(f.p) : L(f.p) + ' comes before ' + L(q)) + '.' };
+}
+
 function gsRun() {
     const n = Math.max(2, Math.min(2000, parseInt(document.getElementById('gsn').value, 10) || 8));
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -98,7 +106,7 @@ function gsRun() {
     const [a1, b1] = avg(mA, A, B), [b2, a2] = avg(mB, B, A);
     let table = '';
     if (n <= 8) {
-        if (!gsPlayer) gsPlayer = new Player(document.getElementById('gsplayer'), { code: GS_CODE, frames: [], draw: gsDrawStep });
+        if (!gsPlayer) gsPlayer = new Player(document.getElementById('gsplayer'), { code: GS_CODE, frames: [], draw: gsDrawStep, ask: gsAsk });
         gsPlayer.A = A; gsPlayer.B = B;                          // read by gsDrawStep
         const fr = galeShapleySteps(A, B); fr.forEach(f => f.note = gsNote(f));
         gsPlayer.load(fr);

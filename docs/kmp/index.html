@@ -234,11 +234,19 @@ function kmpDrawStep(f) {
     svg += '<g transform="translate(' + (X0 + 20) + ',130)">' + /*math 12 blue end k=*/'<path transform="translate(-19.49,0) scale(0.012)" fill="blue" d="M125-666q0-11 4-24t12-13q1 0 74-6t75-6q13 0 13 8q0 8-52 216q-51 204-51 211q19-10 30-20q24-18 71-65t72-62q41-28 78-28q31 0 49 19t18 56q0 26-7 43t-20 26t-21 11t-19 3q-20 0-33-11t-12-30q0-26 16-42t33-22l17-3q-13-12-25-12h-4q-33 3-65 26t-75 66t-68 62q2 1 15 3t25 7t27 8t28 14t22 19t18 27t6 34q0 17-5 42t-6 41q0 41 27 41q50 0 81-122q2-9 20-9h4q17 0 17 10q0 5-3 14q-42 145-122 145q-46 0-75-26t-29-78q0-18 3-32t3-24q0-23-14-39t-36-24t-35-12t-19-3h-2q-12 44-21 84t-15 60t-9 38t-7 24t-7 14t-12 9q-13 9-29 9q-17 0-26-10t-10-17q0-11 39-165t75-304l38-149q1-14-7-17t-41-5h-5q-10 0-13 0t-7-3t-3-7zM880-357q0-14 15-21h656q15 8 15 21q0 11-14 19l-328 1h-327q-17-5-17-20zm0 199q0-15 17-20h655q14 10 14 20q0 14-15 21h-656q-15-7-15-21z"/>' + '</g><text x="' + (X0 + 23) + '" y="130" font-size="12" fill="blue">' + f.k + ' matched</text></svg>';
     return svg;
 }
+// the question before a step (player.js)
+function kmpAsk(f, g) {
+    if (g.line !== 1 && g.line !== 3) return null;
+    const c = Player.choices(g.k, g.from > 1 ? [0, g.from - 1] : [0, 1]);
+    return c && { ...c, q: g.line === 1 ? '"' + escapeHtml(kmpPlayer.text[g.i]) + '" doesn’t fit, but the ' + (g.from === 1 ? 'character' : g.from + ' characters') + ' before it did. How many can stay matched?' : 'The whole pattern matched. How many characters can stay matched for the next time?',
+        why: 'π[' + (g.from - 1) + '] = ' + g.k + ' is the length of the longest ending of what has matched, not counting all of it, that is also a beginning of the pattern.' };
+}
+
 function kmpPlay() {
     const text = document.getElementById('kmpst').value.slice(0, 40), pat = document.getElementById('kmpsp').value.slice(0, 12);
     if (!pat) return;
     const r = kmpSteps(text, pat);
-    if (!kmpPlayer) kmpPlayer = new Player(document.getElementById('kmpplayer'), { code: KMP_CODE, frames: [], draw: kmpDrawStep });
+    if (!kmpPlayer) kmpPlayer = new Player(document.getElementById('kmpplayer'), { code: KMP_CODE, frames: [], draw: kmpDrawStep, ask: kmpAsk });
     kmpPlayer.text = text; kmpPlayer.pat = pat; kmpPlayer.pi = r.pi;     // read by kmpDrawStep
     kmpPlayer.load(r.frames);
 }

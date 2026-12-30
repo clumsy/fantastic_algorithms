@@ -77,13 +77,20 @@ function zbDrawStep(f) {
     if (f.dq.length > 12) svg += '<text x="' + (52 + 12 * 30) + '" y="' + (dy + 17) + '" font-size="13">…</text>';
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function zbAsk(f, g) {
+    if (g.line !== 4 && g.line !== 5) return null;
+    return { q: 'The edge from ' + g.u + ' to ' + g.v + ' weighs ' + g.w + '. Where in the deque does ' + g.v + ' go?', a: ['to the front', 'to the back'], right: g.w === 0 ? 0 : 1,
+        why: g.w === 0 ? 'It is as close as ' + g.u + ' itself, so nobody in the deque is closer.' : 'It is one step further than ' + g.u + ', so nobody in the deque is further.' };
+}
+
 function zbPlay() {
     zbWall = Array.from({ length: ZBR * ZBC }, (_, i) => i > 0 && zWall[Math.floor(i / ZBC) * ZC + (i % ZBC)]);
     const adj = Array.from({ length: ZBR * ZBC }, () => []);
     for (let r = 0; r < ZBR; r++) for (let c = 0; c < ZBC; c++) for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
         const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < ZBR && cc < ZBC) adj[r * ZBC + c].push([rr * ZBC + cc, zbWall[rr * ZBC + cc] ? 1 : 0]);
     }
-    if (!zbPlayer) zbPlayer = new Player(document.getElementById('zbplayer'), { code: ZB_CODE, frames: [], draw: zbDrawStep });
+    if (!zbPlayer) zbPlayer = new Player(document.getElementById('zbplayer'), { code: ZB_CODE, frames: [], draw: zbDrawStep, ask: zbAsk });
     zbPlayer.load(zeroOneSteps(ZBR * ZBC, adj, 0));
 }
 

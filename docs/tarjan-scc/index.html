@@ -239,6 +239,14 @@ function sccDrawStep(f) {
 }
 
 
+// the question before a step (player.js)
+function sccAsk(f, g) {
+    const ends = g.line === 5, v = ends ? g.v : g.w, nm = escapeHtml(String(sccPlayer.names[v]));
+    if (!ends && (g.line !== 4 || (f.line === 5 && f.v === v))) return null;
+    return { q: 'All edges of ' + nm + ' are done. Its index is ' + f.index[v] + ' and its low is ' + f.low[v] + '. Is a component complete?', a: ['yes', 'no'], right: ends ? 0 : 1,
+        why: ends ? 'From here nothing leads further up than ' + nm + ' itself, so everything above it on the stack belongs to it.' : 'From here a way leads back to someone with a smaller index, who belongs to the same component.' };
+}
+
 function sccRun() {
     const names = [], id = {}, edges = [];
     const vid = s => { if (!(s in id)) { id[s] = names.length; names.push(s); } return id[s]; };
@@ -248,7 +256,7 @@ function sccRun() {
     const n = names.length, adj = Array.from({ length: n }, () => []);
     edges.forEach(([u, v]) => adj[u].push(v));
     const { comps, index, low } = tarjanSCC(n, adj), { id: cid } = condensation(n, adj, comps);
-    if (!sccPlayer) sccPlayer = new Player(document.getElementById('sccplayer'), { code: SCC_CODE, frames: [], draw: sccDrawStep });
+    if (!sccPlayer) sccPlayer = new Player(document.getElementById('sccplayer'), { code: SCC_CODE, frames: [], draw: sccDrawStep, ask: sccAsk });
     sccPlayer.names = names; sccPlayer.edges = edges;          // read by sccDrawStep
     sccPlayer.load(tarjanSteps(n, adj, v => names[v]));
     const palette = ['red', 'blue', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'olive', 'navy'];

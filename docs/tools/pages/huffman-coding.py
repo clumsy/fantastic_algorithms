@@ -107,6 +107,16 @@ function hfDrawForest(forest, picked) {
     forest.forEach(t => draw(t, 'black'));
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function hfAsk(f, g) {
+    if (g.line !== 1) return null;
+    const w = f.forest.map(t => t.w).sort((a, b) => a - b), n = w.length, pair = (i, j) => w[i] + ' and ' + w[j], right = pair(0, 1);
+    const a = [...new Set([right, pair(0, Math.min(2, n - 1)), pair(0, n - 1), pair(n - 2, n - 1)])];
+    if (a.length < 2) return null;
+    a.push(...a.splice(0, n % a.length));        // so that the right one isn't always in the same place
+    return { q: 'Which two trees are merged next?', a, right: a.indexOf(right), why: 'It is always the two lightest. They end up deepest, and get the longest codes.' };
+}
+
 function hfRun() {
     const text = document.getElementById('hftext').value;
     const out = document.getElementById('hfout');
@@ -117,7 +127,7 @@ function hfRun() {
     const enc = [...text].slice(0, 40).map(c => f.has(c) ? codes.get(c) : '').join(' ');
     out.innerHTML = '<p>' + n.toLocaleString() + ' symbols, ' + f.size + ' distinct' + (f.size < frequencies(text).size ? ' (the rarest merged into ¤ to keep the figure small)' : '') + ': <b>' + bits.toLocaleString() + ' bits</b> with this code, ' + (bits / n).toFixed(2) + ' per symbol, against an entropy of ' + (H / n).toFixed(2) + ' and ' + 8 * n + ' bits in ASCII.</p>' +
         '<table class="trace"><tr><th>symbol</th><th>count</th><th>code</th></tr>' + rows + '</table><p style="font-family: monospace; font-size: 0.75em; word-break: break-all;">' + enc + (text.length > 40 ? ' …' : '') + '</p>';
-    if (!hfPlayer) hfPlayer = new Player(document.getElementById('hfplayer'), { code: HF_CODE, frames: [], draw: fr => hfDrawForest(fr.forest, fr.picked) });
+    if (!hfPlayer) hfPlayer = new Player(document.getElementById('hfplayer'), { code: HF_CODE, frames: [], draw: fr => hfDrawForest(fr.forest, fr.picked), ask: hfAsk });
     hfPlayer.load(huffmanSteps(f));
     hfPlayer.go(1e9);
 }

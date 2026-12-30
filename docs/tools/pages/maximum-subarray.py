@@ -87,6 +87,13 @@ function kdDraw(f) {
     if (f.runs.length) svg += '<polyline points="' + f.runs.map((r, i) => (10 + i * w + w / 2) + ',' + (y0 - r * u)).join(' ') + '" fill="none" stroke="darkorange" stroke-width="2.5"/>';
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function kdAsk(f, g) {
+    if ((g.line !== 1 && g.line !== 2) || !f.runs.length) return null;
+    return { q: 'The run so far has the sum ' + f.runs[f.runs.length - 1] + '. The next number is ' + g.a[g.i] + '. Add it to the run, or start a new run with it?', a: ['add it', 'start a new run'], right: g.line === 2 ? 0 : 1,
+        why: 'Only the run so far matters. If its sum is positive, it helps whatever comes next, and otherwise it doesn’t.' };
+}
+
 function kdLoad(a) {
     const frames = [{ line: 0, a, runs: [], note: a.length + ' numbers' }];
     let run = 0, best = -Infinity, bestR = null, start = 0; const runs = [];
@@ -99,7 +106,7 @@ function kdLoad(a) {
     });
     const c = maxCircular(a);
     frames.push({ line: 4, a, runs, best: bestR, note: 'best run ' + best + ', positions ' + bestR[0] + ' to ' + (bestR[1] - 1) + '; on a circle the best is ' + c });
-    if (!kdPlayer) kdPlayer = new Player(document.getElementById('kdplayer'), { code: KD_CODE, frames: [], draw: kdDraw });
+    if (!kdPlayer) kdPlayer = new Player(document.getElementById('kdplayer'), { code: KD_CODE, frames: [], draw: kdDraw, ask: kdAsk });
     kdPlayer.load(frames);
 }
 function kdRun() {

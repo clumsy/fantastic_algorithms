@@ -123,11 +123,19 @@ function kmpDrawStep(f) {
     svg += '<g transform="translate(' + (X0 + 20) + ',130)">' + /*math 12 blue end k=*/'' + '</g><text x="' + (X0 + 23) + '" y="130" font-size="12" fill="blue">' + f.k + ' matched</text></svg>';
     return svg;
 }
+// the question before a step (player.js)
+function kmpAsk(f, g) {
+    if (g.line !== 1 && g.line !== 3) return null;
+    const c = Player.choices(g.k, g.from > 1 ? [0, g.from - 1] : [0, 1]);
+    return c && { ...c, q: g.line === 1 ? '"' + escapeHtml(kmpPlayer.text[g.i]) + '" doesn’t fit, but the ' + (g.from === 1 ? 'character' : g.from + ' characters') + ' before it did. How many can stay matched?' : 'The whole pattern matched. How many characters can stay matched for the next time?',
+        why: 'π[' + (g.from - 1) + '] = ' + g.k + ' is the length of the longest ending of what has matched, not counting all of it, that is also a beginning of the pattern.' };
+}
+
 function kmpPlay() {
     const text = document.getElementById('kmpst').value.slice(0, 40), pat = document.getElementById('kmpsp').value.slice(0, 12);
     if (!pat) return;
     const r = kmpSteps(text, pat);
-    if (!kmpPlayer) kmpPlayer = new Player(document.getElementById('kmpplayer'), { code: KMP_CODE, frames: [], draw: kmpDrawStep });
+    if (!kmpPlayer) kmpPlayer = new Player(document.getElementById('kmpplayer'), { code: KMP_CODE, frames: [], draw: kmpDrawStep, ask: kmpAsk });
     kmpPlayer.text = text; kmpPlayer.pat = pat; kmpPlayer.pi = r.pi;     // read by kmpDrawStep
     kmpPlayer.load(r.frames);
 }

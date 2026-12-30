@@ -206,6 +206,14 @@ function manDraw(f) {
     if (f.r >= f.l) svg += '<text x="' + (X0 + f.l * CW) + '" y="100" font-size="12" fill="blue">rightmost palindrome [' + f.l + ', ' + f.r + ']</text>';
     return svg + '</svg>';
 }
+// the question before a step (player.js)
+function manAsk(f, g) {
+    if (g.line !== 1 || g.mirror === undefined) return null;
+    const left = g.r - g.i + 1, d = g.d1[g.mirror], c = Player.choices(g.k, [1, d, left]);
+    return c && { ...c, q: 'Centre ' + g.i + ' lies inside the palindrome [' + g.l + ', ' + g.r + ']. Its mirror image ' + g.mirror + ' has radius ' + d + ', and from ' + g.i + ' to the edge it is ' + left + '. Which radius is certain?',
+        why: 'Inside the palindrome both sides are alike, but nothing is known beyond its edge. The smaller number counts.' };
+}
+
 function run() {
     const s = document.getElementById('s').value.slice(0, 60);
     const { d1, d2 } = manacher(s), best = longestPalindrome(s);
@@ -215,7 +223,7 @@ function run() {
     html += '<tr><td style="border:none"><i>d₁</i></td>' + d1.map(v => cell(v)).join('') + '</tr>';
     html += '<tr><td style="border:none"><i>d₂</i></td>' + d2.map(v => cell(v)).join('') + '</tr></table></div>';
     const count = d1.reduce((a, b) => a + b, 0) + d2.reduce((a, b) => a + b, 0);
-    if (!manPlayer) manPlayer = new Player(document.getElementById('manplayer'), { code: MAN_CODE, frames: [], draw: manDraw });
+    if (!manPlayer) manPlayer = new Player(document.getElementById('manplayer'), { code: MAN_CODE, frames: [], draw: manDraw, ask: manAsk });
     manPlayer.s = s.slice(0, 30);                     // read by manDraw
     manPlayer.load(manacherSteps(manPlayer.s));
     document.getElementById('out').innerHTML = html + '<p>Longest palindrome: <b>' + escapeHtml(best) + '</b> (length ' + best.length + '). Palindromic substrings, counted by position: ' + count + '.</p>';
