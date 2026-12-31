@@ -100,31 +100,6 @@ def hilbert_pts(order):
     return pts
 
 
-def hil_curve():
-    pts = hilbert_pts(3); s = 12; ox, oy = 14, 104
-    X = lambda p: (ox + p[0] * s + s / 2, oy - p[1] * s - s / 2)
-    out = [P([X(p) for p in pts], color=B, w=1.6)]
-    for k in (20, 21):
-        out.append(C(*X(pts[k]), 3.6, fill=Rd, stroke=Rd))
-    pts2 = [((d & 1) | ((d >> 1) & 2) | ((d >> 2) & 4), ((d >> 1) & 1) | ((d >> 2) & 2) | ((d >> 3) & 4)) for d in range(64)]
-    ox2 = 118
-    X2 = lambda p: (ox2 + p[0] * s + s / 2, oy - p[1] * s - s / 2)
-    out.append(P([X2(p) for p in pts2], color=O, w=1.2))
-    out.append(lab(14 + 48, 118, "Hilbert", B)); out.append(lab(ox2 + 48, 118, "Z-order", O))
-    return pic(*out, h=122)
-
-
-def hil_z():
-    s = 22; ox, oy = 60, 96
-    pts2 = [((d & 1) | ((d >> 1) & 2), ((d >> 1) & 1) | ((d >> 2) & 2)) for d in range(16)]
-    X2 = lambda p: (ox + p[0] * s + s / 2, oy - p[1] * s - s / 2)
-    out = [P([X2(p) for p in pts2], color=O, w=1.4)]
-    for d, p in enumerate(pts2):
-        out.append(lab(X2(p)[0] + 5, X2(p)[1] - 3, str(d), Gy, anchor="start"))
-    out.append(L(*X2(pts2[7]), *X2(pts2[8]), color=Rd, w=2.4)); out.append(lab(ox + 4 * s + 6, 50, "jump", Rd, anchor="start"))
-    return pic(*out, h=102)
-
-
 # ---------------------------------------------------------------- diamond-square
 def ds_steps():
     out = []
@@ -346,7 +321,20 @@ def fn_posts():
     return pic(*out, lab(X(0), 112, "left", "black"), lab(X(1), 112, "right", "black"), h=118)
 
 
+# ---------------------------------------------------------------- Hilbert Curve
+def hil_u():
+    # the four quarters: up, across, down
+    s = 44; x0, y0 = 66, 8; c = {0: (0, 1), 1: (0, 0), 2: (1, 0), 3: (1, 1)}
+    q = {k: (x0 + (i + 0.5) * s, y0 + (j + 0.5) * s) for k, (i, j) in c.items()}
+    out = [R(x0 + i * s, y0 + j * s, s, s, fill=LB if k == 0 else "white", stroke="#999999") for k, (i, j) in c.items()]
+    out += [arrow(q[0][0], q[0][1] - 14, q[1][0], q[1][1] + 14, B, w=2.2), arrow(q[1][0] + 14, q[1][1], q[2][0] - 14, q[2][1], B, w=2.2), arrow(q[2][0], q[2][1] + 14, q[3][0], q[3][1] - 14, B, w=2.2)]
+    return pic(*out, *[lab(x, y + 6, str(k), "black", size=17) for k, (x, y) in q.items()], h=104)
+
+
 CUES = {
+"hilbert-curve": [
+    ("intuition", hil_u(), "First quarter $0$ is finished, then $1$, $2$ and $3$. Inside each it goes on in the same way."),
+],
 "fractal-noise": [
     ("intuition", fn_posts(), "Dashed is what each post says. The road follows the nearer one and changes over smoothly in the middle."),
 ],
@@ -374,10 +362,6 @@ CUES = {
     ("intuition", sh_orders(), "What each adds to the bill of $42$ euros. If Carol gets in first, the others add nothing."),
     ("who-has-the-power", sh_vote(), "The votes after each one has come in. With Ann there are $3$, so she makes the difference.", "Let them come in one after the other again"),
 ],
-"hilbert-curve": [
-    ("intuition", hil_curve(), "The order-$3$ Hilbert curve visits $64$ cells, each step to a neighbour; neighbours on the curve (red) are neighbours in the plane."),
-    ("locality", hil_z(), "Z-order on $4 \\times 4$: from $7$ to $8$ the curve jumps across the square.", "The simpler Morton or Z-order key"),
-],
 "diamond-square": [
     ("intuition", ds_string(), "The string after three rounds. The blue points came last and moved only by $2$."),
     ("diamonds-and-squares", ds_steps(), "First the middle, then the middles of the sides. Then the same in four smaller squares.", "For a landscape you begin"),
@@ -396,7 +380,7 @@ CUES = {
     ("smooth-colouring", mb_smooth(), "Whole numbers make stairs (grey). With the fraction you get a smooth line (blue).", "But not all points with"),
 ],
 "diffusion-limited-aggregation": [
-    ("intuition", dla_tips(), "Walkers released on the dashed circle stick where they first touch the cluster: the tips catch most, so arms grow."),
+    ("intuition", dla_tips(), "The grains start on the dashed circle and stick where they first touch. After a few hundred there are arms already."),
 ],
 "sha-256": [
     ("intuition", sha_blocks(), "One piece after the other is stirred into the state. The last state is the hash."),

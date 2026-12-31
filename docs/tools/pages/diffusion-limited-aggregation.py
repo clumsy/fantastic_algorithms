@@ -2,87 +2,82 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Frost on a window, lightning, and the dark ferns you sometimes find
-between two layers of stone all branch in the same way. No plan tells them
-where to branch. Take one fixed grain, let others stumble in at random, and
-freeze each where it first touches. The branches come by themselves.</p>
-<p>This is diffusion-limited aggregation (DLA): release
-particles one at a time, let each wander at random until it touches a
-growing cluster, and fix it there. Witten and Sander introduced the
-model in 1981, and its branching, fern-like clusters turned out to match
-a remarkable range of real growth: mineral dendrites on rock, zinc
-deposited by electrolysis, the fingers that form when water is pushed
-into oil between glass plates (viscous fingering), lightning and
-electrical breakdown, and bacterial colonies on poor nutrient. All are processes in which growth is fed by something
-that diffuses, and the shape follows from that alone.</p>
-<p>I like it because
-it needs no rule about branching at all: the branches are made by
-nothing but chance, and by the shadow that the tips cast.</p>
+<p>Frost on a window grows into feathers. Lightning forks. Between two layers of stone you sometimes find something that looks like a fern and never was a plant. Who has told them where to branch?</p>
+<p>Nobody. You can see it for yourself with a computer. Put down one grain. Then let a second one stagger in from somewhere, like a drunk man. When it touches the first, it sticks. Then comes the next one, and the next.</p>
+<p>You would expect a round lump. But after a few thousand grains there stands a little tree with fine branches.</p>
+<p>It is the same with zinc that is laid down from a liquid, with water that is pressed into oil, and with bacteria that have little to eat.</p>
+<p>I like it because there is no rule about branches anywhere. They come by themselves.</p>
 
-<h3 id="why-it-branches">Why It Branches</h3>
-<p>A random walker coming in from far away is far more likely to touch
-a protruding tip than to find its way into the gap between two arms: on
-its way in, it almost always brushes against an arm first. So tips grow
-faster than the fjords between them, and any small bump becomes a new
-tip.</p>
-<p>This is the same instability that makes a lightning bolt fork, and
-it is why DLA clusters stay open however large they grow. Their mass
-inside radius $r$ grows like $r^D$ with $D \approx 1.71$ in the plane,
-less than the $2$ of a filled disc. Double the radius, and a disc holds
-four times as much, but the cluster only $3.3$ times:</p>
-<img src="img/cluster.svg" alt="a diffusion-limited aggregation cluster of 4,000 particles, with long branching arms radiating from the seed, coloured from dark blue for the earliest particles at the centre to light blue for the latest at the tips" style="display: block; width: 55%; margin: 2em auto;"/>
-<p>Early particles (dark) built the core; the latest (light) are almost
-all at the tips. The fjords stop growing early, screened by the arms
-around them.</p>
+<h3 id="why-it-branches">Seven Grains</h3>
+<p>To see why, take a small lump of seven grains, five in a row and two on top of them. Now the eighth comes staggering in. Where does it stick? I worked out the chances for every place:</p>
+<img src="img/chance.svg" alt="seven grains, five in a row and two on top of the middle one; the numbers around them are the chances in percent; 14 at both ends of the row, 13 at the top, 9 below the ends, 7 above them, 4 below the middle, and 0 in the two corners"/>
+<table class="steps words">
+<thead><tr><th>where</th><th>chance</th></tr></thead>
+<tbody>
+<tr><td>at each end of the row</td><td class="result">14 %</td></tr>
+<tr><td>at the top</td><td class="result">13 %</td></tr>
+<tr><td>below the middle</td><td>4 %</td></tr>
+<tr><td>in the corner beside the two grains</td><td>0 %</td></tr>
+</tbody>
+</table>
+<p><b>Whoever sticks out catches the next one.</b> To get into the corner, the grain would have to pass between the arms without touching either of them. But there is no way in without touching.</p>
+<p>So the ends get longer. And the longer they are, the more they catch. The gaps between them starve. If a small bump comes about somewhere by chance, it sticks out a little, and soon it is a new branch. That is all.</p>
 
-<h3 id="making-it-fast">Making It Fast</h3>
-<p>A plain walker released far away can take a very long time to arrive,
-and may never. Three standard tricks fix this without changing what
-grows:</p>
+<h3 id="large">Four Thousand Grains</h3>
+<p>This is what comes out in the end. The dark grains came first and the light ones last:</p>
+<img src="img/cluster.svg" alt="a tree-like shape of 4,000 grains with many long branching arms; the early grains in the middle are dark, the late ones at the tips are light"/>
+<p>Almost all the light ones are at the tips. In the middle hardly anything has happened for a long time.</p>
+<p>How thin is it? If you make a disc twice as wide, it contains four times as many grains. Here it is only about $3.3$ times as many. It is more than a line, where there would be twice as many, and less than an area. Such things are called fractals. More about that is in <a href="../box-counting/index.html">counting boxes</a>.</p>
+<p>I also tried what happens if the grains don't stagger but simply appear at a random place on the edge. That gives a round, dense lump. So it really is the staggering that makes the branches.</p>
+
+<h3 id="making-it-fast">So That It Doesn't Take for Ever</h3>
+<p>A drunk man needs a very long time to get anywhere. Three tricks help, and they hardly change anything about the picture:</p>
 <ul>
-<li><strong>Start close.</strong> Release each walker on a circle a few
-cells outside the cluster's current radius, since a walker coming from
-infinity would cross that circle at a uniformly random point first.</li>
-<li><strong>Give up on strays.</strong> Restart walkers that wander too
-far away.</li>
-<li><strong>Jump.</strong> While a walker is far from the cluster, let
-it jump to a random point on the largest circle around it that stays
-clear of the cluster, which is where a walk started at its centre would
-first leave that circle, up to the lattice's rounding.</li>
+<li><b>Begin close by.</b> Let each grain start on a circle just outside the lump. Whoever comes from far away has to cross this circle somewhere anyway, and every place is equally likely.</li>
+<li><b>Give up the lost ones.</b> If one wanders far away, take a new one.</li>
+<li><b>Take large steps.</b> If the lump is ten steps away, nothing can happen in the next ten steps. So jump to a random place on a circle around you that doesn't touch the lump yet.</li>
 </ul>
-<p>The demo's code
-grew $6{,}000$ particles in under $0.2$ seconds this way.</p>
-<p>Its tests checked that every particle stuck next to an earlier one,
-and fitted the mass-radius dimension of three clusters at $1.69$, $1.68$
-and $1.67$, close to the accepted $1.71$. As a control, Eden growth,
-which adds each new particle at a random empty site on the cluster's
-edge with no walk at all, gave a compact blob of dimension $1.99$: the
-diffusion is what makes the fractal. Lowering the probability that a
-walker sticks on first contact lets walkers penetrate further before
-attaching, and gives thicker, denser clusters.</p>
+<p>With these tricks $6{,}000$ grains take less than a fifth of a second.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>There are many ways to let shapes grow, and each looks different:</p>
+<ul>
+<li><b>Frost, lightning, corals, rivers.</b> Take this.</li>
+<li><b>Real plants with leaves and regular branches.</b> For that you need rules, see <a href="../l-systems/index.html">letters that grow</a>.</li>
+<li><b>Mountains and clouds.</b> See <a href="../fractal-noise/index.html">noise in layers</a>.</li>
+<li><b>The branches should be thicker.</b> Let a grain stick only now and then. Then it bounces off a few times and gets deeper in between the arms.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Not all from the same side.</b> If you always let the grains in from above, you get a forest and not a star. That can be pretty too, but it is something else.</p>
+<p><b>The squares show through.</b> The grains only go up, down, left and right. With very many of them the shape gets four corners. If that bothers you, let them go in any direction.</p>
+<p><b>Don't jump too far.</b> The jump must end before the lump. Otherwise a grain lands inside it.</p>
+<p><b>Nobody gets the same picture twice.</b> If you want to show it to somebody, remember the number with which your random numbers began.</p>
+<p>Thomas Witten and Leonard Sander described it in 1981. In books it has the long name diffusion-limited aggregation, because only as much can grow as comes staggering in.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dla(N) {
-  cluster <- { origin }; r_max <- 0
-  while |cluster| < N {
-    p <- random point on the circle of radius r_max + 5
-    loop {
-      if |p| > kill radius: start a new walker
-      if |p| > r_max + 4: jump p by |p| - r_max - 2
-                          in a random direction
-      else if p touches the cluster {
-        add p; r_max <- max(r_max, |p|); break
+<pre><code>grow(how_many) {
+  lump <- one grain in the middle
+  while the lump has fewer than how_many {
+    p <- a random place on a circle around the lump
+    repeat {
+      if p is much too far away
+        begin again with a new grain
+      if p touches the lump {
+        p sticks and belongs to it now
+        stop
       }
-      else: step p to a random neighbour
+      if the lump is still far away
+        jump just as far, in a random direction
+      else
+        one step up, down, left or right
     }
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can grow a cluster and watch it, coloured by arrival time,
-and change the probability that a walker sticks when it first touches
-the cluster.</p>
+<p>Watch it grow. The first grains are blue and the last ones nearly white. Then let the grains stick only now and then. What do the branches look like, and why?</p>
 '''
 demo_js = ESC + r'''
 
@@ -111,7 +106,7 @@ function dlRun() {
     };
     frame();
     const pts = r.pts, D = massRadiusDimension(pts, 5, r.rmax / 2);
-    document.getElementById('dlnote').textContent = r.n.toLocaleString('en-US') + ' particles, radius ' + r.rmax.toFixed(0) + ', grown in ' + ms.toFixed(0) + ' ms; mass-radius dimension ' + D.toFixed(2) + (p < 1 ? ' with sticking probability ' + p : '') + '.' + (r.n < N ? ' The cluster reached the edge of the grid before ' + N.toLocaleString('en-US') + ' particles.' : '');
+    document.getElementById('dlnote').textContent = r.n.toLocaleString('en-US') + ' grains, the furthest ' + r.rmax.toFixed(0) + ' steps from the middle, grown in ' + ms.toFixed(0) + ' thousandths of a second. Twice as wide means ' + (2 ** D).toFixed(1) + ' times as many grains.' + (r.n < N ? ' It reached the edge of the picture before there were ' + N.toLocaleString('en-US') + '.' : '');
 }
 // the same growth, but a walker that touches the cluster only sticks with probability p, and otherwise keeps walking
 function dlaSticky(N, S, p, onStick) {
@@ -134,9 +129,9 @@ function dlaSticky(N, S, p, onStick) {
 '''
 demo_html = r'''
 <div id="demo">
-  <label>particles <select id="dln"><option>2000</option><option selected>8000</option><option>20000</option></select></label>
-  <label>sticking probability <select id="dlp"><option selected>1</option><option>0.3</option><option>0.05</option></select></label>
-  <button onClick="dlRun()">Grow</button>
+  <label>grains <select id="dln"><option>2000</option><option selected>8000</option><option>20000</option></select></label>
+  <label>a grain sticks <select id="dlp"><option value="1" selected>at once</option><option value="0.3">3 times in 10</option><option value="0.05">once in 20</option></select></label>
+  <button onClick="dlRun()">Let it grow</button>
   <div><canvas id="dlcv" width="401" height="401" style="width: 401px; max-width: 100%; border: 1px solid gray; background: #111;"></canvas></div>
   <p id="dlnote"></p>
 </div>'''

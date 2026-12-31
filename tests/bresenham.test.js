@@ -14,4 +14,8 @@ module.exports = (C, { R }) => {
         });
     }
     for (let r = 1; r < 40; r++) C.midpointCircle(0, 0, r).forEach(([x, y]) => ok(Math.abs(Math.hypot(x, y) - r) < 0.75, 'circle radius'));
+    {
+    // the post's line, seven to the right and three up
+    ok(C.bresenham(0, 0, 7, 3).map(p => p[1]).join('') === '00112233', 'seven and three');
+    }
 };

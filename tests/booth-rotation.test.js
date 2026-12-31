@@ -7,4 +7,8 @@ module.exports = (C, { R }) => {
         const k = C.boothRotation(s);
         ok(s.slice(k) + s.slice(0, k) === best, 'least rotation of ' + s + ' at ' + k);
     }
+    {
+    // the post's bracelet, read from two different beads
+    const least = s => { const k = C.boothRotation(s); return k + s.slice(k) + s.slice(0, k); }; ok(least('BANANA') === '5ABANAN' && least('NANABA') === '3ABANAN', 'the bracelet');
+    }
 };

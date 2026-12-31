@@ -31,7 +31,7 @@ function closestPair(points, stats = null) {
 // the strip within d of the dividing line, and the best pair across it
 function closestSplit(points) {
     const idx = points.map((p, i) => i).sort((a, b) => points[a][0] - points[b][0] || points[a][1] - points[b][1]);
-    const mid = idx.length >> 1, midX = points[idx[mid]][0];
+    const mid = idx.length >> 1, midX = (points[idx[mid - 1]][0] + points[idx[mid]][0]) / 2;      // halfway between the two in the middle
     const half = ids => { const r = closestPair(ids.map(i => points[i])); return { distance: r.distance, pair: r.pair && r.pair.map(k => ids[k]) }; };
     const L = idx.slice(0, mid), Rt = idx.slice(mid), left = half(L), right = half(Rt);
     const d = Math.min(left.distance, right.distance);

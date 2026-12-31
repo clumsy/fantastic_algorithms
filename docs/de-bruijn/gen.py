@@ -1,47 +1,28 @@
-"""Left: the de Bruijn graph for binary words of length 3, vertices the 2-symbol words and an edge u -> v for
-each 3-symbol word, from its first two symbols to its last two. Right: the sequence 00010111 read cyclically,
-with its eight windows of length 3, one for each word."""
+"""graph: a room for each pair of digits and a corridor for each code of three digits, from its first two digits to its last two."""
 import math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-s = SVG(560, 275)
-P = {"00": (80, 130), "01": (170, 50), "10": (170, 210), "11": (260, 130)}
-r = 18
+ROW = "0001011100"
+assert sorted(ROW[i:i + 3] for i in range(8)) == [format(x, "03b") for x in range(8)]
+s = SVG(520, 322)
+P, r = {"00": (118, 160), "01": (260, 46), "10": (260, 274), "11": (402, 160)}, 27
 
 
-def edge(u, v, label, bend=0):
+def corridor(u, v, bend, word, at):
     (x1, y1), (x2, y2) = P[u], P[v]
-    if u == v:                                   # a loop on the outside
-        dx = -1 if u == "00" else 1
-        s.path(f"M{x1 + dx * 12},{y1 - 13} C{x1 + dx * 60},{y1 - 50} {x1 + dx * 60},{y1 + 50} {x1 + dx * 14},{y1 + 12}", color="black")
-        s.text(x1 + dx * 58, y1 + 4, label, size=12, color="blue")
-        return
-    d = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / d, (y2 - y1) / d
-    mx, my = (x1 + x2) / 2 - uy * bend, (y1 + y2) / 2 + ux * bend
-    sx, sy, ex, ey = x1 + ux * r, y1 + uy * r, x2 - ux * r, y2 - uy * r
-    s.path(f"M{sx},{sy} Q{mx},{my} {ex},{ey}", color="black")
-    s.text(mx - uy * 10, my + ux * 10 + 4, label, size=12, color="blue")
+    if u == v:
+        d = -1 if u == "00" else 1
+        s.path(f"M{x1 + d * 18},{y1 - 20} C{x1 + d * 92},{y1 - 70} {x1 + d * 92},{y1 + 70} {x1 + d * 20},{y1 + 21}", color="gray", sw=1.8)
+    else:
+        L = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / L, (y2 - y1) / L
+        mx, my = (x1 + x2) / 2 - uy * bend, (y1 + y2) / 2 + ux * bend
+        s.path(f"M{x1 + ux * r},{y1 + uy * r} Q{mx},{my} {x2 - ux * (r + 2)},{y2 - uy * (r + 2)}", color="gray", sw=1.8)
+    s.text(*at, Plain(word), size=19, color="blue")
 
 
-for w in ("000", "001", "010", "011", "100", "101", "110", "111"):
-    u, v = w[:2], w[1:]
-    bend = 16 if {u, v} in ({"01", "10"},) else 0
-    edge(u, v, w, bend if u == "01" else (bend if u == "10" else 0))
-for v, (x, y) in P.items():
-    s.circle(x, y, r, stroke="black", fill="white")
-    s.text(x, y + 5, v, size=13)
-seq = "00010111"
-x0, y0 = 345, 40
-s.text(x0, y0 - 14, "B(2, 3) = 00010111, read cyclically", size=12, color="gray", anchor="start")
-for i, c in enumerate(seq):
-    s.text(x0 + 10 + i * 22, y0 + 10, c, size=16)
-for i in range(8):
-    w = "".join(seq[(i + j) % 8] for j in range(3))
-    y = y0 + 34 + i * 23
-    for j in range(3):
-        k = (i + j) % 8
-        s.rect(x0 + k * 22, y - 13, 20, 18, stroke="blue" if k >= i else "red", fill="none")
-    s.text(x0 + 8 * 22 + 12, y + 1, w, size=12, color="blue", anchor="start")
-s.text(x0, 266, "red: the window wraps around", size=11, color="gray", anchor="start")
+for word, at in {"000": (24, 166), "001": (166, 92), "010": (216, 166), "011": (356, 92), "100": (166, 240), "101": (306, 166), "110": (356, 240), "111": (496, 166)}.items():
+    u, v = word[:2], word[1:]
+    corridor(u, v, 34 if {u, v} == {"01", "10"} else 0, word, at)
+for v, (x, y) in P.items(): s.circle(x, y, r, fill="white", sw=1.8); s.text(x, y + 8, Plain(v), size=22)
 s.save("img/graph.svg")

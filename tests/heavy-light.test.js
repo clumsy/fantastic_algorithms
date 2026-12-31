@@ -20,5 +20,10 @@ module.exports = (C, { R }) => {
             if (pr.ranges.length > worstRanges) { worstRanges = pr.ranges.length; worstN = n; }
         }
     }
+    {
+    // the post's nine villages: the row, and the stretches from H to I
+    const V = 'ABCDEFGHI', nb = Array.from({ length: 9 }, () => []); for (const e of ['AB', 'AC', 'BD', 'BE', 'DF', 'DG', 'FH', 'CI']) { const [a, b] = [...e].map(x => V.indexOf(x)); nb[a].push(b); nb[b].push(a); }
+    const riv = C.buildHLD(nb, 0), rowOf = [...V].sort((a, b) => riv.pos[V.indexOf(a)] - riv.pos[V.indexOf(b)]).join(''); ok(rowOf === 'ABDFHGECI' && JSON.stringify(C.pathRanges(riv, 7, 8).ranges) === '[[7,8],[0,4]]', 'nine villages ' + rowOf);
+    }
     return 'path sums and maxima with updates match brute force on 300 random trees; at most log2 n light edges on every root path; the most ranges for one path was ' + worstRanges + ' (n = ' + worstN + ')';
 };

@@ -10,18 +10,6 @@ def inner(s):
 
 
 # ---------------------------------------------------------------- half-plane intersection
-def hp_region():
-    X = lambda p: (14 + p[0] * 192, 8 + (1 - p[1]) * 100)
-    lines = [((0, 0.15), (1, 0.3), B), ((0.15, 0), (0.1, 1), G), ((1, 0.05), (0.75, 1), O), ((0, 0.9), (1, 0.7), Pu), ((0, 0.55), (0.6, 1), Rd)]
-    out = []
-    poly = [(0.13, 0.17), (0.86, 0.28), (0.78, 0.72), (0.39, 0.82), (0.11, 0.63)]
-    out.append(P([X(p) for p in poly], color="none", w=0, fill="#eeeeee", close=True))
-    for a, b, c in lines:
-        out.append(L(*X(a), *X(b), color=c, w=1.6))
-    out.append(lab(110, 60, "kept", Gy))
-    return pic(*out, h=112)
-
-
 def hp_box():
     X = lambda p: (24 + p[0] * 172, 8 + (1 - p[1]) * 96)
     out = [f'<rect x="24" y="8" width="172" height="96" fill="none" stroke="gray" stroke-width="1.2" stroke-dasharray="5 3"/>']
@@ -29,27 +17,6 @@ def hp_box():
     out.append(L(*X((0.3, 0)), *X((0.5, 0.6)), color=B, w=1.6)); out.append(L(*X((0.5, 0.6)), *X((0.7, 0)), color=B, w=1.6))
     out.append(lab(110, 118, "box closes it", Gy))
     return pic(*out, h=122)
-
-
-# ---------------------------------------------------------------- Gray code
-def gray_list():
-    codes = [i ^ (i >> 1) for i in range(8)]
-    out = []
-    for i, g in enumerate(codes):
-        y = 4 + i * 14
-        prev = codes[i - 1] if i else None
-        flip = (prev ^ g).bit_length() - 1 if i else None
-        for k, ch in enumerate(f"{g:03b}"):
-            hit = flip is not None and 2 - k == flip
-            out.append(T(90 + k * 16, y + 11, ch, size=12, mono=True, color=Rd if hit else None))
-        out.append(T(72, y + 11, str(i), size=12, color=Gy, anchor="end"))
-    out.append(L(84, 4 + 4 * 14 + 1, 144, 4 + 4 * 14 + 1, color=B, w=1, dash=True)); out.append(lab(150, 4 + 4 * 14 + 3, "mirror", B, anchor="start"))
-    return pic(*out, h=4 + 8 * 14 + 4)
-
-
-def gray_flip():
-    flips = [0, 1, 0, 2, 0, 1, 0, 3]
-    return vbars([f + 1 for f in flips], hi={3: O, 7: Rd}, labels=[str(i + 1) for i in range(8)], h=96, show=False, top=4)
 
 
 # ---------------------------------------------------------------- Josephus
@@ -235,24 +202,6 @@ def sr_phase1():
     return pic(*out, h=8 + 4 * 24 + 4)
 
 
-# ---------------------------------------------------------------- auction
-def auc_bid():
-    vals = [("x", 9, 4), ("y", 7, 1), ("z", 3, 0)]
-    out = [lab(14, 14, "buyer i", anchor="start"), lab(110, 14, "value − price")]
-    for k, (o, v, pr) in enumerate(vals):
-        y = 24 + k * 24
-        net_ = v - pr
-        out.append(lab(30, y + 15, o, anchor="middle"))
-        out.append(R(50, y, net_ * 14, 18, fill=LB if k == 1 else "#eeeeee", stroke=B if k == 1 else "#999999", sw=1))
-        out.append(lab(54 + net_ * 14, y + 14, f"{v}−{pr} = {net_}", B if k == 1 else Gy, anchor="start"))
-    out.append(lab(110, 110, "y: +1 + ε", B))
-    return pic(*out, h=116)
-
-
-def auc_eps():
-    return hbars([("held", 4.8, B), ("best", 5.0, Gy)], fmt=lambda v: f"{v:g}", line=5.0)
-
-
 # ---------------------------------------------------------------- Which 15 Puzzles Can Be Solved
 def fifteen_jump():
     # the 12 goes down: read in order, it jumps over 13, 14 and 15
@@ -312,7 +261,53 @@ def pcp_look():
     return pic(*out, lab(xy[4][0] + 8, xy[4][1] - 1, "4", Gy, size=14), lab(xy[0][0] - 12, xy[0][1] + 5, "0", "black", size=14), lab(190, 116, Plain("still here"), B), h=124)
 
 
+# ---------------------------------------------------------------- Bertsekas' Auction Algorithm
+def auc_lead():
+    # Ann: large 100, balcony 80; she can go up by the lead of 20
+    y, u = 104, 0.86
+    out = [R(34, y - 100 * u, 54, 100 * u, fill="white", stroke=B), R(34, y - 100 * u, 54, 20 * u, fill=LB, stroke=B, sw=1.8), R(118, y - 80 * u, 54, 80 * u, fill="white", stroke=Gy), L(26, y - 80 * u, 180, y - 80 * u, color=Gy, dash=True)]
+    out += [lab(61, y - 100 * u + 13, "20", B), lab(61, y - 34, "100", "black", size=15), lab(145, y - 34, "80", "black", size=15), lab(61, 120, "large", B), lab(145, 120, "balcony", Gy)]
+    return pic(*out, h=126)
+
+
+# ---------------------------------------------------------------- Broken Profile DP and Domino Tilings
+def bp_same():
+    # two different beginnings with the same border
+    s = 26; out = []
+    for x0, tiles in ((20, [(0, 0, 2, 1), (0, 1, 2, 1), (2, 0, 1, 2)]), (122, [(0, 0, 1, 2), (1, 0, 1, 2), (2, 0, 1, 2)])):
+        out += [R(x0 + x * s + 1.5, 12 + y * s + 1.5, w * s - 3, h * s - 3, fill="#eeeeee", stroke=Gy) for x, y, w, h in tiles]
+        out.append(L(x0 - 6, 12 + 2 * s, x0 + 3 * s + 6, 12 + 2 * s, color=B, w=2.6))
+    return pic(*out, lab(110, 88, Plain("same border"), B), h=96)
+
+
+# ---------------------------------------------------------------- Gray Codes
+def gray_mirror():
+    # the list for one lamp, then backwards: 0 1 | 1 0, with 0 and 1 in front
+    out = []
+    for i, (a, b) in enumerate((("0", "0"), ("0", "1"), ("1", "1"), ("1", "0"))):
+        y = 6 + i * 25 + (8 if i > 1 else 0)
+        out += [R(74, y, 26, 23, fill=LB if i > 1 else "white", stroke=B if i > 1 else "#999999"), lab(87, y + 17, a, B if i > 1 else Gy, size=15), R(104, y, 26, 23, stroke="#999999"), lab(117, y + 17, b, "black", size=15)]
+    return pic(*out, L(60, 60, 146, 60, color=O, w=1.8, dash=True), lab(152, 65, "mirror", O, anchor="start"), h=118)
+
+
+# ---------------------------------------------------------------- Half-Plane Intersection
+def hp_cut():
+    # the corner (4, 0) falls away when x + y at most 3 comes
+    X = lambda x: 40 + x * 32; Y = lambda y: 104 - y * 26
+    out = [P([(X(0), Y(0)), (X(3), Y(0)), (X(0), Y(3))], color="none", w=0, fill=LB, close=True), L(X(-0.6), Y(0), X(5), Y(0), w=1.8), L(X(4), Y(-0.2), X(4), Y(3.6), color=Gy, w=1.8, dash=True), L(X(-0.4), Y(3.4), X(3.3), Y(-0.3), color=B, w=2.4), C(X(4), Y(0), 5, fill=O, stroke=O)]
+    return pic(*out, lab(X(4) - 8, Y(2.7), Plain("no longer needed"), Gy, anchor="end"), h=114)
+
+
 CUES = {
+"gray-code": [
+    ("intuition", gray_mirror(), "Below the line the list $0, 1$ comes once more backwards. In front of it stands the new lamp, first off and then on."),
+],
+"broken-profile": [
+    ("intuition", bp_same(), "Two beginnings that look different. But below the blue line both floors are equally open, so they are counted together."),
+],
+"auction-algorithm": [
+    ("intuition", auc_lead(), "The large room is $20$ better for Ann than the balcony. So she can go up by $20$, and it is still as good."),
+],
 "point-in-convex-polygon": [
     ("intuition", pcp_look(), "The sheep is to the right of post $4$. So the left half of the meadow is done with, after one look."),
 ],
@@ -328,12 +323,8 @@ CUES = {
     ("intuition", fifteen_jump(), "The $12$ slides down. In the order of reading it jumps over three tiles."),
 ],
 "half-plane-intersection": [
-    ("intuition", hp_region(), "Five half-planes, each a line keeping one side; what all of them keep is the convex region (gray)."),
-    ("unbounded-and-empty", hp_box(), "Two half-planes alone leave an open wedge; the four sides of a large box (dashed) close it.", "If the region is unbounded"),
-],
-"gray-code": [
-    ("intuition", gray_list(), "The $3$-bit Gray code: the second half mirrors the first with a $1$ in front, so each step flips one bit (red)."),
-    ("the-bit-that-flips", gray_flip(), "The bit that flips at step $i$ is the lowest set bit of $i$: $0, 1, 0, 2, 0, 1, 0, 3$, the ruler sequence.", "Going from"),
+    ("intuition", hp_cut(), "The blue cut takes the orange corner away. So the dashed line is of no use any more."),
+    ("what-to-watch-out-for", hp_box(), "Two cuts alone leave an area that is open below. A very large frame closes it.", "The area may be open"),
 ],
 "josephus": [
     ("intuition", jos_circle(), "$n = 7$, every second person: the order of removal is $1, 3, 5, 0, 4, 2$, and $6$ survives (blue)."),
@@ -364,9 +355,5 @@ CUES = {
 ],
 "stable-roommates": [
     ("phase-1-proposals", sr_phase1(), "Each proposes to the head of their list; $A$ holds $C$, so $D$'s proposal to $A$ is rejected and $D$ moves on.", "Everyone proposes to the first person"),
-],
-"auction-algorithm": [
-    ("introduction", auc_bid(), "Buyer $i$ values $x, y, z$ at $9, 7, 3$; at prices $4, 1, 0$ the net values are $5, 6, 3$, so $i$ bids for $y$ and raises its price by $6 - 5 + \\varepsilon$."),
-    ("why-it-is-optimal", auc_eps(), "At the end each buyer holds an object worth within $\\varepsilon$ of its best: the total is within $n\\varepsilon$ of the optimum.", "When the auction stops"),
 ],
 }

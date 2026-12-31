@@ -2,81 +2,88 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A hundred people grab a rope, and each pulls left or right as a coin
-decides. Most of the pulling cancels, and the rope feels the strength of
-about ten people, not of a hundred. If your own team always pulls the
-same way, you can still feel it through the noise.</p>
-<p>The AMS "tug of war" sketch and its descendant, the Count Sketch,
-count like that. Both summarise a stream in a small table of counters
-to which every item adds a random sign, plus or minus one. The AMS
-sketch estimates the sum of squared frequencies, a measure of how
-skewed a stream is, and Count Sketch estimates the count of any single
-item. Unlike <a href="../count-min/index.html">Count-Min Sketch</a>, the
-estimates are unbiased and handle deletions, and their error depends on
-the sum of squared counts instead of the length of the stream. I'm fond
-of it because random signs make collisions cancel instead of pile
-up.</p>
+<p>Millions of things rush past, clicks, words or goods at a till. You want to know how often each of them came. But there is only room for a few hundred counters, not for millions. So many things have to share one counter.</p>
+<p>If everybody only adds, the counter soon shows far too much. But what if half of them add and the other half take away? Then most of it cancels out.</p>
+<p>It is like a hundred people on a rope, and each pulls to the left or to the right as a coin decides. You don't feel the strength of a hundred people but only of about ten. And if your own team always pulls in the same direction, you still notice it.</p>
+<p>Programs that follow the traffic in large networks count in this way, and some that train language models do too.</p>
+<p>I like it because the mistakes work against each other here. Usually they add up.</p>
 
-<h3 id="random-signs">Random Signs</h3>
-<p>Say kiwi appears $4$ times, apple $6$ times and fig $3$ times, and
-all three share one counter. Kiwi's own $4$ always count in full. Apple
-and fig are added or taken away at random, so the reading for kiwi is
-$4 \pm 6 \pm 3$: that's $13$, $7$, $1$ or $-5$, each equally likely. A
-single reading can be far off, but their average is exactly $4$.</p>
-<p>In general, give every item $x$ a random sign $s(x) = \pm 1$ and keep one
-counter $Z = \sum_x s(x) f_x$, where $f_x$ is the count of $x$. Then
-$s(x) Z = f_x + \sum_{y \neq x} s(x) s(y) f_y$, and each term of the
-sum is equally likely to be positive or negative, so on average
-$s(x) Z$ is exactly $f_x$. Squaring works the same way:
-$$ Z^2 = \sum_x f_x^2 + \sum_{x \neq y} s(x) s(y) f_x f_y, $$
-and the cross terms average to zero, so $Z^2$ is an unbiased estimate
-of $F_2 = \sum_x f_x^2$. That is the AMS sketch of Alon, Matias and
-Szegedy. Averaging several independent counters reduces the variance,
-and a median of averages turns it into a high-probability bound.</p>
+<h3 id="random-signs">One Counter for Three Fruits</h3>
+<p>At a till, kiwi comes four times, apple six times and fig three times. All three share one counter. If everybody adds, it shows $13$, and for kiwi that is far too much.</p>
+<p>Now each fruit gets a sign from a coin, plus or minus, and keeps it. <b>If you ask for kiwi, look at the counter and multiply by the sign of kiwi.</b> Then kiwi always counts in full. The other two may add or take away. There are four possibilities, and all are equally likely:</p>
+<table class="steps">
+<thead><tr><th>kiwi</th><th>apple</th><th>fig</th><th>reading</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>+6</td><td>+3</td><td>13</td></tr>
+<tr><td>4</td><td>+6</td><td>−3</td><td>7</td></tr>
+<tr><td>4</td><td>−6</td><td>+3</td><td>1</td></tr>
+<tr><td>4</td><td>−6</td><td>−3</td><td>−5</td></tr>
+<tr><td></td><td></td><td><b>average</b></td><td class="result">4</td></tr>
+</tbody>
+</table>
+<p>A single reading can be quite wrong. But on average it is exactly right, neither too large nor too small.</p>
 
-<h3 id="count-sketch">Count Sketch</h3>
-<p>One counter mixes every item in the stream. Count Sketch splits
-them into $w$ buckets per row, chosen by a hash, so an item only
-collides with the items in its own bucket. Each of $d$ rows has its own
-bucket and sign hashes, and the estimate for $x$ is the median over
-the rows of sign times counter. Here is a stream of seven fruits in
-$3$ rows of $8$ counters, and the estimate for kiwi (red):</p>
-<img src="img/sketch.svg" alt="three rows of eight signed counters; the estimate for kiwi is the median of 3, 4 and 4" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>In row $1$, kiwi shares its bucket with items that pushed the counter
-to $-3$, and its sign there is negative, so the row reads $+3$, one
-short. The other rows read $+4$, and the median is $4$, the true
-count.</p>
-<p>The two sketches err differently. A count-min row can only
-overestimate, by $N / w$ on average, where $N$ is the length of the
-stream. A Count Sketch row errs in both directions with a standard
-deviation of about $\sqrt{F_2 / w}$. Neither bound is always smaller,
-and they scale differently: halving count-min's error takes twice the
-width, halving Count Sketch's takes four times. In practice the
-medians of signed counters are close for most items, because the
-collisions cancel. On the demo's stream of $20{,}000$ items, where item
-$i$ appears $50{,}000 / i$ times, $5$ rows of $512$ counters gave a mean
-absolute error of $102$ for Count Sketch against $327$ for count-min,
-even though $\sqrt{F_2/w} = 2{,}834$ exceeds $N/w = 1{,}025$ there.</p>
-<p>In the demo's test, a Zipf-like stream of $5{,}000$ items in the
-same table had a worst point error of $2{,}871$, under $3\sqrt{F_2/w} =
-3{,}400$, and the median of the rows' sums of squares estimated $F_2$
-within $0.9\%$. Because items are only ever added with a sign, a
-negative count removes them again exactly.</p>
+<h3 id="count-sketch">Several Rows</h3>
+<p>One counter isn't enough. So take a row of them. For each fruit <a href="../sha-256/index.html">hashing</a> decides which counter it belongs to, and its sign too. Then only a few share the same counter.</p>
+<p>And take several such rows, each with its own counters and signs. If a fruit has bad luck in one row, it is hardly ever unlucky in all of them. Here are seven fruits in three rows:</p>
+<img src="img/sketch.svg" alt="three rows with eight counters each; the counters of kiwi are blue and contain −3, 4 and 4 with their signs, so the rows say 3, 4 and 4 for kiwi"/>
+<p>The rows say $3$, $4$ and $4$ for kiwi. Put them in order and take the one in the middle. That is $4$, and it is right. The middle one is better than the average, because one row that is far off can't spoil it.</p>
+
+<h3 id="how-good">How Good Is It?</h3>
+<p>I counted $20{,}000$ things, some very frequent and most of them rare, with only $5$ rows of $512$ counters. How far off is it on average, compared with the <a href="../count-min/index.html">sketch where everybody only adds</a>?</p>
+<table class="steps">
+<thead><tr><th></th><th>off by on average</th></tr></thead>
+<tbody>
+<tr><td>everybody adds</td><td>327</td></tr>
+<tr><td>with signs</td><td class="result">102</td></tr>
+</tbody>
+</table>
+<p>The most frequent one came $50{,}000$ times. For the frequent ones a mistake of a hundred means nothing. For something that came only twice, the reading is useless with both.</p>
+
+<h3 id="squares">Something for Nothing</h3>
+<p>Take the number on a counter and square it. On average you get kiwi times kiwi plus apple times apple plus fig times fig. The rest cancels out again. For our three fruits that is $16 + 36 + 9 = 61$.</p>
+<p>What is that good for? This number is large if a few things come very often, and small if all come equally often. So in one glance you see whether something unusual is going on, for example if suddenly everybody wants the same page.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>There are several small tables that count:</p>
+<ul>
+<li><b>The numbers should be right on average, and some things are also taken away again.</b> Take this.</li>
+<li><b>A number must never be too small.</b> Take the <a href="../count-min/index.html">sketch where everybody only adds</a>. It is only ever too large.</li>
+<li><b>Only the ten most frequent matter.</b> See <a href="../space-saving/index.html">a notebook with a few lines</a>.</li>
+<li><b>How many different things were there?</b> That is another question. See <a href="../hyperloglog/index.html">counting zeros</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The sign has to stay.</b> Kiwi must get the same sign every time. So don't throw a coin at the till but work it out from the name.</p>
+<p><b>Twice as wide isn't twice as good.</b> For half the error you need four times as many counters. More rows only make it rarer that you are very wrong.</p>
+<p><b>Negative numbers.</b> A thing that never came can have a reading of $-20$. Then say zero.</p>
+<p><b>Two tables can be added.</b> If two tills use the same signs, add up their counters one by one. The result is as if there had been only one till.</p>
+<p>Noga Alon, Yossi Matias and Mario Szegedy had the idea with the squares in 1996. The rows come from Moses Charikar, Kevin Chen and Martin Farach-Colton in 2002.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(x, c) {
-  for row i in 1 .. d: counter[i][h_i(x)] += s_i(x) * c
+<pre><code>add(thing, how_many) {
+  for each row {
+    c <- the counter of the thing in this row
+    sign <- +1 or -1, worked out from its name
+    counter[row][c] += sign * how_many
+  }
 }
 
-estimate(x) = median over i of s_i(x) * counter[i][h_i(x)]
+how_often(thing) {
+  for each row
+    say sign * counter[row][c]
+  return the one in the middle of what the rows say
+}
 
-second_moment() = median over i of (sum of counter[i][b]^2 over buckets b)
+sum_of_squares() {
+  for each row
+    say the sum of all its counters squared
+  return the one in the middle
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can sketch a skewed stream, where item $i$ appears about
-$1/i$ as often as item $1$, and compare Count Sketch with a count-min
-sketch of the same size and hashes.</p>
+<p>Here $20{,}000$ things are counted. The second comes half as often as the first, the third a third as often, and so on. Compare both sketches with the truth. Then make the rows narrower. For which things does it get bad first?</p>
 '''
 demo_js = ESC + r'''
 
@@ -84,7 +91,7 @@ function csRun() {
     const d = parseInt(document.getElementById('csd').value, 10), w = parseInt(document.getElementById('csw').value, 10);
     const m = 20000, top = 50000, counts = [];
     let N = 0, F2 = 0;
-    for (let i = 1; i <= m; i++) { const c = Math.max(1, Math.round(top / i)); counts.push(['item' + i, c]); N += c; F2 += c * c; }
+    for (let i = 1; i <= m; i++) { const c = Math.max(1, Math.round(top / i)); counts.push(['number ' + i, c]); N += c; F2 += c * c; }
     const cs = new CountSketch(d, w, 1 + Math.floor(Math.random() * 1e6));
     const cm = Array.from({ length: d }, () => new Float64Array(w));
     for (const [k, c] of counts) { cs.add(k, c); for (let i = 0; i < d; i++) cm[i][cs.cell(i, k)[0]] += c; }
@@ -94,17 +101,17 @@ function csRun() {
     for (const [k, c] of counts) { errCS += Math.abs(cs.estimate(k) - c); errCM += Math.abs(cmEst(k) - c); }
     for (const i of show) { const [k, c] = counts[i - 1], a = cs.estimate(k), b = cmEst(k); rows += '<tr><td>' + k + '</td><td>' + c.toLocaleString() + '</td><td>' + a.toLocaleString() + '</td><td>' + b.toLocaleString() + '</td></tr>'; }
     const f2 = cs.secondMoment();
-    document.getElementById('csout').innerHTML = '<p>' + m.toLocaleString() + ' distinct items, ' + N.toLocaleString() + ' in total, in ' + d + ' × ' + w + ' counters.</p>' +
-        '<table class="trace"><tr><th>item</th><th>true count</th><th>Count Sketch</th><th>count-min</th></tr>' + rows + '</table>' +
-        '<p>Mean absolute error over all items: Count Sketch ' + (errCS / m).toFixed(1) + ', count-min ' + (errCM / m).toFixed(1) + '. Scale: √(F₂/w) = ' + Math.sqrt(F2 / w).toFixed(0) + ', N/w = ' + (N / w).toFixed(0) + '.</p>' +
-        '<p>Sum of squared counts F₂: estimate ' + f2.toExponential(4) + ', true ' + F2.toExponential(4) + ' (' + (100 * (f2 / F2 - 1)).toFixed(1) + '%).</p>';
+    document.getElementById('csout').innerHTML = '<p>' + m.toLocaleString('en-US') + ' different things came ' + N.toLocaleString('en-US') + ' times in all. There are ' + d + ' rows with ' + w + ' counters.</p>' +
+        '<table class="trace"><tr><th>thing</th><th>in truth</th><th>with signs</th><th>everybody adds</th></tr>' + rows + '</table>' +
+        '<p>On average it is off by ' + (errCS / m).toFixed(0) + ' with signs, and by ' + (errCM / m).toFixed(0) + ' if everybody adds.</p>' +
+        '<p>The sum of all squares comes out ' + Math.abs(100 * (f2 / F2 - 1)).toFixed(1) + ' percent too ' + (f2 > F2 ? 'large' : 'small') + '.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
   <label>rows <select id="csd"><option>3</option><option selected>5</option><option>7</option></select></label>
-  <label>width <select id="csw"><option>128</option><option selected>512</option><option>2048</option></select></label>
-  <button onClick="csRun()">Sketch a new stream</button>
+  <label>counters in a row <select id="csw"><option>128</option><option selected>512</option><option>2048</option></select></label>
+  <button onClick="csRun()">Count again</button>
   <div id="csout"></div>
 </div>'''
 further = [

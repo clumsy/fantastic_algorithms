@@ -2,107 +2,77 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>How long must you shuffle a deck until it is truly mixed? Stop too
-early, and traces of the old order are left, though you won't notice them.
-It would be good to have a shuffle that tells you when it is done.</p>
-<p>Coupling from the past is a method of that kind: Propp and Wilson's 1996
-way of drawing an <em>exact</em> sample from the stationary
-distribution of a Markov chain. Ordinary Markov chain Monte Carlo, such
-as <a href="../metropolis-hastings/index.html">Metropolis-Hastings</a>,
-runs a chain for a while and hopes it has forgotten where it started;
-how long is enough is a guess, and a wrong guess biases everything
-computed from the samples. Coupling from the past decides for itself
-when to stop, and its output has exactly the target distribution. It is
-used to sample the Ising and Potts models, random tilings and
-colourings, and to check MCMC code against exact answers. I like it
-because the right way to wait for a chain to forget its start is to have
-started it infinitely long ago.</p>
+<p>How long do you have to shuffle a pack of cards until it is really mixed? If you stop too early, some of the old order is left. And the nasty thing is that you don't see it.</p>
+<p>It is the same with computers that draw something at random by taking many small random steps. Physicists do that with magnets, and others with maps or patterns. After how many steps may they stop? Usually they guess, and take a few more to be on the safe side.</p>
+<p>There is a way that tells you itself when you are done. And then the result is not nearly right but exactly right.</p>
+<p>It sounds like a riddle. You don't start now and wait. You act as if you had started long, long ago, and only look at where you have got to by today.</p>
+<p>I like it because the best way to forget the beginning is to put it infinitely far back.</p>
 
-<h3 id="coalescence">Coalescence</h3>
-<p>Write the chain as a deterministic update driven by randomness,
-$x_{t+1} = f(x_t, u_t)$ with independent uniform $u_t$. Run a copy from
-<em>every</em> possible state, all with the same $u_t$. Once two copies
-are in the same state they stay together; once all of them are, the
-chains have <em>coalesced</em>, and the starting state no longer
-matters.</p>
-<p>The obvious idea, running forward from time $0$ until coalescence and
-taking that state, is biased. Take two states: from $0$ the chain always
-moves to $1$; from $1$ it moves to $0$ or stays, half and half. Its
-stationary distribution is $(1/3, 2/3)$. Coalescence can only happen in
-state $1$, because a copy in state $0$ always leaves, so the forward
-method outputs $1$ every time. The moment of coalescence is not a fixed
-time, and stopping there selects for particular states.</p>
+<h3 id="coalescence">A Frog on Two Stones</h3>
+<p>A frog lives on two stones, a cold one and a warm one. If he sits on the cold one, he always jumps to the warm one in the next minute. If he sits on the warm one, he throws a coin. Heads, he stays. Tails, he jumps to the cold one.</p>
+<p>He has been doing that for ever. On which stone is he now? If you work it out, he is on the cold one in one of three cases and on the warm one in two of three. We want to draw that with coins alone.</p>
+<p>First try. Put a frog on each stone, and let both see the same coins. If it is heads, both are on the warm stone afterwards. From then on they do everything together, and it no longer matters where they began. So stop there and say "warm".</p>
+<p>But that is wrong. <b>They can only ever meet on the warm stone.</b> So "cold" would never come out. The moment when you stop has spoilt it.</p>
 
-<h3 id="from-the-past">From the Past</h3>
-<p>Propp and Wilson run the chains from time $-T$ up to time $0$ instead,
-with random numbers $u_{-T}, \dots, u_{-1}$. If all copies have coalesced
-by time $0$, output the common state. Otherwise double $T$ and try again,
-<em>reusing</em> $u_{-T}, \dots, u_{-1}$ for the times already drawn and
-drawing new ones only for the earlier times. The state at time $0$ is then
-the state a chain started at time $-\infty$ would have at time $0$,
-since every start, however early, has reached it, and a chain started
-infinitely long ago is in its stationary distribution. Reusing the
-random numbers is essential; drawing them afresh is biased again.</p>
-<p>Try it on the two states. Call each coin flip "stay" or "go", for what a
-copy in state $1$ does. If the last flip was "stay", both copies are in $1$
-now. If it was "go" and the one before it "stay", both were in $1$ and have
-moved to $0$. In general, an even number of "go"s since the latest "stay"
-gives $1$, and an odd number gives $0$. So $1$ comes out with probability
-$\frac12 + \frac18 + \frac1{32} + \cdots = \frac23$, as it should.</p>
-<img src="img/doubling.svg" alt="four attempts at coupling from the past for a random walk on 0 to 6, starting the top chain at 6 and the bottom chain at 0 at times -2, -4, -8 and -16 with the same random numbers at each time; they have not met by time 0 for the first three, and for T = 16 they meet and stay together, giving the sample 5" style="display: block; width: 92%; margin: 2em auto;"/>
-<p>Running every state is hopeless for big state spaces, but many chains
-are <em>monotone</em>: the states have an order with a top and a bottom,
-and the update keeps the order, $x \le y \Rightarrow f(x, u) \le f(y, u)$.
-Then every chain is sandwiched between the one from the top and the one
-from the bottom, and only those two need to be run. In the figure, a
-random walk on $0, \dots, 6$, the walks from $6$ and $0$ have not met by
-time $0$ when started at $-2$, $-4$ or $-8$, and meet when started at
-$-16$. Doubling keeps the total work within a small factor of the time
-needed to coalesce.</p>
+<h3 id="from-the-past">Look at It from Today</h3>
+<p>Do it the other way round. The end is fixed, and that is now. The coins of the last few minutes have fallen already. Read them backwards from now until heads comes. In that minute all frogs were on the warm stone, wherever they had come from. After that there were only tails, and he jumped to and fro:</p>
+<table class="steps words">
+<thead><tr><th>last coins, the newest on the right</th><th>chance</th><th>he sits now</th></tr></thead>
+<tbody>
+<tr><td>heads</td><td>1/2</td><td>warm</td></tr>
+<tr><td>heads, tails</td><td>1/4</td><td>cold</td></tr>
+<tr><td>heads, tails, tails</td><td>1/8</td><td>warm</td></tr>
+<tr><td>heads, tails, tails, tails</td><td>1/16</td><td>cold</td></tr>
+</tbody>
+</table>
+<p>Add up the cases with "warm". $\frac12 + \frac18 + \frac1{32}$ and so on makes exactly $\frac23$. Now it is right.</p>
+<p>So the rule is this. Go a few minutes back and put a frog in every place. Let them all jump with the same coins until now. If they are all in the same place now, that is the answer. If not, go twice as far back and try again. <b>But keep the coins that have fallen already,</b> and throw only the older ones anew.</p>
 
-<h3 id="the-ising-model">The Ising Model</h3>
-<p>In the Ising model, each site of a grid has a spin $\pm 1$, and a
-configuration $s$ has probability proportional to
-$\exp(\beta \sum_{i \sim j} s_i s_j)$, the sum over neighbouring pairs:
-at large $\beta$ (low temperature) neighbours tend to agree. The
-heat-bath update picks a random site and sets it to $+1$ with probability
-$1/(1 + e^{-2\beta m})$, where $m$ is the sum of its neighbours. More $+$
-neighbours never make $+$ less likely, so the update is monotone, with
-all $+1$ on top and all $-1$ at the bottom. On the square grid the
-critical point is $\beta_c = \ln(1 + \sqrt 2)/2 \approx 0.4407$. Below
-it the two chains meet quickly. Near it coalescence slows down, and far
-above it the all-$+$ and all-$-$ chains each stay in their own phase for
-an exponentially long time. Propp and Wilson handled that case with a
-different chain, on the random-cluster representation.</p>
-<p>The demo's code draws its $u_t$ from a hash of the time index, so
-reusing them costs no memory. Its samples matched the exact distribution
-of the two-state chain above, of random $5$-state chains, and of the
-magnetisation of the Ising model on a $3 \times 3$ torus, enumerated over
-all $512$ states. A $48 \times 48$ torus coalesced in $64$ sweeps at
-$\beta = 0.3$ and $1{,}024$ at $\beta = 0.4$, the latter in about
-$0.2$ seconds in Node.</p>
+<h3 id="ladder">Two Frogs Are Enough</h3>
+<p>With a pack of cards or a magnet there are far too many places to put a frog in each. Often you don't have to.</p>
+<p>Think of a ladder with seven rungs. Each minute the coin says whether all go one up or one down. The frog at the top can never be overtaken by one below him. So all the others are always between the top one and the bottom one. If those two meet, everybody has met:</p>
+<img src="img/doubling.svg" alt="four attempts on a ladder with seven rungs; the frogs that start at the top and at the bottom 2, 4 or 8 minutes ago haven't met by now; those that start 16 minutes ago have met, on the second rung from the top"/>
+<p>In the first three attempts they haven't met by now. Whoever started sixteen minutes ago has. Look at the right-hand part of the picture. The coins there are the same each time.</p>
+
+<h3 id="the-ising-model">Many Little Magnets</h3>
+<p>In a piece of iron sit very many little magnets, and each points up or down. Everyone would like to be like its neighbours. If it is hot, they don't care much. If it is cold, large patches come about in which all point the same way.</p>
+<p>To draw such a pattern, pick a magnet again and again. Look at its neighbours and throw a coin that prefers the majority. At the top is the pattern with all magnets up, at the bottom the one with all down. The more neighbours point up, the likelier is up. So here too nobody overtakes anybody, and two patterns are enough.</p>
+<p>In the demo there are $48$ times $48$ magnets. When it is warm, they meet after a few dozen rounds. Near a certain temperature it suddenly takes thousands. That is exactly where iron begins to be magnetic.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how sure you have to be:</p>
+<ul>
+<li><b>The sample must be exactly right, and there is an order from top to bottom.</b> Take this.</li>
+<li><b>There is no such order, or nearly right will do.</b> Then <a href="../metropolis-hastings/index.html">take many steps</a> and check whether several runs agree.</li>
+<li><b>A shuffled pack of cards.</b> For that there is a direct way that is exact at once. See <a href="../sattolo/index.html">shuffling</a>.</li>
+<li><b>A random maze.</b> There, too, is an exact way. See <a href="../wilson/index.html">walking about and forgetting</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Never throw the old coins again.</b> If you go further back and draw everything anew, you keep trying until it suits you. Then the result is wrong again.</p>
+<p><b>Don't break off when you lose patience.</b> If you throw away the attempts that take long, you prefer the ones that are quickly done. Set a limit only if you say so.</p>
+<p><b>Go back twice as far each time.</b> If you always go only one minute further, you repeat the same steps far too often.</p>
+<p><b>You needn't store the coins.</b> Work each one out from its minute with a hash. Then it is the same every time you ask.</p>
+<p>James Propp and David Wilson published it in 1996. The magnets are the Ising model, and the steps that forget their beginning are a Markov chain.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>cftp_monotone(f, top, bottom) {
-  T <- 1
-  loop {
-    hi <- top; lo <- bottom
-    for t = -T .. -1 {
-      hi <- f(hi, u[t]); lo <- f(lo, u[t])
-    }                      # u[t] fixed once drawn
-    if hi = lo: return hi
-    T <- 2 * T
+<pre><code>exact_sample(jump, top, bottom) {
+  back <- 1
+  repeat {
+    high <- top; low <- bottom
+    for each minute from back minutes ago until now {
+      c <- the coin of this minute  # once and for all
+      high <- jump(high, c)
+      low <- jump(low, c)
+    }
+    if high = low: return high
+    back <- 2 * back
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw exact samples from the Ising model on a
-$48 \times 48$ torus. The demo reports how many sweeps (one sweep is
-$48^2$ site updates) the chains from all $+$ and all $-$ needed to meet.
-Try values of $\beta$ approaching $0.44$: coalescence takes longer and
-longer, and from about $0.43$ the demo often gives up after $4{,}096$
-sweeps.</p>
+<p>Each point is a little magnet, blue for up and light for down. With the slider you say how much each wants to be like its neighbours. Go slowly to the right. The patches get larger, and it takes longer and longer until the two patterns meet.</p>
 '''
 demo_js = ESC + r'''
 
@@ -119,15 +89,15 @@ function cfRun(newSeed) {
         img.data.set([c[0], c[1], c[2], 255], 4 * i);
     }
     ctx.putImageData(img, 0, 0);
-    if (!r) { out.textContent = 'No coalescence within 4,096 sweeps at beta ' + beta.toFixed(3) + ': ' + (beta > 0.4407 ? 'above the critical point 0.4407 the all-+ and all-− chains stay in their own phases.' : 'near the critical point 0.4407 the chains take very long to meet.') + ' Lower beta.'; return; }
+    if (!r) { out.textContent = 'At ' + beta.toFixed(3) + ' the two patterns haven’t met after 4,096 rounds. ' + (beta > 0.4407 ? 'Beyond 0.4407 one stays up and the other down almost for ever.' : 'Near 0.4407 it takes very long.') + ' Move the slider to the left.'; return; }
     const M = r.spins.reduce((a, b) => a + b, 0) / (L * L);
-    out.textContent = 'Exact sample at beta ' + beta.toFixed(3) + ': the chains met when started ' + r.sweeps.toLocaleString('en-US') + ' sweeps before time 0 (' + ms.toFixed(0) + ' ms). Magnetisation ' + M.toFixed(3) + '; blue +1, white −1.';
+    out.textContent = 'Both patterns started ' + r.sweeps.toLocaleString('en-US') + ' round' + (r.sweeps === 1 ? '' : 's') + ' ago and have met by now, so this one is exactly right. ' + (50 + 50 * M).toFixed(0) + ' percent of the magnets point up. That took ' + ms.toFixed(0) + ' thousandths of a second.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>beta <input type="range" id="cfb" min="0.05" max="0.48" step="0.005" value="0.38" oninput="document.getElementById('cfbv').textContent = (+this.value).toFixed(3)" onchange="cfRun(false)"/> <span id="cfbv">0.380</span></label>
-  <button onClick="cfRun(true)">New sample</button>
+  <label>like the neighbours <input type="range" id="cfb" min="0.05" max="0.48" step="0.005" value="0.38" oninput="document.getElementById('cfbv').textContent = (+this.value).toFixed(3)" onchange="cfRun(false)"/> <span id="cfbv">0.380</span></label>
+  <button onClick="cfRun(true)">New pattern</button>
   <div><canvas id="cfcv" width="48" height="48" style="width: 288px; height: 288px; image-rendering: pixelated; border: 1px solid gray;"></canvas></div>
   <p id="cfnote"></p>
 </div>'''

@@ -2,83 +2,83 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You have the numbers $25, 50, 75, 100, 3$ and $6$. Make $952$. You may
-add, subtract, multiply and divide, and use each number at most once.
-Your thirty seconds start now.</p>
-<p>That's the numbers round of the TV game
-<em>Countdown</em>: given six numbers and a three-digit target, combine
-some of the numbers with $+$, $-$, $\times$ and $\div$ to hit the target,
-or get as close as possible. Every intermediate result must be a
-positive whole number. A dynamic program over the $63$ subsets
-of the numbers lists every reachable value in a few milliseconds. Graham
-Hutton used the game to show how to derive a fast exhaustive search in
-a functional language. I'm fond of it because the trick that makes the
-search fast is to stop thinking about expressions and think about sets
-of numbers instead.</p>
+<p>You have the numbers $25, 50, 75, 100, 3$ and $6$. Make $952$ out of them. You may add, take away, multiply and divide, and use each number once at most. Your thirty seconds begin now.</p>
+<p>That is a round from a British television show, which has been running for more than forty years. In 1997 a man really did find a way to $952$. He went over $23{,}800$ and left the presenter speechless.</p>
+<p>A computer needs a few thousandths of a second for it. It isn't clever at all. It just tries out everything. But there are more than thirty million ways to calculate, so it has to be a little bit clever after all.</p>
+<p>I like it because the program stops thinking about sums and only thinks about groups of numbers. Then the whole thing suddenly gets small.</p>
 
-<h3 id="subsets-not-expressions">Subsets, Not Expressions</h3>
-<p>Any expression combines its last two parts with one operation, and
-those two parts use disjoint sets of the given numbers. So for every
-subset $S$ of the numbers, the values reachable from exactly the numbers
-in $S$ are found by splitting $S$ into two non-empty parts $A$ and $S
-\setminus A$ in every way, and combining every value of one part with
-every value of the other. Processing the subsets in increasing order
-means both parts are always done before $S$.</p>
-<p>Take $2$, $3$ and $5$. From $2$ and $3$ you can make $5$, $6$ and $1$.
-Each of these can now meet the $5$. The $6$, for instance, gives
-$6 + 5 = 11$, $6 \times 5 = 30$ and $6 - 5 = 1$. The groups $2, 5$ with
-$3$, and $3, 5$ with $2$, are treated the same way.</p>
-<p>Storing values instead of expressions is what saves the work: the
-many expressions that give the same value from the same numbers, such
-as $3 \times (2 + 5)$ and $3 \times 2 + 3 \times 5$, become a single
-entry, kept with one expression that produces it. In a famous game,
-contestant James Martin was given $25, 50, 75, 100, 3, 6$ and the
-target $952$, and solved it. The full set of six numbers reaches
-$17{,}465$ distinct values:</p>
-<img src="img/solution.svg" alt="the expression tree of 25 + 75 × 6 ÷ 50 × (100 + 3) = 952, with the value at every inner node, and the number of values reachable from one to six numbers" style="display: block; width: 80%; margin: 2em auto;"/>
+<h3 id="subsets-not-expressions">Two, Three and Five</h3>
+<p>Let us begin with three numbers. What can you make from $2$, $3$ and $5$ if you have to use all of them?</p>
+<p>Whatever you calculate, at the end two parts are put together. Each part comes from its own numbers. So first find out what the small groups can make. From $2$ and $3$ you get $5$, $6$ and $1$. Then put the groups together:</p>
+<table class="steps words">
+<thead><tr><th>group</th><th>what you can make</th></tr></thead>
+<tbody>
+<tr><td>2 and 3</td><td>1, 5, 6</td></tr>
+<tr><td>2 and 5</td><td>3, 7, 10</td></tr>
+<tr><td>3 and 5</td><td>2, 8, 15</td></tr>
+<tr><td>all three</td><td>1, 4, 5, 6, 7, 9, 10, 11, 13, 16, 17, <b>21</b>, 25, 30</td></tr>
+</tbody>
+</table>
+<p>The $21$, for example, comes from the second row. The group $2$ and $5$ makes $7$, and with the $3$ you get $7 \cdot 3$. You can also write $2 \cdot 3 + 5 \cdot 3$, but that would need the $3$ twice.</p>
+<p>Now the important point. The $6$ can be made as $2 \cdot 3$ and also as $3 \cdot 2$. The more numbers there are, the more ways lead to the same result. <b>Note each result only once for each group.</b> What you can do with a $6$ later doesn't depend on how you got it.</p>
 
-<h3 id="pruning">Pruning</h3>
-<p>The rules prune the search by themselves. Subtraction is only kept
-when the result is positive and division only when it is exact. Since
-$a + b = b + a$, each split is taken once and both orders of $-$ and
-$\div$ are tried within it; a split $\{A, S \setminus A\}$ is taken only
-when $A$ holds the lowest number of $S$. Dividing by $1$ and multiplying
-by $1$ add nothing new. Over all $63$ subsets, the demo's code combined
-$36{,}624$ pairs of values and found $31{,}290$ distinct values for that
-game.</p>
-<p>The same dynamic program over subsets solves other problems in which
-a result is built from two disjoint parts; database query optimisers use
-it to choose the order in which to join tables. With $n$ numbers
-there are $3^n$ ways to split all subsets, so it stays practical only
-for small $n$, which is why Countdown uses six.</p>
+<h3 id="six-numbers">Six Numbers</h3>
+<p>With six numbers you go on in the same way. First all groups of two, then of three, up to all six. Each group is split into two parts in every way, and both parts are finished already.</p>
+<p>There are $63$ groups. For the game above, $36{,}624$ pairs of results were put together, and that is all. All six numbers together make $17{,}465$ different results. One of them is the $952$:</p>
+<img src="img/solution.svg" alt="how 952 is made; 75 times 6 is 450, divided by 50 is 9; 100 plus 3 is 103; 9 times 103 is 927, plus 25 is 952"/>
+<p>The numbers never get larger than a thousand here. That is much easier than what the man on television did.</p>
+
+<h3 id="pruning">What You Needn't Try</h3>
+<p>The rules of the game help. All results in between have to be whole numbers greater than zero:</p>
+<ul>
+<li>Take away only the smaller from the larger. $3 - 7$ is not allowed.</li>
+<li>Divide only if it comes out even. $7 : 2$ is not allowed.</li>
+<li>Multiplying or dividing by $1$ changes nothing. Leave it out.</li>
+<li>$2 + 3$ and $3 + 2$ are the same. So look at each pair of parts only once.</li>
+</ul>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>The idea with the groups is good for much more than for a game:</p>
+<ul>
+<li><b>A few things, and two finished parts are put together at the end.</b> Take this. Databases choose in this way which tables to join first.</li>
+<li><b>You only add, and there are up to forty numbers.</b> See <a href="../meet-in-the-middle/index.html">two halves meet</a>.</li>
+<li><b>Only the last place matters, not two parts.</b> Then one number after the other is enough. See <a href="../held-karp/index.html">the courier with her parcels</a>.</li>
+<li><b>The numbers have to stay in their order,</b> and you only put brackets. Then there are far fewer groups, only neighbours. See <a href="../dynamic-programming/index.html">tables of small answers</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The same number, but another group.</b> $75$ is on the table, and $25 \cdot 3$ is $75$ too. These are two different things. In the second case the $25$ and the $3$ are gone.</p>
+<p><b>You needn't use all numbers.</b> So at the end look at all groups, not only at the largest.</p>
+<p><b>Remember how you got there.</b> With each result store one way to it. Otherwise you know that $952$ can be made, but not how.</p>
+<p><b>It grows fast.</b> With one number more there are three times as many ways to split, and many more results. Seven numbers are fine, ten are too many.</p>
+<p>The computer scientist Graham Hutton made the game famous among programmers in 2002.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>countdown(nums, target) {
-  V({i}) <- { nums[i] } for each number
-  for each subset S of the numbers with two or more, in increasing order {
-    for each split of S into A and B = S - A, with A holding S's lowest number {
-      for a in V(A), b in V(B):
-        add a + b, a * b, |a - b| if not 0, a / b and b / a if exact,
-        to V(S), each with an expression that gives it
-    }
-  }
-  return the value closest to target over all V(S), with its expression
+<pre><code>reach(numbers, target) {
+  for each number: its own group can make just that
+  for each group G of 2 or more, small ones first
+    for each way to split G into parts A and B
+      for each a from A and each b from B {
+        note a + b and a * b for G
+        note the larger less the smaller, if not 0
+        note a / b or b / a, if it comes out even
+      }
+  return the result closest to the target
+         in any of the groups
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Enter six numbers and a target, or deal a random game: two large
-numbers from $25, 50, 75, 100$, four small ones from the tiles $1$ to
-$10$ (two of each), and a target from $100$ to $999$.</p>
+<p>Type in up to seven numbers and a target. Or let the page deal, two large numbers and four small ones, as on television. Think for half a minute before you look. Then try $2, 3, 5$ and $22$. How close can you get?</p>
 '''
 demo_js = ESC + r'''
 
 function cdRun() {
     const nums = document.getElementById('cdn').value.split(/[\s,]+/).filter(Boolean).map(Number), target = Number(document.getElementById('cdt').value), out = document.getElementById('cdout');
-    if (!nums.length || nums.length > 7 || nums.some(x => !Number.isInteger(x) || x < 1) || !Number.isInteger(target)) { out.innerHTML = '<p>Enter one to seven positive whole numbers and a whole target.</p>'; return; }
+    if (!nums.length || nums.length > 7 || nums.some(x => !Number.isInteger(x) || x < 1) || !Number.isInteger(target)) { out.innerHTML = '<p>Type in one to seven whole numbers from 1 on, and a whole number as the target.</p>'; return; }
     const st = { pairs: 0 }, t = performance.now(), r = countdown(nums, target, st), ms = performance.now() - t;
     const d = Math.abs(r.value - target);
-    out.innerHTML = '<p style="font-size: 1.2em;">' + escapeHtml(r.expr) + ' = <b>' + r.value + '</b>' + (d ? ' (' + d + ' away)' : '') + '</p><p>' + (d ? 'The target cannot be reached exactly; this is the closest value. ' : '') + st.pairs.toLocaleString() + ' pairs of values combined into ' + r.distinct.toLocaleString() + ' distinct values over all subsets, in ' + ms.toFixed(1) + ' ms.</p>';
+    out.innerHTML = '<p style="font-size: 1.2em;">' + escapeHtml(r.expr) + ' = <b>' + r.value + '</b>' + (d ? ', that is ' + d + ' off' : '') + '</p><p>' + (d ? 'The target can’t be made exactly, and nothing is closer. ' : '') + 'All groups together have ' + r.distinct.toLocaleString('en-US') + ' results. For that ' + st.pairs.toLocaleString('en-US') + ' pairs were put together, in ' + ms.toFixed(1) + ' thousandths of a second.</p>';
 }
 function cdDeal() {
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

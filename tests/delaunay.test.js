@@ -16,4 +16,8 @@ module.exports = (C, { R }) => {
     }
     const n = 3000, P = Array.from({ length: n }, () => [Math.random(), Math.random()]), T = C.delaunay(P);
     return n + ' random points: ' + T.length + ' triangles (2n - 2 - h), ' + C.voronoiEdges(P, T).length + ' Voronoi edges between them';
+    {
+    // the post's four gauges, west, east, north and south: the cut goes from north to south
+    const net = C.delaunay([[-3, 0], [3, 0], [0, 1], [0, -1]]); ok(net.length === 2 && net.every(t => t.includes(2) && t.includes(3)), 'the diamond ' + JSON.stringify(net));
+    }
 };

@@ -2,80 +2,90 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>What is the median of a million numbers? You don't have to sort them
-to find out. Look at ten thousand of them, picked at random, and you
-already know almost exactly where it lies.</p>
-<p>The Floyd-Rivest selection algorithm turns this into an exact answer.
-It finds the $k$-th smallest of $n$ elements, for example the median,
-with about $n + \min(k, n - k)$ comparisons on average. Quickselect
-with a random pivot needs about $3.4n$ for the median, and no
-algorithm can do with fewer than $1.5n$. Floyd and Rivest get close to
-that limit with one idea: use a small random sample to guess, very
-accurately, where the answer lies. I'm fond of it because the sample is
-tiny, about $n^{2/3}$, yet it removes almost every element from
-consideration in one pass.</p>
+<p>A million people have told you what they earn. What does the one exactly in the middle earn? Half of them have less and half have more. That is the median, and newspapers like to write about it.</p>
+<p>You could sort everybody by income and look in the middle. But that is a lot of work for a single number. You don't care about the order of the other $999{,}999$.</p>
+<p>So do what the people who predict elections do. Ask a few thousand, picked at random. Then you know roughly where the middle is. Roughly isn't enough for us, but it helps. After that you only need to look closely in a small area, and there you find the exact answer.</p>
+<p>It works for every place, not only for the middle. For the hundredth from the top, for example, or for the time within which $99$ percent of all requests were answered.</p>
+<p>I like it because a survey that is only nearly right turns into an answer that is quite right.</p>
 
-<h3 id="two-bracketing-elements">Two Bracketing Elements</h3>
-<p>Quickselect splits around one pivot and continues on the side
-holding position $k$, which on average still contains a large fraction
-of the elements. Floyd-Rivest instead picks two pivots $u$ and $v$ that
-are very likely to lie just below and just above the answer. A random
-sample of $s$ elements tells where those are: the elements of rank
-about $k \cdot s / n$ in the sample, moved apart by a few standard
-deviations of the sampling error.</p>
-<p>For the median of a million numbers, take a sample of $10{,}000$.
-About $5{,}000$ of the sampled numbers lie below the median, give or
-take $50$. So let $u$ be number $4{,}850$ of the sorted sample and $v$
-number $5{,}150$, three such errors to either side. Each sampled number
-stands for about $100$ of the original ones, so only about $30{,}000$
-lie between $u$ and $v$. One pass has ruled out $97\%$.</p>
-<img src="img/bracket.svg" alt="the elements in sorted order; two sampled elements u and v bracket the k-th element" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>One pass then sends each element to one of three groups. Those below
-$u$ and above $v$ are only counted, and the search continues in the
-middle group, which holds about $\sqrt{s}$ times $n / s$ elements, a
-vanishing fraction of $n$ when $s \approx n^{2/3}$. Compare each
-element first with the pivot on the larger side: for $k$ below the
-middle, with $v$. The roughly $n - k$ elements above $v$ need no second
-comparison, and only the remaining $k$ or so are also compared with $u$.
-That is where $n + \min(k, n - k)$ comes from.</p>
-<p>If the bracket misses, which happens with small probability, the
-algorithm simply repeats on the side that holds the answer.</p>
+<h3 id="two-bracketing-elements">Twenty-One Numbers</h3>
+<p>Here are $21$ numbers. We look for the one in the middle, so the eleventh from below. Five of them were picked at random, and they are blue:</p>
+<table class="steps">
+<tbody>
+<tr><td class="result">42</td><td>39</td><td>4</td><td class="result">65</td><td>38</td><td>41</td><td>98</td></tr>
+<tr><td>68</td><td>84</td><td>59</td><td>72</td><td class="result">66</td><td>12</td><td>55</td></tr>
+<tr><td>77</td><td>30</td><td>82</td><td>94</td><td class="result">87</td><td>3</td><td class="result">18</td></tr>
+</tbody>
+</table>
+<p>In order these five are $18, 42, 65, 66$ and $87$. The $65$ is in the middle of them. So the middle of all is probably near it. But a survey can be wrong, so stay on the safe side. Take one below and one above, $42$ and $66$. <b>Between those two the answer will be, almost certainly.</b></p>
+<p>Now go through all $21$ numbers once and make three piles:</p>
+<table class="steps words">
+<thead><tr><th>below 42</th><th>from 42 to 66</th><th>above 66</th></tr></thead>
+<tbody>
+<tr><td>8 numbers</td><td class="result">42, 65, 59, 66, 55</td><td>8 numbers</td></tr>
+</tbody>
+</table>
+<p>You only count the first and the last pile. Eight are below, so the eleventh of all is the third in the middle pile. Sort those five, $42, 55, 59$ and so on. The answer is $59$:</p>
+<img src="img/bracket.svg" alt="the 21 numbers on a line from 0 to 100; five are blue, and between 42 and 66 the line is light blue; there are eight numbers on each side of this area, and 59 in it is orange"/>
+<p>You have looked at each number once or twice and sorted only ten.</p>
 
-<h3 id="the-classic-implementation">The Classic Implementation</h3>
-<p>Algorithm 489, which Floyd and Rivest published alongside the
-analysis, is shorter than this description. It never builds a
-separate sample array. It takes the elements around position $k$ as the
-sample, which is random if the input is, and calls itself on that
-small range first. That puts a good pivot at position $k$. A normal
-partition around that pivot then shrinks the range to the few elements
-between it and the true answer. Inputs that might arrive in an
-adversarial order should be shuffled first.</p>
-<p>On $10^6$ random numbers, the demo's code found the median with
-$1.65n$ comparisons, against $2.67n$ for quickselect with Hoare's
-partition, and in about the same time, $15$ milliseconds in Node. A
-full sort of a typed array took $71$. Comparisons matter most when they
-are expensive: strings, records with long keys, or calls into user
-code.</p>
+<h3 id="a-million">With a Million</h3>
+<p>Now it gets really good. Ask $10{,}000$ of a million. About $5{,}000$ of them lie below the middle, perhaps $50$ more or fewer. So take number $4{,}850$ and number $5{,}150$ of those you asked. That is three times the usual mistake to each side.</p>
+<p>Each one that you asked stands for a hundred people. Between the two lie $300$ of them, so about $30{,}000$ of the million. The other $97$ percent are done with after a single pass.</p>
+<p>And if the survey was wrong after all? Then the piles tell you. If there are too many in the first one, the answer is in there, and you go on searching in it. That costs time, but the result is never wrong.</p>
+
+<h3 id="first-question">A Small Saving</h3>
+<p>For each number you have two questions. Is it below $42$? Is it above $66$? Often the first one is enough. If you look for one of the smallest numbers, ask first whether it is above. Nearly all of them are, and then you can save the second question.</p>
+<p>With a good survey the median takes about one and a half comparisons per number. And there is a proof that nobody can do it with fewer.</p>
+
+<h3 id="the-classic-implementation">How Much Does It Save?</h3>
+<p>I looked for the median of a million random numbers in three ways:</p>
+<table class="steps words">
+<thead><tr><th></th><th>comparisons per number</th><th>time</th></tr></thead>
+<tbody>
+<tr><td>sort them all</td><td>about 20</td><td>71 ms</td></tr>
+<tr><td>quickselect, with one number as a guess</td><td>2.67</td><td>15 ms</td></tr>
+<tr><td>with a survey</td><td class="result">1.65</td><td class="result">15 ms</td></tr>
+</tbody>
+</table>
+<p>With plain numbers it is no quicker than quickselect. A computer compares two of them in no time. It is different if a comparison is expensive, with long names for example, or if you have to ask a person.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how much of the order you need:</p>
+<ul>
+<li><b>One place, exactly, and all numbers are in memory.</b> Take this, or quickselect if comparing is cheap.</li>
+<li><b>The ten largest.</b> Then keep them in a <a href="../binary-heap/index.html">heap</a> and go through once.</li>
+<li><b>About is enough, and the numbers keep coming.</b> See <a href="../t-digest/index.html">a summary in a few hundred points</a>.</li>
+<li><b>You need many places, one after the other.</b> Then sort once, and you're done.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Really pick them at random.</b> The first five aren't a survey. If the numbers are sorted already, you get only the smallest ones. Shuffle first if you aren't sure.</p>
+<p><b>Too few asked, too wide an area. Too many asked, too much work.</b> For a million, ten thousand are right. In general take $n$ to the power of two thirds.</p>
+<p><b>Many equal numbers.</b> If half of all people earn the same, the middle pile can stay large for ever. So put equal ones on both sides.</p>
+<p><b>An even number of people.</b> Then there isn't one in the middle but two. Decide which of them you want, or take the average.</p>
+<p>Robert Floyd and Ronald Rivest published it in 1975. Rivest is the R in <a href="../rsa/index.html">RSA</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>select(a, left, right, k) {
-  while right > left {
-    if right - left > 600 {
-      let n = right - left + 1, i = k - left + 1
-      let s = 0.5 * n^(2/3), sd = 0.5 * sqrt(ln(n) * s * (n - s) / n) * sign(i - n/2)
-      select(a, max(left, k - i*s/n + sd), min(right, k + (n-i)*s/n + sd), k)
-    }
-    partition a[left..right] around t = a[k], ending with t at index j
-    if j <= k then left <- j + 1
-    if k <= j then right <- j - 1
-  }
+<pre><code>find(numbers, k) {              # the k-th from below
+  if there are few: sort them and return the k-th
+  asked <- some of them, picked at random, sorted
+  u <- the one among asked a bit below place k
+  v <- the one among asked a bit above it
+  go through all numbers and make three piles
+    low: less than u
+    middle: from u to v
+    high: more than v
+  if k is in low
+    return find(low, k)
+  if k is in middle
+    return find(middle, k - size of low)
+  return find(high, k - size of low and middle)
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can select the element of a given rank from $n$ random
-numbers and compare comparisons and time with quickselect and a full
-sort.</p>
+<p>Choose how many numbers there are and which place you are looking for. The page compares three ways. Take the smallest number of all. How many comparisons does each number need now, and why?</p>
 '''
 demo_js = ESC + r'''
 
@@ -83,8 +93,8 @@ function frGrowth() {
     growthChart(document.getElementById('frgrowth'), { sizes: [1000, 10000, 100000],
         make: n => Float64Array.from({ length: n }, Math.random),
         copy: a => a.slice(),
-        methods: [{ name: 'Floyd-Rivest', run: a => floydRivest(a, a.length >> 1), order: n => n },
-                  { name: 'sort, then index', run: a => a.sort()[a.length >> 1], order: n => n * Math.log2(n) }],
+        methods: [{ name: 'with a survey', run: a => floydRivest(a, a.length >> 1), order: n => n },
+                  { name: 'sort them all', run: a => a.sort()[a.length >> 1], order: n => n * Math.log2(n) }],
         same: (a, b) => a === b });
 }
 
@@ -96,20 +106,20 @@ function frRun() {
     let b = a.slice(), t = performance.now(); const v1 = floydRivest(b, k, 0, n - 1, s1); const t1 = performance.now() - t;
     b = a.slice(); t = performance.now(); const v2 = quickselect(b, k, s2); const t2 = performance.now() - t;
     b = a.slice(); t = performance.now(); b.sort(); const t3 = performance.now() - t;
-    const row = (name, c, ms, v) => '<tr><td>' + name + '</td><td>' + (c === null ? '—' : (c / n).toFixed(2) + 'n') + '</td><td>' + ms.toFixed(1) + ' ms</td><td>' + v.toFixed(6) + '</td></tr>';
-    document.getElementById('frout').innerHTML = '<p>Rank k = ' + k.toLocaleString() + ' of n = ' + n.toLocaleString() + '. Floyd-Rivest target: n + min(k, n − k) = ' + ((n + Math.min(k, n - k)) / n).toFixed(2) + 'n.</p>' +
-        '<table class="trace"><tr><th>method</th><th>comparisons</th><th>time</th><th>value</th></tr>' +
-        row('Floyd-Rivest', s1.comparisons, t1, v1) + row('quickselect', s2.comparisons, t2, v2) + row('sort', null, t3, b[k]) + '</table>';
+    const row = (name, c, ms, v) => '<tr><td>' + name + '</td><td>' + (c === null ? '—' : (c / n).toFixed(2)) + '</td><td>' + ms.toFixed(1) + '</td><td>' + v.toFixed(6) + '</td></tr>';
+    document.getElementById('frout').innerHTML = '<p>Place ' + (k + 1).toLocaleString('en-US') + ' of ' + n.toLocaleString('en-US') + ' numbers. With a perfect survey it would take ' + ((n + Math.min(k, n - k)) / n).toFixed(2) + ' comparisons per number.</p>' +
+        '<table class="trace"><tr><th></th><th>comparisons per number</th><th>thousandths of a second</th><th>found</th></tr>' +
+        row('with a survey', s1.comparisons, t1, v1) + row('one guess', s2.comparisons, t2, v2) + row('sort them all', null, t3, b[k]) + '</table>';
 }
 '''
 demo_html = r'''
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>n <input type="number" id="frn" value="1000000" min="10" max="5000000" style="width: 8em;" /></label>
-  <label>rank <select id="frk"><option value="0.5" selected>median</option><option value="0.25">lower quartile</option><option value="0.01">1st percentile</option><option value="0">minimum</option></select></label>
-  <button onClick="frRun()">Select</button>
+  <label>numbers <input type="number" id="frn" value="1000000" min="10" max="5000000" style="width: 8em;" /></label>
+  <label>place <select id="frk"><option value="0.5" selected>the middle</option><option value="0.25">a quarter from below</option><option value="0.01">1 percent from below</option><option value="0">the smallest</option></select></label>
+  <button onClick="frRun()">Find it</button>
   <div id="frout"></div>
-  <p>The growth chart times both methods on the median of n random numbers, at three sizes, in this browser.</p>
+  <p>Finding the middle of more and more random numbers in your browser:</p>
   <div id="frgrowth"></div>
 </div>'''
 further = [

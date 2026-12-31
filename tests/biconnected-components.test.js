@@ -36,4 +36,9 @@ module.exports = (C, { R }) => {
     }
     const n = 100000, E = Array.from({ length: n - 1 }, (_, i) => [i, i + 1]);
     ok(C.biconnected(n, E).bridges.length === n - 1, 'long path without stack overflow');
+    {
+    // the post's six villages, A to F
+    const v = C.biconnected(6, [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3]]);
+    ok([...v.bridges].join() === '3' && [...v.cutVertices].sort().join() === '2,3' && v.components.length === 3, 'six villages');
+    }
 };

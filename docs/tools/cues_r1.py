@@ -60,34 +60,6 @@ def dp_digits():
     return pic(*out, h=102)
 
 
-# ---------------------------------------------------------------- alias method
-def alias_columns():
-    cols = [[("a", .4, B), ("d", .6, Rd)], [("b", .8, G), ("c", .2, O)], [("c", 1.0, O)], [("d", 1.0, Rd)]]
-    cwid, x0, top, H = 40, 22, 10, 90
-    out = []
-    for j, col in enumerate(cols):
-        y = top + H
-        for name, v, c in col:
-            hgt = H * v; y -= hgt
-            out.append(R(x0 + j * (cwid + 6), y, cwid, hgt, fill=FILL[c], stroke=c, sw=1.2))
-            out.append(T(x0 + j * (cwid + 6) + cwid / 2, y + hgt / 2 + 5, f"{name} {v:g}".replace("0.", "."), size=12, color=c))
-    out.append(L(x0 - 4, top, x0 + 4 * (cwid + 6) - 2, top, color=Gy, w=1, dash=True)); out.append(lab(x0 - 6, top + 4, "1", anchor="end"))
-    return pic(*out, h=top + H + 8)
-
-
-def alias_cumulative():
-    cum = [0, .1, .3, .6, 1.0]; names = "abcd"; cols = [B, G, O, Rd]
-    X = lambda v: 14 + v * 192
-    out = []
-    for i in range(4):
-        out.append(R(X(cum[i]), 26, X(cum[i + 1]) - X(cum[i]), 22, fill=FILL[cols[i]], stroke=cols[i], sw=1.2))
-        out.append(T((X(cum[i]) + X(cum[i + 1])) / 2, 41, names[i], size=12, color=cols[i]))
-        out.append(lab(X(cum[i + 1]), 64, f"{cum[i + 1]:g}".replace("0.", ".")))
-    out.append(lab(X(0), 64, "0"))
-    out.append(arrow(X(.47), 8, X(.47), 24, Rd)); out.append(lab(X(.47) + 4, 12, "u = .47", Rd, anchor="start"))
-    return pic(*out, h=72)
-
-
 # ---------------------------------------------------------------- Morris counter
 def morris_intuition():
     w = 30; x0 = 66
@@ -337,7 +309,20 @@ def mv_room():
     return pic(*out, lab(194, 62, Plain("left over"), B), h=94)
 
 
+# ---------------------------------------------------------------- Alias Method
+def am_level():
+    # two bars, 30 and 70: cut 20 off the high one and put it on the low one
+    u, y = 1.2, 98
+    out = [R(18, y - 30 * u, 34, 30 * u, fill="#eeeeee", stroke=Gy), R(60, y - 70 * u, 34, 70 * u, fill=LB, stroke=B), L(12, y - 50 * u, 100, y - 50 * u, color=Gy, dash=True), arrow(104, 62, 122, 62)]
+    out += [R(128, y - 30 * u, 34, 30 * u, fill="#eeeeee", stroke=Gy), R(128, y - 50 * u, 34, 20 * u, fill=LB, stroke=B), R(170, y - 50 * u, 34, 50 * u, fill=LB, stroke=B)]
+    out += [lab(35, y - 13, "30", Gy), lab(77, y - 37, "70", B), lab(145, y - 13, "30", Gy), lab(145, y - 43, "20", B), lab(187, y - 26, "50", B)]
+    return pic(*out, h=106)
+
+
 CUES = {
+"alias-method": [
+    ("intuition", am_level(), "Two shares of $30$ and $70$ percent. Move $20$ over, and both columns are equally high. A coin picks the column."),
+],
 "majority-vote": [
     ("intuition", mv_room(), "Even if each of the four others leads one of Ann’s five voters out, one of hers is left over."),
 ],
@@ -360,10 +345,6 @@ CUES = {
     ("the-recipe", dp_robber(), "Houses $2, 7, 9, 3, 1$: the state $dp_i$ is the best total so far, $dp_i = \\max(dp_{i-1},\\ dp_{i-2} + a_i)$.", "The first question is the hard one"),
     ("subsets-and-digits", dp_mask(), "$dp[\\text{mask}][v]$: which cities are done, and where we stand; not the order.", "Bitmask DP."),
     ("subsets-and-digits", dp_digits(), "Counting up to $N = 352$: a prefix equal to $N$'s caps the next digit; one below it frees the rest.", "Digit DP."),
-],
-"alias-method": [
-    ("intuition", alias_columns(), "$p = (.1, .2, .3, .4)$ scaled by $4$: every column of height $1$ holds at most two outcomes."),
-    ("the-problem", alias_cumulative(), "Cumulative sums: $u = .47$ falls in $c$'s interval, found by binary search in $O(\\log n)$.", "The usual approach builds"),
 ],
 "morris-counter": [
     ("intuition", morris_intuition(), "Store only $C$; bump it with chance $2^{-C}$; the estimate is $2^C - 1$."),

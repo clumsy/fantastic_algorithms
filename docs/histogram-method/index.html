@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Histogram Method</title>
     <!-- preview -->
-    <meta name="description" content="Largest all-ones rectangle, largest square and the number of all-ones rectangles in a 0/1 grid, in linear time: a histogram per row and a monotonic stack."/>
+    <meta name="description" content="How large a carpet fits into a room full of pillars? Go through it row by row and count for each square how far it is upwards to the next pillar. That gives a row of towers, and what fits into them…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/histogram-method/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Histogram Method"/>
-    <meta property="og:description" content="Largest all-ones rectangle, largest square and the number of all-ones rectangles in a 0/1 grid, in linear time: a histogram per row and a monotonic stack."/>
+    <meta property="og:description" content="How large a carpet fits into a room full of pillars? Go through it row by row and count for each square how far it is upwards to the next pillar. That gives a row of towers, and what fits into them…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/histogram-method/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,76 +37,89 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You have the plan of a hall on squared paper, and some of the squares
-are taken by pillars. Where does the largest rectangular carpet fit? Even
-a small hall has thousands of rectangles to try.</p>
-<p>The histogram method looks at one row at a time instead. It works for
-several questions about rectangles in a $0/1$ grid. How large is the largest all-ones rectangle? The largest square? How
-many all-ones rectangles are there? Trying every rectangle costs
-$O(R^2 C^2)$ for $R$ rows and $C$ columns, more if each is checked
-cell by cell. Sweep the rows instead, keep for every column the number of
-consecutive ones ending at the current row, and each of these questions
-becomes a question about a histogram that a monotonic stack answers in
-$O(C)$. The whole grid takes $O(RC)$, linear in its size. Free space on
-a floor plan, the largest empty region in an image mask, and LeetCode
-problems 85, 221 and 1504 are all this. I like it because a
-two-dimensional search collapses into one dimension by remembering a
-single number per column.</p>
+<p>You have a large room and want to lay a carpet in it. But there are pillars in the way. The carpet must be rectangular, and nobody wants to cut holes into it. How large can it be?</p>
+<p>You could try every rectangle. Even in a room with twenty by twenty squares there are more than forty thousand of them. A computer manages that, but not for a large map with thousands of squares on each side.</p>
+<p>It is much quicker if you go through the room row by row and ask only one thing on every square. How far is it upwards to the next pillar?</p>
+<p>The same question comes up when you look for free space on a building site, for an empty place on a screen or for a flaw-free piece in a sheet of glass.</p>
+<p>I like it because a question about an area turns into one about a row of numbers.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Every all-ones rectangle rests on some row. Standing on that row, look up each column and count the ones above you before the first zero: that gives a row of bars, and the rectangles resting on the row are exactly the ones that fit under the bars. A stack of rising bars answers questions about one row of bars in a single pass, and the bar heights for the next row follow from the current ones by adding one or resetting to zero.</p>
+<p data-cue="0">Every carpet lies with its lower edge on some row. Stand on this row and look up. On each square you count how far it is to the next pillar, and so you get a row of towers. A carpet fits exactly if it fits into the towers. For the next row the towers grow by one or fall down to nothing, so you never have to count anew.</p>
 
-<h3 id="a-histogram-per-row">A Histogram per Row</h3>
-<p>Fix a row $r$ and let $h[c]$ be the number of consecutive ones in
-column $c$ ending at row $r$: $h[c] = h[c] + 1$ if the cell is $1$, and
-$0$ otherwise, an $O(C)$ update from the previous row. An all-ones
-rectangle with its bottom edge on row $r$, spanning columns $l$ to $c$,
-can be at most $\min(h[l..c])$ tall, and every height up to that works.
-So the rectangles with bottom edge on row $r$ are exactly the rectangles
-that fit under the histogram $h$, and every all-ones rectangle has its
-bottom edge on some row.</p>
-<img src="img/grid.svg" alt="a 0/1 grid down to row 4 with blue bars showing the runs of ones ending there, 2 4 5 5 1 2 5 3, and a red rectangle 4 high over columns 1 to 3, area 12" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="a-histogram-per-row">A Room with Three Pillars</h3>
+<p>The room is five squares wide and four deep. The pillars stand where you see an ×:</p>
+<table class="steps">
+<tbody>
+<tr><td></td><td></td><td>×</td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td>×</td></tr>
+<tr><td>×</td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<p>Go to the first row. For every square count how many free squares there are above it, together with itself. In the first row that is 1 or 0. Then the second row, and so on. You needn't count anew each time. <b>If the square is free, add one. If there is a pillar, start again at 0.</b></p>
+<table class="steps">
+<thead><tr><th>row</th><th colspan="5">free squares upwards</th><th>largest carpet on this row</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>1</td><td>2</td><td>0</td><td>4</td></tr>
+<tr><td>3</td><td>0</td><td>3</td><td>2</td><td>3</td><td>1</td><td>6</td></tr>
+<tr><td>4</td><td>1</td><td>4</td><td>3</td><td>4</td><td>2</td><td class="result">9</td></tr>
+</tbody>
+</table>
+<p>Look at the last row. The numbers are like towers that stand side by side, 1, 4, 3, 4 and 2 squares high. A carpet that ends on this row has to fit into the towers. The three in the middle are all at least three high, so three by three squares fit. That makes nine:</p>
+<img src="img/grid.svg" alt="the room with three grey pillars; from the last row five blue towers go up, 1, 4, 3, 4 and 2 squares high, and an orange square of three by three lies across the three in the middle"/>
+<p>Every carpet ends on some row. When its turn comes, you find it. So the largest of the four results is the answer.</p>
 
-<h3 id="three-questions">Three Questions, One Stack</h3>
-<p>All three questions need, for each bar, the nearest lower bar on the
-left or right, and a stack of bars with increasing heights gives those
-in one pass, each bar pushed and popped once (see the
-<a href="../largest-rectangle/index.html">Largest Rectangle in a Histogram</a>).</p>
-<p data-cue="1"><b>Largest rectangle.</b> When a bar is popped, the bar that popped it
-is its right limit and the bar below it on the stack its left limit; its
-rectangle is its height times that width. The best over all rows is the
-answer.</p>
-<p><b>Largest square.</b> The same popped bar, with height $h$ and width
-$w$, holds a square of side $\min(h, w)$. (The DP
-$s[r][c] = 1 + \min(s[r-1][c], s[r][c-1], s[r-1][c-1])$ is the other
-well-known solution.)</p>
-<p><b>Counting.</b> Let $\text{cnt}[c]$ be the number of rectangles under
-the histogram whose bottom-right corner is at column $c$:
-$\sum_{l \le c} \min(h[l..c])$. If $p$ is the nearest bar to the left
-that is lower than $h[c]$, every start $l$ in $(p, c]$ has minimum
-$h[c]$, and every start at or before $p$ has the same minimum as it does
-for $p$. So $\text{cnt}[c] = \text{cnt}[p] + h[c] \cdot (c - p)$, and the
-stack finds $p$. Summing $\text{cnt}$ over all columns and all rows
-counts every all-ones rectangle once, by its bottom-right corner.</p>
-<p>Take bars of height $2$, $1$ and $3$. The first gives $2$ rectangles.
-The second has no lower bar to its left, so it gives $1 \cdot 2 = 2$. For
-the third, the nearest lower bar is the second, so it gives
-$2 + 3 \cdot 1 = 5$. That makes nine, and none of them had to be drawn.</p>
+<h3 id="the-towers">What Fits Into the Towers?</h3>
+<p>For each tower you ask how far a carpet of just its height can reach to the left and to the right. It goes on until a lower tower comes. For the tower with height 3 there is a 1 on the left and a 2 on the right. So it is three wide.</p>
+<p>You needn't look around separately for each of them. One walk from left to right is enough. Each tower waits in a queue until a lower one comes, and then it knows its answer. That is the same trick as for <a href="../largest-rectangle/index.html">a banner across a row of houses</a>, and there it is explained step by step.</p>
+<p>So for each row there are two short walks. One brings the heights up to date, and the other finds the largest carpet. In all you look at every square twice, and that is it.</p>
+
+<h3 id="three-questions">Two More Questions</h3>
+<p>Once you have the towers, they also answer others:</p>
+<ul>
+<li><b>What is the largest square?</b> For each tower take the smaller of height and width. In our room that is three, so this time the largest carpet is a square as well.</li>
+<li><b>How many carpets are there at all?</b> Count them by their lower right corner. Take the third row with the heights 0, 3, 2, 3 and 1. In the second column three carpets end, one for each height. In the third column a carpet can start in two places and be up to two high, so four. In the fourth one there are three narrow ones, and all four from before can be made one square wider. That makes seven.</li>
+</ul>
+<p>There are 71 in our room. Nobody has to draw them.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know about the room and what you want to find:</p>
+<ul>
+<li><b>The largest rectangle without a single pillar.</b> Take this.</li>
+<li><b>Only the largest square.</b> Then there is an even shorter way. Each square looks at its neighbours above, on the left and between them, takes the smallest number and adds one.</li>
+<li><b>How many pillars are there in this piece?</b> If you ask that often, prepare <a href="../prefix-sums/index.html">sums from the corner</a>.</li>
+<li><b>Every square has a value, and you look for the most valuable piece.</b> See <a href="../maximum-subarray/index.html">the best stretch in a row of numbers</a>. It can be done for areas too, but it takes longer.</li>
+<li><b>A huge room with a few pillars.</b> Then don't go square by square. Only the edges of the pillars matter.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Start again at 0.</b> A pillar doesn't make a tower one lower. It takes it away completely.</p>
+<p><b>Don't take only the highest tower.</b> A low and wide one often gives more. In our last row the two highest have four squares each, and the lower one between them wins.</p>
+<p><b>Go through the wide side.</b> You only have to remember one row. So let the rows be the short side if memory is scarce.</p>
+<p><b>A carpet at an angle</b> isn't found that way. All sides are along the walls.</p>
+<p>In books this is the largest rectangle in a 0/1 matrix, and the towers are called a histogram. It is a favourite question in job interviews.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">histogram_method</span>(grid) {
-  h <span class="tk-op">&lt;-</span> [<span class="tk-num">0</span>] * C
-  <span class="tk-kw">for</span> r <span class="tk-kw">in</span> <span class="tk-num">0</span> .. R - <span class="tk-num">1</span> {
-    <span class="tk-kw">for</span> c: h[c] <span class="tk-op">&lt;-</span> grid[r][c] ? h[c] + <span class="tk-num">1</span> : <span class="tk-num">0</span>
-    stack <span class="tk-op">&lt;-</span> empty; cnt <span class="tk-op">&lt;-</span> [<span class="tk-num">0</span>] * C
-    <span class="tk-kw">for</span> c <span class="tk-kw">in</span> <span class="tk-num">0</span> .. C - <span class="tk-num">1</span> {
-      <span class="tk-kw">while</span> stack <span class="tk-kw">not</span> empty <span class="tk-kw">and</span> h[top] <span class="tk-op">&gt;=</span> h[c]: pop        <span class="tk-com"># also: score the popped bar's rectangle</span>
-      p <span class="tk-op">&lt;-</span> top of stack, <span class="tk-kw">or</span> -<span class="tk-num">1</span>
-      cnt[c] <span class="tk-op">&lt;-</span> (p <span class="tk-op">&gt;=</span> <span class="tk-num">0</span> ? cnt[p] : <span class="tk-num">0</span>) + h[c] * (c - p)
-      push c
+<pre><code><span class="tk-fn">largest_carpet</span>(room) {
+  up <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> <span class="tk-kw">each</span> column
+  best <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row of the room {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> column c {
+      <span class="tk-kw">if</span> square c is free: up[c] <span class="tk-op">&lt;-</span> up[c] + <span class="tk-num">1</span>
+      <span class="tk-kw">else</span>: up[c] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>             <span class="tk-com"># a pillar</span>
     }
-    count += <span class="tk-fn">sum</span>(cnt)
+    waiting <span class="tk-op">&lt;-</span> empty pile
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> column c, <span class="tk-kw">and</span> one more with height -<span class="tk-num">1</span> {
+      <span class="tk-kw">while</span> top of waiting is at least up[c] high {
+        t <span class="tk-op">&lt;-</span> take the top off
+        first <span class="tk-op">&lt;-</span> the column after the new top
+        best <span class="tk-op">&lt;-</span> <span class="tk-fn">max</span>(best, up[t] * (c - first))
+      }
+      put c on top of waiting
+    }
   }
+  <span class="tk-kw">return</span> best
 }
 </code></pre>
 
@@ -117,12 +130,7 @@ $2 + 3 \cdot 1 = 5$. That makes nine, and none of them had to be drawn.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click cells to flip them, or draw a random grid. Step through the rows:
-each step shows the histogram of runs ending at that row, the largest
-rectangle standing on it, and how many rectangles have their bottom edge
-there. The growth chart compares trying every rectangle (with prefix
-sums, $O(1)$ per rectangle) with the histogram method on $n \times n$
-grids.</p>
+<p>This is the room from above. Step through it row by row. The blue towers show how far it is up to the next pillar, and the largest carpet on this row is orange. Click a square to put a pillar there or take it away. Can you spoil the large carpet with one pillar? Below, trying every rectangle races against this way.</p>
 
 <script>
 
@@ -196,18 +204,18 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const HM_CODE = ['h[c] <- run of ones in column c ending at row r', 'the stack: largest rectangle and counts on this histogram', 'the best over all rows, and the total count'];
+const HM_CODE = ['free square: tower grows by one, pillar: back to 0', 'which carpet fits into the towers of this row?', 'take the largest one of all rows'];
 let hmPlayer = null, hmG = [];
 function hmDraw(f) {
-    const R = hmG.length, Cn = hmG[0].length, S = 26, L = 10, T = 10;
+    const R = hmG.length, Cn = hmG[0].length, S = Cn < 8 ? 40 : 26, L = 10, T = 10;
     let svg = '<svg id="hmsvg" viewBox="0 0 ' + (L + Cn * S + 10) + ' ' + (T + R * S + 10) + '" width="' + (L + Cn * S + 10) + '" style="max-width: 100%; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the grid; click a cell to flip it">';
-    hmG.forEach((row, r) => row.forEach((v, c) => svg += '<rect data-r="' + r + '" data-c="' + c + '" x="' + (L + c * S) + '" y="' + (T + r * S) + '" width="' + S + '" height="' + S + '" fill="' + (v ? '#999999' : 'none') + '" fill-opacity="' + (r <= f.r ? 0.45 : 0.2) + '" stroke="#999999" stroke-width="0.7"/>'));
+    hmG.forEach((row, r) => row.forEach((v, c) => svg += '<rect data-r="' + r + '" data-c="' + c + '" x="' + (L + c * S) + '" y="' + (T + r * S) + '" width="' + S + '" height="' + S + '" fill="' + (v ? 'white' : '#777777') + '" fill-opacity="' + (r <= f.r ? 1 : 0.55) + '" stroke="#999999" stroke-width="0.7"/>'));
     if (f.r >= 0) {
         f.h.forEach((v, c) => { if (v) svg += '<rect x="' + (L + c * S + 4) + '" y="' + (T + (f.r + 1 - v) * S + 3) + '" width="' + (S - 8) + '" height="' + (v * S - 6) + '" fill="#dde6ff" fill-opacity="0.6" stroke="blue" stroke-width="1.3" pointer-events="none"/>'; });
         svg += '<line x1="' + (L - 4) + '" y1="' + (T + (f.r + 1) * S) + '" x2="' + (L + Cn * S + 4) + '" y2="' + (T + (f.r + 1) * S) + '" stroke="blue" stroke-width="2"/>';
     }
     const b = f.rect;
-    if (b && b.area) svg += '<rect x="' + (L + b.left * S + 1) + '" y="' + (T + b.top * S + 1) + '" width="' + ((b.right - b.left) * S - 2) + '" height="' + ((b.bottom - b.top) * S - 2) + '" fill="none" stroke="red" stroke-width="2.5" pointer-events="none"/>';
+    if (b && b.area) svg += '<rect x="' + (L + b.left * S + 1) + '" y="' + (T + b.top * S + 1) + '" width="' + ((b.right - b.left) * S - 2) + '" height="' + ((b.bottom - b.top) * S - 2) + '" fill="none" stroke="darkorange" stroke-width="3" pointer-events="none"/>';
     return svg + '</svg>';
 }
 function hmRun() {
@@ -218,11 +226,11 @@ function hmRun() {
         total += here;
         const rect = { area: b.area, top: r + 1 - b.height, left: b.left, bottom: r + 1, right: b.right };
         if (b.area > best.area) best = rect;
-        frames.push({ line: 1, r, h: h.slice(), rect, note: 'row ' + r + ': h = [' + h.join(', ') + ']; the largest rectangle on it has area ' + b.area + ', and ' + here + ' rectangles have their bottom edge here' });
+        frames.push({ line: 1, r, h: h.slice(), rect, note: 'Row ' + (r + 1) + ': the towers are ' + h.join(', ') + ' high. ' + (b.area ? 'The largest carpet here covers ' + b.area + (b.area === 1 ? ' square' : ' squares') + ', and ' + here + (here === 1 ? ' carpet ends' : ' carpets end') + ' on this row.' : 'There is no room for a carpet here.') });
     });
     const sq = largestOnesSquare(hmG);
-    frames.unshift({ line: 0, r: -1, h: [], rect: null, note: R + ' x ' + hmG[0].length + ' grid' });
-    frames.push({ line: 2, r: R - 1, h: frames[frames.length - 1].h, rect: best, note: 'largest rectangle: area ' + best.area + '; largest square: side ' + sq + '; ' + total + ' all-ones rectangles in all' });
+    frames.unshift({ line: 0, r: -1, h: [], rect: null, note: 'A room with ' + R + ' rows of ' + hmG[0].length + ' squares. Which is the largest carpet?' });
+    frames.push({ line: 2, r: R - 1, h: frames[frames.length - 1].h, rect: best, note: 'The largest carpet covers ' + best.area + ' squares, and the largest square one is ' + sq + ' by ' + sq + '. In all there are ' + total + ' carpets.' });
     if (!hmPlayer) {
         hmPlayer = new Player(document.getElementById('hmplayer'), { code: HM_CODE, frames: [], draw: hmDraw });
         document.getElementById('hmplayer').addEventListener('click', ev => { const t = ev.target; if (t.dataset && t.dataset.r !== undefined) { hmG[+t.dataset.r][+t.dataset.c] ^= 1; hmRun(); } });
@@ -230,11 +238,12 @@ function hmRun() {
     hmPlayer.load(frames);
     hmPlayer.go(1e9);
 }
-function hmRandom() { const p = 0.55 + Math.random() * 0.3; hmG = Array.from({ length: 10 }, () => Array.from({ length: 14 }, () => +(Math.random() < p))); hmRun(); }
+function hmRandom() { const p = 0.7 + Math.random() * 0.2; hmG = Array.from({ length: 10 }, () => Array.from({ length: 14 }, () => +(Math.random() < p))); hmRun(); }
+function hmRoom() { hmG = ['11011', '11110', '01111', '11111'].map(r => [...r].map(Number)); hmRun(); }
 function hmGrowth() {
     growthChart(document.getElementById('hmgrowth'), { sizes: [40, 80, 160],
         make: n => Array.from({ length: n }, () => Array.from({ length: n }, () => +(Math.random() < 0.9))),
-        methods: [{ name: 'histogram method', run: g => countOnesRectangles(g), order: n => n * n },
+        methods: [{ name: 'row by row', run: g => countOnesRectangles(g), order: n => n * n },
                   { name: 'every rectangle', run: g => { const n = g.length, m = g[0].length, P = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
                         for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) P[i + 1][j + 1] = P[i][j + 1] + P[i + 1][j] - P[i][j] + g[i][j];
                         let c = 0; for (let a = 0; a < n; a++) for (let b = a + 1; b <= n; b++) for (let l = 0; l < m; l++) for (let r = l + 1; r <= m; r++) if (P[b][r] - P[a][r] - P[b][l] + P[a][l] === (b - a) * (r - l)) c++; return c; }, order: n => n ** 4 }],
@@ -245,12 +254,13 @@ function hmGrowth() {
 <script src="../player.js"></script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <button onClick="hmRandom()">Random grid</button>
+  <button onClick="hmRoom()">The room from above</button>
+  <button onClick="hmRandom()">A larger room</button>
   <div id="hmplayer"></div>
   <div id="hmgrowth"></div>
 </div>
 <script>
-hmRandom(); hmGrowth();
+hmRoom(); hmGrowth();
 </script>
 <br />
 
@@ -263,13 +273,13 @@ hmRandom(); hmGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Stand on a row and look up. How many ones are above you? That's a row of bars.</p>
-<details class="recall"><summary>The bars of a row are $3, 1, 4$, and the next row of the grid is $1, 0, 1$. What are the new bars?</summary>
-<p>$4, 0, 5$. A one makes the bar grow by one, and a zero knocks it down.</p></details>
-<details class="recall"><summary>Why is every rectangle of ones found?</summary>
-<p>It has a bottom edge in some row. When that row's turn comes, the rectangle fits under the bars there.</p></details>
-<details class="recall"><summary>A popped bar has height $5$ and could be $3$ wide. What is the largest square under it?</summary>
-<p>$3 \times 3$. The shorter of the two sides decides.</p></details>
+<p class="remember">Stand on a row and look up. How far is it to the next pillar?</p>
+<details class="recall"><summary>The towers are 3, 1 and 4 high. In the next row the middle square has a pillar. What are they now?</summary>
+<p>4, 0 and 5. A free square makes the tower one higher, and a pillar takes it away completely.</p></details>
+<details class="recall"><summary>Why is no carpet missed, although you only look at one row at a time?</summary>
+<p>Every carpet ends on some row. When you come to that row, it fits into the towers there.</p></details>
+<details class="recall"><summary>In a row the towers are 1, 4, 3, 4 and 2 high. Why isn’t the best carpet one of the highest?</summary>
+<p>Both are only one square wide and give 4. The height 3 reaches over three columns, and that makes 9.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -277,13 +287,11 @@ hmRandom(); hmGrowth();
 <li><a href="../monotonic-queue/index.html">Monotonic Queue</a> - the same discarding of useless values, over a sliding window.</li>
 <li><a href="../rectangle-union/index.html">Area of a Union of Rectangles</a> - another sweep that turns a 2D question into 1D ones.</li>
 <li class="related"><a href="../broken-profile/index.html">Broken Profile DP and Domino Tilings</a> - a grid DP whose state is a mask of the next row.</li>
-<li class="related"><a href="../maximum-subarray/index.html">Maximum Subarray Sum</a> - the best-sum rectangle of a matrix of numbers.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="8.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(21.21,23.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="36.0" y="8.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(44.56,23.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="58.0" y="8.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(66.56,23.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="80.0" y="8.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(87.21,23.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="14.0" y="30.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(22.56,45.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="36.0" y="30.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(43.34,45.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="58.0" y="30.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(65.34,45.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="80.0" y="30.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(88.56,45.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="14.0" y="52.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(21.34,67.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="36.0" y="52.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(43.29,67.00) scale(0.012)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="58.0" y="52.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(65.21,67.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="80.0" y="52.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(87.34,67.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="14.0" y="52.0" width="88.0" height="22.0" fill="none" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(37.21,92.00) scale(0.012)" fill="gray" d="M165-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1251 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1714 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM2194-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2912-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3200 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><rect x="128.0" y="36.0" width="17.0" height="40.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><rect x="148.0" y="16.0" width="17.0" height="60.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><rect x="168.0" y="76.0" width="17.0" height="0.5" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><rect x="188.0" y="36.0" width="17.0" height="40.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(152.05,92.00) scale(0.012)" fill="red" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM658 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1141 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM2350 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>Each cell holds the number of ones above it, itself included; row $3$'s heights $2, 3, 0, 2$ are a histogram.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="three-questions"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="42.0" width="30.0" height="44.0" fill="#dddddd" stroke="gray" stroke-width="1" rx="0"/><rect x="74.0" y="20.0" width="30.0" height="66.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="0"/><rect x="108.0" y="20.0" width="30.0" height="66.0" fill="#ffe5e5" stroke="red" stroke-width="1" rx="0"/><rect x="142.0" y="64.0" width="30.0" height="22.0" fill="#dddddd" stroke="gray" stroke-width="1" rx="0"/><rect x="40.0" y="42.0" width="98.0" height="44.0" fill="none" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(142.89,100.00) scale(0.012)" fill="gray" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1289 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2087 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(64.23,100.00) scale(0.012)" fill="blue" d="M120-472q-30 0-47-20t-18-48q0-78 58-135t145-58q101 0 168 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-65 62l84 1q173 0 184-6q7-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t37-41t32-36t31-38t25-33t24-35t16-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20zM1487-32q0 22-23 22q-5 0-24-18t-103-102l-115-114l-115 115q-117 115-120 117q-4 2-8 2q-9 0-15-6t-8-16q0-8 16-24t103-105l114-114l-114-114q-89-90-103-105t-16-24q0-10 7-16t16-5q6 0 8 1q3 2 120 117l115 115l115-114q84-85 103-102t24-18q23 0 23 22q0 8-11 20t-107 107l-115 116l115 115q92 93 105 107t13 21zM2034-509q-29 0-46-19t-17-48q0-61 52-108t128-48q38 0 48 2q82 13 125 58t44 98q0 57-38 111t-103 78l-3 2q0 1 9 3t32 10t42 24q90 58 90 153q0 87-68 152t-173 65q-88 0-151-47t-64-120q0-31 20-50t49-19q31 0 51 19t20 50q0 12-4 22t-7 18t-13 13t-13 9t-11 4t-9 3l-4 1q56 50 136 50q61 0 92-58q18-37 18-112v-22q0-104-70-139q-16-7-67-8l-46-1l-4-2q-2-4-2-18q0-20 9-20q31 0 64-5q37-6 68-46t31-124v-8q0-63-39-87q-24-16-51-16q-36 0-65 13t-42 25t-12 13h3q3 1 9 2t11 6t13 7t11 13t9 16t3 22q0 24-15 43t-50 20zM2812-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM3958-344q0-180 89-284t198-105q76 0 109 40t33 88q0 27-16 44t-43 17q-25 0-41-16t-17-43q0-48 52-58q-24-24-68-28q-78 0-129 66q-52 73-52 223l1 4q6-7 9-14q45-66 118-66h4q51 0 89 21q27 15 53 44t43 62q23 54 23 118v20q0 25-5 47q-12 65-71 127t-147 61q-31 0-60-9t-61-33t-56-64t-40-107t-15-155zm236-93q-33 0-57 19t-37 49t-19 63t-7 68q0 92 14 131t41 64q27 20 59 20q56 0 86-42q14-20 19-49t6-116q0-88-6-118t-19-49q-30-40-80-40z"/></svg><figcaption>When the bar of height $1$ pops the two $3$s and then the $2$, the $2$'s rectangle spans three bars: $2 \times 3 = 6$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="8.0" y1="84.0" x2="92.0" y2="84.0" stroke="black" stroke-width="1.4"/><rect x="14.0" y="40.0" width="21.0" height="44.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><path transform="translate(20.23,101.00) scale(0.014)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="39.0" y="40.0" width="21.0" height="44.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><path transform="translate(45.23,101.00) scale(0.014)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="64.0" y="62.0" width="21.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><path transform="translate(71.65,101.00) scale(0.014)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="128.0" y1="84.0" x2="212.0" y2="84.0" stroke="black" stroke-width="1.4"/><rect x="134.0" y="62.0" width="21.0" height="22.0" fill="#888888" stroke="#888888" stroke-width="1" rx="0"/><path transform="translate(140.08,101.00) scale(0.014)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="159.0" y="18.0" width="21.0" height="66.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><path transform="translate(165.17,101.00) scale(0.014)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="184.0" y="40.0" width="21.0" height="44.0" fill="#dde6ff" stroke="blue" stroke-width="1.4" rx="0"/><path transform="translate(190.23,101.00) scale(0.014)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="100.0" y1="50.0" x2="122.0" y2="50.0" stroke="gray" stroke-width="1.6" marker-end="url(#cue-ar-gray)"/></svg><figcaption>One row further. Every tower grows by one, but the first has met a pillar and is gone.</figcaption></figure>
 </aside>
 </article>
       </div>

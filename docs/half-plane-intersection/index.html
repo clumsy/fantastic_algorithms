@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Half-Plane Intersection</title>
     <!-- preview -->
-    <meta name="description" content="The convex region inside n half-planes in O(n log n): sort the lines by angle and keep a deque, dropping lines whose corner falls outside; kernels of polygons."/>
+    <meta name="description" content="Where can a guard stand in a crooked room so that he sees every wall? Each wall makes one demand, to stand on its inner side. Together the demands cut out an area, like scissors from cardboard, and…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/half-plane-intersection/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Half-Plane Intersection"/>
-    <meta property="og:description" content="The convex region inside n half-planes in O(n log n): sort the lines by angle and keep a deque, dropping lines whose corner falls outside; kernels of polygons."/>
+    <meta property="og:description" content="Where can a guard stand in a crooked room so that he sees every wall? Each wall makes one demand, to stand on its inner side. Together the demands cut out an area, like scissors from cardboard, and…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/half-plane-intersection/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,76 +37,73 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A guard is to stand in a gallery with crooked walls. Is there a spot
-from which every wall can be seen? Each wall makes one demand: stand on my
-inner side. The spots that meet all the demands form a region, and it may
-be empty.</p>
-<p>Finding it is half-plane intersection: given $n$ constraints of
-the form "the point lies on the left of this directed line", find the
-region that satisfies all of them. It is always <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span>, possibly empty or
-unbounded, and the sort-and-deque algorithm finds it in $O(n \log n)$.</p>
-<p>Linear programming in two variables is the special case where you then
-pick the best corner; the <em>kernel</em> of a polygon, the set of points
-from which a guard sees every wall, is the intersection of the
-half-planes of its edges; robot motion planning, the feasible positions
-of a moving object and Voronoi cells (each the intersection of $n - 1$
-half-planes) are others.</p>
-<p>Shamos and Hoey described the problem in 1976,
-with a divide and conquer solution; the sort-and-deque version here is
-the one usually written in practice.</p>
-<p>I like it because a region nobody describes directly falls out of
-checking corners at the two ends of a list.</p>
+<p>A museum has a room with a corner in it, like the letter L. A guard is to stand somewhere so that he sees every wall. Where can he stand? And is there such a place at all if the room is even more crooked?</p>
+<p>Each wall makes one demand. "Stand on my inner side." If you know all the places that meet every demand, you have the answer. It may be a large area, a tiny one or none at all.</p>
+<p>There are many questions like that. How many chairs and tables can a workshop build if wood, glue and time are short? Which area belongs to which hospital? How can a robot arm move without bumping into anything? Each time there are many simple rules, and you look for what they all allow.</p>
+<p>I like it because every rule by itself is boring. Only together do they draw a shape.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Each rule cuts the plane in two and keeps one side. Walk around the rules in order of the direction they face, the same order in which they would appear around the edge of the answer. Keep a list of the rules that still form part of the edge; when a new rule cuts off the corner where the last two meet, the last one no longer matters, so drop it, and check the other end of the list the same way.</p>
+<p data-cue="0">Each rule is a straight cut, and one side falls away. What is left after all cuts meets every rule, and it never has a dent. If you sort the cuts by their direction and go round once, a new one can only cut something off at the two ends. A cut whose corner falls away is of no use any more, so throw it out. In the end you have the area, or you find that nothing is left.</p>
 
-<h3 id="sorting-by-angle">Sorting by Angle</h3>
-<p>Represent each half-plane by a directed line, with the allowed side on
-its left, and sort the lines by the angle of their direction. Around the
-boundary of the final convex region the edges appear in exactly this
-angular order, so the region can be built by scanning the sorted lines
-and keeping a deque of the ones that bound the region so far. Of two
-lines with the same direction, only the tighter one matters.</p>
-<p>When a new line $H$ arrives, look at the corner where the last two
-lines in the deque meet. If that corner lies outside $H$, the last line
-no longer contributes an edge, and it is popped; repeat. Since the lines
-wrap around the full circle of angles, $H$ can also cut off the corner at
-the front of the deque, so the same check is applied there. Then $H$ is
-pushed. After the scan, the lines at the back may still cut off the front
-and the other way round, which one final pass at each end fixes. The
-corners between consecutive lines of the deque are the vertices of the
-region. Each line is pushed and popped at most once, so the scan is
-$O(n)$ after the $O(n \log n)$ sort.</p>
-<p>Say the deque ends with the rules $y \ge 0$ and $x \le 4$, which meet
-at $(4, 0)$. Now $x + y \le 3$ arrives. The corner breaks it, since
-$4 + 0 > 3$, so $x \le 4$ is dropped. Nothing is lost: with $y \ge 0$ and
-$x + y \le 3$, $x$ can't be more than $3$ anyway.</p>
-<img src="img/regions.svg" alt="left: seven lines with ticks on their excluded sides and the convex seven-sided region inside all of them; right: a six-pointed star polygon with its kernel, the twelve-sided convex region at its centre from which every wall is visible" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="six-walls">Six Walls</h3>
+<p>The room is six metres wide and six long, and one quarter of it is missing. These are the demands of its walls. By $x$ we mean how far you stand from the left, by $y$ how far from the bottom:</p>
+<table class="steps words">
+<thead><tr><th>wall</th><th>stand</th><th>that means</th></tr></thead>
+<tbody>
+<tr><td>bottom</td><td>above it</td><td>y at least 0</td></tr>
+<tr><td>right</td><td>to its left</td><td>x at most 6</td></tr>
+<tr><td>upper edge of the short part</td><td>below it</td><td class="result">y at most 3</td></tr>
+<tr><td>inner wall going up</td><td>to its left</td><td class="result">x at most 3</td></tr>
+<tr><td>top</td><td>below it</td><td>y at most 6</td></tr>
+<tr><td>left</td><td>to its right</td><td>x at least 0</td></tr>
+</tbody>
+</table>
+<p>Two of the demands do nothing. Whoever keeps to "at most $3$" needn't care about "at most $6$". Four are left, and they give a square of three by three metres, in the corner of the L. There the guard sees everything:</p>
+<img src="img/regions.svg" alt="left the room shaped like an L with a light blue square in its corner; right a room shaped like a U with two arms, in which no place is marked"/>
+<p>The room on the right is shaped like a U. The left arm says "at most $2$ from the left", the right arm says "at least $4$". Nobody can do both. So one guard isn't enough here.</p>
 
-<h3 id="unbounded-and-empty">Unbounded and Empty Regions</h3>
-<p data-cue="1">If the region is unbounded, the deque does not close up; the simplest
-fix, used here, is to add the four sides of a large bounding box. If the
-region is empty, the deque shrinks to fewer than three lines, or two
-opposite lines face away from each other, and the result is reported
-empty. Numerically, the checks are cross products of coordinates, so
-they are exact with integer inputs up to about $10^7$ in floating point,
-and the tests compare the region's area with a brute-force computation
-from every pairwise intersection point on $2000$ random inputs, about a
-third of them empty.</p>
+<h3 id="sorting-by-angle">Slanting Walls</h3>
+<p>With straight walls you can do it in your head. With slanting ones it takes a little more. Think of cutting a piece of cardboard. Each rule is a straight cut with the scissors, and one side falls away. What is left never has a dent.</p>
+<p>If you cut in any order, you have to look each time which corners are cut off. That takes long with many rules. It is better to <b>sort the cuts by their direction</b> and go round once, like the hand of a clock. Then each new cut can only touch the piece at its two ends. The middle is safe.</p>
+<p>For each new cut look at the last corner. If it falls away, the cut before is of no use any more, and you throw it out. Look again, until a corner stays. Then do the same at the other end, because after one full round the last cut meets the first.</p>
+<p>An example. So far there are "$y$ at least $0$" and "$x$ at most $4$". Their corner is at $(4, 0)$. Now comes "$x + y$ at most $3$". For the corner that is $4 + 0$, too much, so it falls away. With it goes "$x$ at most $4$". You won't miss it. If $x + y$ is at most $3$, $x$ can't be larger than $3$ anyway.</p>
+
+<h3 id="how-fast">How Long Does It Take?</h3>
+<p>Every cut comes in once and is thrown out once at most. So going round is quick, and sorting takes longest. For a thousand rules that is about ten thousand steps. If you compared every rule with every other, it would be a million.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to know about the area:</p>
+<ul>
+<li><b>The whole area with all its corners.</b> Take this.</li>
+<li><b>Only the best place in it,</b> for example the one with the largest profit. Then you needn't know the whole area. See <a href="../simplex/index.html">from corner to corner</a>.</li>
+<li><b>More than two or three numbers to choose.</b> Then you can't draw it any more. See <a href="../simplex/index.html">the same post</a>.</li>
+<li><b>One shape is to be cut out of another, and they may have dents.</b> See <a href="../polygon-operations/index.html">scissors for all shapes</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Which side is the right one?</b> The easiest is to give every line a direction and say, "the good side is on the left". Then go round the room against the clock, and it is right for every wall.</p>
+<p data-cue="1"><b>The area may be open.</b> With only two or three rules it can go on for ever. So put a very large frame around everything first. If it is still there at the end, the area was open.</p>
+<p><b>Two lines in the same direction.</b> Only the stricter one counts. Throw the other out at once, because parallel lines have no corner.</p>
+<p><b>Nothing is left.</b> You notice it when fewer than three cuts remain, or when two of them face away from each other.</p>
+<p>Michael Shamos and Dan Hoey described the question in 1976. The place from which you see every wall is called the kernel of the shape in books.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">half_plane_intersection</span>(lines) {        <span class="tk-com"># each line: allowed side on its left</span>
-  add the four sides of a big box; sort lines by direction angle
-  dq <span class="tk-op">&lt;-</span> empty deque
-  <span class="tk-kw">for</span> H <span class="tk-kw">in</span> lines {
-    <span class="tk-kw">if</span> H is parallel to <span class="tk-fn">back</span>(dq) <span class="tk-kw">and</span> the same way: keep the tighter of the two; <span class="tk-kw">continue</span> <span class="tk-kw">if</span> H is looser
-    <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">2</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(back two of dq) is outside H: pop_back
-    <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">2</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(front two of dq) is outside H: pop_front
-    push_back H
+<pre><code><span class="tk-fn">common_area</span>(lines) {    <span class="tk-com"># the good side is on the left</span>
+  put four lines of a very large frame to them
+  sort the lines by their direction
+  left_over <span class="tk-op">&lt;-</span> empty row
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> line h {
+    <span class="tk-kw">if</span> h runs the same way as the last one
+      keep only the stricter of the two
+    <span class="tk-kw">while</span> the corner of the last two is outside h
+      take the last one away
+    <span class="tk-kw">while</span> the corner of the first two is outside h
+      take the first one away
+    put h at the <span class="tk-kw">end</span>
   }
-  <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">3</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(back two) is outside <span class="tk-fn">front</span>(dq): pop_back
-  <span class="tk-kw">while</span> |dq| <span class="tk-op">&gt;=</span> <span class="tk-num">3</span> <span class="tk-kw">and</span> <span class="tk-fn">corner</span>(front two) is outside <span class="tk-fn">back</span>(dq): pop_front
-  <span class="tk-kw">return</span> the corners of consecutive lines <span class="tk-kw">in</span> dq, <span class="tk-kw">or</span> empty <span class="tk-kw">if</span> |dq| &lt; <span class="tk-num">3</span>
+  tidy up where the last ones meet the first ones
+  <span class="tk-kw">return</span> the corners of neighbouring lines,
+         <span class="tk-kw">or</span> nothing <span class="tk-kw">if</span> fewer than <span class="tk-num">3</span> are left
 }
 </code></pre>
 
@@ -117,12 +114,7 @@ third of them empty.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Drag the corners of the polygon, click to add a corner, double-click a
-corner to remove it. Its kernel, the intersection of the
-half-planes of its edges, is shaded in blue: from any point there, the
-whole polygon is visible. Keep the corners in counter-clockwise order on
-screen, and the kernel disappears as soon as no single point can see
-every wall.</p>
+<p>Move the corners of the room, or click to add one. The blue area shows where a guard sees every wall. Begin with the room that looks like an L and pull the inner corner outwards. When does the area disappear? Go round the corners against the clock.</p>
 
 <script>
 
@@ -181,26 +173,27 @@ let hpP = [];
 function hpDraw() {
     const toMath = ([x, y]) => [x, -y];           // screen y points down: flip so the order is counter-clockwise in maths coordinates
     const K = kernel(hpP.map(toMath)).map(toMath);
-    let svg = '<svg viewBox="0 0 480 320" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a polygon and its kernel; drag the corners">';
+    let svg = '<svg viewBox="0 0 480 320" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a room from above, with the places from which a guard sees every wall; drag the corners">';
     svg += '<polygon points="' + hpP.map(p => p.join(',')).join(' ') + '" fill="none" stroke="black" stroke-width="1.5"/>';
     if (K.length) svg += '<polygon points="' + K.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '" fill="#dde6ff" stroke="blue" stroke-width="2"/>';
     hpP.forEach(([x, y], i) => svg += '<circle data-i="' + i + '" cx="' + x + '" cy="' + y + '" r="6" fill="white" stroke="black" stroke-width="1.5" style="cursor: grab;"/>');
     document.getElementById('hpfig').innerHTML = svg + '</svg>';
     const area = polygonArea(hpP), kArea = K.length ? polygonArea(K) : 0;
-    document.getElementById('hpnote').textContent = hpP.length + ' corners. ' + (K.length ? 'The kernel has ' + K.length + ' corners and ' + (100 * kArea / area).toFixed(0) + '% of the area: a guard anywhere in it sees every wall.' : 'The kernel is empty: no single point sees every wall.');
+    document.getElementById('hpnote').textContent = 'The room has ' + hpP.length + ' walls. ' + (K.length ? 'From ' + (100 * kArea / area).toFixed(0) + ' percent of its floor a guard sees them all.' : 'There is no place from which one guard sees them all.');
 }
 function hpStar(k, r1, r2) { hpP.length = 0; for (let i = 0; i < 2 * k; i++) { const r = i % 2 ? r2 : r1, a = -Math.PI / 2 - Math.PI * i / k; hpP.push([240 + r * Math.cos(a), 160 + r * Math.sin(a)]); } hpDraw(); }
+function hpRoom() { hpP.length = 0; hpP.push([110, 290], [370, 290], [370, 160], [240, 160], [240, 30], [110, 30]); hpDraw(); }
 function hpInit() {
-    hpStar(5, 140, 70);
+    hpRoom();
     editable(document.getElementById('hpfig'), { points: hpP, add: true, remove: true, onChange: hpDraw });
 }
 
 </script>
 <script src="../livefig.js"></script>
 <div id="demo">
+  <button onClick="hpRoom()">Like an L</button>
   <button onClick="hpStar(5, 140, 70)">Fat star</button>
   <button onClick="hpStar(5, 140, 35)">Thin star</button>
-  <button onClick="hpStar(8, 140, 100)">Eight points</button>
   <div id="hpfig"></div>
   <p id="hpnote"></p>
 </div>
@@ -218,13 +211,13 @@ hpInit();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Go round the rules by direction. If a new one cuts off the last corner, the rule before it is finished.</p>
-<details class="recall"><summary>Why are the lines sorted by angle?</summary>
-<p>The edges of a convex region follow each other in that order around its boundary. So a new line can only affect the two ends of the list, never the middle.</p></details>
-<details class="recall"><summary>Two rules face the same way, $x \le 4$ and $x \le 7$. What happens?</summary>
-<p>Only $x \le 4$ is kept. Whatever satisfies it satisfies the other one too.</p></details>
-<details class="recall"><summary>What is the large box around everything for?</summary>
-<p>The region may stretch to infinity on one side, and then its edges don't close up. The box closes them.</p></details>
+<p class="remember">Go round the cuts by direction. A cut whose corner falls away is thrown out.</p>
+<details class="recall"><summary>The room is like an L. Two of the six walls don’t change anything. Which ones?</summary>
+<p>The right one and the top one. They allow up to $6$, but the two inner walls already say $3$.</p></details>
+<details class="recall"><summary>So far there are “$y$ at least $0$” and “$x$ at most $4$”. Now comes “$x + y$ at most $3$”. What is thrown out?</summary>
+<p>“$x$ at most $4$”. Its corner $(4, 0)$ breaks the new rule, and with the new rule $x$ can’t be more than $3$ anyway.</p></details>
+<details class="recall"><summary>Why do you sort the cuts by their direction first?</summary>
+<p>The sides of the area come in just this order. So a new cut can only touch the two ends of the row, and everything in the middle is safe.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -234,13 +227,12 @@ hpInit();
 <li class="related"><a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> - areas and orientation of polygons.</li>
 <li class="related"><a href="../delaunay/index.html">Delaunay Triangulation</a> - Voronoi cells, each an intersection of half-planes.</li>
 <li class="related"><a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a> - adding convex regions instead of intersecting them.</li>
-<li class="related"><a href="../polygon-operations/index.html">Polygon Cuts, Centroids and Unions</a> - cutting a polygon by one line at a time, the $O(n^2)$ way.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="39.0,91.0 179.1,80.0 163.8,36.0 88.9,26.0 35.1,45.0" fill="#eeeeee" stroke="none" stroke-width="0"/><line x1="14.0" y1="93.0" x2="206.0" y2="78.0" stroke="blue" stroke-width="1.6"/><line x1="42.8" y1="108.0" x2="33.2" y2="8.0" stroke="darkgreen" stroke-width="1.6"/><line x1="206.0" y1="103.0" x2="158.0" y2="8.0" stroke="darkorange" stroke-width="1.6"/><line x1="14.0" y1="18.0" x2="206.0" y2="38.0" stroke="purple" stroke-width="1.6"/><line x1="14.0" y1="53.0" x2="129.2" y2="8.0" stroke="red" stroke-width="1.6"/><path transform="translate(97.71,60.00) scale(0.012)" fill="gray" d="M160-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM834 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1187 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2014-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Five half-planes, each a line keeping one side; what all of them keep is the convex region (gray).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="unbounded-and-empty"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="24" y="8" width="172" height="96" fill="none" stroke="gray" stroke-width="1.2" stroke-dasharray="5 3"/><polygon points="75.6,104.0 110.0,46.4 144.4,104.0" fill="#dde6ff" stroke="none" stroke-width="0"/><line x1="75.6" y1="104.0" x2="110.0" y2="46.4" stroke="blue" stroke-width="1.6"/><line x1="110.0" y1="46.4" x2="144.4" y2="104.0" stroke="blue" stroke-width="1.6"/><path transform="translate(74.49,118.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1222 0l215-314l0 67l-204-299l103 0l67 106q27 41 46 77q19 35 40 69l-46 0q21-34 38-69q18-36 44-77l70-106l100 0l-204 303l0-65l213 308l-102 0l-80-123q-26-40-45-74q-18-34-38-66l46 0q-20 32-37 66q-17 34-44 74l-81 123zM2316 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2753-728l0 728l-88 0l0-728zM3129 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3693 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4265 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4804 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5427 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM5884-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Two half-planes alone leave an open wedge; the four sides of a large box (dashed) close it.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="40.0,104.0 136.0,104.0 40.0,26.0" fill="#dde6ff" stroke="none" stroke-width="0"/><line x1="20.8" y1="104.0" x2="200.0" y2="104.0" stroke="black" stroke-width="1.8"/><line x1="168.0" y1="109.2" x2="168.0" y2="10.4" stroke="gray" stroke-width="1.8" stroke-dasharray="4 3"/><line x1="27.2" y1="15.6" x2="145.6" y2="111.8" stroke="blue" stroke-width="2.4"/><circle cx="168.0" cy="104.0" r="5.0" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><path transform="translate(60.14,33.80) scale(0.012)" fill="gray" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1637-728l0 728l-88 0l0-728zM2013 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2479-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3203 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM3825 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4178 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM4923-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM5656 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM6239 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM6797 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM7434 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM7992 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/></svg><figcaption>The blue cut takes the orange corner away. So the dashed line is of no use any more.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="what-to-watch-out-for"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="24" y="8" width="172" height="96" fill="none" stroke="gray" stroke-width="1.2" stroke-dasharray="5 3"/><polygon points="75.6,104.0 110.0,46.4 144.4,104.0" fill="#dde6ff" stroke="none" stroke-width="0"/><line x1="75.6" y1="104.0" x2="110.0" y2="46.4" stroke="blue" stroke-width="1.6"/><line x1="110.0" y1="46.4" x2="144.4" y2="104.0" stroke="blue" stroke-width="1.6"/><path transform="translate(74.49,118.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1222 0l215-314l0 67l-204-299l103 0l67 106q27 41 46 77q19 35 40 69l-46 0q21-34 38-69q18-36 44-77l70-106l100 0l-204 303l0-65l213 308l-102 0l-80-123q-26-40-45-74q-18-34-38-66l46 0q-20 32-37 66q-17 34-44 74l-81 123zM2316 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2753-728l0 728l-88 0l0-728zM3129 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3693 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4265 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4804 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5427 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM5884-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>Two cuts alone leave an area that is open below. A very large frame closes it.</figcaption></figure>
 </aside>
 </article>
       </div>

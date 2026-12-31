@@ -2,79 +2,94 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You plan a drive from Paris to Rome. Dijkstra's algorithm looks at the
-roads towards Brussels as carefully as at those towards Lyon, because it
-has no idea where Rome is. A* does, roughly, and that is enough.</p>
-<p>A* search finds a shortest path from a
-start to a goal by expanding first the places that look closest to the
-goal by an estimate, without ever giving up the guarantee of a shortest
-path. Dijkstra's algorithm expands places in order of their distance
-from the start, in every direction at once; A* adds to that distance an
-estimate of what is left, and so heads towards the goal. Hart, Nilsson
-and Raphael published it in 1968 for the Shakey robot, and it is how
-games route units and route planners search road maps. I'm fond of it
-because a single added term, a lower bound on the remaining distance,
-changes where the search looks without changing what it finds.</p>
+<p>You want to drive from Paris to Rome. Would you look at the road to Brussels first? It is the nearest city on the map. But Brussels is in the north, and Rome is in the south. You see at a glance that this makes no sense.</p>
+<p>A computer doesn't see that. The famous <a href="../dijkstra/index.html">net of fuses</a> burns in all directions equally fast, towards Brussels just as towards Lyon. It finds the shortest way for sure. But it looks at half of Europe for it.</p>
+<p>All it needs is a little hint. How far is it from here to Rome <em>at least</em>, as the crow flies? With this hint it heads for the goal, and the way it finds is still the shortest.</p>
+<p>That is how characters in games find their way, and how a satnav plans a route.</p>
+<p>I like it because one small addition makes blind searching into looking.</p>
 
-<h3 id="g-plus-h">g Plus h</h3>
-<p>For every cell reached, $g$ is the length of the best path found from
-the start, and $h$ an estimate of the distance still to go. A* keeps the
-reached cells in a priority queue by $f = g + h$ and always expands the
-one with the smallest $f$: it moves to its neighbours, improving their
-$g$ where it can.</p>
-<p>Compare two waiting cells. One is $8$ steps from the start, and at
-least $12$ are left to the goal: $f = 20$. The other is $10$ steps away
-with at least $5$ left: $f = 15$. Dijkstra's algorithm would take the
-first, because it is nearer to the start. A* takes the second, because a
-route through it may be much shorter.</p>
-<p>Dijkstra's algorithm is the case $h = 0$. On a grid
-where each step costs $1$ and moves to one of four neighbours, the
-Manhattan distance $|r - r_G| + |c - c_G|$ never overestimates, and on
-this grid it saves more than half the work:</p>
-<img src="img/compare.svg" alt="the same grid with a wall searched by Dijkstra, which expands 254 cells in every direction, and by A*, which expands 105 cells towards the goal; both paths have 25 steps" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="g-plus-h">To Rome</h3>
+<p>For each city there are two numbers. The first is how far you have driven to get there. The second is how far it still is to Rome at least, in a straight line. Together they say how long the whole trip is at best if you go through this city. Here are the three cities next to Paris, roughly in kilometres:</p>
+<table class="steps">
+<thead><tr><th>city</th><th>driven</th><th>at least left</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>Brussels</td><td>315</td><td>1173</td><td>1488</td></tr>
+<tr><td>Lyon</td><td>465</td><td>749</td><td class="result">1214</td></tr>
+<tr><td>Strasbourg</td><td>490</td><td>829</td><td>1319</td></tr>
+</tbody>
+</table>
+<p>Brussels is nearest, but Lyon is the most promising. <b>So always go on where the sum is smallest.</b> From Lyon you get to Turin, from Strasbourg to Milan, and from both to Rome. This is the order in which the cities are looked at:</p>
+<table class="steps">
+<thead><tr><th>city</th><th>driven</th><th>at least left</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>Paris</td><td>0</td><td>1105</td><td>1105</td></tr>
+<tr><td>Lyon</td><td>465</td><td>749</td><td>1214</td></tr>
+<tr><td>Turin</td><td>780</td><td>524</td><td>1304</td></tr>
+<tr><td>Strasbourg</td><td>490</td><td>829</td><td>1319</td></tr>
+<tr><td>Milan</td><td>980</td><td>477</td><td>1457</td></tr>
+<tr><td>Rome</td><td>1470</td><td>0</td><td class="result">1470</td></tr>
+</tbody>
+</table>
+<p>Rome is reached, with $1470$ kilometres through Lyon and Turin. Brussels is still waiting, with $1488$. Nobody has ever looked at the roads there. And nobody has to. Through Brussels it is at least $1488$, and that is already too much.</p>
 
-<h3 id="why-it-stays-exact">Why It Stays Exact</h3>
-<p>An estimate is <em>admissible</em> if it never exceeds the true
-remaining distance. Then the goal cannot be expanded while a better path
-is still waiting: every cell on that better path has $f \le$ its length,
-which is less than the $f$ of the goal reached the worse way, so one of
-those cells would come out of the queue first. If the estimate is also
-<em>consistent</em>, never dropping by more than one step's cost per
-step, then $f$ never decreases along a path, and every cell is expanded
-once, with its final $g$, as in Dijkstra's algorithm. The Manhattan
-distance on a grid is both.</p>
-<p>The better the estimate, the fewer cells are expanded: $h = 0$
-explores everything closer than the goal, and the exact distance would
-expand only cells that lie on shortest paths. Multiplying the estimate by a
-weight $w > 1$ gives up exactness for speed, and the path found is at
-most $w$ times longer than the shortest. On random grids with $30\%$
-walls, Dijkstra's algorithm expanded $2.6$ times as many cells as A* on
-average in the demo's tests.</p>
+<h3 id="why-it-stays-exact">Why It Can't Go Wrong</h3>
+<p>The hint only has to keep one promise. <b>It must never be too large.</b> The straight line keeps it, because no road is shorter than that.</p>
+<p>Suppose there were a shorter way to Rome than the one found. Then one of its cities would still be waiting. Its sum would be at most the length of that shorter way, so smaller than $1470$. It would have had its turn before Rome. So there is no such way.</p>
+<p>If the hint is too large somewhere, this is no longer true. Then the best way can look worse than it is, and you never come back to it.</p>
+
+<h3 id="how-much">How Much Does It Save?</h3>
+<p>Here is a room with a wall in the middle. Each step goes to one of the four squares next to it. The hint is easy here, so many columns plus so many rows. The blue squares were looked at:</p>
+<img src="img/compare.svg" alt="the same room with a wall twice; above, without a hint, 254 squares are blue, in every direction around the start; below, with a hint, only 105, most of them towards the goal; both ways have 25 steps"/>
+<p>Both find a way of $25$ steps. Without a hint $254$ squares had to be looked at, with it $105$. In rooms with many small walls it was $2.6$ times fewer on average.</p>
+<p>The better the hint, the more you save. If it is always $0$, you have the net of fuses again. If it were exactly right, you would go straight along the shortest way.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know about the goal:</p>
+<ul>
+<li><b>One start, one goal, and you can guess how far it still is.</b> Take this.</li>
+<li><b>The ways to all places at once,</b> or no idea where the goal is. Take <a href="../dijkstra/index.html">the net of fuses</a>.</li>
+<li><b>Every step costs the same, and the map is small.</b> Then <a href="../bfs-dfs/index.html">ring by ring</a> is simpler.</li>
+<li><b>A puzzle with an enormous number of positions.</b> Then the waiting list gets too long. See <a href="../fifteen-puzzle/index.html">the sliding puzzle</a>.</li>
+<li><b>Good is good enough, but it has to be quick.</b> Take the hint twice. Then the way is at most twice as long as the shortest, and usually hardly longer at all.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Slanting steps.</b> If they are allowed, columns plus rows is too much. A slanting step does both at once. Take the larger of the two numbers.</p>
+<p><b>Kilometres or minutes?</b> If you want the quickest way, the hint has to be in minutes too. Divide the straight line by the highest speed there is anywhere.</p>
+<p><b>Stop only when the goal has its turn.</b> When you see Rome for the first time, it is only put on the list. A shorter way may still come.</p>
+<p><b>Many equal sums.</b> On an open field that happens all the time. Then take the one that is nearer to the goal first. That saves a lot.</p>
+<p>Peter Hart, Nils Nilsson and Bertram Raphael published it in 1968, for a robot called Shakey that found its way through rooms. A hint that is never too large is called admissible in books.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>a_star(start, goal, h) {
-  g(start) <- 0; open <- {start}            # a priority queue by f = g + h
-  while open is not empty {
-    u <- pop the cell with the smallest g(u) + h(u)
-    if u = goal then return g(u) and the path by the parent links
-    for each neighbour v of u with g(u) + cost(u, v) < g(v) {
-      g(v) <- g(u) + cost(u, v); parent(v) <- u
-      push v with priority g(v) + h(v)
+<pre><code>way(start, goal) {
+  driven[start] <- 0
+  waiting <- start
+  while somebody is waiting {
+    u <- the one with the smallest
+         driven[u] + at_least(u, goal)
+    if u = goal {
+      follow came_from back to the start
+      return the way
+    }
+    for each neighbour v of u {
+      d <- driven[u] + length(u, v)
+      if d &lt; driven[v] {
+        driven[v] <- d
+        came_from[v] <- u
+        put v on the waiting list
+      }
     }
   }
-  return "unreachable"
+  return "there is no way"
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Click cells to add or remove walls, then step through A*. Expanded
-cells are blue, cells waiting in the queue outlined, and the cell being
-expanded red. The counts compare A* with Dijkstra's algorithm and with
-weighted A* on the same grid.</p>
+<p>Click on squares to build walls or take them away. Then go through it step by step. Blue squares have had their turn, and those with a blue edge are waiting. Below you see how many squares were looked at with the hint, without it, and with the hint counted twice.</p>
 '''
 demo_js = ESC + r'''
 
-const AS_CODE = ['g(start) <- 0; open <- {start}', 'pop the open cell u with the smallest f = g + h', '  if u is the goal: follow the parents back', '  for each neighbour: improve g, push with f = g + h', 'the open set is empty: no path'];
+const AS_CODE = ['only the start is waiting', 'take the one with the smallest sum', '  is it the goal? then go back the way you came', '  put its neighbours on the waiting list', 'nobody is waiting: there is no way'];
 const AR = 12, AC = 22, AS_S = [6, 2], AS_G = [5, 19];
 let asGrid = [], asPlayer = null;
 function asNewGrid(kind) {
@@ -86,7 +101,7 @@ function asNewGrid(kind) {
 }
 function asDraw(f) {
     const CS = 26, closed = f.closed, open = new Set(f.open), path = new Set((f.path || []).map(([r, c]) => r * AC + c));
-    let svg = '<svg id="assvg" viewBox="0 0 ' + (AC * CS + 2) + ' ' + (AR * CS + 2) + '" width="' + (AC * CS + 2) + '" style="max-width: 100%; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the grid, the expanded cells and the path">';
+    let svg = '<svg id="assvg" viewBox="0 0 ' + (AC * CS + 2) + ' ' + (AR * CS + 2) + '" width="' + (AC * CS + 2) + '" style="max-width: 100%; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a room with walls, the squares that were looked at, and the way">';
     for (let r = 0; r < AR; r++) for (let c = 0; c < AC; c++) {
         const i = r * AC + c, x = 1 + c * CS, y = 1 + r * CS, wall = asGrid[r][c];
         const fill = wall ? '#555' : path.has(i) ? 'red' : i === f.cur ? '#ffe2d9' : closed[i] ? '#dde6ff' : 'white';
@@ -108,7 +123,7 @@ function asRun() {
     asPlayer.load(aStarSteps(asGrid, AS_S, AS_G));
     asPlayer.go(1e9);
     const a = aStar(asGrid, AS_S, AS_G), d = dijkstraGrid(asGrid, AS_S, AS_G), w = aStar(asGrid, AS_S, AS_G, manhattan, 2);
-    document.getElementById('asnote').textContent = a.path ? 'Shortest path ' + a.dist + ' steps. A* expanded ' + a.expanded + ' cells, Dijkstra ' + d.expanded + '; weighted A* (w = 2) expanded ' + w.expanded + ' and found a path of ' + w.dist + ' steps.' : 'The goal cannot be reached.';
+    document.getElementById('asnote').textContent = a.path ? 'The shortest way has ' + a.dist + ' steps. With the hint ' + a.expanded + ' squares were looked at, without it ' + d.expanded + '. With the hint counted twice it was ' + w.expanded + ', and the way had ' + w.dist + ' steps.' : 'There is no way to the goal.';
 }
 '''
 demo_html = r'''

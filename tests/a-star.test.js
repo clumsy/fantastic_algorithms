@@ -17,5 +17,11 @@ module.exports = (C, { R }) => {
         }
         const fr = C.aStarSteps(grid, s, g); ok(fr.length === a.expanded + 1, 'one frame per expansion');
     }
+    {
+    // the post's drive to Rome, in the order in which the cities have their turn
+    const at = { Paris: 1105, Brussels: 1173, Lyon: 749, Strasbourg: 829, Turin: 524, Milan: 477, Rome: 0 }, road = [['Paris', 'Brussels', 315], ['Paris', 'Lyon', 465], ['Paris', 'Strasbourg', 490], ['Lyon', 'Turin', 315], ['Turin', 'Rome', 690], ['Strasbourg', 'Milan', 490], ['Milan', 'Rome', 575]];
+    const far = { Paris: 0 }, turn = []; while (!turn.includes('Rome')) { const u = Object.keys(far).filter(v => !turn.includes(v)).sort((a, b) => far[a] + at[a] - far[b] - at[b])[0]; turn.push(u); for (const [a, b, d] of road) if (a === u && !(far[b] <= far[a] + d)) far[b] = far[a] + d; }
+    ok(turn.join() === 'Paris,Lyon,Turin,Strasbourg,Milan,Rome' && far.Rome === 1470 && far.Brussels + at.Brussels === 1488, 'to Rome ' + turn);
+    }
     return 'random grids: Dijkstra expanded ' + (saved / runs).toFixed(1) + ' times as many cells as A* on average';
 };

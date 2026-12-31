@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>AMS and Count Sketch</title>
     <!-- preview -->
-    <meta name="description" content="Counters with random signs: unbiased frequency and second-moment estimates from a stream."/>
+    <meta name="description" content="Millions of things share a few hundred counters. If everybody adds, they show far too much. So a coin decides for each thing whether it adds or takes away. Then the others mostly cancel out, and your…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/count-sketch/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="AMS and Count Sketch"/>
-    <meta property="og:description" content="Counters with random signs: unbiased frequency and second-moment estimates from a stream."/>
+    <meta property="og:description" content="Millions of things share a few hundred counters. If everybody adds, they show far too much. So a coin decides for each thing whether it adds or takes away. Then the others mostly cancel out, and your…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/count-sketch/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,78 +37,87 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A hundred people grab a rope, and each pulls left or right as a coin
-decides. Most of the pulling cancels, and the rope feels the strength of
-about ten people, not of a hundred. If your own team always pulls the
-same way, you can still feel it through the noise.</p>
-<p>The AMS "tug of war" sketch and its descendant, the Count Sketch,
-count like that. Both summarise a stream in a small table of counters
-to which every item adds a random sign, plus or minus one. The AMS
-sketch estimates the sum of squared frequencies, a measure of how
-skewed a stream is, and Count Sketch estimates the count of any single
-item. Unlike <a href="../count-min/index.html">Count-Min Sketch</a>, the
-estimates are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span> and handle deletions, and their error depends on
-the sum of squared counts instead of the length of the stream. I'm fond
-of it because random signs make collisions cancel instead of pile
-up.</p>
+<p>Millions of things rush past, clicks, words or goods at a till. You want to know how often each of them came. But there is only room for a few hundred counters, not for millions. So many things have to share one counter.</p>
+<p>If everybody only adds, the counter soon shows far too much. But what if half of them add and the other half take away? Then most of it cancels out.</p>
+<p>It is like a hundred people on a rope, and each pulls to the left or to the right as a coin decides. You don't feel the strength of a hundred people but only of about ten. And if your own team always pulls in the same direction, you still notice it.</p>
+<p>Programs that follow the traffic in large networks count in this way, and some that train language models do too.</p>
+<p>I like it because the mistakes work against each other here. Usually they add up.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Add every item to a shared counter with a random plus or minus sign. To read one item's count, multiply the counter by that item's sign: the item adds up, while everyone else's contributions point in random directions and mostly cancel. Several independent tables and a median make the leftover noise small.</p>
+<p data-cue="0">Many things share one counter. If everybody adds, it shows far too much. So let a coin decide for each thing whether it adds or takes away, and let it stay like that. If you multiply the counter by the sign of your own thing, that one counts in full, and the others mostly cancel out. With several rows and the reading in the middle, little is left of the noise.</p>
 
-<h3 id="random-signs">Random Signs</h3>
-<p>Say kiwi appears $4$ times, apple $6$ times and fig $3$ times, and
-all three share one counter. Kiwi's own $4$ always count in full. Apple
-and fig are added or taken away at random, so the reading for kiwi is
-$4 \pm 6 \pm 3$: that's $13$, $7$, $1$ or $-5$, each equally likely. A
-single reading can be far off, but their average is exactly $4$.</p>
-<p>In general, give every item $x$ a random sign $s(x) = \pm 1$ and keep one
-counter $Z = \sum_x s(x) f_x$, where $f_x$ is the count of $x$. Then
-$s(x) Z = f_x + \sum_{y \neq x} s(x) s(y) f_y$, and each term of the
-sum is equally likely to be positive or negative, so on average
-$s(x) Z$ is exactly $f_x$. Squaring works the same way:
-$$ Z^2 = \sum_x f_x^2 + \sum_{x \neq y} s(x) s(y) f_x f_y, $$
-and the cross terms average to zero, so $Z^2$ is an unbiased estimate
-of $F_2 = \sum_x f_x^2$. That is the AMS sketch of Alon, Matias and
-Szegedy. Averaging several independent counters reduces the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average squared distance of a random value from its mean, $E[(X - \mu)^2]$: how spread out it is.">variance</span>,
-and a median of averages turns it into a high-probability bound.</p>
+<h3 id="random-signs">One Counter for Three Fruits</h3>
+<p>At a till, kiwi comes four times, apple six times and fig three times. All three share one counter. If everybody adds, it shows $13$, and for kiwi that is far too much.</p>
+<p>Now each fruit gets a sign from a coin, plus or minus, and keeps it. <b>If you ask for kiwi, look at the counter and multiply by the sign of kiwi.</b> Then kiwi always counts in full. The other two may add or take away. There are four possibilities, and all are equally likely:</p>
+<table class="steps">
+<thead><tr><th>kiwi</th><th>apple</th><th>fig</th><th>reading</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>+6</td><td>+3</td><td>13</td></tr>
+<tr><td>4</td><td>+6</td><td>−3</td><td>7</td></tr>
+<tr><td>4</td><td>−6</td><td>+3</td><td>1</td></tr>
+<tr><td>4</td><td>−6</td><td>−3</td><td>−5</td></tr>
+<tr><td></td><td></td><td><b>average</b></td><td class="result">4</td></tr>
+</tbody>
+</table>
+<p>A single reading can be quite wrong. But on average it is exactly right, neither too large nor too small.</p>
 
-<h3 id="count-sketch">Count Sketch</h3>
-<p>One counter mixes every item in the stream. Count Sketch splits
-them into $w$ buckets per row, chosen by a hash, so an item only
-collides with the items in its own bucket. Each of $d$ rows has its own
-bucket and sign hashes, and the estimate for $x$ is the median over
-the rows of sign times counter. Here is a stream of seven fruits in
-$3$ rows of $8$ counters, and the estimate for kiwi (red):</p>
-<img src="img/sketch.svg" alt="three rows of eight signed counters; the estimate for kiwi is the median of 3, 4 and 4" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>In row $1$, kiwi shares its bucket with items that pushed the counter
-to $-3$, and its sign there is negative, so the row reads $+3$, one
-short. The other rows read $+4$, and the median is $4$, the true
-count.</p>
-<p>The two sketches err differently. A count-min row can only
-overestimate, by $N / w$ on average, where $N$ is the length of the
-stream. A Count Sketch row errs in both directions with a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The square root of the variance, a measure of spread in the same units as the values.">standard
-deviation</span> of about $\sqrt{F_2 / w}$. Neither bound is always smaller,
-and they scale differently: halving count-min's error takes twice the
-width, halving Count Sketch's takes four times. In practice the
-medians of signed counters are close for most items, because the
-collisions cancel. On the demo's stream of $20{,}000$ items, where item
-$i$ appears $50{,}000 / i$ times, $5$ rows of $512$ counters gave a mean
-absolute error of $102$ for Count Sketch against $327$ for count-min,
-even though $\sqrt{F_2/w} = 2{,}834$ exceeds $N/w = 1{,}025$ there.</p>
-<p>In the demo's test, a Zipf-like stream of $5{,}000$ items in the
-same table had a worst point error of $2{,}871$, under $3\sqrt{F_2/w} =
-3{,}400$, and the median of the rows' sums of squares estimated $F_2$
-within $0.9\%$. Because items are only ever added with a sign, a
-negative count removes them again exactly.</p>
+<h3 id="count-sketch">Several Rows</h3>
+<p>One counter isn't enough. So take a row of them. For each fruit <a href="../sha-256/index.html">hashing</a> decides which counter it belongs to, and its sign too. Then only a few share the same counter.</p>
+<p>And take several such rows, each with its own counters and signs. If a fruit has bad luck in one row, it is hardly ever unlucky in all of them. Here are seven fruits in three rows:</p>
+<img src="img/sketch.svg" alt="three rows with eight counters each; the counters of kiwi are blue and contain −3, 4 and 4 with their signs, so the rows say 3, 4 and 4 for kiwi"/>
+<p>The rows say $3$, $4$ and $4$ for kiwi. Put them in order and take the one in the middle. That is $4$, and it is right. The middle one is better than the average, because one row that is far off can't spoil it.</p>
+
+<h3 id="how-good">How Good Is It?</h3>
+<p>I counted $20{,}000$ things, some very frequent and most of them rare, with only $5$ rows of $512$ counters. How far off is it on average, compared with the <a href="../count-min/index.html">sketch where everybody only adds</a>?</p>
+<table class="steps">
+<thead><tr><th></th><th>off by on average</th></tr></thead>
+<tbody>
+<tr><td>everybody adds</td><td>327</td></tr>
+<tr><td>with signs</td><td class="result">102</td></tr>
+</tbody>
+</table>
+<p>The most frequent one came $50{,}000$ times. For the frequent ones a mistake of a hundred means nothing. For something that came only twice, the reading is useless with both.</p>
+
+<h3 id="squares">Something for Nothing</h3>
+<p>Take the number on a counter and square it. On average you get kiwi times kiwi plus apple times apple plus fig times fig. The rest cancels out again. For our three fruits that is $16 + 36 + 9 = 61$.</p>
+<p>What is that good for? This number is large if a few things come very often, and small if all come equally often. So in one glance you see whether something unusual is going on, for example if suddenly everybody wants the same page.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>There are several small tables that count:</p>
+<ul>
+<li><b>The numbers should be right on average, and some things are also taken away again.</b> Take this.</li>
+<li><b>A number must never be too small.</b> Take the <a href="../count-min/index.html">sketch where everybody only adds</a>. It is only ever too large.</li>
+<li><b>Only the ten most frequent matter.</b> See <a href="../space-saving/index.html">a notebook with a few lines</a>.</li>
+<li><b>How many different things were there?</b> That is another question. See <a href="../hyperloglog/index.html">counting zeros</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The sign has to stay.</b> Kiwi must get the same sign every time. So don't throw a coin at the till but work it out from the name.</p>
+<p><b>Twice as wide isn't twice as good.</b> For half the error you need four times as many counters. More rows only make it rarer that you are very wrong.</p>
+<p><b>Negative numbers.</b> A thing that never came can have a reading of $-20$. Then say zero.</p>
+<p><b>Two tables can be added.</b> If two tills use the same signs, add up their counters one by one. The result is as if there had been only one till.</p>
+<p>Noga Alon, Yossi Matias and Mario Szegedy had the idea with the squares in 1996. The rows come from Moses Charikar, Kevin Chen and Martin Farach-Colton in 2002.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">add</span>(x, c) {
-  <span class="tk-kw">for</span> row i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. d: counter[i][<span class="tk-fn">h_i</span>(x)] += <span class="tk-fn">s_i</span>(x) * c
+<pre><code><span class="tk-fn">add</span>(thing, how_many) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row {
+    c <span class="tk-op">&lt;-</span> the counter of the thing <span class="tk-kw">in</span> this row
+    sign <span class="tk-op">&lt;-</span> +<span class="tk-num">1</span> <span class="tk-kw">or</span> -<span class="tk-num">1</span>, worked out from its name
+    counter[row][c] += sign * how_many
+  }
 }
 
-<span class="tk-fn">estimate</span>(x) = median over i of <span class="tk-fn">s_i</span>(x) * counter[i][<span class="tk-fn">h_i</span>(x)]
+<span class="tk-fn">how_often</span>(thing) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row
+    say sign * counter[row][c]
+  <span class="tk-kw">return</span> the one <span class="tk-kw">in</span> the middle of what the rows say
+}
 
-<span class="tk-fn">second_moment</span>() = median over i of (sum of counter[i][b]^<span class="tk-num">2</span> over buckets b)
+<span class="tk-fn">sum_of_squares</span>() {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row
+    say the sum of all its counters squared
+  <span class="tk-kw">return</span> the one <span class="tk-kw">in</span> the middle
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -118,9 +127,7 @@ negative count removes them again exactly.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can sketch a skewed stream, where item $i$ appears about
-$1/i$ as often as item $1$, and compare Count Sketch with a count-min
-sketch of the same size and hashes.</p>
+<p>Here $20{,}000$ things are counted. The second comes half as often as the first, the third a third as often, and so on. Compare both sketches with the truth. Then make the rows narrower. For which things does it get bad first?</p>
 
 <script>
 
@@ -167,7 +174,7 @@ function csRun() {
     const d = parseInt(document.getElementById('csd').value, 10), w = parseInt(document.getElementById('csw').value, 10);
     const m = 20000, top = 50000, counts = [];
     let N = 0, F2 = 0;
-    for (let i = 1; i <= m; i++) { const c = Math.max(1, Math.round(top / i)); counts.push(['item' + i, c]); N += c; F2 += c * c; }
+    for (let i = 1; i <= m; i++) { const c = Math.max(1, Math.round(top / i)); counts.push(['number ' + i, c]); N += c; F2 += c * c; }
     const cs = new CountSketch(d, w, 1 + Math.floor(Math.random() * 1e6));
     const cm = Array.from({ length: d }, () => new Float64Array(w));
     for (const [k, c] of counts) { cs.add(k, c); for (let i = 0; i < d; i++) cm[i][cs.cell(i, k)[0]] += c; }
@@ -177,17 +184,17 @@ function csRun() {
     for (const [k, c] of counts) { errCS += Math.abs(cs.estimate(k) - c); errCM += Math.abs(cmEst(k) - c); }
     for (const i of show) { const [k, c] = counts[i - 1], a = cs.estimate(k), b = cmEst(k); rows += '<tr><td>' + k + '</td><td>' + c.toLocaleString() + '</td><td>' + a.toLocaleString() + '</td><td>' + b.toLocaleString() + '</td></tr>'; }
     const f2 = cs.secondMoment();
-    document.getElementById('csout').innerHTML = '<p>' + m.toLocaleString() + ' distinct items, ' + N.toLocaleString() + ' in total, in ' + d + ' × ' + w + ' counters.</p>' +
-        '<table class="trace"><tr><th>item</th><th>true count</th><th>Count Sketch</th><th>count-min</th></tr>' + rows + '</table>' +
-        '<p>Mean absolute error over all items: Count Sketch ' + (errCS / m).toFixed(1) + ', count-min ' + (errCM / m).toFixed(1) + '. Scale: √(F₂/w) = ' + Math.sqrt(F2 / w).toFixed(0) + ', N/w = ' + (N / w).toFixed(0) + '.</p>' +
-        '<p>Sum of squared counts F₂: estimate ' + f2.toExponential(4) + ', true ' + F2.toExponential(4) + ' (' + (100 * (f2 / F2 - 1)).toFixed(1) + '%).</p>';
+    document.getElementById('csout').innerHTML = '<p>' + m.toLocaleString('en-US') + ' different things came ' + N.toLocaleString('en-US') + ' times in all. There are ' + d + ' rows with ' + w + ' counters.</p>' +
+        '<table class="trace"><tr><th>thing</th><th>in truth</th><th>with signs</th><th>everybody adds</th></tr>' + rows + '</table>' +
+        '<p>On average it is off by ' + (errCS / m).toFixed(0) + ' with signs, and by ' + (errCM / m).toFixed(0) + ' if everybody adds.</p>' +
+        '<p>The sum of all squares comes out ' + Math.abs(100 * (f2 / F2 - 1)).toFixed(1) + ' percent too ' + (f2 > F2 ? 'large' : 'small') + '.</p>';
 }
 
 </script>
 <div id="demo">
   <label>rows <select id="csd"><option>3</option><option selected>5</option><option>7</option></select></label>
-  <label>width <select id="csw"><option>128</option><option selected>512</option><option>2048</option></select></label>
-  <button onClick="csRun()">Sketch a new stream</button>
+  <label>counters in a row <select id="csw"><option>128</option><option selected>512</option><option>2048</option></select></label>
+  <button onClick="csRun()">Count again</button>
   <div id="csout"></div>
 </div>
 <script>
@@ -204,13 +211,13 @@ csRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Everybody pulls in a random direction. Your own item always pulls the same way.</p>
-<details class="recall"><summary>Why multiply the counter by the item's own sign when you read it?</summary>
-<p>The item was added with that sign every time, and a sign times itself is $+1$. So all its occurrences count upwards, while the signs of the others stay random.</p></details>
-<details class="recall"><summary>Why take the median of the rows and not their average?</summary>
-<p>A row in which the item shares its bucket with a very frequent one can be far off. That row would drag an average along, but it hardly moves a median.</p></details>
-<details class="recall"><summary>When is a count-min sketch the better choice?</summary>
-<p>When an estimate must never be too low, since Count Sketch errs in both directions. Count-min's error also halves with twice the width, where Count Sketch needs four times.</p></details>
+<p class="remember">Everybody pulls in a random direction. Your own thing always pulls the same way.</p>
+<details class="recall"><summary>Why do you multiply the counter by the sign of kiwi when you ask for kiwi?</summary>
+<p>Kiwi was added with this sign every time, and a sign times itself is plus one. So kiwi counts in full, and the others stay random.</p></details>
+<details class="recall"><summary>Why do you take the row in the middle and not the average of all rows?</summary>
+<p>In one row kiwi may share its counter with something very frequent. That row is far off. It would spoil the average, but it hardly moves the middle.</p></details>
+<details class="recall"><summary>When is it better if everybody only adds?</summary>
+<p>When a number must never be too small. With signs it can be off in both directions.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#count-min-or-count-sketch">Count-Min</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -222,7 +229,7 @@ csRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(26.74,23.00) scale(0.012)" fill="gray" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5z"/><rect x="40.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(52.09,23.70) scale(0.013)" fill="black" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><path transform="translate(52.51,43.00) scale(0.012)" fill="gray" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><rect x="72.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(84.09,23.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><path transform="translate(85.17,43.00) scale(0.012)" fill="gray" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><rect x="104.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(116.09,23.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><path transform="translate(117.14,43.00) scale(0.012)" fill="gray" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134z"/><rect x="136.0" y="8.0" width="32.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(148.09,23.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><path transform="translate(148.57,43.00) scale(0.012)" fill="gray" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239z"/><path transform="translate(27.81,67.00) scale(0.012)" fill="gray" d="M144-318q0-35 18-71t61-68t107-29q68 0 99 29t32 66q0 36-19 52t-42 18q-14 0-26-9t-13-29q0-17 10-30t18-20t15-7q1 0 1-1q0-3-8-10t-27-12t-43-7q-53 0-77 29t-26 58q0 28 21 39t61 19t57 16q73 32 73 106q0 31-12 61t-37 62t-69 48t-103 19q-85 0-120-32t-37-75q0-43 23-61t49-19q16 0 31 10t15 34q0 29-20 48t-34 20q-2 1-3 1t-1 2q1 4 9 9t34 15t60 7q40 0 68-12t42-31t19-34t5-27q0-31-23-46t-53-19t-64-17t-52-38q-19-28-19-64z"/><rect x="40.0" y="52.0" width="32.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(52.09,67.70) scale(0.013)" fill="blue" d="M342-572l0 217l217 0l0 83l-217 0l0 217l-82 0l0-217l-217 0l0-83l217 0l0-217z"/><rect x="72.0" y="52.0" width="32.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(84.09,67.70) scale(0.013)" fill="red" d="M43-355l516 0l0 83l-516 0z"/><rect x="104.0" y="52.0" width="32.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(116.09,67.70) scale(0.013)" fill="blue" d="M342-572l0 217l217 0l0 83l-217 0l0 217l-82 0l0-217l-217 0l0-83l217 0l0-217z"/><rect x="136.0" y="52.0" width="32.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(148.09,67.70) scale(0.013)" fill="red" d="M43-355l516 0l0 83l-516 0z"/><path transform="translate(46.92,96.00) scale(0.012)" fill="gray" d="M64-9q0-16 6-29q0-2 292-329t294-331l-11-3q-13 0-82 0h-13h-26q-38 0-62 3t-60 12t-60 28t-49 55t-42 87q-1 3-2 7t-3 5t-1 6t-1 3l-1 2q-3 6-21 6q-18 0-22-11l35-119q16-50 30-99q9-31 13-33q4-2 258-2h254q5 5 5 8q0 3-6 29q-581 655-582 657l-3 3h97q105-1 114-2q82-10 135-54t87-162q9-27 12-33t14-5h5q23 0 23 12q-89 292-96 296q-3 2-265 2h-194q-72 0-72-9zM1162-382q0-14 16-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-18-5-18-22zm0 214q0-17 18-22h700q15 11 15 22q0 14-16 22h-701q-16-8-16-22zM2443-173q0 27-18 44t-43 18h-8q51 87 135 87q77 0 112-66q21-37 21-141q0-113-30-153q-29-36-64-36h-6q-86 0-130 75q-5 7-8 8t-16 3q-19 0-21-7q-2-4-2-193v-141q0-55 5-55q2-3 4-3q2 0 24 9t60 18t83 9q78 0 149-31q9-5 14-5q9 0 9 20v15q-90 106-225 106q-34 0-62-6l-11-3v190q21-16 33-25t40-17t56-9q89 0 151 71t61 170q0 101-70 173t-172 72q-89 0-143-59t-54-134q0-27 12-42t26-20t25-4q27 0 45 18t18 44zM3149-261t0-14t15-22h640q16 9 16 22t-16 22h-640q-15-8-15-22zM4297-509q-30 0-47-19t-17-48q0-61 53-108t127-48q39 0 49 2q81 13 124 58t44 98q0 57-37 111t-104 78l-3 2q0 1 10 3t32 10t41 24q91 58 91 153q0 87-69 152t-172 65q-88 0-152-47t-64-120q0-31 20-50t49-19q31 0 51 19t20 50q0 12-3 22t-8 18t-12 13t-13 9t-11 4t-9 3l-5 1q56 50 137 50q60 0 91-58q19-37 19-112v-22q0-104-71-139q-16-7-67-8l-46-1l-3-2q-2-4-2-18q0-20 8-20q31 0 64-5q38-6 68-46t31-124v-8q0-63-38-87q-25-16-52-16q-35 0-65 13t-42 25t-12 13h3q4 1 9 2t11 6t13 7t11 13t9 16t4 22q0 24-16 43t-49 20zM5013-261t0-14t15-22h329v-165l1-165q11-14 21-14q15 0 22 16v328h328q17 9 17 22t-17 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM6171-472q-29 0-47-20t-17-48q0-78 58-135t145-58q100 0 167 62t68 159q0 48-22 91t-52 75t-88 81q-40 34-110 101l-65 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-16 102v3h-408v-21v-13q0-8 6-17t33-38q32-35 55-62q10-11 38-40t37-41t32-36t31-38t25-33t23-35t17-32t14-35t8-33t3-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 41 16t21 50q0 28-18 46t-50 20zM6938-261t0-14t16-22h639q16 9 16 22t-16 22h-639q-16-8-16-22zM8454 0q-19-3-141-3q-128 0-148 3h-10v-51h34q22 0 30 0t19-2t15-5t8-9q1-2 1-60v-55h-285v-50l166-254q168-255 171-257q2-2 23-2h20l6 7v506h101v50h-101v57q0 45 0 52t7 14q9 7 62 8h32v51h-10zm-185-232v-368l-241 367l120 1h121zM8863-382q0-14 16-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-18-5-18-22zm0 214q0-17 18-22h700q15 11 15 22q0 14-16 22h-701q-16-8-16-22zM10069-644q61-89 168-89q53 0 106 29t85 101q41 91 41 251q0 170-47 261q-22 46-61 73t-67 34t-56 8q-28 0-57-6t-67-36t-61-73q-47-91-47-261q0-191 63-292zm247-13q-33-35-78-35q-46 0-79 35q-28 29-36 79t-9 212q0 173 9 228t39 87q31 33 76 33q44 0 75-33q32-33 40-92t8-223q0-160-8-210t-37-81z"/></svg><figcaption>Counts $5, 3, 2, 4$ with signs $+, -, +, -$ share one counter $Z = 0$; $s(a) Z$ is $f_a$ plus noise from the others.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="16.0" y1="46.0" x2="204.0" y2="46.0" stroke="#999999" stroke-width="2.4"/><line x1="21.0" y1="26.0" x2="47.0" y2="26.0" stroke="blue" stroke-width="2.2" marker-end="url(#cue-ar-blue)"/><line x1="85.0" y1="66.0" x2="59.0" y2="66.0" stroke="darkorange" stroke-width="2.2" marker-end="url(#cue-ar-darkorange)"/><line x1="97.0" y1="26.0" x2="123.0" y2="26.0" stroke="blue" stroke-width="2.2" marker-end="url(#cue-ar-blue)"/><line x1="135.0" y1="26.0" x2="161.0" y2="26.0" stroke="blue" stroke-width="2.2" marker-end="url(#cue-ar-blue)"/><line x1="199.0" y1="66.0" x2="173.0" y2="66.0" stroke="darkorange" stroke-width="2.2" marker-end="url(#cue-ar-darkorange)"/><path transform="translate(79.38,96.00) scale(0.015)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1459-327l0 84l-457 0l0-84zM1917 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM2843-350l0-81l442 0l0 81zm0 212l0-81l442 0l0 81zM3995-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>Five people pull, three to the right and two to the left. What you feel is the strength of a single one.</figcaption></figure>
 </aside>
 </article>
       </div>

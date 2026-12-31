@@ -1,38 +1,28 @@
-"""The auction on a 4 x 4 benefit matrix: the bids in order (who bid for what, raising the price
-by how much), and the final assignment boxed with the final prices below each object."""
+"""auction: what the three rooms are worth to Ann, Bob and Cleo, who gets which (blue), and the prices at the end."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-a = [[9, 8, 2, 1], [8, 9, 3, 2], [7, 6, 9, 4], [6, 7, 8, 3]]
-n, K = 4, 5
-owner, obj, price, queue, bids = [-1] * n, [-1] * n, [0] * n, list(range(n)), []
-while queue:
-    i = queue.pop(0)
-    vals = [a[i][j] * K - price[j] for j in range(n)]
-    j = max(range(n), key=lambda k: (vals[k], -k)); v1 = vals[j]; v2 = max(vals[k] for k in range(n) if k != j)
-    inc = v1 - v2 + 1; old = owner[j]; price[j] += inc
-    if old >= 0: obj[old] = -1; queue.append(old)
-    owner[j] = i; obj[i] = j; bids.append((i, j, inc, old))
-s = SVG(480, 290)
-C, X0, Y0 = 46, 60, 40
-B = "ABCD"
-for j in range(n):
-    s.text(X0 + j * C + C / 2, Y0 - 10, f"object {j + 1}", size=10, color="gray")
-for i in range(n):
-    s.text(X0 - 14, Y0 + i * C + C / 2 + 5, B[i], size=14)
-    for j in range(n):
-        win = obj[i] == j
-        s.rect(X0 + j * C, Y0 + i * C, C, C, stroke="blue" if win else "#bbbbbb", fill="#dde6ff" if win else "none", sw=2.5 if win else 0.8)
-        s.text(X0 + j * C + C / 2, Y0 + i * C + C / 2 + 5, a[i][j], size=14, color="blue" if win else "black")
-for j in range(n):
-    s.text(X0 + j * C + C / 2, Y0 + n * C + 18, f"price {price[j]}", size=10, color="red")
-X1 = 300
-s.text(X1, Y0 - 10, "bids, in order (benefits scaled by 5)", size=11, color="gray", anchor="start")
-for k, (i, j, inc, old) in enumerate(bids):
-    s.text(X1, Y0 + 8 + k * 17, f"{k + 1}. {B[i]} bids for {j + 1}, +{inc}" + (f", {B[old]} is out" if old >= 0 else ""), size=11, anchor="start")
-total = sum(a[i][obj[i]] for i in range(n))
-s.text(14, 268, f"the winning assignment (blue) has total benefit {total}, the best possible;", size=11, color="gray", anchor="start")
-s.text(14, 284, "prices (red) are what the bids raised them to", size=11, color="gray", anchor="start")
+NAMES, ROOMS = ["Ann", "Bob", "Cleo"], ["large", "balcony", "small"]
+A = [[100, 80, 40], [90, 50, 30], [80, 60, 50]]
+price, has, waits, bids = [0] * 3, {}, [0, 1, 2], []
+while waits:
+    i = waits.pop(0); left = [A[i][j] - price[j] for j in range(3)]; j = left.index(max(left))
+    price[j] += left[j] - sorted(left)[1] + 1
+    if j in has: waits.append(has[j])
+    has[j] = i; bids.append((NAMES[i], ROOMS[j], price[j]))
+assert bids == [("Ann", "large", 21), ("Bob", "large", 41), ("Cleo", "balcony", 11), ("Ann", "balcony", 22), ("Cleo", "small", 12)]
+s = SVG(470, 262)
+W, H, X0, Y0 = 116, 54, 100, 42
+for j in range(3):
+    s.text(X0 + (j + 0.5) * W, 28, Plain(ROOMS[j]), size=20)
+    s.text(X0 + (j + 0.5) * W, Y0 + 3 * H + 36, Plain(str(price[j])), size=20, color="gray")
+s.text(14, Y0 + 3 * H + 36, Plain("price"), size=20, color="gray", anchor="start")
+for on in (False, True):
+    for i in range(3):
+        for j in range(3):
+            if (has[j] == i) != on: continue
+            s.rect(X0 + j * W, Y0 + i * H, W, H, stroke="blue" if on else "gray", fill="#dde6ff" if on else "white", sw=2.8 if on else 1)
+            s.text(X0 + (j + 0.5) * W, Y0 + i * H + 35, Plain(str(A[i][j])), size=22, color="blue" if on else "black")
+for i in range(3): s.text(14, Y0 + i * H + 35, Plain(NAMES[i]), size=20, anchor="start")
 s.save("img/auction.svg")
-print(bids, total)

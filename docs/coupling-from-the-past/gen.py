@@ -1,33 +1,29 @@
-"""Coupling from the past on a random walk on 0..6 (up or down by one with probability 1/2 each, held at the
-ends), a monotone chain. Each row starts the top chain (6) and the bottom chain (0) at time -T, for
-T = 2, 4, 8, 16, with the same random number at each time step in every row. They meet before time 0 only
-when started at -16, and the state at 0 is then an exact sample."""
+"""doubling: two frogs on a ladder with seven rungs, one from the top (orange) and one from the bottom (blue), started 2, 4, 8 and 16
+minutes ago with the same coins. Only those that started 16 minutes ago have met by now."""
 import random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Plain
 
-random.seed(4)                    # a seed where the chains first meet when started at -16
+random.seed(4)
 K, TOP = 16, 6
-u = {t: random.random() for t in range(-K, 0)}
-step = lambda x, t: min(TOP, x + 1) if u[t] < 0.5 else max(0, x - 1)
-s = SVG(600, 330)
-X = lambda t: 70 + (t + K) * 26
-rows = [2, 4, 8, 16]
-for r, T in enumerate(rows):
-    y0 = 20 + r * 76
-    Y = lambda v: y0 + (TOP - v) * 9
-    s.line(X(-K), Y(0) + 6, X(0), Y(0) + 6, color="#dddddd", arrow=False)
-    s.text(20, Y(3) + 4, f"T = {T}", size=12, color="gray", anchor="start")
-    paths, finals = [], []
-    for start, col in ((TOP, "red"), (0, "blue")):
-        x, pts = start, [(X(-T), Y(start))]
-        for t in range(-T, 0):
-            x = step(x, t); pts.append((X(t + 1), Y(x)))
-        finals.append(x)
-        s.path("M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in pts), color=col, arrow=False, sw=2 if col == "red" else 1.6, dash=col == "blue")
-        s.circle(*pts[0], 3, stroke=col, fill=col)
-    met = finals[0] == finals[1]
-    s.text(X(0) + 10, Y(finals[0]) + 4, f"met: sample {finals[0]}" if met else Tex("not met: double $T$"), size=12, color="black" if met else "gray", anchor="start")
-for t in range(-K, 1, 4):
-    s.text(X(t), 322, t, size=11, color="gray")
+coin = {t: random.random() for t in range(-K, 0)}
+step = lambda x, t: min(TOP, x + 1) if coin[t] < 0.5 else max(0, x - 1)
+s = SVG(600, 428)
+X = lambda t: 76 + (t + K) * 25
+s.text(38, 22, Plain("started"), size=17, color="gray"); s.text(X(0), 22, Plain("now"), size=17, color="gray")
+met = []
+for r, back in enumerate((2, 4, 8, 16)):
+    y0 = 38 + r * 98; Y = lambda v: y0 + (TOP - v) * 12
+    for v in range(TOP + 1): s.line(X(-K), Y(v), X(0), Y(v), color="#dddddd", arrow=False)
+    s.text(38, Y(3) + 6, Plain(str(back)), size=20)
+    ends = []
+    for start, col in ((TOP, "darkorange"), (0, "blue")):
+        x, pts = start, [(X(-back), Y(start))]
+        for t in range(-back, 0): x = step(x, t); pts.append((X(t + 1), Y(x)))
+        ends.append(x)
+        s.path("M" + " L".join(f"{a},{b}" for a, b in pts), color=col, arrow=False, sw=4 if col == "darkorange" else 2.2)
+        s.circle(*pts[0], 4.5, stroke=col, fill=col); s.circle(*pts[-1], 4.5, stroke=col, fill=col)
+    met.append(ends[0] == ends[1])
+    s.text(X(0) + 14, Y(3) + 6, Plain("met" if met[-1] else "not yet"), size=18, color="black" if met[-1] else "gray", anchor="start")
+assert met == [False, False, False, True] and ends[0] == 5
 s.save("img/doubling.svg")

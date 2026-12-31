@@ -50,10 +50,10 @@ function aStarSteps(grid, start, goal) {
     const res = aStar(grid, start, goal, manhattan, 1, (u, g, closed, open) => {
         const r = Math.floor(u / C), c = u % C, h = manhattan(r, c, goal[0], goal[1]);
         frames.push({ line: 1, cur: u, closed: Array.from(closed), open: open.a.map(x => x[2]), g: g[u], h,
-            note: 'expand (' + r + ', ' + c + '): g = ' + g[u] + ' steps from the start, h = ' + h + ' to the goal at least, f = ' + (g[u] + h) });
+            note: 'Row ' + (r + 1) + ', column ' + (c + 1) + ': ' + g[u] + ' steps so far, at least ' + h + ' left, together ' + (g[u] + h) + '.' });
     });
     const last = frames[frames.length - 1];
-    frames.push({ line: res.path ? 2 : 4, cur: -1, closed: last ? last.closed : [], open: [], path: res.path, note: res.path ? 'the goal is expanded: a shortest path of ' + res.dist + ' steps, found after expanding ' + res.expanded + ' cells' : 'the open set is empty: the goal cannot be reached' });
+    frames.push({ line: res.path ? 2 : 4, cur: -1, closed: last ? last.closed : [], open: [], path: res.path, note: res.path ? 'The goal has its turn. The shortest way has ' + res.dist + ' steps, and ' + res.expanded + ' squares were looked at.' : 'Nobody is waiting any more, so there is no way to the goal.' });
     return frames;
 }
 // END core

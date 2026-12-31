@@ -2,87 +2,91 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>In how many ways can $32$ dominoes cover a chessboard? In
-$12{,}988{,}816$. Nobody wants to list them. But fill the board square by
-square, and at any moment only eight yes-or-no answers matter for what can
-still happen.</p>
-<p>This is broken profile dynamic programming, a way to
-count or optimise over the ways of filling a grid when choices in one
-cell constrain its neighbours. The classic case is counting the
-tilings of a $w \times h$ board with $1 \times 2$ dominoes. Trying every tiling is hopeless, and a DP over whole
-rows has $2^w$ states per row and $2^w$ transitions each, $O(h \cdot 4^w)$.
-Going one cell at a time keeps a "broken" profile that is part current row,
-part next row, with only two transitions per state: $O(w h \, 2^w)$.</p>
-<p>The same idea counts placements of non-attacking kings, colourings of a
-grid with local rules, and paths through a grid, and it is the
-transfer-matrix method of statistical physics in disguise; Kasteleyn and
-Temperley and Fisher counted domino tilings exactly in 1961.</p>
-<p>I like it
-because it shows how little of a half-filled board the future actually
-depends on.</p>
+<p>You want to tile a kitchen floor. The tiles are twice as long as wide, and you may lay them lengthwise or crosswise. How many patterns are there?</p>
+<p>For a small floor you can draw them all. But for a floor the size of a chessboard there are $12{,}988{,}816$. Nobody draws those. And still a computer counts them in a few thousandths of a second, without laying out a single one.</p>
+<p>The trick is to lay the floor from top to bottom and to ask at each point, what of all this will matter later? It is astonishingly little. Only the tiles that stick out into the next row.</p>
+<p>In the same way you can count how many kings fit on a chessboard without touching, or how many ways lead through a town. Physicists count how molecules lie on a surface with it.</p>
+<p>I like it because you may forget almost everything.</p>
 
-<h3 id="the-profile">The Profile</h3>
-<p>Fill the board cell by cell in row order. When the cell at
-$(x, y)$ comes up, everything before it is decided and everything from it
-on is open, except that vertical dominoes placed in the previous row may
-stick into the cells from $(x, y)$ to $(x - 1, y + 1)$. Those $w$ cells,
-one per column, are the <em>profile</em>: a $w$-bit mask saying which of them
-are already covered. The rest of the board, however it was filled, does
-not matter to the future. So the DP state is (cell, mask), and the value
-is the number of ways to reach it.</p>
-<p>At each cell there are three cases. If the profile says it is already
-covered, clear its bit and move on. Otherwise place a vertical domino,
-which covers it and the cell below and sets this column's bit for the
-next row, or a horizontal one, if the next cell in the row exists and is
-not covered either, which sets the next column's bit. After the last cell
-the profile must be empty. Holes in the board are cells that must be left
-alone.</p>
-<p>Take a $2 \times 2$ board. The first cell gets a vertical domino or a
-horizontal one. If it is vertical, the second cell needs a vertical one
-too. So after the top row the profile is either "both covered" or "none
-covered", with one way each. In the bottom row the first case has nothing
-left to do, and the second takes one more horizontal domino. Both end with
-an empty profile, which makes two tilings.</p>
-<img src="img/profile.svg" alt="left: a 6 by 6 board filled up to a red cell in the fourth row; cells already covered by vertical dominoes from above are blue, and the profile of the next six cells is 100110; right: a complete random domino tiling of the 6 by 6 board" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="the-profile">Three Wide, Four Long</h3>
+<p>Take a floor three squares wide and four long. In the first row you have three choices. All three tiles go downwards. Or two squares get a tile across, and the tile on the right goes downwards. Or the other way round:</p>
+<img src="img/profile.svg" alt="three floors, three wide and four long, with only the first row laid; in the first all three tiles stick out into the second row, in the second only the right one, in the third only the left one; what sticks out is blue"/>
+<p>For the next row it only matters which squares are covered already. In the picture those are the blue ones. How the rest above looks makes no difference. So write down for each blue pattern in how many ways you can get there. A black square means "covered already":</p>
+<table class="steps">
+<thead><tr><th>what sticks out</th><th>row 1</th><th>row 2</th><th>row 3</th><th>row 4</th></tr></thead>
+<tbody>
+<tr><td>□ □ □</td><td></td><td>3</td><td></td><td class="result">11</td></tr>
+<tr><td>■ ■ ■</td><td>1</td><td></td><td>3</td><td></td></tr>
+<tr><td>□ □ ■</td><td>1</td><td></td><td>4</td><td></td></tr>
+<tr><td>■ □ □</td><td>1</td><td></td><td>4</td><td></td></tr>
+<tr><td>■ ■ □</td><td></td><td>1</td><td></td><td></td></tr>
+<tr><td>□ ■ ■</td><td></td><td>1</td><td></td><td></td></tr>
+</tbody>
+</table>
+<p>Let us check one number. After row 3, how do you get □ □ ■? If nothing stuck out after row 2, lay one tile across and one downwards. For that there were $3$ ways. If the first two squares were covered, lay one tile downwards on the right. For that there was $1$. Together that makes $4$.</p>
+<p>In the last row nothing may stick out, because there the floor ends. So there are $11$ patterns. <b>Ways that leave the same squares open are counted together from then on.</b></p>
 
-<h3 id="counts">Counts</h3>
-<p>The tests check every board up to $6 \times 7$, with and without holes,
-against a brute-force search that places dominoes one at a time. The
-$6 \times 6$ board has $6728$ tilings, the $8 \times 8$ board
-$12{,}988{,}816$ and the $10 \times 10$ board $258{,}584{,}046{,}368$,
-which is also what Kasteleyn's product formula
-$\prod_{j, k} \left(4\cos^2\frac{\pi j}{m + 1} + 4\cos^2\frac{\pi k}{n + 1}\right)$
-gives. The formula only covers rectangles; the DP handles any board shape
-and other local rules. Its cost is exponential only in the width, so it
-should run along the longer side: a $7 \times 10$ board costs $2^7$
-profiles per cell when processed with width $7$, and $2^{10}$ the other
-way round, for the same $53{,}175{,}517$ tilings. The counts also give uniform random tilings: count
-the completions from every state, then choose each domino with
-probability proportional to the tilings it allows, which is how the demo
-draws its tilings.</p>
+<h3 id="square-by-square">Even Better, Square by Square</h3>
+<p>With a chessboard a whole row at once is awkward. There are very many ways to fill eight squares. So don't go row by row but square by square. Then there are only three cases:</p>
+<ul>
+<li>The square is covered already. Go on to the next.</li>
+<li>Lay a tile downwards. It sticks out into the next row.</li>
+<li>Lay a tile across, if the square to the right is still free.</li>
+</ul>
+<p>Now the border between done and open has a step in it. On the left it is already in the next row, on the right not yet. But you still have to remember only one yes or no for each column. With eight columns that makes $256$ possible notes at most, at every square.</p>
+
+<h3 id="counts">How Large Does It Get?</h3>
+<p>For each floor I compared the number with laying the tiles one by one, up to six by seven squares. It was right every time. Larger ones only work with the notes:</p>
+<table class="steps">
+<thead><tr><th>floor</th><th>patterns</th></tr></thead>
+<tbody>
+<tr><td>3 × 4</td><td>11</td></tr>
+<tr><td>6 × 6</td><td>6,728</td></tr>
+<tr><td>8 × 8</td><td>12,988,816</td></tr>
+<tr><td>10 × 10</td><td class="result">258,584,046,368</td></tr>
+</tbody>
+</table>
+<p>With the notes you can also lay a random floor in which every pattern has the same chance. At each square you know how many patterns each choice still leaves. Draw lots with these numbers. That is how the picture in the demo is made.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how wide the floor is, and on what is being laid:</p>
+<ul>
+<li><b>One side has fewer than about twenty squares.</b> Take this, and go along the longer side.</li>
+<li><b>A plain rectangle, only two-square tiles, but very large.</b> Then there is a formula, or a <a href="../matrix-tree/index.html">determinant</a>, which also works with holes.</li>
+<li><b>One pattern is enough,</b> or you want to know whether there is any at all. Colour the squares like a chessboard and look for <a href="../hopcroft-karp/index.html">pairs</a>.</li>
+<li><b>Pieces of many different shapes.</b> See <a href="../dancing-links/index.html">trying out and taking back</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Go along the longer side.</b> A floor of $7 \times 10$ needs $128$ notes at each square if you take $7$ as the width, and $1{,}024$ the other way round. The result is the same.</p>
+<p><b>Both sides odd.</b> Then one square is always left over, and the answer is zero.</p>
+<p><b>Start each square with new notes.</b> If you add to the old ones, you count some ways twice.</p>
+<p><b>Very large numbers.</b> From about $10 \times 12$ on, normal numbers in a computer are too small. Then you need a kind that can grow.</p>
+<p>In 1961 Piet Kasteleyn, and Michael Fisher with Harold Temperley, found the formula for rectangles. In books counting square by square is called broken profile, because of the step in the border.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>tilings(w, h) {
-  dp <- { 0: 1 }                                   # profile mask -> number of ways
-  for each cell (x, y) in row order {
-    next <- {}
-    for (mask, ways) in dp {
-      if bit x of mask: next[mask without bit x] += ways          # covered from above
+<pre><code>patterns(width, length) {
+  ways <- { nothing covered: 1 }
+  for each square (x, y), row by row {
+    next <- empty
+    for each note and its number n in ways {
+      if the note says x is covered
+        next[note without x] += n
       else {
-        if y + 1 < h: next[mask with bit x] += ways                 # vertical domino
-        if x + 1 < w and not bit x + 1: next[mask with bit x + 1] += ways   # horizontal domino
+        if there is a row below
+          next[note with x] += n         # downwards
+        if x + 1 is there and not covered
+          next[note with x + 1] += n     # across
       }
     }
-    dp <- next
+    ways <- next
   }
-  return dp[0]
+  return ways[nothing covered]
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Choose a board size and click cells to cut holes in it. The demo counts
-the tilings with the DP and draws one of them chosen uniformly at random
-(boards with holes get a count only).</p>
+<p>Choose a floor and look at a random pattern. If you click on a square, a pillar stands there, and no tile may lie on it. Then only the number is shown. Put one pillar into a corner. How many patterns are left, and why?</p>
 '''
 demo_js = ESC + r'''
 
@@ -90,7 +94,7 @@ let bpHoles = new Set();
 function bpRun() {
     const [w, h] = document.getElementById('bps').value.split('x').map(Number), S = Math.min(36, Math.floor(400 / Math.max(w, h)));
     const count = dominoTilings(w, h, bpHoles), T = !bpHoles.size && count > 0n && w * h <= 400 ? sampleTiling(w, h) : null;
-    let svg = '<svg viewBox="0 0 ' + (w * S + 20) + ' ' + (h * S + 20) + '" width="' + (w * S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="the board; click a cell to cut or fill a hole">';
+    let svg = '<svg viewBox="0 0 ' + (w * S + 20) + ' ' + (h * S + 20) + '" width="' + (w * S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="the floor; click a square to put a pillar there or take it away">';
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) svg += '<rect data-c="' + (y * w + x) + '" x="' + (10 + x * S) + '" y="' + (10 + y * S) + '" width="' + S + '" height="' + S + '" fill="' + (bpHoles.has(y * w + x) ? 'black' : 'white') + '" stroke="#999999" stroke-width="0.6" style="cursor: pointer;"/>';
     if (T) {
         const seen = new Set();
@@ -101,27 +105,27 @@ function bpRun() {
         }
     }
     document.getElementById('bpfig').innerHTML = svg + '</svg>';
-    document.getElementById('bpnote').textContent = w + ' x ' + h + (bpHoles.size ? ' with ' + bpHoles.size + ' hole' + (bpHoles.size > 1 ? 's' : '') : '') + ': ' + count.toLocaleString('en') + ' domino tilings' + (T ? '; one chosen uniformly at random' : '') + '.';
+    document.getElementById('bpnote').textContent = 'A floor of ' + w + ' × ' + h + (bpHoles.size ? ' with ' + bpHoles.size + ' pillar' + (bpHoles.size > 1 ? 's' : '') : '') + ' has ' + count.toLocaleString('en') + ' pattern' + (count === 1n ? '' : 's') + '.' + (T ? ' This is a random one of them.' : '');
 }
 function bpClick(ev) { const t = ev.target; if (!t.dataset || t.dataset.c === undefined) return; const c = +t.dataset.c; if (bpHoles.has(c)) bpHoles.delete(c); else bpHoles.add(c); bpRun(); }
 function bpInit() { document.getElementById('bpfig').addEventListener('click', bpClick); bpRun(); }
 function bpGrowth() {
     growthChart(document.getElementById('bpgrowth'), { sizes: [8, 12, 16],
         make: h => h,
-        methods: [{ name: 'broken profile DP', run: h => dominoTilings(4, h), order: h => h },
-                  { name: 'place dominoes one by one', run: h => { const w = 4, g = new Uint8Array(w * h); const go = i => { while (i < w * h && g[i]) i++; if (i === w * h) return 1; let c = 0; const x = i % w; if (x + 1 < w && !g[i + 1]) { g[i] = g[i + 1] = 1; c += go(i + 2); g[i] = g[i + 1] = 0; } if (i + w < w * h) { g[i] = g[i + w] = 1; c += go(i + 1); g[i] = g[i + w] = 0; } return c; }; return BigInt(go(0)); }, order: h => 2.9 ** h }],
+        methods: [{ name: 'with notes', run: h => dominoTilings(4, h), order: h => h },
+                  { name: 'laying every pattern', run: h => { const w = 4, g = new Uint8Array(w * h); const go = i => { while (i < w * h && g[i]) i++; if (i === w * h) return 1; let c = 0; const x = i % w; if (x + 1 < w && !g[i + 1]) { g[i] = g[i + 1] = 1; c += go(i + 2); g[i] = g[i + 1] = 0; } if (i + w < w * h) { g[i] = g[i + w] = 1; c += go(i + 1); g[i] = g[i + w] = 0; } return c; }; return BigInt(go(0)); }, order: h => 2.9 ** h }],
         same: (a, b) => a === b });
 }
 '''
 demo_html = r'''
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>board <select id="bps" onchange="bpHoles.clear(); bpRun()"><option value="4x4">4 x 4</option><option value="6x6">6 x 6</option><option value="8x8" selected>8 x 8</option><option value="10x7">10 x 7</option><option value="12x12">12 x 12</option></select></label>
-  <button onClick="bpRun()">Another tiling</button>
-  <button onClick="bpHoles.clear(); bpRun()">No holes</button>
+  <label>floor <select id="bps" onchange="bpHoles.clear(); bpRun()"><option value="3x4">3 x 4</option><option value="4x4">4 x 4</option><option value="6x6">6 x 6</option><option value="8x8" selected>8 x 8</option><option value="10x7">10 x 7</option><option value="12x12">12 x 12</option></select></label>
+  <button onClick="bpRun()">Another pattern</button>
+  <button onClick="bpHoles.clear(); bpRun()">No pillars</button>
   <div id="bpfig"></div>
   <p id="bpnote"></p>
-  <p>The growth chart counts the tilings of boards $4$ wide and $8$, $12$ and $16$ tall with the DP and by placing dominoes one at a time. The number of tilings, and so the work of listing them, grows about $2.9$ times per row, while the DP does $O(2^4)$ work per cell.</p>
+  <p>The chart below is for floors $4$ squares wide and $8$, $12$ and $16$ long. With each further row there are almost three times as many patterns.</p>
   <div id="bpgrowth"></div>
 </div>'''
 further = [

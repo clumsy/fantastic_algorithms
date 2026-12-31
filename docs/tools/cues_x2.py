@@ -134,44 +134,6 @@ def sr_cycle():
     return pic(*out, h=122)
 
 
-# ---------------------------------------------------------------- auction (intuition)
-def auc_prices():
-    pts = [(0, 0), (1, 1.2), (2, 1.2), (3, 2.1), (4, 2.6), (5, 2.6)]
-    return plot([pts], 0, 5, y0=0, y1=3, h=90, colors=(B,), dots=[(x, y, B) for x, y in pts], labels=[(4, 2.9, "price", B)])
-
-
-# ---------------------------------------------------------------- b-matching
-def bm_copies():
-    out = []
-    for k, y in enumerate((24, 60, 96)):
-        out.append(node(40, y, f"v{'₁₂₃'[k]}", r=12, size=12, stroke=B))
-    out.append(lab(40, 120, "b(v) = 3", B))
-    for k, y in enumerate((24, 60, 96)):
-        out.append(edge(40, y, 170, 60, r=12, color="#999999"))
-    out.append(node(170, 60, "u", r=12))
-    return pic(*out, h=124)
-
-
-# ---------------------------------------------------------------- Chinese postman
-def cp_match():
-    p = {"a": (24, 24), "b": (196, 24), "c": (24, 96), "d": (196, 96)}
-    out = [edge(*p["a"], *p["b"], r=12, color="#bbbbbb", label="3", dash=True), edge(*p["c"], *p["d"], r=12, color="#bbbbbb", label="7", dash=True),
-           edge(*p["a"], *p["c"], r=12, color=Rd, w=2.2, label="4", dash=True), edge(*p["b"], *p["d"], r=12, color=Rd, w=2.2, label="2", dash=True)]
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=12, stroke=Rd))
-    out.append(lab(110, 64, "4 + 2 = 6", Rd))
-    return pic(*out, h=118)
-
-
-def cp_directed():
-    out = []
-    p = {"a": (40, 56), "b": (180, 56)}
-    out.append(node(40, 56, "+2", r=14, size=12, stroke=Rd)); out.append(node(180, 56, "−2", r=14, size=12, stroke=B))
-    out.append(arrow(56, 56, 164, 56, O)); out.append(lab(110, 48, "flow 2", O))
-    out.append(lab(40, 90, "in > out", Rd)); out.append(lab(180, 90, "out > in", B))
-    return pic(*out, h=100)
-
-
 # ---------------------------------------------------------------- matrix-tree
 def mt_weights():
     p = {1: (30, 30), 2: (110, 30), 3: (70, 96)}
@@ -219,16 +181,6 @@ CUES = {
 ],
 "stable-roommates": [
     ("intuition", sr_cycle(), "When people still hold several names, a chain of second choices $A \\to B \\to C \\to D \\to A$ closes into a rotation, and everyone in it moves along."),
-],
-"auction-algorithm": [
-    ("intuition", auc_prices(), "An object's price over the rounds: it only goes up, by each bid's margin plus $\\varepsilon$, so the bidding ends."),
-],
-"b-matching": [
-    ("intuition", bm_copies(), "A vertex with $b(v) = 3$ becomes three copies, each allowed one partner."),
-],
-"chinese-postman": [
-    ("the-algorithm", cp_match(), "Four odd vertices and their distances: the cheapest pairing is $a$-$c$ with $b$-$d$, $4 + 2 = 6$ (against $3 + 7$), and those paths are walked twice.", "Compute shortest paths between all vertices"),
-    ("variants", cp_directed(), "Directed: a vertex with $2$ more edges in than out sends its surplus along shortest paths, a minimum-cost flow."),
 ],
 "matrix-tree": [
     ("variants", mt_weights(), "With weights $2, 3, 1$ on a triangle, the determinant sums the products over its three spanning trees: $6 + 2 + 3 = 11$."),

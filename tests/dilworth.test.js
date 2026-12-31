@@ -13,4 +13,9 @@ module.exports = (C, { R }) => {
         for (let m = 0; m < 1 << n; m++) { const s = [...Array(n).keys()].filter(i => m >> i & 1); if (s.every(a => s.every(b => a === b || !less(a, b)))) best = Math.max(best, s.length); }
         ok(best === chains.length, 'minimum ' + chains.length + ' vs brute ' + best);
     }
+    {
+    // the post's seven deliveries, by minutes after eight and kilometres
+    const day = [[0, 50], [10, 10], [10, 30], [50, 30], [60, 10], [70, 40], [70, 60]], plan = C.minChainCover(7, (i, j) => i !== j && Math.abs(day[i][1] - day[j][1]) <= day[j][0] - day[i][0]);
+    ok(plan.chains.length === 3 && plan.antichain.length === 3, 'seven deliveries ' + JSON.stringify(plan));
+    }
 };

@@ -1,39 +1,32 @@
-"""A Count Sketch of a small stream: 3 rows of 8 signed counters, and one query."""
+"""sketch: seven fruits in three rows of eight counters with signs, and what the rows say for kiwi."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 from hashes import hash32
 
-W, D, SEED = 8, 3, 1
-ITEMS = [("apple", 6), ("kiwi", 4), ("fig", 3), ("plum", 2), ("lime", 1), ("pear", 1), ("date", 1)]
-Q = "kiwi"
+W, SEED = 8, 1
+FRUIT = [("apple", 6), ("kiwi", 4), ("fig", 3), ("plum", 2), ("lime", 1), ("pear", 1), ("date", 1)]
 
 
-def cell(i, item):
-    h = hash32(item, SEED * 1000 + i)
+def cell(i, x):
+    h = hash32(x, SEED * 1000 + i)
     return h % W, (1 if h >> 31 else -1)
 
 
-rows = [[0] * W for _ in range(D)]
-for x, c in ITEMS:
-    for i in range(D):
-        b, sg = cell(i, x); rows[i][b] += sg * c
-CW, CH, X0, Y0 = 40, 34, 70, 40
-s = SVG(X0 + W * CW + 260, Y0 + D * CH + 70)
-for c in range(W): s.text(X0 + c * CW + CW / 2, Y0 - 8, c, size=11, color="gray")
-ests = []
-for i in range(D):
-    b, sg = cell(i, Q)
-    s.text(X0 - 12, Y0 + i * CH + CH / 2 + 5, f"row {i + 1}", anchor="end", size=12, italic=True)
-    for c in range(W):
-        on = c == b
-        s.rect(X0 + c * CW, Y0 + i * CH, CW, CH, stroke="red" if on else "black", sw=2 if on else 1)
-        v = rows[i][c]
-        s.text(X0 + c * CW + CW / 2, Y0 + i * CH + CH / 2 + 5, f"{v:+d}" if v else "0", color="red" if on else ("black" if v else "gray"))
-    ests.append(sg * rows[i][b])
-    s.text(X0 + W * CW + 16, Y0 + i * CH + CH / 2 + 5, f"sign {'+1' if sg > 0 else '−1'} × {rows[i][b]:+d} = {sg * rows[i][b]:+d}", anchor="start", size=13, color="red")
-med = sorted(ests)[1]
-s.text(X0, Y0 + D * CH + 30, f"estimate({Q}) = median({', '.join(f'{e:+d}' for e in ests)}) = {med}; true count {dict(ITEMS)[Q]}", anchor="start", size=13, color="red")
-s.text(X0, Y0 + D * CH + 52, "stream: " + ", ".join(f"{x} ×{c}" for x, c in ITEMS), anchor="start", size=12, color="gray")
+rows = [[0] * W for _ in range(3)]
+for x, n in FRUIT:
+    for i in range(3): c, sg = cell(i, x); rows[i][c] += sg * n
+says = [cell(i, "kiwi")[1] * rows[i][cell(i, "kiwi")[0]] for i in range(3)]
+assert says == [3, 4, 4]
+C, H, Y0 = 52, 46, 36
+s = SVG(W * C + 106, Y0 + 3 * H + 8)
+s.text(W * C + 60, 24, Plain("kiwi"), size=20, color="blue")
+for i in range(3):
+    for on in (False, True):
+        for c in range(W):
+            if (c == cell(i, "kiwi")[0]) != on: continue
+            v = rows[i][c]
+            s.rect(4 + c * C, Y0 + i * H, C, H, stroke="blue" if on else "gray", fill="#dde6ff" if on else "white", sw=2.4 if on else 1)
+            s.text(4 + (c + 0.5) * C, Y0 + i * H + 30, Plain(str(v).replace("-", "\u2212")), size=20, color="blue" if on else "black" if v else "gray")
+    s.text(W * C + 60, Y0 + i * H + 30, Plain(str(says[i])), size=22, color="blue")
 s.save("img/sketch.svg")
-print(rows, ests, med)

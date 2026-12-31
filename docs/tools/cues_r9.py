@@ -31,50 +31,6 @@ def ee_swap():
     return pic(*out, h=86)
 
 
-# ---------------------------------------------------------------- Burrows-Wheeler
-def bwt_table():
-    s = "banana$"
-    rots = sorted(s[i:] + s[:i] for i in range(len(s)))
-    out = []
-    w = 18; x0 = 40
-    for r, t in enumerate(rots):
-        y = 4 + r * 18
-        for k, ch in enumerate(t):
-            last = k == len(t) - 1; first = k == 0
-            col = Rd if last else B if first else None
-            out.append(R(x0 + k * w, y, w, 18, fill=LR if last else LB if first else "white", stroke="#cccccc", sw=0.6))
-            out.append(T(x0 + k * w + w / 2, y + 13, ch, size=12, mono=True, color=col))
-    out.append(lab(x0 + 0.5 * w, 4 + 7 * 18 + 14, "F", B)); out.append(lab(x0 + 6.5 * w, 4 + 7 * 18 + 14, "L", Rd))
-    L_ = "".join(t[-1] for t in rots)
-    return pic(*out, h=4 + 7 * 18 + 20)
-
-
-def bwt_lf():
-    Fs = "$aaabnn"; Ls = "annb$aa"
-    w = 22; out = []
-    xF, xL = 50, 150
-    for k in range(7):
-        y = 6 + k * 16
-        out.append(T(xF, y + 12, Fs[k], size=12, mono=True, color=B if Fs[k] == "a" else None))
-        out.append(T(xL, y + 12, Ls[k], size=12, mono=True, color=Rd if Ls[k] == "a" else None))
-    aL = [k for k in range(7) if Ls[k] == "a"]; aF = [k for k in range(7) if Fs[k] == "a"]
-    for n, (i, j) in enumerate(zip(aL, aF)):
-        out.append(L(xL - 8, 6 + i * 16 + 8, xF + 8, 6 + j * 16 + 8, color=[B, G, O][n], w=1.4))
-    out.append(lab(xF, 128, "F")); out.append(lab(xL, 128, "L"))
-    return pic(*out, h=132)
-
-
-def bwt_mtf():
-    L_ = "annb$aa"
-    lst = sorted(set(L_)); codes = []
-    for ch in L_:
-        i = lst.index(ch); codes.append(i); lst.insert(0, lst.pop(i))
-    w = 26; x0 = rowx(7, w)
-    out = [boxes(x0, 8, list(L_), w=w), boxes(x0, 40, [str(c) for c in codes], w=w, hi={i: B for i, c in enumerate(codes) if c == 0})]
-    out.append(lab(110, 82, "runs → zeros", B))
-    return pic(*out, h=88)
-
-
 # ---------------------------------------------------------------- Stoer-Wagner
 def sw_order():
     p = {"a": (24, 60), "b": (90, 20), "c": (90, 100), "d": (180, 60)}
@@ -161,33 +117,6 @@ def gq_intro():
     return gq_two()
 
 
-# ---------------------------------------------------------------- Hirschberg
-def hb_mid():
-    m, n = 8, 10; s = 18; x0, y0 = 22, 6
-    out = []
-    for i in range(m + 1):
-        out.append(L(x0, y0 + i * 12, x0 + n * s, y0 + i * 12, color="#e0e0e0" if i != 4 else B, w=0.8 if i != 4 else 1.6))
-    for j in range(n + 1):
-        out.append(L(x0 + j * s, y0, x0 + j * s, y0 + m * 12, color="#e0e0e0", w=0.8))
-    out.append(R(x0, y0, n * s, 4 * 12, fill="none", stroke=G, sw=0) if False else "")
-    k = 6
-    out.append(C(x0 + k * s, y0 + 4 * 12, 4.5, fill=Rd, stroke=Rd))
-    out.append(R(x0, y0, k * s, 4 * 12, fill=LG, stroke=G, sw=1)); out.append(R(x0 + k * s, y0 + 4 * 12, (n - k) * s, 4 * 12, fill=LG, stroke=G, sw=1))
-    out.append(lab(x0 + k * s, y0 + m * 12 + 16, "split k", Rd))
-    return pic(*out, h=y0 + m * 12 + 20)
-
-
-def hb_twice():
-    out = []
-    widths = [1, 0.5, 0.25, 0.125]
-    for k, wv in enumerate(widths):
-        y = 8 + k * 22
-        out.append(R(60, y, 120 * wv, 16, fill=LB, stroke=B, sw=1))
-        out.append(lab(54, y + 13, ["mn", "mn/2", "mn/4", "mn/8"][k], anchor="end"))
-    out.append(lab(110, 104, "sum ≤ 2mn", B))
-    return pic(*out, h=110)
-
-
 # ---------------------------------------------------------------- monotonic queue
 def mq_window():
     a = [1, 3, 2, 5, 4, 1, 3]
@@ -209,40 +138,6 @@ def mq_dp():
            lab(x0 - 6, 55, "dp", anchor="end"), boxes(x0, 40, [str(v) for v in dp], w=w, size=12, hi={4: Rd, 3: B, 2: Gy}, mono=False)]
     out.append(brace(x0 + 2 * w, x0 + 4 * w, 66, "last k = 2", B))
     return pic(*out, h=92)
-
-
-# ---------------------------------------------------------------- histogram method
-def hm_rows():
-    g = ["0110", "1111", "1101"]
-    hgt = [[0] * 4 for _ in range(3)]
-    for i in range(3):
-        for j in range(4):
-            hgt[i][j] = (hgt[i - 1][j] + 1 if i else 1) if g[i][j] == "1" else 0
-    s = 22; out = []
-    for i in range(3):
-        for j in range(4):
-            on = g[i][j] == "1"
-            out.append(R(14 + j * s, 8 + i * s, s, s, fill=LB if on else "white", stroke="#999999", sw=0.6))
-            out.append(T(14 + j * s + s / 2, 8 + i * s + 15, str(hgt[i][j]), size=12, color=B if on else Gy))
-    out.append(R(14, 8 + 2 * s, 4 * s, s, fill="none", stroke=Rd, sw=1.8))
-    out.append(lab(14 + 2 * s, 92, "heights", Gy))
-    bw = 20; hx = 128
-    for j, v in enumerate(hgt[2]):
-        out.append(R(hx + j * bw, 76 - v * 20, bw - 3, max(v * 20, 0.5), fill=LB, stroke=B, sw=1))
-    out.append(lab(hx + 2 * bw, 92, "row 3", Rd))
-    return pic(*out, h=96)
-
-
-def hm_pop():
-    hs = [2, 3, 1]
-    out = []
-    bw = 34; x0 = 40
-    for j, v in enumerate([2, 3, 3, 1]):
-        col = Rd if j in (1, 2) else Gy
-        out.append(R(x0 + j * bw, 86 - v * 22, bw - 4, v * 22, fill=LR if col == Rd else "#dddddd", stroke=col, sw=1))
-    out.append(R(x0, 86 - 2 * 22, 3 * bw - 4, 2 * 22, fill="none", stroke=B, sw=1.8))
-    out.append(lab(x0 + 3.5 * bw - 2, 100, "pops", Gy)); out.append(lab(x0 + 1.5 * bw, 100, "2 × 3 = 6", B))
-    return pic(*out, h=106)
 
 
 # ---------------------------------------------------------------- Miller-Rabin Primality Test
@@ -303,7 +198,49 @@ def cht_three():
     return pic(*out, h=126)
 
 
+# ---------------------------------------------------------------- Burrows-Wheeler Transform
+def bwt_before():
+    # sorted rows of an English text: before "he" there is nearly always a t
+    out = []
+    for i, (a, b) in enumerate((("he best of", "t"), ("he age of", "t"), ("he worst", "t"), ("he epoch", "t"))):
+        y = 10 + i * 25; out += [R(14, y, 124, 21, stroke="#cccccc"), lab(22, y + 15, Plain(a), Gy, anchor="start", size=13), lab(150, y + 15, Plain("..."), Gy), R(166, y, 26, 21, fill=LB, stroke=B), lab(179, y + 15, b, B, size=14)]
+    return pic(*out, h=114)
+
+
+# ---------------------------------------------------------------- Hirschberg's Algorithm
+def hb_bridge():
+    # a river in the middle: for each bridge the time to it and from it
+    out = [R(10, 52, 200, 16, fill=LB, stroke="none", sw=0)]
+    for i, (a, b) in enumerate((("2", "2"), ("2", "0"), ("3", "1"))):
+        x = 50 + i * 60; on = i == 1; col = O if on else Gy
+        out += [R(x - 5, 48, 10, 24, fill="white", stroke=col, sw=2 if on else 1.2), L(110, 12, x, 46, color=col, w=2.4 if on else 1.2), L(x, 74, 110, 108, color=col, w=2.4 if on else 1.2), lab((110 + x) / 2 + (-12 if i == 0 else 12), 30, a, col, size=14), lab((110 + x) / 2 + (-12 if i == 0 else 12), 98, b, col, size=14)]
+    return pic(*out, C(110, 12, 5, fill="black"), C(110, 108, 5, fill="black"), h=118)
+
+
+# ---------------------------------------------------------------- Histogram Method
+def hm_next_row():
+    # from one row to the next: a tower grows by one, or a pillar takes it away
+    out = []
+    for x0, hs in ((14, (2, 2, 1)), (134, (0, 3, 2))):
+        out.append(L(x0 - 6, 84, x0 + 78, 84, w=1.4))
+        for j, v in enumerate(hs):
+            x = x0 + j * 25
+            if v: out.append(R(x, 84 - v * 22, 21, v * 22, fill=LB, stroke=B, sw=1.4))
+            else: out.append(R(x, 62, 21, 22, fill="#888888", stroke="#888888", sw=1))
+            out.append(lab(x + 10.5, 101, str(v), B if v else Gy, size=14))
+    return pic(*out, L(100, 50, 122, 50, color=Gy, w=1.6, arrow=True), h=106)
+
+
 CUES = {
+"histogram-method": [
+    ("intuition", hm_next_row(), "One row further. Every tower grows by one, but the first has met a pillar and is gone."),
+],
+"hirschberg": [
+    ("intuition", hb_bridge(), "It is like a river with bridges. For each one add the way to it and the way from it. The smallest sum wins."),
+],
+"burrows-wheeler": [
+    ("intuition", bwt_before(), "Rows that begin with the same word stand together, and the letter before that word is nearly always the same."),
+],
 "convex-hull-trick": [
     ("intuition", cht_three(), "At three kilometres the two blue firms take $6$, and the dashed one takes $7$. So it is never the cheapest."),
 ],
@@ -322,11 +259,6 @@ CUES = {
     ("intuition", ee_table(), "Coins of $8$ and $5$. Every row is the difference of the two rows above it, down to $1$."),
     ("every-way-to-pay", ee_swap(), "Five sixes are worth as much as three tens, so you can always swap them.", "Swap some of them"),
 ],
-"burrows-wheeler": [
-    ("intuition", bwt_table(), "The sorted rotations of $banana\\$$: the last column $L = annb\\$aa$ groups the letters that come before $an$ and $a\\$$."),
-    ("undoing-it", bwt_lf(), "The three $a$'s appear in the same order in $L$ as in $F$, so each $L$ position maps to its $F$ position.", "holds the same characters as"),
-    ("why-it-helps-compression", bwt_mtf(), "Move-to-front on $annb\\$aa$: each repeat of the letter just used becomes $0$.", "After the transform, move-to-front"),
-],
 "stoer-wagner": [
     ("intuition", sw_order(), "From $a$, pull in the most tightly tied vertex: $b$ ($3$), then $c$ ($1 + 2$), last $d$ with $1 + 4 = 5$, the cut of the phase."),
 ],
@@ -337,19 +269,11 @@ CUES = {
     ("intuition", si_sweep(), "Blue and green are neighbours on the sweep line, so their crossing (red) is the next event found."),
 ],
 "delaunay": [
-    ("intuition", del_flip(), "The circle through three of the points contains the fourth, so that diagonal is not Delaunay; the other one is."),
-    ("bowyer-watson", del_hole(), "The triangles whose circles contain $p$ are removed; the star-shaped hole (red) is refilled with triangles from $p$.", "Start with one huge triangle"),
-],
-"hirschberg": [
-    ("intuition", hb_mid(), "A pass from the top and one from the bottom meet in the middle row (blue) at the split $k$; the two green halves are solved the same way."),
-    ("why-it-costs-only-twice", hb_twice(), "Each level covers half the cells of the one above: $mn(1 + \\frac12 + \\frac14 + \\cdots) \\le 2mn$.", "The passes at the top level"),
+    ("intuition", del_flip(), "The large circle contains the fourth point, so the red cut is bad. Take the blue one."),
+    ("bowyer-watson", del_hole(), "The triangles whose circles contain the new point are gone. It is joined to every corner of the hole.", "How do you draw it"),
 ],
 "monotonic-queue": [
     ("intuition", mq_window(), "In the window $[2, 6)$ the deque keeps $5, 4, 1$, decreasing; the $2$ before $5$ can never be the maximum again."),
     ("in-a-dynamic-program", mq_dp(), "LeetCode 1425 with $10, 2, -10, 5, 20$ and $k = 2$: $dp_4 = 20 + \\max(dp_2, dp_3) = 37$.", "Many DPs have the form"),
-],
-"histogram-method": [
-    ("intuition", hm_rows(), "Each cell holds the number of ones above it, itself included; row $3$'s heights $2, 3, 0, 2$ are a histogram."),
-    ("three-questions", hm_pop(), "When the bar of height $1$ pops the two $3$s and then the $2$, the $2$'s rectangle spans three bars: $2 \\times 3 = 6$.", "Largest rectangle. When a bar is popped"),
 ],
 }

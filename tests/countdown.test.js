@@ -14,5 +14,9 @@ module.exports = (C, { R }) => {
     }
     const st = { pairs: 0 }, r = C.countdown([25, 50, 75, 100, 3, 6], 952, st);
     ok(r.value === 952 && C.evaluate(r.expr) === 952, 'James Martin\'s game');
+    {
+    // the post's three numbers, and what all of them together make
+    ok([...C.countdownValues([2, 3, 5])[7].keys()].sort((a, b) => a - b).join() === '1,4,5,6,7,9,10,11,13,16,17,21,25,30' && C.countdown([25, 50, 75, 100, 3, 6], 952).value === 952, 'two, three and five');
+    }
     return '25 50 75 100 3 6 -> 952: ' + r.expr + ' (' + r.distinct.toLocaleString() + ' values over all subsets, ' + st.pairs.toLocaleString() + ' pairs combined)';
 };

@@ -14,5 +14,11 @@ module.exports = (C, { R }) => {
     let caught = 0; const trials = 4000;
     for (let t = 0; t < trials; t++) if (!C.freivalds(A, B, W, 1).equal) caught++;
     ok(Math.abs(caught / trials - 0.5) < 0.04, 'one-round detection ' + caught / trials);
+    {
+    // the post's shopping: the table with its mistake, and what the choice of shops shows
+    const buy = [[2, 1, 0], [1, 3, 1], [0, 2, 4]], price = [[2, 3, 4], [1, 2, 1], [3, 2, 2]], bill = C.matMul(buy, price).map(r => [...r]);
+    ok(JSON.stringify(bill) === '[[5,8,9],[8,11,9],[14,12,10]]', 'the bill'); bill[1][2] = 10;
+    const both = x => [C.matVec(buy, C.matVec(price, x)), C.matVec(bill, x)].map(v => [...v].join()).join(' '); ok(both([1, 0, 1]) === '14,17,24 14,18,24' && both([1, 1, 0]) === '13,19,26 13,19,26', 'the shops ' + both([1, 0, 1]));
+    }
     return 'one wrong entry caught in ' + (100 * caught / trials).toFixed(1) + '% of single rounds';
 };

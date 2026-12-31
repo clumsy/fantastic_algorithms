@@ -28,5 +28,9 @@ module.exports = (C, { R }) => {
     ok(C.dominoTilings(10, 10) === BigInt(Math.round(prod)), 'Kasteleyn 10 x 10: ' + C.dominoTilings(10, 10) + ' vs ' + Math.round(prod));
     // a tiling sampled from the DP counts is valid
     for (let t = 0; t < 50; t++) { const w = 2 + R(5), h = 2 + R(6); if (w * h % 2) continue; const T = C.sampleTiling(w, h); ok(T && T.flat().every(v => v >= 0) && new Set(T.flat()).size === w * h / 2, 'sampled tiling'); }
+    {
+    // the post's floors
+    ok([[3, 2], [3, 4], [6, 6], [8, 8], [10, 10]].map(([w, h]) => C.dominoTilings(w, h)).join() === '3,11,6728,12988816,258584046368' && C.dominoTilings(5, 5) === 0n, 'the floors');
+    }
     return 'domino tilings of every board up to 6 x 7 and of boards with holes match brute force; 8 x 8: 12988816; 10 x 10: ' + C.dominoTilings(10, 10) + ', as Kasteleyn\'s formula says';
 };

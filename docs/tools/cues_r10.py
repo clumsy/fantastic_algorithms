@@ -139,74 +139,6 @@ def sg_sum():
     return pic(*out, h=98)
 
 
-# ---------------------------------------------------------------- heavy-light
-def hld_tree():
-    pts = {1: (110, 12), 2: (70, 40), 3: (160, 40), 4: (40, 70), 5: (96, 70), 6: (24, 100), 7: (58, 100), 8: (160, 70)}
-    par = {2: 1, 3: 1, 4: 2, 5: 2, 6: 4, 7: 4, 8: 3}
-    heavy = {2, 4, 6, 8}
-    out = []
-    for c, p in par.items():
-        out.append(edge(*pts[p], *pts[c], r=9, color=Rd if c in heavy else "#bbbbbb", w=2.6 if c in heavy else 1, dash=c not in heavy))
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, str(k), r=9, size=12, stroke=Rd if k in heavy or k == 1 else "black"))
-    out.append(lab(206, 100, "heavy", Rd, anchor="end")); out.append(lab(206, 116, "light", Gy, anchor="end"))
-    return pic(*out, h=120)
-
-
-def hld_array():
-    order = ["1", "2", "4", "6", "7", "5", "3", "8"]
-    chains = [Rd, Rd, Rd, Rd, G, O, B, B]
-    w = 24; x0 = rowx(8, w)
-    out = [boxes(x0, 18, order, w=w, hi={i: c for i, c in enumerate(chains)}, sub=[str(i) for i in range(8)])]
-    out.append(brace(x0, x0 + 4 * w, 16, "chain", Rd, up=True))
-    return pic(*out, h=66)
-
-
-# ---------------------------------------------------------------- centroid decomposition
-def cd_centroid():
-    pts = {"c": (110, 56), "a": (50, 26), "b": (50, 86), "d": (170, 26), "e": (170, 86), "f": (16, 26), "g": (204, 86)}
-    e = [("c", "a"), ("c", "b"), ("c", "d"), ("c", "e"), ("a", "f"), ("e", "g")]
-    out = [edge(*pts[x], *pts[y], r=11, color="#999999") for x, y in e]
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=11, stroke=Rd if k == "c" else B if k in "af" else G if k in "eg" else "black"))
-    out.append(lab(110, 112, "pieces ≤ 7/2", Rd))
-    return pic(*out, h=118)
-
-
-def cd_paths():
-    out = cd_centroid().replace("pieces ≤ 7/2", "u → c → v")
-    return out
-
-
-# ---------------------------------------------------------------- Burnside
-def bn_fixed():
-    out = []
-    n = 6
-    for k, (r, cnt) in enumerate(((0, 64), (1, 2), (2, 4), (3, 8))):
-        cx = 30 + k * 54; cy = 34; rr = 18
-        cyc = gcd(n, r) if r else n
-        cols = [B, Rd, G, O, Pu, Gy]
-        for i in range(n):
-            t = 2 * math.pi * i / n - math.pi / 2
-            out.append(C(cx + rr * math.cos(t), cy + rr * math.sin(t), 4, fill=cols[i % cyc], stroke=cols[i % cyc]))
-        out.append(lab(cx, 72, f"r={r}"))
-        out.append(lab(cx, 90, str(cnt), B))
-    return pic(*out, h=96)
-
-
-def bn_cycles():
-    out = []
-    cx, cy, rr = 110, 54, 36
-    for i in range(6):
-        t = 2 * math.pi * i / 6 - math.pi / 2
-        col = B if i % 2 == 0 else Rd
-        out.append(C(cx + rr * math.cos(t), cy + rr * math.sin(t), 6, fill=FILL[col], stroke=col, sw=1.6))
-        t2 = 2 * math.pi * (i + 2) / 6 - math.pi / 2
-        out.append(L(cx + rr * math.cos(t) * 0.82, cy + rr * math.sin(t) * 0.82, cx + rr * math.cos(t2) * 0.82, cy + rr * math.sin(t2) * 0.82, color=col, w=1, arrow=True))
-    out.append(lab(196, 30, "2 cycles", Gy, anchor="end"))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- Mo's algorithm
 def mo_blocks():
     a = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8]
@@ -232,22 +164,6 @@ def prl_heights():
     out.append(arrow(32, Y(4) + 6, 70, Y(1) - 6, B)); out.append(arrow(148, Y(2) + 10, 190, Y(0) - 8, B))
     out.append(arrow(80, Y(1) - 14, 80, Y(3) + 2, Rd)); out.append(lab(94, Y(3) + 4, "relabel", Rd, anchor="start"))
     return pic(*out, h=124)
-
-
-# ---------------------------------------------------------------- broken profile
-def bp_profile():
-    s = 22; x0, y0 = 40, 8; n, m = 5, 4
-    out = []
-    for i in range(m):
-        for j in range(n):
-            filled = i < 1 or (i == 1 and j < 2)
-            out.append(R(x0 + j * s, y0 + i * s, s, s, fill="#dddddd" if filled else "white", stroke="#999999", sw=0.6))
-    out.append(R(x0 + 3 * s + 2, y0 + 1 * s + 2, s - 4, 2 * s - 4, fill=LB, stroke=B, sw=1.2))
-    out.append(R(x0 + 0 * s + 2, y0 + 2 * s + 2, s - 4, s - 4, fill=LB, stroke=B, sw=1.2))
-    out.append(R(x0 + 2 * s, y0 + 1 * s, s, s, fill="none", stroke=Rd, sw=2))
-    out.append(lab(x0 + n * s + 6, y0 + 1 * s + 15, "next", Rd, anchor="start"))
-    out.append(lab(110, y0 + m * s + 16, "profile", B))
-    return pic(*out, h=y0 + m * s + 22)
 
 
 # ---------------------------------------------------------------- Stern-Brocot Trees and Continued Fractions
@@ -346,7 +262,46 @@ def wi_forget():
     return pic(*out, lab(102, 65, "forgotten", Gy), lab(24, 20, "start", B), lab(190, 20, "maze", B), h=98)
 
 
+# ---------------------------------------------------------------- Burnside’s Lemma and Pólya Counting
+def bu_two():
+    # a turn by two beads: the opposite beads change places, so they have to be alike
+    cx, cy, r = 74, 58, 34; out = [C(cx, cy, r, fill="none", stroke="#999999")]
+    for i, b in enumerate((1, 0, 1, 0)):
+        a = math.pi / 2 - math.pi * i / 2; out.append(C(cx + r * math.cos(a), cy - r * math.sin(a), 10, fill="black" if b else "white"))
+    out += [L(cx, cy - 20, cx, cy + 20, color=B, w=1.8, dash=True), L(cx - 20, cy, cx + 20, cy, color=O, w=1.8, dash=True)]
+    return pic(*out, lab(134, 44, Plain("2 groups"), B, anchor="start", size=14), lab(134, 70, Plain("2 × 2 = 4"), "black", anchor="start", size=14), h=112)
+
+
+# ---------------------------------------------------------------- Centroid Decomposition
+def cd_fair():
+    # a row of seven: cut at the end leaves six, cut in the middle leaves three and three
+    out = []
+    for y, c in ((30, 0), (84, 3)):
+        for i in range(7):
+            x = 26 + i * 28
+            if i and c not in (i, i - 1): out.append(L(x - 28, y, x, y, color=Gy, w=1.6))
+        for i in range(7): x = 26 + i * 28; out.append(C(x, y, 8, fill=LB if i == c else "white", stroke=B if i == c else "black", sw=2 if i == c else 1.2))
+    return pic(*out, lab(124, 56, Plain("6 are left"), Gy), lab(54, 112, "3", B, size=14), lab(166, 112, "3", B, size=14), h=118)
+
+
+# ---------------------------------------------------------------- Heavy-Light Decomposition
+def hld_fork():
+    # at a fork: six villages on one side, two on the other
+    out = [L(110, 22, 62, 58, color=B, w=5), L(110, 22, 158, 58, color=Gy, w=1.8, dash=True), C(110, 22, 12), lab(110, 27, "A", "black", size=14)]
+    out += [C(x, y, 5, fill=LB, stroke=B) for x, y in ((62, 64), (48, 80), (72, 80), (36, 96), (58, 96), (80, 96))] + [C(158, 64, 5), C(168, 80, 5)]
+    return pic(*out, lab(22, 60, "6", B, size=17), lab(190, 72, "2", Gy, size=17), h=106)
+
+
 CUES = {
+"heavy-light": [
+    ("intuition", hld_fork(), "At the fork six villages lie on the left and two on the right. So the main river goes to the left."),
+],
+"centroid-decomposition": [
+    ("intuition", cd_fair(), "Cut off the end, and six villages are left on one side. Cut in the middle, and each side has three."),
+],
+"burnside": [
+    ("intuition", bu_two(), "Turned by two, opposite beads change places. So they have to be alike, and there are two groups to colour."),
+],
 "wilson": [
     ("intuition", wi_forget(), "The walk went round in a circle and then on. Only the straight way is left, and its doors are opened."),
 ],
@@ -390,26 +345,11 @@ CUES = {
     ("grundy-values", sg_mex(), "A position with moves to values $0, 1, 3$ has Grundy value $\\text{mex} = 2$, the smallest missing.", "For any impartial game, define"),
     ("grundy-values", sg_sum(), "Three independent games with values $1, 2, 3$: the sum has value $1 \\oplus 2 \\oplus 3 = 0$.", "The useful part is sums"),
 ],
-"heavy-light": [
-    ("intuition", hld_tree(), "Each vertex's heavy edge (red) goes to its biggest subtree; the path from $7$ to the root uses one light edge."),
-    ("chains-in-an-array", hld_array(), "Numbering chain by chain: the heavy chain $1, 2, 4, 6$ takes positions $0$ to $3$, so a path query is a few array ranges.", "Number the vertices chain by chain"),
-],
-"centroid-decomposition": [
-    ("intuition", cd_centroid(), "Removing the centroid $c$ of these $7$ vertices leaves pieces of $2, 1, 1, 2$, each at most half."),
-    ("paths-through-centroids", cd_paths(), "A path from the blue piece to the green one has to pass through $c$; other paths stay inside one piece.", "The key property"),
-],
-"burnside": [
-    ("intuition", bn_fixed(), "Necklaces of $6$ beads in $2$ colours: rotations by $0..3$ fix $64, 2, 4, 8$ colourings; with $r = 4, 5$ the average is $84/6 = 14$."),
-    ("necklaces-and-cubes", bn_cycles(), "Rotating $6$ beads by $2$ steps makes $\\gcd(6, 2) = 2$ cycles; a fixed colouring is constant on each.", "Rotating a necklace of"),
-],
 "mo-algorithm": [
     ("intuition", mo_cars(), "Four questions about nine cars. The red numbers are how far the window moves, $17$ in all."),
     ("blocks", mo_blocks(), "Whole blocks have a label. Only the loose ends are read one by one.", "Take $16$ numbers"),
 ],
 "push-relabel": [
     ("intuition", prl_heights(), "Excess runs only to a lower neighbour; $a$ is full with nothing below it, so it is relabelled up."),
-],
-"broken-profile": [
-    ("intuition", bp_profile(), "Filling in reading order: at the red cell, only which cells of the next row's worth are covered matters, the profile mask."),
 ],
 }

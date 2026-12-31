@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Broken Profile DP and Domino Tilings</title>
     <!-- preview -->
-    <meta name="description" content="Count domino tilings of a grid cell by cell, keeping only a bitmask of which upcoming cells are already covered: O(w h 2ʷ), 12,988,816 for a chessboard."/>
+    <meta name="description" content="A floor like a chessboard can be tiled in 12,988,816 ways. Nobody lays them all out to count them. Go through the floor square by square and remember only what sticks out into the next row.…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/broken-profile/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Broken Profile DP and Domino Tilings"/>
-    <meta property="og:description" content="Count domino tilings of a grid cell by cell, keeping only a bitmask of which upcoming cells are already covered: O(w h 2ʷ), 12,988,816 for a chessboard."/>
+    <meta property="og:description" content="A floor like a chessboard can be tiled in 12,988,816 ways. Nobody lays them all out to count them. Go through the floor square by square and remember only what sticks out into the next row.…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/broken-profile/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,83 +37,89 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>In how many ways can $32$ dominoes cover a chessboard? In
-$12{,}988{,}816$. Nobody wants to list them. But fill the board square by
-square, and at any moment only eight yes-or-no answers matter for what can
-still happen.</p>
-<p>This is broken profile dynamic programming, a way to
-count or optimise over the ways of filling a grid when choices in one
-cell constrain its neighbours. The classic case is counting the
-tilings of a $w \times h$ board with $1 \times 2$ dominoes. Trying every tiling is hopeless, and a DP over whole
-rows has $2^w$ states per row and $2^w$ transitions each, $O(h \cdot 4^w)$.
-Going one cell at a time keeps a "broken" profile that is part current row,
-part next row, with only two transitions per state: $O(w h \, 2^w)$.</p>
-<p>The same idea counts placements of non-attacking kings, colourings of a
-grid with local rules, and paths through a grid, and it is the
-transfer-matrix method of statistical physics in disguise; Kasteleyn and
-Temperley and Fisher counted domino tilings exactly in 1961.</p>
-<p>I like it
-because it shows how little of a half-filled board the future actually
-depends on.</p>
+<p>You want to tile a kitchen floor. The tiles are twice as long as wide, and you may lay them lengthwise or crosswise. How many patterns are there?</p>
+<p>For a small floor you can draw them all. But for a floor the size of a chessboard there are $12{,}988{,}816$. Nobody draws those. And still a computer counts them in a few thousandths of a second, without laying out a single one.</p>
+<p>The trick is to lay the floor from top to bottom and to ask at each point, what of all this will matter later? It is astonishingly little. Only the tiles that stick out into the next row.</p>
+<p>In the same way you can count how many kings fit on a chessboard without touching, or how many ways lead through a town. Physicists count how molecules lie on a surface with it.</p>
+<p>I like it because you may forget almost everything.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Fill a board with dominoes one square at a time, in reading order. When you reach a square, the future does not care how the filled part looks, only which of the next row's worth of squares are already covered by dominoes sticking down from above. That is a short list of yes and no answers, so count the ways to reach each possible list, and carry the counts forward square by square.</p>
+<p data-cue="0">Lay a floor with tiles from top to bottom. For what comes next it doesn’t matter how the finished part looks. It only matters which squares are covered already by tiles that stick out. So write down for each such border in how many ways you can get there, and go on square by square. All ways with the same border are counted together, and at the end you have the number without having laid a single pattern.</p>
 
-<h3 id="the-profile">The Profile</h3>
-<p>Fill the board cell by cell in row order. When the cell at
-$(x, y)$ comes up, everything before it is decided and everything from it
-on is open, except that vertical dominoes placed in the previous row may
-stick into the cells from $(x, y)$ to $(x - 1, y + 1)$. Those $w$ cells,
-one per column, are the <em>profile</em>: a $w$-bit mask saying which of them
-are already covered. The rest of the board, however it was filled, does
-not matter to the future. So the DP state is (cell, mask), and the value
-is the number of ways to reach it.</p>
-<p>At each cell there are three cases. If the profile says it is already
-covered, clear its bit and move on. Otherwise place a vertical domino,
-which covers it and the cell below and sets this column's bit for the
-next row, or a horizontal one, if the next cell in the row exists and is
-not covered either, which sets the next column's bit. After the last cell
-the profile must be empty. Holes in the board are cells that must be left
-alone.</p>
-<p>Take a $2 \times 2$ board. The first cell gets a vertical domino or a
-horizontal one. If it is vertical, the second cell needs a vertical one
-too. So after the top row the profile is either "both covered" or "none
-covered", with one way each. In the bottom row the first case has nothing
-left to do, and the second takes one more horizontal domino. Both end with
-an empty profile, which makes two tilings.</p>
-<img src="img/profile.svg" alt="left: a 6 by 6 board filled up to a red cell in the fourth row; cells already covered by vertical dominoes from above are blue, and the profile of the next six cells is 100110; right: a complete random domino tiling of the 6 by 6 board" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="the-profile">Three Wide, Four Long</h3>
+<p>Take a floor three squares wide and four long. In the first row you have three choices. All three tiles go downwards. Or two squares get a tile across, and the tile on the right goes downwards. Or the other way round:</p>
+<img src="img/profile.svg" alt="three floors, three wide and four long, with only the first row laid; in the first all three tiles stick out into the second row, in the second only the right one, in the third only the left one; what sticks out is blue"/>
+<p>For the next row it only matters which squares are covered already. In the picture those are the blue ones. How the rest above looks makes no difference. So write down for each blue pattern in how many ways you can get there. A black square means "covered already":</p>
+<table class="steps">
+<thead><tr><th>what sticks out</th><th>row 1</th><th>row 2</th><th>row 3</th><th>row 4</th></tr></thead>
+<tbody>
+<tr><td>□ □ □</td><td></td><td>3</td><td></td><td class="result">11</td></tr>
+<tr><td>■ ■ ■</td><td>1</td><td></td><td>3</td><td></td></tr>
+<tr><td>□ □ ■</td><td>1</td><td></td><td>4</td><td></td></tr>
+<tr><td>■ □ □</td><td>1</td><td></td><td>4</td><td></td></tr>
+<tr><td>■ ■ □</td><td></td><td>1</td><td></td><td></td></tr>
+<tr><td>□ ■ ■</td><td></td><td>1</td><td></td><td></td></tr>
+</tbody>
+</table>
+<p>Let us check one number. After row 3, how do you get □ □ ■? If nothing stuck out after row 2, lay one tile across and one downwards. For that there were $3$ ways. If the first two squares were covered, lay one tile downwards on the right. For that there was $1$. Together that makes $4$.</p>
+<p>In the last row nothing may stick out, because there the floor ends. So there are $11$ patterns. <b>Ways that leave the same squares open are counted together from then on.</b></p>
 
-<h3 id="counts">Counts</h3>
-<p>The tests check every board up to $6 \times 7$, with and without holes,
-against a brute-force search that places dominoes one at a time. The
-$6 \times 6$ board has $6728$ tilings, the $8 \times 8$ board
-$12{,}988{,}816$ and the $10 \times 10$ board $258{,}584{,}046{,}368$,
-which is also what Kasteleyn's product formula
-$\prod_{j, k} \left(4\cos^2\frac{\pi j}{m + 1} + 4\cos^2\frac{\pi k}{n + 1}\right)$
-gives. The formula only covers rectangles; the DP handles any board shape
-and other local rules. Its cost is exponential only in the width, so it
-should run along the longer side: a $7 \times 10$ board costs $2^7$
-profiles per cell when processed with width $7$, and $2^{10}$ the other
-way round, for the same $53{,}175{,}517$ tilings. The counts also give uniform random tilings: count
-the completions from every state, then choose each domino with
-probability proportional to the tilings it allows, which is how the demo
-draws its tilings.</p>
+<h3 id="square-by-square">Even Better, Square by Square</h3>
+<p>With a chessboard a whole row at once is awkward. There are very many ways to fill eight squares. So don't go row by row but square by square. Then there are only three cases:</p>
+<ul>
+<li>The square is covered already. Go on to the next.</li>
+<li>Lay a tile downwards. It sticks out into the next row.</li>
+<li>Lay a tile across, if the square to the right is still free.</li>
+</ul>
+<p>Now the border between done and open has a step in it. On the left it is already in the next row, on the right not yet. But you still have to remember only one yes or no for each column. With eight columns that makes $256$ possible notes at most, at every square.</p>
+
+<h3 id="counts">How Large Does It Get?</h3>
+<p>For each floor I compared the number with laying the tiles one by one, up to six by seven squares. It was right every time. Larger ones only work with the notes:</p>
+<table class="steps">
+<thead><tr><th>floor</th><th>patterns</th></tr></thead>
+<tbody>
+<tr><td>3 × 4</td><td>11</td></tr>
+<tr><td>6 × 6</td><td>6,728</td></tr>
+<tr><td>8 × 8</td><td>12,988,816</td></tr>
+<tr><td>10 × 10</td><td class="result">258,584,046,368</td></tr>
+</tbody>
+</table>
+<p>With the notes you can also lay a random floor in which every pattern has the same chance. At each square you know how many patterns each choice still leaves. Draw lots with these numbers. That is how the picture in the demo is made.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how wide the floor is, and on what is being laid:</p>
+<ul>
+<li><b>One side has fewer than about twenty squares.</b> Take this, and go along the longer side.</li>
+<li><b>A plain rectangle, only two-square tiles, but very large.</b> Then there is a formula, or a <a href="../matrix-tree/index.html">determinant</a>, which also works with holes.</li>
+<li><b>One pattern is enough,</b> or you want to know whether there is any at all. Colour the squares like a chessboard and look for <a href="../hopcroft-karp/index.html">pairs</a>.</li>
+<li><b>Pieces of many different shapes.</b> See <a href="../dancing-links/index.html">trying out and taking back</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Go along the longer side.</b> A floor of $7 \times 10$ needs $128$ notes at each square if you take $7$ as the width, and $1{,}024$ the other way round. The result is the same.</p>
+<p><b>Both sides odd.</b> Then one square is always left over, and the answer is zero.</p>
+<p><b>Start each square with new notes.</b> If you add to the old ones, you count some ways twice.</p>
+<p><b>Very large numbers.</b> From about $10 \times 12$ on, normal numbers in a computer are too small. Then you need a kind that can grow.</p>
+<p>In 1961 Piet Kasteleyn, and Michael Fisher with Harold Temperley, found the formula for rectangles. In books counting square by square is called broken profile, because of the step in the border.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">tilings</span>(w, h) {
-  dp <span class="tk-op">&lt;-</span> { <span class="tk-num">0</span>: <span class="tk-num">1</span> }                                   <span class="tk-com"># profile mask -&gt; number of ways</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> cell (x, y) <span class="tk-kw">in</span> row order {
-    next <span class="tk-op">&lt;-</span> {}
-    <span class="tk-kw">for</span> (mask, ways) <span class="tk-kw">in</span> dp {
-      <span class="tk-kw">if</span> bit x of mask: next[mask without bit x] += ways          <span class="tk-com"># covered from above</span>
+<pre><code><span class="tk-fn">patterns</span>(width, length) {
+  ways <span class="tk-op">&lt;-</span> { nothing covered: <span class="tk-num">1</span> }
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> square (x, y), row by row {
+    next <span class="tk-op">&lt;-</span> empty
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> note <span class="tk-kw">and</span> its number n <span class="tk-kw">in</span> ways {
+      <span class="tk-kw">if</span> the note says x is covered
+        next[note without x] += n
       <span class="tk-kw">else</span> {
-        <span class="tk-kw">if</span> y + <span class="tk-num">1</span> &lt; h: next[mask with bit x] += ways                 <span class="tk-com"># vertical domino</span>
-        <span class="tk-kw">if</span> x + <span class="tk-num">1</span> &lt; w <span class="tk-kw">and</span> <span class="tk-kw">not</span> bit x + <span class="tk-num">1</span>: next[mask with bit x + <span class="tk-num">1</span>] += ways   <span class="tk-com"># horizontal domino</span>
+        <span class="tk-kw">if</span> there is a row below
+          next[note with x] += n         <span class="tk-com"># downwards</span>
+        <span class="tk-kw">if</span> x + <span class="tk-num">1</span> is there <span class="tk-kw">and</span> <span class="tk-kw">not</span> covered
+          next[note with x + <span class="tk-num">1</span>] += n     <span class="tk-com"># across</span>
       }
     }
-    dp <span class="tk-op">&lt;-</span> next
+    ways <span class="tk-op">&lt;-</span> next
   }
-  <span class="tk-kw">return</span> dp[<span class="tk-num">0</span>]
+  <span class="tk-kw">return</span> ways[nothing covered]
 }
 </code></pre>
 
@@ -124,9 +130,7 @@ draws its tilings.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Choose a board size and click cells to cut holes in it. The demo counts
-the tilings with the DP and draws one of them chosen <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span>
-(boards with holes get a count only).</p>
+<p>Choose a floor and look at a random pattern. If you click on a square, a pillar stands there, and no tile may lie on it. Then only the number is shown. Put one pillar into a corner. How many patterns are left, and why?</p>
 
 <script>
 
@@ -192,7 +196,7 @@ let bpHoles = new Set();
 function bpRun() {
     const [w, h] = document.getElementById('bps').value.split('x').map(Number), S = Math.min(36, Math.floor(400 / Math.max(w, h)));
     const count = dominoTilings(w, h, bpHoles), T = !bpHoles.size && count > 0n && w * h <= 400 ? sampleTiling(w, h) : null;
-    let svg = '<svg viewBox="0 0 ' + (w * S + 20) + ' ' + (h * S + 20) + '" width="' + (w * S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="the board; click a cell to cut or fill a hole">';
+    let svg = '<svg viewBox="0 0 ' + (w * S + 20) + ' ' + (h * S + 20) + '" width="' + (w * S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" aria-label="the floor; click a square to put a pillar there or take it away">';
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) svg += '<rect data-c="' + (y * w + x) + '" x="' + (10 + x * S) + '" y="' + (10 + y * S) + '" width="' + S + '" height="' + S + '" fill="' + (bpHoles.has(y * w + x) ? 'black' : 'white') + '" stroke="#999999" stroke-width="0.6" style="cursor: pointer;"/>';
     if (T) {
         const seen = new Set();
@@ -203,27 +207,27 @@ function bpRun() {
         }
     }
     document.getElementById('bpfig').innerHTML = svg + '</svg>';
-    document.getElementById('bpnote').textContent = w + ' x ' + h + (bpHoles.size ? ' with ' + bpHoles.size + ' hole' + (bpHoles.size > 1 ? 's' : '') : '') + ': ' + count.toLocaleString('en') + ' domino tilings' + (T ? '; one chosen uniformly at random' : '') + '.';
+    document.getElementById('bpnote').textContent = 'A floor of ' + w + ' × ' + h + (bpHoles.size ? ' with ' + bpHoles.size + ' pillar' + (bpHoles.size > 1 ? 's' : '') : '') + ' has ' + count.toLocaleString('en') + ' pattern' + (count === 1n ? '' : 's') + '.' + (T ? ' This is a random one of them.' : '');
 }
 function bpClick(ev) { const t = ev.target; if (!t.dataset || t.dataset.c === undefined) return; const c = +t.dataset.c; if (bpHoles.has(c)) bpHoles.delete(c); else bpHoles.add(c); bpRun(); }
 function bpInit() { document.getElementById('bpfig').addEventListener('click', bpClick); bpRun(); }
 function bpGrowth() {
     growthChart(document.getElementById('bpgrowth'), { sizes: [8, 12, 16],
         make: h => h,
-        methods: [{ name: 'broken profile DP', run: h => dominoTilings(4, h), order: h => h },
-                  { name: 'place dominoes one by one', run: h => { const w = 4, g = new Uint8Array(w * h); const go = i => { while (i < w * h && g[i]) i++; if (i === w * h) return 1; let c = 0; const x = i % w; if (x + 1 < w && !g[i + 1]) { g[i] = g[i + 1] = 1; c += go(i + 2); g[i] = g[i + 1] = 0; } if (i + w < w * h) { g[i] = g[i + w] = 1; c += go(i + 1); g[i] = g[i + w] = 0; } return c; }; return BigInt(go(0)); }, order: h => 2.9 ** h }],
+        methods: [{ name: 'with notes', run: h => dominoTilings(4, h), order: h => h },
+                  { name: 'laying every pattern', run: h => { const w = 4, g = new Uint8Array(w * h); const go = i => { while (i < w * h && g[i]) i++; if (i === w * h) return 1; let c = 0; const x = i % w; if (x + 1 < w && !g[i + 1]) { g[i] = g[i + 1] = 1; c += go(i + 2); g[i] = g[i + 1] = 0; } if (i + w < w * h) { g[i] = g[i + w] = 1; c += go(i + 1); g[i] = g[i + w] = 0; } return c; }; return BigInt(go(0)); }, order: h => 2.9 ** h }],
         same: (a, b) => a === b });
 }
 
 </script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>board <select id="bps" onchange="bpHoles.clear(); bpRun()"><option value="4x4">4 x 4</option><option value="6x6">6 x 6</option><option value="8x8" selected>8 x 8</option><option value="10x7">10 x 7</option><option value="12x12">12 x 12</option></select></label>
-  <button onClick="bpRun()">Another tiling</button>
-  <button onClick="bpHoles.clear(); bpRun()">No holes</button>
+  <label>floor <select id="bps" onchange="bpHoles.clear(); bpRun()"><option value="3x4">3 x 4</option><option value="4x4">4 x 4</option><option value="6x6">6 x 6</option><option value="8x8" selected>8 x 8</option><option value="10x7">10 x 7</option><option value="12x12">12 x 12</option></select></label>
+  <button onClick="bpRun()">Another pattern</button>
+  <button onClick="bpHoles.clear(); bpRun()">No pillars</button>
   <div id="bpfig"></div>
   <p id="bpnote"></p>
-  <p>The growth chart counts the tilings of boards $4$ wide and $8$, $12$ and $16$ tall with the DP and by placing dominoes one at a time. The number of tilings, and so the work of listing them, grows about $2.9$ times per row, while the DP does $O(2^4)$ work per cell.</p>
+  <p>The chart below is for floors $4$ squares wide and $8$, $12$ and $16$ long. With each further row there are almost three times as many patterns.</p>
   <div id="bpgrowth"></div>
 </div>
 <script>
@@ -240,13 +244,13 @@ bpInit(); bpGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">The future only asks which of the next few squares are already covered.</p>
-<details class="recall"><summary>Two half-filled boards look quite different but have the same profile. Why may their counts be added?</summary>
-<p>Whatever completes one of them completes the other. Everything that can still happen depends on the profile alone.</p></details>
-<details class="recall"><summary>A board is $7$ wide and $10$ long. Which way round do you fill it?</summary>
-<p>Row by row with width $7$. That makes $2^7 = 128$ profiles, against $2^{10} = 1024$ the other way round.</p></details>
-<details class="recall"><summary>Cut two opposite corners off a chessboard. In how many ways can dominoes cover the rest?</summary>
-<p>In none. The two corners have the same colour, so $30$ squares of one colour and $32$ of the other are left, and every domino covers one of each.</p></details>
+<p class="remember">What comes later only asks which squares are covered already.</p>
+<details class="recall"><summary>Two half-finished floors look quite different, but the same squares stick out. Why may you count them together?</summary>
+<p>Whatever finishes the one also finishes the other. What comes later doesn’t notice any difference.</p></details>
+<details class="recall"><summary>A floor is $7$ squares wide and $10$ long. In which direction do you go?</summary>
+<p>Along the $10$. Then a note has only $7$ columns, and there are $128$ of them at most, not $1{,}024$.</p></details>
+<details class="recall"><summary>How many patterns are there for $5 \times 5$ squares?</summary>
+<p>None. A tile covers two squares, and with $25$ one is always left over.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -254,12 +258,11 @@ bpInit(); bpGrowth();
 <li><a rel="external" href="https://doi.org/10.1080/14786436108243366">Dimer Problem in Statistical Mechanics - an Exact Result</a> - Temperley and Fisher (1961).</li>
 <li class="related"><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the subsets pattern, here as a mask of covered cells.</li>
 <li class="related"><a href="../histogram-method/index.html">Histogram Method</a> - another grid solved one cell or row at a time.</li>
-<li class="related"><a href="../dancing-links/index.html">Dancing Links</a> - exact cover by search, which also tiles boards.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="8.0" width="22.0" height="22.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="62.0" y="8.0" width="22.0" height="22.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="84.0" y="8.0" width="22.0" height="22.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="106.0" y="8.0" width="22.0" height="22.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="8.0" width="22.0" height="22.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="40.0" y="30.0" width="22.0" height="22.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="62.0" y="30.0" width="22.0" height="22.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="84.0" y="30.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="106.0" y="30.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="30.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="40.0" y="52.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="62.0" y="52.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="84.0" y="52.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="106.0" y="52.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="52.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="40.0" y="74.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="62.0" y="74.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="84.0" y="74.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="106.0" y="74.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="128.0" y="74.0" width="22.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.6" rx="0"/><rect x="108.0" y="32.0" width="18.0" height="40.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><rect x="42.0" y="54.0" width="18.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><rect x="84.0" y="30.0" width="22.0" height="22.0" fill="none" stroke="red" stroke-width="2" rx="0"/><path transform="translate(156.00,45.00) scale(0.012)" fill="red" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1184 0l215-314l0 67l-204-299l103 0l67 106q27 41 46 77q19 35 40 69l-46 0q21-34 38-69q18-36 44-77l70-106l100 0l-204 303l0-65l213 308l-102 0l-80-123q-26-40-45-74q-18-34-38-66l46 0q-20 32-37 66q-17 34-44 74l-81 123zM2010-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(91.95,112.00) scale(0.012)" fill="blue" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM689 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1270 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1902-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM2018 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2348-728l0 728l-88 0l0-728zM2732 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>Filling in reading order: at the red cell, only which cells of the next row's worth are covered matters, the profile mask.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="21.5" y="13.5" width="49.0" height="23.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><rect x="21.5" y="39.5" width="49.0" height="23.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><rect x="73.5" y="13.5" width="23.0" height="49.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><line x1="14.0" y1="64.0" x2="104.0" y2="64.0" stroke="blue" stroke-width="2.6"/><rect x="123.5" y="13.5" width="23.0" height="49.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><rect x="149.5" y="13.5" width="23.0" height="49.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><rect x="175.5" y="13.5" width="23.0" height="49.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="0"/><line x1="116.0" y1="64.0" x2="206.0" y2="64.0" stroke="blue" stroke-width="2.6"/><path transform="translate(74.17,88.00) scale(0.012)" fill="blue" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM758 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1167 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2273 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3161 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM3741 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4119 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM4683 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM5320 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM5673 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>Two beginnings that look different. But below the blue line both floors are equally open, so they are counted together.</figcaption></figure>
 </aside>
 </article>
       </div>

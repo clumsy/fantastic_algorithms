@@ -32,26 +32,6 @@ def kahan_neumaier():
 
 
 # ---------------------------------------------------------------- Bresenham
-def bres_line():
-    x1, y1 = 8, 3
-    dx, dy = x1, y1; err = 2 * dy - dx; y = 0; px = []
-    errs = []
-    for x in range(0, x1 + 1):
-        px.append((x, y)); errs.append(err)
-        if err > 0:
-            y += 1; err -= 2 * dx
-        err += 2 * dy
-    s = 22; ox, oy = 12, 92
-    out = []
-    for x, yy in px:
-        out.append(R(ox + x * s, oy - (yy + 1) * s, s, s, fill=LB, stroke=B, sw=1))
-    out.append(L(ox + s / 2, oy - s / 2, ox + (x1 + 0.5) * s, oy - (y1 + 0.5) * s, color=Rd, w=1.6))
-    for x, e in zip(range(0, x1 + 1, 2), errs[::2]):
-        out.append(lab(ox + x * s + s / 2, oy + 14, str(e)))
-    out.append(lab(ox, 12, "(0,0) → (8,3)", anchor="start"))
-    return pic(*out, h=oy + 18)
-
-
 def bres_circle():
     r = 6; x, y, d = r, 0, 1 - r; pts = []
     while x >= y:
@@ -71,15 +51,6 @@ def bres_circle():
     out.append(L(cx, cy, cx + r * s * math.cos(math.pi / 4), cy - r * s * math.sin(math.pi / 4), color=Gy, w=1, dash=True))
     out.append(lab(cx + r * s + 10, cy + 4, "(r, 0)", Rd, anchor="start"))
     return pic(*out, h=112)
-
-
-# ---------------------------------------------------------------- fast inverse sqrt
-def fisr_log():
-    import struct
-    xs = [0.25 + i * 0.05 for i in range(156)]
-    bits = [(struct.unpack("<I", struct.pack("<f", x))[0] / 2 ** 23 - 127) for x in xs]
-    curves = [[(x, b) for x, b in zip(xs, bits)], [(x, math.log2(x)) for x in xs]]
-    return plot(curves, 0.25, 8, h=100, colors=(B, Rd), labels=[(6.2, 1.6, "log₂ x", Rd), (2.4, 2.7, "bits/2²³−127", B)])
 
 
 # ---------------------------------------------------------------- pi spigot
@@ -178,17 +149,6 @@ def lc_evert():
     return pic(*out, h=112)
 
 
-# ---------------------------------------------------------------- Bloomier
-def bloomier_outside():
-    w = 30; x0 = rowx(6, w)
-    vals = ["5", "3", "6", "0", "2", "7"]
-    out = [boxes(x0, 24, vals, w=w, hi={0: Rd, 2: Rd, 5: Rd}, sub=[str(i) for i in range(6)])]
-    for i in (0, 2, 5):
-        out.append(arrow(110, 6, x0 + i * w + w / 2, 22, Rd))
-    out.append(lab(110, 82, "5 ⊕ 6 ⊕ 7 = 4", Rd)); out.append(lab(110, 98, "check bits: no", B))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- Hopcroft-Karp Matching
 def hk_chain():
     # Bob takes the bar, Ann moves to the grill, Cleo to the dishes
@@ -239,7 +199,40 @@ def splay_pile():
     return pic(*out, P([(88, 89), (110, 82), (118, 50), (126, 38)], color=B, w=1.6), arrow(122, 43, 130, 36, B), lab(51, 18, "you use it", B), lab(169, 18, "on top", B), h=122)
 
 
+# ---------------------------------------------------------------- Bloomier Filters
+def bl_three():
+    # the three boxes of Ann: 2 + 4 + 0 = 6
+    out = []
+    for x, v, k in ((36, "2", "1"), (96, "4", "4"), (156, "0", "7")): out += [R(x - 17, 14, 34, 32, fill=LB, stroke=B), lab(x, 36, v, B, size=18), lab(x, 62, k, Gy)]
+    return pic(*out, lab(66, 36, "+", Gy, size=17), lab(126, 36, "+", Gy, size=17), lab(196, 36, Plain("= 6"), "black", size=18), lab(110, 88, Plain("Ann, room 6"), B), h=96)
+
+
+# ---------------------------------------------------------------- Bresenham's Line Algorithm
+def bres_box():
+    # three coins per column, and going up costs seven
+    out = []
+    for i, (v, n) in enumerate(((3, "3"), (6, "6"), (-1, "\u22121"))):
+        x = 24 + i * 68; col = B if v > 3.5 else Gy
+        out += [L(x - 4, 70, x + 44, 70, color="#999999"), R(x, 70 - max(v, 0) * 9, 40, abs(v) * 9, fill=LB if v > 0 else "#ffe2d9", stroke=col if v > 0 else O), lab(x + 20, 98, Plain(n), col if v > 0 else O, size=16)]
+    return pic(*out, L(14, 70 - 3.5 * 9, 206, 70 - 3.5 * 9, color=O, w=1.6, dash=True), lab(150, 30, "half of 7", O, anchor="start"), h=106)
+
+
+# ---------------------------------------------------------------- Fast Inverse Square Root
+def fisr_twos():
+    # 16 is four twos; half of them, with a minus, is a quarter
+    out = []
+    for i in range(4): out += [R(20 + i * 30, 10, 26, 26, fill=LB if i < 2 else "white", stroke=B if i < 2 else "#999999"), lab(33 + i * 30, 28, "2", B if i < 2 else Gy, size=15)]
+    out += [lab(156, 28, Plain("= 16"), "black", anchor="start", size=15), arrow(48, 42, 48, 66, B), lab(66, 60, Plain("half of them"), B, anchor="start"), lab(48, 90, Plain("1 / (2 × 2)"), "black", size=15), lab(96, 90, Plain("= 1/4"), "black", anchor="start", size=15)]
+    return pic(*out, h=100)
+
+
 CUES = {
+"fast-inverse-sqrt": [
+    ("intuition", fisr_twos(), "$16$ is four twos. For the root take half of them, and for one over it turn them round. That makes a quarter."),
+],
+"bloomier-filter": [
+    ("intuition", bl_three(), "Ann’s three boxes are $1$, $4$ and $7$. Together they give her room, and no single one of them does."),
+],
 "splay-tree": [
     ("intuition", splay_pile(), "What you use goes back on top. The others slide down by one, and what nobody wants ends up at the bottom."),
 ],
@@ -258,11 +251,8 @@ CUES = {
     ("neumaier", kahan_neumaier(), "On $1, 10^{100}, 1, -10^{100}$ plain summation and Kahan both return $0$; Neumaier's check of the larger operand returns $2$.", "Kahan's version assumes"),
 ],
 "bresenham": [
-    ("intuition", bres_line(), "From $(0, 0)$ to $(8, 3)$: one pixel per column, and the error (every other value shown) decides when to step up."),
-    ("all-directions", bres_circle(), "A circle of radius $6$: the red eighth is computed from $(r, 0)$, the other seven are its mirror images.", "The same error-term idea draws circles"),
-],
-"fast-inverse-sqrt": [
-    ("intuition", fisr_log(), "A float's bits read as an integer, scaled by $2^{-23}$ and shifted by $127$, follow $\\log_2 x$ to within $0.09$."),
+    ("intuition", bres_box(), "Three coins, then six. That is more than half of $7$, so go up a row and pay $7$. One coin is missing now."),
+    ("circles", bres_circle(), "Only the red eighth is worked out. The other seven are its mirror images."),
 ],
 "pi-spigot": [
     ("intuition", spigot_digits(), "$\\pi = 2 + \\frac13(2 + \\frac25(2 + \\frac37(2 + \\cdots)))$: every digit is $2$, and place $i$ is worth $\\frac{i}{2i+1}$ of the one before."),
@@ -279,8 +269,5 @@ CUES = {
 "link-cut-tree": [
     ("preferred-paths", "move:img/paths.svg", "The tree splits into preferred paths, each kept in a splay tree."),
     ("link-cut-evert", lc_evert(), "Evert $u$: with $u$ as the root, the path $u$ to $v$ (red) is a root path, which one access exposes.", "To answer about an arbitrary path"),
-],
-"bloomier-filter": [
-    ("keys-outside", bloomier_outside(), "A key never inserted reads cells $0, 2, 5$ and gets $5 \\oplus 6 \\oplus 7 = 4$, garbage; its check bits do not match.", "A key that was never inserted"),
 ],
 }

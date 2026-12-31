@@ -2,62 +2,87 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Four teams all play each other, six matches in all. Every team has three, and three rounds are
-enough. With five teams everyone has four matches, but four rounds are not enough, because in
-every round one team sits out. You need five. Can it get any worse than one extra round?</p>
-<p>No, never. This is edge colouring: giving every edge of a graph a colour so that the edges at each vertex all
-differ.</p>
-<p>Each colour class is then a matching, a set of edges that can happen at the same time: matches of a tournament
-played in one round, transfers through a switch in one time slot, exams that share no student. A vertex of degree
-$\Delta$ needs $\Delta$ different colours, and Vadim Vizing proved in 1964 that $\Delta + 1$ always suffice. Deciding
-whether $\Delta$ is enough is NP-complete, as Ian Holyer showed in 1981 even for graphs with all degrees $3$, so
-$\Delta + 1$ is the practical target. Jayadev Misra and David Gries turned Vizing's proof into a simple algorithm in
-1992.</p>
-<p>I like it because a colouring that is one colour away from the lower bound comes from a fan and a two-colour
-path.</p>
+<p>You are planning a tournament. You have a list of who is to play against whom. In one round many matches can go on at the same time, but no team can play twice in it. How many rounds do you need?</p>
+<p>At least as many as the busiest team has matches. If somebody has six, it can't be done in five rounds. But is six always enough? Or does it get much worse if the list is a real tangle?</p>
+<p>It never does. One more round is always enough, however tangled the list may be. That isn't obvious at all, and it took until 1964 before somebody proved it.</p>
+<p>The same question comes up when computers send data to each other and each can only talk to one at a time. And with lessons too, because a teacher can't be in two classes at once.</p>
+<p>I like it because the proof is a set of instructions. If a match doesn't fit in, you move a few others, and then it does.</p>
 
-<h3 id="delta-or-delta-plus-one">$\Delta$ or $\Delta + 1$</h3>
-<p>Colouring edges greedily, each with the smallest colour free at both ends, can need $2\Delta - 1$ colours, since an
-edge may see $\Delta - 1$ different colours at each end. Bipartite graphs always manage with $\Delta$, by Kőnig's
-theorem of 1916. Others may not: in the Petersen graph every vertex has degree $3$, and a search over all colourings
-with three colours finds none, so it needs four:</p>
-<img src="img/petersen.svg" alt="the Petersen graph, an outer pentagon and an inner pentagram joined by five spokes, every vertex of degree 3, with its 15 edges in four colours, blue, red, green and orange, no two edges of the same colour at a vertex" style="display: block; width: 45%; margin: 2em auto;"/>
+<h3 id="four-matches">Four Matches</h3>
+<p>Ann plays against Bob, Bob against Cleo, Cleo against Dan and Dan against Eva. Nobody has more than two matches, so two rounds should be enough. Enter one match after the other, each in the first round in which both are free:</p>
+<table class="steps words">
+<thead><tr><th>match</th><th>at first</th><th>after moving</th></tr></thead>
+<tbody>
+<tr><td>Ann and Bob</td><td>round 1</td><td>round 1</td></tr>
+<tr><td>Bob and Cleo</td><td>round 2</td><td>round 2</td></tr>
+<tr><td>Dan and Eva</td><td>round 1</td><td class="result">round 2</td></tr>
+<tr><td>Cleo and Dan</td><td>?</td><td class="result">round 1</td></tr>
+</tbody>
+</table>
+<p>The last match gets stuck. Cleo is free in round $1$ and Dan in round $2$, but there is no round in which both are free. Do you need a third one?</p>
+<p>No. Move Dan and Eva to round $2$. That is fine with Eva, because she has nothing else on. Now Dan is free in round $1$ as well, and the match fits in.</p>
+<p><b>And if Eva had already had a match in round $2$?</b> Then that one goes to round $1$. If it gets in the way of somebody there, that match goes to round $2$. So you walk along a chain in which rounds $1$ and $2$ take turns, and swap them all. The chain ends somewhere, and nobody is worse off than before.</p>
 
-<h3 id="fans-and-paths">Fans and Two-Colour Paths</h3>
-<p>With $\Delta + 1$ colours every vertex has a free colour, since it has at most $\Delta$ edges. Colour the edges one
-at a time. For an uncoloured edge $(u, v)$, build a <em>fan</em> $v = f_0, f_1, \dots, f_k$ of neighbours of $u$:
-each $f_{i+1}$ is joined to $u$ by an edge whose colour is free at $f_i$, and the fan is extended while that is
-possible.</p>
-<p>Let $c$ be a colour free at $u$ and $d$ one free at $f_k$. Starting at $u$, follow the edges coloured $d$,
-$c$, $d$, $c$, and so on, as far as they go, and swap $c$ and $d$ on that path, as in the Kempe chains of the
-four-colour problem. The colouring stays proper, and now $d$ is free at $u$. Misra and Gries show that after the swap
-some prefix $f_0, \dots, f_j$ is still a fan and $d$ is free at $f_j$.</p>
-<p><em>Rotate</em> that prefix: give each edge
-$(u, f_i)$ the colour of $(u, f_{i+1})$, which is free at $f_i$ by the fan property, for $i < j$, and colour
-$(u, f_j)$ with $d$. The edge $(u, v)$ is now coloured, and nothing else broke. Each step costs $O(n)$ for the fan and
-the path, so the whole is $O(nm)$ for $n$ vertices and $m$ edges.</p>
-<p>The demo's code coloured $2{,}845$ random graphs properly with at most $\Delta + 1$ colours, exactly $\Delta$ on
-$1{,}256$ of them, while the greedy method needed more than $\Delta + 1$ on $89$; a graph of $300$ vertices and
-$13{,}442$ edges with $\Delta = 110$ took $321$ milliseconds.</p>
+<h3 id="delta-or-delta-plus-one">When One More Is Needed</h3>
+<p>Now five teams, and each plays against each. Everybody has four matches. But four rounds are not enough. In each round two matches can go on, and one team is left over. There are ten matches, so it takes five rounds:</p>
+<table class="steps words">
+<thead><tr><th>round</th><th colspan="2">matches</th><th>has a rest</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Bob – Eva</td><td>Cleo – Dan</td><td>Ann</td></tr>
+<tr><td>2</td><td>Ann – Cleo</td><td>Dan – Eva</td><td>Bob</td></tr>
+<tr><td>3</td><td>Ann – Eva</td><td>Bob – Dan</td><td>Cleo</td></tr>
+<tr><td>4</td><td>Ann – Bob</td><td>Cleo – Eva</td><td>Dan</td></tr>
+<tr><td>5</td><td>Ann – Dan</td><td>Bob – Cleo</td><td>Eva</td></tr>
+</tbody>
+</table>
+<p>With an even number of teams that can't happen, because nobody has to be left over. And yet there are nasty cases there too. Here ten teams have three matches each. You can try as long as you like, three rounds are never enough:</p>
+<img src="img/petersen.svg" alt="ten teams, five in an outer ring and five in a star inside it, each joined to three others; the fifteen matches have the numbers 1 to 4 for their rounds, and no team has the same number twice"/>
+<p>A computer has tried all possibilities. With a fourth round it works. The numbers say in which round each match is played.</p>
+
+<h3 id="fans-and-paths">Why One More Is Always Enough</h3>
+<p>If there is one round more than the busiest team has matches, every team has a round in which it is free. That is the room you need for moving things about.</p>
+<p>Say Cleo and Dan can't find a common round. Then try the chain from above. Sometimes it is no use, because the chain ends with Cleo herself and spoils her free round again. For this case there is a second trick. Cleo's other matches each move on by one place, as on a crowded bench, until one of them can take a round that nobody needs. Together the two tricks always help.</p>
+<p>For $300$ teams with $13{,}442$ matches that took a third of a second. In $3{,}000$ random tournaments there was never more than one extra round. If you just take the first free round for each match and never move anything, you often need several more.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on who plays whom:</p>
+<ul>
+<li><b>Any list of matches.</b> Take this. You need one round more than necessary at most.</li>
+<li><b>Everybody against everybody.</b> Then you don't need a method. Let one team stand still and the others move round the table by one place each time.</li>
+<li><b>Two groups, and nobody plays in their own.</b> With teachers and classes it is like that. Then no extra round is ever needed, and <a href="../hopcroft-karp/index.html">pairs</a> show you how.</li>
+<li><b>Not the matches but the teams get colours,</b> so that no two who play each other have the same. That is another question, and a much harder one. See <a href="../inclusion-exclusion/index.html#colouring">three exam days</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Whether the extra round is really necessary is hard to say.</b> For that nobody knows a quick way. If you want to be sure, you have to try very much.</p>
+<p><b>Two teams that play each other twice.</b> Then one more round may not be enough. With $m$ matches between the same two you may need $m$ more.</p>
+<p><b>There aren't enough pitches.</b> Here any number of matches can go on at the same time. If you have only three pitches, you may need more rounds.</p>
+<p><b>Swap the whole chain.</b> If you stop halfway, somebody has two matches in the same round.</p>
+<p>Vadim Vizing proved it in 1964. Jayadev Misra and David Gries made short instructions out of it in 1992. In books the rounds are colours for the edges of a graph.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code># colours every edge with at most Delta + 1 colours
-colour_edges(G) {
-  for each edge (u, v) {
-    F <- [v]                                # the fan of u
-    while some w joined to u by a coloured edge, not in F,
-          has colour(u, w) free at last(F): append w to F
-    c <- a colour free at u; d <- a colour free at last(F)
-    swap c and d on the path from u whose edges alternate d, c, d, c, ...
-    j <- the first index with d free at F[j] such that F[0..j] is still a fan
-    for i in 0 .. j - 1: colour(u, F[i]) <- colour(u, F[i + 1])
-    colour(u, F[j]) <- d
+<pre><code>plan(matches) {
+  rounds <- most matches of any team, and one more
+  for each match of u and v {
+    bench <- [v]
+    while u has a match with some w not on the bench
+          in a round when the last there is free
+      put w on the bench
+    c <- a round in which u is free
+    d <- a round when the last on the bench is free
+    swap c and d along the chain of matches from u
+      whose rounds are d, c, d, c, ...
+    keep the bench only up to somebody who is free
+      in d now, call him last
+    everybody on the bench before last takes over
+      the round of the next one
+    u and last play in round d
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a random graph with its edges coloured by Misra and Gries's method, compared with the greedy colouring.</p>
+<p>Here teams play each other at random. Matches in the same round have the same colour. Below you see how many rounds are needed if matches are moved, and how many if each simply takes the first free round. Take many teams and many matches. How large does the difference get?</p>
 '''
 demo_js = ESC + r'''
 
@@ -70,14 +95,14 @@ function ecNew() {
     E.forEach(([u, v], i) => { const a = P(u), b = P(v); svg += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + EC_COLS[r.colour[i] % EC_COLS.length] + '" stroke-width="2.2"/>'; });
     for (let i = 0; i < n; i++) { const a = P(i); svg += '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="5" fill="white" stroke="black"/>'; }
     document.getElementById('ecfig').innerHTML = svg + '</svg>';
-    document.getElementById('ecout').textContent = n + ' vertices, ' + E.length + ' edges, largest degree ' + r.maxDegree + ': Misra-Gries used ' + r.colours + ' colours, greedy ' + g.colours + ' (it may need up to ' + Math.max(0, 2 * r.maxDegree - 1) + ').';
+    document.getElementById('ecout').textContent = n + ' teams play ' + E.length + ' matches, and the busiest has ' + r.maxDegree + '. With moving there are ' + r.colours + ' rounds, and without ' + g.colours + '.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <p><label>Vertices <select id="ecn" onchange="ecNew()"><option>8</option><option selected>10</option><option>14</option></select></label>
-  <label>Edge probability <select id="ecp" onchange="ecNew()"><option>0.3</option><option selected>0.5</option><option>0.8</option></select></label>
-  <button onClick="ecNew()">New graph</button></p>
+  <p><label>teams <select id="ecn" onchange="ecNew()"><option>8</option><option selected>10</option><option>14</option></select></label>
+  <label>matches <select id="ecp" onchange="ecNew()"><option value="0.3">few</option><option value="0.5" selected>half of all</option><option value="0.8">most</option></select></label>
+  <button onClick="ecNew()">Another tournament</button></p>
   <div id="ecfig"></div>
   <p id="ecout"></p>
 </div>'''

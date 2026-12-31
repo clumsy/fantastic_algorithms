@@ -54,6 +54,13 @@ class SVG:
             self.parts.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw}"{da}/>')
             self.parts.append(_arrowhead(base, tip, c))
             return
+        ends = re.fullmatch(r"M([-\d.e]+),([-\d.e]+) L([-\d.e]+),([-\d.e]+)", d) if arrow and color not in COLORS else None
+        if ends:                                 # only the colours above have a marker: draw the head here, and stop the line where it begins
+            x1, y1, x2, y2 = map(float, ends.groups()); n = math.hypot(x2 - x1, y2 - y1) or 1
+            base = (x2 - ARROW_LEN * (x2 - x1) / n, y2 - ARROW_LEN * (y2 - y1) / n)
+            self.parts.append(f'<path d="M{x1:g},{y1:g} L{base[0]:.2f},{base[1]:.2f}" fill="none" stroke="{c}" stroke-width="{sw}"{da}/>')
+            self.parts.append(_arrowhead(base, (x2, y2), c))
+            return
         m = f' marker-end="url(#arrow-{color})"' if arrow else ""
         self.parts.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw}"{da}{m}/>')
 

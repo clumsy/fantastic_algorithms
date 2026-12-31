@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Gomory-Hu Trees</title>
     <!-- preview -->
-    <meta name="description" content="The minimum cut between every pair of vertices in one tree, from n - 1 max-flow computations."/>
+    <meta name="description" content="How many cables have to break before two villages are cut off from each other? With a hundred villages there are nearly five thousand pairs. But ninety-nine cuts are enough, and all the answers fit…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/gomory-hu/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Gomory-Hu Trees"/>
-    <meta property="og:description" content="The minimum cut between every pair of vertices in one tree, from n - 1 max-flow computations."/>
+    <meta property="og:description" content="How many cables have to break before two villages are cut off from each other? With a hundred villages there are nearly five thousand pairs. But ninety-nine cuts are enough, and all the answers fit…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/gomory-hu/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,91 +37,90 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A network has a hundred routers. For any two of them, how much cable
-would have to break to cut one off from the other? There are $4{,}950$
-pairs, and each looks like a maximum-flow problem of its own. In fact
-$99$ of them are enough.</p>
-<p>Their answers fit in a Gomory-Hu tree, which stores the minimum cut
-between <em>every</em> pair of vertices of an undirected weighted
-graph in a single tree. A graph with $n$ vertices has $n(n-1)/2$ pairs,
-yet $n - 1$ maximum-flow computations are enough to build the tree, and
-then any pair's minimum cut is the lightest edge on its tree path. Gomory
-and Hu published it in 1961; Gusfield's 1990 version, used here, needs
-no graph contraction. I'm fond of it because it says there are at most
-$n - 1$ distinct minimum-cut values in any graph, which is not at all
-obvious.</p>
+<p>Villages are joined by power cables, and in a storm some of them break. How many have to break before village A gets no more power from village B? And for A and C? And for B and D?</p>
+<p>For every two villages that is a question of its own, and none of them is quite easy. With a hundred villages there are $4{,}950$ pairs. Do you really have to answer that many questions?</p>
+<p>No. Ninety-nine are enough. All the other answers are hidden in them already. You can even draw them, as a small tree. If you want to know something about two villages, just go from one to the other in the tree and look for the smallest number on the way.</p>
+<p>That is useful wherever you want to know how well things hold together, with computers in a network, with roads or with friends.</p>
+<p>I like it because nearly five thousand answers fit into one little drawing.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p>The cheapest ways to separate different pairs of vertices can always be chosen so that they never cross. Cuts that never cross nest inside each other, and nested things fit in a tree. So a tree of $n - 1$ cuts answers every pair: the weakest link on the path between two vertices is the cheapest cut between them.</p>
+<p data-cue="0">For every two villages there is a smallest number of cables that have to break. These cuts can always be chosen so that they don’t cross, and so one lies inside the other or beside it. Such things can be drawn as a tree. A hundred villages need only ninety-nine cuts for it. The answer for any two of them is the smallest number on the way between them.</p>
 
-<h3 id="cuts-and-flows">Cuts and Flows</h3>
-<p>A cut between $s$ and $t$ splits the vertices into two sides, one
-containing $s$ and the other $t$; its weight is the total weight of
-the edges between the sides. By the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\max_{\text{flows}} |f| = \min \{\, w(S, \bar S) : s \in S,\ t \notin S \,\}">max-flow min-cut theorem</span>, the
-lightest such cut weighs as much as the maximum flow from $s$ to $t$,
-and the vertices still reachable from $s$ in the residual graph after
-the flow form its $s$ side. Here is a graph of $6$ vertices with the
-minimum cut between $2$ and $3$: the shaded side $\{0, 1, 2, 4\}$ is
-separated from $\{3, 5\}$ by edges of weight $2 + 8 + 4 = 14$
-(dashed):</p>
-<img src="img/graph.svg" alt="a weighted graph of six vertices with the minimum cut between 2 and 3" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="cuts-and-flows">Four Villages</h3>
+<p>Here are four villages. The numbers say how many cables run between them:</p>
+<img src="img/tree.svg" alt="left four villages with the number of cables between them, A to B 3, B to C 5, C to D 6, A to C 2 and B to D 1; right a tree with A to B 5, B to C 8 and C to D 7"/>
+<p>If A is to be cut off from somebody, all cables around A could break. That makes $3 + 2 = 5$. Or you cut off another group. Here are all the ways to split the villages in two:</p>
+<table class="steps words">
+<thead><tr><th>cut off</th><th>cables that break</th></tr></thead>
+<tbody>
+<tr><td>A</td><td class="result">5</td></tr>
+<tr><td>D</td><td class="result">7</td></tr>
+<tr><td>A and B</td><td class="result">8</td></tr>
+<tr><td>B</td><td>9</td></tr>
+<tr><td>A and D</td><td>12</td></tr>
+<tr><td>C</td><td>13</td></tr>
+<tr><td>A and C</td><td>14</td></tr>
+</tbody>
+</table>
+<p>Now take any two villages and look from the top for the first row that separates them. For B and C that is the third, $8$ cables. For B and D it is the second, $7$. For A and any other it is $5$.</p>
+<p>So for six pairs there are only three different answers, $5, 7$ and $8$. <b>With four villages there are never more than three, and with a hundred never more than ninety-nine.</b></p>
 
 <h3 id="the-tree">The Tree</h3>
-<p>The Gomory-Hu tree on the same vertices has two properties. The
-minimum cut between any $u$ and $v$ in the graph equals the smallest
-edge weight on the tree path from $u$ to $v$. And removing that tree
-edge splits the vertices into the two sides of such a cut.</p>
-<p data-cue="0">Every edge on the path stands for a cut that separates $u$ from $v$,
-so the minimum can't weigh more than the lightest of them. The tree
-guarantees that it doesn't weigh less either. For $2$ and
-$3$ the path is $2, 4, 3$ (red), its lightest edge is $4$-$3$ with
-weight $14$, and removing it leaves $\{3, 5\}$ on one side:</p>
-<div class="cue-moved" data-section="the-tree"><img src="img/tree.svg" alt="the Gomory-Hu tree of the graph" style="display: block; width: 15%; margin: 2em auto;"/></div><!-- /cue-moved -->
-<p>The tree edges are generally not edges of the graph: $1$-$4$ has
-weight $8$ in the graph but $17$ in the tree, the minimum cut between
-$1$ and $4$.</p>
+<p>These three numbers stand in the tree on the right. How many cables separate A from D? Go from A to B, C and D. On the way you see $5$, $8$ and $7$. The smallest is $5$, and that is the answer.</p>
+<p>The tree also tells you where to cut. Take away the line with the $8$. Then A and B are left on one side, C and D on the other. Those are exactly the two groups from the third row.</p>
+<p>The lines of the tree are not the cables. Between B and C there are only $5$ of them. But if these break, power still gets through by way of A or D. So it takes $8$.</p>
 
-<h3 id="gusfield">Gusfield's Construction</h3>
-<p data-cue="1">Start with every vertex hanging off vertex $0$. Then for $s = 1, 2,
-\ldots, n - 1$, let $t$ be $s$'s current parent:</p>
+<h3 id="gusfield">How Do You Find It?</h3>
+<p>For two villages there is a well-known way to find the smallest cut. You <a href="../dinic/index.html">let water flow</a> from one to the other and see where it gets tight. We do that three times here. At first everybody hangs on A:</p>
+<table class="steps words">
+<thead><tr><th>separate</th><th>cables</th><th>on its side</th><th>who hangs where then</th></tr></thead>
+<tbody>
+<tr><td>B from A</td><td class="result">5</td><td>B, C, D</td><td>B on A, C and D on B</td></tr>
+<tr><td>C from B</td><td class="result">8</td><td>C, D</td><td>C on B, D on C</td></tr>
+<tr><td>D from C</td><td class="result">7</td><td>D</td><td>D on C</td></tr>
+</tbody>
+</table>
+<p>Each village is separated once from the one on which it hangs. Whoever lies on its side of the cut moves along with it. After three cuts the tree is finished.</p>
+<p>It works because you can always choose the smallest cuts so that they don't cross. Either one group lies inside the other, or they have nothing to do with each other. And whatever lies inside each other like that can be drawn as a tree.</p>
+<p>With $300$ villages and $1{,}500$ connections it took my computer $54$ thousandths of a second. After that the answers for all $44{,}850$ pairs are there.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many pairs you are interested in:</p>
 <ul>
-<li>Compute a minimum $s$-$t$ cut in the original graph and give the
-tree edge $s$-$t$ its weight.</li>
-<li>Every other vertex that hangs off $t$ and lies on $s$'s side of the
-cut now hangs off $s$.</li>
-<li>If $t$'s own parent lies on $s$'s side, $s$ takes $t$'s place: $s$
-hangs off $t$'s old parent and $t$ hangs off $s$, and the two edges swap
-weights.</li>
+<li><b>All pairs, or many of them.</b> Take this.</li>
+<li><b>Only one pair.</b> Then <a href="../dinic/index.html">water in pipes</a> is enough.</li>
+<li><b>Only the weakest place of all, no matter for whom.</b> See <a href="../stoer-wagner/index.html">Stoer-Wagner</a>. That is quicker.</li>
+<li><b>One-way streets.</b> There such a tree doesn't exist. Then you really have to ask for each pair.</li>
 </ul>
-<p>In the example, the first cut separates $1$ from $0$ with weight
-$5$, and every other vertex is on $1$'s side, so they all move under
-$1$. The cut for $3$ (weight $14$) moves $5$ under $3$, and the cut for $4$
-(weight $17$) moves $2$ and $3$ under $4$. The
-correctness proof rests on the fact that minimum cuts can be chosen not
-to cross each other, so each new cut refines the tree without
-invalidating earlier edges.</p>
-<p>For $300$ vertices and about $1{,}500$ edges, building the tree with
-the demo's max-flow code took $54$ milliseconds in Node, about the cost of
-$300$ separate flow computations. That one tree answers all $44{,}850$
-pairs.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>It is about cables, not about ways.</b> The number says how many must break. How long the way from A to D is, the tree doesn't know.</p>
+<p><b>Always cut in the real network.</b> For each step you use all the cables, not the tree that is half finished.</p>
+<p><b>Villages that aren't connected at all.</b> Then the tree says $0$ there. That is right, since nothing has to break.</p>
+<p><b>There can be several such trees.</b> If two cuts are equally good, you may choose. The numbers on the way are the same in all of them.</p>
+<p>Ralph Gomory and T. C. Hu found the tree in 1961. The simple way with the moving villages is from Dan Gusfield, 1990.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">gomory_hu</span>(G) {
-  <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span> <span class="tk-kw">for</span> all v
-  <span class="tk-kw">for</span> s <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n-<span class="tk-num">1</span> {
-    <span class="tk-kw">let</span> t = <span class="tk-fn">parent</span>(s)
-    <span class="tk-kw">let</span> (w, S) = <a href="../dinic/index.html">min_cut</a>(G, s, t)      <span class="tk-com"># weight and the s side</span>
-    <span class="tk-fn">weight</span>(s) <span class="tk-op">&lt;-</span> w
-    <span class="tk-kw">for</span> v <span class="tk-op">!=</span> s with v <span class="tk-kw">in</span> S <span class="tk-kw">and</span> <span class="tk-fn">parent</span>(v) = t: <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> s
-    <span class="tk-kw">if</span> <span class="tk-fn">parent</span>(t) <span class="tk-kw">in</span> S {
-      <span class="tk-fn">parent</span>(s) <span class="tk-op">&lt;-</span> <span class="tk-fn">parent</span>(t); <span class="tk-fn">parent</span>(t) <span class="tk-op">&lt;-</span> s
-      <span class="tk-fn">swap</span>(<span class="tk-fn">weight</span>(s), <span class="tk-fn">weight</span>(t))
+<pre><code><span class="tk-fn">tree</span>(villages) {
+  everybody hangs on the first village
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> other village s {
+    t <span class="tk-op">&lt;-</span> the one on which s hangs
+    cut <span class="tk-op">&lt;-</span> the smallest cut between s <span class="tk-kw">and</span> t
+           (<span class="tk-kw">in</span> the real network)
+    number[s] <span class="tk-op">&lt;-</span> how many cables it breaks
+    whoever hangs on t <span class="tk-kw">and</span> is on the side of s
+      hangs on s from now on
+    <span class="tk-kw">if</span> the one above t is on the side of s {
+      s takes the place of t, <span class="tk-kw">and</span> t hangs on s
+      swap number[s] <span class="tk-kw">and</span> number[t]
     }
   }
-  <span class="tk-kw">return</span> edges s - <span class="tk-fn">parent</span>(s) with <span class="tk-fn">weight</span>(s)
 }
 
-<span class="tk-fn">min_cut_value</span>(u, v) = min weight on the tree path from u to v
+<span class="tk-fn">cables_between</span>(u, v) {
+  <span class="tk-kw">return</span> the smallest number on the way
+         from u to v <span class="tk-kw">in</span> the tree
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -131,9 +130,7 @@ pairs.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the weighted edges (one "u v weight" triple per
-line or comma-separated; vertices are numbered from $0$), build the
-tree, and query the minimum cut between two vertices.</p>
+<p>Each entry is two villages and the number of cables between them. Build the tree and ask for any two. As a check, the page also lets water flow directly between them. Add three cables from A to D. What changes in the tree?</p>
 
 <script>
 
@@ -186,18 +183,19 @@ function escapeHtml(s) {
 
 let gh = null;
 function ghBuild() {
-    const E = []; let n = 0;
-    document.getElementById('ghedges').value.split(/[\n,]+/).map(s => s.trim().split(/\s+/).map(Number)).forEach(p => {
-        if (p.length === 3 && p.every(Number.isInteger) && p[0] >= 0 && p[1] >= 0 && p[2] > 0 && p[0] !== p[1]) { E.push(p); n = Math.max(n, p[0] + 1, p[1] + 1); }
+    const E = [], names = [], id = s => { let i = names.indexOf(s); if (i < 0) { i = names.length; names.push(s); } return i; };
+    document.getElementById('ghedges').value.split(/[\n,]+/).map(s => s.trim().split(/\s+/)).forEach(p => {
+        const c = Number(p[2]); if (p.length === 3 && p[0] !== p[1] && Number.isInteger(c) && c > 0) E.push([id(p[0]), id(p[1]), c]);
     });
-    if (n < 2 || n > 60) { document.getElementById('ghtree').innerHTML = '<p>need 2 to 60 vertices</p>'; gh = null; return; }
+    const n = names.length;
+    if (n < 2 || n > 60) { document.getElementById('ghtree').innerHTML = '<p>There have to be between 2 and 60 villages.</p>'; gh = null; return; }
     const trace = [], tree = gomoryHu(n, E, trace);
-    gh = { n, E, tree, trace };
+    gh = { n, E, tree, trace, names };
     ghQuery();
 }
 function ghQuery() {
     if (!gh) return;
-    const { n, tree, trace } = gh, u = parseInt(document.getElementById('ghu').value, 10), v = parseInt(document.getElementById('ghv').value, 10);
+    const { n, tree, trace, names } = gh, u = names.indexOf(document.getElementById('ghu').value.trim()), v = names.indexOf(document.getElementById('ghv').value.trim());
     const okq = u >= 0 && v >= 0 && u < n && v < n && u !== v;
     // tree path between u and v, and the lightest edge on it
     const adj = Array.from({ length: n }, () => []);
@@ -215,25 +213,25 @@ function ghQuery() {
     place(0, 0);
     const W = 660, dx = Math.min(56, (W - 20) / Math.max(1, col)), dy = 52, px = x => 10 + pos[x][0] * dx + dx / 2, py = x => 20 + pos[x][1] * dy;
     let svg = '<svg viewBox="0 0 ' + W + ' ' + (40 + H * dy) + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">';
-    for (let s = 1; s < n; s++) { const p = tree.parent[s], hl = path.has(s), c = hl ? 'red' : 'black';
+    for (let s = 1; s < n; s++) { const p = tree.parent[s], hl = path.has(s), c = hl ? 'blue' : 'black';
         svg += '<line x1="' + px(s) + '" y1="' + py(s) + '" x2="' + px(p) + '" y2="' + py(p) + '" stroke="' + c + '" stroke-width="' + (s === minEdge ? 3 : hl ? 2 : 1) + '"/><text x="' + ((px(s) + px(p)) / 2 + 5) + '" y="' + ((py(s) + py(p)) / 2 + 4) + '" font-size="11" fill="' + c + '">' + tree.weight[s] + '</text>'; }
-    for (let x = 0; x < n; x++) { const hl = okq && (x === u || x === v); svg += '<circle cx="' + px(x) + '" cy="' + py(x) + '" r="12" fill="white" stroke="' + (hl ? 'red' : 'black') + '" stroke-width="' + (hl ? 2 : 1) + '"/><text x="' + px(x) + '" y="' + (py(x) + 4) + '" text-anchor="middle" font-size="11">' + x + '</text>'; }
+    for (let x = 0; x < n; x++) { const hl = okq && (x === u || x === v); svg += '<circle cx="' + px(x) + '" cy="' + py(x) + '" r="12" fill="white" stroke="' + (hl ? 'blue' : 'black') + '" stroke-width="' + (hl ? 2 : 1) + '"/><text x="' + px(x) + '" y="' + (py(x) + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(names[x]) + '</text>'; }
     let ans = '';
     if (okq && minEdge > 0) {
         const side = new Uint8Array(n); side[minEdge] = 1; const q = [minEdge];
         for (let i = 0; i < q.length; i++) for (const w of adj[q[i]]) if (!side[w] && !((q[i] === minEdge && w === tree.parent[minEdge]) || (w === minEdge && q[i] === tree.parent[minEdge]))) { side[w] = 1; q.push(w); }
         const A = [], B = []; for (let x = 0; x < n; x++) (side[x] ? A : B).push(x);
-        ans = 'Minimum cut between ' + u + ' and ' + v + ': <b>' + tree.weight[minEdge] + '</b>, splitting {' + A.join(', ') + '} from {' + B.join(', ') + '}. Max flow computed directly: ' + maxFlow(n, gh.E, u, v).flow + '.';
-    } else ans = 'Pick two different vertices below ' + n + '; if they are not connected the cut is 0.';
-    document.getElementById('ghtree').innerHTML = svg + '</svg><p>' + ans + '</p><p>Flow computations: ' + trace.map(r => r.s + '–' + r.t + ': ' + r.flow).join(', ') + '.</p>';
+        const say = V => escapeHtml(V.map(x => names[x]).join(', ')); ans = 'Between ' + say([u]) + ' and ' + say([v]) + ' <b>' + tree.weight[minEdge] + '</b> cables have to break. That leaves ' + say(A) + ' on one side and ' + say(B) + ' on the other. Water sent directly gives ' + maxFlow(n, gh.E, u, v).flow + ' too.';
+    } else ans = okq ? 'They aren’t connected at all, so nothing has to break.' : 'Choose two different villages.';
+    document.getElementById('ghtree').innerHTML = svg + '</svg><p>' + ans + '</p><p>Only these ' + trace.length + ' were worked out: ' + trace.map(r => escapeHtml(names[r.s]) + ' from ' + escapeHtml(names[r.t]) + ' ' + r.flow).join(', ') + '.</p>';
 }
 
 </script>
 <div id="demo">
-  <textarea id="ghedges" rows="3" cols="60">0 1 3, 0 2 2, 1 2 5, 1 3 2, 1 4 8, 2 4 8, 3 4 8, 3 5 7, 4 5 4</textarea><br/>
+  <textarea id="ghedges" rows="3" cols="60">A B 3, A C 2, B C 5, B D 1, C D 6</textarea><br/>
   <button onClick="ghBuild()">Build tree</button>
-  <label>u <input type="number" id="ghu" value="2" min="0" style="width: 4em;" oninput="ghQuery()" /></label>
-  <label>v <input type="number" id="ghv" value="3" min="0" style="width: 4em;" oninput="ghQuery()" /></label>
+  <label>from <input type="text" id="ghu" value="A" style="width: 4em;" oninput="ghQuery()" /></label>
+  <label>to <input type="text" id="ghv" value="D" style="width: 4em;" oninput="ghQuery()" /></label>
   <div id="ghtree"></div>
 </div>
 <script>
@@ -250,26 +248,24 @@ ghBuild();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">One tree of $n - 1$ cuts. The weakest link on the path is the answer.</p>
-<details class="recall"><summary>The tree path from $u$ to $v$ has edges of weight $17$, $14$ and $20$. What is the minimum cut between them?</summary>
-<p>It weighs $14$. Remove that edge from the tree, and the two parts that are left are the two sides of the cut.</p></details>
-<details class="recall"><summary>How many different minimum-cut values can a graph with $50$ vertices have?</summary>
-<p>At most $49$. Every value is the weight of some edge of the tree, and a tree on $50$ vertices has $49$ edges.</p></details>
-<details class="recall"><summary>Why can a tree edge have a different weight from the same edge in the graph?</summary>
-<p>In the tree it stands for a whole cut, not for one connection. In the example, $1$ and $4$ are joined by an edge of weight $8$, but separating them costs $17$, because there are other ways round.</p></details>
+<p class="remember">One tree for all pairs. The smallest number on the way is the answer.</p>
+<details class="recall"><summary>On the way from one village to another in the tree stand $17$, $14$ and $20$. How many cables have to break?</summary>
+<p>$14$. If you take this line out of the tree, you also see which villages are left on which side.</p></details>
+<details class="recall"><summary>There are $50$ villages. How many different answers can there be for all their pairs?</summary>
+<p>$49$ at most. Each answer stands on a line of the tree, and with $50$ villages a tree has $49$ lines.</p></details>
+<details class="recall"><summary>Between B and C run only $5$ cables, but in the tree it says $8$. Why?</summary>
+<p>If the five break, power still gets through by way of A and D. So more have to break.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1137/0109047">Multi-Terminal Network Flows</a> - Gomory and Hu (1961), the original paper.</li>
 <li><a rel="external" href="https://doi.org/10.1137/0219009">Very Simple Methods for All Pairs Network Flow Analysis</a> - Gusfield (1990), the construction without contractions used here.</li>
 <li><a href="../karger-min-cut/index.html">Karger's Min Cut</a> - the global minimum cut, by random contraction.</li>
-<li class="related"><a href="../stoer-wagner/index.html">Stoer-Wagner Minimum Cut</a> - the global minimum cut without flows.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="the-tree" data-moved="1"><img src="img/tree.svg" alt="the Gomory-Hu tree of the graph" style="display: block; width: 100%;"/><figcaption>n − 1 maximum flows build the tree; each edge weight is one cut.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="gusfield"><svg class="fig" viewBox="0 0 220 102" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="101.1" y1="26.5" x2="30.9" y2="77.5" stroke="red" stroke-width="2"/><path transform="translate(57.14,48.70) scale(0.012)" fill="red" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="22.0" cy="84.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(19.35,88.70) scale(0.013)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="103.8" y1="29.1" x2="72.2" y2="74.9" stroke="#999999" stroke-width="1.2"/><circle cx="66.0" cy="84.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(62.03,88.70) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="110.0" y1="31.0" x2="110.0" y2="73.0" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="84.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(105.98,88.70) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="116.2" y1="29.1" x2="147.8" y2="74.9" stroke="#999999" stroke-width="1.2"/><circle cx="154.0" cy="84.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(149.80,88.70) scale(0.013)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><line x1="118.9" y1="26.5" x2="189.1" y2="77.5" stroke="#999999" stroke-width="1.2"/><circle cx="198.0" cy="84.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(194.15,88.70) scale(0.013)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="110.0" cy="20.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(105.90,24.70) scale(0.013)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(164.53,20.00) scale(0.012)" fill="blue" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM852 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1261 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1850 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2291-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3009-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3640 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>Gusfield starts with every vertex hanging off $0$; the first cut, between $1$ and $0$, weighs $5$ and moves the rest under $1$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 92" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="18.0" y1="46.0" x2="78.0" y2="46.0" stroke="blue" stroke-width="4"/><path transform="translate(43.26,34.00) scale(0.016)" fill="blue" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><line x1="78.0" y1="46.0" x2="142.0" y2="46.0" stroke="gray" stroke-width="5"/><path transform="translate(105.05,34.00) scale(0.016)" fill="gray" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><line x1="142.0" y1="46.0" x2="202.0" y2="46.0" stroke="gray" stroke-width="2.4"/><path transform="translate(167.47,34.00) scale(0.016)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><circle cx="18.0" cy="46.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(13.17,51.00) scale(0.014)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="78.0" cy="46.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(73.42,51.00) scale(0.014)" fill="black" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="142.0" cy="46.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(136.89,51.00) scale(0.014)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="202.0" cy="46.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(196.95,51.00) scale(0.014)" fill="black" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><path transform="translate(13.98,84.00) scale(0.012)" fill="blue" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM492-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1225 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2045 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2387 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM3416 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3913-728l0 728l-88 0l0-728zM4155-728l0 728l-88 0l0-728zM4539 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM5078 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5635-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>From A to D you pass $5$, $8$ and $7$. So $5$ cables have to break to separate them.</figcaption></figure>
 </aside>
 </article>
       </div>

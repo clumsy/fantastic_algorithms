@@ -23,5 +23,9 @@ module.exports = (C, { R }) => {
     ok(C.chinesePostman(4, sq).cost === 10 && C.chinesePostman(4, sq).extra.length === 0, 'even degrees');
     ok(C.chinesePostman(3, [[0, 1, 2], [1, 2, 5]]).cost === 14, 'path');
     ok(C.chinesePostman(4, [[0, 1, 1], [2, 3, 1]]) === null, 'disconnected');
+    {
+    // the post's four crossings
+    const four = C.chinesePostman(4, [[0, 1, 1], [2, 3, 1], [0, 2, 3], [1, 3, 3], [0, 3, 4], [1, 2, 4]]); ok(four.cost === 18 && four.odd.length === 4 && [...four.extra].sort().join() === '0,1', 'four crossings');
+    }
     return 'least total equal to brute force over all sets of repeated edges on ' + count + ' random connected graphs with up to 8 vertices and 13 edges (' + doubled + ' edges walked twice in all); every walk closed, along edges, covering each edge';
 };

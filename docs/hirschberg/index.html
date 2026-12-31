@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Hirschberg's Algorithm</title>
     <!-- preview -->
-    <meta name="description" content="An optimal alignment of two strings in linear memory: find where the best path crosses the middle row from two two-row passes, then recurse."/>
+    <meta name="description" content="What has changed between two long texts? The table for it would have ten thousand million squares. But you only need to know where the best way crosses the middle, and for that two rows are enough.…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/hirschberg/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Hirschberg&#x27;s Algorithm"/>
-    <meta property="og:description" content="An optimal alignment of two strings in linear memory: find where the best path crosses the middle row from two two-row passes, then recurse."/>
+    <meta property="og:description" content="What has changed between two long texts? The table for it would have ten thousand million squares. But you only need to know where the best way crosses the middle, and for that two rows are enough.…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/hirschberg/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,88 +37,85 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Two sequences of 100,000 characters fit in a fraction of a megabyte.
-The table that compares them has $10^{10}$ cells and takes tens of
-gigabytes, and nearly all of it is kept for one purpose: to find the way
-back at the end. Can you find the way without the table?</p>
-<p>Hirschberg's algorithm can. It finds an optimal alignment of two
-strings, not just its cost, in $O(mn)$ time and only $O(m + n)$ memory.
-The textbook dynamic program for edit distance or
-sequence alignment fills an $(m + 1) \times (n + 1)$ table and walks back
-through it to recover the alignment. Computing only
-the cost needs just two rows, but the walk back needs the whole table.
-Hirschberg's divide and conquer gets the alignment from two-row passes,
-for about twice the work. Hirschberg published it in 1975 for the longest
-common <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="What is left of a sequence after deleting some elements, keeping the order of the rest; unlike a substring, it need not be contiguous.">subsequence</span>. Myers and Miller adapted it to biological sequence
-alignment in 1988, and it is used in DNA and protein aligners and in
-diff tools. I like it because it recovers a path through a table it
-never stores.</p>
+<p>You have two versions of a text and want to know what has changed between them. Which letters were added, which were taken out, which replaced? For two short words you see it. For two long texts a computer fills in a large table.</p>
+<p>And the table is the trouble. For two texts with $100{,}000$ letters it has ten thousand million squares. That fits into hardly any memory. Yet you need it only for one thing. At the end you follow the way back through it.</p>
+<p>Can you find the way without keeping the table? You can. You calculate it twice, once from the beginning and once from the end, and both times forget everything but the last row. Where the two meet, you learn one single point of the way. That is enough to go on.</p>
+<p>Programs that compare genes work like that, and so do some that show changes in files.</p>
+<p>I like it because you find a way through a table that nobody has ever seen as a whole.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">The cost of the best alignment needs only the last row of the table, but the alignment itself seems to need every cell to walk back through. Instead, ask only where the best path crosses the middle row. A pass from the top and a pass from the bottom, each keeping two rows, answer that. Knowing one point on the path splits the problem into two independent halves, and the halves together are half the size of the whole.</p>
+<p data-cue="0">Two texts are compared, and in between lies a huge table with the best way through it. Ask only where this way crosses the middle. For that go through the table once from the front and once from behind, keep only the last row each time, and add the two. The smallest sum shows the place. Then two smaller tables are left, and together they are only half as large.</p>
 
-<h3 id="the-table">The Table</h3>
-<p>Let $D[i][j]$ be the edit distance between the first $i$ characters of
-$a$ and the first $j$ of $b$: the fewest insertions, deletions and
-substitutions turning one into the other. Then $D[i][0] = i$,
-$D[0][j] = j$, and
-$$D[i][j] = \min\big(D[i-1][j] + 1,\; D[i][j-1] + 1,\; D[i-1][j-1] + [a_i \ne b_j]\big).$$
-An alignment is a path through the grid from the top left to the bottom
-right, with steps down (delete from $a$), right (insert from $b$) and
-diagonal (match or substitute), and its cost is the sum of the steps.
-Row $i$ depends only on row $i - 1$, so the last row, and with it the
-distance, needs $O(n)$ memory.</p>
+<h3 id="split-in-the-middle">TEAM and STREAM</h3>
+<p>How many changes turn TEAM into STREAM? A change is adding a letter, taking one out or replacing one. Here you see it quickly. Put an S in front and an R after the T, so two.</p>
+<p>Now let us do it the way the program does. Cut TEAM in the middle, into TE and AM. The front part of STREAM must have come from TE and the rest from AM. <b>But where does the front part end?</b> We try all seven possibilities:</p>
+<table class="steps">
+<thead><tr><th>front part</th><th>TE into it</th><th>the rest</th><th>AM into it</th><th>together</th></tr></thead>
+<tbody>
+<tr><td></td><td>2</td><td>STREAM</td><td>4</td><td>6</td></tr>
+<tr><td>S</td><td>2</td><td>TREAM</td><td>3</td><td>5</td></tr>
+<tr><td>ST</td><td>2</td><td>REAM</td><td>2</td><td>4</td></tr>
+<tr><td>STR</td><td>2</td><td>EAM</td><td>1</td><td>3</td></tr>
+<tr><td>STRE</td><td>2</td><td>AM</td><td>0</td><td class="result">2</td></tr>
+<tr><td>STREA</td><td>3</td><td>M</td><td>1</td><td>4</td></tr>
+<tr><td>STREAM</td><td>4</td><td></td><td>2</td><td>6</td></tr>
+</tbody>
+</table>
+<p>The smallest sum is in the fifth row. So STREAM is cut into STRE and AM. Now there are two small questions in place of one large one. How does TE become STRE, and how does AM become AM? Each of them is cut in the middle again. As soon as only one letter is left, you see the answer.</p>
+<p>In the end you know what happened to every letter:</p>
+<table class="steps">
+<tbody>
+<tr><td>–</td><td>T</td><td>–</td><td>E</td><td>A</td><td>M</td></tr>
+<tr><td class="result">S</td><td>T</td><td class="result">R</td><td>E</td><td>A</td><td>M</td></tr>
+</tbody>
+</table>
 
-<h3 id="split-in-the-middle">Split in the Middle</h3>
-<p>You are looking for the quickest way across a country with a river
-through the middle. Ask only one thing: at which bridge do you cross? For
-every bridge, add the time from the start to it and the time from it to
-the goal. The smallest sum names the bridge, and two shorter journeys are
-left to plan.</p>
-<p>Every path crosses the middle row $i^* = \lfloor m / 2 \rfloor$
-somewhere, at some column $k$. The best path through $(i^*, k)$ costs
-the distance from $a[0..i^*)$ to $b[0..k)$, plus the distance from
-$a[i^*..m)$ to $b[k..n)$. The first numbers, for all $k$ at once, are the
-last row of the forward pass over the top half. The second are the last
-row of the same pass run on the bottom half with both strings reversed.
-Two passes, each with two rows of memory, and the $k$ with the smallest
-sum is where an optimal path crosses the middle.</p>
-<p>In the figure below, the middle row comes after DYN. Crossing at column
-$1$ turns DYN into D and AMIC into RAMATIC, which costs $2 + 3 = 5$.
-Crossing at column $2$ turns DYN into DR and AMIC into AMATIC, which costs
-$2 + 2 = 4$, and no column is cheaper.</p>
-<p>That splits the problem into two independent ones: align the top
-half of $a$ with $b[0..k)$, and the bottom half with $b[k..n)$. Recurse
-on each until $a$ has one character (match it to an equal character of
-$b$ if there is one) or a string is empty. Concatenate the results.</p>
-<img src="img/grid.svg" alt="the edit distance grid of DYNAMIC against DRAMATIC with nested shaded rectangles for the subproblems, red split points on the path, and the alignment D Y N A M - - I C over D - R A M A T I C, distance 4" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="the-table">Where Do the Numbers Come From?</h3>
+<p>For the second column you need to know how TE turns into <em>every</em> beginning of STREAM. That is one row of the large table. And for each row you only need the one before it. A square looks at its neighbour above, the one on its left and the one between them, and takes the best. So you keep two rows and forget the others.</p>
+<p>For the fourth column you do the same from behind. Read both words backwards, then "how does AM become the rest" is again "how does a word become a beginning".</p>
+<p>Two times two rows, and you have all fourteen numbers. In the picture the way crosses the middle line at the orange point:</p>
+<img src="img/grid.svg" alt="a grid with TEAM down the side and STREAM along the top; the blue way goes from the top left to the bottom right and crosses the middle line at an orange point after STRE; the two rectangles that are left to solve are light blue"/>
 
-<h3 id="why-it-costs-only-twice">Why It Costs Only Twice as Much</h3>
-<p data-cue="1">The passes at the top level cover the whole $m \times n$ grid. The two
-subproblems have $m/2$ rows each and widths $k$ and $n - k$, so together
-they cover $mn/2$ cells, whatever $k$ is. The next level covers $mn/4$,
-and so on: $mn (1 + 1/2 + 1/4 + \dots) = 2mn$. Memory is the two rows of
-the current pass plus the recursion stack, $O(n + \log m)$, and the
-output. The same idea works for any alignment scoring that is computed
-row by row, including <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Linear plus a constant: $x \mapsto A x + b$. Affine maps keep straight lines straight and parallel lines parallel.">affine</span> gap penalties with a little more care
-at the split. It also gives linear-space longest common subsequence and
-diff.</p>
+<h3 id="why-it-costs-only-twice">Isn't That Twice the Work?</h3>
+<p>Yes, but no more than that. The first time you calculate the whole table. After that two rectangles are left, and together they are half as large as the whole. You see that in the picture. Two quarters fall away, whatever point the way goes through. Next it is a quarter, then an eighth:</p>
+<p>$$1 + \tfrac12 + \tfrac14 + \tfrac18 + \cdots = 2.$$</p>
+<p>So for twice the time you need a tiny bit of the memory. With $100{,}000$ letters each it is not tens of gigabytes but less than one megabyte.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how long the texts are, and on how much you want to know:</p>
+<ul>
+<li><b>Long texts, and you want to know what has changed where.</b> Take this.</li>
+<li><b>Only how many changes there are.</b> Then two rows are enough, and you needn't cut anything.</li>
+<li><b>Up to a few thousand letters.</b> Then simply keep the <a href="../dynamic-programming/index.html#two-sequences">whole table</a>. That is quicker and easier to write.</li>
+<li><b>Only how many changes, but very quickly.</b> See <a href="../myers-bit-parallel/index.html">64 squares at once</a>.</li>
+<li><b>Two versions of a file with few changes.</b> Then it is enough to look close to the straight line through the table. Programs for that take advantage of it.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Read both words backwards.</b> If you turn round only one of them, you get numbers, but they mean nothing.</p>
+<p><b>Several places may be equally good.</b> Then there are several best ways. Take one of them, for example always the first.</p>
+<p><b>When only one letter is left.</b> Look whether it occurs in the other piece. If so, put it there. Otherwise replace any one.</p>
+<p><b>Not every change costs the same.</b> With genes a long gap is cheaper than many short ones. Then you have to remember a little more at the place where you cut.</p>
+<p>Dan Hirschberg published it in 1975. He was a student at the time.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">last_row</span>(a, b) {                     <span class="tk-com"># D[|a|][0..|b|] with two rows</span>
-  prev <span class="tk-op">&lt;-</span> [<span class="tk-num">0</span>, <span class="tk-num">1</span>, ..., |b|]
-  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. |a|: cur[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> i; cur[j] <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(prev[j] + <span class="tk-num">1</span>, cur[j-<span class="tk-num">1</span>] + <span class="tk-num">1</span>, prev[j-<span class="tk-num">1</span>] + [a_i <span class="tk-op">!=</span> b_j]); prev <span class="tk-op">&lt;-</span> cur
-  <span class="tk-kw">return</span> prev
+<pre><code><span class="tk-fn">last_row</span>(a, b) {    <span class="tk-com"># from a to each beginning of b</span>
+  row <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>, <span class="tk-num">1</span>, <span class="tk-num">2</span>, ..., length of b
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> letter of a
+    work out the next row from row, <span class="tk-kw">and</span> forget row
+  <span class="tk-kw">return</span> row
 }
 
-<span class="tk-fn">hirschberg</span>(a, b) {
-  <span class="tk-kw">if</span> a <span class="tk-kw">or</span> b is empty: <span class="tk-kw">return</span> insertions <span class="tk-kw">or</span> deletions
-  <span class="tk-kw">if</span> |a| = <span class="tk-num">1</span>: match a to an equal character of b <span class="tk-kw">if</span> any, insert the rest
-  mid <span class="tk-op">&lt;-</span> <span class="tk-fn">floor</span>(|a| / <span class="tk-num">2</span>)
-  F <span class="tk-op">&lt;-</span> <span class="tk-fn">last_row</span>(a[<span class="tk-num">0</span>..mid), b)
-  B <span class="tk-op">&lt;-</span> <span class="tk-fn">last_row</span>(<span class="tk-fn">reverse</span>(a[mid..)), <span class="tk-fn">reverse</span>(b))
-  k <span class="tk-op">&lt;-</span> the j minimising F[j] + B[|b| - j]
-  <span class="tk-kw">return</span> <span class="tk-fn">hirschberg</span>(a[<span class="tk-num">0</span>..mid), b[<span class="tk-num">0</span>..k)) + <span class="tk-fn">hirschberg</span>(a[mid..), b[k..))
+<span class="tk-fn">changes</span>(a, b) {
+  <span class="tk-kw">if</span> a <span class="tk-kw">or</span> b is empty: add <span class="tk-kw">or</span> take out all the letters
+  <span class="tk-kw">if</span> a has one letter: put it where it occurs <span class="tk-kw">in</span> b
+  cut a <span class="tk-kw">in</span> the middle into front <span class="tk-kw">and</span> back
+  F <span class="tk-op">&lt;-</span> <span class="tk-fn">last_row</span>(front, b)
+  B <span class="tk-op">&lt;-</span> <span class="tk-fn">last_row</span>(back read backwards, b read backwards)
+  k <span class="tk-op">&lt;-</span> the place with the smallest
+       F[k] + B[length of b - k]
+  <span class="tk-kw">return</span> <span class="tk-fn">changes</span>(front, first k letters of b)
+       + <span class="tk-fn">changes</span>(back, the rest of b)
 }
 </code></pre>
 
@@ -129,12 +126,7 @@ diff.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type two strings, up to 24 characters each, and step through the
-splits. Each step shows the current subproblem outlined in red, its
-middle row, and for every column the sum of the forward and backward
-distances there, with the smallest in red. The last step draws the
-alignment. The counts compare the cells the full table would store with
-what Hirschberg's passes keep.</p>
+<p>Type in two words and go through it cut by cut. The rectangle with the thick edge is being cut, and above its middle line stand the sums. The smallest one is orange. At the end you see the way and what has changed. Then try two longer words that have little in common.</p>
 
 <script>
 
@@ -187,12 +179,12 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const HB_CODE = ['start with the whole grid', 'F, B <- the forward and backward passes', 'cross the middle row at k minimising F[k] + B[n - k]', 'recurse on the two smaller grids', 'concatenate: the alignment'];
+const HB_CODE = ['begin with the whole table', 'one pass from the front and one from behind', 'the way crosses the middle where the sum is smallest', 'do the same with the two rectangles that are left', 'put everything together'];
 let hbPlayer = null, hbA = '', hbB = '';
 function hbDraw(f) {
     const m = hbA.length, n = hbB.length, S = Math.max(18, Math.min(30, Math.floor(440 / Math.max(m, n, 1)))), L = 36, T = 22;
     const gx = j => L + j * S, gy = i => T + i * S;
-    let svg = '<svg viewBox="0 0 ' + (L + n * S + 20) + ' ' + (T + m * S + 20) + '" width="' + (L + n * S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the edit distance grid and the subproblems">';
+    let svg = '<svg viewBox="0 0 ' + (L + n * S + 20) + ' ' + (T + m * S + 20) + '" width="' + (L + n * S + 20) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the table for both words with the rectangles that are left">';
     f.done.forEach(s => svg += '<rect x="' + gx(s.c0) + '" y="' + gy(s.r0) + '" width="' + (s.c1 - s.c0) * S + '" height="' + (s.r1 - s.r0) * S + '" fill="#999999" fill-opacity="0.18" stroke="#999999"/>');
     for (let i = 0; i <= m; i++) svg += '<line x1="' + gx(0) + '" y1="' + gy(i) + '" x2="' + gx(n) + '" y2="' + gy(i) + '" stroke="#999999" stroke-opacity="0.35" stroke-width="0.5"/>';
     for (let j = 0; j <= n; j++) svg += '<line x1="' + gx(j) + '" y1="' + gy(0) + '" x2="' + gx(j) + '" y2="' + gy(m) + '" stroke="#999999" stroke-opacity="0.35" stroke-width="0.5"/>';
@@ -200,12 +192,12 @@ function hbDraw(f) {
     hbA.split('').forEach((ch, i) => svg += '<text x="' + (L - 18) + '" y="' + (gy(i) + S / 2 + 4) + '" text-anchor="middle" font-size="12">' + escapeHtml(ch) + '</text>');
     if (f.cur) {
         const s = f.cur;
-        svg += '<rect x="' + gx(s.c0) + '" y="' + gy(s.r0) + '" width="' + (s.c1 - s.c0) * S + '" height="' + (s.r1 - s.r0) * S + '" fill="none" stroke="red" stroke-width="2"/>';
-        svg += '<line x1="' + gx(s.c0) + '" y1="' + gy(s.mid) + '" x2="' + gx(s.c1) + '" y2="' + gy(s.mid) + '" stroke="red" stroke-dasharray="4,3"/>';
-        s.sums.forEach((v, j) => svg += '<text x="' + gx(s.c0 + j) + '" y="' + (gy(s.mid) - 4) + '" text-anchor="middle" font-size="11" fill="' + (s.c0 + j === s.k ? 'red' : 'gray') + '">' + v + '</text>');
-        svg += '<circle cx="' + gx(s.k) + '" cy="' + gy(s.mid) + '" r="4.5" fill="red"/>';
+        svg += '<rect x="' + gx(s.c0) + '" y="' + gy(s.r0) + '" width="' + (s.c1 - s.c0) * S + '" height="' + (s.r1 - s.r0) * S + '" fill="none" stroke="darkorange" stroke-width="2.5"/>';
+        svg += '<line x1="' + gx(s.c0) + '" y1="' + gy(s.mid) + '" x2="' + gx(s.c1) + '" y2="' + gy(s.mid) + '" stroke="darkorange" stroke-dasharray="4,3"/>';
+        s.sums.forEach((v, j) => svg += '<text x="' + gx(s.c0 + j) + '" y="' + (gy(s.mid) - 4) + '" text-anchor="middle" font-size="11" fill="' + (s.c0 + j === s.k ? 'darkorange' : 'gray') + '">' + v + '</text>');
+        svg += '<circle cx="' + gx(s.k) + '" cy="' + gy(s.mid) + '" r="4.5" fill="darkorange"/>';
     }
-    f.points.forEach(([r, c]) => svg += '<circle cx="' + gx(c) + '" cy="' + gy(r) + '" r="3" fill="red"/>');
+    f.points.forEach(([r, c]) => svg += '<circle cx="' + gx(c) + '" cy="' + gy(r) + '" r="3" fill="darkorange"/>');
     if (f.path) svg += '<polyline points="' + f.path.map(([i, j]) => gx(j) + ',' + gy(i)).join(' ') + '" fill="none" stroke="blue" stroke-width="2.5"/>';
     svg += '</svg>';
     if (f.pairs) svg += '<pre class="hbalign">' + escapeHtml(f.pairs.map(p => p[0]).join(' ')) + '\n' + escapeHtml(f.pairs.map(p => p[1]).join(' ')) + '</pre>';
@@ -217,14 +209,14 @@ function hbRun() {
     const pairs = hirschberg(hbA, hbB, s => {
         const a = hbA.slice(s.r0, s.r1), b = hbB.slice(s.c0, s.c1), mid = s.mid - s.r0;
         const F = lastRow(a.slice(0, mid), b), B = lastRow(rev(a.slice(mid)), rev(b)), sums = F.map((v, j) => v + B[b.length - j]);
-        frames.push({ line: 2, cur: { ...s, sums }, done: done.slice(), points: points.slice(), note: 'rows ' + s.r0 + '-' + s.r1 + ', columns ' + s.c0 + '-' + s.c1 + ': the path crosses row ' + s.mid + ' at column ' + s.k + ', cost ' + s.cost + ' for this piece' });
+        frames.push({ line: 2, cur: { ...s, sums }, done: done.slice(), points: points.slice(), note: (t => t(hbA.slice(s.r0, s.mid)) + ' belongs to ' + t(hbB.slice(s.c0, s.k)) + ', and ' + t(hbA.slice(s.mid, s.r1)) + ' to ' + t(hbB.slice(s.k, s.c1)) + '. This piece takes ' + s.cost + ' change' + (s.cost === 1 ? '' : 's') + '.')(w => w || 'nothing') });
         done.push(s); points.push([s.mid, s.k]);
     });
     let i = 0, j = 0; const path = [[0, 0]];
     pairs.forEach(([x, y]) => { if (x !== '-') i++; if (y !== '-') j++; path.push([i, j]); });
     const m = hbA.length, n = hbB.length;
-    frames.unshift({ line: 0, cur: null, done: [], points: [], note: hbA.length + ' x ' + hbB.length + ': the full table has ' + (m + 1) * (n + 1) + ' cells; each pass keeps two rows of ' + (n + 1) });
-    frames.push({ line: 4, cur: null, done, points, path, pairs, note: 'edit distance ' + alignmentCost(pairs) + ' (the full table agrees: ' + editTable(hbA, hbB)[m][n] + ') after ' + done.length + ' splits' });
+    frames.unshift({ line: 0, cur: null, done: [], points: [], note: 'The whole table has ' + (m + 1) * (n + 1) + ' squares. We only ever keep two rows with ' + (n + 1) + '.' });
+    frames.push({ line: 4, cur: null, done, points, path, pairs, note: 'It takes ' + alignmentCost(pairs) + ' changes, found with ' + done.length + ' cuts. The whole table says ' + editTable(hbA, hbB)[m][n] + ' too.' });
     if (!hbPlayer) hbPlayer = new Player(document.getElementById('hbplayer'), { code: HB_CODE, frames: [], draw: hbDraw });
     hbPlayer.load(frames);
     hbPlayer.go(1e9);
@@ -235,8 +227,8 @@ function hbExample(a, b) { document.getElementById('hba').value = a; document.ge
 <script src="../player.js"></script>
 <style>.hbalign { font-size: 0.9em; margin: 0.4em 0; }</style>
 <div id="demo">
-  <label>a <input id="hba" value="DYNAMIC" maxlength="24" size="16" oninput="hbRun()" /></label>
-  <label>b <input id="hbb" value="DRAMATIC" maxlength="24" size="16" oninput="hbRun()" /></label>
+  <label>from <input id="hba" value="TEAM" maxlength="24" size="16" oninput="hbRun()" /></label>
+  <label>to <input id="hbb" value="STREAM" maxlength="24" size="16" oninput="hbRun()" /></label>
   <button onClick="hbExample('GATTACAGATTACA', 'GCATGCTAGGATC')">DNA</button>
   <button onClick="hbExample('intention', 'execution')">intention, execution</button>
   <div id="hbplayer"></div>
@@ -255,13 +247,13 @@ hbRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Don't store the way. Ask where it crosses the middle, then ask again in each half.</p>
-<details class="recall"><summary>Why is the second pass run on the reversed strings?</summary>
-<p>A pass gives the distances from one corner of the grid to every point of its last row. Reversed, that corner is the end of both strings, so you get the distances from the middle row to the goal.</p></details>
-<details class="recall"><summary>All that work is thrown away and done again in the halves. Why does it only double the total?</summary>
-<p>The two halves together cover half of the grid, the next level a quarter, and so on. $1 + \frac12 + \frac14 + \cdots$ never gets beyond $2$.</p></details>
-<details class="recall"><summary>When is the plain table the better choice?</summary>
-<p>When it fits in memory. It does half the work and is simpler.</p></details>
+<p class="remember">Only ask where the way crosses the middle. Then do the same with both halves.</p>
+<details class="recall"><summary>Why isn’t it enough to go through the table once and keep the last row?</summary>
+<p>It tells you how many changes there are, but not which. For the way you need to know where you came from, and those rows have been forgotten.</p></details>
+<details class="recall"><summary>For the second half both words are read backwards. What is that good for?</summary>
+<p>You want to know how AM turns into every possible end of STREAM. Read backwards, these ends are beginnings, and one pass gives them all.</p></details>
+<details class="recall"><summary>Each cut goes through the tables again. Why is it only twice the work in all?</summary>
+<p>After each cut the rectangles that are left are together half as large as before. One, a half, a quarter and so on never add up to more than two.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -273,8 +265,7 @@ hbRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="22.0" y1="6.0" x2="202.0" y2="6.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="18.0" x2="202.0" y2="18.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="30.0" x2="202.0" y2="30.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="42.0" x2="202.0" y2="42.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="54.0" x2="202.0" y2="54.0" stroke="blue" stroke-width="1.6"/><line x1="22.0" y1="66.0" x2="202.0" y2="66.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="78.0" x2="202.0" y2="78.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="90.0" x2="202.0" y2="90.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="102.0" x2="202.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="22.0" y1="6.0" x2="22.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="40.0" y1="6.0" x2="40.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="58.0" y1="6.0" x2="58.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="76.0" y1="6.0" x2="76.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="94.0" y1="6.0" x2="94.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="112.0" y1="6.0" x2="112.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="130.0" y1="6.0" x2="130.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="148.0" y1="6.0" x2="148.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="166.0" y1="6.0" x2="166.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="184.0" y1="6.0" x2="184.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><line x1="202.0" y1="6.0" x2="202.0" y2="102.0" stroke="#e0e0e0" stroke-width="0.8"/><circle cx="130.0" cy="54.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/><rect x="22.0" y="6.0" width="108.0" height="48.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1" rx="0"/><rect x="130.0" y="54.0" width="72.0" height="48.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1" rx="0"/><path transform="translate(113.17,118.00) scale(0.012)" fill="red" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM605 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM1305-728l0 728l-88 0l0-728zM1459 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1916-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2365-712q0-11 5-25t13-14q1 0 79-6t80-6q13 0 13 8q0 8-55 230q-55 218-55 226q21-11 32-21q27-20 76-69t77-68q44-29 84-29q33 0 52 21t19 59q0 28-7 46t-21 28t-23 12t-20 3q-22 0-35-12t-14-32q0-27 18-45t35-23l18-3q-13-14-27-14h-4q-35 4-69 28t-81 70t-72 68q2 1 16 3t27 6t28 9t30 16t24 19t19 29t7 36q0 19-6 45t-7 44q0 44 30 44q53 0 86-131q2-8 22-8h4q18 0 18 10q0 5-3 15q-46 155-130 155q-50 0-80-28t-31-83q0-20 3-34t3-27q0-24-15-41t-39-26t-37-12t-20-3h-2q-13 46-23 89t-15 64t-10 41t-8 26t-8 14t-12 10q-14 10-31 10q-18 0-28-11t-10-19q0-11 41-176t80-324l40-160q2-14-7-17t-43-6h-6q-11 0-14 0t-8-3t-3-8z"/></svg><figcaption>A pass from the top and one from the bottom meet in the middle row (blue) at the split $k$; the two green halves are solved the same way.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="why-it-costs-only-twice"><svg class="fig" viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="60.0" y="8.0" width="120.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(34.49,21.00) scale(0.012)" fill="gray" d="M23-316q1-6 3-17t14-42t22-52t35-41t48-18t48 7t33 20t17 24t9 21l2 8q0 2 1 2l12-12q66-70 155-70q19 0 35 2t28 8t21 11t16 13t12 14t8 14t5 14t3 10t2 7l9-11q69-82 164-82q59 0 96 29t37 87q0 56-42 174t-42 141q2 15 6 21t16 5q31 0 58-33t43-90q3-12 6-14t18-2q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-24-8t-12-13t-3-11q0-12 37-157l40-161q3-16 3-42q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 42-180q43-170 43-177q3-17 3-30q0-40-27-40q-24 0-41 31t-25 67t-13 40q-2 2-18 2h-15q-7-6-7-10zM989-316q1-6 3-17t13-42t22-52t37-41t50-18q40 0 66 20t33 37t7 23q0 2 1 2l12-12q67-70 153-70q59 0 96 29t37 87t-42 173t-41 140q0 28 18 28q7 0 10-1q32-5 57-42t39-88q2-8 22-8q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-23-6t-13-14t-2-11q0-14 42-179t44-179q1-6 1-26q0-43-26-43q-42 0-70 110q-6 22-6 24q-2 6-21 6h-15q-7-6-7-10z"/><rect x="60.0" y="30.0" width="60.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(21.29,43.00) scale(0.012)" fill="gray" d="M23-316q1-6 3-17t14-42t22-52t35-41t48-18t48 7t33 20t17 24t9 21l2 8q0 2 1 2l12-12q66-70 155-70q19 0 35 2t28 8t21 11t16 13t12 14t8 14t5 14t3 10t2 7l9-11q69-82 164-82q59 0 96 29t37 87q0 56-42 174t-42 141q2 15 6 21t16 5q31 0 58-33t43-90q3-12 6-14t18-2q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-24-8t-12-13t-3-11q0-12 37-157l40-161q3-16 3-42q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 42-180q43-170 43-177q3-17 3-30q0-40-27-40q-24 0-41 31t-25 67t-13 40q-2 2-18 2h-15q-7-6-7-10zM989-316q1-6 3-17t13-42t22-52t37-41t50-18q40 0 66 20t33 37t7 23q0 2 1 2l12-12q67-70 153-70q59 0 96 29t37 87t-42 173t-41 140q0 28 18 28q7 0 10-1q32-5 57-42t39-88q2-8 22-8q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-23-6t-13-14t-2-11q0-14 42-179t44-179q1-6 1-26q0-43-26-43q-42 0-70 110q-6 22-6 24q-2 6-21 6h-15q-7-6-7-10zM2091-825q10 0 17 7t6 15q0 5-190 530t-197 537q-8 11-19 11q-7 0-14-5t-7-16q0-11 192-537t195-531q4-11 17-11zM2296-472q-30 0-48-20t-17-48q0-78 58-135t145-58q100 0 168 62t68 159q0 48-22 91t-53 75t-88 81q-40 34-110 101l-65 62l84 1q172 0 183-6q8-2 27-98v-3h44v3q-1 4-15 100t-16 102v3h-408v-21v-13q0-8 6-17t33-38q32-35 55-62q10-11 38-40t37-41t32-36t31-38t25-33t23-35t17-32t14-35t8-33t3-36q0-70-37-120t-107-51q-36 0-64 19t-38 36t-11 21q0 1 5 1q20 0 41 16t21 50q0 28-18 46t-49 20z"/><rect x="60.0" y="52.0" width="30.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(21.29,65.00) scale(0.012)" fill="gray" d="M23-316q1-6 3-17t14-42t22-52t35-41t48-18t48 7t33 20t17 24t9 21l2 8q0 2 1 2l12-12q66-70 155-70q19 0 35 2t28 8t21 11t16 13t12 14t8 14t5 14t3 10t2 7l9-11q69-82 164-82q59 0 96 29t37 87q0 56-42 174t-42 141q2 15 6 21t16 5q31 0 58-33t43-90q3-12 6-14t18-2q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-24-8t-12-13t-3-11q0-12 37-157l40-161q3-16 3-42q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 42-180q43-170 43-177q3-17 3-30q0-40-27-40q-24 0-41 31t-25 67t-13 40q-2 2-18 2h-15q-7-6-7-10zM989-316q1-6 3-17t13-42t22-52t37-41t50-18q40 0 66 20t33 37t7 23q0 2 1 2l12-12q67-70 153-70q59 0 96 29t37 87t-42 173t-41 140q0 28 18 28q7 0 10-1q32-5 57-42t39-88q2-8 22-8q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-23-6t-13-14t-2-11q0-14 42-179t44-179q1-6 1-26q0-43-26-43q-42 0-70 110q-6 22-6 24q-2 6-21 6h-15q-7-6-7-10zM2091-825q10 0 17 7t6 15q0 5-190 530t-197 537q-8 11-19 11q-7 0-14-5t-7-16q0-11 192-537t195-531q4-11 17-11zM2684 0q-20-3-142-3q-128 0-147 3h-10v-51h34q22 0 30 0t18-2t16-5t7-9q2-2 2-60v-55h-285v-50l166-254q168-255 170-257q2-2 23-2h20l7 7v506h101v50h-101v57q0 45 0 52t6 14q9 7 63 8h32v51h-10zm-186-232v-368l-241 367l120 1h121z"/><rect x="60.0" y="74.0" width="15.0" height="16.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(21.29,87.00) scale(0.012)" fill="gray" d="M23-316q1-6 3-17t14-42t22-52t35-41t48-18t48 7t33 20t17 24t9 21l2 8q0 2 1 2l12-12q66-70 155-70q19 0 35 2t28 8t21 11t16 13t12 14t8 14t5 14t3 10t2 7l9-11q69-82 164-82q59 0 96 29t37 87q0 56-42 174t-42 141q2 15 6 21t16 5q31 0 58-33t43-90q3-12 6-14t18-2q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-24-8t-12-13t-3-11q0-12 37-157l40-161q3-16 3-42q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-3-11q0-14 42-180q43-170 43-177q3-17 3-30q0-40-27-40q-24 0-41 31t-25 67t-13 40q-2 2-18 2h-15q-7-6-7-10zM989-316q1-6 3-17t13-42t22-52t37-41t50-18q40 0 66 20t33 37t7 23q0 2 1 2l12-12q67-70 153-70q59 0 96 29t37 87t-42 173t-41 140q0 28 18 28q7 0 10-1q32-5 57-42t39-88q2-8 22-8q22 0 22 8q0 2-5 17q-8 32-24 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 39-132t41-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-37 144-42 155q-14 30-47 30q-15 0-23-6t-13-14t-2-11q0-14 42-179t44-179q1-6 1-26q0-43-26-43q-42 0-70 110q-6 22-6 24q-2 6-21 6h-15q-7-6-7-10zM2091-825q10 0 17 7t6 15q0 5-190 530t-197 537q-8 11-19 11q-7 0-14-5t-7-16q0-11 192-537t195-531q4-11 17-11zM2253-459t0-84t59-137t137-53q78 0 138 47t61 120q0 32-12 61t-29 46t-34 31t-29 20t-12 9l16 10q15 11 30 22t18 12q82 65 82 164q0 86-63 150t-165 65q-99 0-163-56t-64-138q0-119 142-199l-20-14q-23-14-29-22q-63-54-63-138zm237 34l7-4q7-4 10-7t11-7t13-11t12-14t12-14t11-17t10-19t6-22t2-24q0-48-32-81t-74-41q-7-2-36-2q-45 0-85 29t-40 72q0 25 14 46t29 32t54 35q8 5 13 8l63 41zm-39 402q64 0 110-38t46-90q0-18-5-35t-14-27t-24-25t-25-19t-32-21t-30-19q-15-10-33-21t-28-19l-9-5q-7 0-32 19t-53 60t-28 90q0 65 47 107t110 43z"/><path transform="translate(76.32,104.00) scale(0.012)" fill="blue" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM790 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1196 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM3017-700q9 0 16 7t6 17t-7 15q-1 1-297 142l-293 138l273 130q317 150 321 155q3 7 3 12q0 20-19 22h-7l-317-149q-319-151-321-153q-8-6-8-19q1-12 15-19q8-4 314-148t312-147q4-3 9-3zm-649 830q0-11 17-22h637q17 6 17 22q0 13-16 22h-639q-16-8-16-22zM3557-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-64 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t30-38t26-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20zM4010-316q2-6 4-17t13-42t22-52t35-41t49-18t47 7t33 20t17 24t9 21l2 8q0 2 2 2l12-12q66-70 155-70q18 0 34 2t28 8t21 11t17 13t11 14t9 14t4 14t3 10t3 7l8-11q70-82 164-82q60 0 96 29t37 87q0 56-41 174t-42 141q1 15 5 21t17 5q31 0 57-33t43-90q3-12 6-14t18-2q22 0 22 8q0 2-4 17q-9 32-25 63t-50 61t-76 30q-52 0-75-30t-23-61q0-21 40-132t40-168q0-64-48-64h-6q-94 0-159 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-8t-12-13t-4-11q0-12 38-157l39-161q4-16 4-42q0-64-49-64h-5q-95 0-160 111l-7 13l-37 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-2-11q0-14 42-180q42-170 42-177q4-17 4-30q0-40-28-40q-24 0-40 31t-26 67t-13 40q-2 2-18 2h-15q-7-6-7-10zM4976-316q1-6 4-17t13-42t22-52t36-41t51-18q39 0 66 20t33 37t6 23q0 2 1 2l12-12q68-70 153-70q60 0 96 29t37 87t-41 173t-42 140q0 28 19 28q6 0 9-1q32-5 58-42t38-88q2-8 22-8q22 0 22 8q0 2-4 17q-9 32-24 63t-51 61t-76 30q-52 0-75-30t-23-61q0-21 40-132t40-168q0-64-48-64h-5q-95 0-160 111l-8 13l-36 147q-36 144-42 155q-14 30-47 30q-14 0-23-6t-12-14t-2-11q0-14 41-179t44-179q1-6 1-26q0-43-26-43q-42 0-69 110q-7 22-7 24q-2 6-21 6h-15q-7-6-7-10z"/></svg><figcaption>Each level covers half the cells of the one above: $mn(1 + \frac12 + \frac14 + \cdots) \le 2mn$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="10.0" y="52.0" width="200.0" height="16.0" fill="#dde6ff" stroke="none" stroke-width="0" rx="0"/><rect x="45.0" y="48.0" width="10.0" height="24.0" fill="white" stroke="gray" stroke-width="1.2" rx="0"/><line x1="110.0" y1="12.0" x2="50.0" y2="46.0" stroke="gray" stroke-width="1.2"/><line x1="50.0" y1="74.0" x2="110.0" y2="108.0" stroke="gray" stroke-width="1.2"/><path transform="translate(63.73,30.00) scale(0.014)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(63.73,98.00) scale(0.014)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="105.0" y="48.0" width="10.0" height="24.0" fill="white" stroke="darkorange" stroke-width="2" rx="0"/><line x1="110.0" y1="12.0" x2="110.0" y2="46.0" stroke="darkorange" stroke-width="2.4"/><line x1="110.0" y1="74.0" x2="110.0" y2="108.0" stroke="darkorange" stroke-width="2.4"/><path transform="translate(117.73,30.00) scale(0.014)" fill="darkorange" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(117.58,98.00) scale(0.014)" fill="darkorange" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="165.0" y="48.0" width="10.0" height="24.0" fill="white" stroke="gray" stroke-width="1.2" rx="0"/><line x1="110.0" y1="12.0" x2="170.0" y2="46.0" stroke="gray" stroke-width="1.2"/><line x1="170.0" y1="74.0" x2="110.0" y2="108.0" stroke="gray" stroke-width="1.2"/><path transform="translate(147.67,30.00) scale(0.014)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(149.15,98.00) scale(0.014)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="110.0" cy="12.0" r="5.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="108.0" r="5.0" fill="black" stroke="black" stroke-width="1.2"/></svg><figcaption>It is like a river with bridges. For each one add the way to it and the way from it. The smallest sum wins.</figcaption></figure>
 </aside>
 </article>
       </div>

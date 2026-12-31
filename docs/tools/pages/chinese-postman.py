@@ -3,89 +3,70 @@ from mkpage import page, ESC
 from graphdemo import GRAPH_JS
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A postman has to walk down every street of his district and come home
-again. He would like to walk no street twice, but that is rarely possible.
-Which streets should he repeat?</p>
-<p>That is the Chinese postman problem: find the shortest closed walk
-through a connected graph that travels along every edge at least once. A
-snowplough and a robot inspecting every pipe in a network face it too.
-Meigu Guan (Mei-Ko Kwan) posed and studied it in 1960, and the name was
-coined in his honour at the U.S. National Bureau of Standards. Edmonds
-and Johnson gave the polynomial algorithm in 1973. It looks like the
-travelling salesman problem, which is NP-hard, but asking for every edge
-instead of every vertex makes it easy. I like it because the answer is
-a chain of three classic algorithms: shortest paths, weighted matching
-and Euler tours.</p>
+<p>A postman has to walk along every street of his village and come home again. He would rather not walk any street twice. Is that possible? And if not, which streets should he take twice, so that the way is as short as possible?</p>
+<p>The snowplough has the same question, and so has the refuse lorry. And a robot that is to look into every pipe under the city.</p>
+<p>It looks like the <a href="../held-karp/index.html">courier with her parcels</a>, who needs hours from about thirty places on. But she wants to get to every <em>door</em>, and he wants to go along every <em>street</em>. That small difference changes everything. For the postman the best way is found in no time, even in a town.</p>
+<p>I like it because you only have to count at each crossing. After that you know nearly everything.</p>
 
-<h3 id="odd-vertices">Odd Vertices</h3>
-<p>Euler's theorem settles the easy case: a connected graph has a closed
-walk using every edge exactly once exactly when every vertex has even
-degree, and <a href="../eulerian-tour/index.html">Eulerian Tours</a> builds it. Then that tour is the answer, and its
-length is the total weight. Otherwise some edges must be walked twice.
-Walking an edge again is like adding a parallel copy of it, and the walk
-must then be an Eulerian tour of the graph with the copies, so the copies
-must make every degree even.</p>
-<p>The odd-degree vertices come in an even number, since the degrees add
-up to twice the number of edges. Copies that fix their parity can always
-be split into paths, each joining two odd vertices, plus cycles that can
-be dropped without making anything odd again. So the cheapest fix
-pairs the odd vertices up and copies a shortest path between each pair,
-and the best pairing is a <em>minimum weight perfect matching</em> on
-the odd vertices, with shortest-path distances as weights. In this
-graph every vertex has degree $3$:</p>
-<img src="img/k4.svg" alt="the complete graph on a, b, c, d with weights ab = cd = 1, ac = bd = 3, ad = bc = 4; all four vertices are odd; the cheapest pairing, a with b and c with d, costs 2, and the walk costs 16 + 2 = 18" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Of the three pairings, $a$-$b$ with $c$-$d$ costs $1 + 1 = 2$, against $6$ and $8$ for the others. So the
-postman walks $ab$ and $cd$ twice, for $16 + 2 = 18$ in all.</p>
+<h3 id="odd-vertices">Four Crossings</h3>
+<p>Think of a crossing with two streets. The postman comes in on one and goes out on the other. With four streets he does that twice. But with three streets he comes in, goes out, comes in again, and now there is no street left to go out on. So he has to take one of them a second time.</p>
+<p><b>An even number of streets is good, an odd number costs something.</b> Here is a village with four crossings, and at each of them three streets meet. The numbers are minutes:</p>
+<img src="img/k4.svg" alt="four crossings A, B, C and D, each joined to every other; A to B and C to D take one minute, A to C and B to D three, A to D and B to C four; the streets A to B and C to D are drawn a second time, dashed and blue"/>
+<p>All four are odd. If the postman walks from A to B a second time, one more street begins at A and one more ends at B. Then both are even. So one extra way mends <em>two</em> crossings. For four of them he needs two ways. There are three possibilities:</p>
+<table class="steps words">
+<thead><tr><th>walk twice between</th><th>minutes</th><th>extra</th></tr></thead>
+<tbody>
+<tr><td>A and B, C and D</td><td>1 + 1</td><td class="result">2</td></tr>
+<tr><td>A and C, B and D</td><td>3 + 3</td><td>6</td></tr>
+<tr><td>A and D, B and C</td><td>4 + 4</td><td>8</td></tr>
+</tbody>
+</table>
+<p>All streets together take $16$ minutes, and $2$ come on top. So the best way takes $18$. For example he walks A, B, A, C, D, C, B, D, A.</p>
 
-<h3 id="the-algorithm">The Algorithm</h3>
-<p>Compute shortest paths between all vertices, here by Floyd-Warshall
-in $O(V^3)$, keeping the next step of each path. Find a minimum weight
-perfect matching of the odd vertices on the complete graph of their
-distances. <a href="../weighted-matching/index.html">Maximum Weight Matching (Weighted Blossom)</a> finds maximum weight matchings, so the demo gives each pair the
-weight $C - d$ for a $C$ larger than the sum of all distances: then a
-perfect matching always outweighs a smaller one, and among perfect
-matchings the lightest wins. Add a copy of each matched pair's shortest
-path, and find an Eulerian tour of the result with Hierholzer's
-algorithm. In an optimal answer no edge is copied twice. If two chosen
-paths share an edge, which can happen with zero-weight ties, removing
-both copies keeps every degree even and costs nothing, so the code adds
-each edge at most once. In all it takes $O(V^3)$ time.</p>
-<p>The demo's code agreed with a brute-force search over every set of
-edges to walk twice on $1{,}500$ random connected graphs with up to $8$
-vertices and $13$ edges. Each walk it returned was closed, followed the
-graph's edges and covered all of them. On a random graph with $300$
-vertices, $599$ edges and $146$ odd vertices it took $76$ milliseconds in
-Node.</p>
+<h3 id="the-algorithm">Three Old Friends</h3>
+<p>In a large town you do just the same. You need three things for it, and for each there is a well-known way:</p>
+<ul>
+<li>How far is it between two odd crossings? They needn't be neighbours. That is what <a href="../floyd-warshall/index.html">the table of all distances</a> is for.</li>
+<li>Who goes with whom, so that it is cheapest in all? With many odd crossings there are far too many possibilities to try them. See <a href="../weighted-matching/index.html">the best pairs</a>.</li>
+<li>What does the way look like in the end? Draw the extra ways as new streets. Now every crossing is even, and you can <a href="../eulerian-tour/index.html">draw it in one go</a>.</li>
+</ul>
+<p>I compared the result on $1{,}500$ small villages with trying out everything, and it was the shortest each time. For a town with $300$ crossings and $599$ streets, $146$ of them odd, it took $76$ thousandths of a second.</p>
 
-<h3 id="variants">Variants</h3>
-<p>On a directed graph the same idea works with flow instead of
-matching: each vertex with more edges in than out must send its surplus
-along shortest paths to vertices with more out than in, which is a flow problem,
-<a href="../min-cost-flow/index.html">Minimum-Cost Flow</a>; a walk exists
-exactly when the graph is strongly connected. With some edges directed
-and some not (the mixed postman), or with each street costing
-differently in the two directions (the windy postman), the problem is
-NP-hard, and so is the rural postman, who only has to cover some of the
-edges.</p>
+<h3 id="why-pairs">Do They Always Come in Pairs?</h3>
+<p>What if three crossings are odd? Then one would be left over. But that can't happen.</p>
+<p>Count the ends of all streets. Every street has two, so the number is even. If you add up the streets at all the crossings, you get just this number. With three odd crossings it would be odd. So there are always two of them, or four, or none at all.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Small changes make this question very easy or very hard:</p>
+<ul>
+<li><b>Every street, both directions the same.</b> Take this.</li>
+<li><b>Only one-way streets.</b> Then a crossing is good if as many streets lead in as out. What is missing you find with <a href="../min-cost-flow/index.html">the cheapest flow</a>.</li>
+<li><b>One-way streets and others mixed.</b> Then nobody knows a quick way. It is the same if only some of the streets have to be walked.</li>
+<li><b>Every door, not every street.</b> See <a href="../held-karp/index.html">the courier</a>.</li>
+<li><b>He needn't come home.</b> Then two crossings may stay odd. He starts at one of them and ends at the other.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Everything has to hang together.</b> If there are two villages without a road between them, there is no such way.</p>
+<p><b>Dead ends.</b> A crossing with one street is odd too. That street always has to be walked twice, there and back.</p>
+<p><b>Nearest first isn't best.</b> If you always join the two odd crossings that are closest, two may be left at the end that lie far apart.</p>
+<p><b>Never three times.</b> If your result walks a street three times, something is wrong. You can always leave out two of them, and all crossings stay even.</p>
+<p>The Chinese mathematician Meigu Guan asked the question in 1960, and that is where the name comes from. Jack Edmonds and Ellis Johnson found the quick way in 1973.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>postman(G, w) {
-  d, next <- all-pairs shortest paths
-  T <- vertices of odd degree
-  M <- min weight perfect matching
-         of T, weight d(s, t)
-  H <- G
-  for (s, t) in M:
-    add a copy of each edge on the
-      shortest path s .. t to H
-  return <a href="../eulerian-tour/index.html">eulerian_tour</a>(H)
+<pre><code>postman(crossings, streets) {
+  far <- shortest way between any two crossings
+  odd <- all crossings with an odd number of streets
+  pairs <- join the odd ones two by two, so that
+           the sum of far[s, t] is smallest
+  for each pair (s, t)
+    draw every street on the way from s to t again
+  return a round that takes each street once
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can edit the weighted edges (one "u v w" per line or
-comma-separated) and find the shortest walk. Odd vertices are outlined
-in blue, and the copies the postman walks a second time are dashed red.</p>
+<p>Each entry is a street with its two ends and the minutes. Odd crossings have a blue ring, and the streets that are walked twice are dashed. Add the street A C 1 to the village. How long is the way now?</p>
 '''
 demo_js = ESC + GRAPH_JS + r'''
 
@@ -98,21 +79,21 @@ function cpRandom() {
 }
 function cpRun() {
     const { names, E } = gdParse(document.getElementById('cpedges').value, true), out = document.getElementById('cpout');
-    if (E.some(e => !(e[2] >= 0))) { out.textContent = 'Weights must be numbers, 0 or more.'; return; }
-    if (names.length > 60) { out.textContent = 'Too large for the demo: at most 60 vertices.'; return; }
+    if (E.some(e => !(e[2] >= 0))) { out.textContent = 'The minutes have to be numbers, 0 or more.'; return; }
+    if (names.length > 60) { out.textContent = 'That is too much for this page. It can take 60 crossings.'; return; }
     const edges = E.filter(([u, v]) => u !== v), r = chinesePostman(names.length, edges);
-    if (!r) { out.innerHTML = gdDraw(names, edges, { edgeLabel: i => edges[i][2] }) + '<p>The edges are not all connected, so no single walk covers them.</p>'; return; }
+    if (!r) { out.innerHTML = gdDraw(names, edges, { edgeLabel: i => edges[i][2] }) + '<p>The streets don’t all hang together, so no single way takes in all of them.</p>'; return; }
     const all = [...edges, ...r.extra.map(i => edges[i])], odd = new Set(r.odd), total = edges.reduce((s, e) => s + e[2], 0);
-    out.innerHTML = gdDraw(names, all, { edgeColor: i => i < edges.length ? 'gray' : 'red', edgeDash: i => i >= edges.length, edgeLabel: i => i < edges.length ? all[i][2] : '', nodeStroke: v => odd.has(v) ? 'blue' : 'black' }) +
-        '<p>' + r.odd.length + ' odd vertices' + (r.pairs.length ? ', paired ' + r.pairs.map(([s, t]) => escapeHtml(names[s]) + '–' + escapeHtml(names[t])).join(', ') : '') +
-        '. Walk of length ' + r.cost + ' (edges ' + total + ' + repeats ' + (r.cost - total) + '): ' + r.walk.map(v => escapeHtml(names[v])).join(' → ') + '.</p>';
+    out.innerHTML = gdDraw(names, all, { edgeColor: i => i < edges.length ? 'gray' : 'blue', edgeDash: i => i >= edges.length, edgeLabel: i => i < edges.length ? all[i][2] : '', nodeStroke: v => odd.has(v) ? 'blue' : 'black' }) +
+        '<p>' + (r.odd.length ? r.odd.length + ' crossings are odd. Between ' + r.pairs.map(([s, t]) => escapeHtml(names[s]) + ' and ' + escapeHtml(names[t])).join(', and between ') + ' he walks twice' : 'All crossings are even, so no street is walked twice') +
+        '. The way takes ' + total + ' + ' + (r.cost - total) + ' = ' + r.cost + ' minutes: ' + r.walk.map(v => escapeHtml(names[v])).join(', ') + '.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <textarea id="cpedges" rows="3" cols="60">a b 3, b c 2, c d 4, d e 1, e f 2, f a 3, a c 4, d f 3</textarea><br/>
-  <button onClick="cpRun()">Find walk</button>
-  <button onClick="cpRandom()">Random graph</button>
+  <textarea id="cpedges" rows="3" cols="60">A B 1, C D 1, A C 3, B D 3, A D 4, B C 4</textarea><br/>
+  <button onClick="cpRun()">Find the way</button>
+  <button onClick="cpRandom()">Another village</button>
   <div id="cpout"></div>
 </div>'''
 further = [

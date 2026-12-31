@@ -37,16 +37,6 @@ def fs_order():
     return pic(*out, h=8 + 3 * 28)
 
 
-# ---------------------------------------------------------------- cuckoo hashing
-def ck_kick():
-    w = 26; x0 = 30
-    out = [lab(x0 - 6, 23, "T₁", anchor="end"), boxes(x0, 8, ["", "a", "", "b", ""], w=w, hi={1: Rd}),
-           lab(x0 - 6, 75, "T₂", anchor="end"), boxes(x0, 60, ["c", "", "", "", "a"], w=w, hi={4: B})]
-    out.append(arrow(x0 + 6.6 * w, 20, x0 + 2 * w + 2, 20, Rd)); out.append(lab(x0 + 6.6 * w + 4, 24, "x", Rd, anchor="start"))
-    out.append(arrow(x0 + 1.5 * w, 34, x0 + 4.5 * w, 58, B)); out.append(lab(x0 + 3.5 * w, 48, "a moves", B, anchor="start"))
-    return pic(*out, h=92)
-
-
 # ---------------------------------------------------------------- suffix array
 SA_S = "banana"
 
@@ -154,18 +144,6 @@ def ly_linear():
                           labels=[(78, 360, "4n", Rd), (84, 160, "measured", B)])), h=90)
 
 
-# ---------------------------------------------------------------- dancing links
-def dlx_unlink():
-    xs = [30, 90, 150]
-    out = []
-    for k, x in enumerate(xs):
-        out.append(node(x, 40, "ABC"[k], r=12, stroke=Rd if k == 1 else "black", dash=k == 1))
-    out.append(arc(42, 138, 34, h=24, color=B, arrow=True)); out.append(arc(138, 42, 46, h=24, color=B, arrow=True, up=False))
-    out.append(L(102, 40, 138, 40, color=Gy, w=1, dash=True)); out.append(L(42, 40, 78, 40, color=Gy, w=1, dash=True))
-    out.append(lab(90, 84, "B keeps both", Rd)); out.append(lab(90, 100, "neighbours", Rd))
-    return pic(*out, h=106)
-
-
 # ---------------------------------------------------------------- patience sorting
 def ps_lis():
     piles = [[5, 2, 1], [8, 3], [9, 6], [7]]
@@ -258,43 +236,11 @@ def lc_access():
     return pic(*out, h=8 + 4 * 24)
 
 
-# ---------------------------------------------------------------- Bloomier filter
-def bl_cells():
-    w = 22; x0 = rowx(8, w)
-    C_ = [42, 50, 99, 53, 0, 0, 0, 0]
-    out = [boxes(x0, 24, [str(v) for v in C_], w=w, size=12, hi={0: B, 4: B, 7: B}, sub=[str(i) for i in range(8)])]
-    out.append(lab(110, 14, "bob: 0, 4, 7", B))
-    out.append(lab(110, 80, "42 ⊕ 0 ⊕ 0 = 42", B))
-    return pic(*out, h=86)
-
-
-def bl_construction():
-    steps = [("cy", "1", Rd), ("di", "2", O), ("ann", "3", G), ("bob", "0", B)]
-    out = [lab(60, 12, "peel", Gy), lab(160, 12, "assign", Gy)]
-    for k, (n, c, col) in enumerate(steps):
-        y = 20 + k * 22
-        out.append(lab(40, y + 14, n, col, anchor="end", mono=True)); out.append(boxes(48, y, [c], w=24, h=20, size=12, hi={0: col}))
-        out.append(lab(150, 20 + (3 - k) * 22 + 14, n, col, mono=True))
-    out.append(arrow(110, 30, 110, 96, Gy))
-    return pic(*out, h=110)
-
-
-def bl_update():
-    out = [lab(14, 18, "owner bits", anchor="start")]
-    out.append(boxes(14, 26, ["0", "2", "1", "0", "1", "2", "0", "1"], w=22, h=20, size=12))
-    out.append(lab(14, 70, "values: private", anchor="start"))
-    out.append(boxes(14, 78, ["42", "7", "99", "31"], w=40, h=20, size=12, hi={1: B}))
-    return pic(*out, h=104)
-
-
 CUES = {
 "floyd-sampling": [
     ("the-obvious-approaches", fs_obvious(), "Memory or draws for $k = 10$ of $n = 1000$: shuffling stores all $1000$, retrying draws about $14$ times at random, Floyd exactly $10$."),
     ("why-its-uniform", fs_uniform(), "All $3 \\times 4$ draws for $k = 2$ of $1..4$: each of the six $2$-subsets comes out exactly twice.", "Assume it holds for"),
     ("a-random-order-too", fs_order(), "The ordered variant: a repeated $t$ puts $j = 4$ right after it, a new one goes to the front."),
-],
-"cuckoo-hashing": [
-    ("intuition", ck_kick(), "Inserting $x$ where $a$ lives: $x$ takes the slot and $a$ moves to its other home in $T_2$."),
 ],
 "perfect-hashing": [
     ("the-goal", ph_goal(), "A minimal perfect hash: each of the $n$ keys gets its own number in $0..n-1$, no gaps and no collisions."),
@@ -312,9 +258,6 @@ CUES = {
 "lyndon-factorization": [
     ("duval", ly_duval(), "Duval on $mississippi$: $m \\cdot iss \\cdot iss \\cdot ipp \\cdot i$, non-increasing Lyndon words.", "On mississippi"),
     ("why-its-linear", ly_linear(), "Character comparisons against $n$: always under $4n$."),
-],
-"dancing-links": [
-    ("intuition", dlx_unlink(), "Unlinking $B$: $A$ and $C$ now point past it, but $B$ still remembers both, so putting it back is two writes."),
 ],
 "patience-sorting": [
     ("why-piles-count-the-lis", ps_lis(), "Four piles, and following the pointers back from $7$ gives $2, 3, 6, 7$, one card from each pile.", "So the longest increasing subsequence"),
@@ -335,10 +278,5 @@ CUES = {
 "link-cut-tree": [
     ("intuition", lc_paths(), "The tree split into vertical paths: the red one from the root to $8$, and two more; each is kept in its own splay tree."),
     ("access", lc_access(), "access$(v)$: splay $v$, cut off what is below it, then splice its path into the parent path, up to the root.", "Every operation starts with"),
-],
-"bloomier-filter": [
-    ("intuition", bl_cells(), "bob's value is $C[0] \\oplus C[4] \\oplus C[7] = 42$; a lookup never sees the key itself."),
-    ("construction", bl_construction(), "Peel $cy, di, ann, bob$ by their private cells $1, 2, 3, 0$, then assign in reverse order.", "The construction is the peeling process"),
-    ("updating-values", bl_update(), "The cells only record which of its three cells each key owns, $2$ bits; the values sit in a separate array and can change."),
 ],
 }

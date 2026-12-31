@@ -25,4 +25,9 @@ module.exports = (C, { R }) => {
     ok(proper(n, E, r.colour) && r.colours <= r.maxDegree + 1, 'large');
     return graphs + ' random graphs coloured properly with at most Delta + 1 colours (' + atDelta + ' with exactly Delta), where greedy needed more than Delta + 1 on ' + greedyWorse +
         '; Petersen takes 4; 300 vertices and ' + E.length + ' edges (Delta ' + r.maxDegree + ') in ' + ms + ' ms with ' + r.colours + ' colours';
+    {
+    // the post's four matches in a row, and five teams that all play each other
+    ok(C.greedyEdgeColouring(5, [[0, 1], [1, 2], [3, 4], [2, 3]]).colours === 3 && C.misraGries(5, [[0, 1], [1, 2], [3, 4], [2, 3]]).colours <= 3, 'four matches');
+    const all5 = []; for (let u = 0; u < 5; u++) for (let v = u + 1; v < 5; v++) all5.push([u, v]); ok(C.misraGries(5, all5).colours === 5, 'five teams');
+    }
 };

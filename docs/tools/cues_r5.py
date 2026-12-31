@@ -10,53 +10,7 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- Gomory-Hu (Gusfield)
-def gh_star():
-    pos0 = {"0": (110, 20)}
-    kids = ["1", "2", "3", "4", "5"]
-    out = []
-    for k, c in enumerate(kids):
-        x, y = 22 + k * 44, 84
-        out.append(edge(110, 20, x, y, r=11, color=Rd if c == "1" else "#999999", label="5" if c == "1" else None))
-        out.append(node(x, y, c, r=11, stroke=Rd if c == "1" else "black"))
-    out.append(node(110, 20, "0", r=11, stroke=B))
-    out.append(lab(212, 20, "parent 0", B, anchor="end"))
-    return pic(*out, h=102)
-
-
-# ---------------------------------------------------------------- Booth
-def booth_rot():
-    s = "baacaa"; ss = s + s
-    w = 16; x0 = rowx(12, w)
-    out = [boxes(x0, 8, list(ss), w=w, h=20, size=12, sub=[str(i) if i < 6 else None for i in range(12)])]
-    out.append(boxes(x0 + 1 * w, 46, list(ss[1:7]), w=w, h=20, size=12, hi={2: Rd}, fills={0: LB, 1: LB}))
-    out.append(boxes(x0 + 4 * w, 72, list(ss[4:10]), w=w, h=20, size=12, hi={2: B}, fills={0: LB, 1: LB}))
-    out.append(lab(x0 + 1 * w - 4, 61, "1", Rd, anchor="end")); out.append(lab(x0 + 4 * w - 4, 87, "4", B, anchor="end"))
-    out.append(lab(212, 108, "b < c: 4 wins", B, anchor="end"))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- eertree
-def eer_tree():
-    nodes = {"-1": (60, 16, "−1"), "0": (160, 16, "0"), "e": (30, 56, "e"), "r": (70, 56, "r"), "t": (110, 56, "t"),
-             "ee": (160, 56, "ee"), "rtr": (110, 92, "rtr"), "ertre": (96, 128, "ertre"), "eertree": (176, 128, "eertree")}
-    out = []
-    for a, b, c in (("-1", "e", "e"), ("-1", "r", "r"), ("-1", "t", "t"), ("0", "ee", "e"), ("t", "rtr", "r"), ("rtr", "ertre", "e")):
-        out.append(edge(*nodes[a][:2], *nodes[b][:2], r=11, color="#999999", label=c, lcol=Gy))
-    out.append(edge(*nodes["ertre"][:2], *nodes["eertree"][:2], r=11, r2=26, color=B, label="e", lcol=B))
-    out.append(edge(*nodes["eertree"][:2], *nodes["ee"][:2], r=11, color=Rd, dash=True, arrow=True))
-    for k, (x, y, t) in nodes.items():
-        if len(t) <= 2:
-            out.append(node(x, y, t, r=11, size=12, stroke=B if k == "eertree" else "black"))
-        else:
-            wd = len(t) * 7.4 + 8
-            col = B if k == "eertree" else "black"
-            out.append(R(x - wd / 2, y - 11, wd, 22, fill=LB if k == "eertree" else "white", stroke=col, sw=1.2, rx=11))
-            out.append(T(x, y + 4.5, t, size=12, mono=True, color=col if col != "black" else None))
-    out.append(lab(196, 92, "link", Rd))
-    return pic(*out, h=144)
-
-
 def eer_counts():
     w = 46; x0 = 40
     names = ["ee", "e", "r", "t", "rtr"]
@@ -68,32 +22,6 @@ def eer_counts():
     out.append(arc(x0 + 0.5 * w, x0 + 1.5 * w, 32, h=-18, color=Rd, arrow=True, up=True))
     out.append(lab(x0 + w, 50, "+1", Rd))
     return pic(*out, h=90)
-
-
-# ---------------------------------------------------------------- Freivalds
-def frei_vec():
-    w = 22
-    out = [lab(16, 12, Tex("$AB$"), anchor="start"), lab(110, 12, "C", anchor="middle")]
-    AB = [["2", "1"], ["4", "3"]]; Cm = [["2", "1"], ["4", "5"]]
-    for i in range(2):
-        out.append(boxes(10, 18 + i * w, AB[i], w=w, h=w, size=12))
-        out.append(boxes(88, 18 + i * w, Cm[i], w=w, h=w, size=12, hi={1: Rd} if i == 1 else {}))
-    out.append(lab(178, 12, "x", B))
-    out.append(boxes(167, 18, ["0"], w=w, h=w, size=12, hi={0: B})); out.append(boxes(167, 18 + w, ["1"], w=w, h=w, size=12, hi={0: B}))
-    out.append(lab(10, 90, Tex("$ABx = (1, 3)$"), anchor="start")); out.append(lab(212, 90, Tex("$Cx = (1, 5)$"), Rd, anchor="end"))
-    return pic(*out, h=98)
-
-
-def frei_half():
-    out = []
-    xs = [("0", "0"), ("1", "0"), ("0", "1"), ("1", "1")]
-    for k, (a, b) in enumerate(xs):
-        x0 = 14 + k * 52
-        caught = b == "1"
-        out.append(boxes(x0, 10, [a, b], w=20, h=20, size=12, hi={1: Rd if caught else Gy}))
-        out.append(lab(x0 + 20, 48, "caught" if caught else "missed", Rd if caught else Gy))
-    out.append(lab(110, 74, "2 of 4 caught", Rd))
-    return pic(*out, h=80)
 
 
 # ---------------------------------------------------------------- Pollard rho (n = 8383 = 83 * 101)
@@ -170,17 +98,6 @@ def p2_square():
 
 
 # ---------------------------------------------------------------- count sketch
-def cs_signs():
-    items = [("a", 5, +1), ("b", 3, -1), ("c", 2, +1), ("d", 4, -1)]
-    w = 32; x0 = 40; out = []
-    out.append(lab(x0 - 6, 23, "f", anchor="end")); out.append(boxes(x0, 8, [str(f) for _, f, _ in items], w=w, sub=[n for n, _, _ in items]))
-    out.append(lab(x0 - 6, 67, "s", anchor="end"))
-    out.append(boxes(x0, 52, ["+" if s > 0 else "−" for _, _, s in items], w=w, hi={i: (B if s > 0 else Rd) for i, (_, _, s) in enumerate(items)}))
-    Z = sum(f * s for _, f, s in items)
-    out.append(lab(110, 96, f"Z = 5−3+2−4 = {Z}"))
-    return pic(*out, h=102)
-
-
 def cs_square():
     out = [lab(110, 16, "s(a)·Z = f_a + noise")]
     terms = [("f_a", "5", B), ("−3·s_a s_b", "", Gy)]
@@ -290,21 +207,6 @@ def ac_trie(fail=(), out_links=(), h=160, hi=()):
     return o
 
 
-def ac_intuition():
-    o = ac_trie(fail=[("sh", "h", Rd), ("she", "he", Rd)], hi={"she"})
-    o.append(lab(200, 126, "she", Rd, anchor="start") if False else "")
-    o.append(lab(170, 140, "she", Rd)); o.append(lab(26, 172, "hers", B)); o.append(lab(74, 140, "his", B))
-    o.append(lab(13, 82, "he", B, anchor="end"))
-    return pic(*o, h=176)
-
-
-def ac_output():
-    w = 22; x0 = rowx(4, w)
-    out = [boxes(x0, 10, list("ushe"), w=w, hi={1: Rd, 2: Rd, 3: Rd})]
-    out.append(brace(x0 + w, x0 + 4 * w, 36, "she", Rd)); out.append(brace(x0 + 2 * w, x0 + 4 * w, 62, "he", B))
-    return pic(*out, h=86)
-
-
 # ---------------------------------------------------------------- Rabin-Karp
 def rk_roll():
     t = "31415"; w = 28; x0 = rowx(5, w)
@@ -340,23 +242,87 @@ def pt_note():
     return pic(*out, lab(100, 90, Plain("the has 50"), Gy), lab(188, 90, Plain("30"), B), h=98)
 
 
+# ---------------------------------------------------------------- Aho-Corasick
+def ac_jump():
+    # she ends with he: the last two letters stay
+    out = []
+    for i, c in enumerate("she"): out += [R(30 + i * 30, 10, 30, 30, fill=LB if i else "white", stroke=B if i else "#999999"), lab(45 + i * 30, 31, c, B if i else Gy, size=17)]
+    for i, c in enumerate("her"): out += [R(60 + i * 30, 66, 30, 30, fill=LB if i < 2 else "white", stroke=B if i < 2 else O), lab(75 + i * 30, 87, c, B if i < 2 else O, size=17)]
+    out += [L(75, 42, 75, 64, color=B, w=1.6, dash=True), L(105, 42, 105, 64, color=B, w=1.6, dash=True)]
+    return pic(*out, lab(150, 30, "no r here", Gy, anchor="start"), lab(166, 86, "goes on", O, anchor="start"), h=104)
+
+
+# ---------------------------------------------------------------- Booth's Least Rotation
+def booth_ring():
+    # the beads of BANANA in a ring, with the best beginning in blue
+    out = []
+    for i, c in enumerate("BANANA"):
+        a = -math.pi / 2 + i * math.pi / 3; x, y = 78 + 42 * math.cos(a), 62 + 42 * math.sin(a); on = i == 5
+        out += [C(x, y, 14, fill=LB if on else "white", stroke=B if on else "black", sw=2 if on else 1.2), lab(x, y + 5, c, B if on else "black", size=15)]
+    return pic(C(78, 62, 42, fill="none", stroke="#dddddd"), *out, lab(136, 44, Plain("begin here:"), B, anchor="start"), lab(136, 66, Plain("ABANAN"), "black", anchor="start", size=14), h=124)
+
+
+# ---------------------------------------------------------------- AMS and Count Sketch
+def cs_rope():
+    # five pull at a rope, three to the right and two to the left: only one is felt
+    out = [L(16, 46, 204, 46, color="#999999", w=2.4)]
+    for i, d in enumerate((1, -1, 1, 1, -1)):
+        x = 34 + i * 38; out.append(arrow(x - 13 * d, 26 if d > 0 else 66, x + 13 * d, 26 if d > 0 else 66, B if d > 0 else O, w=2.2))
+    return pic(*out, lab(110, 96, Plain("3 − 2 = 1"), "black", size=15), h=106)
+
+
+# ---------------------------------------------------------------- Eertrees
+def eer_wrap():
+    # t, then r on both sides, then e on both sides
+    out = []
+    for k, w in enumerate(("t", "rtr", "ertre")):
+        x0 = 110 - len(w) * 14; y = 8 + k * 36
+        for i, c in enumerate(w):
+            end = len(w) > 1 and i in (0, len(w) - 1); out += [R(x0 + i * 28, y, 28, 28, fill=LB if end else "white", stroke=B if end else "#999999"), lab(x0 + i * 28 + 14, y + 20, c, B if end else "black", size=16)]
+    return pic(*out, h=116)
+
+
+# ---------------------------------------------------------------- Freivalds' Algorithm
+def frei_coin():
+    # a coin for each shop: 1 and 3 take part, and the mistake in shop 3 shows
+    out = []
+    for i, (on, v) in enumerate(((True, "8"), (False, "11"), (True, "10"))):
+        x = 24 + i * 60
+        out += [R(x, 40, 46, 30, fill=LB if on else "white", stroke=B if on else "#999999", sw=1.8 if on else 1), lab(x + 23, 61, Plain(v), (O if i == 2 else B) if on else Gy, size=17), lab(x + 23, 28, Plain(f"shop {i + 1}"), B if on else Gy)]
+    return pic(*out, lab(107, 96, Plain("8 + 10 = 18"), "black", size=15), lab(107, 116, Plain("should be 17"), O, size=13), h=122)
+
+
+# ---------------------------------------------------------------- Gomory-Hu Trees
+def gh_way():
+    # from A to D in the tree: 5, 8, 7; the smallest decides
+    out = []; xs = (18, 78, 142, 202)
+    for i, (n, c) in enumerate((("5", B), ("8", Gy), ("7", Gy))):
+        out += [L(xs[i], 46, xs[i + 1], 46, color=c, w=4 if i == 0 else 2.4 if i == 2 else 5, dash=False), lab((xs[i] + xs[i + 1]) / 2, 34, n, c, size=16)]
+    out += [x for k, v in enumerate("ABCD") for x in (C(xs[k], 46, 12), lab(xs[k], 51, v, "black", size=14))]
+    return pic(*out, lab(48, 84, Plain("the smallest"), B), h=92)
+
+
 CUES = {
-"predictive-text": [
-    ("intuition", pt_note(), "“They” with $30$ goes past three notes that say “the” with $50$. Only on the last one does it write its own name."),
-],
 "gomory-hu": [
-    ("the-tree", "move:img/tree.svg", "n − 1 maximum flows build the tree; each edge weight is one cut."),
-    ("gusfield", gh_star(), "Gusfield starts with every vertex hanging off $0$; the first cut, between $1$ and $0$, weighs $5$ and moves the rest under $1$.", "Start with every vertex hanging"),
-],
-"booth-rotation": [
-    ("intuition", booth_rot(), "In $baacaa \\cdot baacaa$, shifts $1$ and $4$ share $aa$ and part at the third letter: $b < c$, so shift $4$ is the least rotation."),
-],
-"eertree": [
-    ("intuition", eer_tree(), "The eertree of $eertree$: $rtr$ grows from $t$, $ertre$ from $rtr$, $eertree$ from $ertre$; its suffix link goes to $ee$."),
+    ("intuition", gh_way(), "From A to D you pass $5$, $8$ and $7$. So $5$ cables have to break to separate them."),
 ],
 "freivalds": [
-    ("intuition", frei_vec(), "$C$ is wrong in one entry; the vector $x = (0, 1)$ gives $ABx = (1, 3)$ but $Cx = (1, 5)$, so the check fails in $O(n^2)$."),
-    ("why-one-half", frei_half(), "With one wrong entry in column $2$, whichever $x_1$ is drawn, exactly one choice of $x_2$ exposes it.", "Let $D = AB - C$"),
+    ("intuition", frei_coin(), "Bob’s row, and the coins chose shops $1$ and $3$. From the prices he would pay $17$ there, so something is wrong."),
+],
+"eertree": [
+    ("intuition", eer_wrap(), "Put the same letter on both sides, and a palindrome becomes a longer one. That is how all of them grow."),
+],
+"count-sketch": [
+    ("intuition", cs_rope(), "Five people pull, three to the right and two to the left. What you feel is the strength of a single one."),
+],
+"booth-rotation": [
+    ("intuition", booth_ring(), "Clockwise from the blue bead you read ABANAN. No other bead gives a word that comes earlier in the dictionary."),
+],
+"aho-corasick": [
+    ("intuition", ac_jump(), "After “she” no r can follow. But “she” ends with “he”, and from there it goes on to “her”."),
+],
+"predictive-text": [
+    ("intuition", pt_note(), "“They” with $30$ goes past three notes that say “the” with $50$. Only on the last one does it write its own name."),
 ],
 "pollard-rho": [
     ("intuition", pr_rho(), "$x \\mapsto x^2 + 1$ on $n = 8383 = 83 \\cdot 101$, shown modulo $83$: a tail of $4$, then a cycle of $5$, $x_9 \\equiv x_4$."),
@@ -366,15 +332,12 @@ CUES = {
     ("intuition", p2_bins(), "Twelve balls into twelve bins: one random bin piles some up; the emptier of two random bins keeps them level."),
     ("why-two-is-enough", p2_square(), "The share of bins with load $\\ge k$ squares at each step: $\\frac14, \\frac1{16}, \\frac1{256}, \\frac1{65536}$.", "A ball lands in a bin with at least"),
 ],
-"count-sketch": [
-    ("intuition", cs_signs(), "Counts $5, 3, 2, 4$ with signs $+, -, +, -$ share one counter $Z = 0$; $s(a) Z$ is $f_a$ plus noise from the others."),
-],
 "priority-sampling": [
     ("intuition", ps_threshold(), "Priorities $w / u$: keep the top $k = 2$, $a$ and $d$; the first one left out, $b$, sets $\\tau = 4$, and a kept item counts as $\\max(w, \\tau)$."),
 ],
 "floyd-rivest": [
-    ("intuition", fr_bracket(), "Two sample elements $u, v$ bracket the median; only the few points between them (blue) are kept for the final selection."),
-    ("the-classic-implementation", fr_compare(), "Comparisons per element to find the median of $10^6$ numbers: $1.65n$ against $2.67n$.", "On $10^6$ random numbers"),
+    ("intuition", fr_bracket(), "Two of those you asked lie just below and just above the middle. Only the few points between them, in blue, are looked at again."),
+    ("the-classic-implementation", fr_compare(), "Comparisons per number for the middle of a million. With a survey it is hardly more than the least that is possible.", "With plain numbers"),
 ],
 "ziggurat": [
     ("rejection-sampling", zig_reject(), "Uniform points in the box: those under $e^{-x^2/2}$ (blue) are kept, the rest thrown away."),
@@ -383,10 +346,6 @@ CUES = {
 "welzl": [
     ("intuition", welzl_why(), "Three points (red) pin the smallest circle; a new point inside it costs nothing."),
     ("why-random-order", "", ""),
-],
-"aho-corasick": [
-    ("intuition", ac_intuition(), "The trie of $he, she, his, hers$; after $sh$ fails, the link jumps to $h$, and from $she$ to $he$, the longest suffix in the trie."),
-    ("output-links", ac_output(), "After reading $ushe$ the walk is at $she$, and $he$ ended at the same position too.", "One state can end several patterns"),
 ],
 "rabin-karp": [
     ("intuition", rk_roll(), "Sliding from $314$ to $141$: drop the $3$, shift, add the $1$, a constant amount of work per step."),

@@ -24,5 +24,10 @@ module.exports = (C, { R }) => {
         let want = 0; for (let a = 0; a < n; a++) { const d = bfs(adj, a); for (let b = a + 1; b < n; b++) if (d[b] <= k) want++; }
         ok(C.pairsWithin(adj, k) === want, 'pairs within ' + k);
     }
+    {
+    // the post's seven villages, A to G
+    const seven = Array.from({ length: 7 }, () => []); for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6]]) { seven[a].push(b); seven[b].push(a); }
+    ok(C.pairsWithin(seven, 3) === 18 && C.pairsWithin(seven, 2) === 12 && C.centroidTree(seven).cparent[2] === -1, 'seven villages');
+    }
     return 'nearest marked vertex and pairs within distance k match BFS on 200 random trees (random, paths, caterpillars); centroid trees at most log2 n deep (deepest ' + deepest + ')';
 };

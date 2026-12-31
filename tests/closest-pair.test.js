@@ -17,5 +17,10 @@ module.exports = (C, { R }) => {
     ok(C.closestPair([[1, 1]]).pair === null, 'one point');
     const n = 200000, P = Array.from({ length: n }, () => [Math.random(), Math.random()]), st = { distances: 0 };
     C.closestPair(P, st);
+    {
+    // the post's eight ships
+    const ships = [[1, 7], [3, 2], [6, 6], [8, 2], [10, 4], [13, 8], [15, 3], [17, 6]], sp = C.closestSplit(ships);
+    ok(C.closestPair(ships).distance === Math.sqrt(8) && sp.left.distance.toFixed(1) === '4.5' && sp.right.distance.toFixed(1) === '3.6' && [...sp.strip].sort().join() === '2,3,4', 'eight ships ' + sp.strip);
+    }
     return '2e5 random points: ' + (st.distances / n).toFixed(1) + ' distance computations per point';
 };

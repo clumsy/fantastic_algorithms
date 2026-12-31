@@ -94,25 +94,6 @@ def lyndon_rotation():
     return pic(*out, h=6 + 3 * 24 + 2)
 
 
-# ---------------------------------------------------------------- dancing links
-def dlx_cover():
-    cols = "1234567"
-    rows_ = {"A": "1..4..7", "B": "1..4...", "C": "...45.7", "D": "..3.56.", "E": ".23..67", "F": ".2....7"}
-    w, h, x0, y0 = 22, 16, 40, 20
-    out = [T(x0 + j * w + w / 2, 14, c, size=12, color=Gy) for j, c in enumerate(cols)]
-    sol = {"B", "D", "F"}
-    for r, (name, pat) in enumerate(rows_.items()):
-        y = y0 + r * h
-        out.append(lab(x0 - 6, y + 12, name, Rd if name in sol else Gy, anchor="end"))
-        for j, ch in enumerate(pat):
-            on = ch != "."
-            out.append(R(x0 + j * w, y, w, h, fill=(LR if name in sol else LB) if on else "white", stroke="#cccccc", sw=0.6))
-            if on:
-                out.append(C(x0 + j * w + w / 2, y + h / 2, 3, fill=Rd if name in sol else B, stroke=Rd if name in sol else B))
-    out.append(lab(x0 + 7 * w + 4, y0 + 3 * h + 4, "BDF", Rd, anchor="start"))
-    return pic(*out, h=y0 + 6 * h + 4)
-
-
 # ---------------------------------------------------------------- MinHash
 def mh_perm():
     order = ["e", "b", "a", "d", "c", "f"]
@@ -238,7 +219,20 @@ def wr_best():
     return pic(*out, lab(X(0), 108, "0"), lab(X(1), 108, "1"), h=114)
 
 
+# ---------------------------------------------------------------- Dancing Links
+def dlx_ring():
+    # five in a ring; the one at the top has stepped out, and her two neighbours have joined hands
+    cx, cy, r = 110, 78, 38; a = [-math.pi / 2 + k * 2 * math.pi / 5 for k in range(5)]
+    q = [(cx + r * math.cos(t), cy + r * math.sin(t)) for t in a]; q[0] = (cx, 16)
+    out = [L(*q[i], *q[i + 1], color=Gy, w=2) for i in (1, 2, 3)] + [L(*q[4], *q[1], color=O, w=2.4), L(*q[0], *q[1], color=B, w=1.6, dash=True), L(*q[0], *q[4], color=B, w=1.6, dash=True)]
+    out += [C(x, y, 9, fill=LB if k == 0 else "white", stroke=B if k == 0 else "black", sw=1.6) for k, (x, y) in enumerate(q)]
+    return pic(*out, lab(128, 20, Plain("knows both"), B, anchor="start"), h=126)
+
+
 CUES = {
+"dancing-links": [
+    ("intuition", dlx_ring(), "One has stepped out, and her neighbours have joined hands. She still knows both, so she can step back in at once."),
+],
 "weighted-reservoir": [
     ("intuition", wr_best(), "With four tickets there are four tries, and the best of them usually lies further to the right."),
 ],
@@ -256,9 +250,6 @@ CUES = {
 "lyndon-factorization": [
     ("intuition", lyndon_split(), "$banana = b \\cdot an \\cdot an \\cdot a$: Lyndon words that never increase, the only such split."),
     ("least-rotation", lyndon_rotation(), "The rotations of $cabab$ in order: the least, $ababc$, starts at $i = 1$.", "The smallest rotation of"),
-],
-"dancing-links": [
-    ("algorithm-x", dlx_cover(), "Knuth's example: rows $B, D, F$ cover each of the $7$ columns exactly once."),
 ],
 "minhash": [
     ("intuition", mh_perm(), "One shuffle $\\pi$: the first member of $A = \\{a, b, c\\}$ is $b$, and of $B$ it is $e$; they agree with chance $J = 2/5$."),

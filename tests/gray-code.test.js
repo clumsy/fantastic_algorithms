@@ -23,5 +23,9 @@ module.exports = (C, { R }) => {
     const v = Array.from({ length: 12 }, () => R(100) - 30), masks = new Set();
     C.subsetsByGray(v, (m, s) => { masks.add(m); ok(s === v.reduce((a, x, i) => a + (m & (1 << i) ? x : 0), 0), 'running sum'); });
     ok(masks.size === 4096, 'all subsets');
+    {
+    // the post's three lamps and three discs
+    ok([0, 1, 2, 3, 4, 5, 6, 7].map(i => C.gray(i).toString(2).padStart(3, '0')).join() === '000,001,011,010,110,111,101,100' && C.hanoi(3).moves.map(m => m[0] + 1).join('') === '1213121', 'three lamps');
+    }
     return 'codes up to 16 bits are cyclic, change one bit per step and invert; the Gray-code Hanoi solves 1 to 12 discs in 2^n - 1 legal moves; 4096 subsets with running sums';
 };

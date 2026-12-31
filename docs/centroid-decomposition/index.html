@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Centroid Decomposition</title>
     <!-- preview -->
-    <meta name="description" content="Divide and conquer on trees: remove a vertex that leaves pieces of at most half the size, recurse, and every path passes through one of O(log n) centroids."/>
+    <meta name="description" content="In the mountains there is only one way between any two villages. How many pairs are at most three hours apart? Cut the map at a village that leaves no more than half on any side, count the ways…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/centroid-decomposition/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Centroid Decomposition"/>
-    <meta property="og:description" content="Divide and conquer on trees: remove a vertex that leaves pieces of at most half the size, recurse, and every path passes through one of O(log n) centroids."/>
+    <meta property="og:description" content="In the mountains there is only one way between any two villages. How many pairs are at most three hours apart? Cut the map at a village that leaves no more than half on any side, count the ways…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/centroid-decomposition/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,80 +37,84 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>In a region where every two towns are joined by exactly one route, how
-many pairs of towns lie within an hour of each other? With a hundred
-thousand towns there are five billion pairs. The way out is to cut the map
-at a well-chosen town, count the pairs whose route passes through it, and
-do the same with the pieces.</p>
-<p>This is centroid decomposition, a divide and conquer
-scheme for trees. It answers questions about <em>all</em> paths of a
-tree, such as how many pairs of vertices lie within distance $k$, and
-supports online queries like "how far is the nearest marked vertex from
-$v$?" in $O(\log n)$ per update and query. Splitting a tree in the middle
-the way merge sort splits an array is not obvious, since a tree has no
-middle element; the centroid plays that part. Removing it leaves pieces
-of at most half the size, so the recursion is $O(\log n)$ deep. Path
-counting in contests, distance queries on tree-shaped networks and some
-phylogenetics computations use it. Jordan proved in 1869 that every
-tree has a centroid. I like it because a tree, however lopsided, always
-has a vertex that cuts it fairly.</p>
+<p>In the mountains there is exactly one way from each village to any other. How many pairs of villages are at most three hours apart? For seven villages you count them on your fingers. For a hundred thousand there are five thousand million pairs, and nobody wants to look at each one.</p>
+<p>It helps to cut the map at a good place. If you stand in the middle village, every way either goes through it, or it stays on one side. The first kind you can count quickly. For the second kind you do the same again on each side.</p>
+<p>But where is the middle? If you cut badly, almost everything stays on one side, and you have gained nothing.</p>
+<p>The good news is that there is always a fair village. If you take it away, no part has more than half of the rest.</p>
+<p>I like it because even the most crooked map can be cut fairly.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Every tree has a vertex whose removal leaves pieces no bigger than half of it. Cut there, then cut each piece the same way, and after a handful of rounds nothing is left. Any path between two vertices crosses the first cut that separated them, so instead of looking at every path, you only look at paths through each cut point, and each vertex belongs to just a few of those rounds.</p>
+<p data-cue="0">On a map with only one way between any two villages there is always a fair village. Take it away, and no part has more than half of the villages. Count the ways that go through it, which is easy, because you only add up two distances. Then do the same in each part. After a few rounds everything is cut up, and every way has been counted exactly once.</p>
 
-<h3 id="the-centroid">The Centroid</h3>
-<p>A <em>centroid</em> of a tree with $n$ vertices is a vertex whose
-removal leaves no piece with more than $n/2$ vertices. One always exists,
-and finding one takes a single pass: compute subtree sizes from any root,
-then start at the root and step to a child whose subtree has more than
-$n/2$ vertices as long as there is one. Each step makes the part above
-smaller than $n/2$, so the walk stops at a vertex where every piece,
-below or above, is at most $n/2$.</p>
-<p>On a path of seven vertices, start at one end. The next subtree has $6$
-vertices, more than $3.5$, so step. Then $5$, step, then $4$, step. The
-next has only $3$, so stop: you are on the fourth vertex, the middle one.
-In a star the walk stops at the hub.</p>
-<p>The decomposition removes the centroid, decomposes each remaining
-piece recursively, and makes the centroids of the pieces children of the
-first one. The result is the <em>centroid tree</em>. Pieces at least halve
-at every level, so its depth is at most $\log_2 n$, and since every vertex
-is in one piece per level, the whole construction costs $O(n \log n)$.</p>
-<img src="img/decomposition.svg" alt="left: a 19-vertex tree with each vertex shaded by the level at which it becomes a centroid, the first centroid 6 ringed in red; right: the centroid tree rooted at 6, three levels deep" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="the-centroid">Seven Villages</h3>
+<p>Here is a small map. From one village to the next takes an hour:</p>
+<img src="img/decomposition.svg" alt="seven villages with C in the middle; three arms go out from it, B and A, D and E, F and G; below each village stands how many hours it is from C, 1 for B, D and F and 2 for A, E and G"/>
+<p>Take C away, and three parts are left with two villages each. None has more than half. So C is a fair village.</p>
+<p>How do you find it on a large map? Start anywhere. Look at each neighbour. If more than half of all villages lie on its side, go there. Then ask again. As soon as no side has more than half, stop. If you start in A, there are six villages on the side of B, so go to B. From there five are on the side of C, so go to C. There each side has only two.</p>
 
-<h3 id="paths-through-centroids">Paths Through Centroids</h3>
-<p data-cue="1">The key property: for any two vertices $u$ and $v$, the path between
-them passes through their lowest common ancestor in the centroid tree.
-That centroid was the first one removed that separated them (before it,
-they were in the same piece; after it, in different pieces, or one of
-them is the centroid itself). So the tree distance is
-$d(u, v) = d(u, c) + d(c, v)$ for that centroid $c$, and $u$ has only
-$O(\log n)$ centroid ancestors to try.</p>
-<p><b>Nearest marked vertex.</b> Store at every centroid $c$ the distance
-to its closest marked vertex in its piece. Marking $v$ updates the
-$O(\log n)$ centroids above it with $d(v, c)$; a query at $v$ returns the
-minimum of $\text{best}[c] + d(v, c)$ over the same ancestors. Precomputing
-each vertex's distances to its centroid ancestors, $O(n \log n)$ numbers
-in total, makes both operations $O(\log n)$.</p>
-<p><b>Pairs within distance $k$.</b> Each pair is counted at the centroid
-where its path passes through. In the piece of centroid $c$, count the
-pairs with $d(u, c) + d(v, c) \le k$ by sorting the distances and sweeping
-with two pointers, then subtract the pairs that lie on the same branch
-below $c$: their paths do not pass through $c$, and they are counted
-again at a deeper centroid. That is $O(n \log^2 n)$ overall, whatever $k$
-is; on a $16{,}000$-vertex deep tree with $k = 800$ it took $99$ ms in
-Node, against $527$ ms for a breadth-first search from every vertex.</p>
+<h3 id="paths-through-centroids">Count the Pairs</h3>
+<p>Now we want all pairs that are at most three hours apart. For ways through C you only need the hours from C. Add them up for both villages:</p>
+<table class="steps words">
+<thead><tr><th>pairs</th><th>hours together</th><th>how many</th></tr></thead>
+<tbody>
+<tr><td>C with one of the others</td><td>1 or 2</td><td>6</td></tr>
+<tr><td>two villages with 1</td><td>1 + 1 = 2</td><td>3</td></tr>
+<tr><td>one with 1, one with 2</td><td>1 + 2 = 3</td><td>9</td></tr>
+<tr><td>two villages with 2</td><td>2 + 2 = 4</td><td>too far</td></tr>
+</tbody>
+</table>
+<p>That makes $18$. But there is a mistake in it. A and B are among them, with $2 + 1$ hours. The way from A to B doesn't go through C at all, it is just one hour. It is the same with D and E and with F and G. <b>Pairs on the same side don't belong here, so take off three.</b></p>
+<p>That leaves $15$. Then take C away and do the same with each of the three parts. In each there is one pair. Together that makes $15 + 3 = 18$.</p>
+<p>You find a pair just once. It counts at the first cut that lies on its way.</p>
+
+<h3 id="how-much-it-saves">How Much Does It Save?</h3>
+<p>After each round the parts are at most half as large. A hundred thousand villages are cut up after $17$ rounds. In each round every village has its turn once, and a bit of sorting comes on top.</p>
+<p>I tried it with $16{,}000$ villages and a distance of $800$ hours. Cutting took $99$ thousandths of a second. Setting out from each village took $527$. With more villages the difference grows.</p>
+
+<h3 id="nearest">Where Is the Nearest Petrol Station?</h3>
+<p>You can use the same cuts for other questions. Petrol stations open one after the other, and people ask, how far is the nearest from here?</p>
+<p>Each village belongs to just a few cuts, $17$ at most. In each of these middle villages hangs a note that says how far the nearest station is from there. If a new one opens, you correct the notes at its own few middle villages. If somebody asks, you look at theirs, and add how far it is to get there. The smallest number is the answer.</p>
+<p>You can try that in the demo.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you ask, and how often:</p>
+<ul>
+<li><b>Something about all pairs, or the nearest of many places.</b> Take this.</li>
+<li><b>How far is it from this village to that one?</b> Then it is enough to know <a href="../lowest-common-ancestor/index.html">where both ways meet</a>.</li>
+<li><b>Something changes along a whole way,</b> such as the toll. Then cut the map into <a href="../heavy-light/index.html">long straight pieces</a>.</li>
+<li><b>From one village to all others.</b> Then just <a href="../bfs-dfs/index.html">set out</a>. Once is quick.</li>
+<li><b>There are several ways between two villages.</b> Then this doesn't work, because no single village cuts the map in two.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Take off the pairs on the same side.</b> That is the mistake that nearly everybody makes the first time.</p>
+<p><b>Count again after each cut.</b> How many villages lie on which side is different afterwards. If you use the old numbers, you no longer cut fairly.</p>
+<p><b>Don't cut just anywhere.</b> If all villages lie in one long row and you always cut at the end, you need a hundred thousand rounds and not $17$.</p>
+<p><b>A closed petrol station.</b> The notes only know the nearest one. If that one closes, you need to know who is second. Then keep a list at each middle village.</p>
+<p>Camille Jordan proved in 1869 that there is always a fair village. In books it is called a centroid.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">decompose</span>(piece, parent_centroid) {
-  sizes <span class="tk-op">&lt;-</span> subtree sizes <span class="tk-kw">in</span> the piece
-  c <span class="tk-op">&lt;-</span> start anywhere; <span class="tk-kw">while</span> a neighbour's side has more than |piece| / <span class="tk-num">2</span> vertices: step into it
-  centroid_parent[c] <span class="tk-op">&lt;-</span> parent_centroid
-  record <span class="tk-fn">d</span>(v, c) <span class="tk-kw">for</span> every v <span class="tk-kw">in</span> the piece
-  remove c; <span class="tk-kw">for</span> <span class="tk-kw">each</span> remaining piece P adjacent to c: <span class="tk-fn">decompose</span>(P, c)
+<pre><code><span class="tk-fn">cut_up</span>(part) {
+  c <span class="tk-op">&lt;-</span> any village of the part
+  <span class="tk-kw">while</span> some neighbour's side has more than half
+    c <span class="tk-op">&lt;-</span> that neighbour
+  count the pairs whose way goes through c {
+    add all pairs with <span class="tk-fn">hours</span>(u, c) + <span class="tk-fn">hours</span>(v, c) <span class="tk-op">&lt;=</span> k
+    take off those with u <span class="tk-kw">and</span> v on the same side
+  }
+  take c away
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> piece that is left: <span class="tk-fn">cut_up</span>(piece)
 }
 
-<span class="tk-fn">mark</span>(v):  <span class="tk-kw">for</span> c <span class="tk-kw">in</span> centroid ancestors of v (v included): best[c] <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(best[c], <span class="tk-fn">d</span>(v, c))
-<span class="tk-fn">query</span>(v): <span class="tk-kw">return</span> min over the same c of best[c] + <span class="tk-fn">d</span>(v, c)
+<span class="tk-fn">open_station</span>(v) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> middle village c that v belongs to
+    note[c] <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(note[c], <span class="tk-fn">hours</span>(v, c))
+}
+
+<span class="tk-fn">nearest_station</span>(v) {
+  <span class="tk-kw">return</span> the smallest note[c] + <span class="tk-fn">hours</span>(v, c)
+    of all middle villages c that v belongs to
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -120,14 +124,7 @@ Node, against $527$ ms for a breadth-first search from every vertex.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click vertices to mark them (red). Every vertex shows its distance to
-the nearest marked vertex, each answered by a query over its centroid
-ancestors. The last vertex clicked has its centroid ancestors ringed in
-blue: those are the only places the query looks. The growth chart counts
-the pairs within distance $k = n / 20$ on deep random trees, with the
-decomposition and with a breadth-first search from every vertex cut off
-at depth $k$. (For a small fixed $k$ on a bushy tree the cut-off searches
-are just as fast, since each one stops after a few vertices.)</p>
+<p>Click on a village, and a petrol station opens there. In each circle stands how far it is to the nearest one. Blue rings show the few places where the village you clicked last looks for its answer. Open a second station far away. What changes?</p>
 
 <script>
 
@@ -219,34 +216,34 @@ function cdNew() {
 function cdDraw() {
     const n = cdAdj.length, T = cdN.T, maxD = Math.max(...cdDepth), X = v => 20 + cdX[v] * 440, Y = v => 18 + cdDepth[v] * (250 / Math.max(1, maxD));
     const anc = new Set(); for (let c = cdLast; c >= 0; c = T.cparent[c]) anc.add(c);
-    let svg = '<svg viewBox="0 0 480 290" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the tree; click to mark vertices">';
+    let svg = '<svg viewBox="0 0 480 290" width="480" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the villages; click on one to open a petrol station">';
     for (let v = 0; v < n; v++) for (const w of cdAdj[v]) if (w > v) svg += '<line x1="' + X(v) + '" y1="' + Y(v) + '" x2="' + X(w) + '" y2="' + Y(w) + '" stroke="#999999"/>';
     for (let v = 0; v < n; v++) {
         if (anc.has(v)) svg += '<circle cx="' + X(v) + '" cy="' + Y(v) + '" r="13" fill="none" stroke="blue" stroke-width="2" pointer-events="none"/>';
         const d = cdMarked.length ? cdN.query(v) : '';
-        svg += '<circle data-v="' + v + '" cx="' + X(v) + '" cy="' + Y(v) + '" r="9" fill="' + (cdMarked.includes(v) ? 'red' : 'white') + '" stroke="black" style="cursor: pointer;"/>';
+        svg += '<circle data-v="' + v + '" cx="' + X(v) + '" cy="' + Y(v) + '" r="9" fill="' + (cdMarked.includes(v) ? 'darkorange' : 'white') + '" stroke="black" style="cursor: pointer;"/>';
         svg += '<text x="' + X(v) + '" y="' + (Y(v) + 4) + '" text-anchor="middle" font-size="10" pointer-events="none"' + (cdMarked.includes(v) ? ' fill="white"' : '') + '>' + d + '</text>';
     }
     document.getElementById('cdfig').innerHTML = svg + '</svg>';
     const levels = Math.max(...T.level) + 1;
     document.getElementById('cdnote').textContent = cdMarked.length
-        ? cdMarked.length + ' marked. Vertex ' + cdLast + ' has ' + anc.size + ' centroid ancestors (blue); the centroid tree has ' + levels + ' levels for ' + n + ' vertices.'
-        : 'Click a vertex to mark it. The centroid tree of these ' + n + ' vertices has ' + levels + ' levels.';
+        ? cdMarked.length + (cdMarked.length === 1 ? ' station is' : ' stations are') + ' open. The village you clicked last looks at ' + anc.size + ' note' + (anc.size === 1 ? '' : 's') + ', in the blue rings. The ' + n + ' villages were cut up in ' + levels + ' rounds.'
+        : 'Click on a village. The ' + n + ' villages were cut up in ' + levels + ' rounds.';
 }
 function cdClick(ev) { const t = ev.target; if (!t.dataset || t.dataset.v === undefined) return; const v = +t.dataset.v; if (!cdMarked.includes(v)) { cdMarked.push(v); cdN.mark(v); } cdLast = v; cdDraw(); }
 function cdInit() { document.getElementById('cdfig').addEventListener('click', cdClick); cdNew(); [3, 20].forEach(v => { cdMarked.push(v); cdN.mark(v); cdLast = v; }); cdDraw(); }
 function cdGrowth() {
     growthChart(document.getElementById('cdgrowth'), { sizes: [1000, 4000, 16000],
         make: n => { const adj = Array.from({ length: n }, () => []); for (let v = 1; v < n; v++) { const p = Math.max(0, v - 1 - Math.floor(Math.random() * 3)); adj[p].push(v); adj[v].push(p); } return adj; },
-        methods: [{ name: 'centroid decomposition', run: adj => pairsWithin(adj, Math.floor(adj.length / 20)), order: n => n * Math.log2(n) ** 2 },
-                  { name: 'BFS from every vertex', run: adj => { const n = adj.length, k = Math.floor(n / 20), d = new Int32Array(n); let c = 0; for (let s = 0; s < n; s++) { d.fill(-1); d[s] = 0; const q = [s]; for (let i = 0; i < q.length; i++) { const x = q[i]; if (d[x] >= k) continue; for (const w of adj[x]) if (d[w] < 0) { d[w] = d[x] + 1; q.push(w); if (w > s) c++; } } } return c; }, order: n => n * n }],
+        methods: [{ name: 'cutting', run: adj => pairsWithin(adj, Math.floor(adj.length / 20)), order: n => n * Math.log2(n) ** 2 },
+                  { name: 'setting out from each', run: adj => { const n = adj.length, k = Math.floor(n / 20), d = new Int32Array(n); let c = 0; for (let s = 0; s < n; s++) { d.fill(-1); d[s] = 0; const q = [s]; for (let i = 0; i < q.length; i++) { const x = q[i]; if (d[x] >= k) continue; for (const w of adj[x]) if (d[w] < 0) { d[w] = d[x] + 1; q.push(w); if (w > s) c++; } } } return c; }, order: n => n * n }],
         same: (a, b) => a === b });
 }
 
 </script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <button onClick="cdNew()">New tree</button>
+  <button onClick="cdNew()">Another map</button>
   <div id="cdfig"></div>
   <p id="cdnote"></p>
   <div id="cdgrowth"></div>
@@ -265,26 +262,24 @@ cdInit(); cdGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Cut where no piece is larger than half, count what goes through the cut, and repeat.</p>
-<details class="recall"><summary>Every path is counted exactly once. At which cut?</summary>
-<p>At the first one that lies on it. Before that cut the two ends were in the same piece, and afterwards they are not.</p></details>
-<details class="recall"><summary>Why must pairs on the same branch be subtracted?</summary>
-<p>Their distances to the centroid add up to at most $k$ as well, but the way between them doesn't pass through it. They are counted later, in their own piece.</p></details>
-<details class="recall"><summary>Why not always cut at the root of the piece?</summary>
-<p>In a tree that is one long path, each cut would take off a single vertex, and there would be $n$ rounds instead of about $\log_2 n$.</p></details>
+<p class="remember">Cut where no side has more than half, count what goes through, and do it again on each side.</p>
+<details class="recall"><summary>Every pair is counted exactly once. At which cut?</summary>
+<p>At the first cut that lies on its way. Before that both villages were in the same part, and afterwards they aren’t.</p></details>
+<details class="recall"><summary>A is two hours from C and B one hour. Why must this pair be taken off?</summary>
+<p>Both lie on the same side, and the way between them doesn’t go through C. It is only one hour, and the pair is found later in its own part.</p></details>
+<details class="recall"><summary>Why don’t you simply cut at any village?</summary>
+<p>If all villages lie in one row, you might take off only one each time. A fair cut halves the parts, so a hundred thousand villages need only $17$ rounds.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1515/crll.1869.70.185">Sur les assemblages de lignes</a> - Jordan (1869), centroids of trees.</li>
-<li class="related"><a href="../heavy-light/index.html">Heavy-Light Decomposition</a> - path queries with chains instead of centroids.</li>
 <li class="related"><a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a> - divide and conquer on an array of DP values instead of a tree.</li>
 <li class="related"><a href="../closest-pair/index.html">Closest Pair of Points</a> - divide and conquer in the plane.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="100.2" y1="51.1" x2="59.8" y2="30.9" stroke="#999999" stroke-width="1.2"/><line x1="100.2" y1="60.9" x2="59.8" y2="81.1" stroke="#999999" stroke-width="1.2"/><line x1="119.8" y1="51.1" x2="160.2" y2="30.9" stroke="#999999" stroke-width="1.2"/><line x1="119.8" y1="60.9" x2="160.2" y2="81.1" stroke="#999999" stroke-width="1.2"/><line x1="39.0" y1="26.0" x2="27.0" y2="26.0" stroke="#999999" stroke-width="1.2"/><line x1="181.0" y1="86.0" x2="193.0" y2="86.0" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="56.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(106.90,60.70) scale(0.013)" fill="red" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134z"/><circle cx="50.0" cy="26.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(46.22,30.70) scale(0.013)" fill="blue" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><circle cx="50.0" cy="86.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(46.93,90.70) scale(0.013)" fill="black" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><circle cx="170.0" cy="26.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(166.28,30.70) scale(0.013)" fill="black" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239z"/><circle cx="170.0" cy="86.0" r="11.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(166.67,90.70) scale(0.013)" fill="darkgreen" d="M43-185q0-63 21-114t54-86t73-57t77-34t70-10h3q50 0 86 24t36 71q0 99-122 130q-54 15-147 16q-41 0-42 2q0 2-7 38t-7 64q0 52 23 82t69 30t102-21t101-72q10-11 14-11q4 0 14 10t11 15t-10 18t-33 29t-51 35t-69 27t-83 11q-87 0-135-58t-48-139zm367-203q-6-58-74-58q-37 0-68 16t-49 37t-32 45t-18 40t-5 21q0 1 22 1q124 0 174-26t50-76z"/><circle cx="16.0" cy="26.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(12.07,30.70) scale(0.013)" fill="blue" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5z"/><circle cx="204.0" cy="86.0" r="11.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(200.59,90.70) scale(0.013)" fill="darkgreen" d="M342-47q-16 14-48 31t-67 16q-70 0-111-50t-43-126q0-116 84-212t188-98q52 0 96 53l3-5q3-3 6-6t10-9t14-8t18-3q15 0 25 10t11 21q0 16-63 266t-66 255q-19 59-84 98t-149 40q-155 0-155-75q0-29 20-51t50-22q17 0 31 10t16 34q0 11-3 21t-7 15t-9 11t-8 9l-2 2h1q11 4 66 4q42 0 66-14q25-12 47-36t31-52q7-20 18-68q14-52 14-61zm80-314l-4-12q-3-12-5-16t-7-16t-11-15t-14-12t-20-10t-24-4q-49 0-94 59q-33 43-55 131t-22 127q0 87 68 87q62 0 121-77l9-11l58-231z"/><path transform="translate(72.73,112.00) scale(0.012)" fill="red" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM689 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1161 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1736 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2315 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2854 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4141-700q9 0 16 7t6 17t-7 15q-1 1-297 142l-293 138l273 130q317 150 321 155q3 7 3 12q0 20-19 22h-7l-317-149q-319-151-321-153q-8-6-8-19q1-12 15-19q8-4 314-148t312-147q4-3 9-3zm-649 830q0-11 17-22h637q17 6 17 22q0 13-16 22h-639q-16-8-16-22zM4622-504q1-2 19-120l17-117q0-3 22-3h22v5q0 11 17 18t57 10t186 3h133v42l-75 103q-10 13-33 44t-30 40t-23 36t-22 39t-15 41t-14 51t-9 59t-7 75t-3 90q0 15 0 31t-1 26v10q-5 19-21 32t-38 13q-12 0-23-3t-23-21t-12-44q0-174 107-361q22-35 92-133l51-69h-102q-192 0-202 6q-6 4-12 27t-11 47l-3 23v3h-44v-3zM5577-825q10 0 16 7t7 15q0 5-191 530t-196 537q-8 11-19 11q-8 0-14-5t-7-16q0-11 191-537t195-531q4-11 18-11zM5781-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-64 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t30-38t26-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20z"/></svg><figcaption>Removing the centroid $c$ of these $7$ vertices leaves pieces of $2, 1, 1, 2$, each at most half.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="paths-through-centroids"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="100.2" y1="51.1" x2="59.8" y2="30.9" stroke="#999999" stroke-width="1.2"/><line x1="100.2" y1="60.9" x2="59.8" y2="81.1" stroke="#999999" stroke-width="1.2"/><line x1="119.8" y1="51.1" x2="160.2" y2="30.9" stroke="#999999" stroke-width="1.2"/><line x1="119.8" y1="60.9" x2="160.2" y2="81.1" stroke="#999999" stroke-width="1.2"/><line x1="39.0" y1="26.0" x2="27.0" y2="26.0" stroke="#999999" stroke-width="1.2"/><line x1="181.0" y1="86.0" x2="193.0" y2="86.0" stroke="#999999" stroke-width="1.2"/><circle cx="110.0" cy="56.0" r="11.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(106.90,60.70) scale(0.013)" fill="red" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134z"/><circle cx="50.0" cy="26.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(46.22,30.70) scale(0.013)" fill="blue" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122z"/><circle cx="50.0" cy="86.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(46.93,90.70) scale(0.013)" fill="black" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117z"/><circle cx="170.0" cy="26.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(166.28,30.70) scale(0.013)" fill="black" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239z"/><circle cx="170.0" cy="86.0" r="11.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(166.67,90.70) scale(0.013)" fill="darkgreen" d="M43-185q0-63 21-114t54-86t73-57t77-34t70-10h3q50 0 86 24t36 71q0 99-122 130q-54 15-147 16q-41 0-42 2q0 2-7 38t-7 64q0 52 23 82t69 30t102-21t101-72q10-11 14-11q4 0 14 10t11 15t-10 18t-33 29t-51 35t-69 27t-83 11q-87 0-135-58t-48-139zm367-203q-6-58-74-58q-37 0-68 16t-49 37t-32 45t-18 40t-5 21q0 1 22 1q124 0 174-26t50-76z"/><circle cx="16.0" cy="26.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(12.07,30.70) scale(0.013)" fill="blue" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5z"/><circle cx="204.0" cy="86.0" r="11.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(200.59,90.70) scale(0.013)" fill="darkgreen" d="M342-47q-16 14-48 31t-67 16q-70 0-111-50t-43-126q0-116 84-212t188-98q52 0 96 53l3-5q3-3 6-6t10-9t14-8t18-3q15 0 25 10t11 21q0 16-63 266t-66 255q-19 59-84 98t-149 40q-155 0-155-75q0-29 20-51t50-22q17 0 31 10t16 34q0 11-3 21t-7 15t-9 11t-8 9l-2 2h1q11 4 66 4q42 0 66-14q25-12 47-36t31-52q7-20 18-68q14-52 14-61zm80-314l-4-12q-3-12-5-16t-7-16t-11-15t-14-12t-20-10t-24-4q-49 0-94 59q-33 43-55 131t-22 127q0 87 68 87q62 0 121-77l9-11l58-231z"/><path transform="translate(72.73,112.00) scale(0.012)" fill="red" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM689 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1161 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1736 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM2315 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2854 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4141-700q9 0 16 7t6 17t-7 15q-1 1-297 142l-293 138l273 130q317 150 321 155q3 7 3 12q0 20-19 22h-7l-317-149q-319-151-321-153q-8-6-8-19q1-12 15-19q8-4 314-148t312-147q4-3 9-3zm-649 830q0-11 17-22h637q17 6 17 22q0 13-16 22h-639q-16-8-16-22zM4622-504q1-2 19-120l17-117q0-3 22-3h22v5q0 11 17 18t57 10t186 3h133v42l-75 103q-10 13-33 44t-30 40t-23 36t-22 39t-15 41t-14 51t-9 59t-7 75t-3 90q0 15 0 31t-1 26v10q-5 19-21 32t-38 13q-12 0-23-3t-23-21t-12-44q0-174 107-361q22-35 92-133l51-69h-102q-192 0-202 6q-6 4-12 27t-11 47l-3 23v3h-44v-3zM5577-825q10 0 16 7t7 15q0 5-191 530t-196 537q-8 11-19 11q-8 0-14-5t-7-16q0-11 191-537t195-531q4-11 18-11zM5781-472q-29 0-47-20t-18-48q0-78 59-135t145-58q100 0 167 62t68 159q0 48-22 91t-53 75t-88 81q-39 34-110 101l-64 62l83 1q173 0 184-6q8-2 26-98v-3h44v3q-1 4-14 100t-17 102v3h-408v-21v-13q0-8 7-17t33-38q32-35 55-62q10-11 37-40t38-41t32-36t30-38t26-33t23-35t16-32t15-35t7-33t4-36q0-70-38-120t-106-51q-37 0-64 19t-39 36t-11 21q0 1 6 1q20 0 40 16t21 50q0 28-17 46t-50 20z"/></svg><figcaption>A path from the blue piece to the green one has to pass through $c$; other paths stay inside one piece.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="54.0" y1="30.0" x2="82.0" y2="30.0" stroke="gray" stroke-width="1.6"/><line x1="82.0" y1="30.0" x2="110.0" y2="30.0" stroke="gray" stroke-width="1.6"/><line x1="110.0" y1="30.0" x2="138.0" y2="30.0" stroke="gray" stroke-width="1.6"/><line x1="138.0" y1="30.0" x2="166.0" y2="30.0" stroke="gray" stroke-width="1.6"/><line x1="166.0" y1="30.0" x2="194.0" y2="30.0" stroke="gray" stroke-width="1.6"/><circle cx="26.0" cy="30.0" r="8.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="54.0" cy="30.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="82.0" cy="30.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="30.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="138.0" cy="30.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="166.0" cy="30.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="194.0" cy="30.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="26.0" y1="84.0" x2="54.0" y2="84.0" stroke="gray" stroke-width="1.6"/><line x1="54.0" y1="84.0" x2="82.0" y2="84.0" stroke="gray" stroke-width="1.6"/><line x1="138.0" y1="84.0" x2="166.0" y2="84.0" stroke="gray" stroke-width="1.6"/><line x1="166.0" y1="84.0" x2="194.0" y2="84.0" stroke="gray" stroke-width="1.6"/><circle cx="26.0" cy="84.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="54.0" cy="84.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="82.0" cy="84.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="110.0" cy="84.0" r="8.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><circle cx="138.0" cy="84.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="166.0" cy="84.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="194.0" cy="84.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(98.96,56.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22zM1131 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1540 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2129 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2851-728l0 728l-88 0l0-728zM3235 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3842-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM4139-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(49.67,112.00) scale(0.014)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(161.67,112.00) scale(0.014)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>Cut off the end, and six villages are left on one side. Cut in the middle, and each side has three.</figcaption></figure>
 </aside>
 </article>
       </div>

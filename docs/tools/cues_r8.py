@@ -87,25 +87,6 @@ def morris_twice():
     return pic(*out, h=142)
 
 
-# ---------------------------------------------------------------- A*
-def astar_grid():
-    n = 9; s = 20; x0, y0 = 20, 6
-    S, Gl = (1, 4), (7, 1)
-    out = []
-    for i in range(5):
-        for j in range(n):
-            g = abs(i - S[1]) + abs(j - S[0]); h = abs(i - Gl[1]) + abs(j - Gl[0])
-            on_path = (i, j) in {(4, 1), (3, 1), (3, 2), (3, 3), (2, 3), (2, 4), (2, 5), (1, 5), (1, 6), (1, 7)}
-            fill = LB if g + h <= 9 else "white"
-            out.append(R(x0 + j * s, y0 + i * s, s, s, fill=fill, stroke="#cccccc", sw=0.6))
-    out.append(R(x0 + S[0] * s, y0 + S[1] * s, s, s, fill=LG, stroke=G, sw=1.6)); out.append(T(x0 + S[0] * s + 10, y0 + S[1] * s + 14, "s", size=12, color=G))
-    out.append(R(x0 + Gl[0] * s, y0 + Gl[1] * s, s, s, fill=LR, stroke=Rd, sw=1.6)); out.append(T(x0 + Gl[0] * s + 10, y0 + Gl[1] * s + 14, "t", size=12, color=Rd))
-    j, i = 4, 2
-    out.append(T(x0 + j * s + 10, y0 + i * s + 14, "9", size=12, color=B))
-    out.append(lab(110, 122, "f = g + h ≤ 9", B))
-    return pic(*out, h=126)
-
-
 # ---------------------------------------------------------------- optimal BST
 def obst_knuth():
     w = 22; x0 = 40; out = []
@@ -139,28 +120,6 @@ def it_scan():
     out.append(L(x0 + 3 * w, 12, x0 + 3 * w, 46, color=Rd, w=2))
     out.append(lab(x0 + 1.5 * w, 64, "≤ x = 5", B)); out.append(lab(x0 + 3.5 * w, 64, "stop", Rd))
     return pic(*out, h=70)
-
-
-# ---------------------------------------------------------------- Countdown
-def cd_subsets():
-    out = [lab(110, 14, "numbers 2, 3, 7")]
-    rows_ = [("{2, 3}", "5 6 1"), ("{7}", "7"), ("{2,3}+{7}", "12 35 42 …")]
-    for k, (s, v) in enumerate(rows_):
-        y = 26 + k * 24
-        out.append(lab(84, y + 14, s, B if k < 2 else Rd, anchor="end"))
-        out.append(lab(92, y + 14, v, B if k < 2 else Rd, anchor="start"))
-    out.append(lab(110, 112, "6 × 7 = 42", Rd))
-    return pic(*out, h=118)
-
-
-def cd_prune():
-    rows_ = [("3 − 7", "−4", Rd), ("7 ÷ 2", "3.5", Rd), ("7 − 3", "4", B), ("6 ÷ 3", "2", B)]
-    out = []
-    for k, (e, v, c) in enumerate(rows_):
-        y = 8 + k * 22
-        out.append(lab(80, y + 14, e, c, anchor="end")); out.append(lab(96, y + 14, v, c, anchor="start"))
-        out.append(lab(150, y + 14, "✗" if c == Rd else "keep", c, anchor="start"))
-    return pic(*out, h=8 + 4 * 22 + 4)
 
 
 # ---------------------------------------------------------------- sliding window
@@ -309,7 +268,31 @@ def bloom_share():
     return pic(*out, h=112)
 
 
+# ---------------------------------------------------------------- A* Search
+def as_rome():
+    # Paris, Brussels and Lyon: driven in black, the straight line to Rome dashed
+    p = {"Paris": (70, 48), "Brussels": (106, 16), "Lyon": (98, 74), "Rome": (188, 124)}
+    out = [L(*p["Brussels"], *p["Rome"], color="#999999", w=1.6, dash=True), L(*p["Lyon"], *p["Rome"], color=B, w=2, dash=True), L(*p["Paris"], *p["Brussels"], w=2, color=Gy), L(*p["Paris"], *p["Lyon"], w=3, color=B)]
+    out += [C(*q, 4.5, fill=B if k != "Brussels" else "white", stroke=B if k != "Brussels" else Gy) for k, q in p.items()]
+    return pic(*out, lab(60, 53, "Paris", "black", anchor="end"), lab(114, 15, "Brussels", Gy, anchor="start"), lab(90, 90, "Lyon", B, anchor="end"), lab(178, 136, "Rome", "black", anchor="end"), lab(186, 66, "1488", Gy, size=14), lab(112, 112, "1214", B, size=14), h=142)
+
+
+# ---------------------------------------------------------------- Countdown Numbers Game
+def cd_join():
+    # 2 and 5 make 7, and 7 times 3 is 21
+    out = [L(36, 90, 66, 60, color=Gy), L(98, 90, 70, 60, color=Gy), L(70, 46, 112, 22, color=Gy), L(162, 46, 124, 22, color=Gy)]
+    for x, y, t in ((32, 96, "2"), (102, 96, "5"), (166, 54, "3")): out += [C(x, y, 14, fill=LB, stroke=B), lab(x, y + 5, t, B, size=15)]
+    out += [R(52, 40, 34, 26), lab(69, 58, "7", "black", size=16), R(98, 4, 40, 26, stroke=B, sw=1.8), lab(118, 22, "21", "black", size=16)]
+    return pic(*out, h=114)
+
+
 CUES = {
+"countdown": [
+    ("intuition", cd_join(), "From $2$ and $5$ you can make $7$. It doesn’t matter how. With the $3$ that gives $21$."),
+],
+"a-star": [
+    ("intuition", as_rome(), "Driven so far, plus the straight line to Rome. Through Brussels it is at least $1488$ kilometres, through Lyon $1214$."),
+],
 "bloom-filter": [
     ("intuition", bloom_ask(), "A single dark lamp is enough for a sure no. If all of them are on, it may still be an accident."),
     ("deletion", bloom_share(), "Suppose yak had been put in too. If you switch off the lamps of dog, lamp $9$ goes dark and yak is gone as well.", "That isn't possible."),
@@ -333,9 +316,6 @@ CUES = {
     ("intuition", morris_thread(), "Before going left from $4$, its predecessor $3$ gets a thread back to $4$ in its empty right link."),
     ("why-its-linear", morris_twice(), "The chain of right links from $4$ to its predecessor $7$ belongs to $4$ alone and is walked twice: once to thread, once to unthread.", "The search for the predecessor looks expensive"),
 ],
-"a-star": [
-    ("intuition", astar_grid(), "On an open grid with Manhattan $h$, only cells with $g + h$ at most the true distance $9$ are expanded (blue): a band from $s$ to $t$."),
-],
 "optimal-bst": [
     ("intuition", obst_two(), "$a$ is wanted ten times as often as the others. On the right it is at the top."),
     ("knuths-speed-up", obst_knuth(), "The best root of the longer row lies between those of the two shorter ones.", "The best root moves only one way."),
@@ -343,10 +323,6 @@ CUES = {
 "interval-tree": [
     ("intuition", it_stab(), "The point $x = 5$ stabs the four red intervals; the three that cross the centre $6.5$ are the ones stored at the root."),
     ("stabbing", it_scan(), "Left of the centre, scan the crossing intervals by left end: $1, 2, 4$ start at or before $5$, and the scan stops at $7$.", "To find the intervals that contain"),
-],
-"countdown": [
-    ("intuition", cd_subsets(), "Values for $\\{2, 3\\}$ and for $\\{7\\}$ combine into values for $\\{2, 3, 7\\}$, such as $6 \\times 7 = 42$."),
-    ("pruning", cd_prune(), "Negative and fractional results are dropped at once; only positive differences and exact quotients survive.", "The rules prune the search by themselves"),
 ],
 "sliding-window": [
     ("intuition", sw_window(), "With $k = 2$ the window $[2, 6)$ holds $b, c$; adding $a$ would make three values, so the left end moves on."),

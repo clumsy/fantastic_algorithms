@@ -17,5 +17,9 @@ module.exports = (C, { R }) => {
     // long strings: two rows only, and the same distance
     const x = word(2000, 4), y = word(1800, 4), P = C.hirschberg(x, y);
     ok(C.alignmentCost(P) === C.lastRow(x, y)[y.length], 'long');
+    {
+    // the post's two words: where STREAM is cut, and the two changes
+    const cuts = [], al = C.hirschberg('TEAM', 'STREAM', x => cuts.push(x)); ok(cuts[0].mid === 2 && cuts[0].k === 4 && C.alignmentCost(al) === 2 && al.map(p => p[0]).join('') === '-T-EAM' && al.map(p => p[1]).join('') === 'STREAM', 'team and stream');
+    }
     return 'alignments of 3000 random pairs are optimal; ' + a.length + ' x ' + b.length + ' takes ' + splits + ' splits, distance ' + D;
 };

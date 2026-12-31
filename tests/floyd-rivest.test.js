@@ -12,5 +12,9 @@ module.exports = (C, { R }) => {
     const fr = { comparisons: 0 }, qs = { comparisons: 0 };
     C.floydRivest(a.slice(), k, 0, n - 1, fr); C.quickselect(a.slice(), k, qs);
     ok(fr.comparisons < 1.7 * n && fr.comparisons < qs.comparisons, 'Floyd-Rivest comparisons ' + fr.comparisons / n);
+    {
+    // the post's 21 numbers
+    ok(C.floydRivest([42, 39, 4, 65, 38, 41, 98, 68, 84, 59, 72, 66, 12, 55, 77, 30, 82, 94, 87, 3, 18], 10) === 59, 'the eleventh of 21');
+    }
     return 'median of 1e6: Floyd-Rivest ' + (fr.comparisons / n).toFixed(2) + 'n comparisons, quickselect ' + (qs.comparisons / n).toFixed(2) + 'n';
 };

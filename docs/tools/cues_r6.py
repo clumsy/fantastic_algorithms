@@ -13,28 +13,6 @@ def graph_(nodes, edges, h, r=12, extra=()):
     return pic(inner(net(nodes, edges, h, r=r)), *extra, h=h)
 
 
-# ---------------------------------------------------------------- biconnected components
-def bcc_intuition():
-    n = {"a": (20, 24, "a"), "b": (20, 88, "b"), "c": (70, 56, "c", Rd), "d": (140, 56, "d", Rd), "e": (196, 24, "e"), "f": (196, 88, "f")}
-    e = [("a", "b"), ("a", "c"), ("b", "c"), ("c", "d", None, Rd), ("d", "e"), ("d", "f"), ("e", "f")]
-    return graph_(n, e, 112, extra=[lab(105, 48, "bridge", Rd), lab(70, 86, "cut", Rd), lab(140, 86, "cut", Rd)])
-
-
-def bcc_low():
-    pts = {"1": (110, 14), "2": (110, 48), "3": (70, 82), "4": (150, 82), "5": (150, 116)}
-    lows = {"1": 1, "2": 1, "3": 1, "4": 4, "5": 5}
-    out = []
-    for a, b in (("1", "2"), ("2", "3"), ("2", "4"), ("4", "5")):
-        out.append(edge(*pts[a], *pts[b], r=11, color="black"))
-    out.append(f'<path d="M{pts["3"][0] - 10:.0f},{pts["3"][1] - 6:.0f} C40,50 60,16 {pts["1"][0] - 12:.0f},{pts["1"][1]:.0f}" fill="none" stroke="blue" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#cue-ar-blue)"/>')
-    for k, (x, y) in pts.items():
-        col = Rd if k in "45" else B if lows[k] == 1 and k != "1" else "black"
-        out.append(node(x, y, k, r=11, stroke=col))
-        out.append(lab(x + 16, y + 4, f"low {lows[k]}", col if col != "black" else Gy, anchor="start"))
-    out.append(lab(28, 116, "2-4 bridge", Rd, anchor="start"))
-    return pic(*out, h=132)
-
-
 # ---------------------------------------------------------------- min mean cycle
 def mmc_shift():
     w1 = [3, 1, 5]; mu = 3
@@ -44,35 +22,6 @@ def mmc_shift():
         out.append(boxes(120, y, [str(v) if v <= 0 or k == 0 else f"+{v}" for v in ws], w=28, h=22, size=12, hi={i: col for i in range(3)} if k else {}))
     out.append(lab(162, 100, "sum 0", B))
     return pic(*out, h=106)
-
-
-# ---------------------------------------------------------------- Dilworth
-def dil_chains():
-    pts = {"1": (30, 100), "2": (80, 100), "3": (130, 100), "4": (30, 60), "6": (80, 60), "12": (80, 20), "9": (130, 60)}
-    order = [("1", "2"), ("1", "3"), ("2", "4"), ("2", "6"), ("3", "6"), ("3", "9"), ("4", "12"), ("6", "12"), ("1", "4")]
-    chains = [("1", "4"), ("4", "12"), ("2", "6"), ("3", "9")]
-    out = []
-    for a, b in order:
-        out.append(edge(*pts[a], *pts[b], r=11, color=B if (a, b) in chains else "#cccccc", w=2.2 if (a, b) in chains else 1))
-    anti = {"4", "6", "9"}
-    for k, (x, y) in pts.items():
-        out.append(node(x, y, k, r=11, size=12, stroke=Rd if k in anti else "black"))
-    out.append(lab(160, 64, "4, 6, 9", Rd, anchor="start")); out.append(lab(160, 100, "3 chains", B, anchor="start"))
-    return pic(*out, h=116)
-
-
-def dil_match():
-    L_ = [(40, 16 + k * 26) for k in range(4)]; R_ = [(180, 16 + k * 26) for k in range(4)]
-    names = ["1", "2", "3", "6"]
-    rel = [(0, 1), (0, 2), (0, 3), (1, 3), (2, 3)]
-    m = {(0, 1), (1, 3)}
-    out = []
-    for i, j in rel:
-        out.append(edge(*L_[i], *R_[j], r=10, color=B if (i, j) in m else "#bbbbbb", w=2.2 if (i, j) in m else 1))
-    for k in range(4):
-        out.append(node(*L_[k], names[k], r=10, size=12)); out.append(node(*R_[k], names[k], r=10, size=12))
-    out.append(lab(110, 120, "2 chains", B))
-    return pic(*out, h=124)
 
 
 # ---------------------------------------------------------------- 2-SAT
@@ -172,21 +121,6 @@ def cp_strip():
     return pic(*out, h=128)
 
 
-def cp_cells():
-    d = 40; x0, y0 = 70, 10
-    out = []
-    for i in range(2):
-        for j in range(4):
-            out.append(R(x0 + j * d / 2, y0 + i * d / 2, d / 2, d / 2, fill="white", stroke="#bbbbbb", sw=0.8))
-    out.append(L(x0 + d, y0 - 4, x0 + d, y0 + d + 4, color=Gy, w=1.4, dash=True))
-    out.append(C(x0 + d - 8, y0 + d, 4, fill=Rd, stroke=Rd))
-    for x, y in ((x0 + 6, y0 + 8), (x0 + 30, y0 + 12), (x0 + 52, y0 + 6), (x0 + 72, y0 + 26)):
-        out.append(C(x, y, 3, fill=B, stroke=B))
-    out.append(lab(x0 + d, y0 + d + 22, "2d × d: 8 cells", Gy))
-    out.append(lab(x0 - 6, y0 + d / 2 + 4, "d", anchor="end"))
-    return pic(*out, h=y0 + d + 28)
-
-
 # ---------------------------------------------------------------- convex hull
 def ch_calipers():
     hull = [(0.1, 0.4), (0.3, 0.1), (0.75, 0.15), (0.92, 0.5), (0.7, 0.9), (0.25, 0.85)]
@@ -265,7 +199,45 @@ def hk_same():
     return pic(*out, lab(108, 116, "15 minutes", B), lab(196, 78, "17", Gy), h=122)
 
 
+# ---------------------------------------------------------------- Bridges and Biconnected Components
+def bcc_back():
+    # 1-2-3 with a way back from 3 to 1, then 4: nobody gets back past the dashed road
+    p = [(26, 60), (80, 60), (134, 60), (194, 60)]
+    out = [L(*p[0], *p[1], w=1.8), L(*p[1], *p[2], w=1.8), L(*p[2], *p[3], w=2.4, dash=True, color=O), P([(134 - 108 * t, 60 - 150 * t * (1 - t)) for t in [k / 16 for k in range(17)]], color=B, w=1.8)]
+    out += [C(*q, 12) for q in p] + [lab(x, y + 5, Plain(str(k + 1)), "black", size=14) for k, (x, y) in enumerate(p)]
+    return pic(*out, lab(80, 14, "a way back", B), lab(164, 92, "only one road", O), h=100)
+
+
+# ---------------------------------------------------------------- Closest Pair of Points
+def cp_four():
+    # a square with sides d cut into four: one point fits into each small square, no more
+    x, y, s = 60, 8, 42
+    out = [R(x, y, 2 * s, 2 * s, fill=LB, stroke=B, sw=1.8), L(x + s, y, x + s, y + 2 * s, color=B, dash=True), L(x, y + s, x + 2 * s, y + s, color=B, dash=True)]
+    out += [C(px, py, 4.5, fill="black") for px, py in ((x + 1, y + 1), (x + 2 * s - 1, y + 1), (x + 1, y + 2 * s - 1), (x + 2 * s - 1, y + 2 * s - 1))]
+    return pic(*out, lab(x + s, y + 2 * s + 20, "3.6", B, size=14), lab(x + 2 * s + 12, y + s + 5, "3.6", B, size=14, anchor="start"), h=118)
+
+
+# ---------------------------------------------------------------- Dilworth's Theorem
+def dil_save():
+    # three deliveries: one lorry each, then D follows A, and two are enough
+    out = []
+    for x0, rows in ((14, (("A",), ("D",), ("G",))), (124, (("A", "D"), ("G",)))):
+        for k, r in enumerate(rows):
+            y = 26 + k * 32
+            for i, v in enumerate(r):
+                x = x0 + 14 + i * 46
+                if i: out.append(L(x - 34, y, x - 12, y, color=B, w=2))
+                out += [C(x, y, 12, fill=LB if len(r) > 1 else "white", stroke=B if len(r) > 1 else "black"), lab(x, y + 5, v, B if len(r) > 1 else "black", size=14)]
+    return pic(*out, arrow(62, 58, 100, 58), lab(28, 120, Plain("3 lorries"), Gy), lab(160, 120, Plain("2 lorries"), B), h=126)
+
+
 CUES = {
+"dilworth": [
+    ("intuition", dil_save(), "If D can follow A, one lorry does both. Each such pair saves a lorry."),
+],
+"biconnected-components": [
+    ("intuition", bcc_back(), "From $3$ there is a second way back to $1$. From $4$ there is none, so everything there depends on one road."),
+],
 "held-karp": [
     ("intuition", hk_same(), "Home, A, B, C in blue takes $15$ minutes, and home, B, A, C in grey takes $17$. From C on both are the same, so forget the grey one."),
 ],
@@ -279,17 +251,9 @@ CUES = {
     ("intuition", dinic_back(), "First red, then blue. $B$ gets its water from $s$ now, so $A$ keeps what went across and sends it on itself."),
     ("the-narrowest-place", dinic_line(), "Two pipes lead out of $s$ and $B$, and both are full. So more than $19$ is impossible.", "Now draw a line round these two."),
 ],
-"biconnected-components": [
-    ("intuition", bcc_intuition(), "Two triangles joined by the edge $c$-$d$: it is a bridge, and $c$ and $d$ are cut vertices."),
-    ("low-links", bcc_low(), "The back edge from $3$ lifts the low of $3$ and $2$ to $1$; nothing below $4$ climbs above $4$, so $2$-$4$ is a bridge, and so is $4$-$5$.", "Run a depth-first search"),
-],
 "min-mean-cycle": [
     ("walks-of-exactly-k-edges", "move:img/graph.svg", "$D_k(v)$: the lightest walk of exactly $k$ edges ending at $v$."),
     ("why-it-works", mmc_shift(), "A cycle with weights $3, 1, 5$ has mean $3$; minus $3$ from every edge, its weights sum to $0$.", "Subtracting the same constant"),
-],
-"dilworth": [
-    ("intuition", dil_chains(), "Divisibility on $1, 2, 3, 4, 6, 9, 12$: the three chains (blue) match the antichain $4, 6, 9$ (red)."),
-    ("matching", dil_match(), "On $1, 2, 3, 6$: matching $1 \\to 2$ and $2 \\to 6$ stitches the chain $1, 2, 6$; $4$ elements minus $2$ matches leave $2$ chains.", "Make a bipartite graph with a left"),
 ],
 "two-sat": [
     ("intuition", twosat_impl(), "The clause $a \\lor b$ is two arrows: $\\lnot a \\to b$ and $\\lnot b \\to a$."),
@@ -308,8 +272,8 @@ CUES = {
     ("intuition", zob_deque(), "The deque stays sorted: a $0$-edge reaches the same distance and goes to the front, a $1$-edge to the back."),
 ],
 "closest-pair": [
-    ("intuition", cp_strip(), "After solving each half, only the points within $d$ of the middle line (blue) can form a closer pair."),
-    ("the-strip", cp_cells(), "A point needs only the $2d \\times d$ box above it, whose eight $d/2$ cells hold at most one point each.", "The strip can still hold every point"),
+    ("the-strip", cp_four(), "If all ships are at least $3.6$ apart, only four fit into this square, one in each small square.", "But look closer"),
+    ("intuition", cp_strip(), "Both halves are done. Only the points near the line, in blue, can still form a closer pair."),
 ],
 "convex-hull": [
     ("intuition", ch_right(), "At $C$ you would turn right. So $C$ lies above the straight way from $B$ to $E$, and the rubber band runs below it."),

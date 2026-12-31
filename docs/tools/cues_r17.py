@@ -108,15 +108,6 @@ def h3_visible():
     return pic(*out, h=128)
 
 
-# ---------------------------------------------------------------- edge colouring
-def ec_fan():
-    u, fan = (30, 60), [(120, 100), (150, 60), (120, 20)]
-    out = [L(*u, *fan[0], color="black", w=1.2, dash=True), L(*u, *fan[1], color=Rd, w=2.2), L(*u, *fan[2], color=B, w=2.2)]
-    out += [node(*u, "u", r=12), node(*fan[0], "v", r=12), node(*fan[1], "f1", r=12, size=12), node(*fan[2], "f2", r=12, size=12)]
-    out += [lab(185, 104, "red free", Rd), lab(190, 64, "blue free", B)]
-    return pic(*out, h=120)
-
-
 # ---------------------------------------------------------------- Lamport Clocks and Vector Clocks
 def vc_two():
     # Bob's answer against Ann's question, and against Cem's bike
@@ -483,7 +474,23 @@ def zk_two():
     return pic(*out, lab(136, 97, "the secret", Rd, anchor="start"), h=112)
 
 
+# ---------------------------------------------------------------- Edge Colouring: Vizing's Theorem by Misra-Gries
+def ec_chain():
+    # Cleo and Dan have no common round until Dan and Eva move from round 1 to round 2
+    out = []
+    for y, a, b in ((34, "1", None), (92, "2", "1")):
+        for i, n in enumerate(("Cleo", "Dan", "Eva")):
+            x = 34 + i * 76
+            if i: out.append(L(x - 55, y, x - 21, y, color=(B if b else Gy) if i == 1 else (O if not b else B), w=2.2, dash=i == 1 and not b))
+            out += [C(x, y, 20), lab(x, y + 5, n, "black")]
+        out += [lab(148, y - 8, a, O if not b else B, size=14), lab(72, y - 8, b or "?", B if b else Gy, size=14)]
+    return pic(*out, h=118)
+
+
 CUES = {
+"edge-colouring": [
+    ("intuition", ec_chain(), "Above, Dan is busy in round $1$, the only one in which Cleo is free. Below, he plays Eva in round $2$, and it fits."),
+],
 "zero-knowledge": [
     ("intuition", zk_luck(), "The chance to get through by luck, after each round. It is halved every time, and after twenty it is one in a million."),
     ("why-it-convinces", zk_two(), "Whoever can answer two questions after the same first message can calculate the secret.", "So whoever can answer two different questions"),
@@ -600,8 +607,5 @@ CUES = {
 ],
 "convex-hull-3d": [
     ("intuition", h3_visible(), "The lamp $p$ lights two faces (red). They go, and new faces run from the rim to $p$."),
-],
-'edge-colouring': [
-    ("intuition", ec_fan(), 'A fan of $u$: the uncoloured edge $uv$ (dashed), then $f_1$, whose red edge is free at $v$, and $f_2$, whose blue edge is free at $f_1$.'),
 ],
 }

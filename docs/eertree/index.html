@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Eertrees</title>
     <!-- preview -->
-    <meta name="description" content="Every distinct palindrome of a string as a node of a tree, built online in linear time."/>
+    <meta name="description" content="How many different palindromes are hidden in a text? Never more than it has letters. Each is a shorter one with the same letter on both sides, so they all hang together in a family tree, and you grow…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/eertree/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Eertrees"/>
-    <meta property="og:description" content="Every distinct palindrome of a string as a node of a tree, built online in linear time."/>
+    <meta property="og:description" content="How many different palindromes are hidden in a text? Never more than it has letters. Each is a shorter one with the same letter on both sides, so they all hang together in a family tree, and you grow…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/eertree/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,85 +37,82 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A million copies of the letter a contain about $500$ billion
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindromes</span>, one for every pair of ends. But only a million of them are
-different. No string of length $n$ has more than $n$ distinct
-palindromes, so you can keep every one of them.</p>
-<p>The eertree, or palindromic tree, does that. It has one node for every
-distinct palindrome in a string and is built one character at a time in
-$O(n)$ total. It answers how many distinct palindromes there are, how often
-each occurs, and what the longest palindromic suffix of every prefix
-is. <a href="../manacher/index.html">Manacher's Algorithm</a> finds
-the longest palindrome at each centre, but does not identify which
-palindromes are the same. I'm fond of the eertree because, like a
-suffix automaton, it is built online with suffix links, and it fits in
-thirty lines.</p>
+<p>Words like "level" or "noon" read the same backwards. They are called <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindromes</span>. How many of them are hidden in a long text?</p>
+<p>That depends on how you count. If the text is a million times the letter a, there are $500$ thousand million, because every piece of it is one. But most of them are the same. There are only a million <em>different</em> ones, one for each length.</p>
+<p>That is no exception. In a text with a million letters there are never more than a million different palindromes. So you can write them all down, and that is what we'll do. We even get a family tree of them for nothing.</p>
+<p>Biologists look for such pieces in DNA, because the molecule can fold up there.</p>
+<p>I like it because the thing gives itself its name. "Eertree" is "tree", put in front of itself backwards, and that is a palindrome too.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Every palindrome longer than one letter is a shorter palindrome, possibly the empty one, with the same letter added on both ends. So make each palindrome a node, linked to the one it grew from. When a letter arrives, the new longest palindrome ending there grows out of one already in the tree, found by following links to shorter palindromic endings, and each letter adds at most one node.</p>
+<p data-cue="0">Every palindrome is a shorter one with the same letter put on both sides. So each has a parent, and all of them together make a tree. If a new letter comes, look for the longest palindrome at the end that has the same letter in front of it. That gives the new one. All shorter ones that end here have been seen before, at the beginning of the long one, so each letter brings one new palindrome at most.</p>
 
-<h3 id="nodes-and-edges">Nodes and Edges</h3>
-<p>Each node is a palindrome. An edge labelled $c$ from node $u$ leads
-to the palindrome $c\,u\,c$. Two roots start the chains: one of length
-$0$ for even palindromes, and an imaginary one of length $-1$ for odd
-palindromes, so that wrapping it with $c$ gives the single character
-$c$. Each node also has a <em>suffix link</em> (dashed) to its longest
-proper suffix that is a palindrome. Here is the eertree of "eertree",
-with links to the length-$0$ root left out:</p>
-<img src="img/tree.svg" alt="the eertree of eertree with seven palindrome nodes" style="display: block; width: 40%; margin: 2em auto;"/>
-<p>Its seven distinct palindromes are e, r, t, ee, rtr, ertre and
-eertree. The link of "eertree" goes to "ee", its longest palindromic
-suffix.</p>
+<h3 id="adding-a-character">Letter by Letter</h3>
+<p>We take the word eertree and read it one letter at a time. After each letter we only ask one thing. What is the <em>longest</em> palindrome that ends here?</p>
+<table class="steps words">
+<thead><tr><th>letter</th><th>longest one that ends here</th><th>how it came about</th></tr></thead>
+<tbody>
+<tr><td>e</td><td>e</td><td>a letter alone</td></tr>
+<tr><td>e</td><td>ee</td><td>e on both sides of nothing</td></tr>
+<tr><td>r</td><td>r</td><td>a letter alone</td></tr>
+<tr><td>t</td><td>t</td><td>a letter alone</td></tr>
+<tr><td>r</td><td>rtr</td><td>r on both sides of t</td></tr>
+<tr><td>e</td><td>ertre</td><td>e on both sides of rtr</td></tr>
+<tr><td>e</td><td class="result">eertree</td><td>e on both sides of ertre</td></tr>
+</tbody>
+</table>
+<p>Seven letters, seven palindromes. Look at the last column. <b>Every palindrome is a shorter one with the same letter put on both sides.</b> So each of them has a parent, and together they make a tree:</p>
+<img src="img/tree.svg" alt="a tree with two roots, one for even and one for odd length; ee hangs from the even one; e, r and t hang from the odd one, and rtr, ertre and eertree follow each other below t; a dashed arrow leads from eertree to ee"/>
+<p>There are two roots. From the one on the right grow those with an even number of letters, beginning with nothing at all. From the one on the left grow the odd ones, beginning with single letters.</p>
 
-<h3 id="adding-a-character">Adding a Character</h3>
-<p>Keep the node of the longest palindromic suffix of the string read
-so far. When character $c$ arrives at position $i$, a new longest
-palindromic suffix must be $c\,X\,c$ for some palindromic suffix $X$
-of the old string. Walk suffix links from the current node until the
-character just before $X$, at position $i - |X| - 1$, equals $c$. The
-length $-1$ root always succeeds, since then that position is $i$
-itself.</p>
+<h3 id="why-so-few">Why So Few?</h3>
+<p>With each letter there can be several palindromes that end there. After the last e, for example, they are eertree, ee and e. Why do we only note the longest?</p>
+<p>Because the others aren't new. The short one stands at the end of the long one. The long one is its own mirror image, so the short one stands at its beginning as well. We came past there long ago. <b>So each letter brings one new palindrome at most.</b></p>
+
+<h3 id="nodes-and-edges">How Do You Find the Longest?</h3>
+<p>Say you have read eertre, and the longest at the end is ertre. Now an e comes. Look at the letter in front of ertre. It is an e too. So you can put an e on both sides, and it becomes eertree.</p>
+<p>If the letter in front were a different one, you would try the next shorter palindrome at the end. For that each has a dashed arrow to the longest one that it ends with. From eertree it leads to ee. You follow the arrows until it fits. With a single letter it always fits in the end.</p>
+<p>That sounds as if it could take long. But an arrow always leads to something shorter, and each letter makes it only a little longer again. So you can't follow more arrows than there are letters. For a million letters it took $45$ thousandths of a second.</p>
+
+<h3 id="counting-occurrences">How Often Does Each One Occur?</h3>
+<p>For each letter you noted the longest palindrome that ends there. So put a mark there for each. Then go through the tree from the youngest to the oldest. Each passes its marks on along the dashed arrow, because whoever ends with eertree also ends with ee.</p>
+<p>In eertree the letter e then has four marks and ee has two. That is right.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on whether you want to know them all or only the longest:</p>
 <ul>
-<li>If $X$ already has an edge $c$, the palindrome is not new.</li>
-<li>Otherwise create the node $c\,X\,c$. Its suffix link is found the
-same way: continue walking from $X$'s suffix link to the next
-palindrome that can be wrapped with $c$, and take its $c$ child.
-Single characters link to the length-$0$ root.</li>
+<li><b>All different palindromes, and how often each occurs.</b> Take this.</li>
+<li><b>Only the longest one.</b> Then <a href="../manacher/index.html">look in the mirror</a>. That needs less memory.</li>
+<li><b>All different pieces of a text, not only palindromes.</b> See <a href="../suffix-automaton/index.html">a small machine for all pieces</a>.</li>
+<li><b>Letters come at the end and also go away again.</b> That works here too. You only need to remember what the last letter changed.</li>
 </ul>
-<p>Why is the longest one the only palindrome that can be new? Any
-shorter palindrome at the end of the string lies inside the longest one.
-The longest one reads the same backwards, so the shorter one also stands
-at its beginning, and it was found there earlier. So each character adds
-at most one node, which proves the bound of $n$ distinct palindromes.</p>
-<p>The walks are paid for by depth along the
-suffix-link chain, which grows by at most one per step, as in the KMP
-argument, so the total is $O(n)$. On $10^6$ random characters from
-$\{a, b\}$ the demo's code built the tree in $45$ milliseconds in
-Node and found $6{,}275$ distinct palindromes; on $10^6$ copies of
-"a", with $10^6$ of them, it took $144$ milliseconds.</p>
 
-<h3 id="counting-occurrences">Counting Occurrences</h3>
-<p>Each position ends exactly one longest palindromic suffix, so count
-it there. Every occurrence of a palindrome $P$ is also an occurrence of
-$P$'s suffix link, and of that one's link, and so on. Processing nodes
-from newest to oldest and adding each count to its suffix link's gives
-the total occurrences of every palindrome. A suffix link always points
-to an older node, so each count is final before it is passed on. In
-"eertree", "e" occurs $4$ times and "ee" twice.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The root for the odd ones is a bit odd itself.</b> A single letter has nothing to put it around. So you pretend that there is something with length $-1$. With a letter on both sides that gives $1$. It is a trick, but it saves you special cases.</p>
+<p><b>At the beginning of the text.</b> Before the first letter there is nothing. Check that before you compare.</p>
+<p><b>Many different letters.</b> Each place in the tree has a way for every letter. With $26$ letters a small table is fine. With all characters in the world take a list.</p>
+<p>Mikhail Rubinchik and Arseny Shur published it in 2015. In books it is also called a palindromic tree, and the dashed arrows are suffix links.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">climb</span>(v, i) {                  <span class="tk-com"># longest suffix palindrome of v's chain wrappable at i</span>
-  <span class="tk-kw">while</span> s[i - <span class="tk-fn">len</span>(v) - <span class="tk-num">1</span>] <span class="tk-op">!=</span> s[i]: v <span class="tk-op">&lt;-</span> <span class="tk-fn">link</span>(v)
-  <span class="tk-kw">return</span> v
+<pre><code><span class="tk-fn">fits</span>(p, i) {        <span class="tk-com"># a palindrome at the end that has</span>
+  <span class="tk-kw">while</span> text[i - <span class="tk-fn">length</span>(p) - <span class="tk-num">1</span>] <span class="tk-op">!=</span> text[i]     <span class="tk-com"># the</span>
+    p <span class="tk-op">&lt;-</span> <span class="tk-fn">arrow</span>(p)      <span class="tk-com"># new letter in front of it</span>
+  <span class="tk-kw">return</span> p
 }
 
-<span class="tk-fn">add</span>(c) {                       <span class="tk-com"># s[i] = c</span>
-  <span class="tk-kw">let</span> cur = <span class="tk-fn">climb</span>(last, i)
-  <span class="tk-kw">if</span> cur has edge c { last <span class="tk-op">&lt;-</span> <span class="tk-fn">edge</span>(cur, c); <span class="tk-kw">return</span> }
-  <span class="tk-kw">let</span> w = new node with <span class="tk-fn">len</span>(w) = <span class="tk-fn">len</span>(cur) + <span class="tk-num">2</span>
-  <span class="tk-fn">link</span>(w) <span class="tk-op">&lt;-</span> (<span class="tk-fn">len</span>(w) = <span class="tk-num">1</span>) ? root0 : <span class="tk-fn">edge</span>(<span class="tk-fn">climb</span>(<span class="tk-fn">link</span>(cur), i), c)
-  <span class="tk-fn">edge</span>(cur, c) <span class="tk-op">&lt;-</span> w
-  last <span class="tk-op">&lt;-</span> w
+<span class="tk-fn">read</span>(c) {            <span class="tk-com"># c is the new letter, at place i</span>
+  p <span class="tk-op">&lt;-</span> <span class="tk-fn">fits</span>(last, i)
+  <span class="tk-kw">if</span> p has a child with c {
+    last <span class="tk-op">&lt;-</span> that child                  <span class="tk-com"># not new</span>
+  } <span class="tk-kw">else</span> {
+    q <span class="tk-op">&lt;-</span> a new place, two longer than p
+    <span class="tk-kw">if</span> q has length <span class="tk-num">1</span>
+      <span class="tk-fn">arrow</span>(q) <span class="tk-op">&lt;-</span> the even root
+    <span class="tk-kw">else</span>
+      <span class="tk-fn">arrow</span>(q) <span class="tk-op">&lt;-</span> the child with c
+                  of <span class="tk-fn">fits</span>(<span class="tk-fn">arrow</span>(p), i)
+    q becomes the child of p with c
+    last <span class="tk-op">&lt;-</span> q
+  }
 }
 </code></pre>
 
@@ -126,9 +123,7 @@ to an older node, so each count is final before it is passed on. In
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can type a string and see every distinct palindrome in it,
-in order of appearance, with its number of occurrences and suffix
-link.</p>
+<p>Type in a word. You see all the different palindromes in it, how often each occurs, and the longest one that it ends with. Try TOMATO. It has six letters but only four palindromes. Which letters brought nothing new?</p>
 
 <script>
 
@@ -194,18 +189,18 @@ function escapeHtml(s) {
 function eerRun() {
     const s = document.getElementById('eerin').value, out = document.getElementById('eerout');
     const t = Eertree.build(s), occ = t.occurrences(), words = t.palindromes();
-    const name = v => v === 0 ? '(len −1)' : v === 1 ? '(len 0)' : escapeHtml(words[v]);
+    const name = v => v < 2 ? 'nothing' : escapeHtml(words[v]);
     let rows = '';
     for (let v = 2; v < t.len.length && v < 202; v++) rows += '<tr><td style="font-family: monospace;">' + escapeHtml(words[v]) + '</td><td>' + t.len[v] + '</td><td>' + occ[v] + '</td><td style="font-family: monospace;">' + name(t.link[v]) + '</td></tr>';
     const longest = t.len.slice(2).reduce((b, L, i) => L > t.len[b] ? i + 2 : b, 2);
-    out.innerHTML = '<p>' + t.distinct() + ' distinct palindromes in ' + s.length + ' characters' + (t.distinct() ? '; the longest is <span style="font-family: monospace;">' + escapeHtml(words[longest]) + '</span>' : '') + '.</p>' +
-        (rows ? '<table class="trace"><tr><th>palindrome</th><th>length</th><th>occurrences</th><th>suffix link</th></tr>' + rows + '</table>' : '') +
-        (t.len.length > 202 ? '<p>(first 200 shown)</p>' : '');
+    out.innerHTML = '<p>' + s.length + ' letters, ' + t.distinct() + ' different palindrome' + (t.distinct() === 1 ? '' : 's') + (t.distinct() ? ', and the longest is <span style="font-family: monospace;">' + escapeHtml(words[longest]) + '</span>' : '') + '.</p>' +
+        (rows ? '<table class="trace"><tr><th>palindrome</th><th>letters</th><th>how often</th><th>ends with</th></tr>' + rows + '</table>' : '') +
+        (t.len.length > 202 ? '<p>These are the first 200.</p>' : '');
 }
 
 </script>
 <div id="demo">
-  <label>string <input type="text" id="eerin" value="eertree" size="40" oninput="eerRun()" /></label>
+  <label>word <input type="text" id="eerin" value="eertree" size="40" oninput="eerRun()" /></label>
   <div id="eerout"></div>
 </div>
 <script>
@@ -222,13 +217,13 @@ eerRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Every palindrome is a shorter one with the same letter on both ends.</p>
-<details class="recall"><summary>The string so far is eertre and another e arrives. How is the new palindrome found?</summary>
-<p>The longest palindrome at the end is ertre. The letter in front of it is an e, the same as the new one, so wrapping gives eertree, which becomes a child of ertre.</p></details>
-<details class="recall"><summary>Why can one letter never add two new palindromes?</summary>
-<p>Of all the palindromes ending at that letter, every one but the longest also stands at the beginning of the longest, so it has been seen before.</p></details>
-<details class="recall"><summary>What is the root of length $-1$ good for?</summary>
-<p>Wrapping it with a letter adds two to its length and gives $1$: a single letter. So single letters need no special case, and the search for something to wrap always succeeds.</p></details>
+<p class="remember">Every palindrome is a shorter one with the same letter on both sides.</p>
+<details class="recall"><summary>You have read eertre, and another e comes. How do you find the new palindrome?</summary>
+<p>The longest at the end is ertre. In front of it stands an e, the same as the new letter. So put both around it, and you have eertree.</p></details>
+<details class="recall"><summary>Why can one letter never bring two new palindromes?</summary>
+<p>Of all those that end here only the longest can be new. The shorter ones also stand at its beginning, because it is its own mirror image.</p></details>
+<details class="recall"><summary>A text is a million times the letter a. How many different palindromes are in it?</summary>
+<p>A million, one for each length. If you count each place separately, there are $500$ thousand million.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -238,7 +233,7 @@ eerRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 144" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="53.4" y1="24.8" x2="36.6" y2="47.2" stroke="#999999" stroke-width="1.2"/><path transform="translate(34.30,34.60) scale(0.012)" fill="gray" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="62.7" y1="26.7" x2="67.3" y2="45.3" stroke="#999999" stroke-width="1.2"/><path transform="translate(54.04,42.20) scale(0.012)" fill="gray" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><line x1="68.6" y1="22.9" x2="101.4" y2="49.1" stroke="#999999" stroke-width="1.2"/><path transform="translate(77.44,47.00) scale(0.012)" fill="gray" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><line x1="160.0" y1="27.0" x2="160.0" y2="45.0" stroke="#999999" stroke-width="1.2"/><path transform="translate(147.50,40.00) scale(0.012)" fill="gray" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="110.0" y1="67.0" x2="110.0" y2="81.0" stroke="#999999" stroke-width="1.2"/><path transform="translate(98.74,78.00) scale(0.012)" fill="gray" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><line x1="106.0" y1="102.3" x2="100.0" y2="117.7" stroke="#999999" stroke-width="1.2"/><path transform="translate(91.10,110.70) scale(0.012)" fill="gray" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="107.0" y1="128.0" x2="150.0" y2="128.0" stroke="blue" stroke-width="2"/><path transform="translate(132.50,141.00) scale(0.012)" fill="blue" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><line x1="173.6" y1="117.3" x2="162.8" y2="68.7" stroke="red" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#cue-ar-red)"/><circle cx="60.0" cy="16.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(53.59,20.30) scale(0.012)" fill="black" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="160.0" cy="16.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(156.21,20.30) scale(0.012)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="30.0" cy="56.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(26.50,60.30) scale(0.012)" fill="black" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><circle cx="70.0" cy="56.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(67.74,60.30) scale(0.012)" fill="black" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><circle cx="110.0" cy="56.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(108.04,60.30) scale(0.012)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><circle cx="160.0" cy="56.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(153.00,60.30) scale(0.012)" fill="black" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM890 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="94.9" y="81.0" width="30.2" height="22.0" fill="white" stroke="black" stroke-width="1.2" rx="11"/><path transform="translate(99.16,96.50) scale(0.012)" fill="black" d="M564-434q-29-23-59-33q-29-10-65-10q-84 0-128 53q-45 52-45 152l0 272l-90 0l0-547l90 0l0 107q23-58 69-89q47-31 111-31q33 0 62 8q29 9 55 26zM902-702l0 155l204 0l0 70l-204 0l0 297q0 60 23 84q23 24 80 24l101 0l0 72l-110 0q-101 0-143-41q-41-40-41-139l0-297l-146 0l0-70l146 0l0-155zM1768-434q-29-23-59-33q-29-10-65-10q-84 0-128 53q-45 52-45 152l0 272l-90 0l0-547l90 0l0 107q23-58 69-89q47-31 111-31q33 0 62 8q29 9 55 26z"/><rect x="73.5" y="117.0" width="45.0" height="22.0" fill="white" stroke="black" stroke-width="1.2" rx="11"/><path transform="translate(77.94,132.50) scale(0.012)" fill="black" d="M543-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119zM1166-434q-29-23-59-33q-29-10-65-10q-84 0-128 53q-45 52-45 152l0 272l-90 0l0-547l90 0l0 107q23-58 69-89q47-31 111-31q33 0 62 8q29 9 55 26zM1504-702l0 155l204 0l0 70l-204 0l0 297q0 60 23 84q23 24 80 24l101 0l0 72l-110 0q-101 0-143-41q-41-40-41-139l0-297l-146 0l0-70l146 0l0-155zM2370-434q-29-23-59-33q-29-10-65-10q-84 0-128 53q-45 52-45 152l0 272l-90 0l0-547l90 0l0 107q23-58 69-89q47-31 111-31q33 0 62 8q29 9 55 26zM2951-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119z"/><rect x="146.1" y="117.0" width="59.8" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="11"/><path transform="translate(150.72,132.50) scale(0.012)" fill="blue" d="M543-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119zM1145-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119zM1768-434q-29-23-59-33q-29-10-65-10q-84 0-128 53q-45 52-45 152l0 272l-90 0l0-547l90 0l0 107q23-58 69-89q47-31 111-31q33 0 62 8q29 9 55 26zM2106-702l0 155l204 0l0 70l-204 0l0 297q0 60 23 84q23 24 80 24l101 0l0 72l-110 0q-101 0-143-41q-41-40-41-139l0-297l-146 0l0-70l146 0l0-155zM2972-434q-29-23-59-33q-29-10-65-10q-84 0-128 53q-45 52-45 152l0 272l-90 0l0-547l90 0l0 107q23-58 69-89q47-31 111-31q33 0 62 8q29 9 55 26zM3553-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119zM4155-296l0 44l-389 0l0 3q0 89 46 138q47 49 132 49q43 0 90-14q47-13 100-41l0 89q-51 21-99 32q-48 10-92 10q-127 0-199-76q-72-77-72-211q0-131 70-209q71-78 188-78q104 0 165 71q60 71 60 193zm-90-26q-2-79-37-121q-36-41-102-41q-65 0-107 43q-42 43-50 119z"/><path transform="translate(186.26,92.00) scale(0.012)" fill="red" d="M165-728l0 728l-88 0l0-728zM319 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM649-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1235-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329z"/></svg><figcaption>The eertree of $eertree$: $rtr$ grows from $t$, $ertre$ from $rtr$, $eertree$ from $ertre$; its suffix link goes to $ee$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="96.0" y="8.0" width="28.0" height="28.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(107.38,28.00) scale(0.016)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="68.0" y="44.0" width="28.0" height="28.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(78.99,64.00) scale(0.016)" fill="blue" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><rect x="96.0" y="44.0" width="28.0" height="28.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(107.38,64.00) scale(0.016)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="124.0" y="44.0" width="28.0" height="28.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(134.99,64.00) scale(0.016)" fill="blue" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><rect x="40.0" y="80.0" width="28.0" height="28.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(49.34,100.00) scale(0.016)" fill="blue" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><rect x="68.0" y="80.0" width="28.0" height="28.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(78.99,100.00) scale(0.016)" fill="black" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><rect x="96.0" y="80.0" width="28.0" height="28.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(107.38,100.00) scale(0.016)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="124.0" y="80.0" width="28.0" height="28.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(134.99,100.00) scale(0.016)" fill="black" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><rect x="152.0" y="80.0" width="28.0" height="28.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="0"/><path transform="translate(161.34,100.00) scale(0.016)" fill="blue" d="M307 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>Put the same letter on both sides, and a palindrome becomes a longer one. That is how all of them grow.</figcaption></figure>
 </aside>
 </article>
       </div>

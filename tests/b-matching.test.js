@@ -19,5 +19,10 @@ module.exports = (C, { R }) => {
     ok(C.bMatching(3, [2, 2, 2], [[0, 1, 1], [1, 2, 1], [2, 0, 1]]).total === 3, 'triangle, b = 2');
     const K4 = [[0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 2, 1], [1, 3, 1], [2, 3, 1]];
     ok(C.bMatching(4, [2, 2, 2, 2], K4).total === 4, 'K4, b = 2');
+    {
+    // the post's chess evening: Ann, Bob, Cleo, Dan
+    const ev = C.bMatching(4, [2, 1, 2, 1], [[0, 2, 9], [1, 2, 5], [0, 1, 4], [2, 3, 4], [0, 3, 1]]);
+    ok(ev.total === 17 && [...ev.chosen].sort().join() === '0,2,3' && ev.gadget.vertices === 16, 'chess evening ' + ev.total);
+    }
     return 'equal to brute force over all edge subsets on ' + count + ' random graphs with up to 7 vertices, 12 edges and capacities 0 to 3, half with weights (' + saturated + ' used a capacity above 1 in full)';
 };

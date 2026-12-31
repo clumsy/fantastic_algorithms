@@ -1,8 +1,8 @@
-"""The same grid searched by Dijkstra (h = 0) and by A* with the Manhattan distance."""
+"""compare: the same room with a wall, searched without a hint (above) and with it (below)."""
 import heapq
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
 H, W = 13, 21
 wall = {(r, 12) for r in range(2, 11)} | {(2, c) for c in range(8, 13)}
@@ -28,21 +28,15 @@ def search(use_h):
     while v in frm:
         path.append(v); v = frm[v]
     return closed, set(path), g[G]
-CS, GAP, X0, Y0 = 16, 36, 10, 24
-s = SVG(X0 * 2 + 2 * W * CS + GAP, Y0 + H * CS + 50)
-for k, (name, use_h) in enumerate((("Dijkstra", False), ("A*", True))):
-    closed, path, d = search(use_h)
-    x0 = X0 + k * (W * CS + GAP)
-    s.text(x0, 14, f"{name}: {len(closed)} cells expanded", anchor="start", size=12)
-    cl = set(closed)
+CS, X0, Y0, STEP = 20, 4, 30, 316
+s = SVG(2 * X0 + W * CS, 2 * STEP - 12)
+for k, (name, use_h) in enumerate((("without a hint", False), ("with a hint", True))):
+    closed, path, d = search(use_h); y0 = Y0 + k * STEP
+    assert (len(closed), d) == ((105, 25) if use_h else (254, 25))
+    s.text(X0, y0 - 9, Plain(f"{name}: {len(closed)} squares"), anchor="start", size=20)
     for r in range(H):
         for c in range(W):
             p = (r, c)
-            fill = "#555" if p in wall else "red" if p in path or p in (S, G) else "#dde6ff" if p in cl else "white"
-            s.rect(x0 + c * CS, Y0 + r * CS, CS, CS, fill=fill, stroke="#cccccc")
-            if p in (S, G):
-                s.text(x0 + c * CS + CS / 2, Y0 + r * CS + CS - 4, "S" if p == S else "G", size=11, color="white")
-s.text(X0, Y0 + H * CS + 22, f"both find a shortest path of {d} steps (red) around the wall; expanded cells are blue", anchor="start", size=11, color="gray")
-s.text(X0, Y0 + H * CS + 38, "A* stops looking behind the start, because those cells are farther from the goal", anchor="start", size=11, color="gray")
+            s.rect(X0 + c * CS, y0 + r * CS, CS, CS, fill="#555" if p in wall else "blue" if p in path or p == S else "#dde6ff" if p in closed else "white", stroke="#cccccc")
+            if p in (S, G): s.circle(X0 + (c + 0.5) * CS, y0 + (r + 0.5) * CS, 5, stroke="white", fill="white")
 s.save("img/compare.svg")
-print(search(False)[2], len(search(False)[0]), len(search(True)[0]))

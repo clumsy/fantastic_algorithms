@@ -66,44 +66,6 @@ def mv_ddfs():
     return mv_bridge().replace(">bridge<", ">(s, t)<")
 
 
-# ---------------------------------------------------------------- b-matching
-def bm_intro():
-    p = {"u": (40, 56, "u", B, "b=2"), "a": (160, 20, "a"), "b": (160, 56, "b"), "c": (160, 92, "c")}
-    out = []
-    for k, col in (("a", B), ("b", B), ("c", "#999999")):
-        out.append(edge(40, 56, *p[k][:2], r=12, color=col, w=2.4 if col == B else 1))
-    for k, v in p.items():
-        out.append(node(*v[:2], v[2], r=12, stroke=v[3] if len(v) > 3 else "black"))
-    out.append(lab(40, 86, "b(u) = 2", B))
-    return pic(*out, h=112)
-
-
-def bm_gadget():
-    out = []
-    for k, y in enumerate((30, 70)):
-        out.append(node(30, y, f"u{'₁₂'[k]}", r=12, size=12, stroke=B))
-    out.append(node(110, 30, "e", r=10, size=12, stroke=O)); out.append(node(110, 70, "e'", r=10, size=12, stroke=O))
-    out.append(node(190, 50, "v", r=12, size=12))
-    for y in (30, 70):
-        out.append(edge(30, y, 110, 30, r=12, r2=10, color="#999999"))
-    out.append(edge(110, 30, 110, 70, r=10, color=O)); out.append(edge(110, 70, 190, 50, r=10, r2=12, color="#999999"))
-    out.append(lab(8, 104, "b(u) copies", B, anchor="start"))
-    return pic(*out, h=110)
-
-
-# ---------------------------------------------------------------- Chinese postman
-def cp_odd():
-    p = {"a": (24, 24), "b": (110, 24), "c": (196, 24), "d": (24, 96), "e": (110, 96), "f": (196, 96)}
-    e = [("a", "b", "3"), ("b", "c", "2"), ("a", "d", "4"), ("b", "e", "1"), ("c", "f", "5"), ("d", "e", "2"), ("e", "f", "3")]
-    deg = {k: sum(k in (x, y) for x, y, _ in e) for k in p}
-    out = []
-    for x, y, w in e:
-        out.append(edge(*p[x], *p[y], r=11, color=Rd if (x, y) == ("b", "e") else "#999999", w=2.4 if (x, y) == ("b", "e") else 1.2, label=w))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, str(deg[k]), r=11, stroke=Rd if deg[k] % 2 else "black"))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- subset convolution / SOS
 def sc_sizes():
     out = [lab(110, 14, "S = {0, 1, 2}")]
@@ -126,34 +88,6 @@ def mt_lap():
         out.append(boxes(x0, 18 + i * 22, r_, w=w, h=22, size=12, mono=False, hi={i: B}))
     out.append(lab(x0 + 1.5 * w, 100, "det = 8", Rd))
     return pic(*out, h=106)
-
-
-# ---------------------------------------------------------------- de Bruijn
-def db_cycle():
-    seq = "00010111"
-    n = 8; cx, cy, r = 70, 58, 40
-    out = []
-    for k, ch in enumerate(seq):
-        t = 2 * math.pi * k / n - math.pi / 2
-        out.append(node(cx + r * math.cos(t), cy + r * math.sin(t), ch, r=10, stroke=B if k < 3 else "black"))
-    words = [seq[i:] + seq[:i] for i in range(n)]
-    words = [w_[:3] for w_ in words]
-    for k, wd in enumerate(sorted(words)):
-        out.append(lab(150 + (k // 4) * 36, 22 + (k % 4) * 20, wd, B if wd == "000" else Gy, mono=True))
-    return pic(*out, h=110)
-
-
-def db_lyndon():
-    lw = ["0", "001", "011", "1"]
-    out = []
-    x = 14
-    cols = [B, G, O, Pu]
-    for wd, c in zip(lw, cols):
-        wdt = len(wd) * 18
-        out.append(boxes(x, 14, list(wd), w=18, h=22, size=12, hi={i: c for i in range(len(wd))}))
-        x += wdt + 10
-    out.append(lab(110, 62, "0·001·011·1", Gy))
-    return pic(*out, h=68)
 
 
 # ---------------------------------------------------------------- Lucas
@@ -244,24 +178,6 @@ def pf_degeneracy():
     return pic(inner(vbars([round(v, 2) for v in w], hi={top: Rd}, h=96, show=False)), lab(212, 14, f"ESS ≈ {ess:.1f}", Rd, anchor="end"), h=96)
 
 
-# ---------------------------------------------------------------- coupling from the past
-def cftp():
-    rnd = random.Random(4)
-    T_ = 12; hi, lo = 5, 0; tops, bots = [hi], [lo]
-    for t in range(T_):
-        u = rnd.random()
-        step = 1 if u < 0.5 else -1
-        hi = min(5, max(0, hi + step)); lo = min(5, max(0, lo + step))
-        tops.append(hi); bots.append(lo)
-    X = lambda t: 14 + t * 16; Y = lambda v: 96 - v * 16
-    out = [P([(X(t), Y(v)) for t, v in enumerate(tops)], color=Rd, w=1.8), P([(X(t), Y(v)) for t, v in enumerate(bots)], color=B, w=1.8)]
-    meet = next(t for t in range(T_ + 1) if tops[t] == bots[t])
-    out.append(C(X(meet), Y(tops[meet]), 4.5, fill="black", stroke="black"))
-    out.append(lab(X(meet), Y(tops[meet]) + 18, "meet", None))
-    out.append(lab(X(0) + 2, 12, "top", Rd, anchor="start")); out.append(lab(X(0) + 2, 112, "bottom", B, anchor="start"))
-    return pic(*out, h=116)
-
-
 # ---------------------------------------------------------------- Moser-Tardos
 def mt_resample():
     out = []
@@ -339,7 +255,55 @@ def gq_field():
     return pic(*out, lab(X(-t), 116, Plain("\u22120.577"), Rd), lab(X(t), 116, "0.577", Rd), h=122)
 
 
+# ---------------------------------------------------------------- b-Matching
+def bm_twice():
+    # Ann with two games becomes two Anns with one each
+    out = [C(34, 56, 17, fill=LB, stroke=B, sw=1.8), lab(34, 61, "Ann", B, size=13), L(50, 48, 82, 32, color=Gy), L(50, 64, 82, 80, color=Gy), arrow(94, 56, 124, 56)]
+    for y in (32, 80): out += [C(150, y, 17, fill=LB, stroke=B, sw=1.8), lab(150, y + 5, "Ann", B, size=13), L(167, y, 204, y, color=Gy)]
+    return pic(*out, lab(34, 98, Plain("two games"), Gy), lab(150, 118, Plain("one each"), Gy), h=124)
+
+
+# ---------------------------------------------------------------- Chinese Postman Problem
+def cp_odd():
+    # two streets: in and out. three streets: in, out, in again
+    out = [L(16, 50, 48, 50, color=B, w=2), arrow(70, 50, 98, 50, B, w=2), C(59, 50, 11), L(128, 50, 156, 50, color=B, w=2), arrow(180, 50, 206, 50, B, w=2), L(168, 92, 168, 62, color=O, w=2.4), C(168, 50, 11)]
+    return pic(*out, lab(59, 24, Plain("in and out"), B), lab(168, 24, Plain("in and out"), B), lab(160, 88, Plain("in, and then?"), O, anchor="end"), h=102)
+
+
+# ---------------------------------------------------------------- Coupling from the Past
+def cftp_frogs():
+    # two frogs, the same coin: after heads both are on the warm stone
+    out = []
+    for x, a, b in ((26, True, True), (134, False, True)):
+        for k, (y, name, on, c) in enumerate(((30, "cold", a, B), (82, "warm", b, O))):
+            out += [f'<ellipse cx="{x + 30}" cy="{y + 12}" rx="28" ry="9" fill="#eeeeee" stroke="#999999" stroke-width="1.2"/>']
+            if on: out.append(C(x + 30 - (8 if (x > 100) else 0), y, 7, fill=FILL[c] if x < 100 else FILL[O], stroke=c if x < 100 else O, sw=1.8))
+            if on and x > 100: out.append(C(x + 38, y, 7, fill=LB, stroke=B, sw=1.8))
+            out.append(lab(x + 30, y + 35, name, Gy))
+    return pic(*out, arrow(92, 62, 126, 62), lab(109, 52, "heads", "black"), h=122)
+
+
+# ---------------------------------------------------------------- De Bruijn Sequences
+def db_over():
+    # 1234 and 2345 share three keys
+    out = []
+    for i, c in enumerate("12345"): out += [R(30 + i * 32, 40, 32, 30, fill="white", stroke="#999999"), lab(46 + i * 32, 61, c, "black", size=17)]
+    return pic(*out, brace(30, 158, 34, None, B, up=True), brace(62, 190, 76, None, O), lab(94, 20, Plain("one code"), B), lab(126, 102, Plain("the next one"), O), h=110)
+
+
 CUES = {
+"de-bruijn": [
+    ("intuition", db_over(), "Five keys try two codes, because the end of the first is the beginning of the second."),
+],
+"coupling-from-the-past": [
+    ("intuition", cftp_frogs(), "Two frogs and one coin. After heads both sit on the warm stone, and it no longer matters where they began."),
+],
+"chinese-postman": [
+    ("intuition", cp_odd(), "With two streets you come in and go out. With three you come in a second time, and there is no way out."),
+],
+"b-matching": [
+    ("intuition", bm_twice(), "Ann may play two games. So invite two Anns, and let each of them play once."),
+],
 "gaussian-quadrature": [
     ("intuition", gq_field(), "The two red widths are both $1\\frac13$. Together they give exactly the size of the field."),
 ],
@@ -359,23 +323,12 @@ CUES = {
     ("phases", mv_flip(), "Flipping an augmenting path swaps matched and unmatched edges: $2$ matched edges become $3$.", "An augmenting path runs between two unmatched"),
     ("double-depth-first-search", mv_ddfs(), "From the bridge $(s, t)$, a green search from $s$ and a red one from $t$ step down towards two different free vertices.", "For a bridge"),
 ],
-"b-matching": [
-    ("introduction", bm_intro(), "With $b(u) = 2$, vertex $u$ may take two of its three edges (blue)."),
-    ("size-and-alternatives", bm_gadget(), "The gadget: $b(u)$ copies of $u$, and each edge becomes a path through two new vertices, so ordinary matching solves it.", "The gadget graph has"),
-],
-"chinese-postman": [
-    ("intuition", cp_odd(), "Degrees at each corner: $b$ and $e$ are odd, so a closed walk must repeat a path between them; here the edge $b$-$e$ of length $1$."),
-],
 "subset-convolution": [
     ("intuition", sos_kitchen(), "How many recipes each basket allows. First the blue arrows for the eggs, then the red ones for the flour."),
     ("fast-subset-convolution", sc_sizes(), "If the sizes add up to the size of the basket, nothing is in both parts.", "The trick is the size."),
 ],
 "matrix-tree": [
     ("intuition", mt_lap(), "A $4$-cycle with one diagonal: its Laplacian with row and column $1$ struck out has determinant $8$, its number of spanning trees."),
-],
-"de-bruijn": [
-    ("intuition", db_cycle(), "The cycle $00010111$: reading three bits at each position gives all eight words $000..111$, each once."),
-    ("lyndon-words", db_lyndon(), "The Lyndon words whose length divides $3$, in order: $0, 001, 011, 1$; joined, they make the de Bruijn sequence.", "A Lyndon word is a nonempty word"),
 ],
 "lucas-theorem": [
     ("intuition", lu_tables(), "Thirteen people, six tickets. Only choices with whole tables are left: $2 \\cdot 3 = 6$ ways."),
@@ -393,9 +346,6 @@ CUES = {
 ],
 "particle-filter": [
     ("resampling-and-degeneracy", pf_degeneracy(), "Twelve particles after a few steps without resampling: two carry almost all the weight, and the effective sample size $1/\\sum w_i^2$ is about $3$ of $12$."),
-],
-"coupling-from-the-past": [
-    ("intuition", cftp(), "A walk on $0..5$ from the top and from the bottom with the same coin flips: once they meet, every start between them has met too."),
 ],
 "moser-tardos": [
     ("intuition", mt_resample(), "The middle clause is false, so its three variables $x_2, x_4, x_5$ are drawn again at random."),

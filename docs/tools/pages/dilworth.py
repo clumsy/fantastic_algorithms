@@ -2,89 +2,97 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You have a day's deliveries, each with a time and a place. One lorry
-can do two of them if it gets from the first to the second in time. How
-few lorries are enough? If there are three deliveries of which no lorry
-can do two, you need at least three. Dilworth's theorem says that this
-is the only thing that can stand in your way.</p>
-<p>A matching algorithm proves it and finds the plan. In a partial order, a <em>chain</em> is a set of
-elements that are all comparable, and an <em>antichain</em> is a set
-in which no two are. Dilworth showed in 1950 that the fewest chains
-needed to cover everything equals the size of the largest antichain.
-Fulkerson turned it into an algorithm: a maximum bipartite matching, by <a href="../hopcroft-karp/index.html">Hopcroft-Karp Matching</a>. It
-schedules jobs with precedence constraints on the fewest machines, or
-counts the fewest trucks that can serve timed deliveries. I'm fond of
-it because a min-max theorem about orders reduces to pairing up
-elements.</p>
+<p>You run a delivery service. In your book stand the deliveries for today, each with a time and a place. A lorry can do two of them, one after the other, if it gets from the first to the second in time. How few lorries are enough?</p>
+<p>Trying it out takes long. And even if you find a plan with three lorries, a doubt is left. Would two have been enough after all?</p>
+<p>There is a simple way to be sure. Look for three deliveries of which no lorry can do two. Then you need at least three, and nobody can argue about it. The surprising thing is that you can always find such a proof. If two lorries aren't enough, three such deliveries always exist.</p>
+<p>In the same way you plan rooms for meetings, gates for planes, or machines for jobs that build on each other.</p>
+<p>I like it because the plan and the proof that it can't be done better come out of the same calculation.</p>
 
-<h3 id="chains-and-antichains">Chains and Antichains</h3>
-<p>Order points in the plane by dominance: $(x_1, y_1) \leq (x_2, y_2)$
-when $x_1 \leq x_2$ and $y_1 \leq y_2$. A chain is then a staircase
-going up and to the right, and an antichain is a set of points none of
-which is above and to the right of another. These ten points need three
-chains (colours), and the three dashed points form an antichain:</p>
-<img src="img/chains.svg" alt="ten points covered by three increasing chains; three mutually incomparable points are circled" style="display: block; width: 50%; margin: 2em auto;"/>
-<p>Fewer than three chains is impossible, since no chain can contain two
-of the dashed points. Dilworth's theorem says this kind of certificate
-always exists: some antichain is as large as the minimum number of
-chains.</p>
+<h3 id="chains-and-antichains">Seven Deliveries</h3>
+<p>All customers live along one long road, and a lorry drives one kilometre per minute. These are the deliveries for this morning:</p>
+<table class="steps">
+<thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr></thead>
+<tbody>
+<tr><td>time</td><td>8:00</td><td>8:10</td><td>8:10</td><td>8:50</td><td>9:00</td><td>9:10</td><td>9:10</td></tr>
+<tr><td>kilometre</td><td>50</td><td>10</td><td>30</td><td>30</td><td>10</td><td>40</td><td>60</td></tr>
+</tbody>
+</table>
+<p>After A a lorry has $50$ minutes until D and only $20$ kilometres to drive. That works. From A to C it has ten minutes for $20$ kilometres. That doesn't.</p>
+<p>The simplest plan is to give each lorry the nearest delivery that it can still reach. That makes four lorries. But three are enough:</p>
+<table class="steps words">
+<thead><tr><th></th><th>nearest next</th><th>the best plan</th></tr></thead>
+<tbody>
+<tr><td>lorry 1</td><td>A, F</td><td class="result">A, D, F</td></tr>
+<tr><td>lorry 2</td><td>B, E</td><td class="result">B, G</td></tr>
+<tr><td>lorry 3</td><td>C, D</td><td class="result">C, E</td></tr>
+<tr><td>lorry 4</td><td>G</td><td></td></tr>
+</tbody>
+</table>
+<img src="img/chains.svg" alt="the seven deliveries with the time to the right and the kilometre upwards; three lines in different colours join A, D, F, then B, G, then C, E; dashed rings stand round A, B and C"/>
+<p>Are two enough as well? Look at the rings, A, B and C. From none of them does a lorry get to another in time. <b>So each of these three needs a lorry of its own.</b> With that it is settled. Three is the smallest number.</p>
 
-<h3 id="matching">Matching</h3>
-<p>Make a bipartite graph with a left and a right copy of every element,
-and an edge from $u$ on the left to $v$ on the right whenever $u < v$.
-A matching chooses, for some elements, a successor, with no element
-used as a successor twice: exactly a set of chains, stitched by the
-matched edges. Each matched edge joins two elements into one chain, so
-the number of chains is $n$ minus the size of the matching, and a
-maximum matching gives the fewest chains. In the figure, ten points
-start as ten chains of one. Seven choices of a successor join them into
-three.</p>
-<p>A minimum vertex cover of the same graph, read off the matching by
-Kőnig's theorem, picks out the antichain: the elements neither of whose
-copies is in the cover. No two of them are comparable, or the edge
-between them would not be covered. And there are at least $n - $
-(matching size) of them, because the cover is no larger than the
-matching. There can't be more, since each chain holds at most one. That
-proves the theorem, and it is how the demo finds the dashed points.</p>
-<p>The construction needs the order to be transitive: chains may skip
-elements, so $u$ must be linked to every $v$ above it, not only the ones
-directly above. For jobs with precedence edges, take the transitive
-closure first.</p>
+<h3 id="matching">How Do You Find the Plan?</h3>
+<p>Think of it like this. At first each delivery has its own lorry, so there are seven. Now let one delivery follow another in the same lorry. Then you save one. If D follows A, there are six left, and so on.</p>
+<p>Each delivery can be followed by one other at most, and can itself follow only one. So you are looking for as many pairs "before and after" as possible. That is the same as <a href="../hopcroft-karp/index.html">helpers at the party</a>, where as many as possible find a partner. On the left stand all seven as "before", and on the right all seven as "after".</p>
+<p>Here you find four pairs, A–D, D–F, B–G and C–E. Seven less four is three.</p>
+<p>And the proof? It comes with it. When no more pairs can be found, some deliveries are left over in a certain way. If you follow up why that is so, you come to A, B and C.</p>
+
+<h3 id="why-equal">Why Are the Two Numbers Always Equal?</h3>
+<p>It is easy to see that you need at least as many lorries as there are deliveries that can't be combined. The other direction is the surprise. You never need more than that.</p>
+<p>So there are never bad days on which every few deliveries can be combined and you still need more lorries. If you need five, you can always name five that all get in each other's way.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what is in the way of what:</p>
+<ul>
+<li><b>If B can follow A and C can follow B, then C can follow A.</b> It is always like that with times. Take this.</li>
+<li><b>Only times and no places, like meetings in rooms.</b> Then it is much easier. Count how many are going on at the same time. See <a href="../greedy-exchange/index.html">one after the other</a>.</li>
+<li><b>One row of numbers, and you want the longest that keeps rising.</b> See <a href="../patience-sorting/index.html">a game of patience</a>. There the same law is hidden.</li>
+<li><b>A trip costs something, and it should be cheap in all.</b> See <a href="../min-cost-flow/index.html">the cheapest flow</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Write down all pairs, not only neighbours.</b> A lorry may leave out a delivery that somebody else does. So A–F is a pair too, even though D lies in between.</p>
+<p><b>The time for unloading.</b> Add it to each delivery. Otherwise the plan is too tight.</p>
+<p><b>Where does the lorry start?</b> Here it can be anywhere in the morning. If they all start from the yard, put that in as the first delivery for each.</p>
+<p><b>A plan with few lorries can be a bad plan.</b> Here only their number counts, not how far they drive.</p>
+<p>Robert Dilworth proved it in 1950, and Ray Fulkerson showed in 1956 how to calculate it. In books the trips are chains, and deliveries that get in each other's way are an antichain.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>min_chain_cover(elements, less) {
-  bipartite graph: left u -> right v whenever less(u, v)
-  M <- maximum matching                        # Kuhn or Hopcroft-Karp
-  for each u that is nobody's successor in M {
-    chain <- u, next(u), next(next(u)), ...     # follow matched edges
-  }
-  return the chains                            # there are n - |M| of them
+<pre><code>fewest_lorries(deliveries) {
+  left: every delivery as "before"
+  right: every delivery as "after"
+  join i on the left to j on the right
+    if a lorry gets from i to j in time
+  P <- as many pairs as possible, each delivery
+       once at most on the left and on the right
+  for each delivery that follows nobody
+    a new lorry does it, then the one after it, ...
+  return the trips      # deliveries less pairs in P
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw random points and see the fewest chains under the
-dominance order, with a largest antichain circled.</p>
+<p>Each point is a delivery, with the time to the right and the place upwards. Each line is the trip of one lorry. The points with a ring all get in each other's way. How many lorries do you need for twice as many deliveries? It is less than twice as many.</p>
 '''
 demo_js = ESC + r'''
 
 function dwRun() {
     const n = Math.max(2, Math.min(150, parseInt(document.getElementById('dwn').value, 10) || 30));
     const P = Array.from({ length: n }, () => [Math.random(), Math.random()]);
-    const less = (i, j) => i !== j && P[i][0] <= P[j][0] && P[i][1] <= P[j][1];
+    const less = (i, j) => i !== j && Math.abs(P[i][1] - P[j][1]) <= P[j][0] - P[i][0];      // in time at one length a minute
     const t = performance.now(), { chains, antichain } = minChainCover(n, less), ms = performance.now() - t;
     const S = 380, X = p => 10 + p[0] * (S - 20), Y = p => S - 10 - p[1] * (S - 20), cols = ['blue', 'red', 'darkgreen', 'darkorange', 'purple', 'teal', 'brown', 'magenta', 'navy', 'olive'];
     let svg = '<svg viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" style="max-width: 100%; border: 1px solid #ccc;" xmlns="http://www.w3.org/2000/svg">';
     chains.forEach((c, k) => { const col = cols[k % cols.length]; for (let i = 0; i + 1 < c.length; i++) svg += '<line x1="' + X(P[c[i]]) + '" y1="' + Y(P[c[i]]) + '" x2="' + X(P[c[i + 1]]) + '" y2="' + Y(P[c[i + 1]]) + '" stroke="' + col + '" stroke-width="2"/>';
         for (const u of c) svg += '<circle cx="' + X(P[u]) + '" cy="' + Y(P[u]) + '" r="4" fill="' + col + '"/>'; });
     for (const u of antichain) svg += '<circle cx="' + X(P[u]) + '" cy="' + Y(P[u]) + '" r="9" fill="none" stroke="black" stroke-dasharray="3 2"/>';
-    document.getElementById('dwout').innerHTML = svg + '</svg><p>' + n + ' points: <b>' + chains.length + ' chains</b>, and an antichain of ' + antichain.length + ' points (circled). ' + ms.toFixed(1) + ' ms.</p>';
+    document.getElementById('dwout').innerHTML = svg + '</svg><p>' + 'For ' + n + ' deliveries <b>' + chains.length + ' lorr' + (chains.length === 1 ? 'y is' : 'ies are') + '</b> enough. The ' + antichain.length + ' with a ring all get in each other’s way, so fewer won’t do.</p>';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>points <input type="number" id="dwn" value="30" min="2" max="150" style="width: 5em;" /></label>
-  <button onClick="dwRun()">Random points</button>
+  <label>deliveries <input type="number" id="dwn" value="30" min="2" max="150" style="width: 5em;" /></label>
+  <button onClick="dwRun()">Another day</button>
   <div id="dwout"></div>
 </div>'''
 further = [

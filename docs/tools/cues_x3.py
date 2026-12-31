@@ -9,17 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- de Bruijn bit trick
-def db_index():
-    x = 0b01101000
-    low = x & -x
-    out = [lab(14, 18, "x", anchor="start"), boxes(40, 6, list(f"{x:08b}"), w=20, h=20, size=12, hi={4: Rd})]
-    out.append(lab(14, 46, "x & −x", anchor="start")); out.append(boxes(70, 34, list(f"{low:08b}"), w=16, h=20, size=12, hi={4: Rd}))
-    out.append(lab(110, 80, "× de Bruijn", Gy))
-    out.append(lab(110, 98, "top 5 bits → 3", B))
-    return pic(*out, h=104)
-
-
 # ---------------------------------------------------------------- particle filter
 def pf_cycle():
     rnd = random.Random(7)
@@ -37,17 +26,6 @@ def pf_cycle():
 
 
 # ---------------------------------------------------------------- coupling from the past
-def cftp_bias():
-    p = {"0": (60, 56), "1": (160, 56)}
-    out = [edge(60, 56, 160, 56, r=16, color=B, arrow=True, label="1")]
-    out.append(f'<path d="M150,44 Q110,10 70,44" fill="none" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/>'); out.append(lab(110, 22, "½", Gy))
-    out.append(f'<circle cx="176" cy="40" r="10" fill="none" stroke="gray" stroke-width="1.4"/>'); out.append(lab(196, 30, "½", Gy))
-    out.append(node(60, 56, "0", r=16)); out.append(node(160, 56, "1", r=16, stroke=Rd))
-    out.append(lab(60, 92, "π = 1/3", Gy)); out.append(lab(160, 92, "π = 2/3", Gy))
-    out.append(lab(110, 112, "meets at 1", Rd))
-    return pic(*out, h=118)
-
-
 def cftp_ising():
     rnd = random.Random(2); n = 8; s = 13; out = []
     grid = [[1 if (i // 3 + j // 4) % 2 == 0 else -1 for j in range(n)] for i in range(n)]
@@ -145,15 +123,11 @@ def dc_angle():
 
 
 CUES = {
-"de-bruijn": [
-    ("indexing-a-bit", db_index(), "$x \\,\\&\\, {-x}$ keeps the lowest set bit, $2^3$; multiplying the de Bruijn constant by it shifts a unique $5$-bit window to the top, which a table maps to $3$."),
-],
 "particle-filter": [
     ("intuition", pf_cycle(), "Predicted particles (gray) are weighted by how well they explain the measurement (red): the circles' sizes; resampling then copies the heavy ones."),
 ],
 "coupling-from-the-past": [
-    ("coalescence", cftp_bias(), "From $0$ the chain always moves to $1$; from $1$ it moves or stays with chance $\\frac12$. Forward runs can only meet in state $1$, which is biased against $\\pi = (\\frac13, \\frac23)$.", "The obvious idea"),
-    ("the-ising-model", cftp_ising(), "An Ising sample at low temperature: neighbouring spins tend to agree, so the grid forms blocks of $+1$ (blue) and $-1$.", "In the Ising model"),
+    ("the-ising-model", cftp_ising(), "When it is cold, neighbours want to be alike. Large patches come about, blue for up and light for down.", "In a piece of iron"),
 ],
 "amortised-analysis": [
     ("three-methods", am_multipop(), "A pile of plates. Taking off $3$ or $2$ at once costs more, but each plate comes off only once.", "Add up everything."),

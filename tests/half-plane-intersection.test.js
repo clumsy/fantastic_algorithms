@@ -40,5 +40,9 @@ module.exports = (C, { R }) => {
     const edges = star.map(([x, y], i) => C.halfPlane(x, y, ...star[(i + 1) % 10]));
     ok(K.length === 10 && Math.abs(C.polygonArea(K) - brute(edges, 1e6)) < 1e-6, 'kernel of a five-pointed star, area ' + C.polygonArea(K) + ' vs ' + brute(edges, 1e6));
     ok(C.intersectHalfPlanes([C.halfPlane(0, 0, 1, 0), C.halfPlane(0, -1, -1, -1)]).length === 0, 'two facing-away half-planes');
+    {
+    // the post's two rooms, like an L and like a U
+    ok(C.polygonArea(C.kernel([[0, 0], [6, 0], [6, 3], [3, 3], [3, 6], [0, 6]])) === 9 && C.kernel([[0, 0], [6, 0], [6, 5], [4, 5], [4, 2], [2, 2], [2, 5], [0, 5]]).length === 0, 'two rooms');
+    }
     return 'areas match brute force over all pairwise intersections on 2000 random sets (' + full + ' non-empty, ' + empty + ' empty); the kernel of a fat five-pointed star is a decagon of area ' + C.polygonArea(K).toFixed(2) + ', a third of the star';
 };

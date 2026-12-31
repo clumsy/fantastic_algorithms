@@ -1,38 +1,28 @@
-"""Hilbert curves of order 1, 2 and 3 (2 x 2, 4 x 4 and 8 x 8 cells), each made of four copies of the one before,
-and the Morton (Z-order) curve of order 3 for comparison, whose jumps (dashed) cross the grid."""
+"""orders: the way through 2 by 2, 4 by 4 and 8 by 8 houses, each made of four copies of the one before."""
 import sys
 sys.path.insert(0, "../tools")
 from svg import SVG
 
 
-def d2xy(n, d):
-    x = y = 0; s, t = 1, d
-    while s < n:
-        rx = 1 & (t >> 1); ry = 1 & (t ^ rx)
-        if ry == 0:
-            if rx == 1: x, y = s - 1 - x, s - 1 - y
-            x, y = y, x
-        x += s * rx; y += s * ry; s *= 2; t //= 4
+def house(n, number):
+    x = y = 0; size = 1
+    while size < n:
+        q, number = number % 4, number // 4
+        if q == 0: x, y = y, x
+        if q == 3: x, y = size - 1 - y, size - 1 - x
+        y += size * (q in (1, 2)); x += size * (q in (2, 3)); size *= 2
     return x, y
 
 
-def morton(d):
-    x = y = 0
-    for b in range(8):
-        x |= ((d >> (2 * b)) & 1) << b; y |= ((d >> (2 * b + 1)) & 1) << b
-    return x, y
-
-
-s = SVG(560, 170)
-W = 120
-for k, (n, f, name) in enumerate(((2, d2xy, "order 1"), (4, d2xy, "order 2"), (8, d2xy, "order 3"), (8, None, "Morton, order 3"))):
-    x0, y0, c = 15 + k * 138, 15, W / n
-    s.rect(x0, y0, W, W, stroke="#dddddd")
-    pts = [(d2xy(n, d) if f else morton(d)) for d in range(n * n)]
-    P = [(x0 + (x + 0.5) * c, y0 + W - (y + 0.5) * c) for x, y in pts]
-    for (ax, ay), (bx, by), (pa, pb) in zip(P, P[1:], zip(pts, pts[1:])):
-        jump = abs(pa[0] - pb[0]) + abs(pa[1] - pb[1]) > 1
-        s.line(ax, ay, bx, by, color="red" if jump else "blue", dash=jump, arrow=False, sw=1 if jump else 1.8)
-    s.circle(*P[0], 2.5, stroke="blue", fill="blue")
-    s.text(x0 + W / 2, y0 + W + 22, name, size=12, color="gray")
+town = {house(4, d): d for d in range(16)}
+assert [[town[x, y] for x in range(4)] for y in (3, 2, 1, 0)] == [[5, 6, 9, 10], [4, 7, 8, 11], [3, 2, 13, 12], [0, 1, 14, 15]] and house(8, 27) == (3, 6)
+W = 176
+s = SVG(3 * W + 2 * 16 + 4, W + 4)
+for k, n in enumerate((2, 4, 8)):
+    x0, c = 2 + k * (W + 16), W / n
+    for i in range(n):
+        for j in range(n): s.rect(x0 + i * c, 2 + j * c, c, c, stroke="#dddddd", fill="#dde6ff" if i < n / 2 and j >= n / 2 else "white")
+    P = [(x0 + (x + 0.5) * c, 2 + W - (y + 0.5) * c) for x, y in (house(n, d) for d in range(n * n))]
+    s.path("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in P), color="blue", arrow=False, sw=3)
+    s.circle(*P[0], 5, stroke="blue", fill="blue")
 s.save("img/orders.svg")

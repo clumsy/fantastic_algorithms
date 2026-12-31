@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Dancing Links</title>
     <!-- preview -->
-    <meta name="description" content="Exact cover search where undoing a removal is free."/>
+    <meta name="description" content="If you solve a Sudoku by trying, you need the rubber more than the pencil. In this trick everything that is taken out remembers its neighbours and simply steps back in, like people in a ring who hold…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/dancing-links/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Dancing Links"/>
-    <meta property="og:description" content="Exact cover search where undoing a removal is free."/>
+    <meta property="og:description" content="If you solve a Sudoku by trying, you need the rubber more than the pencil. In this trick everything that is taken out remembers its neighbours and simply steps back in, like people in a ring who hold…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/dancing-links/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,108 +36,103 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Solve a hard Sudoku by trial and error, and you spend much of your
-time with the eraser, restoring the grid to what it was before the bad
-guess. A program has the same problem. Dancing links make the eraser
-almost free.</p>
-<p>They come from Knuth's Algorithm X, a backtracking search for exact
-cover problems: choose rows of a 0/1
-matrix so that every column has exactly one $1$. Sudoku, polyomino
-tilings and the $n$-queens problem are all exact cover problems in
-disguise. The dancing links are the data structure: a doubly linked
-list from which a node can be removed and then put back in $O(1)$,
-using only the pointers it still holds. I'm fond of it because undoing
-is free, and backtracking is mostly undoing.</p>
+<p>If you solve a hard Sudoku by trying, you soon have the rubber in your hand. You guess a number, go on for a while, and then nothing fits any more. Now everything has to go back to how it was before. That takes longer than writing.</p>
+<p>A computer has the same trouble. It guesses very quickly, but then it has to put everything back. Most of the time it only does that.</p>
+<p>Here is a trick with which putting back costs almost nothing. Whatever is taken out still remembers where it was. It just steps back in.</p>
+<p>With it a Sudoku is solved in a thousandth of a second. The same program also lays puzzles with pieces, places queens on a chessboard and makes out rotas.</p>
+<p>I like it because it works like a dance. People step out of the ring and back in, and in the end everybody stands where they stood before.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="1">Backtracking search keeps removing options and putting them back in the reverse order. In a doubly linked list a removed node still remembers its neighbours, so putting it back takes two pointer writes and no search. Build the whole puzzle out of such lists, and undoing a move is as cheap as making it.</p>
+<p data-cue="0">Whoever solves a puzzle by trying keeps taking things out and putting them back, the last one first. Think of a ring of people who hold hands. If one steps out, the two beside her join hands, but she still knows who they were. So she can step back in at once, and nobody has to look for her place. If the whole puzzle is made of such rings, taking back is as cheap as trying.</p>
 
-<h3 id="exact-cover">Exact Cover</h3>
-<p>Given a matrix of $0$s and $1$s, find a set of rows that contains
-exactly one $1$ in each column. Knuth's example has seven columns and
-six rows:</p>
-<img src="img/matrix.svg" alt="a seven-column exact cover problem with the solution rows highlighted" style="display: block; width: 45%; margin: 2em auto;"/>
-<p>Rows $1$, $4$ and $5$ together cover every column exactly once:
-$\lbrace C, E, F \rbrace$, $\lbrace A, D \rbrace$ and $\lbrace B, G
-\rbrace$.</p>
-<p>A Sudoku has $324$ columns: each cell must be filled ($81$), and
-each row, column and box must contain each digit once ($3 \times 81$).
-Each of the $729$ candidate placements, digit $d$ in cell $(r, c)$, is a
-row with four $1$s. A filled Sudoku is exactly an exact cover.</p>
+<h3 id="exact-cover">A Plan for the Week</h3>
+<p>A shop needs exactly one helper on each day of the week. Six people offer to come. But each of them wants to have all their days or none:</p>
+<table class="steps">
+<thead><tr><th></th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th><th>Su</th></tr></thead>
+<tbody>
+<tr><td>Ann</td><td></td><td></td><td class="result">•</td><td></td><td class="result">•</td><td class="result">•</td><td></td></tr>
+<tr><td>Bob</td><td>•</td><td></td><td></td><td>•</td><td></td><td></td><td>•</td></tr>
+<tr><td>Cleo</td><td></td><td>•</td><td>•</td><td></td><td></td><td>•</td><td></td></tr>
+<tr><td>Dan</td><td class="result">•</td><td></td><td></td><td class="result">•</td><td></td><td></td><td></td></tr>
+<tr><td>Eva</td><td></td><td class="result">•</td><td></td><td></td><td></td><td></td><td class="result">•</td></tr>
+<tr><td>Finn</td><td></td><td></td><td></td><td>•</td><td>•</td><td></td><td>•</td></tr>
+</tbody>
+</table>
+<p>Whom do you take, so that every day has exactly one? Ann, Dan and Eva. Their dots are blue. But how do you find that?</p>
 
-<h3 id="algorithm-x">Algorithm X</h3>
-<p data-cue="0">Algorithm X is plain backtracking with one good heuristic:</p>
-<ul>
-<li>If no columns are left, the chosen rows are a solution.</li>
-<li>Pick the column with the fewest $1$s. If it has none, this branch fails.</li>
-<li>For each row with a $1$ in that column: choose the row, remove every column it covers, and remove every other row that would conflict with it. Recurse, then put everything back.</li>
-</ul>
-<p>Choosing the column with fewest options is what makes it fast:
-columns with only one possible row are forced moves, and the search
-tree stays narrow. Most of the time, though, is spent removing rows
-and columns and putting them back.</p>
+<h3 id="algorithm-x">Try and Take Back</h3>
+<p><b>Always begin with the day for which there are the fewest people.</b> For Monday there are two, Bob and Dan. Try Bob first. He takes Monday, Thursday and Sunday. So everybody else who wants one of these days drops out:</p>
+<table class="steps words">
+<thead><tr><th>day</th><th>take</th><th>drop out</th><th>still open</th></tr></thead>
+<tbody>
+<tr><td>Mo</td><td>Bob</td><td>Dan, Eva, Finn</td><td>Tu, We, Fr, Sa</td></tr>
+<tr><td>Tu</td><td>Cleo</td><td>Ann</td><td>Fr, and nobody is left</td></tr>
+<tr><td></td><td>back to the start</td><td></td><td></td></tr>
+<tr><td>Mo</td><td>Dan</td><td>Bob, Finn</td><td>Tu, We, Fr, Sa, Su</td></tr>
+<tr><td>Fr</td><td>Ann</td><td>Cleo</td><td>Tu, Su</td></tr>
+<tr><td>Tu</td><td class="result">Eva</td><td></td><td>nothing, done</td></tr>
+</tbody>
+</table>
+<p>Look at the third row. There all those who had dropped out came back, Dan, Eva, Finn and Ann, and the days too. With six people that is nothing. In a Sudoku there are $729$ possibilities and $324$ things that must be right, and you go back many times.</p>
 
 <h3 id="the-dance">The Dance</h3>
-<p>Store every $1$ of the matrix as a node linked to its four
-neighbours (left, right, up, down) in circular doubly linked lists,
-plus a header node for each column.</p>
-<p>Picture dancers in a ring, holding hands. One steps out, and her two
-neighbours join hands. She remembers who they were, so she can step
-back in between them without asking anyone. Removing a node $x$ from a
-list takes two assignments:</p>
-<p>$$
-x.\text{left}.\text{right} \leftarrow x.\text{right}, \qquad x.\text{right}.\text{left} \leftarrow x.\text{left}
-$$</p>
-<p>Crucially, $x$'s own pointers are left alone. It still knows where it
-was:</p>
-<img src="img/dance.svg" alt="removing x from a doubly linked list leaves its own pointers intact" style="display: block; width: 70%; margin: 2em auto;"/>
-<p>So putting it back is the mirror image, $x.\text{left}.\text{right}
-\leftarrow x$ and $x.\text{right}.\text{left} \leftarrow x$, with no
-search for where it belongs. As long as removals are undone in exactly
-reverse order, which backtracking guarantees, every list returns to
-its original state. Knuth called the nodes leaving and rejoining their
-lists a dance.</p>
-<p><em>Covering</em> a column removes its header from the header list,
-and removes every row through that column from all the other columns it
-touches. <em>Uncovering</em> does the same in reverse order. The demo
-solves the Sudoku below with $82$ calls to the search function, most
-of them forced moves.</p>
+<p>Think of people in a ring, holding hands. Someone steps out. The two beside her take each other by the hand, and the ring is closed again. She stands outside, but she still knows who was on her left and who was on her right:</p>
+<img src="img/dance.svg" alt="above, Ann, Bob and Cleo hold hands; below, Bob has stepped out, Ann and Cleo hold hands, and dashed blue lines show that Bob still knows both of them"/>
+<p>If she is to come back, nobody has to look for her place. She goes between the two and takes their hands. In a computer that means changing two arrows, no more.</p>
+<p><b>There is one condition. Whoever stepped out last has to come back first.</b> Otherwise she may reach for the hand of somebody who is outside as well. But with trying and taking back it is always like that anyway.</p>
+<p>In our plan each dot dances in two rings. One goes across, through all the days of the same person. The other goes up and down, through all the people for the same day. If somebody drops out, their dots leave the rings of their days. The ring of the person stays as it is, and so you find all of them again.</p>
+
+<h3 id="sudoku">What Has a Sudoku to Do with It?</h3>
+<p>A Sudoku is a rota too. "A $7$ in the first square at the top left" is a helper who takes four things at once. The square is filled. The first row has its $7$, the first column has it, and the box has it as well.</p>
+<p>Each of these things must be taken care of exactly once. There are $324$ of them. So you look for $81$ helpers who share them out among each other. For the Sudoku in the demo that takes just $82$ steps, and hardly ever anything has to be taken back.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what the puzzle is like:</p>
+<ul>
+<li><b>Everything has to be covered exactly once, and you want to see all solutions.</b> Take this.</li>
+<li><b>You only want to know how many ways there are to lay a floor.</b> Then count without laying it. See <a href="../broken-profile/index.html">the kitchen floor</a>.</li>
+<li><b>Each helper takes just two things.</b> Then it is much easier. See <a href="../blossom/index.html">pairs of climbers</a>.</li>
+<li><b>Many conditions of different kinds.</b> There are large programs for that, and they learn from their mistakes.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Take back in exactly the reverse order.</b> If you mix that up, the rings are torn, and somewhere quite different something strange happens.</p>
+<p><b>Some things may be left open.</b> With queens on a chessboard each row needs exactly one, but a slanting line one at most. Leave such things in, but never begin with them.</p>
+<p><b>Really stubborn puzzles stay stubborn.</b> The dance makes every step quicker, not fewer of them. For some puzzles no computer in the world has enough time.</p>
+<p><b>Fewest first.</b> If you take the days in any order, the plan for the week still works. A Sudoku may then take a thousand times as long.</p>
+<p>Donald Knuth made the dance famous in 2000. The idea came from Hirosi Hitotumatu and Kohei Noshita in 1979. In books the puzzle is called exact cover.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">cover</span>(c) {
-  c.right.left <span class="tk-op">&lt;-</span> c.left;  c.left.right <span class="tk-op">&lt;-</span> c.right       <span class="tk-com"># unlink the header</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row node i going down from c
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going right from i
-      j.down.up <span class="tk-op">&lt;-</span> j.up;  j.up.down <span class="tk-op">&lt;-</span> j.down            <span class="tk-com"># unlink from its column</span>
-      size[j.column] -= <span class="tk-num">1</span>
-}
-
-<span class="tk-fn">uncover</span>(c) {                                             <span class="tk-com"># exactly the reverse order</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row node i going up from c
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going left from i
-      size[j.column] += <span class="tk-num">1</span>
-      j.down.up <span class="tk-op">&lt;-</span> j;  j.up.down <span class="tk-op">&lt;-</span> j
-  c.right.left <span class="tk-op">&lt;-</span> c;  c.left.right <span class="tk-op">&lt;-</span> c
-}
-
-<span class="tk-fn">search</span>() {
-  <span class="tk-kw">if</span> header.right <span class="tk-op">==</span> header <span class="tk-kw">then</span> report solution; <span class="tk-kw">return</span>
-  <span class="tk-kw">let</span> c = column with the smallest size
-  <span class="tk-fn">cover</span>(c)
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> row node r going down from c {
-    push r onto the solution
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going right from r: <span class="tk-fn">cover</span>(j.column)
-    <span class="tk-fn">search</span>()
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> node j going left from r: <span class="tk-fn">uncover</span>(j.column)
-    pop r
+<pre><code><span class="tk-fn">plan</span>() {
+  <span class="tk-kw">if</span> no day is open: the people taken are a solution
+  d <span class="tk-op">&lt;-</span> the open day with the fewest people left
+  <span class="tk-fn">take_out</span>(d)
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> person p who is left <span class="tk-kw">for</span> d {
+    take p
+    <span class="tk-fn">take_out</span>(every other day of p)
+    <span class="tk-fn">plan</span>()
+    <span class="tk-fn">put_back</span>(those days), the last one first
+    <span class="tk-kw">let</span> p go
   }
-  <span class="tk-fn">uncover</span>(c)
+  <span class="tk-fn">put_back</span>(d)
+}
+
+<span class="tk-fn">take_out</span>(day) {
+  the day leaves the ring of open days
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> person left <span class="tk-kw">for</span> this day
+    <span class="tk-kw">each</span> other dot x of this person leaves its ring:
+      x.up.down <span class="tk-op">&lt;-</span> x.down
+      x.down.up <span class="tk-op">&lt;-</span> x.up
+}
+
+<span class="tk-fn">put_back</span>(day) {                  <span class="tk-com"># just the reverse</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> person left <span class="tk-kw">for</span> it, from the bottom up
+    <span class="tk-kw">each</span> other dot x of theirs, the last one first:
+      x.up.down <span class="tk-op">&lt;-</span> x
+      x.down.up <span class="tk-op">&lt;-</span> x
+  the day comes back into the ring of open days
 }
 </code></pre>
-<p>The same structure handles generalised exact cover, with "secondary"
-columns that may be covered at most once rather than exactly once.
-That's how $n$-queens is encoded: the rows and columns of the board
-must each have one queen, while each diagonal may have one or none.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="exponential worst case; $O(1)$ per link change" data-memory="$O(N)$ for $N$ ones">
@@ -146,9 +141,7 @@ must each have one queen, while each diagonal may have one or none.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can solve a Sudoku (dots or zeros for blanks) by turning
-it into an exact cover problem and running dancing links. The demo
-also reports whether the puzzle's solution is unique.</p>
+<p>Type in a Sudoku, with dots or zeros for the empty squares. The page solves it as a rota with $324$ things to do, and it also tells you whether there is only one solution. Take the hard one. How many steps are needed now?</p>
 <script>
 
 // BEGIN core
@@ -224,10 +217,10 @@ const PUZZLES = {
 function solve() {
     const text = document.getElementById('grid').value.replace(/\s+/g, '');
     const g = text.split('').map(ch => (ch >= '1' && ch <= '9' ? +ch : 0));
-    if (g.length !== 81) { document.getElementById('out').innerHTML = '<p>Enter 81 cells.</p>'; return; }
+    if (g.length !== 81) { document.getElementById('out').innerHTML = '<p>A Sudoku has 81 squares.</p>'; return; }
     const { rows, meta } = sudokuRows(g), stats = { nodes: 0 };
     const t0 = performance.now(), sols = dlx(324, rows, 2, stats), t1 = performance.now();
-    if (!sols.length) { document.getElementById('out').innerHTML = '<p>No solution (' + stats.nodes + ' search nodes).</p>'; return; }
+    if (!sols.length) { document.getElementById('out').innerHTML = '<p>There is no solution. That was clear after ' + stats.nodes.toLocaleString('en-US') + ' steps.</p>'; return; }
     const out = new Array(81);
     sols[0].forEach(r => { const [rr, cc, d] = meta[r]; out[rr * 9 + cc] = d; });
     let html = '<table class="bits" style="font-size: 1.1em;">';
@@ -241,7 +234,7 @@ function solve() {
         html += '</tr>';
     }
     html += '</table>';
-    document.getElementById('out').innerHTML = html + '<p>' + rows.length + ' candidate rows. Solved with ' + stats.nodes.toLocaleString() + ' search nodes in ' + (t1 - t0).toFixed(1) + ' ms; the solution is ' + (sols.length === 1 ? 'unique' : 'not unique') + '. Filled cells are in blue.</p>';
+    document.getElementById('out').innerHTML = html + '<p>Solved in ' + stats.nodes.toLocaleString('en-US') + ' steps and ' + (t1 - t0).toFixed(1) + ' thousandths of a second. ' + (sols.length === 1 ? 'There is only one solution.' : 'There are several solutions, and this is one of them.') + ' What was filled in is blue.</p>';
 }
 
 function load(name) { document.getElementById('grid').value = PUZZLES[name].match(/.{9}/g).join('\n'); solve(); }
@@ -269,13 +262,13 @@ load('easy');
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Step out but remember your neighbours. Step back in, in reverse order.</p>
-<details class="recall"><summary>Why must removals be undone in exactly the reverse order?</summary>
-<p>Remove $x$ and then its right neighbour $y$. $x$ still points to $y$. If $x$ came back first, the list would lead into $y$, which isn't in it.</p></details>
-<details class="recall"><summary>Why does the search pick the column with the fewest rows?</summary>
-<p>A column with one row left is a forced move, and one with none shows at once that the branch is dead. Fewer options also mean fewer branches to try.</p></details>
-<details class="recall"><summary>How does “each cell holds exactly one digit” become part of an exact cover?</summary>
-<p>Each cell gets a column, with a $1$ in the nine rows that put a digit there. Covering the column exactly once means choosing exactly one of the nine.</p></details>
+<p class="remember">Step out, but remember your neighbours. Whoever went last comes back first.</p>
+<details class="recall"><summary>Why must they come back in exactly the reverse order?</summary>
+<p>Bob steps out, then Cleo beside him. Bob still knows Cleo. If he came back first, he would reach for her hand, and she isn’t there.</p></details>
+<details class="recall"><summary>Why do you begin with the day for which there are the fewest people?</summary>
+<p>If there is only one, you have no choice. If there is nobody, you know at once that you are on the wrong track. So you try out much less.</p></details>
+<details class="recall"><summary>How do you turn “in every square there is exactly one number” into something for the rota?</summary>
+<p>Each square is a thing that must be taken care of once. Nine helpers can do it, one for each number, and exactly one of them has to be taken.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -283,13 +276,11 @@ load('easy');
 <li>Knuth, <em>The Art of Computer Programming</em>, Volume 4B (2022), section 7.2.2.1, a much longer treatment.</li>
 <li class="related"><a href="../sparse-set/index.html">Sparse Sets</a> - the other $O(1)$ way to delete and restore.</li>
 <li class="related"><a href="../meet-in-the-middle/index.html">Meet in the Middle</a> - another way to speed up exhaustive search.</li>
-<li class="related"><a href="../broken-profile/index.html">Broken Profile DP and Domino Tilings</a> - counting tilings without listing them.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="1" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="30.0" cy="40.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(25.52,44.70) scale(0.013)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="90.0" cy="40.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" stroke-dasharray="3 2"/><path transform="translate(85.75,44.70) scale(0.013)" fill="red" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="150.0" cy="40.0" r="12.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(145.25,44.70) scale(0.013)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><path d="M42.0,34.0 C42.0,10.0 138.0,10.0 138.0,34.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><path d="M138.0,46.0 C138.0,70.0 42.0,70.0 42.0,46.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><line x1="102.0" y1="40.0" x2="138.0" y2="40.0" stroke="gray" stroke-width="1" stroke-dasharray="4 3"/><line x1="42.0" y1="40.0" x2="78.0" y2="40.0" stroke="gray" stroke-width="1" stroke-dasharray="4 3"/><path transform="translate(52.93,84.00) scale(0.012)" fill="red" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0zM1095-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1769 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2352 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2705 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM3503 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4380 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM4960 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM5553-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM5753-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(58.04,100.00) scale(0.012)" fill="red" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1251 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1714 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM2194-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2951 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM3531 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4094 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM4500 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM5062 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>Unlinking $B$: $A$ and $C$ now point past it, but $B$ still remembers both, so putting it back is two writes.</figcaption></figure>
-<figure class="cue" data-anchor="0" data-section="algorithm-x"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(48.56,14.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(69.34,14.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(91.29,14.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(113.12,14.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(135.44,14.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><path transform="translate(157.28,14.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(179.60,14.00) scale(0.012)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(25.72,32.00) scale(0.012)" fill="gray" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="40.0" y="20.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="51.0" cy="28.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><rect x="62.0" y="20.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="84.0" y="20.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="106.0" y="20.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="117.0" cy="28.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><rect x="128.0" y="20.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="150.0" y="20.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="172.0" y="20.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="183.0" cy="28.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(26.15,48.00) scale(0.012)" fill="red" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><rect x="40.0" y="36.0" width="22.0" height="16.0" fill="#ffe5e5" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="51.0" cy="44.0" r="3.0" fill="red" stroke="red" stroke-width="1.2"/><rect x="62.0" y="36.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="84.0" y="36.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="106.0" y="36.0" width="22.0" height="16.0" fill="#ffe5e5" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="117.0" cy="44.0" r="3.0" fill="red" stroke="red" stroke-width="1.2"/><rect x="128.0" y="36.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="150.0" y="36.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="172.0" y="36.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><path transform="translate(25.24,64.00) scale(0.012)" fill="gray" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><rect x="40.0" y="52.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="62.0" y="52.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="84.0" y="52.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="106.0" y="52.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="117.0" cy="60.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><rect x="128.0" y="52.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="139.0" cy="60.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><rect x="150.0" y="52.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="172.0" y="52.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="183.0" cy="60.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(25.34,80.00) scale(0.012)" fill="red" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><rect x="40.0" y="68.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="62.0" y="68.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="84.0" y="68.0" width="22.0" height="16.0" fill="#ffe5e5" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="95.0" cy="76.0" r="3.0" fill="red" stroke="red" stroke-width="1.2"/><rect x="106.0" y="68.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="128.0" y="68.0" width="22.0" height="16.0" fill="#ffe5e5" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="139.0" cy="76.0" r="3.0" fill="red" stroke="red" stroke-width="1.2"/><rect x="150.0" y="68.0" width="22.0" height="16.0" fill="#ffe5e5" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="161.0" cy="76.0" r="3.0" fill="red" stroke="red" stroke-width="1.2"/><rect x="172.0" y="68.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><path transform="translate(26.79,96.00) scale(0.012)" fill="gray" d="M88 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82z"/><rect x="40.0" y="84.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="62.0" y="84.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="73.0" cy="92.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><rect x="84.0" y="84.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="95.0" cy="92.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><rect x="106.0" y="84.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="128.0" y="84.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="150.0" y="84.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="161.0" cy="92.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><rect x="172.0" y="84.0" width="22.0" height="16.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="183.0" cy="92.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(26.92,112.00) scale(0.012)" fill="red" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314z"/><rect x="40.0" y="100.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="62.0" y="100.0" width="22.0" height="16.0" fill="#ffe5e5" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="73.0" cy="108.0" r="3.0" fill="red" stroke="red" stroke-width="1.2"/><rect x="84.0" y="100.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="106.0" y="100.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="128.0" y="100.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="150.0" y="100.0" width="22.0" height="16.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="172.0" y="100.0" width="22.0" height="16.0" fill="#ffe5e5" stroke="#cccccc" stroke-width="0.6" rx="0"/><circle cx="183.0" cy="108.0" r="3.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(196.41,72.00) scale(0.012)" fill="red" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0zM969 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728zM1464 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314z"/></svg><figcaption>Knuth's example: rows $B, D, F$ cover each of the $7$ columns exactly once.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 126" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="146.1" y1="66.3" x2="132.3" y2="108.7" stroke="gray" stroke-width="2"/><line x1="132.3" y1="108.7" x2="87.7" y2="108.7" stroke="gray" stroke-width="2"/><line x1="87.7" y1="108.7" x2="73.9" y2="66.3" stroke="gray" stroke-width="2"/><line x1="73.9" y1="66.3" x2="146.1" y2="66.3" stroke="darkorange" stroke-width="2.4"/><line x1="110.0" y1="16.0" x2="146.1" y2="66.3" stroke="blue" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="110.0" y1="16.0" x2="73.9" y2="66.3" stroke="blue" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="110.0" cy="16.0" r="9.0" fill="#dde6ff" stroke="blue" stroke-width="1.6"/><circle cx="146.1" cy="66.3" r="9.0" fill="white" stroke="black" stroke-width="1.6"/><circle cx="132.3" cy="108.7" r="9.0" fill="white" stroke="black" stroke-width="1.6"/><circle cx="87.7" cy="108.7" r="9.0" fill="white" stroke="black" stroke-width="1.6"/><circle cx="73.9" cy="66.3" r="9.0" fill="white" stroke="black" stroke-width="1.6"/><path transform="translate(128.00,20.00) scale(0.012)" fill="blue" d="M160-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM714-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1439 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1922 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM2803 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3680 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM4260 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4853-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM5053-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>One has stepped out, and her neighbours have joined hands. She still knows both, so she can step back in at once.</figcaption></figure>
 </aside>
 </article>
       </div>

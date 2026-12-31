@@ -22,4 +22,9 @@ module.exports = (C, { R }) => {
             ok(C.treeMinCut(tree, s, t) === cut, 'tree path minimum');
         }
     }
+    {
+    // the post's four villages, A to D: three cuts, and what the tree says for each pair
+    const four = [[0, 1, 3], [0, 2, 2], [1, 2, 5], [1, 3, 1], [2, 3, 6]], did = [], tr = C.gomoryHu(4, four, did);
+    ok(did.map(r => 'ABCD'[r.s] + 'ABCD'[r.t] + r.flow).join() === 'BA5,CB8,DC7' && [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]].map(([u, v]) => C.treeMinCut(tr, u, v)).join() === '5,5,5,8,7,7', 'four villages ' + did.map(r => r.flow));
+    }
 };

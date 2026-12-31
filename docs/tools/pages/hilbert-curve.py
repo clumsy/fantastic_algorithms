@@ -2,79 +2,87 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A postman has to call at every house of a square town, laid out as a grid.
-Going row by row, he passes the house next door at once, but gets to the one
-across the street only a whole row later. Is there a walk that keeps both
-kinds of neighbours close together? Mostly, yes: finish one quarter of the
-town before you enter the next, and do the same inside each quarter.</p>
-<p>This is the Hilbert curve, a path that visits every cell
-of a $2^k \times 2^k$ grid, moving only between neighbouring cells, and
-how to convert between a cell $(x, y)$ and its position $d$ along the
-path in $O(k)$ steps. As $k$ grows the curve fills the square, which is
-how David Hilbert presented it in 1891, following Peano's first
-space-filling curve. In programming its value is the key $d$: points
-close in the plane mostly get close keys, so sorting by $d$ keeps nearby
-data together. Spatial databases and R-tree bulk loading, geographic
-cell systems such as Google's S2, image and matrix traversal that is kind
-to the cache, and load balancing in parallel simulations all use it.</p>
-<p>I like it because a fractal turns out to be a practical sort order.</p>
+<p>A town is laid out like a chessboard, with one house on each square. The houses are to get numbers, one after the other. Whoever lives close together should have numbers that are close too.</p>
+<p>The simplest way is row by row, as you read a page. Then number $5$ is next to number $6$. But the house across the street belongs to the next row, and in a large town its number is a thousand higher.</p>
+<p>Can you do it so that both neighbours get close numbers, the one beside you and the one across? Not for everybody, that is impossible. But for most of them. Finish one quarter of the town before you go into the next. And do the same within each quarter.</p>
+<p>Computers need that because a disk has only one direction. Maps and photos have two. If neighbours on the map also lie side by side on the disk, everything is loaded more quickly.</p>
+<p>I like it because a drawing that was only meant to surprise mathematicians turned out to be useful.</p>
 
-<h3 id="four-copies">Four Copies</h3>
-<p>The order-$k$ curve is four copies of the order-$(k - 1)$ curve, one
-per quadrant: the two upper copies unchanged, the lower-left one
-reflected across its diagonal and the lower-right one across the other
-diagonal, so that the end of each copy meets the start of the next:</p>
-<img src="img/orders.svg" alt="Hilbert curves of orders 1, 2 and 3 on 2 by 2, 4 by 4 and 8 by 8 grids, and the Morton curve of order 3, whose long jumps are dashed" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>The recursion gives the conversion. Write $d$ in base $4$; its most
-significant digit says which quadrant the cell is in, the next one which
-quadrant of that quadrant, and so on. Take $d = 27$ on the $8 \times 8$
-grid. In base $4$ it is $123$: the cell is in quadrant $1$ of the whole grid,
-in quadrant $2$ of that, and in quadrant $3$ of that. (The quadrants
-are numbered $0$ to $3$ in the order in which the path visits them.)</p>
-<p>Going from the smallest scale up,
-each digit adds the quadrant's offset and reflects the coordinates built
-so far into that quadrant's orientation. The reverse reads one bit of
-$x$ and one of $y$ per level. Both take $O(k)$ bit operations; Skilling
-(2004) gives versions for any number of dimensions.</p>
+<h3 id="four-copies">Sixteen Houses</h3>
+<p>Here are the numbers for a town with four times four houses. Begin at the bottom left with $0$ and follow them:</p>
+<table class="steps">
+<tbody>
+<tr><td>5</td><td>6</td><td>9</td><td>10</td></tr>
+<tr><td>4</td><td>7</td><td>8</td><td>11</td></tr>
+<tr><td class="result">3</td><td class="result">2</td><td>13</td><td>12</td></tr>
+<tr><td class="result">0</td><td class="result">1</td><td>14</td><td>15</td></tr>
+</tbody>
+</table>
+<p>From each number to the next it is just one step. You never have to jump. The first four are the quarter at the bottom left, the next four the one above it, then come the two on the right.</p>
+<p>So it is always the same shape, like a U upside down. Up, across, down. <b>First the four quarters are visited in this order, and then each quarter inside in the same way.</b> Only the two at the bottom have to be turned, so that each ends where the next begins:</p>
+<img src="img/orders.svg" alt="the way through two by two, four by four and eight by eight houses; each larger one consists of four copies of the smaller one, joined at their ends"/>
+<p>For a town with eight times eight houses take four copies of the middle picture, and so on.</p>
 
-<h3 id="locality">Locality</h3>
-<p>The simpler <em>Morton</em> or Z-order key just interleaves the bits
-of $x$ and $y$. It is cheaper but makes long jumps, as in the right-hand
-panel, so a small region of the plane can fall into many separate key
-ranges. A database query for a rectangle needs one range scan per
-contiguous run of keys. Moon, Jagadish, Faloutsos and Saltz (2001) derived
-the Hilbert curve's expected number of runs: it grows with the query's
-perimeter, not its area, and is smaller than for the Z-order curve. In the demo's tests, random rectangles up to $40 \times 40$ in a
-$256 \times 256$ grid needed $21$ runs on average with Hilbert keys and
-$40$ with Morton keys. In return, a Hilbert key is not as easy to
-compare or split as a Morton key, whose quadtree structure is visible in
-the bits.</p>
-<p>The demo's code checked that the curve is a bijection with every
-step between neighbours and that the two conversions invert each other,
-for every cell of every grid up to $512 \times 512$.</p>
+<h3 id="from-number-to-house">Where Is Number 27?</h3>
+<p>You don't have to draw the whole way. Say the town has $64$ houses. Each quarter has $16$ of them. $27$ is $16$ and $11$, so it is in quarter $1$, the one at the top left. (Computers count from $0$.)</p>
+<p>In there it is number $11$. Each small quarter has four houses, so $11$ is $2$ times $4$ and $3$. That means small quarter $2$, and in it house $3$:</p>
+<table class="steps words">
+<thead><tr><th></th><th>houses</th><th>27 is in</th></tr></thead>
+<tbody>
+<tr><td>the whole town</td><td>64</td><td class="result">quarter 1</td></tr>
+<tr><td>this quarter</td><td>16</td><td class="result">quarter 2</td></tr>
+<tr><td>and this one</td><td>4</td><td class="result">house 3</td></tr>
+</tbody>
+</table>
+<p>So three small questions are enough. For a town with a million houses it is ten. You must only remember how the quarter is turned. It works the other way round just as well, from the house to its number.</p>
+
+<h3 id="locality">How Close Is Close?</h3>
+<p>In a town with eight times eight houses I looked at all pairs of neighbours. How many of them have numbers that are at most three apart?</p>
+<table class="steps">
+<thead><tr><th>numbered</th><th>close neighbours</th></tr></thead>
+<tbody>
+<tr><td>row by row</td><td>50 %</td></tr>
+<tr><td>in quarters</td><td class="result">74 %</td></tr>
+</tbody>
+</table>
+<p>But there is bad luck too. Look at the $2$ and the $13$ in the small town. They are next door to each other and eleven numbers apart. Along the middle line it is always like that, and no way of numbering can avoid it.</p>
+<p>What does a computer gain? Somebody looks at a small piece of the map. How many separate places on the disk have to be read for that? In a map of $256$ by $256$ I tried random pieces. With a simpler way that also uses quarters but jumps it was $40$ places on average, and here it was $21$.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what the numbers are for:</p>
+<ul>
+<li><b>Things on a map are to be stored in one row.</b> Take this. Sort them by their number.</li>
+<li><b>It has to be very simple and very quick.</b> Then mix the digits of both directions, one from here and one from there. That gives the way with the jumps. You see it on the right in the demo.</li>
+<li><b>You look for the nearest one to a place.</b> Then a <a href="../kd-tree/index.html">tree of boxes</a> is better. With numbers alone you miss the unlucky neighbours.</li>
+<li><b>One picture only, from top to bottom.</b> Then go row by row. The computer likes that best.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Close numbers mean close houses. But close houses don't always have close numbers.</b> If you look for neighbours, search in several places.</p>
+<p><b>The town has to be a square with $2, 4, 8, 16$ and so on houses in a row.</b> If yours isn't, take the next larger one and leave out what isn't there.</p>
+<p><b>Don't forget to turn.</b> If you forget it, each quarter ends in the wrong corner, and you have to jump after all.</p>
+<p><b>Which way does the map look?</b> If rows are counted from the top, the picture is upside down. That does no harm, as long as you do it the same way everywhere.</p>
+<p>David Hilbert drew the way in 1891. He wanted to show that a line can fill a whole square.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>d_to_xy(n, d) {           # n = 2^k
-  x <- 0; y <- 0; t <- d
-  for s = 1, 2, 4, ..., n/2 {
-    rx <- 1 and (t >> 1)
-    ry <- 1 and (t xor rx)
-    if ry = 0 {           # reflect into place
-      if rx = 1: x, y <- s-1-x, s-1-y
-      swap x and y
-    }
-    x <- x + s * rx; y <- y + s * ry
-    t <- t / 4
+<pre><code>house(n, number) {        # n houses in a row
+  x <- 0; y <- 0
+  for size = 1, 2, 4, ... while size &lt; n {
+    q <- number mod 4         # which quarter
+    number <- number / 4, rounded down
+    if q = 0
+      swap x and y                         # turned
+    if q = 3
+      x, y <- size - 1 - y, size - 1 - x   # turned
+    if q is 1 or 2: y <- y + size
+    if q is 2 or 3: x <- x + size
   }
   return (x, y)
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw the curve of a chosen order and place a random
-rectangle on it. The cells inside are coloured by the run of consecutive
-keys they belong to, for the Hilbert key and for the Morton key; fewer
-colours mean fewer range scans.</p>
+<p>Choose how large the town is and look at a random piece of it. Each colour is a stretch of numbers without a gap. On the left is the way in quarters, on the right the one with the jumps. The fewer colours, the fewer places have to be read. Look for a piece in which the right one wins.</p>
 '''
 demo_js = ESC + r'''
 
@@ -93,18 +101,18 @@ function hcRun() {
         let run = 0;
         ks.forEach(([d, x, y], i) => { if (i && d !== ks[i - 1][0] + 1) run++; svg += '<rect x="' + (ox + x * S) + '" y="' + (10 + (n - 1 - y) * S) + '" width="' + S + '" height="' + S + '" fill="' + colours[run % colours.length] + '" fill-opacity="0.35"/>'; });
         if (k <= 7) svg += '<path d="' + pts.map(([x, y], i) => (i ? 'L' : 'M') + (ox + (x + 0.5) * S).toFixed(1) + ',' + (10 + (n - 0.5 - y) * S).toFixed(1)).join(' ') + '" fill="none" stroke="currentColor" stroke-width="' + (k <= 4 ? 1.5 : 0.8) + '" stroke-opacity="0.7"/>';
-        svg += '<rect x="' + ox + '" y="10" width="' + n * S + '" height="' + n * S + '" fill="none" stroke="gray"/><text x="' + (ox + 115) + '" y="262" text-anchor="middle" font-size="12" fill="gray">' + title + ': ' + (run + 1) + ' run' + (run ? 's' : '') + '</text>';
+        svg += '<rect x="' + ox + '" y="10" width="' + n * S + '" height="' + n * S + '" fill="none" stroke="gray"/><text x="' + (ox + 115) + '" y="262" text-anchor="middle" font-size="12" fill="gray">' + title + ': ' + (run + 1) + (run ? ' places' : ' place') + '</text>';
         return { svg, runs: run + 1 };
     };
-    const a = panel(5, 'h', 'Hilbert'), b = panel(250, 'm', 'Morton');
+    const a = panel(5, 'h', 'without jumps'), b = panel(250, 'm', 'with jumps');
     document.getElementById('hcfig').innerHTML = '<svg viewBox="0 0 490 270" width="490" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif">' + a.svg + b.svg + '</svg>';
-    document.getElementById('hcnote').textContent = 'A ' + w + ' × ' + h + ' rectangle at (' + x0 + ', ' + y0 + ') in a ' + n + ' × ' + n + ' grid: ' + a.runs + ' runs of consecutive Hilbert keys, ' + b.runs + ' of Morton keys.';
+    document.getElementById('hcnote').textContent = 'A piece with ' + w + ' × ' + h + ' houses in a town of ' + n + ' × ' + n + '. Without jumps the numbers lie in ' + a.runs + (a.runs === 1 ? ' place' : ' places') + ', with jumps in ' + b.runs + '.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>order <select id="hck" onchange="hcRect = null; hcRun()"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label>
-  <button onClick="hcRandom()">Random rectangle</button>
+  <label>houses in a row <select id="hck" onchange="hcRect = null; hcRun()"><option value="2">4</option><option value="3">8</option><option value="4" selected>16</option><option value="5">32</option><option value="6">64</option><option value="7">128</option></select></label>
+  <button onClick="hcRandom()">Another piece</button>
   <div id="hcfig"></div>
   <p id="hcnote"></p>
 </div>'''

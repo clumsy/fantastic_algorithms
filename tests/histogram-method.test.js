@@ -17,5 +17,10 @@ module.exports = (C, { R }) => {
     ok(JSON.stringify(C.cornerCounts([2, 1, 2])) === '[2,2,4]', 'corner counts');
     const full = Array.from({ length: 30 }, () => new Array(40).fill(1));
     ok(C.countOnesRectangles(full) === (30 * 31 / 2) * (40 * 41 / 2), 'a full grid has C(31,2) * C(41,2) rectangles');
+    {
+    // the post's room: towers and largest carpet of every row, and all 71 carpets
+    const room = ['11011', '11110', '01111', '11111'].map(r => [...r].map(Number)), seen = []; C.histograms(room, (r, h) => seen.push(h.join('') + ':' + C.largestInHistogram(h).area));
+    ok(seen.join(' ') === '11011:2 22120:4 03231:6 14342:9' && C.largestOnesSquare(room) === 3 && C.countOnesRectangles(room) === 71 && C.cornerCounts([0, 3, 2, 3, 1]).join() === '0,3,4,7,4', 'the room with three pillars');
+    }
     return 'counts, largest rectangles and largest squares match brute force on 1500 random grids';
 };

@@ -32,5 +32,9 @@ module.exports = (C, { R }) => {
     ok(P.reduce((a, b) => a + b, 0n) === C.burnside(C.rotations(8), 2), 'Polya sums to Burnside');
     const big = C.necklaces(60, 2);
     ok(big === C.burnside(C.rotations(60), 2), 'closed form = Burnside for 60 beads');
+    {
+    // the post's necklaces, and the cube in three colours
+    ok(C.burnside(C.rotations(4), 2) === 6n && C.burnside(C.rotations(3), 2) === 4n && C.burnside(cube, 3) === 57n && C.burnside(C.dihedral(4), 2) === 6n, 'four beads');
+    }
     return 'Burnside counts of necklaces, bracelets and cube colourings match brute-force orbit counting; cube with 3 colours: ' + C.burnside(cube, 3) + '; 8-bead necklaces by black beads: ' + P.join(', ') + '; 60-bead binary necklaces: ' + big;
 };

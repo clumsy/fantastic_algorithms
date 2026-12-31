@@ -11,4 +11,8 @@ module.exports = (C, { R }) => {
     }
     const T = C.Eertree.build('a'.repeat(100000));
     ok(T.distinct() === 100000, 'linear on aaaa');
+    {
+    // the post's word: seven palindromes, and how often e and ee occur
+    const e7 = C.Eertree.build('eertree'), nm = e7.palindromes(), oc = e7.occurrences(), n = w => oc[nm.indexOf(w)]; ok(e7.distinct() === 7 && n('e') === 4 && n('ee') === 2 && nm[e7.link[nm.indexOf('eertree')]] === 'ee' && C.Eertree.build('TOMATO').distinct() === 4, 'eertree');
+    }
 };

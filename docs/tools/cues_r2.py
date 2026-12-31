@@ -179,6 +179,13 @@ def xf_boxes():
     return pic(*out, lab(75, 87, "+", Gy, size=17), lab(145, 87, "+", Gy, size=17), h=104)
 
 
+# ---------------------------------------------------------------- Cuckoo Hashing
+def ck_two():
+    # x moves in where a lives, and a goes to its other nest
+    out = [R(84, 48, 44, 28, fill="#ffe2d9", stroke=O, sw=1.8), lab(106, 68, "bee", O, size=14), R(170, 48, 44, 28, fill=LB, stroke=B, sw=1.8), lab(192, 68, "bee", B, size=14), lab(26, 67, "gnu", "black", size=15), arrow(44, 62, 80, 62), P([(118, 44), (130, 24), (170, 22), (186, 38)], color=O, w=1.8), arrow(180, 31, 188, 44, O, w=1.8)]
+    return pic(*out, lab(106, 96, "left", Gy), lab(192, 96, "right", Gy), h=106)
+
+
 CUES = {
 "xor-filter": [
     ("intuition", xf_boxes(), "The name cat has the digit $5$. Its three boxes add up to $5$, so it is probably on the list."),
@@ -199,8 +206,8 @@ CUES = {
     ("intuition", fen_seven(), "The first seven days from three slips, $17 + 9 + 4 = 30$. The eighth day isn't needed."),
 ],
 "cuckoo-hashing": [
-    ("the-cuckoo-graph", "move:img/graph.svg", "Cells are vertices, keys are edges: inserts fail only on two cycles."),
-    ("buckets-and-filters", cuckoo_buckets(), "With buckets of $b = 4$, key $x$ finds a free slot in $h_1(x)$'s bucket; tables reach about $95\\%$ load.", "The $50\\%$ limit is the main weakness"),
+    ("intuition", ck_two(), "The gnu moves into the nest of the bee. The bee goes to its second nest on the other side."),
+    ("buckets-and-filters", cuckoo_buckets(), "With room for four in each nest nobody has to move until both nests are full. So the table can be $95$ percent full.", "Half empty is a pity"),
 ],
 "cycle-detection": [
     ("intuition", cyc_behind(), "Step $3$ in the building with nine rooms. The hare is three rooms behind the tortoise, then two, then one."),

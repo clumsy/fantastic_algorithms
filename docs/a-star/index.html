@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>A* Search</title>
     <!-- preview -->
-    <meta name="description" content="Shortest paths that head for the goal: Dijkstra&#x27;s algorithm ordered by distance so far plus a lower bound on the distance left."/>
+    <meta name="description" content="On the way from Paris to Rome nobody looks at the road to Brussels first. A computer does, unless you give it a hint, how far it still is at least. Then it heads for the goal, and the way it finds is…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/a-star/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="A* Search"/>
-    <meta property="og:description" content="Shortest paths that head for the goal: Dijkstra&#x27;s algorithm ordered by distance so far plus a lower bound on the distance left."/>
+    <meta property="og:description" content="On the way from Paris to Rome nobody looks at the road to Brussels first. A computer does, unless you give it a hint, how far it still is at least. Then it heads for the goal, and the way it finds is…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/a-star/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,70 +37,88 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You plan a drive from Paris to Rome. Dijkstra's algorithm looks at the
-roads towards Brussels as carefully as at those towards Lyon, because it
-has no idea where Rome is. A* does, roughly, and that is enough.</p>
-<p>A* search finds a shortest path from a
-start to a goal by expanding first the places that look closest to the
-goal by an estimate, without ever giving up the guarantee of a shortest
-path. Dijkstra's algorithm expands places in order of their distance
-from the start, in every direction at once; A* adds to that distance an
-estimate of what is left, and so heads towards the goal. Hart, Nilsson
-and Raphael published it in 1968 for the Shakey robot, and it is how
-games route units and route planners search road maps. I'm fond of it
-because a single added term, a lower bound on the remaining distance,
-changes where the search looks without changing what it finds.</p>
+<p>You want to drive from Paris to Rome. Would you look at the road to Brussels first? It is the nearest city on the map. But Brussels is in the north, and Rome is in the south. You see at a glance that this makes no sense.</p>
+<p>A computer doesn't see that. The famous <a href="../dijkstra/index.html">net of fuses</a> burns in all directions equally fast, towards Brussels just as towards Lyon. It finds the shortest way for sure. But it looks at half of Europe for it.</p>
+<p>All it needs is a little hint. How far is it from here to Rome <em>at least</em>, as the crow flies? With this hint it heads for the goal, and the way it finds is still the shortest.</p>
+<p>That is how characters in games find their way, and how a satnav plans a route.</p>
+<p>I like it because one small addition makes blind searching into looking.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Dijkstra's algorithm spreads out evenly in every direction, like a ripple. If you know roughly where the goal is, look first at places whose distance so far plus a crow-flies estimate of the rest is smallest. As long as the estimate never overstates the remaining distance, no place on a truly shorter route can be skipped, so the first time the goal comes up the path is still the shortest.</p>
+<p data-cue="0">To every place belong two numbers, how far you have come to get there, and how far it still is to the goal at least. Always go on where the sum is smallest. So you head for the goal and don’t look at places behind you. As long as the second number is never too large, no better way can be missed, and the first one to reach the goal is the shortest.</p>
 
-<h3 id="g-plus-h">g Plus h</h3>
-<p>For every cell reached, $g$ is the length of the best path found from
-the start, and $h$ an estimate of the distance still to go. A* keeps the
-reached cells in a priority queue by $f = g + h$ and always expands the
-one with the smallest $f$: it moves to its neighbours, improving their
-$g$ where it can.</p>
-<p>Compare two waiting cells. One is $8$ steps from the start, and at
-least $12$ are left to the goal: $f = 20$. The other is $10$ steps away
-with at least $5$ left: $f = 15$. Dijkstra's algorithm would take the
-first, because it is nearer to the start. A* takes the second, because a
-route through it may be much shorter.</p>
-<p>Dijkstra's algorithm is the case $h = 0$. On a grid
-where each step costs $1$ and moves to one of four neighbours, the
-Manhattan distance $|r - r_G| + |c - c_G|$ never overestimates, and on
-this grid it saves more than half the work:</p>
-<img src="img/compare.svg" alt="the same grid with a wall searched by Dijkstra, which expands 254 cells in every direction, and by A*, which expands 105 cells towards the goal; both paths have 25 steps" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="g-plus-h">To Rome</h3>
+<p>For each city there are two numbers. The first is how far you have driven to get there. The second is how far it still is to Rome at least, in a straight line. Together they say how long the whole trip is at best if you go through this city. Here are the three cities next to Paris, roughly in kilometres:</p>
+<table class="steps">
+<thead><tr><th>city</th><th>driven</th><th>at least left</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>Brussels</td><td>315</td><td>1173</td><td>1488</td></tr>
+<tr><td>Lyon</td><td>465</td><td>749</td><td class="result">1214</td></tr>
+<tr><td>Strasbourg</td><td>490</td><td>829</td><td>1319</td></tr>
+</tbody>
+</table>
+<p>Brussels is nearest, but Lyon is the most promising. <b>So always go on where the sum is smallest.</b> From Lyon you get to Turin, from Strasbourg to Milan, and from both to Rome. This is the order in which the cities are looked at:</p>
+<table class="steps">
+<thead><tr><th>city</th><th>driven</th><th>at least left</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>Paris</td><td>0</td><td>1105</td><td>1105</td></tr>
+<tr><td>Lyon</td><td>465</td><td>749</td><td>1214</td></tr>
+<tr><td>Turin</td><td>780</td><td>524</td><td>1304</td></tr>
+<tr><td>Strasbourg</td><td>490</td><td>829</td><td>1319</td></tr>
+<tr><td>Milan</td><td>980</td><td>477</td><td>1457</td></tr>
+<tr><td>Rome</td><td>1470</td><td>0</td><td class="result">1470</td></tr>
+</tbody>
+</table>
+<p>Rome is reached, with $1470$ kilometres through Lyon and Turin. Brussels is still waiting, with $1488$. Nobody has ever looked at the roads there. And nobody has to. Through Brussels it is at least $1488$, and that is already too much.</p>
 
-<h3 id="why-it-stays-exact">Why It Stays Exact</h3>
-<p>An estimate is <em>admissible</em> if it never exceeds the true
-remaining distance. Then the goal cannot be expanded while a better path
-is still waiting: every cell on that better path has $f \le$ its length,
-which is less than the $f$ of the goal reached the worse way, so one of
-those cells would come out of the queue first. If the estimate is also
-<em>consistent</em>, never dropping by more than one step's cost per
-step, then $f$ never decreases along a path, and every cell is expanded
-once, with its final $g$, as in Dijkstra's algorithm. The Manhattan
-distance on a grid is both.</p>
-<p>The better the estimate, the fewer cells are expanded: $h = 0$
-explores everything closer than the goal, and the exact distance would
-expand only cells that lie on shortest paths. Multiplying the estimate by a
-weight $w > 1$ gives up exactness for speed, and the path found is at
-most $w$ times longer than the shortest. On random grids with $30\%$
-walls, Dijkstra's algorithm expanded $2.6$ times as many cells as A* on
-average in the demo's tests.</p>
+<h3 id="why-it-stays-exact">Why It Can't Go Wrong</h3>
+<p>The hint only has to keep one promise. <b>It must never be too large.</b> The straight line keeps it, because no road is shorter than that.</p>
+<p>Suppose there were a shorter way to Rome than the one found. Then one of its cities would still be waiting. Its sum would be at most the length of that shorter way, so smaller than $1470$. It would have had its turn before Rome. So there is no such way.</p>
+<p>If the hint is too large somewhere, this is no longer true. Then the best way can look worse than it is, and you never come back to it.</p>
+
+<h3 id="how-much">How Much Does It Save?</h3>
+<p>Here is a room with a wall in the middle. Each step goes to one of the four squares next to it. The hint is easy here, so many columns plus so many rows. The blue squares were looked at:</p>
+<img src="img/compare.svg" alt="the same room with a wall twice; above, without a hint, 254 squares are blue, in every direction around the start; below, with a hint, only 105, most of them towards the goal; both ways have 25 steps"/>
+<p>Both find a way of $25$ steps. Without a hint $254$ squares had to be looked at, with it $105$. In rooms with many small walls it was $2.6$ times fewer on average.</p>
+<p>The better the hint, the more you save. If it is always $0$, you have the net of fuses again. If it were exactly right, you would go straight along the shortest way.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know about the goal:</p>
+<ul>
+<li><b>One start, one goal, and you can guess how far it still is.</b> Take this.</li>
+<li><b>The ways to all places at once,</b> or no idea where the goal is. Take <a href="../dijkstra/index.html">the net of fuses</a>.</li>
+<li><b>Every step costs the same, and the map is small.</b> Then <a href="../bfs-dfs/index.html">ring by ring</a> is simpler.</li>
+<li><b>A puzzle with an enormous number of positions.</b> Then the waiting list gets too long. See <a href="../fifteen-puzzle/index.html">the sliding puzzle</a>.</li>
+<li><b>Good is good enough, but it has to be quick.</b> Take the hint twice. Then the way is at most twice as long as the shortest, and usually hardly longer at all.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Slanting steps.</b> If they are allowed, columns plus rows is too much. A slanting step does both at once. Take the larger of the two numbers.</p>
+<p><b>Kilometres or minutes?</b> If you want the quickest way, the hint has to be in minutes too. Divide the straight line by the highest speed there is anywhere.</p>
+<p><b>Stop only when the goal has its turn.</b> When you see Rome for the first time, it is only put on the list. A shorter way may still come.</p>
+<p><b>Many equal sums.</b> On an open field that happens all the time. Then take the one that is nearer to the goal first. That saves a lot.</p>
+<p>Peter Hart, Nils Nilsson and Bertram Raphael published it in 1968, for a robot called Shakey that found its way through rooms. A hint that is never too large is called admissible in books.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">a_star</span>(start, goal, h) {
-  <span class="tk-fn">g</span>(start) <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; open <span class="tk-op">&lt;-</span> {start}            <span class="tk-com"># a priority queue by f = g + h</span>
-  <span class="tk-kw">while</span> open is <span class="tk-kw">not</span> empty {
-    u <span class="tk-op">&lt;-</span> pop the cell with the smallest <span class="tk-fn">g</span>(u) + <span class="tk-fn">h</span>(u)
-    <span class="tk-kw">if</span> u = goal <span class="tk-kw">then</span> <span class="tk-kw">return</span> <span class="tk-fn">g</span>(u) <span class="tk-kw">and</span> the path by the parent links
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbour v of u with <span class="tk-fn">g</span>(u) + <span class="tk-fn">cost</span>(u, v) &lt; <span class="tk-fn">g</span>(v) {
-      <span class="tk-fn">g</span>(v) <span class="tk-op">&lt;-</span> <span class="tk-fn">g</span>(u) + <span class="tk-fn">cost</span>(u, v); <span class="tk-fn">parent</span>(v) <span class="tk-op">&lt;-</span> u
-      push v with priority <span class="tk-fn">g</span>(v) + <span class="tk-fn">h</span>(v)
+<pre><code><span class="tk-fn">way</span>(start, goal) {
+  driven[start] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  waiting <span class="tk-op">&lt;-</span> start
+  <span class="tk-kw">while</span> somebody is waiting {
+    u <span class="tk-op">&lt;-</span> the one with the smallest
+         driven[u] + <span class="tk-fn">at_least</span>(u, goal)
+    <span class="tk-kw">if</span> u = goal {
+      follow came_from back to the start
+      <span class="tk-kw">return</span> the way
+    }
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> neighbour v of u {
+      d <span class="tk-op">&lt;-</span> driven[u] + <span class="tk-fn">length</span>(u, v)
+      <span class="tk-kw">if</span> d &lt; driven[v] {
+        driven[v] <span class="tk-op">&lt;-</span> d
+        came_from[v] <span class="tk-op">&lt;-</span> u
+        put v on the waiting list
+      }
     }
   }
-  <span class="tk-kw">return</span> <span class="tk-str">"unreachable"</span>
+  <span class="tk-kw">return</span> <span class="tk-str">"there is no way"</span>
 }
 </code></pre>
 
@@ -111,10 +129,7 @@ average in the demo's tests.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Click cells to add or remove walls, then step through A*. Expanded
-cells are blue, cells waiting in the queue outlined, and the cell being
-expanded red. The counts compare A* with Dijkstra's algorithm and with
-weighted A* on the same grid.</p>
+<p>Click on squares to build walls or take them away. Then go through it step by step. Blue squares have had their turn, and those with a blue edge are waiting. Below you see how many squares were looked at with the hint, without it, and with the hint counted twice.</p>
 
 <script>
 
@@ -170,10 +185,10 @@ function aStarSteps(grid, start, goal) {
     const res = aStar(grid, start, goal, manhattan, 1, (u, g, closed, open) => {
         const r = Math.floor(u / C), c = u % C, h = manhattan(r, c, goal[0], goal[1]);
         frames.push({ line: 1, cur: u, closed: Array.from(closed), open: open.a.map(x => x[2]), g: g[u], h,
-            note: 'expand (' + r + ', ' + c + '): g = ' + g[u] + ' steps from the start, h = ' + h + ' to the goal at least, f = ' + (g[u] + h) });
+            note: 'Row ' + (r + 1) + ', column ' + (c + 1) + ': ' + g[u] + ' steps so far, at least ' + h + ' left, together ' + (g[u] + h) + '.' });
     });
     const last = frames[frames.length - 1];
-    frames.push({ line: res.path ? 2 : 4, cur: -1, closed: last ? last.closed : [], open: [], path: res.path, note: res.path ? 'the goal is expanded: a shortest path of ' + res.dist + ' steps, found after expanding ' + res.expanded + ' cells' : 'the open set is empty: the goal cannot be reached' });
+    frames.push({ line: res.path ? 2 : 4, cur: -1, closed: last ? last.closed : [], open: [], path: res.path, note: res.path ? 'The goal has its turn. The shortest way has ' + res.dist + ' steps, and ' + res.expanded + ' squares were looked at.' : 'Nobody is waiting any more, so there is no way to the goal.' });
     return frames;
 }
 // END core
@@ -182,7 +197,7 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const AS_CODE = ['g(start) <- 0; open <- {start}', 'pop the open cell u with the smallest f = g + h', '  if u is the goal: follow the parents back', '  for each neighbour: improve g, push with f = g + h', 'the open set is empty: no path'];
+const AS_CODE = ['only the start is waiting', 'take the one with the smallest sum', '  is it the goal? then go back the way you came', '  put its neighbours on the waiting list', 'nobody is waiting: there is no way'];
 const AR = 12, AC = 22, AS_S = [6, 2], AS_G = [5, 19];
 let asGrid = [], asPlayer = null;
 function asNewGrid(kind) {
@@ -194,7 +209,7 @@ function asNewGrid(kind) {
 }
 function asDraw(f) {
     const CS = 26, closed = f.closed, open = new Set(f.open), path = new Set((f.path || []).map(([r, c]) => r * AC + c));
-    let svg = '<svg id="assvg" viewBox="0 0 ' + (AC * CS + 2) + ' ' + (AR * CS + 2) + '" width="' + (AC * CS + 2) + '" style="max-width: 100%; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the grid, the expanded cells and the path">';
+    let svg = '<svg id="assvg" viewBox="0 0 ' + (AC * CS + 2) + ' ' + (AR * CS + 2) + '" width="' + (AC * CS + 2) + '" style="max-width: 100%; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a room with walls, the squares that were looked at, and the way">';
     for (let r = 0; r < AR; r++) for (let c = 0; c < AC; c++) {
         const i = r * AC + c, x = 1 + c * CS, y = 1 + r * CS, wall = asGrid[r][c];
         const fill = wall ? '#555' : path.has(i) ? 'red' : i === f.cur ? '#ffe2d9' : closed[i] ? '#dde6ff' : 'white';
@@ -216,7 +231,7 @@ function asRun() {
     asPlayer.load(aStarSteps(asGrid, AS_S, AS_G));
     asPlayer.go(1e9);
     const a = aStar(asGrid, AS_S, AS_G), d = dijkstraGrid(asGrid, AS_S, AS_G), w = aStar(asGrid, AS_S, AS_G, manhattan, 2);
-    document.getElementById('asnote').textContent = a.path ? 'Shortest path ' + a.dist + ' steps. A* expanded ' + a.expanded + ' cells, Dijkstra ' + d.expanded + '; weighted A* (w = 2) expanded ' + w.expanded + ' and found a path of ' + w.dist + ' steps.' : 'The goal cannot be reached.';
+    document.getElementById('asnote').textContent = a.path ? 'The shortest way has ' + a.dist + ' steps. With the hint ' + a.expanded + ' squares were looked at, without it ' + d.expanded + '. With the hint counted twice it was ' + w.expanded + ', and the way had ' + w.dist + ' steps.' : 'There is no way to the goal.';
 }
 
 </script>
@@ -241,13 +256,13 @@ asNewGrid('wall');
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Distance so far plus an honest guess of the rest. The guess may be too low, but never too high.</p>
-<details class="recall"><summary>What goes wrong if the estimate is too high somewhere?</summary>
-<p>A cell on the best route then looks worse than it is. It may still be waiting when the goal is reached by a longer way.</p></details>
-<details class="recall"><summary>What happens if the estimate is $0$ everywhere?</summary>
-<p>It never overstates anything, so the result is right. But it gives no direction either: this is Dijkstra's algorithm.</p></details>
-<details class="recall"><summary>Diagonal steps are now allowed and cost $1$ as well. Can you keep the Manhattan distance?</summary>
-<p>No. A diagonal step covers two of its units at once, so it overstates the rest. The larger of the two differences is a safe estimate.</p></details>
+<p class="remember">So far plus an honest guess of the rest. The guess may be too low, but never too high.</p>
+<details class="recall"><summary>Brussels has $315$ kilometres behind it and Lyon $465$. Why does Lyon have its turn first?</summary>
+<p>From Lyon it is at least $749$ to Rome, from Brussels at least $1173$. Together that is $1214$ against $1488$, so Lyon is more promising.</p></details>
+<details class="recall"><summary>What goes wrong if the guess is too high somewhere?</summary>
+<p>A place on the best way then looks worse than it is. It may still be waiting when the goal is reached by a longer way.</p></details>
+<details class="recall"><summary>What happens if you always guess $0$?</summary>
+<p>That is never too high, so the result is right. But it tells you no direction, and you search on all sides.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#dijkstra-or-a-star">Dijkstra</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -260,7 +275,7 @@ asNewGrid('wall');
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 126" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="20.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="40.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="60.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="80.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="100.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="120.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="140.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="160.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="180.0" y="6.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="20.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="40.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="60.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="80.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="100.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="120.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="140.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="160.0" y="26.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="180.0" y="26.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="20.0" y="46.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="40.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="60.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="80.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="100.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="120.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="140.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="160.0" y="46.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="180.0" y="46.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="20.0" y="66.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="40.0" y="66.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="60.0" y="66.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="80.0" y="66.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="100.0" y="66.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="120.0" y="66.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="140.0" y="66.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="160.0" y="66.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="180.0" y="66.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="20.0" y="86.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="40.0" y="86.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="60.0" y="86.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="80.0" y="86.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="100.0" y="86.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="120.0" y="86.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="140.0" y="86.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="160.0" y="86.0" width="20.0" height="20.0" fill="#dde6ff" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="180.0" y="86.0" width="20.0" height="20.0" fill="white" stroke="#cccccc" stroke-width="0.6" rx="0"/><rect x="40.0" y="86.0" width="20.0" height="20.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.6" rx="0"/><path transform="translate(46.90,100.00) scale(0.012)" fill="darkgreen" d="M144-318q0-35 18-71t61-68t107-29q68 0 99 29t32 66q0 36-19 52t-42 18q-14 0-26-9t-13-29q0-17 10-30t18-20t15-7q1 0 1-1q0-3-8-10t-27-12t-43-7q-53 0-77 29t-26 58q0 28 21 39t61 19t57 16q73 32 73 106q0 31-12 61t-37 62t-69 48t-103 19q-85 0-120-32t-37-75q0-43 23-61t49-19q16 0 31 10t15 34q0 29-20 48t-34 20q-2 1-3 1t-1 2q1 4 9 9t34 15t60 7q40 0 68-12t42-31t19-34t5-27q0-31-23-46t-53-19t-64-17t-52-38q-19-28-19-64z"/><rect x="160.0" y="26.0" width="20.0" height="20.0" fill="#ffe5e5" stroke="red" stroke-width="1.6" rx="0"/><path transform="translate(167.62,40.00) scale(0.012)" fill="red" d="M29-424q-8-7-8-11q0-4 3-17t6-16q2-5 10-5t56-1h58l21-88q3-12 8-32t7-29t7-22t9-18t11-13t15-10t20-3q20 1 27 13t8 20q0 8-10 52t-22 87l-11 41q0 2 55 2h56q8 8 8 12q0 24-14 38h-118l-40 160q-43 176-43 189q0 46 30 46q39 0 75-37t58-92q3-7 6-8t16-2h5q16 0 16 8q0 4-3 14q-6 17-20 41t-37 52t-56 46t-68 19q-32 0-62-16t-43-58q-2-8-2-29v-20l38-154q39-155 40-156q0-3-56-3h-56z"/><path transform="translate(106.28,60.00) scale(0.012)" fill="blue" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><path transform="translate(70.45,122.00) scale(0.012)" fill="blue" d="M130 178q2 0 6 2t12 4t14 1q14 0 26-15t18-31q11-30 37-169t51-264t24-126v-4h-52q-51 0-55-2q-4-3-4-11l8-31q2-5 8-5t52-1q53 0 53-1q0-2 10-55t13-64q41-182 161-182q40 3 67 25t26 58q0 40-23 57t-46 19q-49 0-49-46q0-21 12-37t27-23l10-5q-18-7-33-7q-13 0-26 11t-16 31q-8 32-18 86t-17 91t-8 40q0 2 61 2q49 0 57 1t12 7q1 4-2 18t-6 18q-2 5-10 5t-59 1h-62l-25 135q-53 273-74 341q-30 93-77 138q-40 36-80 36q-35 0-64-21t-28-60q0-40 23-59t46-19q48 0 48 46q0 21-12 37t-26 23l-10 5zM972-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2414-47q-16 14-48 31t-67 16q-70 0-112-50t-42-126q0-116 84-212t188-98q52 0 96 53l3-5q3-3 6-6t10-9t14-8t18-3q15 0 25 10t11 21q0 16-63 266t-66 255q-20 59-84 98t-149 40q-155 0-155-75q0-29 20-51t50-22q17 0 31 10t16 34q0 11-3 21t-7 15t-9 11t-8 9l-2 2h1q11 4 66 4q42 0 66-14q25-12 47-36t31-52q7-20 18-68q14-52 14-61zm80-314l-4-12q-3-12-6-16t-6-16t-11-15t-14-12t-20-10t-24-4q-49 0-94 59q-33 43-55 131t-22 127q0 87 68 87q62 0 121-77l9-11l58-231zM2903-261t0-14t15-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM4092-751q1 0 79-6t81-6q13 0 13 9q0 13-40 167q-42 162-42 166q0 2 8-6q67-59 143-59q59 0 96 29t37 87q0 56-42 174t-41 141q1 15 5 21t17 5q30 0 57-33t43-90q3-12 6-14t18-2q22 0 22 8q0 2-5 17q-17 65-56 107q-37 47-89 47h-5q-52 0-75-30t-23-62q0-18 39-130t41-169q0-64-48-64h-6q-91 0-158 107l-8 15l-37 148q-36 143-41 156q-14 30-48 30q-16 0-27-10t-12-20q0-15 80-334l82-326q0-14-8-17t-43-6h-23q-6-6-6-9t2-20q5-21 14-21zM5622-700q9 0 15 7t7 17t-8 15q-1 1-297 142l-292 138l272 130q317 150 322 155q3 7 3 12q0 20-20 22h-7l-316-149q-319-151-322-153q-7-6-7-19q1-12 14-19q9-4 315-148t311-147q4-3 10-3zm-649 830q0-11 16-22h637q18 6 18 22q0 13-17 22h-639q-15-8-15-22zM6429-316q-53 84-132 84q-86 0-141-65t-66-139q-2-17-2-44v-8q0-103 76-179q66-66 145-66q2 0 7 0t9 1h4q13 0 27 3t41 13t52 35t47 65q47 97 47 249q0 154-66 260q-38 62-92 96t-114 35q-67 0-110-32t-44-94t58-62q24 0 41 16t16 42q0 20-10 34t-17 18t-15 6l-4 1q0 2 8 6t28 11t46 6h7q66 0 111-71q43-61 43-213v-8zm-119 43q53 0 85-54t33-146q0-86-9-123q-2-11-6-22t-16-29t-33-29t-52-12q-41 0-71 30q-23 24-30 57t-7 116q0 91 5 123t22 52q28 37 79 37z"/></svg><figcaption>On an open grid with Manhattan $h$, only cells with $g + h$ at most the true distance $9$ are expanded (blue): a band from $s$ to $t$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 142" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="106.0" y1="16.0" x2="188.0" y2="124.0" stroke="#999999" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="98.0" y1="74.0" x2="188.0" y2="124.0" stroke="blue" stroke-width="2" stroke-dasharray="4 3"/><line x1="70.0" y1="48.0" x2="106.0" y2="16.0" stroke="gray" stroke-width="2"/><line x1="70.0" y1="48.0" x2="98.0" y2="74.0" stroke="blue" stroke-width="3"/><circle cx="70.0" cy="48.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="106.0" cy="16.0" r="4.5" fill="white" stroke="gray" stroke-width="1.2"/><circle cx="98.0" cy="74.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="188.0" cy="124.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(31.72,53.00) scale(0.012)" fill="black" d="M88 0l0-728l249 0q85 0 140 31q55 31 81 84q27 52 27 117q0 65-27 118q-26 52-81 84q-55 31-140 31l-176 0l0-82l172 0q58 0 93-20q35-19 51-54q16-34 16-77q0-43-16-77q-16-34-51-53q-36-20-94-20l-151 0l0 646zM869 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1278 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1664 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2092 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(114.00,15.00) scale(0.012)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0zM731 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1292 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1884 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2412 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2984 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3425-728l0 728l-88 0l0-728zM3765 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(63.24,90.00) scale(0.012)" fill="blue" d="M88 0l0-728l93 0l0 646l337 0l0 82zM565 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM1338 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1804-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(145.74,136.00) scale(0.012)" fill="black" d="M88 0l0-728l249 0q85 0 140 30q55 29 81 79q27 51 27 116q0 65-27 115q-26 50-81 78q-55 28-140 28l-197 0l0-83l193 0q58 0 93-17q34-16 51-47q16-31 16-74q0-43-16-75q-17-32-52-50q-35-18-93-18l-151 0l0 646zm418 0l-176-328l105 0l178 328zM928 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1306 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2412 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(169.96,66.00) scale(0.014)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM466-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM1362 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15zM1981 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(97.51,112.00) scale(0.014)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM482 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM1336-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1483-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>Driven so far, plus the straight line to Rome. Through Brussels it is at least $1488$ kilometres, through Lyon $1214$.</figcaption></figure>
 </aside>
 </article>
       </div>
