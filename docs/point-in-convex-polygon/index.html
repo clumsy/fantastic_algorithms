@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Point in a Convex Polygon in O(log n)</title>
     <!-- preview -->
-    <meta name="description" content="Inside, on the boundary or outside a convex polygon in O(log n): binary search over the fan of triangles from one corner, then one cross product."/>
+    <meta name="description" content="A meadow has a fence with a hundred thousand posts. Is the sheep inside? Stand at one post, look left and right as if you were looking up a word, and after seventeen looks a single piece of fence is…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/point-in-convex-polygon/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Point in a Convex Polygon in O(log n)"/>
-    <meta property="og:description" content="Inside, on the boundary or outside a convex polygon in O(log n): binary search over the fan of triangles from one corner, then one cross product."/>
+    <meta property="og:description" content="A meadow has a fence with a hundred thousand posts. Is the sheep inside? Stand at one post, look left and right as if you were looking up a word, and after seventeen looks a single piece of fence is…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/point-in-convex-polygon/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,61 +37,77 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A field is fenced by a hundred thousand posts, and it has no dents. Is
-the sheep inside? You could check every stretch of the fence. Or you stand
-at one post, look towards the sheep, and find the single stretch that lies
-in that direction.</p>
-<p>That takes $O(\log n)$ time for a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon with $n$ corners, and
-no preprocessing beyond having them in counter-clockwise order. The general test for any polygon,
-counting how often a ray crosses the edges as in <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>, looks at every
-edge. A convex polygon is a fan of triangles around any one corner, and
-the wedges of the fan are sorted by angle, so a binary search finds the
-one wedge that could contain the point and a single cross product
-decides. Many queries against one big convex region, such as a convex
-hull built once, the feasible region of a small <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Maximise or minimise a linear function of real variables subject to linear inequalities, such as $\max c^T x$ with $A x \le b$.">linear program</span>, or a
-Minkowski difference in collision detection, all ask this. I like it
-because convexity turns a geometric question into a binary search
-over an array.</p>
+<p>A huge meadow has a fence with a hundred thousand posts. Somewhere a sheep is bleating. Is it inside or outside?</p>
+<p>You could walk along the whole fence and look at each piece, whether the sheep is on the right side of it. That is a hundred thousand looks for one sheep. With a thousand sheep it takes all day.</p>
+<p>But the meadow has no dents. Then you can stay at one post and turn your head seventeen times. After that you know.</p>
+<p>Computers ask this all the time. Did the mouse click hit the button? Do two things in a game touch each other? Is a ship inside a zone?</p>
+<p>I like it because it looks like geometry, but really you only look something up in a sorted list.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Stand at one corner of a convex shape and look at the other corners: they appear in order as you turn your head. So the direction of the query point falls between two consecutive corners, which a binary search on that order finds quickly. Inside that slice there is only one edge to check: the point is inside the shape exactly when it is on the near side of it.</p>
+<p data-cue="0">Stand at one post of a fence without dents and turn your head. The other posts come in order. So you can find the direction of the sheep as you find a word in a dictionary, by looking in the middle and throwing half away. In the slice that is left there is only one piece of fence. If the sheep is on the near side of it, it is inside.</p>
 
-<h3 id="a-fan-of-wedges">A Fan of Wedges</h3>
-<p>Fix the first corner $P_0$. The rays from $P_0$ through the other
-corners $P_1, \dots, P_{n-1}$ turn counter-clockwise in order, since the
-polygon is convex, and cut it into the triangles
-$P_0 P_i P_{i+1}$. A point $q$ outside the angle between the first ray
-and the last is outside. Otherwise, the sign of the cross product
-$(P_i - P_0) \times (q - P_0)$ says whether $q$ is left or right of the ray
-through $P_i$, and it changes sign only once along the sequence: so
-binary search for the last ray with $q$ on its left. That leaves one
-wedge $P_0 P_i P_{i+1}$, and $q$ is inside the polygon exactly when it is
-on the inner side of the edge $P_i P_{i+1}$.</p>
-<img src="img/fan.svg" alt="an eleven-sided convex polygon cut into a fan of triangles from corner P0; three rays tried by the binary search are drawn red and numbered, and the wedge containing the query point q is shaded, with its far edge in blue" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="a-fan-of-wedges">Eight Posts</h3>
+<p>Stand at post $0$ and look at the other seven, one after the other. They come in order, from the far right to the far left. That is so because the fence has no dents.</p>
+<p>The sheep stands somewhere between them. So look at the post in the middle and ask, is the sheep to the left or to the right of it? Then half of the posts are done with. It is like looking up a word in a dictionary:</p>
+<table class="steps words">
+<thead><tr><th>look at</th><th>the sheep is</th><th>so it is between</th></tr></thead>
+<tbody>
+<tr><td></td><td></td><td>1 and 7</td></tr>
+<tr><td>post 4</td><td>to the right</td><td>1 and 4</td></tr>
+<tr><td>post 2</td><td>to the left</td><td>2 and 4</td></tr>
+<tr><td>post 3</td><td>to the left</td><td class="result">3 and 4</td></tr>
+</tbody>
+</table>
+<p>Now you know the slice in which the sheep stands. In this slice there is only one piece of fence, the one from post $3$ to post $4$. <b>If the sheep is on this side of it, it is inside. If not, it is outside:</b></p>
+<img src="img/fan.svg" alt="a meadow with eight posts; from post 0 dashed lines lead to the posts 4, 2 and 3, numbered in the order of the looks; the slice between the posts 3 and 4 is light blue with its outer fence in blue, and the sheep stands in it"/>
+<p>Here it is inside. Three looks and one piece of fence were enough. With twice as many posts it is only one look more.</p>
 
-<h3 id="the-boundary">The Boundary</h3>
-<p data-cue="1">With integer coordinates every test is an exact cross product, and
-points on the boundary need care: on the far edge of the wedge the final
-cross product is zero, and on the two edges at $P_0$ the first and last
-rays' products are zero. The code returns $1$ inside, $0$ on the boundary
-and $-1$ outside, and the tests compare all three against the
-edge-by-edge test on $3000$ random polygons with points placed on
-corners and edges as well as at random. A polygon with $100{,}000$
-corners takes at most $18$ comparisons.</p>
+<h3 id="left-or-right">Left or Right?</h3>
+<p>How does a computer know what is left and what is right? From post $0$ the sheep is $6$ metres to the east and $6$ to the north. Post $4$ is $5$ to the east and $9$ to the north. Multiply crosswise and subtract:</p>
+<p>$$5 \cdot 6 - 9 \cdot 6 = -24$$</p>
+<p>If the result is less than nothing, the sheep is to the right of the post. If it is more, it is to the left. For post $2$ you get $8 \cdot 6 - 3 \cdot 6 = 30$, so left. If it is exactly $0$, sheep and post are in one line.</p>
+<p>For the last question it is the same. You only stand at post $3$ this time and look at post $4$. If the sheep is to the left, it is inside.</p>
+<p>You need no angles for that and no square roots. With whole numbers there isn't even a rounding error. This little sum turns up everywhere in geometry. In books it is called the cross product.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on the fence, and on how often you ask:</p>
+<ul>
+<li><b>No dents, many posts and many questions.</b> Take this.</li>
+<li><b>A dozen posts.</b> Then go round the whole fence. That is just as quick, and simpler.</li>
+<li><b>The fence has dents.</b> Walk straight on from the sheep and <a href="../polygon-area/index.html">count how often you cross the fence</a>. If it is an odd number, you were inside.</li>
+<li><b>Many meadows side by side, and you want to know in which one the sheep is.</b> See <a href="../trapezoidal-map/index.html">a map cut into strips</a>.</li>
+<li><b>There is no fence yet, only points.</b> First put <a href="../convex-hull/index.html">a rubber band around the nails</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Look at the first and the last post first.</b> If the sheep is to the right of post $1$ or to the left of post $7$, it is outside for sure. If you forget that, you get a wrong slice.</p>
+<p><b>The order of the posts.</b> They have to go round against the clock. If yours go with the clock, left and right are swapped.</p>
+<p><b>On the fence itself.</b> Then the last sum gives $0$. Decide beforehand whether that counts as inside. And don't forget the two pieces that begin at post $0$.</p>
+<p><b>On the screen, down is up.</b> There the numbers usually grow downwards. That swaps left and right as well.</p>
+<p><b>A single dent is enough to spoil it.</b> Then the posts no longer come in order, and you look in the wrong half.</p>
+<p>In books a shape without dents is called <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span>, and the slices are a fan of triangles.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
-<span class="tk-fn">cross</span>(a, b, c) = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)   <span class="tk-com"># &gt; 0: c left of a -&gt; b</span>
+<pre><code><span class="tk-fn">side</span>(a, b, p) {          <span class="tk-com"># more than 0: p is left</span>
+  <span class="tk-kw">return</span> (b.x - a.x) * (p.y - a.y)
+       - (b.y - a.y) * (p.x - a.x)
+}
 
-<span class="tk-fn">locate</span>(P[<span class="tk-num">0</span>..n-<span class="tk-num">1</span>], q) {              <span class="tk-com"># P convex, counter-clockwise</span>
-  <span class="tk-kw">if</span> q is right of ray P0 P1 <span class="tk-kw">or</span> left of ray P0 <span class="tk-fn">P</span>(n-<span class="tk-num">1</span>): outside
-  lo <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; hi <span class="tk-op">&lt;-</span> n - <span class="tk-num">1</span>
-  <span class="tk-kw">while</span> hi - lo &gt; <span class="tk-num">1</span> {
-    mid <span class="tk-op">&lt;-</span> (lo + hi) / <span class="tk-num">2</span>
-    <span class="tk-kw">if</span> q is left of (<span class="tk-kw">or</span> on) ray P0 <span class="tk-fn">P</span>(mid): lo <span class="tk-op">&lt;-</span> mid <span class="tk-kw">else</span> hi <span class="tk-op">&lt;-</span> mid
+<span class="tk-fn">is_inside</span>(post[<span class="tk-num">0</span>..n-<span class="tk-num">1</span>], sheep) {
+  <span class="tk-kw">if</span> <span class="tk-fn">side</span>(post[<span class="tk-num">0</span>], post[<span class="tk-num">1</span>], sheep) &lt; <span class="tk-num">0</span>:
+    outside
+  <span class="tk-kw">if</span> <span class="tk-fn">side</span>(post[<span class="tk-num">0</span>], post[n-<span class="tk-num">1</span>], sheep) &gt; <span class="tk-num">0</span>:
+    outside
+  from <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; to <span class="tk-op">&lt;-</span> n - <span class="tk-num">1</span>
+  <span class="tk-kw">while</span> to - from &gt; <span class="tk-num">1</span> {
+    m <span class="tk-op">&lt;-</span> the middle of from <span class="tk-kw">and</span> to
+    <span class="tk-kw">if</span> <span class="tk-fn">side</span>(post[<span class="tk-num">0</span>], post[m], sheep) <span class="tk-op">&gt;=</span> <span class="tk-num">0</span>
+      from <span class="tk-op">&lt;-</span> m
+    <span class="tk-kw">else</span>
+      to <span class="tk-op">&lt;-</span> m
   }
-  c <span class="tk-op">&lt;-</span> <span class="tk-fn">cross</span>(<span class="tk-fn">P</span>(lo), <span class="tk-fn">P</span>(lo+<span class="tk-num">1</span>), q)
-  <span class="tk-kw">return</span> inside <span class="tk-kw">if</span> c &gt; <span class="tk-num">0</span>, boundary <span class="tk-kw">if</span> c = <span class="tk-num">0</span> (<span class="tk-kw">or</span> on the edges at P0), outside <span class="tk-kw">if</span> c &lt; <span class="tk-num">0</span>
+  s <span class="tk-op">&lt;-</span> <span class="tk-fn">side</span>(post[from], post[to], sheep)
+  inside <span class="tk-kw">if</span> s &gt; <span class="tk-num">0</span>, on the fence <span class="tk-kw">if</span> s = <span class="tk-num">0</span>, <span class="tk-kw">else</span> outside
 }
 </code></pre>
 
@@ -102,10 +118,7 @@ corners takes at most $18$ comparisons.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Move the mouse over the polygon or click to place the query point; the
-fan, the rays the binary search tries, and the answer update. The growth
-chart answers $n$ queries against a polygon with $n$ corners, by binary
-search and by checking every edge.</p>
+<p>Move the mouse over the meadow, or tap, and the sheep goes there. The dashed lines are the looks from the thick post. Take a meadow with more posts. How many looks are needed now? The chart at the bottom compares it with a walk round the whole fence.</p>
 
 <script>
 
@@ -157,15 +170,15 @@ function pcDraw() {
     let lo = 1, hi = P.length - 1;
     while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cross(Pm[0], Pm[mid], qm) >= 0) lo = mid; else hi = mid; }
     const inFan = !(cross(Pm[0], Pm[1], qm) < 0 || cross(Pm[0], Pm[P.length - 1], qm) > 0);
-    let svg = '<svg id="pcsvg" viewBox="0 0 480 320" width="480" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a convex polygon; click to place the point">';
+    let svg = '<svg id="pcsvg" viewBox="0 0 480 320" width="480" style="max-width: 100%; cursor: crosshair;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="a meadow with a fence; click to place the sheep">';
     for (let i = 1; i + 1 < P.length; i++) svg += '<polygon points="' + [o, P[i], P[i + 1]].map(p => p.join(',')).join(' ') + '" fill="' + (inFan && i === lo ? '#dde6ff' : 'none') + '" stroke="#999999" stroke-opacity="0.5" stroke-width="0.7"/>';
-    tried.forEach((m, k) => svg += '<line x1="' + o[0] + '" y1="' + o[1] + '" x2="' + P[m][0] + '" y2="' + P[m][1] + '" stroke="red" stroke-dasharray="4,3"/>');
+    tried.forEach((m, k) => svg += '<line x1="' + o[0] + '" y1="' + o[1] + '" x2="' + P[m][0] + '" y2="' + P[m][1] + '" stroke="gray" stroke-dasharray="4,3"/>');
     svg += '<polygon points="' + P.map(p => p.join(',')).join(' ') + '" fill="none" stroke="currentColor" stroke-width="2"/>';
     if (inFan) svg += '<line x1="' + P[lo][0] + '" y1="' + P[lo][1] + '" x2="' + P[lo + 1][0] + '" y2="' + P[lo + 1][1] + '" stroke="blue" stroke-width="3"/>';
     svg += '<circle cx="' + o[0] + '" cy="' + o[1] + '" r="4" fill="currentColor"/>';
-    svg += '<circle cx="' + pcQ[0] + '" cy="' + pcQ[1] + '" r="5" fill="' + (res > 0 ? 'blue' : res === 0 ? 'darkorange' : 'red') + '"/>';
+    svg += '<circle cx="' + pcQ[0] + '" cy="' + pcQ[1] + '" r="5" fill="' + (res > 0 ? 'blue' : res === 0 ? 'purple' : 'darkorange') + '"/>';
     document.getElementById('pcfig').innerHTML = svg + '</svg>';
-    document.getElementById('pcnote').textContent = P.length + ' corners; the binary search tried ' + tried.length + ' rays. The point is ' + (res > 0 ? 'inside.' : res === 0 ? 'on the boundary.' : 'outside.');
+    document.getElementById('pcnote').textContent = P.length + ' posts. ' + (inFan ? 'After ' + tried.length + ' look' + (tried.length === 1 ? '' : 's') + ' one piece of fence is left. ' : 'The sheep isn’t between the first and the last post. ') + 'The sheep is ' + (res > 0 ? 'inside.' : res === 0 ? 'on the fence.' : 'outside.');
 }
 function pcNew(n) {
     const a0 = Math.random() * 2 * Math.PI, angles = Array.from({ length: n }, () => Math.random() * 2 * Math.PI).sort((a, b) => a - b);
@@ -186,18 +199,18 @@ function pcInit() { const f = document.getElementById('pcfig'); f.addEventListen
 function pcGrowth() {
     growthChart(document.getElementById('pcgrowth'), { sizes: [1000, 4000, 16000],
         make: n => ({ P: parabolaPolygon(n), Q: Array.from({ length: n }, () => { const x = Math.floor(Math.random() * (n + 10)) - 5; return [x, x * x + Math.floor(Math.random() * 2 * n) - n]; }) }),
-        methods: [{ name: 'binary search', run: d => d.Q.reduce((s, q) => s + locate(d.P, q), 0), order: n => n * Math.log2(n) },
-                  { name: 'every edge', run: d => d.Q.reduce((s, q) => s + locateLinear(d.P, q), 0), order: n => n * n }],
+        methods: [{ name: 'a few looks', run: d => d.Q.reduce((s, q) => s + locate(d.P, q), 0), order: n => n * Math.log2(n) },
+                  { name: 'the whole fence', run: d => d.Q.reduce((s, q) => s + locateLinear(d.P, q), 0), order: n => n * n }],
         same: (a, b) => a === b });
 }
 
 </script>
 <script src="../growth.js"></script>
 <div id="demo">
-  The hull of <button onClick="pcNew(8)">8</button> <button onClick="pcNew(16)">16</button> <button onClick="pcNew(40)">40</button> random points:
+  A meadow with up to <button onClick="pcNew(8)">8</button> <button onClick="pcNew(16)">16</button> <button onClick="pcNew(40)">40</button> posts:
   <div id="pcfig"></div>
   <p id="pcnote"></p>
-  <p>The growth chart uses polygons with integer corners on the parabola $y = x^2$, which stay strictly convex at any size.</p>
+  <p>There are as many sheep as posts here.</p>
   <div id="pcgrowth"></div>
 </div>
 <script>
@@ -214,26 +227,24 @@ pcInit(); pcGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Stand at one corner. Find the slice the point is in, then check that slice's one outer edge.</p>
-<details class="recall"><summary>Why does a binary search work here?</summary>
-<p>Seen from one corner, the others follow each other in order of direction. So the point is to the left of the first few rays and to the right of all the rest.</p></details>
-<details class="recall"><summary>The slice is found. Why is a single edge enough?</summary>
-<p>Within the slice, that edge is the only part of the fence. The two sides of the slice run through the inside.</p></details>
-<details class="recall"><summary>Why doesn't this work for a polygon with a dent?</summary>
-<p>Seen from the corner, the others may appear out of order, and a ray can cross the fence several times. Then you have to count the crossings with every edge.</p></details>
+<p class="remember">Stand at one post. Find the slice the sheep is in, then look at its one piece of fence.</p>
+<details class="recall"><summary>Why may you throw half of the posts away after each look?</summary>
+<p>Seen from your post, they come in order from right to left. If the sheep is to the right of the one in the middle, it is to the right of all that come after it too.</p></details>
+<details class="recall"><summary>You have found the slice. Why is one piece of fence enough?</summary>
+<p>Because there is no other in this slice. The two sides of the slice run straight across the meadow.</p></details>
+<details class="recall"><summary>The meadow has a dent. What goes wrong?</summary>
+<p>The posts no longer come in order, and you may cross the fence more than once in a slice. Then walk straight on from the sheep and count how often you cross the fence.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li>Computational Geometry: An Introduction - Preparata and Shamos (1985), point location in convex polygons.</li>
 <li class="related"><a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a> - collision tests that end in a point-in-convex-polygon query.</li>
-<li class="related"><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> - the hull, which this tests points against.</li>
 <li class="related"><a href="../planar-faces/index.html">Faces of a Planar Graph and Point Location</a> - locating a point among all the faces of a planar graph.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="30.0,90.0 90.0,100.0 170.0,80.0 196.0,30.0 120.0,10.0 50.0,30.0" fill="none" stroke="black" stroke-width="1.4"/><line x1="30.0" y1="90.0" x2="170.0" y2="80.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4 3"/><line x1="30.0" y1="90.0" x2="196.0" y2="30.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4 3"/><line x1="30.0" y1="90.0" x2="120.0" y2="10.0" stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4 3"/><polygon points="30.0,90.0 170.0,80.0 196.0,30.0" fill="#dde6ff" stroke="none" stroke-width="0"/><circle cx="140.0" cy="50.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(146.00,44.00) scale(0.012)" fill="red" d="M36-173q0-111 84-211t188-101q66 0 101 57q1-1 6-7t12-12t17-13q38-26 51-26q4 0 8 3t3 6q0 9-76 313q-78 312-78 317q0 9 50 10h27q7 9 7 10t-4 20q-4 14-11 20h-14q-34-2-119-2q-31 0-56 0t-41 0t-18 1q-16 0-16-8q0-4 3-17q4-18 7-21t22-3q53 0 64-8q9-5 31-97t23-93q0-1-8 3q-53 43-110 43q-60 0-107-44t-46-140zm351-186q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239z"/><circle cx="30.0" cy="90.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(9.76,94.00) scale(0.012)" fill="blue" d="M316-691q0-7-63-10q-26 0-34-1t-8-11q0-1 2-12q7-22 10-24t214-2q209 1 223 3q70 12 118 54t48 111q0 85-72 155q-76 75-196 95q-8 1-116 2h-104l-33 131q-33 127-33 135q0 4 1 6t7 4t19 2t37 2h34q6 10 6 13q0 17-7 32q-6 6-18 6q-3 0-41-1t-110-1q-68 0-104 0t-40 1q-20 0-20-11q0-2 4-16q4-17 8-19t26-4q29 0 66-3q15-3 21-13q3-5 79-306t76-318zm394 82q0-15-3-23t-10-25t-27-24t-54-17q-8-2-88-3q-19 0-38 0t-32 1t-14 0q-14 2-19 10q-3 7-21 85t-39 152t-20 75q0 2 90 2h13h25q123 0 176-55q30-30 45-87t16-91zM817-290q44-63 119-63q37 0 75 20t60 72q29 64 29 177q0 121-33 184q-16 33-43 53t-47 24t-40 5q-20 0-41-5t-47-24t-43-53q-33-63-33-184q0-135 44-206zm175-9q-23-25-55-25q-33 0-56 25q-20 20-26 56t-6 149q0 123 6 162t28 61q22 24 54 24q31 0 53-24q22-23 28-65t6-158q0-113-6-149t-26-56z"/></svg><figcaption>Rays from $P_0$ cut the polygon into a fan of triangles; a binary search finds $q$'s wedge (blue), then one cross product decides.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-boundary"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="30.0,96.0 180.0,80.0 150.0,16.0" fill="#dde6ff" stroke="black" stroke-width="1.4"/><circle cx="165.0" cy="48.0" r="4.5" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(173.00,52.00) scale(0.012)" fill="red" d="M505-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM772-350l0-81l442 0l0 81zm0 212l0-81l442 0l0 81zM1639 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>A point on the wedge's far edge has cross product exactly $0$, which counts as on the boundary.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="72.0,116.0 137.0,116.0 176.0,83.0 176.0,50.0 137.0,17.0" fill="#dde6ff" stroke="none" stroke-width="0"/><polygon points="72.0,116.0 137.0,116.0 176.0,83.0 176.0,50.0 137.0,17.0 85.0,17.0 46.0,50.0 46.0,83.0" fill="none" stroke="black" stroke-width="1.4"/><line x1="72.0" y1="116.0" x2="137.0" y2="17.0" stroke="gray" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="72.0" cy="116.0" r="4.0" fill="black" stroke="black" stroke-width="1.2"/><circle cx="150.0" cy="50.0" r="4.5" fill="darkorange" stroke="darkorange" stroke-width="1.2"/><path transform="translate(140.48,16.00) scale(0.014)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(55.58,121.00) scale(0.014)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(166.13,116.00) scale(0.012)" fill="blue" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM820-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM932 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1262-728l0 728l-88 0l0-728zM1504-728l0 728l-88 0l0-728zM2027-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2760 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3113 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3702 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>The sheep is to the right of post $4$. So the left half of the meadow is done with, after one look.</figcaption></figure>
 </aside>
 </article>
       </div>

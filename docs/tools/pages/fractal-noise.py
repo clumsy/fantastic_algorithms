@@ -2,91 +2,83 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You want to draw mountains. Give every point a random height, and you get
-the snow of an old television. Real land is random too, but points next to
-each other have almost the same height. So choose the random numbers only at
-the crossings of a coarse grid, and blend smoothly in between.</p>
-<p>That is the idea of Perlin noise and fractional Brownian motion
-(fBm), the standard way to make random-looking detail that is smooth,
-repeatable and controllable: terrain heightmaps, clouds, marble and wood
-textures, flickering fire, the wobble of a procedural animation. Ken
-Perlin devised gradient noise after working on the film <em>Tron</em>,
-published it in 1985, and received an Academy Award for technical
-achievement for it; and his
-2002 revision fixed its artefacts.</p>
-<p>One octave of noise is a smooth bumpy
-function with features about one unit apart. Summing octaves at doubling
-frequencies and halving amplitudes gives detail at every scale, a
-statistical fractal.</p>
-<p>I like it because a table of $256$ shuffled numbers
-and a polynomial produce whole landscapes.</p>
+<p>You want to draw mountains for a game. Nobody should have built them by hand, so take random numbers. Give each point of the land a random height.</p>
+<p>What you get looks like an old television without a signal. Real mountains aren't like that. They are random too, but if you go one step to the side, you are at almost the same height.</p>
+<p>So don't roll the dice at every step. Put up a post every kilometre, and roll the dice only there. In between everything is blended smoothly.</p>
+<p>In this way clouds, wood, marble and fire are made for films and games. Ken Perlin invented it in the 1980s, after he had worked on the film Tron. Later he got an Oscar for it.</p>
+<p>I like it because a whole world fits into a single number. If you know the number, you get exactly the same mountains again.</p>
 
-<h3 id="gradient-noise">Gradient Noise</h3>
-<p>Place a lattice on the plane and give each lattice point a
-pseudo-random gradient, a direction chosen by hashing its coordinates
-through a fixed random permutation of $0, \dots, 255$. For a point
-$(x, y)$ inside a cell, each of the four corners predicts a value: the
-dot product of the corner's gradient with the offset from the corner to
-$(x, y)$. The noise blends the four predictions with the fade curve
-$f(t) = 6t^5 - 15t^4 + 10t^3$ in each direction. At a lattice point the
-offset is zero, so the noise is zero there, and the gradient sets the
-slope.</p>
-<p>The fade curve decides how much each corner counts. A quarter of the way
-across, the near corner still has $90\%$ of the say, and in the middle both
-have half. The curve has zero first and second derivatives at $0$ and
-$1$, so the result is smooth across cell edges; Perlin's original curve,
-$3t^2 - 2t^3$, left a visible jump in the second derivative, which his
-2002 paper replaced. Because the hash repeats with period $256$, so does
-the noise.</p>
-<p>Blending random <em>values</em> at the lattice instead of gradients
-(value noise) is simpler, but its features line up with the axes and its
-peaks sit at lattice points. Gradient noise moves the extremes between
-lattice points, which hides the grid.</p>
+<h3 id="gradient-noise">Two Posts</h3>
+<p>Take a road from one post to the next, one kilometre. The dice don't say how <em>high</em> it is at the posts. They say how <em>steep</em>. At the left post the road goes up, one unit for each kilometre. At the right one it goes down just as steeply.</p>
+<p>How high is it in between? Each post has its own opinion. The left one says, "go on as at my place". The right one says the same, seen from its side. Close to a post, its opinion counts almost alone:</p>
+<table class="steps">
+<thead><tr><th>kilometre</th><th>left says</th><th>right says</th><th>right counts</th><th>height</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>1</td><td>0%</td><td class="result">0</td></tr>
+<tr><td>0.25</td><td>0.25</td><td>0.75</td><td>10%</td><td class="result">0.30</td></tr>
+<tr><td>0.5</td><td>0.5</td><td>0.5</td><td>50%</td><td class="result">0.5</td></tr>
+<tr><td>0.75</td><td>0.75</td><td>0.25</td><td>90%</td><td class="result">0.30</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>100%</td><td class="result">0</td></tr>
+</tbody>
+</table>
+<p>A hill has come out of it, and you have only rolled the dice twice. At the posts themselves the height is always $0$. The hills and valleys lie between them, now nearer to one, now to the other. <b>That's why you don't see the posts.</b> If you rolled the heights there, all summits would stand in rows, like trees in a park.</p>
+<p>Why does the right post count for only $10$ and not for $25$ in $100$ after a quarter of the way? If it grew evenly, the road would have a kink at each post. So it begins very slowly, gets faster and slows down again. Then nobody notices where one piece ends and the next begins.</p>
+<p>For land you don't take posts along a road but at the corners of squares. Each has a slope in some direction. Then four posts have a say at each point, and you blend them in the same way, first from left to right and then from front to back.</p>
 
-<h3 id="octaves">Octaves</h3>
-<p>fBm sums octaves of noise:
-$$\text{fbm}(x) = \sum_{o=0}^{k-1} g^o\, \text{noise}(\lambda^o x),$$
-with lacunarity $\lambda$, usually $2$, and gain $g$, usually $1/2$. So
-four octaves have heights in the ratio $1$, $\frac12$, $\frac14$ and
-$\frac18$: the first one makes the mountains and the last one the stones.
-Each octave adds features at twice the frequency and half the
-amplitude:</p>
-<img src="img/octaves.svg" alt="four octaves of one-dimensional gradient noise, each with twice the frequency and half the amplitude of the one above, and their sum, which has both large hills and small wiggles" style="display: block; width: 88%; margin: 2em auto;"/>
-<p>Over a range of scales the result looks the same when zoomed, after
-rescaling heights, which is what makes it read as natural.</p>
-<p>The gain sets
-the roughness: the sum behaves like fractional Brownian motion with
-Hurst exponent $H = -\log_2 g$, so $g = 1/2$ gives $H = 1$ and larger
-gains give rougher, more jagged surfaces. Variants change the sum: taking
-$1 - |\text{noise}|$ in each octave gives ridged mountains, and warping the
-input by another noise gives swirls.</p>
-<p>The demo's code checked that its noise is zero on the lattice,
-periodic with period $256$, bounded, and has matching slopes from both
-sides of each cell edge. Its fBm increments grew as the distance grew,
-and less steeply with a larger gain, the rougher setting.</p>
+<h3 id="octaves">Hills on Hills</h3>
+<p>Now you have gentle hills, all about the same size. Real mountains also have rocks on them, and stones on the rocks. How do you get those?</p>
+<p>Do it again, with posts twice as close and only half as high. Put that on top. Then again, twice as close and half as high:</p>
+<img src="img/octaves.svg" alt="four lines one below the other, each twice as wiggly and half as high as the one above, and below them in blue their sum, which has large hills and small bumps"/>
+<p>The first one makes the mountains and the last one the stones. With six rounds it looks like land. If you zoom in, it goes on looking like land.</p>
+<p>You can play with the "half as high". If you take only a third, the hills become smooth like dunes. With two thirds you get jagged rock. <b>This one number decides if it becomes Holland or the Dolomites.</b></p>
+
+<h3 id="a-whole-world">A Whole World from One Number</h3>
+<p>You don't have to store the slopes. Each one is worked out from the place of its post, by a fixed rule that looks random. Take a list with the numbers from $0$ to $255$, shuffle it once, and look things up in it.</p>
+<p>So you can ask for the height at any place, in any order, and you always get the same answer. A game doesn't have to calculate the whole world. It calculates what you see. And if you tell a friend the number with which you shuffled, he walks through the same mountains.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>There are several ways to make something that looks natural:</p>
+<ul>
+<li><b>Land, clouds, fire, and you need any place at any time.</b> Take this.</li>
+<li><b>Only one piece of land, and it should be quick.</b> See <a href="../diamond-square/index.html">the string and the coin</a>.</li>
+<li><b>A row of numbers in time,</b> for example wind or a voice that trembles. See <a href="../coloured-noise/index.html">coloured noise</a>.</li>
+<li><b>Trees that stand at random but not too close.</b> See <a href="../poisson-disk/index.html">Poisson disks</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>It repeats.</b> After $256$ posts the same slopes come again. In a very large world you can see that, if you look from high above.</p>
+<p><b>Always zero at whole numbers.</b> If you ask only at the posts, everything is flat. That happens to everybody once. Divide the place by something first, for example by $40$.</p>
+<p><b>No rivers.</b> The mountains look right from afar. But water flows into holes that nobody has washed out. For that you have to let it rain afterwards.</p>
+<p><b>Six rounds cost six times as much.</b> For what is far away two are enough. Nobody sees the stones from there.</p>
+<p>In books the slopes are gradients, a round is an octave, and the sum is fractional Brownian motion. Perlin published the first version in 1985 and the improved one, with the gentler blending, in 2002.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>dot(u, v) = u.x * v.x + u.y * v.y
-lerp(a, b, t) = a + t * (b - a)
-fade(t) = t^3 * (t * (6 * t - 15) + 10)      # smooth step: flat at 0 and 1
+<pre><code># how much the farther post counts, at t from 0 to 1
+ease(t) = t^3 * (t * (6 * t - 15) + 10)
 
-noise(x, y) {
-  X, Y <- floor(x), floor(y); u, v <- x - X, y - Y
-  for each corner (i, j) in {0,1}^2:
-    g <- gradient[hash(X + i, Y + j)]
-    n[i][j] <- dot(g, (u - i, v - j))
-  a <- lerp(n[0][0], n[1][0], fade(u))
-  b <- lerp(n[0][1], n[1][1], fade(u))
-  return lerp(a, b, fade(v))
+height(x) {                      # along a road
+  i <- the post to the left of x
+  t <- x - i
+  left  <- slope(i) * t
+  right <- slope(i + 1) * (t - 1)
+  return left + ease(t) * (right - left)
 }
 
-fbm(x, y) = sum over o of g^o * noise(2^o * x, 2^o * y)
+slope(i) = looked up in the shuffled list
+
+land(x) {
+  sum <- 0, high <- 1, close <- 1
+  repeat 6 times {
+    sum <- sum + high * height(close * x)
+    close <- 2 * close
+    high  <- high / 2
+  }
+  return sum
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can change the number of octaves, the gain and the
-frequency, and see the result as terrain (water, sand, grass, rock and
-snow by height) or as grey values.</p>
+<p>A piece of land from above, with water, sand, grass, rock and snow. Begin with one round and add the others one by one. Then change how high each round is. With the last choice of "show" you see what happens if the dice say how high it is and not how steep.</p>
 '''
 demo_js = ESC + r'''
 
@@ -107,16 +99,16 @@ function fnRun(newSeed) {
         img.data.set([c[0], c[1], c[2], 255], 4 * (j * W + i));
     }
     ctx.putImageData(img, 0, 0);
-    document.getElementById('fnnote').textContent = (mode === 'value' ? 'One octave of value noise, for comparison' : oct + ' octave' + (oct > 1 ? 's' : '') + ' of Perlin noise, gain ' + gain.toFixed(2)) + ', ' + freq + ' lattice cells across; ' + (W * W).toLocaleString('en-US') + ' pixels in ' + (performance.now() - t0).toFixed(0) + ' ms.';
+    document.getElementById('fnnote').textContent = (mode === 'value' ? 'One round with random heights at the posts. Do you see the rows?' : oct + (oct > 1 ? ' rounds' : ' round') + (oct > 1 ? ', each ' + gain.toFixed(2) + ' times as high as the one before' : '') + '.') + ' There are ' + freq + ' squares from left to right, and ' + (W * W).toLocaleString('en-US') + ' points in ' + (performance.now() - t0).toFixed(0) + ' ms.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>octaves <input type="range" id="fno" min="1" max="8" value="6" oninput="fnRun(false)"/> <span id="fnov">6</span></label>
-  <label>gain <input type="range" id="fng" min="0.3" max="0.8" step="0.05" value="0.5" oninput="fnRun(false)"/> <span id="fngv">0.50</span></label><br/>
-  <label>frequency <select id="fnf" onchange="fnRun(false)"><option>2</option><option selected>4</option><option>8</option></select></label>
-  <label>show <select id="fnm" onchange="fnRun(false)"><option value="terrain" selected>terrain</option><option value="grey">grey</option><option value="value">value noise</option></select></label>
-  <button onClick="fnRun(true)">New seed</button>
+  <label>rounds <input type="range" id="fno" min="1" max="8" value="6" oninput="fnRun(false)"/> <span id="fnov">6</span></label>
+  <label>each so many times as high <input type="range" id="fng" min="0.3" max="0.8" step="0.05" value="0.5" oninput="fnRun(false)"/> <span id="fngv">0.50</span></label><br/>
+  <label>squares <select id="fnf" onchange="fnRun(false)"><option>2</option><option selected>4</option><option>8</option></select></label>
+  <label>show <select id="fnm" onchange="fnRun(false)"><option value="terrain" selected>land</option><option value="grey">grey</option><option value="value">random heights</option></select></label>
+  <button onClick="fnRun(true)">Another world</button>
   <div><canvas id="fncv" width="256" height="256" style="width: 320px; height: 320px; border: 1px solid gray;"></canvas></div>
   <p id="fnnote"></p>
 </div>'''

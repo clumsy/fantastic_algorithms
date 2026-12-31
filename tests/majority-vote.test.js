@@ -8,4 +8,9 @@ module.exports = (C, { R }) => {
       for (const k of [2, 3, 4]) { const M = C.misraGries(s, k); ok(M.size <= k - 1, 'counters');
         for (const x in f) { const e = M.get(x) || 0; ok(e <= f[x] && e >= f[x] - n / k, 'bound'); } }
     }
+    {
+    // the post's nine and ten slips
+    ok(C.majority([...'ABBCAABAA']) === 'A' && C.majority([...'ABC']) === 'C', 'nine slips');
+    const M = C.misraGries([...'ABCBAADBAB'], 3); ok(M.size === 2 && M.get('A') === 2 && M.get('B') === 2, 'ten slips');
+    }
 };

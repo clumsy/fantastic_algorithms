@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Convex Hull Trick</title>
     <!-- preview -->
-    <meta name="description" content="Speed up a DP whose transition takes the minimum of linear functions: keep only the lower envelope of the lines, as a stack or a Li Chao tree."/>
+    <meta name="description" content="With three taxi firms, one may never be the cheapest, whatever the distance. Cross it off, keep the others in order, and you find the best one with a few looks. A frog on stones, lorries and machines…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/convex-hull-trick/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Convex Hull Trick"/>
-    <meta property="og:description" content="Speed up a DP whose transition takes the minimum of linear functions: keep only the lower envelope of the lines, as a stack or a Li Chao tree."/>
+    <meta property="og:description" content="With three taxi firms, one may never be the cheapest, whatever the distance. Cross it off, keep the others in order, and you find the best one with a few looks. A frog on stones, lorries and machines…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/convex-hull-trick/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,87 +37,94 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>One taxi firm charges $5$ to get in and $1$ per kilometre, another $2$
-to get in and $2$ per kilometre. Up to $3$ kilometres you take the
-second, beyond that the first. With a hundred firms, most are never the
-cheapest at any distance, and the others take turns as the ride gets
-longer.</p>
-<p>The <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> hull trick uses this to speed up dynamic
-programs whose transition picks the best of many linear functions:
-$$dp[i] = \min_{j < i} \big( m_j \cdot x_i + c_j \big),$$
-where $m_j$ and $c_j$ depend only on $j$ and $x_i$ only on $i$. Done
-directly that is $O(n^2)$; keeping the lines in a structure that answers
-"which line is lowest at $x$?" makes it $O(n \log n)$, or $O(n)$ when the
-queries come in order. The pattern appears in batch scheduling,
-splitting a sequence into groups with a quadratic cost, some geometry
-and many competitive programming problems. I like it because it turns a DP question into a picture: a set of lines
-and the lowest of them.</p>
+<p>One taxi firm takes nothing to get in and $2$ for each kilometre. Another takes $6$ for any ride in town. For a short ride you call the first, for a long one the second. And a third firm takes $4$ to get in and $1$ for each kilometre. When do you call that one?</p>
+<p>Never. Whatever the distance is, one of the other two is cheaper. You can cross it off your list for good.</p>
+<p>With a hundred firms it is just the same. Most are never the cheapest. The rest take turns, one for the short rides, then the next, and so on. If you keep only these, in the right order, you find the cheapest one with a few looks.</p>
+<p>This helps in places where nobody would think of taxis. When goods are packed into lorries, when a machine has to be set up again for each batch, or when a frog wants to cross a river.</p>
+<p>I like it because you throw things away without fear. Who is beaten now will always be beaten.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">When each earlier state offers a straight-line price as a function of the current state's key, the best earlier state is the lowest line at that key. Most lines are never the lowest anywhere, and the ones that are form a bent chain in order of slope. Keep only that chain, and finding the lowest line becomes a search along it instead of a scan of everything.</p>
+<p data-cue="0">Each earlier step offers a price that grows evenly, like a taxi firm with a price to get in and a price for each kilometre. Many of these firms are never the cheapest, for no distance at all, and they can be crossed off for good. Those that are left take turns in a fixed order, from the steep ones to the flat ones. So you don't have to ask everybody. You open the list in the middle and see on which side the cheapest one is.</p>
+
+<h3 id="the-lower-envelope">Three Firms</h3>
+<p>Write down what each firm takes for a few distances:</p>
+<table class="steps">
+<thead><tr><th>kilometres</th><th>first, 2 each</th><th>second, 4 and 1 each</th><th>third, 6</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="result">2</td><td>5</td><td>6</td></tr>
+<tr><td>2</td><td class="result">4</td><td>6</td><td>6</td></tr>
+<tr><td>3</td><td class="result">6</td><td>7</td><td class="result">6</td></tr>
+<tr><td>4</td><td>8</td><td>8</td><td class="result">6</td></tr>
+<tr><td>5</td><td>10</td><td>9</td><td class="result">6</td></tr>
+</tbody>
+</table>
+<p>You don't have to look at every distance. Look where the first and the third are equally good. That is at $3$ kilometres, and both take $6$. The second takes $7$ there. For shorter rides the first is cheaper still, and for longer ones the third. So the second has no chance anywhere.</p>
+<p>In a picture each firm is a straight line. The steeper it is, the more a kilometre costs. The blue way along the bottom is what you really pay:</p>
+<img src="img/envelope.svg" alt="seven lines for seven taxi firms, price upwards and kilometres to the right; five of them form a bent blue line along the bottom, two dashed ones lie above it everywhere; a red line at 5 kilometres meets the blue one at a single point"/>
+<p>Five of the seven firms are on it, and the two dashed ones never are. <b>From left to right the lines get flatter and flatter.</b> So you can keep the firms in this order.</p>
+
+<h3 id="a-new-firm">A New Firm</h3>
+<p>Now a new firm comes, and it takes less for each kilometre than all the others. It will be the best one for very long rides. So it goes to the end of the list.</p>
+<p>But perhaps it makes the last one useless. From which distance on is the last one the cheapest? And from which distance does the new one beat the firm <em>before</em> the last? If that comes earlier, the last one is never needed. Cross it off, and ask the same about the next.</p>
+<p>Each firm is put on the list once and crossed off at most once. So with a million firms this is hardly any work. And to find the cheapest for a certain distance, open the list in the middle and see if you have to go to the left or to the right. That is about twenty looks.</p>
 
 <h3 id="the-frog">The Frog</h3>
-<p>A frog crosses $n$ stones of heights $h_0 < h_1 < \dots < h_{n-1}$.
-It can jump from any stone to any later one, and a jump from $j$ to $i$
-costs $(h_i - h_j)^2 + C$: the square of the climb plus a fixed price
-per jump. Many small jumps pay $C$ often, a few big ones pay in squares.
-The cheapest way to stone $i$ is</p>
-$$dp[i] = \min_{j < i} \big( dp[j] + (h_i - h_j)^2 \big) + C.$$
-<p data-cue="1">Expand the square: $dp[j] + h_j^2 - 2 h_j h_i + h_i^2$. The term $h_i^2$
-is the same for every $j$, so it comes out of the minimum, and what is
-left is a line in $h_i$ with slope $m_j = -2 h_j$ and intercept
-$c_j = dp[j] + h_j^2$:
-$$dp[i] = h_i^2 + C + \min_{j < i} \big( m_j h_i + c_j \big).$$
-Each stone, once solved, contributes one line; each later stone asks for
-the lowest line at its height.</p>
+<p>And now the frog. Stones lie in a river, and each is higher than the one before. A jump costs the square of the height that he climbs, and $4$ more for each jump. Many small jumps cost the $4$ very often, and large ones cost a lot because of the square. What is the cheapest way to the last stone?</p>
+<p>The stones have the heights $1, 2, 4$ and $5$. For each stone he asks all earlier ones, "how much is it if I come from you?" To the last stone, with height $5$, it is like this:</p>
+<table class="steps">
+<thead><tr><th>from the stone</th><th>to get there</th><th>climb</th><th>jump</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>4 · 4 = 16</td><td>4</td><td>20</td></tr>
+<tr><td>2</td><td>5</td><td>3 · 3 = 9</td><td>4</td><td class="result">18</td></tr>
+<tr><td>4</td><td>13</td><td>1 · 1 = 1</td><td>4</td><td class="result">18</td></tr>
+</tbody>
+</table>
+<p>With a thousand stones he would have to ask nearly half a million times. But look at the square. If the height here is $h$ and the stone he comes from has $2$, the climb is</p>
+<p>$$(h - 2)^2 = h^2 - 4h + 4$$</p>
+<p>The $h^2$ is the same for all stones, whichever he comes from. Leave it out. What remains is $4 - 4h$, and that is a straight line. <b>So each earlier stone is a taxi firm.</b> It has a price to get in and a price for each unit of height. The frog only wants to know which one is the cheapest at his height.</p>
+<p>And since the stones get higher and higher, the prices for each unit get lower and lower. So each new firm goes to the end of the list, as above.</p>
 
-<h3 id="the-lower-envelope">The Lower Envelope</h3>
-<p>The lowest of a set of lines, as a function of $x$, is a concave
-broken line called the <em>lower envelope</em>. Each line appears on it at
-most once, as one segment, and the lines appear in order of decreasing
-slope from left to right. Some lines never appear at all, and they can be
-thrown away. The name comes from duality: a line $y = mx + c$ is the point
-$(m, c)$, and the lines on the envelope are the points on the lower hull.</p>
-<img src="img/envelope.svg" alt="eight lines; the five on the lower envelope form a concave broken line in blue, three dashed ones are never the lowest, and a vertical query line meets the envelope at one point" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>Take the lines $2x$, $x + 4$ and $6$. The first and the last meet at
-$x = 3$, at height $6$, and the middle one is at $7$ there. To the left of
-that point $2x$ is lower than the middle line, and to the right $6$ is. So
-the middle line is never the lowest.</p>
-<p>When the lines arrive with decreasing slopes, as they do for the frog
-since $h_j$ grows, the envelope is a stack. A new line enters at the
-right end, and the line before it becomes useless if the new line and
-the one two back meet at or below it. Pop such lines and push the new
-one, just as Andrew's <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Never changing direction: always non-decreasing, or always non-increasing, as its argument grows.">monotone</span> chain builds a convex hull. Every line is
-pushed and popped at most once, so maintenance costs $O(n)$ in total. A
-query at $x$ is a binary search over the stack for the segment
-containing $x$, $O(\log n)$. If the queries also come in increasing
-order, a pointer that only moves right replaces the binary search, and
-the whole DP takes $O(n)$.</p>
+<h3 id="lines-in-any-order">Which One to Take</h3>
+<p>The trick needs two things. Straight lines, and an order:</p>
+<ul>
+<li><b>The lines come in order of steepness.</b> Take this.</li>
+<li><b>They come in any order.</b> Then a new one may belong in the middle, and a simple list isn't enough. See <a href="../li-chao-tree/index.html">Li Chao trees</a>.</li>
+<li><b>They aren't lines,</b> but the best place never moves back. See <a href="../divide-and-conquer-dp/index.html">the post boxes</a>.</li>
+<li><b>Only a few dozen.</b> Then try them all. That is faster than any trick.</li>
+</ul>
 
-<h3 id="lines-in-any-order">Lines in Any Order: Li Chao Trees</h3>
-<p>If the slopes arrive in no particular order, a new line may belong in
-the middle of the envelope, and the stack no longer works. <a href="../li-chao-tree/index.html">Li Chao Trees</a> handles that case
-without keeping the envelope at all: a segment tree over the query values
-in which every node keeps the line that wins at its midpoint, with
-insertions and queries in $O(\log U)$. The demo's core includes one, and
-the tests use it to solve the frog with heights in any order.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Cheapest or dearest?</b> If you look for the largest value, the picture stands on its head. Put a minus in front of everything, or turn all comparisons round.</p>
+<p><b>Two firms with the same price for a kilometre.</b> Only the one that is cheaper to get in counts. If you forget this, you divide by zero.</p>
+<p><b>Don't divide at all.</b> To compare where lines meet, multiply crosswise. Then whole numbers stay whole. But they get large, and may not fit into $64$ bits.</p>
+<p><b>What depends on what?</b> The hard part is to see the taxi firm in your own task. Multiply everything out. Sort into what depends only on where you are, only on where you come from, and on both. The last part must be a product of two numbers.</p>
+<p>In books the blue way is the lower envelope. If you draw each line as a point, it becomes a <a href="../convex-hull/index.html">convex hull</a>, and that is where the name comes from.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">add</span>(m, c) {                     <span class="tk-com"># slopes decreasing</span>
-  <span class="tk-kw">while</span> stack has <span class="tk-num">2</span> lines l1, l2 on top <span class="tk-kw">and</span> (m, c) meets l1 at <span class="tk-kw">or</span> below l2: pop l2
-  push (m, c)
-}
-<span class="tk-fn">query</span>(x) {
-  binary search <span class="tk-kw">for</span> the first line on the stack that is <span class="tk-kw">not</span> beaten by the next at x
+<pre><code><span class="tk-com"># a firm: price for a kilometre, price to get in</span>
+<span class="tk-fn">add</span>(new) {                  <span class="tk-com"># cheaper per km than all</span>
+  <span class="tk-kw">while</span> the list has two <span class="tk-kw">or</span> more {
+    last, before <span class="tk-op">&lt;-</span> the last two
+    <span class="tk-kw">if</span> new beats before <span class="tk-kw">not</span> later than last does:
+      cross off last
+    <span class="tk-kw">else</span>: stop
+  }
+  put new at the <span class="tk-kw">end</span>
 }
 
-<span class="tk-fn">frog</span>(h, C) {
-  dp[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; <span class="tk-fn">add</span>(-<span class="tk-num">2</span> * h[<span class="tk-num">0</span>], h[<span class="tk-num">0</span>]^<span class="tk-num">2</span>)
+<span class="tk-fn">cheapest</span>(km) {
+  open the list <span class="tk-kw">in</span> the middle:
+    is the next firm cheaper at km?
+    yes: go right,  no: go left
+}
+
+<span class="tk-fn">frog</span>(h, jump) {
+  cost[<span class="tk-num">0</span>] <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-fn">add</span>(-<span class="tk-num">2</span> * h[<span class="tk-num">0</span>] per km, h[<span class="tk-num">0</span>]^<span class="tk-num">2</span> to get <span class="tk-kw">in</span>)
   <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">1</span> .. n - <span class="tk-num">1</span> {
-    dp[i] <span class="tk-op">&lt;-</span> <span class="tk-fn">query</span>(h[i]) + h[i]^<span class="tk-num">2</span> + C
-    <span class="tk-fn">add</span>(-<span class="tk-num">2</span> * h[i], dp[i] + h[i]^<span class="tk-num">2</span>)
+    cost[i] <span class="tk-op">&lt;-</span> <span class="tk-fn">cheapest</span>(h[i]) + h[i]^<span class="tk-num">2</span> + jump
+    <span class="tk-fn">add</span>(-<span class="tk-num">2</span> * h[i], cost[i] + h[i]^<span class="tk-num">2</span>)
   }
-  <span class="tk-kw">return</span> dp[n - <span class="tk-num">1</span>]
 }
 </code></pre>
 
@@ -128,14 +135,7 @@ the tests use it to solve the frog with heights in any order.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the frog's DP on a row of stones. The top figure plots,
-for every solved stone $j$, the cost of reaching height $x$ in one jump
-from it, $dp[j] + (x - h_j)^2$. Each of these parabolas is its line plus
-the same $x^2$, so the lowest parabola at $x$ belongs to the lowest line,
-and their lower envelope (blue) is the envelope of the lines bent by
-$x^2$. Stones whose line has been popped are dashed. The bottom figure
-shows the stones and the cheapest route to the current one. The growth
-chart compares the $O(n^2)$ DP with the convex hull trick.</p>
+<p>Help the frog across, stone by stone. In the upper picture each curve is one earlier stone and what it would cost to come from there. The lowest one counts, in blue. Curves of stones that have been crossed off are dashed. Below you see his way. What does he do if each jump costs $300$?</p>
 
 <script>
 
@@ -219,7 +219,7 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const CH_CODE = ['dp[0] = 0; add the line of stone 0', 'query the lowest line at h[i]', 'dp[i] = that value + h[i]^2 + C', 'add the line of stone i, popping lines it makes useless', 'dp[n - 1] is the cheapest crossing'];
+const CH_CODE = ['the first stone costs nothing', 'which earlier stone is cheapest at this height?', 'that price, the square of the height and the jump', 'this stone joins the list, and useless ones are crossed off', 'he is across'];
 let chPlayer = null, chH = null, chC = 0;
 function chDraw(f) {
     const h = chH, n = h.length, W = 480, L = 30, R = 460, T = 14, B = 190;
@@ -251,19 +251,19 @@ function chLoad(h, C) {
     const alive = () => H.m.map((m, k) => owner.find(j => -2 * h[j] === m && dp[j] + h[j] * h[j] === H.c[k]));
     const frames = [];
     dp[0] = 0; H.add(-2 * h[0], h[0] * h[0]); owner.push(0);
-    frames.push({ line: 0, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: 0, note: 'stone 0 costs nothing; its line is the first on the stack' });
+    frames.push({ line: 0, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: 0, note: 'stone 0 costs nothing, and it is the first on the list' });
     for (let i = 1; i < n; i++) {
         const best = H.query(h[i]);
         dp[i] = best + h[i] * h[i] + C;
         for (let j = 0; j < i; j++) if (dp[j] + (h[i] - h[j]) ** 2 + C === dp[i]) { par[i] = j; break; }
-        frames.push({ line: 2, dp: dp.slice(), par: par.slice(), alive: alive(), q: i, at: i, note: 'stone ' + i + ' (height ' + h[i] + '): the lowest line belongs to stone ' + par[i] + ', so dp[' + i + '] = ' + dp[par[i]] + ' + ' + ((h[i] - h[par[i]]) ** 2) + ' + ' + C + ' = ' + dp[i] });
+        frames.push({ line: 2, dp: dp.slice(), par: par.slice(), alive: alive(), q: i, at: i, note: 'to stone ' + i + ' he comes best from stone ' + par[i] + ': ' + dp[par[i]] + ' to get there, ' + ((h[i] - h[par[i]]) ** 2) + ' to climb and ' + C + ' for the jump make ' + dp[i] });
         const before = H.m.length;
         H.add(-2 * h[i], dp[i] + h[i] * h[i]); owner.push(i);
         const popped = before + 1 - H.m.length;
-        frames.push({ line: 3, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: i, note: 'stone ' + i + "'s line goes on the stack" + (popped ? ', popping ' + popped + ' line' + (popped > 1 ? 's' : '') + ' it makes useless' : '') + '; ' + H.m.length + ' lines left' });
+        frames.push({ line: 3, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: i, note: 'stone ' + i + ' joins the list' + (popped ? ', and ' + popped + (popped > 1 ? ' are' : ' is') + ' crossed off' : '') + '; now ' + H.m.length + (H.m.length === 1 ? ' is' : ' are') + ' on it' });
     }
     const last = frames[frames.length - 1];
-    frames.push({ ...last, line: 4, note: 'the cheapest crossing costs ' + dp[n - 1] + ' with ' + (() => { let k = 0; for (let v = n - 1; v > 0; v = par[v]) k++; return k; })() + ' jumps; the O(n^2) DP agrees: ' + frogQuadratic(h, C) });
+    frames.push({ ...last, line: 4, note: 'he gets across for ' + dp[n - 1] + ' with ' + (() => { let k = 0; for (let v = n - 1; v > 0; v = par[v]) k++; return k; })() + ' jumps; asking every stone gives ' + (frogQuadratic(h, C) === dp[n - 1] ? 'the same' : frogQuadratic(h, C) + ' (!)') });
     if (!chPlayer) chPlayer = new Player(document.getElementById('chplayer'), { code: CH_CODE, frames: [], draw: chDraw });
     chPlayer.load(frames);
     chPlayer.go(1e9);
@@ -285,8 +285,8 @@ function chGrowth() {
 <script src="../player.js"></script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>price per jump C <select id="chc" onchange="chRandom()"><option>10</option><option selected>60</option><option>300</option></select></label>
-  <button onClick="chRandom()">Random stones</button>
+  <label>each jump costs <select id="chc" onchange="chRandom()"><option>10</option><option selected>60</option><option>300</option></select></label>
+  <button onClick="chRandom()">Other stones</button>
   <div id="chplayer"></div>
   <div id="chgrowth"></div>
 </div>
@@ -304,13 +304,13 @@ chRandom(); chGrowth();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Every earlier state offers a price line. Keep only those that are cheapest somewhere.</p>
-<details class="recall"><summary>Why is the square expanded in the frog's cost?</summary>
-<p>It separates what belongs to stone $i$ from what belongs to stone $j$. The $h_i^2$ is the same for every $j$, and the rest is a straight line in $h_i$.</p></details>
-<details class="recall"><summary>A line is not the lowest anywhere. Can it become useful when more lines are added?</summary>
-<p>No. More lines can only push the lowest price down, so it stays beaten for good.</p></details>
-<details class="recall"><summary>What goes wrong if the stones aren't sorted by height?</summary>
-<p>The slopes then arrive in any order, and a new line may belong in the middle of the chain. A stack can't do that, but a Li Chao tree can.</p></details>
+<p class="remember">Every earlier step is a taxi firm. Keep only those that are the cheapest somewhere.</p>
+<details class="recall"><summary>One firm takes $2$ a kilometre, another $6$ for any ride, a third $4$ and $1$ a kilometre. When is the third the cheapest?</summary>
+<p>Never. The first two both take $6$ at three kilometres, and the third takes $7$ there. On either side one of the others is even better.</p></details>
+<details class="recall"><summary>A firm is never the cheapest. Can it become useful when more firms come?</summary>
+<p>No. More firms can only make the cheapest price lower. It stays beaten for good.</p></details>
+<details class="recall"><summary>Why does the frog multiply out the square?</summary>
+<p>Then you see what belongs to the stone where he is and what to the one he comes from. The square of his own height is the same for all, and the rest is a straight line.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#convex-hull-trick-or-li-chao-tree">Li Chao tree</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -318,13 +318,11 @@ chRandom(); chGrowth();
 <li><a href="../dynamic-programming/index.html">Dynamic Programming, Pattern by Pattern</a> - the patterns this trick speeds up.</li>
 <li><a href="../convex-hull/index.html">Convex Hull by Monotone Chain</a> - the monotone chain that the stack of lines mirrors.</li>
 <li><a href="../segment-tree/index.html">Segment Trees with Lazy Propagation</a> - the tree a Li Chao tree is built on.</li>
-<li class="related"><a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a> - another way to speed up the same kind of transition.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 114" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="12.0" y1="79.2" x2="208.0" y2="79.2" stroke="#999999" stroke-width="1"/><polyline points="12.0,68.9 14.0,67.7 15.9,66.6 17.9,65.5 19.8,64.3 21.8,63.2 23.8,62.1 25.7,60.9 27.7,59.8 29.6,58.6 31.6,57.5 33.6,56.4 35.5,55.2 37.5,54.1 39.4,53.0 41.4,51.8 43.4,50.7 45.3,49.6 47.3,48.4 49.2,47.3 51.2,46.2 53.2,45.0 55.1,43.9 57.1,42.8 59.0,41.6 61.0,40.5 63.0,39.4 64.9,38.2 66.9,37.1 68.8,35.9 70.8,34.8 72.8,33.7 74.7,32.5 76.7,31.4 78.6,30.3 80.6,29.1 82.6,28.0 84.5,26.9 86.5,25.7 88.4,24.6 90.4,23.5 92.4,22.3 94.3,21.2 96.3,20.1 98.2,18.9 100.2,17.8 102.2,16.6 104.1,15.5 106.1,14.4 108.0,13.2 110.0,12.1 112.0,11.0 113.9,10.0 115.9,10.0 117.8,10.0 119.8,10.0 121.8,10.0 123.7,10.0 125.7,10.0 127.6,10.0 129.6,10.0 131.6,10.0 133.5,10.0 135.5,10.0 137.4,10.0 139.4,10.0 141.4,10.0 143.3,10.0 145.3,10.0 147.2,10.0 149.2,10.0 151.2,10.0 153.1,10.0 155.1,10.0 157.0,10.0 159.0,10.0 161.0,10.0 162.9,10.0 164.9,10.0 166.8,10.0 168.8,10.0 170.8,10.0 172.7,10.0 174.7,10.0 176.6,10.0 178.6,10.0 180.6,10.0 182.5,10.0 184.5,10.0 186.4,10.0 188.4,10.0 190.4,10.0 192.3,10.0 194.3,10.0 196.2,10.0 198.2,10.0 200.2,10.0 202.1,10.0 204.1,10.0 206.0,10.0 208.0,10.0" fill="none" stroke="#bbbbbb" stroke-width="1.8"/><polyline points="12.0,52.2 14.0,51.8 15.9,51.5 17.9,51.1 19.8,50.7 21.8,50.3 23.8,49.9 25.7,49.6 27.7,49.2 29.6,48.8 31.6,48.4 33.6,48.1 35.5,47.7 37.5,47.3 39.4,46.9 41.4,46.5 43.4,46.2 45.3,45.8 47.3,45.4 49.2,45.0 51.2,44.6 53.2,44.3 55.1,43.9 57.1,43.5 59.0,43.1 61.0,42.8 63.0,42.4 64.9,42.0 66.9,41.6 68.8,41.2 70.8,40.9 72.8,40.5 74.7,40.1 76.7,39.7 78.6,39.4 80.6,39.0 82.6,38.6 84.5,38.2 86.5,37.8 88.4,37.5 90.4,37.1 92.4,36.7 94.3,36.3 96.3,35.9 98.2,35.6 100.2,35.2 102.2,34.8 104.1,34.4 106.1,34.1 108.0,33.7 110.0,33.3 112.0,32.9 113.9,32.5 115.9,32.2 117.8,31.8 119.8,31.4 121.8,31.0 123.7,30.6 125.7,30.3 127.6,29.9 129.6,29.5 131.6,29.1 133.5,28.8 135.5,28.4 137.4,28.0 139.4,27.6 141.4,27.2 143.3,26.9 145.3,26.5 147.2,26.1 149.2,25.7 151.2,25.4 153.1,25.0 155.1,24.6 157.0,24.2 159.0,23.8 161.0,23.5 162.9,23.1 164.9,22.7 166.8,22.3 168.8,21.9 170.8,21.6 172.7,21.2 174.7,20.8 176.6,20.4 178.6,20.1 180.6,19.7 182.5,19.3 184.5,18.9 186.4,18.5 188.4,18.2 190.4,17.8 192.3,17.4 194.3,17.0 196.2,16.6 198.2,16.3 200.2,15.9 202.1,15.5 204.1,15.1 206.0,14.8 208.0,14.4" fill="none" stroke="#bbbbbb" stroke-width="1.8"/><polyline points="12.0,14.4 14.0,14.8 15.9,15.1 17.9,15.5 19.8,15.9 21.8,16.3 23.8,16.6 25.7,17.0 27.7,17.4 29.6,17.8 31.6,18.2 33.6,18.5 35.5,18.9 37.5,19.3 39.4,19.7 41.4,20.1 43.4,20.4 45.3,20.8 47.3,21.2 49.2,21.6 51.2,21.9 53.2,22.3 55.1,22.7 57.1,23.1 59.0,23.5 61.0,23.8 63.0,24.2 64.9,24.6 66.9,25.0 68.8,25.4 70.8,25.7 72.8,26.1 74.7,26.5 76.7,26.9 78.6,27.2 80.6,27.6 82.6,28.0 84.5,28.4 86.5,28.8 88.4,29.1 90.4,29.5 92.4,29.9 94.3,30.3 96.3,30.6 98.2,31.0 100.2,31.4 102.2,31.8 104.1,32.2 106.1,32.5 108.0,32.9 110.0,33.3 112.0,33.7 113.9,34.1 115.9,34.4 117.8,34.8 119.8,35.2 121.8,35.6 123.7,35.9 125.7,36.3 127.6,36.7 129.6,37.1 131.6,37.5 133.5,37.8 135.5,38.2 137.4,38.6 139.4,39.0 141.4,39.4 143.3,39.7 145.3,40.1 147.2,40.5 149.2,40.9 151.2,41.2 153.1,41.6 155.1,42.0 157.0,42.4 159.0,42.8 161.0,43.1 162.9,43.5 164.9,43.9 166.8,44.3 168.8,44.6 170.8,45.0 172.7,45.4 174.7,45.8 176.6,46.2 178.6,46.5 180.6,46.9 182.5,47.3 184.5,47.7 186.4,48.1 188.4,48.4 190.4,48.8 192.3,49.2 194.3,49.6 196.2,49.9 198.2,50.3 200.2,50.7 202.1,51.1 204.1,51.5 206.0,51.8 208.0,52.2" fill="none" stroke="#bbbbbb" stroke-width="1.8"/><polyline points="12.0,10.0 14.0,10.0 15.9,10.0 17.9,10.0 19.8,10.0 21.8,10.0 23.8,10.0 25.7,10.0 27.7,10.0 29.6,10.0 31.6,10.0 33.6,10.0 35.5,10.0 37.5,10.0 39.4,10.0 41.4,10.0 43.4,10.0 45.3,10.0 47.3,10.0 49.2,10.0 51.2,10.0 53.2,10.0 55.1,10.0 57.1,10.0 59.0,10.0 61.0,10.0 63.0,10.0 64.9,10.0 66.9,10.0 68.8,10.0 70.8,10.0 72.8,10.0 74.7,10.0 76.7,10.0 78.6,10.0 80.6,10.0 82.6,10.0 84.5,10.0 86.5,10.0 88.4,10.0 90.4,10.0 92.4,10.0 94.3,10.0 96.3,10.0 98.2,10.0 100.2,10.0 102.2,10.0 104.1,10.0 106.1,10.0 108.0,11.0 110.0,12.1 112.0,13.2 113.9,14.4 115.9,15.5 117.8,16.6 119.8,17.8 121.8,18.9 123.7,20.1 125.7,21.2 127.6,22.3 129.6,23.5 131.6,24.6 133.5,25.7 135.5,26.9 137.4,28.0 139.4,29.1 141.4,30.3 143.3,31.4 145.3,32.5 147.2,33.7 149.2,34.8 151.2,35.9 153.1,37.1 155.1,38.2 157.0,39.4 159.0,40.5 161.0,41.6 162.9,42.8 164.9,43.9 166.8,45.0 168.8,46.2 170.8,47.3 172.7,48.4 174.7,49.6 176.6,50.7 178.6,51.8 180.6,53.0 182.5,54.1 184.5,55.2 186.4,56.4 188.4,57.5 190.4,58.6 192.3,59.8 194.3,60.9 196.2,62.1 198.2,63.2 200.2,64.3 202.1,65.5 204.1,66.6 206.0,67.7 208.0,68.9" fill="none" stroke="#bbbbbb" stroke-width="1.8"/><polyline points="12.0,33.8 14.0,33.7 15.9,33.7 17.9,33.6 19.8,33.6 21.8,33.5 23.8,33.5 25.7,33.4 27.7,33.4 29.6,33.3 31.6,33.2 33.6,33.2 35.5,33.1 37.5,33.1 39.4,33.0 41.4,33.0 43.4,32.9 45.3,32.9 47.3,32.8 49.2,32.8 51.2,32.7 53.2,32.6 55.1,32.6 57.1,32.5 59.0,32.5 61.0,32.4 63.0,32.4 64.9,32.3 66.9,32.3 68.8,32.2 70.8,32.2 72.8,32.1 74.7,32.1 76.7,32.0 78.6,31.9 80.6,31.9 82.6,31.8 84.5,31.8 86.5,31.7 88.4,31.7 90.4,31.6 92.4,31.6 94.3,31.5 96.3,31.5 98.2,31.4 100.2,31.4 102.2,31.3 104.1,31.2 106.1,31.2 108.0,31.1 110.0,31.1 112.0,31.0 113.9,31.0 115.9,30.9 117.8,30.9 119.8,30.8 121.8,30.8 123.7,30.7 125.7,30.6 127.6,30.6 129.6,30.5 131.6,30.5 133.5,30.4 135.5,30.4 137.4,30.3 139.4,30.3 141.4,30.2 143.3,30.2 145.3,30.1 147.2,30.1 149.2,30.0 151.2,29.9 153.1,29.9 155.1,29.8 157.0,29.8 159.0,29.7 161.0,29.7 162.9,29.6 164.9,29.6 166.8,29.5 168.8,29.5 170.8,29.4 172.7,29.4 174.7,29.3 176.6,29.2 178.6,29.2 180.6,29.1 182.5,29.1 184.5,29.0 186.4,29.0 188.4,28.9 190.4,28.9 192.3,28.8 194.3,28.8 196.2,28.7 198.2,28.6 200.2,28.6 202.1,28.5 204.1,28.5 206.0,28.4 208.0,28.4" fill="none" stroke="#bbbbbb" stroke-width="1.8"/><polyline points="12.0,68.9 14.0,67.7 15.9,66.6 17.9,65.5 19.8,64.3 21.8,63.2 23.8,62.1 25.7,60.9 27.7,59.8 29.6,58.6 31.6,57.5 33.6,56.4 35.5,55.2 37.5,54.1 39.4,53.0 41.4,51.8 43.4,50.7 45.3,49.6 47.3,48.4 49.2,47.3 51.2,46.2 53.2,45.0 55.1,43.9 57.1,43.5 59.0,43.1 61.0,42.8 63.0,42.4 64.9,42.0 66.9,41.6 68.8,41.2 70.8,40.9 72.8,40.5 74.7,40.1 76.7,39.7 78.6,39.4 80.6,39.0 82.6,38.6 84.5,38.2 86.5,37.8 88.4,37.5 90.4,37.1 92.4,36.7 94.3,36.3 96.3,35.9 98.2,35.6 100.2,35.2 102.2,34.8 104.1,34.4 106.1,34.1 108.0,33.7 110.0,33.3 112.0,33.7 113.9,34.1 115.9,34.4 117.8,34.8 119.8,35.2 121.8,35.6 123.7,35.9 125.7,36.3 127.6,36.7 129.6,37.1 131.6,37.5 133.5,37.8 135.5,38.2 137.4,38.6 139.4,39.0 141.4,39.4 143.3,39.7 145.3,40.1 147.2,40.5 149.2,40.9 151.2,41.2 153.1,41.6 155.1,42.0 157.0,42.4 159.0,42.8 161.0,43.1 162.9,43.5 164.9,43.9 166.8,45.0 168.8,46.2 170.8,47.3 172.7,48.4 174.7,49.6 176.6,50.7 178.6,51.8 180.6,53.0 182.5,54.1 184.5,55.2 186.4,56.4 188.4,57.5 190.4,58.6 192.3,59.8 194.3,60.9 196.2,62.1 198.2,63.2 200.2,64.3 202.1,65.5 204.1,66.6 206.0,67.7 208.0,68.9" fill="none" stroke="red" stroke-width="1.8"/><line x1="137.4" y1="6.0" x2="137.4" y2="92.0" stroke="blue" stroke-width="1.2" stroke-dasharray="4 3"/><path transform="translate(115.50,110.00) scale(0.012)" fill="blue" d="M535 204l-88 0l0-288l-7 0q-8 15-26 37q-17 23-49 41q-31 18-83 18q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l10 0l0-88l85 0zm-240-271q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM874 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1510 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1863 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2246 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM3078-318q8-46 60-107t127-61q39 0 71 20t47 49q46-69 111-69q41 0 70 24t31 65q0 32-15 52t-30 24t-25 4q-21 0-34-12t-13-32q0-50 54-69q-12-14-44-14q-14 0-20 2q-42 17-62 72q-66 243-66 284q0 31 18 44t38 13q41 0 80-36t54-89q4-11 7-12t17-2h5q16 0 16 8q0 2-2 13q-17 62-68 111t-118 48q-77 0-116-69q-45 68-104 68h-6q-54 0-77-29t-24-60q0-35 20-57t50-22q47 0 47 46q0 22-13 38t-25 22t-15 6l-3 1q0 1 7 4t17 8t21 3q40 0 68-49q10-18 26-75t30-119t18-72q6-30 6-43q0-31-17-44t-37-13q-44 0-83 35t-54 90q-2 10-5 11t-18 2h-15q-7-6-7-12z"/></svg><figcaption>Five lines: only their lower envelope (red) ever answers a query, and the flat fifth line never touches it.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-frog"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><rect x="37.0" y="59.3" width="26.0" height="20.7" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(46.29,55.30) scale(0.012)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path transform="translate(43.31,93.00) scale(0.012)" fill="gray" d="M151-751q1 0 79-6t80-6q13 0 13 9q0 13-39 167q-42 162-42 166q0 2 8-6q67-59 143-59q59 0 95 29t38 87q0 56-42 174t-42 141q1 15 6 21t16 5q31 0 57-33t43-90q4-12 7-14t17-2q22 0 22 8q0 2-4 17q-18 65-56 107q-37 47-89 47h-6q-51 0-74-30t-23-62q0-18 39-130t41-169q0-64-49-64h-5q-91 0-158 107l-8 15l-38 148q-35 143-40 156q-15 30-49 30q-15 0-26-10t-12-20q0-15 80-334l82-326q0-14-8-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zM745-290q43-63 119-63q37 0 74 20t61 72q29 64 29 177q0 121-34 184q-15 33-43 53t-47 24t-40 5q-20 0-40-5t-48-24t-42-53q-34-63-34-184q0-135 45-206zm175-9q-24-25-56-25q-32 0-56 25q-19 20-25 56t-7 149q0 123 7 162t28 61q21 24 53 24q31 0 53-24q23-23 28-65t6-158q0-113-6-149t-25-56z"/><rect x="67.0" y="31.8" width="26.0" height="48.2" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(76.60,27.80) scale(0.012)" fill="black" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(73.31,93.00) scale(0.012)" fill="gray" d="M151-751q1 0 79-6t80-6q13 0 13 9q0 13-39 167q-42 162-42 166q0 2 8-6q67-59 143-59q59 0 95 29t38 87q0 56-42 174t-42 141q1 15 6 21t16 5q31 0 57-33t43-90q4-12 7-14t17-2q22 0 22 8q0 2-4 17q-18 65-56 107q-37 47-89 47h-6q-51 0-74-30t-23-62q0-18 39-130t41-169q0-64-49-64h-5q-91 0-158 107l-8 15l-38 148q-35 143-40 156q-15 30-49 30q-15 0-26-10t-12-20q0-15 80-334l82-326q0-14-8-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zM836-285l-11 4q-10 4-31 8t-45 6h-15v-36h15q37-2 68-12t43-19t22-17q2-2 10-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-9q-16-2-123-2q-106 0-122 2h-10v-36h21q17 0 29 0t20-1t12-2t6-1t5-4t5-3v-403z"/><rect x="97.0" y="52.4" width="26.0" height="27.6" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(106.12,48.40) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(103.31,93.00) scale(0.012)" fill="gray" d="M151-751q1 0 79-6t80-6q13 0 13 9q0 13-39 167q-42 162-42 166q0 2 8-6q67-59 143-59q59 0 95 29t38 87q0 56-42 174t-42 141q1 15 6 21t16 5q31 0 57-33t43-90q4-12 7-14t17-2q22 0 22 8q0 2-4 17q-18 65-56 107q-37 47-89 47h-6q-51 0-74-30t-23-62q0-18 39-130t41-169q0-64-49-64h-5q-91 0-158 107l-8 15l-38 148q-35 143-40 156q-15 30-49 30q-15 0-26-10t-12-20q0-15 80-334l82-326q0-14-8-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zM755-169q-21 0-34-14t-12-34q0-55 41-96t103-40q70 0 118 44t48 112q0 34-15 64t-38 53t-62 58q-28 24-78 71l-46 44l59 0q123 0 130-3q6-2 19-70v-2h31v2q-1 3-10 71t-12 72v2h-288v-15v-9q0-6 4-12t24-27q22-25 39-44q7-7 26-28t27-29t22-26t22-26t18-24t16-24t12-23t10-25t5-23t3-26q0-49-27-85t-75-35q-26 0-45 13t-28 25t-7 15q0 1 4 1q14 0 28 11t15 36q0 19-12 32t-35 14z"/><rect x="127.0" y="18.0" width="26.0" height="62.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(136.28,14.00) scale(0.012)" fill="black" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><path transform="translate(133.31,93.00) scale(0.012)" fill="gray" d="M151-751q1 0 79-6t80-6q13 0 13 9q0 13-39 167q-42 162-42 166q0 2 8-6q67-59 143-59q59 0 95 29t38 87q0 56-42 174t-42 141q1 15 6 21t16 5q31 0 57-33t43-90q4-12 7-14t17-2q22 0 22 8q0 2-4 17q-18 65-56 107q-37 47-89 47h-6q-51 0-74-30t-23-62q0-18 39-130t41-169q0-64-49-64h-5q-91 0-158 107l-8 15l-38 148q-35 143-40 156q-15 30-49 30q-15 0-26-10t-12-20q0-15 80-334l82-326q0-14-8-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zM769-195q-21 0-33-13t-12-35q0-42 37-76t90-33q27 0 34 1q58 9 88 41t31 69q0 40-26 79t-73 55l-3 1q0 1 7 3t23 7t30 16q63 41 63 109q0 61-48 107t-122 46q-62 0-107-33t-45-85q0-22 14-35t35-14q21 0 35 14t14 35q0 8-2 15t-5 13t-9 9t-9 6t-8 4t-6 2l-3 1q39 35 96 35q43 0 65-42q13-25 13-78v-16q0-74-50-98q-12-5-47-6l-33-1l-2-1q-2-3-2-13q0-14 6-14q22 0 45-4q27-3 49-32t21-87v-7q0-44-27-61q-17-11-36-11q-25 0-46 9t-30 18t-8 9h2q2 1 6 1t8 4t9 6t8 8t6 12t3 16q0 17-11 30t-35 14z"/><rect x="157.0" y="38.7" width="26.0" height="41.3" fill="#ffe5e5" stroke="red" stroke-width="1.2" rx="0"/><path transform="translate(166.28,34.70) scale(0.012)" fill="red" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(163.31,93.00) scale(0.012)" fill="gray" d="M151-751q1 0 79-6t80-6q13 0 13 9q0 13-39 167q-42 162-42 166q0 2 8-6q67-59 143-59q59 0 95 29t38 87q0 56-42 174t-42 141q1 15 6 21t16 5q31 0 57-33t43-90q4-12 7-14t17-2q22 0 22 8q0 2-4 17q-18 65-56 107q-37 47-89 47h-6q-51 0-74-30t-23-62q0-18 39-130t41-169q0-64-49-64h-5q-91 0-158 107l-8 15l-38 148q-35 143-40 156q-15 30-49 30q-15 0-26-10t-12-20q0-15 80-334l82-326q0-14-8-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zM1029 165q-14-2-100-2q-90 0-104 2h-7v-36h24q15 0 21 0t13-1t11-4t5-6q1-2 1-42v-39h-201v-36l117-180q119-180 121-181q1-2 16-2h14l5 5v358h71v36h-71v39q0 32 0 38t4 9q7 5 45 6h22v36h-7zm-131-164v-260l-171 259l85 1h86z"/></svg><figcaption>Stone $j$ offers the line $-2h_j x + dp[j] + h_j^2$; the jump to $h_4$ takes the lowest line at $x = h_4$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 126" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="26.0" y1="104.0" x2="212.0" y2="104.0" stroke="#999999" stroke-width="1"/><line x1="26.0" y1="104.0" x2="26.0" y2="11.9" stroke="#999999" stroke-width="1"/><line x1="26.0" y1="66.4" x2="188.0" y2="15.6" stroke="#999999" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="116.0" y1="47.6" x2="170.0" y2="13.8" stroke="#999999" stroke-width="1.2"/><line x1="26.0" y1="47.6" x2="116.0" y2="47.6" stroke="#999999" stroke-width="1.2"/><polyline points="26.0,104.0 116.0,47.6 206.0,47.6" fill="none" stroke="blue" stroke-width="3"/><circle cx="116.0" cy="47.6" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="116.0" cy="38.2" r="4.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(102.06,120.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM1059-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1525 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344z"/><path transform="translate(101.21,34.20) scale(0.012)" fill="black" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(124.00,62.60) scale(0.012)" fill="blue" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/></svg><figcaption>At three kilometres the two blue firms take $6$, and the dashed one takes $7$. So it is never the cheapest.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -47,21 +47,6 @@ def ck_kick():
     return pic(*out, h=92)
 
 
-# ---------------------------------------------------------------- xor filter
-def xf_three():
-    w = 22; x0 = rowx(8, w)
-    vals = ["5", "3", "9", "1", "4", "0", "7", "2"]
-    out = [boxes(x0, 30, vals, w=w, hi={1: B, 4: B, 6: B}, sub=[str(i) for i in range(8)])]
-    for i in (1, 4, 6):
-        out.append(arrow(110, 8, x0 + i * w + w / 2, 28, B))
-    out.append(lab(110, 82, "3 ⊕ 4 ⊕ 7 = 0", B)); out.append(lab(110, 98, "= fp(x)?", Rd))
-    return pic(*out, h=104)
-
-
-def xf_bloom():
-    return hbars([("Bloom", 11.5, Gy), ("xor", 9.84, B)], fmt=lambda v: f"{v:g} bits")
-
-
 # ---------------------------------------------------------------- suffix array
 SA_S = "banana"
 
@@ -179,28 +164,6 @@ def dlx_unlink():
     out.append(L(102, 40, 138, 40, color=Gy, w=1, dash=True)); out.append(L(42, 40, 78, 40, color=Gy, w=1, dash=True))
     out.append(lab(90, 84, "B keeps both", Rd)); out.append(lab(90, 100, "neighbours", Rd))
     return pic(*out, h=106)
-
-
-# ---------------------------------------------------------------- weighted reservoir
-def wr_target():
-    wts = [("A", 5), ("B", 3), ("C", 2)]
-    out = []
-    for k, (n, wv) in enumerate(wts):
-        out.append(R(20 + sum(w_ for _, w_ in wts[:k]) * 18, 14, wv * 18, 22, fill=FILL[[B, G, O][k]], stroke=[B, G, O][k], sw=1))
-        out.append(T(20 + (sum(w_ for _, w_ in wts[:k]) + wv / 2) * 18, 29, f"{n} {wv}", size=12, color=[B, G, O][k]))
-    for k, (n, wv) in enumerate(wts[1:]):
-        x = 20 + 5 * 18 + sum(w_ for _, w_ in wts[1:k + 1]) * 18
-    out.append(R(20, 58, 3 / 5 * 180, 22, fill=LG, stroke=G, sw=1)); out.append(T(20 + 54, 73, "B 3/5", size=12, color=G))
-    out.append(R(20 + 108, 58, 2 / 5 * 180, 22, fill="#ffe2d9", stroke=O, sw=1)); out.append(T(20 + 108 + 36, 73, "C 2/5", size=12, color=O))
-    out.append(lab(110, 100, "after A", Gy))
-    return pic(*out, h=104)
-
-
-def wr_skip():
-    w = 16; x0 = rowx(12, w)
-    out = [boxes(x0, 24, [""] * 12, w=w, h=20, fills={i: "#eeeeee" for i in range(12)} | {9: LB}, hi={9: B})]
-    out.append(brace(x0, x0 + 9 * w, 50, "skipped weight X", Gy)); out.append(lab(x0 + 9.5 * w, 16, "enters", B))
-    return pic(*out, h=74)
 
 
 # ---------------------------------------------------------------- patience sorting
@@ -333,10 +296,6 @@ CUES = {
 "cuckoo-hashing": [
     ("intuition", ck_kick(), "Inserting $x$ where $a$ lives: $x$ takes the slot and $a$ moves to its other home in $T_2$."),
 ],
-"xor-filter": [
-    ("intuition", xf_three(), "A key's three cells XOR to its fingerprint: $3 \\oplus 4 \\oplus 7 = 0$ here; a lookup reads just those three."),
-    ("compared-with-bloom", xf_bloom(), "Bits per key at $\\varepsilon = 1/256$: $9.84$ for the xor filter, $11.5$ for a Bloom filter, about $15\\%$ less."),
-],
 "perfect-hashing": [
     ("the-goal", ph_goal(), "A minimal perfect hash: each of the $n$ keys gets its own number in $0..n-1$, no gaps and no collisions."),
     ("lookup", ph_lookup(), "A key hashing to bit $6$ has index $3$: the count of ones before it.", "To find a key's index"),
@@ -356,10 +315,6 @@ CUES = {
 ],
 "dancing-links": [
     ("intuition", dlx_unlink(), "Unlinking $B$: $A$ and $C$ now point past it, but $B$ still remembers both, so putting it back is two writes."),
-],
-"weighted-reservoir": [
-    ("the-target", wr_target(), "Weights $5, 3, 2$: draw $A$ with chance $\\frac{5}{10}$, then $B$ or $C$ from what is left, $\\frac35$ and $\\frac25$."),
-    ("skipping", wr_skip(), "A-ExpJ draws how much weight will pass before the next item enters, and skips everything until then."),
 ],
 "patience-sorting": [
     ("why-piles-count-the-lis", ps_lis(), "Four piles, and following the pointers back from $7$ gives $2, 3, 6, 7$, one card from each pile.", "So the longest increasing subsequence"),

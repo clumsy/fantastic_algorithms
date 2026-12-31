@@ -157,33 +157,8 @@ def gq_two():
     return pic(out, lab(X(-r), 110, "−0.577", Rd), lab(X(r), 110, "0.577", Rd), h=114)
 
 
-def gq_legendre():
-    P3 = lambda x: (5 * x ** 3 - 3 * x) / 2
-    r = math.sqrt(3 / 5)
-    out = inner(plot([P3], -1, 1, h=90, colors=(B,), dots=[(-r, 0, Rd), (0, 0, Rd), (r, 0, Rd)]))
-    X = lambda v: 12 + (v + 1) / 2 * 196
-    return pic(out, lab(X(-r), 104, "−0.775", Rd), lab(X(0), 104, "0", Rd), lab(X(r), 104, "0.775", Rd), h=108)
-
-
 def gq_intro():
     return gq_two()
-
-
-# ---------------------------------------------------------------- convex hull trick
-def cht_env():
-    f = lambda x: 2 - 0.25 * (x - 2.5) ** 2
-    lines = [(-0.5 * (t - 2.5), f(t) + 0.5 * (t - 2.5) * t) for t in (0.4, 1.8, 3.2, 4.6)] + [(0.05, 2.1)]
-    xs = [i / 20 for i in range(0, 101)]
-    env = [(x, min(m * x + c for m, c in lines)) for x in xs]
-    curves = [[(x, m * x + c) for x in xs] for m, c in lines] + [env]
-    out = inner(plot(curves, 0, 5, y0=-0.5, y1=3.2, h=100, colors=("#bbbbbb",) * 5 + (Rd,)))
-    X = lambda v: 12 + v / 5 * 196
-    return pic(out, L(X(3.2), 6, X(3.2), 92, color=B, w=1.2, dash=True), lab(X(3.2), 110, "query x", B), h=114)
-
-
-def cht_frog():
-    h = [3, 7, 4, 9, 6]
-    return vbars(h, hi={4: Rd, 2: B}, labels=[f"h{i}" for i in range(5)], h=96)
 
 
 # ---------------------------------------------------------------- Hirschberg
@@ -318,7 +293,20 @@ def dc_half():
     return pic(*out, h=106)
 
 
+# ---------------------------------------------------------------- Convex Hull Trick
+def cht_three():
+    # 2x, 4 + x and 6: the middle one is above the corner at three kilometres
+    X = lambda x: 26 + x * 30; Y = lambda y: 104 - y * 9.4
+    out = [L(X(0), Y(0), X(6.2), Y(0), color="#999999", w=1), L(X(0), Y(0), X(0), Y(9.8), color="#999999", w=1)]
+    out += [L(X(0), Y(4), X(5.4), Y(9.4), color="#999999", w=1.6, dash=True), L(X(3), Y(6), X(4.8), Y(9.6), color="#999999", w=1.2), L(X(0), Y(6), X(3), Y(6), color="#999999", w=1.2), P([(X(0), Y(0)), (X(3), Y(6)), (X(6), Y(6))], color=B, w=3)]
+    out += [C(X(3), Y(6), 4, fill=B, stroke=B), C(X(3), Y(7), 4, fill="white", stroke="black"), lab(X(3), 120, "3 km", Gy), lab(X(3) - 8, Y(7) - 4, "7", "black", anchor="end"), lab(X(3) + 8, Y(6) + 15, "6", B, anchor="start")]
+    return pic(*out, h=126)
+
+
 CUES = {
+"convex-hull-trick": [
+    ("intuition", cht_three(), "At three kilometres the two blue firms take $6$, and the dashed one takes $7$. So it is never the cheapest."),
+],
 "divide-and-conquer-dp": [
     ("intuition", dc_half(), "For five houses the best place is $4$. So fewer houses look only to the left of it, and more only to the right."),
     ("k-means-on-a-line", dc_road(), "All eight houses with three boxes. Each stands at the average of its houses.", "And three boxes?"),
@@ -351,14 +339,6 @@ CUES = {
 "delaunay": [
     ("intuition", del_flip(), "The circle through three of the points contains the fourth, so that diagonal is not Delaunay; the other one is."),
     ("bowyer-watson", del_hole(), "The triangles whose circles contain $p$ are removed; the star-shaped hole (red) is refilled with triangles from $p$.", "Start with one huge triangle"),
-],
-"gaussian-quadrature": [
-    ("introduction", gq_two(), "Two points $\\pm 1/\\sqrt3$ with weight $1$ integrate any cubic on $[-1, 1]$ exactly, here $x^3 + x^2 + 0.3$."),
-    ("finding-the-points", gq_legendre(), "For $n = 3$ the points are the roots of $P_3 = \\frac12(5x^3 - 3x)$: $0$ and $\\pm\\sqrt{3/5}$.", "three-term recurrence"),
-],
-"convex-hull-trick": [
-    ("intuition", cht_env(), "Five lines: only their lower envelope (red) ever answers a query, and the flat fifth line never touches it."),
-    ("the-frog", cht_frog(), "Stone $j$ offers the line $-2h_j x + dp[j] + h_j^2$; the jump to $h_4$ takes the lowest line at $x = h_4$.", "Expand the square"),
 ],
 "hirschberg": [
     ("intuition", hb_mid(), "A pass from the top and one from the bottom meet in the middle row (blue) at the split $k$; the two green halves are solved the same way."),

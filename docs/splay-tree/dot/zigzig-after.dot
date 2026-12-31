@@ -2,7 +2,7 @@ digraph s {
   node [fontname="Times", width=0.4, height=0.4, fixedsize=true];
   edge [arrowhead=none];
   ordering=out;
-  x [shape=circle, color=red, fontcolor=red, penwidth=2];
+  x [shape=circle, color=blue, fontcolor=blue, penwidth=2];
   x -> A;
   A [shape=box];
   x -> y;

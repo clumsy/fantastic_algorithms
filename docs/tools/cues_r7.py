@@ -231,7 +231,7 @@ CUES = {
     ("the-covered-length", ru_tree(), "Elementary intervals $0$-$1$, $1$-$3$, $3$-$4$, $4$-$6$ with cover counts $1, 0, 1, 0$: the covered length is $1 + 1 = 2$."),
 ],
 "largest-rectangle": [
-    ("grids", lr_grid(), "At row $3$ the column heights are $0, 2, 3, 3$; that histogram's largest rectangle, $2 \\times 3 = 6$, is the all-ones block (red)."),
+    ("grids", lr_grid(), "Seen from the third row, $0, 2, 3$ and $3$ free tiles lie one behind the other. The largest carpet that ends here has $2 \\times 3 = 6$."),
 ],
 "karatsuba": [
     ("intuition", kara_three(), "$12 \\times 34$ with $a, b = 1, 2$ and $c, d = 3, 4$: three products, and the middle term $ad + bc = 21 - 3 - 8 = 10$."),

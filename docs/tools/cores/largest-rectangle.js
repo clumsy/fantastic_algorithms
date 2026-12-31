@@ -35,16 +35,16 @@ function largestRectangleSteps(h) {
     const snap = (line, i, cand, note) => frames.push({ line, i, stack: stack.slice(), cand, best: { ...best }, note });
     for (let i = 0; i <= h.length; i++) {
         const cur = i < h.length ? h[i] : -1;
-        snap(0, i, null, i < h.length ? 'bar ' + i + ' has height ' + cur : 'the sentinel of height -1 empties the stack');
+        snap(0, i, null, i < h.length ? 'You come to house ' + (i + 1) + ' with ' + cur + ' floors.' : 'The street ends, so all who wait get their turn.');
         while (stack.length && h[stack[stack.length - 1]] >= cur) {
             const top = stack.pop(), height = h[top], left = stack.length ? stack[stack.length - 1] + 1 : 0, area = height * (i - left);
             const cand = { area, left, right: i, height };
             if (area > best.area) best = cand;
-            snap(2, i, cand, 'pop bar ' + top + ': height ' + height + ' spans bars ' + left + ' to ' + (i - 1) + ', area ' + area + (best === cand ? ', the best so far' : ''));
+            snap(2, i, cand, 'House ' + (top + 1) + ' is done: ' + height + ' high and ' + (i - left) + ' wide makes ' + area + (best === cand ? ', the best so far.' : '.'));
         }
-        if (i < h.length) { stack.push(i); snap(3, i, null, 'push bar ' + i); }
+        if (i < h.length) { stack.push(i); snap(3, i, null, 'House ' + (i + 1) + ' waits.'); }
     }
-    snap(4, h.length, null, 'the largest rectangle has area ' + best.area);
+    snap(4, h.length, null, 'The largest banner has ' + best.area + ' squares.');
     return frames;
 }
 // END core

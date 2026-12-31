@@ -1,29 +1,19 @@
-import math, random, sys
+"""keys: the ten tickets of the post on lines from 0 to 1. The best ticket of each visitor is filled, the two winners are blue."""
+import sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Plain
 
-ITEMS = [("a", 1), ("b", 5), ("c", 2), ("d", 8), ("e", 1), ("f", 3)]
-rng = random.Random(7)
-U = [rng.random() for _ in ITEMS]
-keys = [(u ** (1 / w), name, w, u) for (name, w), u in zip(ITEMS, U)]
-K = 2
-top = sorted(keys, reverse=True)[:K]
-rows = sorted(keys, reverse=True)
-W, L, RH = 600, 150, 30
-H = 40 + RH * len(rows) + 40
-s = SVG(W, H)
-px = lambda v: L + v * (W - L - 40)
-for r, (k, name, w, u) in enumerate(rows):
-    y = 30 + r * RH
-    chosen = r < K
-    col = "red" if chosen else "black"
-    s.text(L - 12, y + 16, Tex(f"{name}: $w = {w}$, $u = {u:.2f}$"), anchor="end", size=13, color=col)
-    s.rect(L, y + 4, px(k) - L, RH - 10, stroke=col, sw=2 if chosen else 1, fill="none")
-    s.text(px(k) + 6, y + 16, f"{k:.3f}", anchor="start", size=12, color=col)
-base = 30 + RH * len(rows) + 6
-s.line(L, base, W - 40, base, arrow=False)
-for v in [0, 0.25, 0.5, 0.75, 1]:
-    s.text(px(v), base + 16, f"{v:g}", size=11, color="gray")
-s.text(px(0.5), base + 34, "key = u^(1/w); the two largest keys are the sample", size=12, italic=True)
+T = {"Ann": [0.62], "Bob": [0.35, 0.81], "Cleo": [0.12, 0.90, 0.44], "Dan": [0.71, 0.28, 0.55, 0.83]}
+win = sorted(T, key=lambda v: max(T[v]))[-2:]
+assert sorted(win) == ["Cleo", "Dan"]
+s = SVG(560, 226)
+X = lambda v: 80 + 400 * v
+for i, (v, ts) in enumerate(T.items()):
+    y = 28 + 46 * i; col = "blue" if v in win else "black"
+    s.text(14, y + 7, Plain(v), size=20, color=col, anchor="start")
+    s.line(X(0), y, X(1), y, color="gray", arrow=False, sw=1.2)
+    for t in ts:
+        on = t == max(ts); s.circle(X(t), y, 7.5 if on else 5.5, stroke=col if on else "gray", fill=col if on else "white", sw=1.6)
+    s.text(X(1) + 14, y + 7, Plain(f"{max(ts):.2f}"), size=20, color=col, anchor="start")
+for v, t in ((0, "0"), (1, "1")): s.text(X(v), 214, Plain(t), size=18, color="gray")
 s.save("img/keys.svg")
-print([(name, w, round(u, 2), round(k, 3)) for k, name, w, u in sorted(keys, reverse=True)])

@@ -46,20 +46,6 @@ def mmc_shift():
     return pic(*out, h=106)
 
 
-# ---------------------------------------------------------------- Gale-Shapley
-def gs_rounds():
-    out = []
-    P_ = [(30, 20 + k * 34) for k in range(3)]; A_ = [(190, 20 + k * 34) for k in range(3)]
-    props = [(0, 0, Gy, "-"), (1, 0, B, ""), (2, 1, B, ""), (0, 2, B, "")]
-    for i, j, col, fl in props:
-        out.append(edge(*P_[i], *A_[j], r=11, color=col, dash="-" in fl, arrow=True))
-    for k in range(3):
-        out.append(node(*P_[k], "pqr"[k], r=11)); out.append(node(*A_[k], "xyz"[k], r=11, stroke=O))
-    out.append(lab(110, 18, "✗", Rd))
-    out.append(lab(30, 122, "propose", Gy)); out.append(lab(190, 122, "hold best", O))
-    return pic(*out, h=126)
-
-
 # ---------------------------------------------------------------- Dilworth
 def dil_chains():
     pts = {"1": (30, 100), "2": (80, 100), "3": (130, 100), "4": (30, 60), "6": (80, 60), "12": (80, 20), "9": (130, 60)}
@@ -143,28 +129,6 @@ def pr_slices():
 
 def pr_intro():
     return pr_slices()
-
-
-# ---------------------------------------------------------------- Held-Karp
-def hk_table():
-    out = [lab(14, 14, "dp[{a,b,d}][d]", anchor="start")]
-    out.append(boxes(20, 24, ["a", "b", "c", "d"], w=30, hi={0: B, 1: B, 3: Rd}, fills={2: "white"}))
-    for k, (via, cost, col) in enumerate((("…a→b→d", "7", Gy), ("…b→a→d", "5", B))):
-        out.append(lab(20, 72 + k * 20, via, col, anchor="start")); out.append(lab(150, 72 + k * 20, cost, col, anchor="end"))
-    out.append(lab(190, 92, "keep", B, anchor="middle"))
-    return pic(*out, h=100)
-
-
-def hk_ham():
-    p = [(110 + 40 * math.cos(2 * math.pi * k / 5 - math.pi / 2), 56 + 40 * math.sin(2 * math.pi * k / 5 - math.pi / 2)) for k in range(5)]
-    out = []
-    for i in range(5):
-        out.append(edge(*p[i], *p[(i + 1) % 5], r=10, color=Rd, label="1"))
-    out.append(edge(*p[0], *p[2], r=10, color="#bbbbbb", label="1"))
-    for i, (x, y) in enumerate(p):
-        out.append(node(x, y, "abcde"[i], r=10))
-    out.append(lab(206, 112, "length 5 = n", Rd, anchor="end"))
-    return pic(*out, h=116)
 
 
 # ---------------------------------------------------------------- shortest cycle
@@ -280,7 +244,34 @@ def euler_in_out():
     return pic(*out, lab(164, 128, "stuck", Rd), lab(56, 128, "in and out", B), h=134)
 
 
+# ---------------------------------------------------------------- Gale-Shapley Stable Matching
+def gs_better():
+    # City gets better and better: Bob, then Cleo, then Ann
+    out = []
+    for k, (who, col) in enumerate((("Bob", None), ("Cleo", None), ("Ann", B))):
+        x = 12 + k * 72; out += [R(x, 60 - k * 18, 52, 28, fill=LB if col else "white", stroke=col or "#999999", rx=6), lab(x + 26, 79 - k * 18, who, col or Gy, size=15)]
+        if k: out.append(arrow(x - 16, 74 - (k - 1) * 18 - 6, x - 3, 74 - k * 18 + 2, "#999999"))
+    return pic(*out, lab(110, 114, "never worse", B), h=120)
+
+
+# ---------------------------------------------------------------- Held-Karp
+def hk_same():
+    # home-A-B-C and home-B-A-C end at the same door; only the shorter one is kept
+    X = lambda x: 14 + (x - 4.2) * 24; Y = lambda y: 96 - (y - 1) * 20
+    p = {"h": (5, 1), "A": (8, 2), "B": (12, 5), "C": (5, 5)}; q = {k: (X(x), Y(y)) for k, (x, y) in p.items()}
+    way = lambda t, col, dash, o: [L(q[a][0] + o, q[a][1] + o, q[b][0] + o, q[b][1] + o, color=col, w=2.2, dash=dash) for a, b in zip(t, t[1:])]
+    out = way("hBAC", "#999999", True, 2) + way("hABC", B, False, -1.5)
+    out += [C(*q[k], 11, fill="white") for k in "ABC"] + [lab(q[k][0], q[k][1] + 5, k, "black", size=14) for k in "ABC"] + [C(*q["h"], 6, fill=Rd, stroke=Rd)]
+    return pic(*out, lab(108, 116, "15 minutes", B), lab(196, 78, "17", Gy), h=122)
+
+
 CUES = {
+"held-karp": [
+    ("intuition", hk_same(), "Home, A, B, C in blue takes $15$ minutes, and home, B, A, C in grey takes $17$. From C on both are the same, so forget the grey one."),
+],
+"gale-shapley": [
+    ("intuition", gs_better(), "Whoever is asked can only get somebody better. City begins with Bob and ends with Ann."),
+],
 "eulerian-tour": [
     ("intuition", euler_in_out(), "With four lines you come in and go out twice. With three you come in the second time and can't leave."),
 ],
@@ -296,9 +287,6 @@ CUES = {
     ("walks-of-exactly-k-edges", "move:img/graph.svg", "$D_k(v)$: the lightest walk of exactly $k$ edges ending at $v$."),
     ("why-it-works", mmc_shift(), "A cycle with weights $3, 1, 5$ has mean $3$; minus $3$ from every edge, its weights sum to $0$.", "Subtracting the same constant"),
 ],
-"gale-shapley": [
-    ("intuition", gs_rounds(), "$p$ and $q$ both propose to $x$, who holds $q$ and rejects $p$; $p$ moves on to $z$. Acceptors only trade up."),
-],
 "dilworth": [
     ("intuition", dil_chains(), "Divisibility on $1, 2, 3, 4, 6, 9, 12$: the three chains (blue) match the antichain $4, 6, 9$ (red)."),
     ("matching", dil_match(), "On $1, 2, 3, 6$: matching $1 \\to 2$ and $2 \\to 6$ stitches the chain $1, 2, 6$; $4$ elements minus $2$ matches leave $2$ chains.", "Make a bipartite graph with a left"),
@@ -312,10 +300,6 @@ CUES = {
 ],
 "partition-refinement": [
     ("classes-as-slices", pr_slices(), "Two classes $\\{a, b, c\\}$, $\\{d, e, f, g\\}$ refined by $S = \\{c, e, g\\}$: swaps move $S$ to the front of each slice, giving four classes.", "Keep all elements in one array"),
-],
-"held-karp": [
-    ("intuition", hk_table(), "Both orders end at $d$ having visited $\\{a, b, d\\}$; only the cheaper, $5$, is kept."),
-    ("hamiltonian-cycles", hk_ham(), "With length $1$ per edge, a cycle of length $n = 5$ through all vertices exists exactly when the table finds one.", "With distances $1$ for edges"),
 ],
 "shortest-cycle": [
     ("intuition", sc_bfs(), "BFS from $s$ in rings $0, 1, 2$: the first edge joining two explored vertices, $d$-$e$, closes a cycle of $2 + 2 + 1 = 5$."),

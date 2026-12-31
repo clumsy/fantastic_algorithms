@@ -104,16 +104,6 @@ def cp_odd():
     return pic(*out, h=112)
 
 
-# ---------------------------------------------------------------- Berlekamp-Massey
-def bm_fib():
-    s = [1, 1, 2, 3, 5, 8, 13]
-    w = 28; x0 = rowx(7, w)
-    out = [boxes(x0, 24, [str(v) for v in s], w=w, hi={4: Rd}, fills={2: LB, 3: LB})]
-    out.append(arc(x0 + 2.5 * w, x0 + 4.5 * w, 24, h=16, color=B, arrow=True)); out.append(arc(x0 + 3.5 * w, x0 + 4.5 * w, 24, h=8, color=B, arrow=True))
-    out.append(lab(110, 72, "aₙ = aₙ₋₁ + aₙ₋₂", B))
-    return pic(*out, h=78)
-
-
 # ---------------------------------------------------------------- subset convolution / SOS
 def sc_sizes():
     out = [lab(110, 14, "S = {0, 1, 2}")]
@@ -331,7 +321,31 @@ def wm_three():
     return pic(*out, lab(110, 72, "1", B, size=18), h=126)
 
 
+# ---------------------------------------------------------------- Berlekamp-Massey
+def bm_miss():
+    # at 41 the rule says 39; at 11 the old one said 9: both miss by 2
+    out = [lab(70, 16, "says", Gy), lab(116, 16, "comes", Gy), lab(168, 16, "misses", Gy)]
+    for k, (t, a, b, col) in enumerate((("old", "9", "11", Rd), ("new", "39", "41", Rd), ("mixed", "41", "41", B))):
+        y = 24 + k * 30; out += [lab(44, y + 18, t, anchor="end"), boxes(52, y, [a, b], w=44, h=26, size=15, mono=False), lab(168, y + 18, "2" if col == Rd else "0", col, size=16)]
+    return pic(*out, h=118)
+
+
+# ---------------------------------------------------------------- Gaussian Quadrature
+def gq_field():
+    # a field with the width 1 + x^2, measured at -0.577 and 0.577
+    X = lambda x: 110 + x * 84; Y = lambda v: 98 - v * 38; t = 3 ** -0.5
+    out = [P([(X(-1), Y(0))] + [(X(k / 20), Y(1 + (k / 20) ** 2)) for k in range(-20, 21)] + [(X(1), Y(0))], color=B, w=2, fill=LB, close=True)]
+    for x in (-t, t): out += [L(X(x), Y(0), X(x), Y(1 + x * x), color=Rd, w=2.4), C(X(x), Y(1 + x * x), 4, fill=Rd, stroke=Rd)]
+    return pic(*out, lab(X(-t), 116, Plain("\u22120.577"), Rd), lab(X(t), 116, "0.577", Rd), h=122)
+
+
 CUES = {
+"gaussian-quadrature": [
+    ("intuition", gq_field(), "The two red widths are both $1\\frac13$. Together they give exactly the size of the field."),
+],
+"berlekamp-massey": [
+    ("intuition", bm_miss(), "The old rule and the new one have both missed by $2$. Mixed together the misses cancel."),
+],
 "weighted-matching": [
     ("intuition", wm_prices(), "The prices of neighbours add up to the mark of their game. The two red games are worth as much as all prices together."),
     ("three-friends", wm_three(), "The three name a price of $1$ together, and each of them alone asks for nothing.", "So the rule needs an addition."),
@@ -351,9 +365,6 @@ CUES = {
 ],
 "chinese-postman": [
     ("intuition", cp_odd(), "Degrees at each corner: $b$ and $e$ are odd, so a closed walk must repeat a path between them; here the edge $b$-$e$ of length $1$."),
-],
-"berlekamp-massey": [
-    ("intuition", bm_fib(), "From $1, 1, 2, 3, 5, 8, 13$ the shortest rule is $a_n = a_{n-1} + a_{n-2}$, of length $2$; later terms only confirm it."),
 ],
 "subset-convolution": [
     ("intuition", sos_kitchen(), "How many recipes each basket allows. First the blue arrows for the eggs, then the red ones for the flour."),

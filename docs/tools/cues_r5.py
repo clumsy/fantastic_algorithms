@@ -3,7 +3,7 @@ import math, random
 from math import gcd
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -329,27 +329,21 @@ def rk_repeat():
     return pic(*out, h=100)
 
 
-# ---------------------------------------------------------------- predictive text
-def pt_t9():
-    keys = [("4", "ghi"), ("6", "mno"), ("6", "mno"), ("3", "def")]
-    w = 40; x0 = rowx(4, w)
-    out = [boxes(x0, 10, [k for k, _ in keys], w=w, h=24, hi={i: B for i in range(4)})]
-    for i, (_, l) in enumerate(keys):
-        out.append(lab(x0 + i * w + w / 2, 50, l, Gy))
-    out.append(lab(x0 + 0.5 * w, 76, "good", Rd, anchor="start")); out.append(lab(x0 + 4 * w, 76, "home", G, anchor="end"))
-    return pic(*out, h=82)
-
-
-def pt_top3():
-    out = [node(110, 16, "", r=10, sub=None), lab(128, 20, "th", anchor="start")]
-    lst = [("the", "1"), ("that", "2"), ("this", "3")]
-    for k, (wd, r) in enumerate(lst):
-        out.append(boxes(70, 36 + k * 22, [wd], w=80, h=20, size=12, hi={0: B if k == 0 else Gy}))
-        out.append(lab(64, 50 + k * 22, r, Gy, anchor="end"))
-    return pic(*out, h=104)
+# ---------------------------------------------------------------- Predictive Text
+def pt_note():
+    # they, 30, goes along t and th, where the has 50, and gets only the note at they
+    out = []
+    for i, (b, n) in enumerate((("t", "the"), ("th", "the"), ("the", "the"), ("they", "they"))):
+        x = 6 + i * 54; on = i == 3
+        out += [R(x, 12, 42, 26, rx=7, stroke=B if on else "black"), lab(x + 21, 30, Plain(b), B if on else "black", size=15), R(x + 3, 48, 36, 22, fill=LB if on else "#eeeeee", stroke=B if on else "#999999"), lab(x + 21, 64, n, B if on else Gy, size=13)]
+        if i: out.append(arrow(x - 12, 25, x - 1, 25))
+    return pic(*out, lab(100, 90, Plain("the has 50"), Gy), lab(188, 90, Plain("30"), B), h=98)
 
 
 CUES = {
+"predictive-text": [
+    ("intuition", pt_note(), "“They” with $30$ goes past three notes that say “the” with $50$. Only on the last one does it write its own name."),
+],
 "gomory-hu": [
     ("the-tree", "move:img/tree.svg", "n − 1 maximum flows build the tree; each edge weight is one cut."),
     ("gusfield", gh_star(), "Gusfield starts with every vertex hanging off $0$; the first cut, between $1$ and $0$, weighs $5$ and moves the rest under $1$.", "Start with every vertex hanging"),
@@ -398,10 +392,6 @@ CUES = {
     ("intuition", rk_roll(), "Sliding from $314$ to $141$: drop the $3$, shift, add the $1$, a constant amount of work per step."),
     ("choosing-the-base", rk_poly(), "Two different strings collide only at roots of a polynomial of degree $< m$, at most $m - 1$ of the $q$ bases.", "With a large prime"),
     ("beyond-one-pattern", rk_repeat(), "Hash every window of length $3$ in $banana$ once: $ana$ comes up twice, at $1$ and $3$.", "Because a window's hash does not depend"),
-],
-"predictive-text": [
-    ("t9", pt_t9(), "$good$ and $home$ are both $4663$; the node keeps the more frequent first."),
-    ("more-than-one", pt_top3(), "A node keeps a short list of its best words, here three under $th$.", "Phones usually show three suggestions"),
 ],
 }
 CUES["welzl"] = CUES["welzl"][:1]

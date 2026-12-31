@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Wilson's Algorithm</title>
     <!-- preview -->
-    <meta name="description" content="A uniformly random spanning tree, every tree equally likely, from random walks with their loops erased; unbiased mazes."/>
+    <meta name="description" content="A computer is to draw mazes, and every possible maze should have the same chance. Walk around at random like a drunkard, forget all your detours, and open the doors on the way that is left. The…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/wilson/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Wilson&#x27;s Algorithm"/>
-    <meta property="og:description" content="A uniformly random spanning tree, every tree equally likely, from random walks with their loops erased; unbiased mazes."/>
+    <meta property="og:description" content="A computer is to draw mazes, and every possible maze should have the same chance. Walk around at random like a drunkard, forget all your detours, and open the doors on the way that is left. The…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/wilson/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,79 +37,90 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>In a perfect maze there is exactly one route between any two places,
-and no corner is walled off. On a grid of $14 \times 14$ cells there are
-about $10^{88}$ such mazes. You can't list them. How do you pick one so
-that each has exactly the same chance?</p>
-<p>Such a maze is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span> of a graph. Wilson's algorithm draws one
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly at random</span>: every one of the graph's spanning trees,
-of which there can be astronomically many, comes out with exactly the
-same probability. It builds the tree from random walks with their loops
-erased.</p>
-<p>Its expected running time is the mean hitting time of the root:
-how long a random walk from a random vertex takes to reach it, which is
-often far less than the time a walk needs to visit every vertex.</p>
-<p>Uniform spanning trees make <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An estimate is unbiased when its average over all random draws equals the true value, so its errors cancel out on average.">unbiased</span> mazes, give random samples for
-estimating network reliability, and appear in statistical physics and
-in graph sparsification. Depth-first search or a randomised Kruskal also
-produce random trees, but they favour some trees over others; DFS mazes
-have long winding corridors, Kruskal mazes many short dead ends. David
-Wilson published the algorithm in 1996.</p>
-<p>I like it because erasing loops
-from a random walk sounds like a way to lose information, and yet it is
-exactly what makes every tree equally likely.</p>
+<p>You want to print a book of mazes. Each should have exactly one way between any two rooms, and no room may be walled off. A computer is to make them up. But how, so that every possible maze has the same chance?</p>
+<p>That is harder than it sounds. The obvious ways all have their favourites. Some of them never draw certain mazes at all. After a few pages the reader notices that all mazes look alike.</p>
+<p>You can't write down all mazes and draw lots either. With $14$ times $14$ rooms there are about $10^{88}$ of them, more than there are atoms in the universe.</p>
+<p>But you can walk around in the rooms like a drunkard and forget all your detours. In the end you have a maze, and it is perfectly fair.</p>
+<p>I like it because forgetting is usually a bad thing, and here it is exactly what makes it fair.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Start a tree with one vertex. From any vertex outside it, wander at random until you bump into the tree, then keep only the path you would have taken if you had never gone round in a circle, and add it to the tree. Repeat until everything is connected. Throwing away the loops is exactly what removes any preference for one tree over another, so every possible tree is equally likely.</p>
+<p data-cue="0">The maze begins with one room. From any other room wander about at random until you come to the maze. Then forget all your detours and open only the doors on the way that is left. Go on until every room is in. Forgetting the detours is just what makes it fair, and so every possible maze has the same chance.</p>
 
-<h3 id="loop-erased-walks">Loop-Erased Walks</h3>
-<p>Choose a root and make it the whole tree. Take any vertex not in the
-tree and walk at random from it, each step to a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span>
-neighbour, until the walk reaches a vertex of the tree. The walk may
-cross itself many times; erase each loop as it closes, in the order they
-close, and what is left is a simple path from the starting vertex to the
-tree. Add that path to the tree. Repeat from another vertex not yet in
-the tree until every vertex is in it.</p>
-<p>Erasing loops needs no extra work. Keep, for each vertex, the
-neighbour the walk most recently left it by, overwriting older exits.
-When the walk reaches the tree, follow those exits from the starting
-vertex: they trace the loop-erased path, because every loop was
-overwritten by the later exit that left it.</p>
-<p>Say the walk goes $a, b, c, b, d$, and $d$ is in the tree. It left $b$
-twice, first for $c$ and then for $d$. Only the last exit is remembered,
-so following the exits from $a$ gives $a, b, d$. The detour to $c$ is
-gone.</p>
-<img src="img/walk.svg" alt="left: a 7 by 7 grid with part of a tree in black, a dashed random walk from a vertex in the lower left that loops before reaching the tree, and the red loop-erased path that joins the tree; right: a 14 by 14 maze from a uniform spanning tree" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="loop-erased-walks">Nine Rooms</h3>
+<p>Take nine rooms, numbered like the keys of a phone. At first all doors are closed. The maze consists of room $5$ only:</p>
+<table class="steps">
+<tbody>
+<tr><td>1</td><td>2</td><td>3</td></tr>
+<tr><td>4</td><td class="result">5</td><td>6</td></tr>
+<tr><td>7</td><td>8</td><td>9</td></tr>
+</tbody>
+</table>
+<p>Now stand in room $1$ and wander about. In each room a die tells you where to go next. Whenever you leave a room, you draw an arrow on the floor in the direction you go. If there is one already, you wipe it out first. You stop as soon as you come to the maze.</p>
+<p>Say you go $1, 2, 3, 2, 5$. In room $2$ you first drew an arrow to $3$. The second time you wiped it out and drew one to $5$. Now follow the arrows from room $1$. They lead to $2$ and straight on to $5$. <b>The detour to room $3$ is forgotten.</b> Open the doors along this way, and the rooms $1$ and $2$ belong to the maze.</p>
+<p>Then go on from any room that doesn't belong to it yet:</p>
+<table class="steps words">
+<thead><tr><th>start</th><th>the walk</th><th>what the arrows say</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1, 2, 3, 2, 5</td><td class="result">1, 2, 5</td></tr>
+<tr><td>3</td><td>3, 6, 9, 6, 5</td><td class="result">3, 6, 5</td></tr>
+<tr><td>4</td><td>4, 7, 8, 5</td><td class="result">4, 7, 8, 5</td></tr>
+<tr><td>9</td><td>9, 8</td><td class="result">9, 8</td></tr>
+</tbody>
+</table>
+<p>After four walks all rooms are in. On the left you see the first walk, on the right the finished maze:</p>
+<img src="img/walk.svg" alt="left the nine rooms with the first walk dashed, from 1 to 2, to 3, back to 2 and down to 5, and what is left of it in blue, 1 to 2 to 5; right the finished maze with walls, and the way through the rooms as thin blue lines"/>
+<p>There is exactly one way between any two rooms. A walk stops as soon as it reaches the maze, so no circle can ever close.</p>
 
-<h3 id="why-every-tree-is-equally-likely">Why Every Tree Is Equally Likely</h3>
-<p>Wilson's proof looks at the walk differently. Give every vertex an
-infinite stack of random arrows, each pointing to a random neighbour.
-The walk at a vertex follows the arrow on top of its stack and pops it.
-The arrows on top of all the stacks always form a graph in which each
-vertex but the root has one outgoing edge, and so either a tree or
-something containing cycles. Popping a cycle never changes which cycles
-can be popped later, whatever the order, so every run pops the same set
-of cycles and ends with the same tree on top.</p>
-<p>The cycles popped and the
-tree left are independent, and for any fixed set of popped cycles each
-tree is equally likely to be the one left, since the arrows under them
-are uniformly random. So the tree is uniform.</p>
-<p>The tests here check it directly: on random small graphs, every
-spanning tree, enumerated by brute force and counted by <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\tau(G) = \det L_0" data-where="$\tau(G)$ the number of spanning trees, $L = D - A$ the Laplacian, $L_0$ the matrix $L$ with one row and the same column deleted">Kirchhoff's
-matrix-tree theorem</span>, comes up equally often. The $4 \times 4$ grid has
-$100{,}352$ spanning trees and the $14 \times 14$ maze above is one of
-about $10^{88}$.</p>
+<h3 id="why-every-tree-is-equally-likely">Is It Really Fair?</h3>
+<p>I tried it with six rooms, two rows of three. There are only $15$ mazes for them. I drew $150{,}000$, so each should come about $10{,}000$ times:</p>
+<table class="steps words">
+<thead><tr><th>how it is drawn</th><th>the rarest maze</th><th>the most frequent</th></tr></thead>
+<tbody>
+<tr><td>go on until you are stuck, then back</td><td>never</td><td>14,722</td></tr>
+<tr><td>open doors in random order</td><td>8,816</td><td>10,847</td></tr>
+<tr><td>wander and forget</td><td class="result">9,833</td><td class="result">10,188</td></tr>
+</tbody>
+</table>
+<p>The first way never draws one of the $15$ at all. The last one differs only as much as chance allows.</p>
+<p>Why is that so? Imagine that a shuffled pile of cards has always been lying in every room. On each card stands a neighbouring room. Whoever comes in takes the top card and goes there. So the whole walk is settled beforehand by the piles.</p>
+<p>If you go in a circle, the cards of this circle are gone. And here comes the surprise. It makes no difference in which order you take the circles away. The same cards always disappear, and in the end the same maze lies on top. What lies on top was shuffled as well as all the rest. So no maze is preferred.</p>
+
+<h3 id="how-long">How Long Does It Take?</h3>
+<p>The first walk takes longest, because it has to find a single room. After that the maze grows, and you bump into it sooner and sooner. For a maze of $60$ times $40$ rooms my computer needed a few thousandths of a second. Here is one with $14$ times $14$:</p>
+<img src="img/maze.svg" alt="a maze with 14 by 14 rooms, drawn by random walks with their detours forgotten"/>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how fair it has to be:</p>
+<ul>
+<li><b>Every maze must have the same chance.</b> Take this. In science that matters, for example when somebody asks how often a network stays connected.</li>
+<li><b>It should only look nice.</b> Then <a href="../bfs-dfs/index.html">go on until you are stuck</a>. That gives long winding ways, and players like those.</li>
+<li><b>Many short dead ends.</b> Open doors in random order if they don't close a circle. <a href="../union-find/index.html">Islands with signposts</a> tell you whether they do.</li>
+<li><b>You only want to know how many mazes there are.</b> That can be <a href="../matrix-tree/index.html">calculated</a> without drawing a single one.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Always draw the arrow anew.</b> Only the last arrow in a room counts. If you keep the first one, you follow the detours and may go round in a circle for ever.</p>
+<p><b>The die has to be fair in each room.</b> In a corner there are two neighbours, in the middle four. Each must have the same chance.</p>
+<p><b>Rooms that can't be reached.</b> If a room has no way to the maze, you walk for ever. So check beforehand that everything is connected.</p>
+<p><b>Begin in the middle.</b> The result is fair from any room. But from the middle the first walk is shorter.</p>
+<p>David Wilson published it in 1996. In books a maze like this is a uniform <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A tree made of some of the graph&#x27;s edges that reaches every vertex: connected, with no cycles, $V - 1$ edges.">spanning tree</span>, and the walk without its detours is a loop-erased random walk.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">wilson</span>(G, root) {
-  in_tree[root] <span class="tk-op">&lt;-</span> true
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> vertex s {
+<pre><code><span class="tk-fn">fair_maze</span>(rooms) {
+  the maze is one room, any you like
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> room s that isn't <span class="tk-kw">in</span> the maze yet {
     u <span class="tk-op">&lt;-</span> s
-    <span class="tk-kw">while</span> <span class="tk-kw">not</span> in_tree[u]: next[u] <span class="tk-op">&lt;-</span> a random neighbour of u; u <span class="tk-op">&lt;-</span> next[u]   <span class="tk-com"># later exits overwrite earlier ones</span>
+    <span class="tk-kw">while</span> u isn't <span class="tk-kw">in</span> the maze {     <span class="tk-com"># wander about</span>
+      arrow[u] <span class="tk-op">&lt;-</span> a random neighbour of u
+      u <span class="tk-op">&lt;-</span> arrow[u]
+    }
     u <span class="tk-op">&lt;-</span> s
-    <span class="tk-kw">while</span> <span class="tk-kw">not</span> in_tree[u]: in_tree[u] <span class="tk-op">&lt;-</span> true; u <span class="tk-op">&lt;-</span> next[u]                     <span class="tk-com"># the loop-erased path joins the tree</span>
+    <span class="tk-kw">while</span> u isn't <span class="tk-kw">in</span> the maze {    <span class="tk-com"># follow the arrows</span>
+      open the door from u to arrow[u]
+      u now belongs to the maze
+      u <span class="tk-op">&lt;-</span> arrow[u]
+    }
   }
-  <span class="tk-kw">return</span> next                                                                    <span class="tk-com"># each vertex's parent towards the root</span>
 }
 </code></pre>
 
@@ -120,10 +131,7 @@ about $10^{88}$.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Step through Wilson's algorithm on a grid. Each step adds one
-loop-erased path (red) to the tree (black), rooted at the black dot; the
-last step draws the finished tree as a maze. The note gives how many walk
-steps each path took, loops included.</p>
+<p>With each step one more walk joins the maze, in blue, without its detours. The black dot is the room where it all began. At the end you see it with walls. How does the length of the walks change?</p>
 
 <script>
 
@@ -183,11 +191,11 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const WI_CODE = ['the tree is the root alone', 'walk from a vertex not in the tree until it hits the tree', 'follow the last exits: the loop-erased path joins the tree', 'every vertex is in the tree: a uniform spanning tree'];
+const WI_CODE = ['the maze is a single room', 'from a room outside, wander until you come to the maze', 'follow the last arrows, and open the doors on the way', 'every room is in the maze'];
 let wiPlayer = null, wiW = 20, wiH = 12;
 function wiDraw(f) {
     const C = Math.floor(440 / wiW), X = v => 15 + (v % wiW) * C + C / 2, Y = v => 15 + Math.floor(v / wiW) * C + C / 2;
-    let svg = '<svg viewBox="0 0 ' + (wiW * C + 30) + ' ' + (wiH * C + 30) + '" width="' + (wiW * C + 30) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the spanning tree so far">';
+    let svg = '<svg viewBox="0 0 ' + (wiW * C + 30) + ' ' + (wiH * C + 30) + '" width="' + (wiW * C + 30) + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the maze so far">';
     if (f.maze) {
         svg += '<rect x="15" y="15" width="' + wiW * C + '" height="' + wiH * C + '" fill="none" stroke="black" stroke-width="2"/>';
         for (let v = 0; v < wiW * wiH; v++) {
@@ -199,7 +207,7 @@ function wiDraw(f) {
     }
     for (let v = 0; v < wiW * wiH; v++) svg += '<circle cx="' + X(v) + '" cy="' + Y(v) + '" r="1.5" fill="#999999"/>';
     f.edges.forEach(([a, b]) => svg += '<line x1="' + X(a) + '" y1="' + Y(a) + '" x2="' + X(b) + '" y2="' + Y(b) + '" stroke="black" stroke-width="2.5"/>');
-    if (f.path) svg += '<polyline points="' + f.path.map(v => X(v) + ',' + Y(v)).join(' ') + '" fill="none" stroke="red" stroke-width="3"/><circle cx="' + X(f.path[0]) + '" cy="' + Y(f.path[0]) + '" r="4" fill="white" stroke="red" stroke-width="2"/>';
+    if (f.path) svg += '<polyline points="' + f.path.map(v => X(v) + ',' + Y(v)).join(' ') + '" fill="none" stroke="blue" stroke-width="3"/><circle cx="' + X(f.path[0]) + '" cy="' + Y(f.path[0]) + '" r="4" fill="white" stroke="blue" stroke-width="2"/>';
     svg += '<circle cx="' + X(f.root) + '" cy="' + Y(f.root) + '" r="4.5" fill="black"/>';
     return svg + '</svg>';
 }
@@ -207,14 +215,14 @@ function wiRun() {
     [wiW, wiH] = document.getElementById('wis').value.split('x').map(Number);
     const adj = gridGraph(wiW, wiH), root = Math.floor(wiH / 2) * wiW + Math.floor(wiW / 2), edges = [], frames = [];
     let lastSteps = 0, count = 0;
-    frames.push({ line: 0, edges: [], path: null, root, note: 'the tree is the root alone' });
+    frames.push({ line: 0, edges: [], path: null, root, note: 'The maze is a single room.' });
     const res = wilson(adj, root, Math.random, path => {
         count++;
-        frames.push({ line: 2, edges: edges.slice(), path, root, note: 'path ' + count + ': ' + (path.length - 1) + (path.length === 2 ? ' edge joins' : ' edges join') + ' the tree; ' + (edges.length + path.length - 1) + ' of ' + (wiW * wiH - 1) + ' tree edges so far' });
+        frames.push({ line: 2, edges: edges.slice(), path, root, note: 'Walk ' + count + ' brings ' + (path.length - 1) + (path.length === 2 ? ' room' : ' rooms') + '. Now ' + (edges.length + path.length) + ' of ' + wiW * wiH + ' are in the maze.' });
         for (let k = 0; k + 1 < path.length; k++) edges.push([path[k], path[k + 1]]);
     });
-    frames.push({ line: 3, edges, path: null, root, note: count + ' loop-erased paths from ' + res.steps + ' walk steps; the tree has ' + edges.length + ' edges' });
-    frames.push({ line: 3, maze: true, parent: res.parent, edges, root, note: 'the same tree as a maze: walls wherever the tree has no edge' });
+    frames.push({ line: 3, edges, path: null, root, note: 'Done after ' + count + ' walks with ' + res.steps + ' steps. ' + edges.length + ' doors are open, so ' + (res.steps - edges.length) + ' steps were forgotten.' });
+    frames.push({ line: 3, maze: true, parent: res.parent, edges, root, note: 'The same maze with its walls.' });
     if (!wiPlayer) wiPlayer = new Player(document.getElementById('wiplayer'), { code: WI_CODE, frames: [], draw: wiDraw });
     wiPlayer.load(frames);
     wiPlayer.go(1e9);
@@ -223,8 +231,8 @@ function wiRun() {
 </script>
 <script src="../player.js"></script>
 <div id="demo">
-  <label>grid <select id="wis" onchange="wiRun()"><option value="8x6">8 x 6</option><option value="20x12" selected>20 x 12</option><option value="40x24">40 x 24</option></select></label>
-  <button onClick="wiRun()">New tree</button>
+  <label>rooms <select id="wis" onchange="wiRun()"><option value="8x6">8 x 6</option><option value="20x12" selected>20 x 12</option><option value="40x24">40 x 24</option></select></label>
+  <button onClick="wiRun()">New maze</button>
   <div id="wiplayer"></div>
 </div>
 <script>
@@ -241,13 +249,13 @@ wiRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Wander until you hit the tree, forget your detours, and keep the path.</p>
-<details class="recall"><summary>The walk goes $a, b, c, a, d$, and $d$ is in the tree. Which path is added?</summary>
-<p>$a, d$. The last time the walk left $a$, it went to $d$, so the loop through $b$ and $c$ is forgotten. Those two will start walks of their own later.</p></details>
-<details class="recall"><summary>Why not simply use a depth-first search with random choices?</summary>
-<p>It gives a random tree too, but not every tree with the same probability. It favours long winding corridors.</p></details>
-<details class="recall"><summary>Does it matter which vertex the next walk starts from?</summary>
-<p>No. In the picture with the stacks of arrows, every order removes the same cycles and leaves the same tree.</p></details>
+<p class="remember">Wander until you reach the maze, forget your detours, and open the doors on the way.</p>
+<details class="recall"><summary>You go $1, 4, 7, 4, 5$, and $5$ is in the maze. Which doors do you open?</summary>
+<p>From $1$ to $4$ and from $4$ to $5$. The second time in room $4$ you wiped out the arrow to $7$. Room $7$ gets a walk of its own later.</p></details>
+<details class="recall"><summary>Why not simply go on until you are stuck, and then back?</summary>
+<p>That gives a maze too, but not every maze has the same chance. With six rooms there is one among the $15$ that never comes at all.</p></details>
+<details class="recall"><summary>Does it matter from which room the next walk starts?</summary>
+<p>No. In the picture with the piles of cards, the same circles always disappear, whatever the order, and the same maze is left.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -256,7 +264,6 @@ wiRun();
 <li class="related"><a href="../metropolis-hastings/index.html">Metropolis-Hastings</a> - another random walk run until it samples the right distribution.</li>
 <li class="related"><a href="../karger-min-cut/index.html">Karger's Min Cut</a> - random spanning structure, used to find a minimum cut.</li>
 <li class="related"><a href="../prufer-code/index.html">Prüfer Codes</a> - uniform random labelled trees from random codes.</li>
-<li class="related"><a href="../matrix-tree/index.html">Matrix-Tree Theorem</a> - counting all the spanning trees it samples from.</li>
 <li class="related"><a href="../coupling-from-the-past/index.html">Coupling from the Past</a> - exact sampling for any monotone Markov chain.</li>
 <li class="related"><a href="../diffusion-limited-aggregation/index.html">Diffusion-Limited Aggregation</a> - another growth process driven by random walks.</li>
 <li class="related"><a href="../minimum-spanning-tree/index.html">Minimum Spanning Trees: Kruskal, Prim and Borůvka</a> - the lightest spanning tree instead of a random one.</li>
@@ -264,7 +271,7 @@ wiRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="30.0" cy="10.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="63.6" cy="10.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="97.2" cy="10.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="130.8" cy="10.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="164.4" cy="10.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="198.0" cy="10.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="30.0" cy="34.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="63.6" cy="34.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="97.2" cy="34.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="130.8" cy="34.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="164.4" cy="34.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="198.0" cy="34.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="30.0" cy="58.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="63.6" cy="58.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="97.2" cy="58.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="130.8" cy="58.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="164.4" cy="58.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="198.0" cy="58.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="30.0" cy="82.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="63.6" cy="82.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="97.2" cy="82.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="130.8" cy="82.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="164.4" cy="82.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><circle cx="198.0" cy="82.0" r="2.4" fill="#999999" stroke="#999999" stroke-width="1.2"/><line x1="30.0" y1="82.0" x2="63.6" y2="82.0" stroke="black" stroke-width="2.4"/><line x1="63.6" y1="82.0" x2="97.2" y2="82.0" stroke="black" stroke-width="2.4"/><line x1="97.2" y1="82.0" x2="130.8" y2="82.0" stroke="black" stroke-width="2.4"/><line x1="130.8" y1="82.0" x2="164.4" y2="82.0" stroke="black" stroke-width="2.4"/><line x1="164.4" y1="82.0" x2="198.0" y2="82.0" stroke="black" stroke-width="2.4"/><line x1="63.6" y1="10.0" x2="97.2" y2="10.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="97.2" y1="10.0" x2="97.2" y2="34.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="97.2" y1="34.0" x2="63.6" y2="34.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="63.6" y1="34.0" x2="63.6" y2="10.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="63.6" y1="10.0" x2="97.2" y2="10.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="97.2" y1="10.0" x2="130.8" y2="10.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="130.8" y1="10.0" x2="130.8" y2="34.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="130.8" y1="34.0" x2="130.8" y2="58.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="130.8" y1="58.0" x2="130.8" y2="82.0" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="63.6" y1="10.0" x2="97.2" y2="10.0" stroke="blue" stroke-width="2.4"/><line x1="97.2" y1="10.0" x2="130.8" y2="10.0" stroke="blue" stroke-width="2.4"/><line x1="130.8" y1="10.0" x2="130.8" y2="34.0" stroke="blue" stroke-width="2.4"/><line x1="130.8" y1="34.0" x2="130.8" y2="58.0" stroke="blue" stroke-width="2.4"/><line x1="130.8" y1="58.0" x2="130.8" y2="82.0" stroke="blue" stroke-width="2.4"/><circle cx="63.6" cy="10.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(112.99,102.00) scale(0.012)" fill="black" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM404 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM993 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1576 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(66.55,38.00) scale(0.012)" fill="gray" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1141 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1519 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/></svg><figcaption>A random walk from the blue vertex goes round a loop before reaching the tree; erasing the loop leaves the blue path, added to the tree.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polyline points="76.0,34.0 76.0,86.0 128.0,86.0 128.0,34.0 76.0,34.0" fill="none" stroke="#999999" stroke-width="1.6" stroke-dasharray="4 3"/><polyline points="24.0,34.0 76.0,34.0 128.0,34.0 190.0,34.0" fill="none" stroke="blue" stroke-width="3"/><circle cx="24.0" cy="34.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="76.0" cy="34.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="76.0" cy="86.0" r="5.0" fill="white" stroke="gray" stroke-width="1.2"/><circle cx="128.0" cy="86.0" r="5.0" fill="white" stroke="gray" stroke-width="1.2"/><circle cx="128.0" cy="34.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="190.0" cy="34.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(76.01,65.00) scale(0.012)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM640 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1018 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1598 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM2212 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2805-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3132-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM3464 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3905-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(11.15,20.00) scale(0.012)" fill="blue" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM820-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1090 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1499 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2106-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(174.65,20.00) scale(0.012)" fill="blue" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM1106 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1500 0l0-65l306-394l0-5l-297 0l0-82l410 0l0 70l-297 389l0 5l307 0l0 82zM2282 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>The walk went round in a circle and then on. Only the straight way is left, and its doors are opened.</figcaption></figure>
 </aside>
 </article>
       </div>

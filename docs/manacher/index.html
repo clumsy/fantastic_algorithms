@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Manacher's Algorithm</title>
     <!-- preview -->
-    <meta name="description" content="The longest palindrome at every centre in linear time, by reflection."/>
+    <meta name="description" content="“Was it a car or a cat I saw?” reads the same backwards. To find such pieces in a long text you needn’t compare everything. The right half of a palindrome is the mirror image of the left one, so you…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/manacher/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Manacher&#x27;s Algorithm"/>
-    <meta property="og:description" content="The longest palindrome at every centre in linear time, by reflection."/>
+    <meta property="og:description" content="“Was it a car or a cat I saw?” reads the same backwards. To find such pieces in a long text you needn’t compare everything. The right half of a palindrome is the mirror image of the left one, so you…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/manacher/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -38,89 +38,96 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Racecar reads the same both ways. So once you know what its left
-half looks like, you know its right half without reading it. Manacher's
-algorithm turns that remark into a search that finds the longest
-<span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindrome</span> around <em>every</em> centre of a string in linear time.
-Expanding from each centre separately takes $O(n^2)$ on strings like
-aaaa…a. I'm fond of it because it is the same trick as <a href="../z-algorithm/index.html">Z-Algorithm</a>, reflected: inside a
-palindrome, the right half is a mirror image of the left, so the
-answers on the right can be read off the answers already computed on
-the left.</p>
+<p>"Was it a car or a cat I saw?" Read it backwards, letter by letter. It says the same again. Words and sentences like that are called <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A string that reads the same forwards and backwards, like racecar or abba.">palindromes</span>.</p>
+<p>Now somebody gives you a long text and asks, where is the longest piece in it that reads the same both ways? You could take each letter as the middle and look how far it goes to both sides. In a normal text that is quick. But in a text like aaaa… with a million letters you compare $250$ thousand million times.</p>
+<p>With one remark you never compare more than two million times. If the right half of a piece is the mirror image of the left half, you know it already. You needn't look at it again.</p>
+<p>It is used on DNA, where such mirrored pieces have a meaning, and in many puzzles.</p>
+<p>I like it because the palindrome that you are looking for helps you to find itself.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A palindrome is its own mirror image. Inside a long palindrome already found, the palindromes on its right half mirror ones already measured on its left half, so their lengths are known for free up to the long palindrome's edge. Only growing past that edge costs comparisons, and the edge only moves right.</p>
+<p data-cue="0">A palindrome is its own mirror image. So once you have found a long one, you know its right half from its left half. If there was a small palindrome on the left, there is the same one on the right, and you just copy it. The mirror knows nothing about what comes after the edge. Only there do you have to compare, and the edge only ever moves to the right.</p>
 
-<h3 id="radii">Radii</h3>
-<p data-cue="1">For each position $i$, let $d_1[i]$ be the number of odd-length
-palindromes centred at $i$: the palindrome $s[i - d_1[i] + 1 \ldots i +
-d_1[i] - 1]$ is the longest, of length $2 d_1[i] - 1$. Even-length
-palindromes, centred between two characters, get a second array
-$d_2$, handled the same way.</p>
-<p>The longest palindromic substring is then the largest of these, and
-the number of palindromic substrings is $\sum d_1 + \sum d_2$.
-These are LeetCode 5 and 647.</p>
+<h3 id="radii">BANANAS</h3>
+<p>Take the word BANANAS. For each letter ask how many palindromes have it in the middle. The letter alone counts too:</p>
+<table class="steps words">
+<thead><tr><th>middle</th><th>palindromes around it</th><th>how many</th></tr></thead>
+<tbody>
+<tr><td>B</td><td>B</td><td>1</td></tr>
+<tr><td>A</td><td>A</td><td>1</td></tr>
+<tr><td>N</td><td>N, ANA</td><td>2</td></tr>
+<tr><td>A</td><td>A, NAN, <b>ANANA</b></td><td class="result">3</td></tr>
+<tr><td>N</td><td>N, ANA</td><td>2</td></tr>
+<tr><td>A</td><td>A</td><td>1</td></tr>
+<tr><td>S</td><td>S</td><td>1</td></tr>
+</tbody>
+</table>
+<p>The largest number is $3$, so the longest piece goes from its middle two letters to each side. That is ANANA. And if you add up all the numbers, you know that there are $11$ palindromes in the word.</p>
+<p>So everything is in this one row of numbers. How do you get it quickly?</p>
 
-<h3 id="the-mirror">The Mirror</h3>
-<p>Keep the palindrome found so far that reaches furthest right, $[l,
-r]$. When $i$ is inside it, $i$ has a mirror position $j = l + r - i$
-on the left side, and because $[l, r]$ is a palindrome, the text around
-$i$ is the reverse of the text around $j$, as far as the palindrome
-extends. So the palindrome at $j$, which is already known, also exists
-at $i$, cut off at $r$ if it would extend past the boundary:</p>
-<p>$$
-d_1[i] \;\geq\; \min\big(d_1[l + r - i],\; r - i + 1\big)
-$$</p>
-<p>Then extend by direct comparison beyond that, and if the result
-reaches past $r$, it becomes the new rightmost palindrome.</p>
-<img src="img/mirror.svg" alt="the mirror of position 7 inside the palindrome from 1 to 9" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>In abacabacabb, the rightmost palindrome when $i = 7$ is
-bacabacab, $[1, 9]$, centred at $5$. Position $7$ mirrors to $3$, where
-$d_1[3] = 4$ (abacaba). The boundary only allows $r - i + 1 = 3$, so
-$d_1[7] \geq 3$ without any comparison. The next comparison, $s[4] =
-$ a against $s[10] = $ b, fails, so $d_1[7] = 3$: the palindrome bacab,
-of length $5$.</p>
-<p>So every centre is one of three cases:</p>
+<h3 id="the-mirror">Look in the Mirror</h3>
+<p>Go back to the car and the cat. You walk from left to right and find the numbers one by one. At the O in the middle you notice that the whole sentence is a palindrome. That took you nine comparisons.</p>
+<p>And now everything to the right of it is for nothing. The right half is the left half in a mirror. In CAR there was ACA around the C. <b>So there must be ACA around the C of CAT as well:</b></p>
+<img src="img/mirror.svg" alt="the letters WASITACARORACATISAW with a number below each; the number is 1 almost everywhere, 2 at the two letters C and 10 at the O in the middle; an arc leads from the C on the left to the C on the right"/>
+<p>For each letter on the right you look at its mirror image on the left and copy the number. Nothing is compared.</p>
+
+<h3 id="the-edge">What Happens at the Edge</h3>
+<p>There is one catch. The mirror only knows what lies inside. Take BANANAS again. Around the middle A you have found ANANA. Next comes the second N:</p>
+<table class="steps words">
+<thead><tr><th>B</th><th>A</th><th>N</th><th>A</th><th>N</th><th>A</th><th>S</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>2</td><td>3</td><td class="result">2 or more</td><td></td><td></td></tr>
+</tbody>
+</table>
+<p>Its mirror image is the first N, with a $2$. So there is ANA around it too. But this ANA reaches just to the edge of ANANA. What comes after the edge, the mirror can't know. It could go on there. So you have to compare, N with S. They are different, and it stays at $2$.</p>
+<p>So there are three cases:</p>
 <ul>
-<li><b>Outside the palindrome.</b> Nothing is known. Start from the single character.</li>
-<li><b>Inside, and the mirror's palindrome stays clear of the edge.</b> It was copied whole, with the mismatch that ends it, so $d_1[i] = d_1[j]$.</li>
-<li><b>Inside, and the mirror's palindrome reaches the edge.</b> Everything up to $r$ is known. Go on comparing beyond $r$.</li>
+<li><b>The mirror image ends before the edge.</b> Copy its number, and you are done.</li>
+<li><b>It reaches the edge or beyond.</b> Copy as much as lies inside, and then compare outside.</li>
+<li><b>The letter isn't inside any palindrome so far.</b> Then there is no mirror. Begin with $1$ and compare.</li>
 </ul>
 
-<h3 id="why-its-linear">Why It's Linear</h3>
-<p>Each successful comparison beyond the mirrored value extends the
-palindrome at $i$ past $r$, and $r$ then moves right by the same
-amount. Since $r$ only increases and never exceeds $n$, there are at
-most $n$ successful comparisons in total, plus one failed comparison
-per position: $O(n)$, the same argument as for the Z-algorithm.</p>
+<h3 id="why-its-linear">Why It Is So Fast</h3>
+<p>Whenever two letters are equal, the edge moves on to the right. It never goes back. In a text with a million letters it can do that a million times at most. And for each letter there is at most one comparison that fails. That makes two million, even for aaaa…</p>
+<p>You always keep the palindrome that reaches furthest to the right, not the longest one. What counts is that it covers the letters still to come.</p>
+
+<h3 id="even">ANNA Has No Middle Letter</h3>
+<p>The middle of ANNA lies between the two N. There is a simple trick for that. Put a line between all letters, and at both ends:</p>
+<p>$$|\,A\,|\,N\,|\,N\,|\,A\,|$$</p>
+<p>Now the line in the middle is the middle. Everything else stays as it is. Or you keep a second row of numbers for the gaps, as the demo does.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how long the text is, and on what you want to do with it:</p>
+<ul>
+<li><b>The longest palindrome in a long text, or how many there are.</b> Take this.</li>
+<li><b>A few thousand letters.</b> Then go out from each middle and compare. It is five lines, and quick enough.</li>
+<li><b>Which different palindromes are there, and how often is each?</b> See <a href="../eertree/index.html">the tree of palindromes</a>.</li>
+<li><b>Letters may be left out,</b> as in CHARACTER with CARAC. That is another question. See <a href="../dynamic-programming/index.html#two-sequences">tables of small answers</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Never copy more than up to the edge.</b> If you forget that, the result is too large, and only rarely. Such a mistake is hard to find.</p>
+<p><b>Spaces, commas and capital letters.</b> "Was it a car" is only a palindrome if you leave them out. Do that before you begin.</p>
+<p><b>The mirror image of a place.</b> If the palindrome goes from $l$ to $r$, the mirror image of $i$ is $l + r - i$. Off by one happens easily here.</p>
+<p>Glenn Manacher found it in 1975. <a href="../z-algorithm/index.html">Another post</a> uses the same idea without a mirror. There the beginning of a text comes again further on.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">odd_radii</span>(s) {
-  <span class="tk-kw">let</span> l = <span class="tk-num">0</span>, r = -<span class="tk-num">1</span>                       <span class="tk-com"># rightmost palindrome [l, r]</span>
-  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
-    <span class="tk-kw">let</span> k = <span class="tk-num">1</span> <span class="tk-kw">if</span> i &gt; r <span class="tk-kw">else</span> <span class="tk-fn">min</span>(d1[l + r - i], r - i + <span class="tk-num">1</span>)
-    <span class="tk-kw">while</span> i - k <span class="tk-op">&gt;=</span> <span class="tk-num">0</span> <span class="tk-kw">and</span> i + k &lt; n <span class="tk-kw">and</span> s[i - k] <span class="tk-op">==</span> s[i + k]
-      k <span class="tk-op">&lt;-</span> k + <span class="tk-num">1</span>
-    d1[i] <span class="tk-op">&lt;-</span> k
-    <span class="tk-kw">if</span> i + k - <span class="tk-num">1</span> &gt; r <span class="tk-kw">then</span> { l <span class="tk-op">&lt;-</span> i - k + <span class="tk-num">1</span>; r <span class="tk-op">&lt;-</span> i + k - <span class="tk-num">1</span> }
+<pre><code><span class="tk-fn">count_around_each_letter</span>(text) {
+  l <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; r <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>     <span class="tk-com"># what reaches furthest so far</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> place i {
+    <span class="tk-kw">if</span> i &gt; r
+      d[i] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+    <span class="tk-kw">else</span>
+      d[i] <span class="tk-op">&lt;-</span> <span class="tk-fn">min</span>(d[l + r - i], r - i + <span class="tk-num">1</span>)
+    <span class="tk-kw">while</span> text[i - d[i]] = text[i + d[i]]
+      d[i] <span class="tk-op">&lt;-</span> d[i] + <span class="tk-num">1</span>
+    <span class="tk-kw">if</span> i + d[i] - <span class="tk-num">1</span> &gt; r {
+      l <span class="tk-op">&lt;-</span> i - d[i] + <span class="tk-num">1</span>
+      r <span class="tk-op">&lt;-</span> i + d[i] - <span class="tk-num">1</span>
+    }
   }
-}
-
-<span class="tk-fn">even_radii</span>(s) {                           <span class="tk-com"># centred between i-1 and i</span>
-  <span class="tk-kw">let</span> l = <span class="tk-num">0</span>, r = -<span class="tk-num">1</span>
-  <span class="tk-kw">for</span> i <span class="tk-kw">in</span> <span class="tk-num">0</span> .. n-<span class="tk-num">1</span> {
-    <span class="tk-kw">let</span> k = <span class="tk-num">0</span> <span class="tk-kw">if</span> i &gt; r <span class="tk-kw">else</span> <span class="tk-fn">min</span>(d2[l + r - i + <span class="tk-num">1</span>], r - i + <span class="tk-num">1</span>)
-    <span class="tk-kw">while</span> i - k - <span class="tk-num">1</span> <span class="tk-op">&gt;=</span> <span class="tk-num">0</span> <span class="tk-kw">and</span> i + k &lt; n <span class="tk-kw">and</span> s[i - k - <span class="tk-num">1</span>] <span class="tk-op">==</span> s[i + k]
-      k <span class="tk-op">&lt;-</span> k + <span class="tk-num">1</span>
-    d2[i] <span class="tk-op">&lt;-</span> k
-    <span class="tk-kw">if</span> i + k - <span class="tk-num">1</span> &gt; r <span class="tk-kw">then</span> { l <span class="tk-op">&lt;-</span> i - k; r <span class="tk-op">&lt;-</span> i + k - <span class="tk-num">1</span> }
-  }
+  <span class="tk-kw">return</span> d     <span class="tk-com"># the longest has 2 * max(d) - 1</span>
 }
 </code></pre>
-<p>A common alternative avoids the second array by inserting a
-separator between all characters, so every palindrome has odd length:
-aba becomes |a|b|a|. The demo's two-array version matched brute-force
-expansion at every centre on $3{,}000$ random strings.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n)$" data-memory="$O(n)$">
@@ -129,9 +136,7 @@ expansion at every centre on $3{,}000$ random strings.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can compute both radius arrays for any string. The
-longest palindrome is highlighted, and the total number of
-palindromic substrings is shown.</p>
+<p>Type in a word or a sentence without spaces. The first row of numbers belongs to the letters, the second to the gap before each letter. Below that you can walk through it. Watch what happens to the right of the O. Then try ANNA, or a word with many equal letters.</p>
 <script>
 
 // BEGIN core
@@ -172,15 +177,15 @@ function manacherSteps(s) {
     const snap = (line, i, k, note, extra = {}) => frames.push({ line, i, k, l, r, d1: d1.slice(), note, ...extra });
     for (let i = 0; i < n; i++) {
         let k = 1;
-        if (i > r) snap(1, i, 1, (r < 0 ? 'i = ' + i + ': no palindrome found yet' : 'i = ' + i + ' is right of the palindrome [' + l + ', ' + r + ']') + ': start from radius 1');
-        else { const m = l + r - i; k = Math.min(d1[m], r - i + 1); snap(1, i, k, 'i = ' + i + ' mirrors ' + m + ' inside [' + l + ', ' + r + ']: start from min(d1[' + m + '], r - i + 1) = min(' + d1[m] + ', ' + (r - i + 1) + ') = ' + k, { mirror: m }); }
+        if (i > r) snap(1, i, 1, 'Letter ' + (i + 1) + ', ' + s[i] + ', lies in no palindrome so far. Start with 1.');
+        else { const m = l + r - i; k = Math.min(d1[m], r - i + 1); snap(1, i, k, 'Letter ' + (i + 1) + ', ' + s[i] + (m === i ? ', is its own mirror image' : ', has letter ' + (m + 1) + ' as its mirror image') + '. There it says ' + d1[m] + ', and up to the edge it is ' + (r - i + 1) + '. Start with ' + k + '.', { mirror: m }); }
         const from = k;
         while (i - k >= 0 && i + k < n && s[i - k] === s[i + k]) k++;
         d1[i] = k;
-        snap(2, i, k, (k > from ? 'expand by ' + (k - from) : 'no expansion') + ': d1[' + i + '] = ' + k + ', the palindrome ' + s.substr(i - k + 1, 2 * k - 1), { from });
-        if (i + k - 1 > r) { l = i - k + 1; r = i + k - 1; snap(3, i, k, 'it reaches past r: the rightmost palindrome is now [' + l + ', ' + r + ']'); }
+        snap(2, i, k, (k > from ? 'Both sides are alike ' + (k - from) + (k - from > 1 ? ' times' : ' time') + ' more' : 'It doesn’t go on') + ', so the number is ' + k + ', for ' + s.substr(i - k + 1, 2 * k - 1) + '.', { from });
+        if (i + k - 1 > r) { l = i - k + 1; r = i + k - 1; snap(3, i, k, 'It reaches further to the right than all before, so keep it.'); }
     }
-    frames.push({ line: 4, i: -1, k: 0, l, r, d1: d1.slice(), note: 'done: the odd palindromes around every centre, in ' + n + ' steps' });
+    frames.push({ line: 4, i: -1, k: 0, l, r, d1: d1.slice(), note: 'Done. Now every letter has its number.' });
     return frames;
 }
 // END core
@@ -189,29 +194,29 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const MAN_CODE = ['for i in 0 .. n-1 {', '  k <- 1 if i > r, else min(d1[l + r - i], r - i + 1)', '  while s[i - k] = s[i + k]: k <- k + 1;  d1[i] <- k', '  if i + k - 1 > r: [l, r] <- [i - k + 1, i + k - 1]', 'return d1'];
+const MAN_CODE = ['for each letter', '  start with 1, or with the mirror image, up to the edge', '  while both sides are alike: one more', '  does it reach further to the right? then keep it', 'done'];
 let manPlayer = null;
 function manDraw(f) {
     const s = manPlayer.s, n = s.length, CW = 26, X0 = 26, W = X0 + n * CW + 4;
-    let svg = '<svg viewBox="0 0 ' + W + ' 104" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the string, the rightmost palindrome and the odd radii">';
+    let svg = '<svg viewBox="0 0 ' + W + ' 104" width="' + W + '" style="max-width: 100%;" xmlns="http://www.w3.org/2000/svg" font-family="Times, serif" aria-label="the letters, the palindrome that reaches furthest to the right, and the number for each letter">';
     svg += '<g transform="translate(2,44)">' + /*math 15 black start s*/'<path transform="translate(0,0) scale(0.015)" fill="black" d="M135-298q0-33 16-67t58-62t100-28q64 0 93 28t30 61q0 33-18 49t-39 16q-13 0-25-8t-12-27q0-16 9-29t18-18t13-6q1 0 1-1q0-3-7-10t-26-11t-40-6q-50 0-72 27t-24 54q0 26 20 36t56 18t54 15q68 30 68 99q0 29-11 58t-34 57t-65 46t-97 17q-79 0-112-30t-34-70q0-40 21-57t46-18q15 0 28 9t15 32q0 27-19 46t-32 18q-2 1-3 1t-1 2q1 3 8 9t32 13t57 7q37 0 64-11t39-29t18-32t5-26q0-28-22-43t-49-17t-61-16t-49-36q-17-26-17-60z"/>' + '</g><g transform="translate(2,76)">' + /*math 15 black start d_1*/'<path transform="translate(0,0) scale(0.015)" fill="black" d="M377-703q1 0 74-6t75-6q13 0 13 8q0 8-75 311t-78 311t-1 15q0 43 29 43q9-1 21-9q21-21 42-99q6-21 10-22q2-1 10-1h5h4q15 0 15 9q0 5-3 16q-13 52-31 84t-29 41t-28 16q-9 2-25 2q-35 0-59-15t-31-32l-6-16q-1-1-4 1q-2 3-4 5q-61 57-124 57q-56 0-100-41t-43-131q0-49 21-101t49-88q48-59 97-82t87-22q58 0 87 43q5 6 5 4q1-4 28-112t29-114q0-14-7-17t-41-5h-21q-6-6-6-8t2-20q5-19 13-19zm-14 367q-24-81-78-81q-36 0-69 32t-51 83q-30 82-42 169q0 3 0 11t-1 13q0 46 18 64t44 18q56 0 115-74l8-11l56-224zM725-266l-10 3q-10 4-29 8t-42 5h-14v-34h14q34-1 63-11t41-17t20-16q2-2 9-2q7 0 13 4v218l0 218q5 5 9 7t17 3t46 1h19v33h-8q-16-2-116-2q-99 0-115 2h-8v-33h19q16 0 27 0t18-1t12-2t6-1t4-4t5-3v-376z"/>' + '</g>';
     for (let j = 0; j < n; j++) {
         const x = X0 + j * CW, box = j >= f.l && j <= f.r, pal = f.i >= 0 && f.line >= 2 && Math.abs(j - f.i) < f.k;
-        svg += '<text x="' + (x + CW / 2) + '" y="14" text-anchor="middle" font-size="11" fill="gray">' + j + '</text>';
-        svg += '<rect x="' + x + '" y="24" width="' + CW + '" height="28" fill="' + (pal ? '#dff2dd' : box ? '#eef2ff' : 'white') + '" stroke="' + (j === f.i ? 'red' : j === f.mirror ? 'blue' : 'black') + '" stroke-width="' + (j === f.i || j === f.mirror ? 2.5 : 1) + '"/>';
+        svg += '<text x="' + (x + CW / 2) + '" y="14" text-anchor="middle" font-size="11" fill="gray">' + (j + 1) + '</text>';
+        svg += '<rect x="' + x + '" y="24" width="' + CW + '" height="28" fill="' + (pal ? '#ffe2d9' : box ? '#eef2ff' : 'white') + '" stroke="' + (j === f.i ? 'darkorange' : j === f.mirror ? 'blue' : 'black') + '" stroke-width="' + (j === f.i || j === f.mirror ? 2.5 : 1) + '"/>';
         svg += '<text x="' + (x + CW / 2) + '" y="44" text-anchor="middle" font-size="16">' + escapeHtml(s[j]) + '</text>';
         const known = j < f.i || (j === f.i && f.line >= 2) || f.line === 4;
         svg += '<rect x="' + x + '" y="58" width="' + CW + '" height="26" fill="white" stroke="#999999"/><text x="' + (x + CW / 2) + '" y="76" text-anchor="middle" font-size="15">' + (known ? f.d1[j] : '') + '</text>';
     }
-    if (f.r >= f.l) svg += '<text x="' + (X0 + f.l * CW) + '" y="100" font-size="12" fill="blue">rightmost palindrome [' + f.l + ', ' + f.r + ']</text>';
+    if (f.r >= f.l) svg += '<text x="' + (X0 + f.l * CW) + '" y="100" font-size="12" fill="blue">reaches furthest</text>';
     return svg + '</svg>';
 }
 // the question before a step (player.js)
 function manAsk(f, g) {
     if (g.line !== 1 || g.mirror === undefined) return null;
     const left = g.r - g.i + 1, d = g.d1[g.mirror], c = Player.choices(g.k, [1, d, left]);
-    return c && { ...c, q: 'Centre ' + g.i + ' lies inside the palindrome [' + g.l + ', ' + g.r + ']. Its mirror image ' + g.mirror + ' has radius ' + d + ', and from ' + g.i + ' to the edge it is ' + left + '. Which radius is certain?',
-        why: 'Inside the palindrome both sides are alike, but nothing is known beyond its edge. The smaller number counts.' };
+    return c && { ...c, q: 'Letter ' + (g.i + 1) + ' has letter ' + (g.mirror + 1) + ' as its mirror image, with the number ' + d + '. Up to the edge there ' + (left === 1 ? 'is 1 letter' : 'are ' + left + ' letters') + ', itself counted. What is certain?',
+        why: 'Inside, both sides are alike. Beyond the edge the mirror knows nothing. So the smaller of the two numbers counts.' };
 }
 
 function run() {
@@ -219,22 +224,22 @@ function run() {
     const { d1, d2 } = manacher(s), best = longestPalindrome(s);
     const start = s.indexOf(best);
     const cell = (v, cls) => '<td class="' + (cls || '') + '">' + v + '</td>';
-    let html = '<div style="overflow-x:auto"><table class="bits"><tr><td style="border:none"><i>s</i></td>' + [...s].map((ch, i) => cell(escapeHtml(ch), i >= start && i < start + best.length ? 'probe' : '')).join('') + '</tr>';
-    html += '<tr><td style="border:none"><i>d₁</i></td>' + d1.map(v => cell(v)).join('') + '</tr>';
-    html += '<tr><td style="border:none"><i>d₂</i></td>' + d2.map(v => cell(v)).join('') + '</tr></table></div>';
+    let html = '<div style="overflow-x:auto"><table class="bits"><tr><td style="border:none"></td>' + [...s].map((ch, i) => cell(escapeHtml(ch), i >= start && i < start + best.length ? 'probe' : '')).join('') + '</tr>';
+    html += '<tr><td style="border:none">letter</td>' + d1.map(v => cell(v)).join('') + '</tr>';
+    html += '<tr><td style="border:none">gap</td>' + d2.map(v => cell(v)).join('') + '</tr></table></div>';
     const count = d1.reduce((a, b) => a + b, 0) + d2.reduce((a, b) => a + b, 0);
     if (!manPlayer) manPlayer = new Player(document.getElementById('manplayer'), { code: MAN_CODE, frames: [], draw: manDraw, ask: manAsk });
     manPlayer.s = s.slice(0, 30);                     // read by manDraw
     manPlayer.load(manacherSteps(manPlayer.s));
-    document.getElementById('out').innerHTML = html + '<p>Longest palindrome: <b>' + escapeHtml(best) + '</b> (length ' + best.length + '). Palindromic substrings, counted by position: ' + count + '.</p>';
+    document.getElementById('out').innerHTML = html + '<p>The longest is <b>' + escapeHtml(best) + '</b> with ' + best.length + ' letter' + (best.length === 1 ? '' : 's') + '. There are ' + count + ' palindromes in all, single letters too.</p>';
 }
 
 </script>
 <div id="demo">
-  <label>s <input type="text" id="s" value="abacabacabb" size="30" /></label>
-  <button onClick="run()">Compute</button>
+  <label>text <input type="text" id="s" value="WASITACARORACATISAW" size="30" /></label>
+  <button onClick="run()">Look</button>
   <div id="out"></div>
-  <p>The player steps through the odd radii $d_1$ for the first $30$ characters. The rightmost palindrome $[l, r]$ is shaded, the current centre is outlined red and its mirror blue, and the palindrome found at the centre is green.</p>
+  <p>Only the letters are shown here, not the gaps, and only the first $30$. The palindrome that reaches furthest to the right has a light blue ground. The letter whose turn it is has an orange edge, and its mirror image a blue one.</p>
   <div id="manplayer"></div>
 </div>
 <script>
@@ -251,26 +256,24 @@ run();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Inside a palindrome, copy the mirror. At the edge, start comparing.</p>
-<details class="recall"><summary>Position $i$ is $6$ away from the edge $r$, and the longest palindrome at its mirror has $5$ letters. What is the longest one at $i$?</summary>
-<p>Also $5$ letters. It reaches only $2$ to each side, well inside the edge, so the mismatch that stops it was mirrored too.</p></details>
-<details class="recall"><summary>Why keep the palindrome that reaches furthest right, and not the longest one?</summary>
-<p>What matters is whether it covers the positions still to come. A long palindrome that ends before $i$ says nothing about $i$.</p></details>
-<details class="recall"><summary>Why do palindromes of even length need extra care?</summary>
-<p>Their centre lies between two letters. Either keep a second array for them or put a separator between all letters, which makes every length odd.</p></details>
+<p class="remember">Inside a palindrome, copy from the mirror. At the edge, start comparing.</p>
+<details class="recall"><summary>A letter is $6$ away from the edge, and the longest palindrome around its mirror image has $5$ letters. How long is it here?</summary>
+<p>Also $5$. It goes two letters to each side and ends well before the edge, so what stopped it on the left stops it here too.</p></details>
+<details class="recall"><summary>Why do you keep the palindrome that reaches furthest to the right, and not the longest one?</summary>
+<p>It has to cover the letters still to come. A long one that ended before tells you nothing about them.</p></details>
+<details class="recall"><summary>ANNA has no letter in the middle. What do you do?</summary>
+<p>Put a line between all letters and at both ends. Then the middle of every palindrome is a letter or a line.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1145/321892.321896">A New Linear-Time "On-Line" Algorithm for Finding the Smallest Initial Palindrome of a String</a> - Manacher (1975).</li>
 <li><a rel="external" href="https://cp-algorithms.com/string/manacher.html">Manacher's Algorithm</a> - cp-algorithms, with both arrays.</li>
-<li class="related"><a href="../eertree/index.html">Eertrees</a> - every distinct palindrome in one structure.</li>
 <li class="related"><a href="../main-lorentz/index.html">Main-Lorentz: Finding All Squares</a> - squares, the repeated kind.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 106" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="14.0" y="30.0" width="24.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(22.09,45.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(22.21,65.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="38.0" y="30.0" width="24.0" height="22.0" fill="#dde6ff" stroke="darkgreen" stroke-width="1.8" rx="0"/><path transform="translate(46.09,45.70) scale(0.013)" fill="darkgreen" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><path transform="translate(47.56,65.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="62.0" y="30.0" width="24.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(70.09,45.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(70.34,65.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="86.0" y="30.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(94.09,45.70) scale(0.013)" fill="blue" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><path transform="translate(94.29,65.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="110.0" y="30.0" width="24.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(118.09,45.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(118.12,65.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="134.0" y="30.0" width="24.0" height="22.0" fill="#dde6ff" stroke="darkgreen" stroke-width="1.8" rx="0"/><path transform="translate(142.09,45.70) scale(0.013)" fill="darkgreen" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><path transform="translate(142.44,65.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="158.0" y="30.0" width="24.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(166.09,45.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(166.28,65.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><rect x="182.0" y="30.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(190.09,45.70) scale(0.013)" fill="black" d="M419-477l0-283l90 0l0 760l-90 0l0-69q-23 41-60 62q-37 21-86 21q-99 0-156-77q-57-77-57-212q0-133 57-209q57-76 156-76q49 0 87 21q37 21 59 62zm-264 204q0 105 33 158q33 53 98 53q65 0 99-54q34-53 34-157q0-104-34-157q-34-54-99-54q-65 0-98 53q-33 54-33 158z"/><path transform="translate(190.60,65.00) scale(0.012)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><polyline points="14.0,28.0 14.0,24.0 182.0,24.0 182.0,28.0" fill="none" stroke="blue" stroke-width="1.2"/><path transform="translate(74.52,20.00) scale(0.012)" fill="blue" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM878 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1319-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2037-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2149 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM2738 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3605 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><path d="M50.0,56.0 C50.0,82.0 146.0,82.0 146.0,56.0" fill="none" stroke="darkgreen" stroke-width="1.5" marker-end="url(#cue-ar-darkgreen)"/><path transform="translate(62.63,100.00) scale(0.012)" fill="darkgreen" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239zM774-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-9v-36h20q17 0 30 0t19-1t12-2t7-1t4-4t5-3v-403zM1182 275v-1100h151v44h-107v1012h107v44h-151zM1538-173q0 27-17 44t-43 18h-8q51 87 134 87q77 0 113-66q21-37 21-141q0-113-30-153q-29-36-64-36h-7q-85 0-129 75q-5 7-8 8t-17 3q-18 0-20-7q-3-4-3-193v-141q0-55 6-55q2-3 4-3q1 0 23 9t61 18t82 9q78 0 150-31q9-5 14-5q9 0 9 20v15q-90 106-225 106q-35 0-62-6l-11-3v190q21-16 33-25t40-17t56-9q89 0 150 71t62 170q0 101-70 173t-172 72q-89 0-143-59t-54-134q0-27 12-42t25-20t26-4q27 0 45 18t17 44zM1932-781v-44h151v1100h-151v-44h107v-1012h-107zM2581-382q0-14 15-22h701q17 9 17 22q0 12-16 21l-350 1h-349q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-701q-15-8-15-22zM4083-751q1 0 80-6t80-6q13 0 13 8q0 8-80 333t-83 331t-1 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h4h5q16 0 16 8q0 6-3 18q-14 55-33 89t-31 44t-31 18q-8 2-26 2q-37 0-63-17t-33-34l-6-16q-1-1-5 1q-2 2-4 4q-65 62-132 62q-61 0-107-44t-46-140q0-53 22-107t53-95q52-63 103-87t94-24q61 0 92 46q6 7 6 4q1-4 29-120t31-122q0-14-8-17t-42-6h-24q-6-6-6-9t2-20q6-21 14-21zm-15 392q-25-87-83-87q-38 0-73 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 19 69t48 19q59 0 122-79l9-12l59-239zM4455-285l-10 4q-11 4-32 8t-45 6h-14v-36h14q37-2 68-12t44-19t21-17q2-2 10-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-10v-36h21q17 0 29 0t20-1t12-2t6-1t5-4t5-3v-403zM4863 275v-1100h150v44h-106v1012h106v44h-150zM5273-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h28v51h-12q-23-3-175-3q-149 0-172 3h-13v-51h28q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569zM5613-781v-44h151v1100h-151v-44h107v-1012h-107z"/></svg><figcaption>Inside the palindrome $abacaba$ centred at $3$, the answer at $5$ is copied from its mirror at $1$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="radii"><svg class="fig" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(16.81,23.00) scale(0.012)" fill="gray" d="M144-318q0-35 18-71t61-68t107-29q68 0 99 29t32 66q0 36-19 52t-42 18q-14 0-26-9t-13-29q0-17 10-30t18-20t15-7q1 0 1-1q0-3-8-10t-27-12t-43-7q-53 0-77 29t-26 58q0 28 21 39t61 19t57 16q73 32 73 106q0 31-12 61t-37 62t-69 48t-103 19q-85 0-120-32t-37-75q0-43 23-61t49-19q16 0 31 10t15 34q0 29-20 48t-34 20q-2 1-3 1t-1 2q1 4 9 9t34 15t60 7q40 0 68-12t42-31t19-34t5-27q0-31-23-46t-53-19t-64-17t-52-38q-19-28-19-64z"/><rect x="29.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(38.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="55.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(64.09,23.70) scale(0.013)" fill="black" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="81.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(90.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="107.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(116.09,23.70) scale(0.013)" fill="black" d="M518-28q-36 21-74 32q-39 10-79 10q-127 0-198-76q-72-76-72-211q0-135 72-211q71-76 198-76q40 0 77 10q38 10 76 32l0 94q-36-32-71-46q-36-14-82-14q-84 0-130 55q-45 54-45 156q0 101 46 156q45 55 129 55q47 0 84-14q37-15 69-45z"/><rect x="133.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(142.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><rect x="159.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(168.09,23.70) scale(0.013)" fill="black" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><rect x="185.0" y="8.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(194.09,23.70) scale(0.013)" fill="black" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(10.37,51.00) scale(0.012)" fill="gray" d="M403-751q1 0 79-6t80-6q13 0 13 8q0 8-80 333t-82 331t-2 16q0 46 31 46q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5h4q17 0 17 8q0 6-4 18q-14 55-33 89t-30 44t-31 18q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140q0-53 22-107t53-95q52-63 104-87t93-24q62 0 92 46q6 7 6 4q1-4 30-120t30-122q0-14-7-17t-43-6h-23q-7-6-7-9t2-20q6-21 15-21zm-16 392q-25-87-82-87q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q59 0 122-79l9-12l59-239zM774-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-9v-36h20q17 0 30 0t19-1t12-2t7-1t4-4t5-3v-403z"/><rect x="29.0" y="36.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(38.09,51.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="55.0" y="36.0" width="26.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(64.09,51.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="81.0" y="36.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(90.09,51.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="107.0" y="36.0" width="26.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(116.09,51.70) scale(0.013)" fill="red" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="133.0" y="36.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(142.09,51.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="159.0" y="36.0" width="26.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(168.09,51.70) scale(0.013)" fill="blue" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="185.0" y="36.0" width="26.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(194.09,51.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/></svg><figcaption>$d_1$ for $abacaba$: the centre $3$ reaches $4$ characters each way, so its palindrome has length $2 \cdot 4 - 1 = 7$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 98" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="40.0" width="28.0" height="30.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(20.53,61.00) scale(0.017)" fill="black" d="M88 0l0-728l249 0q85 0 140 30q55 29 81 79q27 51 27 116q0 65-27 115q-26 50-81 78q-55 28-140 28l-197 0l0-83l193 0q58 0 93-17q34-16 51-47q16-31 16-74q0-43-16-75q-17-32-52-50q-35-18-93-18l-151 0l0 646zm418 0l-176-328l105 0l178 328z"/><rect x="40.0" y="40.0" width="28.0" height="30.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(48.13,61.00) scale(0.017)" fill="black" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="68.0" y="40.0" width="28.0" height="30.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(75.80,61.00) scale(0.017)" fill="black" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><rect x="96.0" y="40.0" width="28.0" height="30.0" fill="white" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(104.89,61.00) scale(0.017)" fill="red" d="M88 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82z"/><rect x="124.0" y="40.0" width="28.0" height="30.0" fill="#dde6ff" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(131.79,61.00) scale(0.017)" fill="blue" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><rect x="152.0" y="40.0" width="28.0" height="30.0" fill="#dde6ff" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(160.13,61.00) scale(0.017)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><rect x="180.0" y="40.0" width="28.0" height="30.0" fill="#dde6ff" stroke="#999999" stroke-width="1" rx="0"/><path transform="translate(188.53,61.00) scale(0.017)" fill="blue" d="M88 0l0-728l249 0q85 0 140 30q55 29 81 79q27 51 27 116q0 65-27 115q-26 50-81 78q-55 28-140 28l-197 0l0-83l193 0q58 0 93-17q34-16 51-47q16-31 16-74q0-43-16-75q-17-32-52-50q-35-18-93-18l-151 0l0 646zm418 0l-176-328l105 0l178 328z"/><polyline points="82.0,38.0 83.4,35.8 84.9,33.7 86.4,31.9 88.0,30.2 89.7,28.8 91.5,27.5 93.4,26.4 95.5,25.6 97.8,24.9 100.4,24.4 103.7,24.1 110.0,24.0 116.3,24.1 119.6,24.4 122.2,24.9 124.5,25.6 126.6,26.4 128.5,27.5 130.3,28.8 132.0,30.2 133.6,31.9 135.1,33.7 136.6,35.8 138.0,38.0" fill="none" stroke="#999999" stroke-width="1.3" stroke-dasharray="4 3"/><polyline points="54.0,38.0 56.8,33.8 59.8,30.1 62.9,26.6 66.1,23.6 69.5,20.8 73.1,18.5 76.9,16.5 81.0,14.9 85.6,13.6 90.9,12.7 97.4,12.2 110.0,12.0 122.6,12.2 129.1,12.7 134.4,13.6 139.0,14.9 143.1,16.5 146.9,18.5 150.5,20.8 153.9,23.6 157.1,26.6 160.2,30.1 163.2,33.8 166.0,38.0" fill="none" stroke="#999999" stroke-width="1.3" stroke-dasharray="4 3"/><polyline points="26.0,38.0 30.3,31.9 34.7,26.4 39.3,21.4 44.1,16.9 49.2,12.9 54.6,9.5 60.3,6.6 66.5,4.2 73.4,2.4 81.3,1.1 91.1,0.3 110.0,0.0 128.9,0.3 138.7,1.1 146.6,2.4 153.5,4.2 159.7,6.6 165.4,9.5 170.8,12.9 175.9,16.9 180.7,21.4 185.3,26.4 189.7,31.9 194.0,38.0" fill="none" stroke="#999999" stroke-width="1.3" stroke-dasharray="4 3"/><path transform="translate(41.24,90.00) scale(0.012)" fill="black" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM666 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1182 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1796 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(147.21,90.00) scale(0.012)" fill="blue" d="M160-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM714-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1439 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1922 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM2705-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/></svg><figcaption>Once you know that the E is the middle, you know the right half without looking at it.</figcaption></figure>
 </aside>
 </article>
       </div>

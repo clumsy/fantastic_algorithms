@@ -1,31 +1,25 @@
-"""The optimal tour of ten random cities, found by Held-Karp."""
-import math, random, sys
+"""tour: home and four doors. Left the way to the nearest door each time, right the shortest round. The minutes are the distances,
+rounded."""
+import itertools, math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
-rnd = random.Random(4)
-P = [(rnd.uniform(0.05, 0.95), rnd.uniform(0.05, 0.95)) for _ in range(10)]
-n = len(P); D = [[math.dist(a, b) for b in P] for a in P]
-best = {(1, 0): (0, -1)}
-for S in range(1, 1 << n, 2):
-    for v in range(n):
-        if (S, v) not in best: continue
-        c, _ = best[(S, v)]
-        for w in range(1, n):
-            if S >> w & 1: continue
-            T = S | 1 << w
-            if (T, w) not in best or c + D[v][w] < best[(T, w)][0]: best[(T, w)] = (c + D[v][w], v)
-FULL = (1 << n) - 1
-L, last = min((best[(FULL, v)][0] + D[v][0], v) for v in range(1, n))
-tour, S, v = [0], FULL, last
-while v > 0:
-    tour.append(v); u = best[(S, v)][1]; S ^= 1 << v; v = u
-tour.append(0)
-W = 320
-s = SVG(W + 40, W + 50)
-X = lambda p: 20 + W * p[0]; Y = lambda p: 20 + W * (1 - p[1])
-for a, b in zip(tour, tour[1:]): s.line(X(P[a]), Y(P[a]), X(P[b]), Y(P[b]), color="blue", arrow=False, sw=1.5)
-for i, p in enumerate(P):
-    s.circle(X(p), Y(p), 4, stroke="red" if i == 0 else "black", fill="red" if i == 0 else "black")
-s.text(20 + W / 2, W + 44, f"shortest tour of 10 cities, length {L:.3f}, out of 9!/2 = 181,440 tours", size=12, color="gray")
+from svg import SVG, Plain
+
+P = {"home": (5, 1), "A": (8, 2), "B": (12, 5), "C": (5, 5), "D": (1, 1)}
+d = lambda a, b: round(math.dist(P[a], P[b]))
+long = lambda t: sum(d(a, b) for a, b in zip(t, t[1:]))
+near, left = ["home"], {"A", "B", "C", "D"}
+while left:
+    v = min(sorted(left), key=lambda w: d(near[-1], w)); near.append(v); left.remove(v)
+near.append("home")
+best = min((["home", *p, "home"] for p in itertools.permutations("ABCD")), key=long)
+assert (long(near), long(best)) == (33, 25)
+s = SVG(640, 232)
+for k, (tour, col, name) in enumerate(((near, "black", "always the nearest: 33"), (best, "blue", "the best: 25"))):
+    X = lambda v: 24 + 330 * k + 22 * P[v][0]; Y = lambda v: 176 - 34 * (P[v][1] - 1)
+    for a, b in zip(tour, tour[1:]): s.line(X(a), Y(a), X(b), Y(b), color=col, arrow=False, sw=2.4)
+    for v in P:
+        s.circle(X(v), Y(v), 14 if v != "home" else 8, stroke="red" if v == "home" else "black", fill="red" if v == "home" else "white", sw=1.4)
+        if v == "home": s.text(X(v) + 4, Y(v) + 28, Plain("home"), size=17, color="red")
+        else: s.text(X(v), Y(v) + 6, Plain(v), size=18)
+    s.text(24 + 330 * k + 143, 226, Plain(name), size=18, color="blue" if k else "gray")
 s.save("img/tour.svg")
-print("length", L, "tour", tour)

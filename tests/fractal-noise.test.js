@@ -29,5 +29,9 @@ module.exports = (C, { R }) => {
     const incr7 = h => { let s = 0; for (let t = 0; t < 4000; t++) { const x = Math.random() * 200, y = Math.random() * 200; s += Math.abs(C.fbm2(p, x + h, y, 8, 2, 0.7) - C.fbm2(p, x, y, 8, 2, 0.7)); } return s / 4000; };
     const r7 = incr7(0.2) / incr7(0.1);
     ok(r7 < b / a, 'rougher with a larger gain: ' + r7 + ' vs ' + b / a);
+    {
+    // the post's road between two posts with the slopes 1 and -1
+    const roadAt = t => t + C.fade(t) * (-(t - 1) - t); ok([0, 0.25, 0.5, 0.75, 1].map(t => roadAt(t).toFixed(2)).join() === '0.00,0.30,0.50,0.30,0.00' && Math.round(100 * C.fade(0.25)) === 10, 'two posts');
+    }
     return 'seeded permutations; Perlin noise zero on the lattice, periodic with period 256, bounded by ' + maxAbs.toFixed(3) + ' on 20,000 points, with matching slopes across cell edges; fBm increments grow by ratios ' + (b / a).toFixed(2) + ' and ' + (c / b).toFixed(2) + ' as the distance doubles from 0.1, less with a larger gain (' + r7.toFixed(2) + ')';
 };

@@ -8,7 +8,7 @@ digraph s {
   y -> A;
   A [shape=box];
   y -> x;
-  x [shape=circle, color=red, fontcolor=red, penwidth=2];
+  x [shape=circle, color=blue, fontcolor=blue, penwidth=2];
   x -> B;
   B [shape=box];
   x -> C;

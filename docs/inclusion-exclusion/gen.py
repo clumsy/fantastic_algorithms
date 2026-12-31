@@ -1,31 +1,18 @@
-"""venn: three overlapping sets A, B, C; each region is labelled with how many times the alternating sum counts it
-at each level (singles, pairs, triple) and the total, which is always 1."""
-import sys, math
-from math import comb
+"""venn: 30 children in three overlapping circles, each child in one part; the parts add up to the lists of the post."""
+import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-s = SVG(700, 330)
-C = {"A": (150, 130), "B": (250, 130), "C": (200, 215)}
-col = {"A": "#d63031", "B": "#2962ff", "C": "#27ae60"}
-for k, (x, y) in C.items():
-    s.parts.append(f'<circle cx="{x}" cy="{y}" r="88" fill="{col[k]}" fill-opacity="0.12" stroke="{col[k]}" stroke-width="2"/>')
-s.text(85, 55, "A", size=16, color=col["A"], italic=True); s.text(315, 55, "B", size=16, color=col["B"], italic=True); s.text(200, 322, "C", size=16, color=col["C"], italic=True)
-regions = {1: [(110, 115), (290, 115), (200, 265)], 2: [(200, 100), (148, 195), (252, 195)], 3: [(200, 160)]}
-for j, pts in regions.items():
-    for (x, y) in pts:
-        terms = [comb(j, i) for i in range(1, j + 1)]
-        expr = "".join((("+" if i % 2 == 0 else "−") if i else "") + str(t) for i, t in enumerate(terms))
-        s.text(x, y, expr, size=13)
-        assert sum((-1) ** i * t for i, t in enumerate(terms)) == 1
-X = 400
-s.text(X, 50, "an element in j of the sets is counted", size=12, color="gray", anchor="start")
-rows = [("in one set", "1", "1"), ("in two sets", "2 − 1", "1"), ("in all three", "3 − 3 + 1", "1")]
-y = 82
-for name, e, tot in rows:
-    s.text(X, y, name, size=12, anchor="start"); s.text(X + 110, y, e, size=12, anchor="start"); s.text(X + 200, y, "= " + tot, size=12, color="red", anchor="start"); y += 24
-s.text(X, y + 12, "levels: + singles, − pairs, + triples", size=12, color="gray", anchor="start")
-s.text(X, y + 40, "with j sets: C(j,1) − C(j,2) + … = 1 − (1 − 1)ʲ = 1", size=12, anchor="start")
-s.text(X, y + 64, "and an element in none of them: 0", size=12, color="gray", anchor="start")
+part = {"F": 7, "S": 5, "M": 5, "FS": 6, "FM": 3, "SM": 2, "FSM": 2}
+on = lambda g: sum(n for p, n in part.items() if set(g) <= set(p))
+assert [on(g) for g in ("F", "S", "M", "FS", "FM", "SM", "FSM")] == [18, 15, 12, 8, 5, 4, 2] and sum(part.values()) == 30
+s = SVG(520, 330)
+C = {"F": (205, 122), "S": (315, 122), "M": (260, 212)}
+for k, col in (("F", "blue"), ("S", "darkorange"), ("M", "purple")):
+    s.parts.append(f'<circle cx="{C[k][0]}" cy="{C[k][1]}" r="100" fill="{col}" fill-opacity="0.08" stroke="{col}" stroke-width="2.2"/>')
+for p, (x, y) in {"F": (150, 102), "S": (370, 102), "M": (260, 276), "FS": (260, 82), "FM": (194, 192), "SM": (326, 192), "FSM": (260, 154)}.items():
+    s.text(x, y + 8, Plain(str(part[p])), size=24)
+s.text(58, 60, Plain("football"), size=20, color="blue")
+s.text(468, 60, Plain("swimming"), size=20, color="darkorange")
+s.text(400, 290, Plain("music"), size=20, color="purple")
 s.save("img/venn.svg")
-print("ok")

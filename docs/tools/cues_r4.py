@@ -167,38 +167,6 @@ def skew_swap():
     return pic(*out, h=110)
 
 
-# ---------------------------------------------------------------- splay
-def splay_zigzig():
-    out = []
-    L1 = {"z": (60, 16), "y": (40, 50), "x": (20, 84)}
-    R1 = {"x": (170, 16), "y": (190, 50), "z": (210, 84)}
-    for nodes, col in ((L1, None), (R1, None)):
-        for a, b in (("z", "y"), ("y", "x")) if nodes is L1 else (("x", "y"), ("y", "z")):
-            out.append(edge(*nodes[a], *nodes[b], r=11, color="#999999"))
-        for k, (x, y) in nodes.items():
-            out.append(node(x, y, k, stroke=Rd if k == "x" else "black", r=11))
-    out.append(arrow(84, 50, 146, 50, Gy)); out.append(lab(115, 42, "zig-zig"))
-    out.append(lab(115, 66, "depth 2 → 0", Rd))
-    return pic(*out, h=100)
-
-
-def splay_halve():
-    out = []
-    path = [(18 + k * 14, 14 + k * 12) for k in range(8)]
-    for k, (x, y) in enumerate(path):
-        if k:
-            out.append(L(*path[k - 1], x, y, color="#999999", w=1.2))
-        out.append(C(x, y, 4, fill=Rd if k == 7 else "white", stroke=Rd if k == 7 else "black", sw=1.2))
-    out.append(lab(60, 120, "depth 7", Gy))
-    tree = [((166, 14), (146, 38)), ((166, 14), (186, 38)), ((146, 38), (134, 62)), ((146, 38), (158, 62)), ((186, 38), (176, 62)), ((186, 38), (198, 62)), ((134, 62), (126, 86))]
-    for a, b in tree:
-        out.append(L(*a, *b, color="#999999", w=1.2))
-    for p in {q for e in tree for q in e}:
-        out.append(C(*p, 4, fill=Rd if p == (166, 14) else "white", stroke=Rd if p == (166, 14) else "black", sw=1.2))
-    out.append(lab(166, 120, "depth 3", B))
-    return pic(*out, h=126)
-
-
 # ---------------------------------------------------------------- link-cut
 def lc_evert():
     pts = {"r": (30, 20), "a": (70, 50), "u": (110, 80), "b": (150, 50), "v": (190, 20)}
@@ -263,7 +231,18 @@ def scc_ring():
     return pic(*out, lab(110, 102, "back to 0", Rd), h=110)
 
 
+# ---------------------------------------------------------------- Splay Trees
+def splay_pile():
+    # a pile of papers: the used one goes from the fourth place to the top
+    out = [R(14, 28 + k * 18, 74, 14, fill=LB if k == 3 else "white", stroke=B if k == 3 else "#999999") for k in range(5)]
+    out += [R(132, 28 + k * 18, 74, 14, fill=LB if k == 0 else "white", stroke=B if k == 0 else "#999999") for k in range(5)]
+    return pic(*out, P([(88, 89), (110, 82), (118, 50), (126, 38)], color=B, w=1.6), arrow(122, 43, 130, 36, B), lab(51, 18, "you use it", B), lab(169, 18, "on top", B), h=122)
+
+
 CUES = {
+"splay-tree": [
+    ("intuition", splay_pile(), "What you use goes back on top. The others slide down by one, and what nobody wants ends up at the bottom."),
+],
 "tarjan-scc": [
     ("intuition", scc_ring(), "From $C$ a street leads back to $A$. So all three get back to $0$, and only $A$ is an entrance."),
 ],
@@ -296,10 +275,6 @@ CUES = {
 "skew-heap": [
     ("intuition", skew_meld(), "Melding right spines $1, 5, 9$ and $2, 7$ interleaves them into $1, 2, 5, 7, 9$; then each node on it swaps its children."),
     ("why-it-works", skew_swap(), "The swap turns the long right spine just built into a left one, so the next meld does not walk it.", "Meld costs the length"),
-],
-"splay-tree": [
-    ("intuition", splay_zigzig(), "Zig-zig: $x$, two levels down on the left, rises to the root in one double rotation."),
-    ("why-it-works", splay_halve(), "Splaying the deepest node of an $8$-node path (red) brings it to the root, and the rest of the path ends up about half as deep.", "Sleator and Tarjan give each node"),
 ],
 "link-cut-tree": [
     ("preferred-paths", "move:img/paths.svg", "The tree splits into preferred paths, each kept in a splay tree."),

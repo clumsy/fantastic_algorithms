@@ -6,7 +6,7 @@ digraph s {
   z -> y;
   y [shape=circle];
   y -> x;
-  x [shape=circle, color=red, fontcolor=red, penwidth=2];
+  x [shape=circle, color=blue, fontcolor=blue, penwidth=2];
   x -> A;
   A [shape=box];
   x -> B;

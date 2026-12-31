@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Majority Vote and Misra-Gries</title>
     <!-- preview -->
-    <meta name="description" content="Finding the frequent items of a stream in one pass by cancelling distinct items."/>
+    <meta name="description" content="A million votes are read out, and somebody has more than half. Your notebook has room for one name and one number. If two different votes always cancel each other, the winner is what is left at the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/majority-vote/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Majority Vote and Misra-Gries"/>
-    <meta property="og:description" content="Finding the frequent items of a stream in one pass by cancelling distinct items."/>
+    <meta property="og:description" content="A million votes are read out, and somebody has more than half. Your notebook has room for one name and one number. If two different votes always cancel each other, the winner is what is left at the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/majority-vote/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,137 +37,109 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A million votes are read out one by one, and one candidate got more
-than half of them. Your notebook has room for one name and one number.
-Can you say who won? The Boyer-Moore majority vote algorithm can, in
-one pass, with just those two variables.</p>
-<p>Misra and Gries generalised it to find every element occurring more
-than $n/k$ times using $k - 1$ counters. I'm fond of these because the proof that they work
-is a single idea, cancellation, and the second algorithm is the first
-with the idea applied $k$ ways.</p>
+<p>After an election a million slips of paper are read out, one after the other. You know that somebody has more than half of all votes. But who? Your notebook is tiny. There is room for one name and one number.</p>
+<p>A tally for every candidate doesn't fit. And nobody will read the slips out a second time just for you. Is it possible at all?</p>
+<p>It is, and it is even easy. You could do it with your fingers, while you listen.</p>
+<p>The same question comes up when millions of clicks per second rush past a computer. Which page is asked for all the time? Where does an attack come from? There is no room to count everybody there either.</p>
+<p>I like it because you find out who won without ever knowing how many votes anybody had.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Pair each vote with a vote for someone else and throw both away. A candidate with more than half of the votes can't be paired off completely, so it is what is left at the end. One remembered candidate and one counter are enough to do this pairing on the fly. Misra-Gries keeps a few candidates instead of one, and catches every item that appears more than a given fraction of the time.</p>
+<p data-cue="0">Two slips with different names leave together, hand in hand. If one name is on more than half of the slips, all the others are too few to lead every one of them out, so this name is left over at the end. For that a notebook with one name and one number is enough. With a few more lines you find everybody who has more than a third or more than a tenth.</p>
 
-<h3 id="the-problem">The Problem</h3>
-<p>Given a sequence of $n$ items, is there one that makes up more than
-half of it? Counting every distinct item needs a hash table as large
-as the number of distinct values. Sorting and taking the middle
-element works but needs the whole sequence in memory. We want one
-pass over a stream and $O(1)$ space.</p>
-
-<h3 id="cancellation">Cancellation</h3>
-<p>Picture a room where people from different parties pair off and
-leave together. If one party has more than half of the room, everyone
-else put together is too few to walk all of its members out. Whoever
-is left at the end belongs to that party.</p>
-<p>The same goes for a sequence. Pair each item with a different item
-and throw both away. If $x$
-appears more than $n/2$ times, then there are fewer than $n/2$ other
-items to pair copies of $x$ with, so some copies of $x$ must be left
-over. Removing a pair of <em>different</em> items can never get rid
-of a majority element.</p>
-<p>Below, the stream A B B C A A B A A has $5$ A's out of $9$. The
-dashed red arcs pair up items that cancelled; what's left is three
-copies of A:</p>
-<img src="img/pairs.svg" alt="pairs of distinct items cancelling each other" style="display: block; width: 80%; margin: 2em auto;"/>
-<p>Note that the pairs are not "A against everyone else". B at
-position $3$ cancels with C. Any pairing of distinct items will do.</p>
-
-<h3 id="the-algorithm">The Algorithm</h3>
-<p>Boyer and Moore's observation is that the cancellation can be done
-on the fly with two variables: a <em>candidate</em> and a
-<em>count</em> of uncancelled copies of it.</p>
+<h3 id="cancellation">Nine Slips</h3>
+<p>Ann, Bob and Cleo have stood for election. On the nine slips you hear A, B, B, C, A, A, B, A, A. In the notebook stand a name and a number. There are only three rules:</p>
 <ul>
-<li>If count is $0$, the new item becomes the candidate with count $1$.</li>
-<li>If the item equals the candidate, increment count.</li>
-<li>Otherwise, the item cancels one copy of the candidate; decrement count.</li>
+<li>If the number is $0$, write down the new name and a $1$.</li>
+<li>If it is the same name, add one.</li>
+<li>If it is another name, take one off.</li>
 </ul>
-<p>Running it on the same stream, with changes of candidate in blue
-and cancellations in red:</p>
-<img src="img/trace.svg" alt="step-by-step trace of the majority vote" style="display: block; width: 35%; margin: 2em auto;"/>
-<p>The candidate switches from A to B at step $3$, after A and B have
-cancelled. It switches back to A at step $5$ and stays there.</p>
-<p>One catch: if no majority exists, the algorithm still returns
-<em>something</em>. On A B C it returns C. Unless a majority is
-guaranteed, a second pass must count the candidate and check that it
-appears more than $n/2$ times. Two passes and two variables is still
-far cheaper than a hash table.</p>
+<table class="steps">
+<thead><tr><th>slip</th><th></th><th>notebook</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>new name</td><td>A 1</td></tr>
+<tr><td>B</td><td>another name</td><td>A 0</td></tr>
+<tr><td>B</td><td>new name</td><td>B 1</td></tr>
+<tr><td>C</td><td>another name</td><td>B 0</td></tr>
+<tr><td>A</td><td>new name</td><td>A 1</td></tr>
+<tr><td>A</td><td>the same</td><td>A 2</td></tr>
+<tr><td>B</td><td>another name</td><td>A 1</td></tr>
+<tr><td>A</td><td>the same</td><td>A 2</td></tr>
+<tr><td>A</td><td>the same</td><td class="result">A 3</td></tr>
+</tbody>
+</table>
+<p>At the end it says A, and Ann has won. She really got five of the nine votes. The $3$ doesn't tell you that. It isn't the number of her votes and not her lead either.</p>
 
-<h3 id="misra-gries">Misra-Gries</h3>
-<p>The same argument works with groups of $k$ distinct items instead
-of pairs. Keep up to $k - 1$ (item, count) counters:</p>
-<ul>
-<li>If the item has a counter, increment it.</li>
-<li>Otherwise, if fewer than $k - 1$ counters are in use, start one at $1$.</li>
-<li>Otherwise, the new item and one copy of each of the $k - 1$ counted items form a group of $k$ distinct items. Throw them all away: decrement every counter and drop those that reach $0$.</li>
-</ul>
-<p>With $k = 3$ (two counters) on a b c b a a e b a b:</p>
-<img src="img/mg.svg" alt="trace of Misra-Gries with two counters" style="display: block; width: 50%; margin: 2em auto;"/>
-<p>At steps $3$ and $7$, the new item finds both counters taken, so
-it and one copy of each counted item are discarded.</p>
+<h3 id="why-it-works">Why It Works</h3>
+<p>Think of a room full of people. Two who voted for different candidates leave together, hand in hand. Then the next two go, and so on. Who is still there at the end?</p>
+<p>Ann's voters are more than half. All the others together are too few to lead every one of them out. <b>So somebody is left over, and that can only be a voter of Ann.</b></p>
+<p>The notebook does nothing else. Whenever you take one off, two different slips leave together. In the picture they are joined by an arc:</p>
+<img src="img/pairs.svg" alt="the nine slips A, B, B, C, A, A, B, A, A in a row; arcs join the first two, the third and fourth, and the sixth and seventh; three slips with an A are left over, in blue"/>
+<p>Look at the second pair, B and C. Neither of them is for Ann. That doesn't matter. It only helps her, because two of the others are gone at once.</p>
 
-<h3 id="guarantees">Guarantees</h3>
-<p data-cue="1">Each decrement step throws away $k$ items, so there are at most
-$n/k$ such steps. A counter can only lose one per step, so for every
-item $x$ with true frequency $f(x)$:</p>
-<p>$$
-f(x) - \frac{n}{k} \;\leq\; \text{count}(x) \;\leq\; f(x)
-$$</p>
-<p>where $\text{count}(x)$ is $0$ for items without a counter. Two
-consequences:</p>
+<h3 id="misra-gries">Two Lines in the Notebook</h3>
+<p>Perhaps nobody has more than half. Then you may ask for everybody with more than a third. For that you need two lines, because there can be two of them. And now <em>three</em> people leave together, all for different candidates.</p>
+<p>Here are ten slips. Now Dan stands for election as well:</p>
+<table class="steps">
+<thead><tr><th>slip</th><th></th><th>notebook</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>new name</td><td>A 1</td></tr>
+<tr><td>B</td><td>new name</td><td>A 1, B 1</td></tr>
+<tr><td>C</td><td>no line free, so all lose one</td><td>empty</td></tr>
+<tr><td>B</td><td>new name</td><td>B 1</td></tr>
+<tr><td>A</td><td>new name</td><td>B 1, A 1</td></tr>
+<tr><td>A</td><td>the same</td><td>B 1, A 2</td></tr>
+<tr><td>D</td><td>no line free, so all lose one</td><td>A 1</td></tr>
+<tr><td>B</td><td>new name</td><td>A 1, B 1</td></tr>
+<tr><td>A</td><td>the same</td><td>A 2, B 1</td></tr>
+<tr><td>B</td><td>the same</td><td class="result">A 2, B 2</td></tr>
+</tbody>
+</table>
+<p>Both have four of the ten votes, more than a third. And both are in the notebook. With nine lines you find everybody with more than a tenth, and so on.</p>
+
+<h3 id="guarantees">How Far Off Are the Numbers?</h3>
+<p>In the notebook Ann has $2$, in truth $4$. The number is always too small and never too large. How much can be missing?</p>
+<p>Each time all lose one, three slips leave together, C, A and B for example. With ten slips that can happen three times at most. So nobody loses more than three. <b>With $k - 1$ lines and $n$ slips, at most $n/k$ are missing.</b></p>
+<p>For a million clicks and $999$ lines that makes an error of at most a thousand. Often that is good enough, and you needn't look a second time.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you want to know, and on how much room there is:</p>
 <ul>
-<li>Every item with $f(x) > n/k$ still has a counter at the end. There can be at most $k - 1$ such items, which is why $k - 1$ counters suffice.</li>
-<li>Every count is an underestimate, by at most $n/k$.</li>
+<li><b>Who has more than half, or more than a tenth?</b> Take this.</li>
+<li><b>Who are the ten most frequent, with good numbers?</b> See <a href="../space-saving/index.html">another notebook with few lines</a>. It keeps its numbers closer to the truth.</li>
+<li><b>How often was a certain name there?</b> For any name, asked afterwards. See <a href="../count-min/index.html">a few rows of counters</a>.</li>
+<li><b>There is room for everybody.</b> Then just count. A table with ten thousand names is nothing for a computer.</li>
 </ul>
-<p>In the trace above $n = 10$ and $n/k \approx 3.3$, so any item
-appearing $4$ or more times must survive. Both a and b appear $4$
-times, and both are counted at $2$, within $3.3$ of the truth. As with
-majority vote, a second pass gives exact counts for the survivors and
-removes any false positives.</p>
-<p>The majority vote is the case $k = 2$: one counter, and an item
-occurring more than $n/2$ times.</p>
-<p>The summaries also merge. Add two sets of counters together, then
-subtract the $k$-th largest count from all of them and drop those at
-or below zero. The error bound still holds for the combined stream,
-which lets each shard of a dataset be summarised separately.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Something is always in the notebook.</b> With the slips A, B, C it says C at the end, although C has only one vote of three. If you don't know for sure that somebody has more than half, go through the slips once more and count that one name.</p>
+<p><b>Exactly half isn't enough.</b> With A, A, B, B the number is $0$ at the end, and the notebook tells you nothing.</p>
+<p><b>Several people can listen.</b> Each has their own pile of slips and their own notebook. At the end you put the lines together, and then all lose equally much until few enough are left. The promise stays the same.</p>
+<p>Robert Boyer and J Moore found the way with one line in 1981, and Jayadev Misra and David Gries the one with several in 1982.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">majority</span>(stream) {
-  <span class="tk-kw">let</span> candidate = none
-  <span class="tk-kw">let</span> count = <span class="tk-num">0</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> x <span class="tk-kw">in</span> stream {
-    <span class="tk-kw">if</span> count <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">then</span> {
-      candidate <span class="tk-op">&lt;-</span> x
-      count <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
-    } <span class="tk-kw">else</span> <span class="tk-kw">if</span> x <span class="tk-op">==</span> candidate <span class="tk-kw">then</span>
-      count <span class="tk-op">&lt;-</span> count + <span class="tk-num">1</span>
-    <span class="tk-kw">else</span>
-      count <span class="tk-op">&lt;-</span> count - <span class="tk-num">1</span>      <span class="tk-com"># x cancels one copy of candidate</span>
+<pre><code><span class="tk-fn">who_has_more_than_half</span>(slips) {
+  number <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> slip {
+    <span class="tk-kw">if</span> number = <span class="tk-num">0</span> { name <span class="tk-op">&lt;-</span> slip; number <span class="tk-op">&lt;-</span> <span class="tk-num">1</span> }
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> slip = name: number <span class="tk-op">&lt;-</span> number + <span class="tk-num">1</span>
+    <span class="tk-kw">else</span>:                number <span class="tk-op">&lt;-</span> number - <span class="tk-num">1</span>
   }
-  <span class="tk-kw">return</span> candidate            <span class="tk-com"># verify with a second pass if needed</span>
+  <span class="tk-kw">return</span> name                  <span class="tk-com"># not sure? count again</span>
 }
 
-<span class="tk-fn">misra_gries</span>(stream, k) {
-  <span class="tk-kw">let</span> C be an empty map from item to count
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> x <span class="tk-kw">in</span> stream {
-    <span class="tk-kw">if</span> x <span class="tk-kw">in</span> C <span class="tk-kw">then</span>
-      C[x] <span class="tk-op">&lt;-</span> C[x] + <span class="tk-num">1</span>
-    <span class="tk-kw">else</span> <span class="tk-kw">if</span> size of C &lt; k - <span class="tk-num">1</span> <span class="tk-kw">then</span>
-      C[x] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
+<span class="tk-fn">more_than_one_in</span>(k, slips) {
+  notebook <span class="tk-op">&lt;-</span> empty, with room <span class="tk-kw">for</span> k - <span class="tk-num">1</span> lines
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> slip {
+    <span class="tk-kw">if</span> it has a line: add one there
+    <span class="tk-kw">else</span> <span class="tk-kw">if</span> a line is free: write it down with a <span class="tk-num">1</span>
     <span class="tk-kw">else</span> {
-      <span class="tk-com"># x and one copy of each counted item cancel</span>
-      <span class="tk-kw">for</span> <span class="tk-kw">each</span> y <span class="tk-kw">in</span> C {
-        C[y] <span class="tk-op">&lt;-</span> C[y] - <span class="tk-num">1</span>
-        <span class="tk-kw">if</span> C[y] <span class="tk-op">==</span> <span class="tk-num">0</span> <span class="tk-kw">then</span> remove y from C
-      }
+      all lines lose one
+      cross out those that are at <span class="tk-num">0</span>
     }
   }
-  <span class="tk-kw">return</span> C
+  <span class="tk-kw">return</span> notebook
 }
 </code></pre>
-<p>The decrement loop costs $O(k)$, but it runs at most $n/k$ times,
-so the total work over the stream is still $O(n)$.</p>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(n)$" data-memory="$O(1)$; $O(k)$ for Misra-Gries">
@@ -176,10 +148,7 @@ so the total work over the stream is still $O(n)$.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter a stream (one character per item, or
-space-separated words) and a $k$. The table shows the counters after
-each item, and the summary compares them with the true counts. With
-$k = 2$ this is the majority vote.</p>
+<p>Type in the slips, one letter each. If you write words, put spaces between them. With "more than one in $3$" there are two lines in the notebook. Then take $2$ and the slips ABC. What does the notebook say now, and is it right?</p>
 <script>
 
 // BEGIN core
@@ -231,10 +200,10 @@ function run() {
     let C = misraGries(stream, k, trace);
     let n = stream.length;
 
-    let html = '<table class="trace"><tr><th><i>i</i></th><th><i>x</i></th><th>counters</th><th></th></tr>';
+    let html = '<table class="trace"><tr><th></th><th>slip</th><th>notebook</th><th></th></tr>';
     trace.forEach(([x, counters, dec], i) => {
-        let cs = [...counters].map(([y, c]) => escapeHtml(y) + ':' + c).join(', ');
-        html += '<tr><td>' + (i + 1) + '</td><td class="' + (dec ? 'hitText' : '') + '">' + escapeHtml(x) + '</td><td>' + (cs ? '{' + cs + '}' : '∅') + '</td><td class="hitText">' + (dec ? 'decrement all' : '') + '</td></tr>';
+        let cs = [...counters].map(([y, c]) => escapeHtml(y) + ' ' + c).join(', ');
+        html += '<tr><td>' + (i + 1) + '</td><td class="' + (dec ? 'hitText' : '') + '">' + escapeHtml(x) + '</td><td>' + (cs || 'empty') + '</td><td class="hitText">' + (dec ? 'all lose one' : '') + '</td></tr>';
     });
     html += '</table>';
 
@@ -242,21 +211,21 @@ function run() {
     stream.forEach(x => truth.set(x, (truth.get(x) || 0) + 1));
     let heavy = [...truth].filter(([, f]) => f > n / k).map(([x]) => x);
     let rows = [...truth].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([x, f]) =>
-        escapeHtml(x) + ': true ' + f + ', counted ' + (C.get(x) || 0) + (f > n / k ? ' (above n/k)' : ''));
-    html += '<p>n = ' + n + ', n/k = ' + (n / k).toFixed(2) + '. ' + rows.join('; ') + '.</p>';
+        escapeHtml(x) + ' has ' + f + ', and the notebook says ' + (C.get(x) || 'nothing'));
+    html += '<p>' + n + ' slips. ' + rows.join('. ') + '.</p>';
     let missing = heavy.filter(x => !C.has(x));
-    html += '<p>' + (missing.length ? 'Guarantee violated for ' + missing.join(', ') : 'Every item above n/k kept a counter') + '.';
+    html += '<p>' + (missing.length ? 'Something is wrong, because these are missing: ' + missing.join(', ') : !heavy.length ? 'Nobody has more than one in ' + k : 'More than one in ' + k + ' ha' + (heavy.length > 1 ? 've ' : 's ') + heavy.map(escapeHtml).join(' and ') + ', and the notebook has ' + (heavy.length > 1 ? 'them all' : 'the name')) + '.';
     if (k === 2) {
         let m = majority(stream);
         let f = truth.get(m) || 0;
-        html += ' Majority vote candidate: ' + escapeHtml(m) + ', which appears ' + f + (f === 1 ? ' time: ' : ' times: ') + (f > n / 2 ? 'a real majority' : 'not a majority, as the second pass would show') + '.';
+        html += ' With one line you end up with ' + escapeHtml(m) + '. Counting once more gives ' + f + ' of ' + n + ', and that is ' + (f > n / 2 ? '' : 'not ') + 'more than half.';
     }
     html += '</p>';
     document.getElementById('result').innerHTML = html;
 }
 
 function randomStream() {
-    let alphabet = 'aaaaaabbbbcdefgh';
+    let alphabet = 'AAAAAABBBBCDEFGH';
     let s = '';
     for (let i = 0; i < 24; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
     document.getElementById('stream').value = s;
@@ -265,13 +234,13 @@ function randomStream() {
 
 </script>
 <style>
-td.hitText { color: red; }
+td.hitText { color: darkorange; }
 </style>
 <div id="demo">
-  <label>stream <input type="text" id="stream" value="abcbaaebab" style="width: 50%;" /></label>
-  <label>k <input type="number" id="k" value="3" min="2" style="width: 4em;" /></label>
-  <button onClick="run()">Run</button>
-  <button onClick="randomStream()">Random stream</button>
+  <label>slips <input type="text" id="stream" value="ABCBAADBAB" style="width: 50%;" /></label>
+  <label>more than one in <input type="number" id="k" value="3" min="2" style="width: 4em;" /></label>
+  <button onClick="run()">Read out</button>
+  <button onClick="randomStream()">Other slips</button>
   <div id="result"></div>
 </div>
 <script>
@@ -288,13 +257,13 @@ run();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Different items cancel. A majority is what can't be cancelled.</p>
-<details class="recall"><summary>The algorithm returns A. What do you know about A?</summary>
-<p>If some item makes up more than half of the sequence, it is A. If none does, you know nothing: on A B C the algorithm returns C. That is why a second pass counts the candidate.</p></details>
-<details class="recall"><summary>Does it matter which different items are paired up?</summary>
-<p>No. A pair removes at most one copy of the majority item, and there are fewer pairs than copies, so some copies are left whatever the pairing.</p></details>
-<details class="recall"><summary>How many counters find every item that makes up more than a tenth of the stream?</summary>
-<p>Nine. With $k = 10$, each group thrown away holds ten distinct items: the nine counted ones and the new one.</p></details>
+<p class="remember">Two different votes cancel each other. More than half can’t be cancelled.</p>
+<details class="recall"><summary>The notebook says A at the end. What do you know?</summary>
+<p>If somebody has more than half of the votes, it is A. If nobody has, you know nothing. With the slips A, B, C it would say C. So count that name once more.</p></details>
+<details class="recall"><summary>B and C leave together, and neither is a vote for Ann. Does that hurt her?</summary>
+<p>No, it helps her. Two of the others are gone, and none of her own voters.</p></details>
+<details class="recall"><summary>How many lines do you need to find everybody with more than a tenth of the votes?</summary>
+<p>Nine. There can’t be more than nine such names, and ten different slips always leave together, the nine in the notebook and the new one.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#misra-gries-or-space-saving">Space-Saving</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
@@ -302,13 +271,11 @@ run();
 <li><a rel="external" href="https://www.cs.utexas.edu/~moore/best-ideas/mjrty/">MJRTY: A Fast Majority Vote Algorithm</a> - Moore's page: invented in 1980, published in 1991, with a step-by-step example and the story of the delay.</li>
 <li><a rel="external" href="https://doi.org/10.1016/0167-6423(82)90012-0">Finding Repeated Elements</a> - Misra and Gries (1982).</li>
 <li><a rel="external" href="https://doi.org/10.1145/2213556.2213562">Mergeable Summaries</a> - Agarwal et al. (2012), merging Misra-Gries summaries.</li>
-<li class="related"><a href="../space-saving/index.html">Space-Saving</a> - heavy hitters with counters that get replaced.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 88" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="50.0" y="8.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(58.09,23.70) scale(0.013)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0z"/><rect x="74.0" y="8.0" width="24.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(82.09,23.70) scale(0.013)" fill="red" d="M180-348l0 267l117 0q86 0 122-30q37-30 37-99q0-71-39-105q-38-33-120-33zm0-300l0 220l115 0q71 0 103-28q32-27 32-88q0-55-31-80q-32-24-104-24zm-99-81l216 0q112 0 172 48q61 49 61 137q0 67-32 106q-32 38-96 48q72 11 112 61q41 51 41 129q0 99-65 149q-65 51-193 51l-216 0z"/><rect x="98.0" y="8.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(106.09,23.70) scale(0.013)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0z"/><rect x="122.0" y="8.0" width="24.0" height="22.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8" rx="0"/><path transform="translate(130.09,23.70) scale(0.013)" fill="darkgreen" d="M524-26q-38 20-77 30q-40 10-84 10q-140 0-218-99q-77-99-77-279q0-178 78-278q78-100 217-100q44 0 84 10q39 10 77 30l0 101q-36-30-78-45q-41-16-83-16q-96 0-144 74q-48 74-48 224q0 150 48 224q48 74 144 74q43 0 84-16q41-15 77-45z"/><rect x="146.0" y="8.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(154.09,23.70) scale(0.013)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0z"/><rect x="170.0" y="8.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(178.09,23.70) scale(0.013)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0z"/><rect x="194.0" y="8.0" width="24.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(202.09,23.70) scale(0.013)" fill="red" d="M180-348l0 267l117 0q86 0 122-30q37-30 37-99q0-71-39-105q-38-33-120-33zm0-300l0 220l115 0q71 0 103-28q32-27 32-88q0-55-31-80q-32-24-104-24zm-99-81l216 0q112 0 172 48q61 49 61 137q0 67-32 106q-32 38-96 48q72 11 112 61q41 51 41 129q0 99-65 149q-65 51-193 51l-216 0z"/><rect x="50.0" y="40.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(54.78,55.30) scale(0.012)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="74.0" y="40.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(82.39,55.30) scale(0.012)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="98.0" y="40.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(102.78,55.30) scale(0.012)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="122.0" y="40.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(130.39,55.30) scale(0.012)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="146.0" y="40.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(150.78,55.30) scale(0.012)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="170.0" y="40.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(174.78,55.30) scale(0.012)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0zM784-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="194.0" y="40.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(198.78,55.30) scale(0.012)" fill="blue" d="M301-642l-104 373l208 0zm-60-87l120 0l223 729l-102 0l-54-190l-255 0l-53 190l-102 0zM734-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(21.50,24.00) scale(0.012)" fill="gray" d="M235 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM841 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1434-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1766 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(17.85,56.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM811 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1308-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2016 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><path transform="translate(180.20,84.00) scale(0.012)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81zM1171 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1866 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2196-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2885 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>One candidate and a counter: each differing vote cancels one, and $A$ is what survives.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="guarantees"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><rect x="22.0" y="18.0" width="26.0" height="66.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(31.12,14.00) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(31.63,97.00) scale(0.012)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><rect x="52.0" y="51.0" width="26.0" height="33.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(61.34,47.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="82.0" y="18.0" width="26.0" height="66.0" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(91.12,14.00) scale(0.012)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><path transform="translate(91.33,97.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><rect x="112.0" y="51.0" width="26.0" height="33.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(121.34,47.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="142.0" y="67.5" width="26.0" height="16.5" fill="#dddddd" stroke="#999999" stroke-width="0.6" rx="0"/><path transform="translate(152.56,63.50) scale(0.012)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(151.57,97.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><rect x="172.0" y="84.0" width="26.0" height="0.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><path transform="translate(181.21,80.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>On $abcbaaebab$ with $k = 3$: gray the true counts, blue the counters; each falls short by at most the number of decrement steps, here $2 \le n/k$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 94" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="26.0" cy="28.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.2"/><path transform="translate(21.17,33.00) scale(0.014)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><line x1="26.0" y1="41.0" x2="26.0" y2="60.0" stroke="#999999" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="26.0" cy="73.0" r="12.0" fill="white" stroke="gray" stroke-width="1.2"/><path transform="translate(21.42,78.00) scale(0.014)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="68.0" cy="28.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.2"/><path transform="translate(63.17,33.00) scale(0.014)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><line x1="68.0" y1="41.0" x2="68.0" y2="60.0" stroke="#999999" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="68.0" cy="73.0" r="12.0" fill="white" stroke="gray" stroke-width="1.2"/><path transform="translate(62.89,78.00) scale(0.014)" fill="gray" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="110.0" cy="28.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.2"/><path transform="translate(105.17,33.00) scale(0.014)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><line x1="110.0" y1="41.0" x2="110.0" y2="60.0" stroke="#999999" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="110.0" cy="73.0" r="12.0" fill="white" stroke="gray" stroke-width="1.2"/><path transform="translate(105.42,78.00) scale(0.014)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="152.0" cy="28.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.2"/><path transform="translate(147.17,33.00) scale(0.014)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><line x1="152.0" y1="41.0" x2="152.0" y2="60.0" stroke="#999999" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="152.0" cy="73.0" r="12.0" fill="white" stroke="gray" stroke-width="1.2"/><path transform="translate(147.42,78.00) scale(0.014)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="194.0" cy="28.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="2"/><path transform="translate(189.17,33.00) scale(0.014)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><path transform="translate(170.90,62.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728zM549 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1156-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1453-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM2068 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2584 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM3198 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3551 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/></svg><figcaption>Even if each of the four others leads one of Ann’s five voters out, one of hers is left over.</figcaption></figure>
 </aside>
 </article>
       </div>

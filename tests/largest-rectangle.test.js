@@ -22,4 +22,9 @@ module.exports = (C, { R }) => {
         ok(r.area === best, 'grid ' + r.area + ' vs ' + best);
         if (best) { for (let i = r.top; i < r.bottom; i++) for (let j = r.left; j < r.right; j++) ok(g[i][j] === 1, 'all ones'); ok((r.bottom - r.top) * (r.right - r.left) === best, 'size'); }
     }
+    {
+    // the post's six houses, and what each of them says when it is done
+    const b = C.largestRectangle([3, 5, 6, 1, 4, 2]), done = C.largestRectangleSteps([3, 5, 6, 1, 4, 2]).filter(f => f.line === 2).map(f => f.cand.height + 'x' + (f.cand.right - f.cand.left));
+    ok(b.area === 10 && b.left === 1 && b.right === 3 && done.join() === '6x1,5x2,3x3,4x1,2x2,1x6', 'six houses ' + done);
+    }
 };

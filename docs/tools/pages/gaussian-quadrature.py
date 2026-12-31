@@ -2,119 +2,86 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You may measure a function at five places. From those five numbers you
-have to say how large the area under its curve is. Where do you measure?
-Evenly spaced points look like the obvious choice, and you can do far
-better.</p>
-<p>Gaussian quadrature chooses the places. It approximates an
-integral $\int_a^b f(x)\,dx$ by a weighted sum of $n$ values of $f$.
-The trapezoid rule and Simpson's rule sample $f$ at equally spaced
-points; Gauss lets the points move as well, and with $n$ points chosen
-well, integrates every polynomial of degree up to $2n - 1$ exactly.</p>
-<p>For
-smooth functions the error falls faster than any power of $n$: five
-evaluations of $e^x$ on $[0, 1]$ err by $6.5 \cdot 10^{-13}$, where
-Simpson's rule with five errs by $3.7 \cdot 10^{-5}$ and the trapezoid
-rule by $8.9 \cdot 10^{-3}$. When each evaluation of $f$ is a
-simulation or a solve of some equation, that difference is the whole
-budget.</p>
-<p>Finite element codes, physics and statistics libraries use it
-for exactly that reason. Gauss published it in 1814; Jacobi explained it
-with orthogonal polynomials in 1826.</p>
-<p>I like it because the best places to
-sample turn out to be the roots of a polynomial that nobody asked
-about.</p>
+<p>A field lies along a river, and its bank bends in and out. How large is the field? You could measure its width every metre and add everything up. But you only have time for two measurements. Where do you take them?</p>
+<p>At the two ends, most people would say. Or one in each half, in the middle of it. Both are a guess, and both are wrong most of the time.</p>
+<p>There are two better places. They are odd ones, at $21$ and $79$ percent of the length. If you measure there, you get the right answer for every bank that isn't bent too wildly. Not nearly right. Exactly right.</p>
+<p>It pays off whenever one measurement is expensive. Engineers work out how a bridge bends, and each number takes their computer an hour. Then it matters if you need five of them or five thousand.</p>
+<p>I like it because you get more by thinking about <em>where</em> to measure than by measuring more often.</p>
 
-<h3 id="counting-the-freedom">Counting the Freedom</h3>
-<p>A rule $\sum_{i=1}^n w_i f(x_i)$ has $2n$ numbers to choose: $n$
-points and $n$ weights. A polynomial of degree $2n - 1$ has $2n$
-coefficients, so it is plausible that the rule can be made exact for
-all of them, and no more: for $f(x) = \prod_i (x - x_i)^2$, of degree
-$2n$, the integral is positive while every sample is zero. Fixing the
-points in advance, as Newton-Cotes rules like Simpson's do, wastes half
-the freedom, and $n$ equally spaced points are only exact up to degree
-$n - 1$, or $n$ for odd $n$.</p>
-<p>With two points you can find the rule yourself. On $[-1, 1]$, put them
-at $-t$ and $t$ with weight $1$ each, so that the constant $1$ gives $2$.
-Then $x$ and $x^3$ cancel and give $0$, as they should. For $x^2$ the
-integral is $\frac23$ and the rule gives $2t^2$, so
-$t = 1/\sqrt3 \approx 0.577$. Two samples, and every cubic comes out
-exactly.</p>
-<p>On $[-1, 1]$ the right points are the roots of the Legendre
-polynomial $P_n$, the polynomial of degree $n$ that is orthogonal to
-every polynomial of lower degree: $\int_{-1}^1 P_n(x) q(x)\,dx = 0$
-whenever $q$ has degree below $n$. To see why, divide any $f$ of degree
-at most $2n - 1$ by $P_n$: $f = q P_n + r$ with $q$ and $r$ of degree
-below $n$. The integral of $q P_n$ is zero by orthogonality, and the
-rule's sum for it is zero too, since $P_n$ vanishes at every point. What
-remains is $r$, and $n$ points with the right weights integrate a
-polynomial of degree below $n$ exactly, because such a polynomial is
-determined by its $n$ values.</p>
-<p>The weights come out as
-$w_i = 2 / \big((1 - x_i^2) P_n'(x_i)^2\big)$, all positive, and they
-add up to $2$, the length of the interval. For $n = 5$:</p>
-<img src="img/nodes.svg" alt="the Legendre polynomial P5 on [-1, 1] crossing zero five times; the crossings are the Gauss points, and stems below them show the weights 0.237, 0.479, 0.569, 0.479, 0.237" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="counting-the-freedom">Two Measurements</h3>
+<p>Put the $0$ in the middle of the field, and let it reach from $-1$ to $1$. So it is $2$ long. Now try different banks. For each you know the true size, and you can compare what comes out with two measurements:</p>
+<table class="steps">
+<thead><tr><th>width</th><th>true size</th><th>at −1 and 1</th><th>at −0.577 and 0.577</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2</td><td>2</td><td class="result">2</td></tr>
+<tr><td>1 + x</td><td>2</td><td>2</td><td class="result">2</td></tr>
+<tr><td>1 + x²</td><td>2.667</td><td>4</td><td class="result">2.667</td></tr>
+<tr><td>1 + x³</td><td>2</td><td>2</td><td class="result">2</td></tr>
+</tbody>
+</table>
+<p>If the width is the same everywhere, or grows evenly, both ways are right. With $x^2$ the field is wide at the ends and narrow in the middle. If you measure at the ends, you get far too much. In the very middle it would be too little.</p>
+<p>So somewhere in between there must be a place where it is just right. Call it $t$. The true share of $x^2$ is $\frac23$, and the two measurements give $t^2 + t^2$. So $t^2 = \frac13$, and that is $t = 0.577$.</p>
+<p>And $x^3$? What is too much on the right is too little on the left. It cancels for any $t$. <b>So two measurements are right for four kinds of curves,</b> and for every mixture of them.</p>
 
-<h3 id="finding-the-points">Finding the Points</h3>
-<p>$P_n$ and its derivative come from the three-term recurrence
-$k P_k(x) = (2k - 1)\,x P_{k-1}(x) - (k - 1) P_{k-2}(x)$, starting from
-$P_0 = 1$ and $P_1 = x$, in $O(n)$ operations. The roots are close to
-$\cos\big(\pi (i + 3/4) / (n + 1/2)\big)$, so Newton's method started
-there converges to each root in a handful of steps. The roots are
-symmetric about $0$, so only half need computing, and the whole table
-costs $O(n^2)$. It does not depend on $f$, so a program computes it once
-per $n$ and keeps it. For an interval $[a, b]$ the points stretch
-linearly to $\frac{a + b}{2} + \frac{b - a}{2} x_i$ and the sum is
-multiplied by $\frac{b - a}{2}$. Golub and Welsch showed in 1969 that
-the points are also the eigenvalues of a tridiagonal matrix built from
-the recurrence's coefficients, which is how libraries handle the other
-weight functions of the same family: Gauss-Hermite for $e^{-x^2}$ on the
-whole line, Gauss-Laguerre for $e^{-x}$ on $[0, \infty)$.</p>
+<h3 id="more-places">More Measurements</h3>
+<p>It goes on like that. With three measurements you are right up to $x^5$, with five up to $x^9$. You always get twice as much as you put in. That is because for each measurement you may choose two things, the place and how much it counts:</p>
+<img src="img/places.svg" alt="five lines from -1 to 1 for one to five measurements; dots show the places, and larger dots count for more; the places move closer together towards the ends"/>
+<p>Look at how the places crowd towards the ends. And those near the ends count for less. That makes sense. In the middle a measurement stands for a wide piece, and at the ends only for a narrow one.</p>
+<p>You don't have to work out these places. They are in tables, and every library has them. They are the same for every curve, so a program needs them only once.</p>
+<p>Your field isn't from $-1$ to $1$? Then stretch the places evenly over its length, and multiply the result by half of that length.</p>
 
-<h3 id="when-it-works">When It Works</h3>
-<p>The error of the $n$-point rule on $[a, b]$ is
-$\frac{(b - a)^{2n + 1} (n!)^4}{(2n + 1) ((2n)!)^3} f^{(2n)}(\xi)$ for
-some $\xi$ in the interval, so it shrinks like $(b - a)^{2n}/4^{2n}$
-divided by $(2n)!$ times the size of the $2n$-th derivative. For
-analytic functions such as $e^x$ and $\sin x$ the error falls
-geometrically and fast. For $1 / (1 + 25 x^2)$, whose equally spaced
-interpolation diverges, it still falls geometrically, but slowly: the
-function has poles at $\pm i/5$, close to the interval, and 30 points
-leave an error of about $7 \cdot 10^{-6}$.
-For functions with a kink or a singular derivative, like $|x - 0.3|$ or
-$\sqrt{x}$, there is no high derivative to lean on, and Gauss converges
-at a polynomial rate like the other rules, only with a better constant.
-The cure is to split the interval at the trouble and apply the rule on
-each piece, which is what adaptive integrators do. Here are the errors on
-$e^x$ over $[0, 1]$ against the number of evaluations: Gauss reaches
-the limit of double precision with six.</p>
-<img src="img/errors.svg" alt="error against evaluations on a log scale: the trapezoid rule falls slowly, Simpson faster, and Gauss falls to 1e-16 by six evaluations" style="display: block; width: 60%; margin: 2em auto;"/>
+<h3 id="when-it-works">How Good Is It?</h3>
+<p>For an ordinary, smooth curve it is almost unbelievable. Here three ways measure the same curve, $e^x$ from $0$ to $1$, five times each:</p>
+<table class="steps">
+<thead><tr><th>five measurements</th><th>off by</th></tr></thead>
+<tbody>
+<tr><td>evenly spaced, straight lines between them</td><td>0.009</td></tr>
+<tr><td>evenly spaced, curved lines (Simpson)</td><td>0.00004</td></tr>
+<tr><td>at the best places (Gauss)</td><td class="result">0.0000000000007</td></tr>
+</tbody>
+</table>
+<p>In this picture you see how many digits are right after how many measurements. The best places have all of them very soon, and more a computer can't store:</p>
+<img src="img/errors.svg" alt="three curves of how many digits are right with more and more measurements; straight lines get to three digits, Simpson to eight, and Gauss has all sixteen after a few"/>
+<p>But it only works like this if the curve is smooth. If it has a kink, the mistakes get smaller only slowly, for all three. <b>Then cut the field at the kink,</b> and measure both pieces separately.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on what you know about the curve:</p>
+<ul>
+<li><b>You can calculate it at any place, and it is smooth.</b> Take this.</li>
+<li><b>Somebody has measured it already,</b> every hour for example. Then you can't choose the places. Join the points with straight or curved lines.</li>
+<li><b>It has kinks, and you don't know where.</b> Let a program cut it. It measures a piece in two ways, and if they differ, it halves the piece.</li>
+<li><b>Not a line but a space with ten directions.</b> Then there would be far too many places. Take <a href="../monte-carlo/index.html">random ones</a>, or <a href="../low-discrepancy/index.html">evenly scattered ones</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>You can't use the measurements again.</b> For five you need completely different places than for four. If you want to know how good the result is, you have to measure anew. There are clever tables for that, where the old places are used once more.</p>
+<p><b>A curve that wiggles a lot.</b> Two places can't see a wave between them. Cut it into pieces, so that each has one hill at most.</p>
+<p><b>To infinity.</b> For curves that never end there are other tables, for example for the bell curve.</p>
+<p>Carl Friedrich Gauss found the places in 1814. Carl Jacobi showed later that they are the zeros of a certain family of polynomials, the Legendre polynomials. In books measuring an area is called quadrature.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>gauss_nodes(n) {
-  for i in 0 .. ceil(n / 2) - 1 {
-    z <- cos(pi * (i + 0.75) / (n + 0.5))
-    repeat: p, dp <- P_n(z), P_n'(z) by the recurrence; z <- z - p / dp
-    until the step is below machine precision
-    x[i], x[n - 1 - i] <- -z, z
-    w[i], w[n - 1 - i] <- 2 / ((1 - z^2) * dp^2)
+<pre><code>places(n) {           # only once for each n
+  for each of the n places {
+    z <- a rough guess for it
+    repeat: slide z to the zero of the
+      Legendre polynomial P_n (Newton)
+    place  <- z
+    counts <- 2 / ((1 - z^2) * P_n'(z)^2)
   }
-  return x, w
 }
 
-gauss_legendre(f, a, b, n) {
-  x, w <- gauss_nodes(n)        # once per n
-  h, m <- (b - a) / 2, (a + b) / 2
-  return h * sum over i of w[i] * f(m + h * x[i])
+area(width, a, b, n) {
+  half   <- (b - a) / 2
+  middle <- (a + b) / 2
+  sum <- 0
+  for each place z that counts w:
+    sum <- sum + w * width(middle + half * z)
+  return half * sum
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Pick a function and the number of points. The top figure shows the
-function, the Gauss points on it and their weights as stems. The bottom
-one shows the error of each rule against the number of evaluations, up
-to 30, with the chosen $n$ marked. Errors below $10^{-16}$ are drawn at
-$10^{-16}$.</p>
+<p>Choose a curve and how often you may measure. The dots are the places, and below them you see how much each one counts. The lower picture shows the mistake of all three ways. Then take the curve with the kink. How many measurements does it need now?</p>
 '''
 demo_js = ESC + r'''
 
@@ -172,7 +139,7 @@ function gqDraw() {
     document.getElementById('gqerr').innerHTML = g + '</svg>';
 
     const r = gqRules(F, n), fmt = v => 'error ' + E(v).toExponential(1);
-    document.getElementById('gqnote').textContent = F.name + ' with ' + n + ' evaluation' + (n > 1 ? 's' : '') + ': Gauss ' + fmt(r.gauss) + ', Simpson ' + (r.simpson === null ? 'needs an odd number (at least 3) of points' : fmt(r.simpson)) + ', trapezoid ' + (r.trapezoid === null ? 'needs at least 2 points' : fmt(r.trapezoid)) + '.';
+    document.getElementById('gqnote').textContent = F.name + ', measured ' + (n === 1 ? 'once' : n + ' times') + '. At the best places it is off by ' + fmt(r.gauss) + ', with curved lines ' + (r.simpson === null ? 'it needs an odd number from 3 on' : 'by ' + fmt(r.simpson)) + ', with straight lines ' + (r.trapezoid === null ? 'it needs at least two' : 'by ' + fmt(r.trapezoid)) + '.';
 }
 function gqInit() {
     document.getElementById('gqf').innerHTML = GQ_F.map((F, i) => '<option value="' + i + '">' + escapeHtml(F.name) + '</option>').join('');
@@ -181,8 +148,8 @@ function gqInit() {
 '''
 demo_html = r'''
 <div id="demo">
-  <label>function <select id="gqf" onchange="gqDraw()"></select></label>
-  <label>points <input type="range" id="gqn" min="1" max="30" value="5" style="width: 40%;" oninput="gqDraw()" /> <span id="gqnv">5</span></label>
+  <label>curve <select id="gqf" onchange="gqDraw()"></select></label>
+  <label>measurements <input type="range" id="gqn" min="1" max="30" value="5" style="width: 40%;" oninput="gqDraw()" /> <span id="gqnv">5</span></label>
   <div id="gqfig"></div>
   <p id="gqnote"></p>
   <div id="gqerr"></div>

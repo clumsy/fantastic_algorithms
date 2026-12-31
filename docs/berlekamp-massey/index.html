@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Berlekamp-Massey</title>
     <!-- preview -->
-    <meta name="description" content="The shortest linear recurrence behind a sequence in O(N²), and with it the 10¹⁸-th term: compute a few dozen terms slowly, find the rule, jump ahead."/>
+    <meta name="description" content="What comes after 1, 3, 11, 41, 153? Guess a rule, see by how much it misses, and mix in an old rule to repair it. In this way you find the shortest rule behind any row of numbers, and can jump to the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/berlekamp-massey/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Berlekamp-Massey"/>
-    <meta property="og:description" content="The shortest linear recurrence behind a sequence in O(N²), and with it the 10¹⁸-th term: compute a few dozen terms slowly, find the rule, jump ahead."/>
+    <meta property="og:description" content="What comes after 1, 3, 11, 41, 153? Guess a rule, see by how much it misses, and mix in an old rule to repair it. In this way you find the shortest rule behind any row of numbers, and can jump to the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/berlekamp-massey/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,103 +37,85 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>$1, 3, 11, 41, 153$. What comes next? Try four times the last number
-minus the one before it: $4 \cdot 11 - 3 = 41$ and $4 \cdot 41 - 11 = 153$.
-So the next should be $571$. You can spot such a rule by eye when it is
-short. The Berlekamp-Massey algorithm spots it when it isn't.</p>
-<p>It finds the
-shortest linear recurrence $s_i = c_1 s_{i-1} + \dots + c_L s_{i-L}$
-that generates a given sequence, in $O(N^2)$ time for $N$ terms.
-Berlekamp devised it in 1968 for decoding BCH and Reed-Solomon codes, and
-Massey recast it in 1969 as finding the shortest linear feedback shift
-register that outputs a sequence. In programming it has a second life:
-many counting problems (tilings, paths in a fixed graph, numbers of
-strings avoiding a pattern) have answers that obey some recurrence, so a
-slow program that computes the first few dozen terms, followed by
-Berlekamp-Massey and a fast way to jump ahead, gives the $10^{18}$-th
-term. I like it because it finds the rule behind a sequence without
-being told how long the rule is.</p>
+<p>In how many ways can you cover a board with dominoes, if it is three squares wide? For a board two squares long there are $3$ ways, for four squares $11$, for six $41$ and for eight $153$. What comes next?</p>
+<p>You could draw them all. But look at the numbers, $1, 3, 11, 41, 153$. Take the last one four times and take away the one before it. $4 \cdot 41 - 11 = 153$. It fits. So the next is $4 \cdot 153 - 41 = 571$, and you haven't drawn a single domino.</p>
+<p>A short rule like this can be seen with some luck. But what if it uses the last ten numbers? There is a method that finds it for certain. It doesn't even have to know how long the rule is.</p>
+<p>The same method repairs the data on a scratched disc. And it shows that some "random" numbers aren't random at all.</p>
+<p>I like it because it does what you would do too. It guesses, sees that it is wrong, and improves the guess.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Guess the shortest rule that makes each term a fixed mix of the few before it, and check it against each new term. When it predicts wrongly, the size of the miss tells exactly how much of an older rule, one that missed by a known amount earlier, to blend in to fix this term without breaking the ones already right. The rule only grows when it must, so it ends as short as possible, and twice its length in terms is enough to pin it down.</p>
+<p data-cue="0">Guess the shortest rule that fits the numbers so far, and test it with the next one. If it misses, you know by how much. Now take an older rule, one that had also missed at some point, and mix so much of it into the new one that the two misses cancel. In all earlier places the old rule was right, so it changes nothing there. The rule only gets longer when it has to, and so in the end it is as short as possible.</p>
 
-<h3 id="discrepancies">Discrepancies</h3>
-<p>The algorithm reads the terms one at a time and keeps the shortest
-recurrence $C$, of length $L$, that produces all the terms so far. For
-the next term it computes the <em>discrepancy</em> $d$: the term minus
-what $C$ predicts. If $d = 0$, $C$ still works. Otherwise it repairs
-$C$ with the recurrence $B$ it had just before its length last changed.
-$B$ was off by some $b \ne 0$ at that point, so subtracting $d/b$ times
-$B$, shifted to line up with the current term, cancels this
-discrepancy and leaves all the earlier predictions as they were.</p>
-<p>Watch it find the rule from the beginning of this post. After $1, 3$ it
-believes in "three times the last". That gives $9$, but the term is $11$, a
-miss of $2$. Adding twice the term before the last repairs it:
-$3 \cdot 3 + 2 \cdot 1 = 11$. The next prediction is
-$3 \cdot 11 + 2 \cdot 3 = 39$, but the term is $41$, again a miss of $2$.
-The old rule had missed by $2$ as well, so blend it in once, moved along by
-one term: add the last term and take away three times the one before.
-$3$ and $2$ become $4$ and $-1$, and that is the rule.</p>
-<p>The repaired recurrence may need to be longer. Massey proved that if
-a recurrence of length $L$ fails on term $i$, every recurrence that
-produces the first $i + 1$ terms has length at least $i + 1 - L$. So the
-length becomes $\max(L, i + 1 - L)$, and the algorithm always meets the
-lower bound. A consequence: if a sequence obeys some recurrence of
-length $L$, any $2L$ consecutive terms determine it. Each term costs
-$O(L)$, so $N$ terms cost $O(N^2)$.</p>
-<img src="img/profile.svg" alt="the length L after each of 30 terms: for a sequence from an order-4 recurrence L climbs in steps to 4 by the 8th term and stays; for random terms it keeps climbing, about i/2" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>The plot shows the length after each term. A sequence from a
-recurrence of order $4$ settles at $4$ after $8$ terms; for random terms
-the length keeps growing at about half the number of terms seen. That
-length, the <em>linear complexity</em>, is the basis of one of NIST's
-statistical tests for random bit generators: a generator whose output
-has a short recurrence is predictable.</p>
+<h3 id="discrepancies">Guess, Miss, Repair</h3>
+<p>Read the numbers one by one. Keep the shortest rule that fits everything you have seen so far. When the next number comes, look if the rule would have said the same:</p>
+<table class="steps">
+<thead><tr><th>rule so far</th><th>says</th><th>comes</th><th>misses by</th></tr></thead>
+<tbody>
+<tr><td>everything is 0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>3 · last</td><td>9</td><td>11</td><td>2</td></tr>
+<tr><td>3 · last + 2 · before</td><td>39</td><td>41</td><td>2</td></tr>
+<tr><td>4 · last − before</td><td>153</td><td>153</td><td class="result">0</td></tr>
+<tr><td>4 · last − before</td><td>571</td><td>571</td><td class="result">0</td></tr>
+</tbody>
+</table>
+<p>How do you get from one rule to the next? At the $11$ the rule missed by $2$. The number before the last one is $1$. Add it twice, and you have the missing $2$. So the new rule is three times the last and twice the one before.</p>
+<p>At the $41$ it misses by $2$ again. Now comes the trick. <b>Take an old rule that has missed as well.</b> The rule "three times the last" was right at first and then missed by $2$ at the $11$. So $11 - 3 \cdot 3$ is $2$. That is exactly what is missing now. Add the last number once, and take away the one before three times:</p>
+<p>$$3 + 1 = 4 \text{ times the last}, \qquad 2 - 3 = -1 \text{ times the one before}$$</p>
+<p>And why doesn't that spoil the earlier numbers? Because the old rule was right there. It adds nothing in those places. So the repair works only where it is needed.</p>
 
-<h3 id="the-nth-term">The n-th Term</h3>
-<p>With the recurrence in hand, the $n$-th term follows from
-$x^n \bmod \chi(x)$, where $\chi(x) = x^L - c_1 x^{L-1} - \dots - c_L$ is
-the characteristic polynomial. Shifting the sequence by one is
-multiplication by $x$, and $\chi(x)$ is zero on it, so if
-$x^n \equiv \sum_j a_j x^j \pmod{\chi}$ then $s_n = \sum_j a_j s_j$.
-<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
-on polynomials gives $x^n \bmod \chi$ in $O(L^2 \log n)$, faster than
-raising the $L \times L$ companion matrix to the $n$-th power in
-$O(L^3 \log n)$.</p>
-<p>The demo works <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> the prime $998{,}244{,}353$, as contest problems
-usually ask, so every discrepancy can be divided by. Over the rationals
-the same algorithm works but the fractions grow. It found the shortest
-recurrence for $600$ random sequences of order up to $6$: it reproduced
-every term, and Gaussian elimination confirmed that no shorter
-recurrence fits. Its $n$-th terms matched direct iteration.</p>
+<h3 id="how-many-terms">How Many Numbers Do You Need?</h3>
+<p>If the rule uses the last two numbers, four are enough to find it. For a rule with ten you need twenty. <b>Twice the length is always enough,</b> and with fewer you can't be sure.</p>
+<p>But every row of numbers has <em>some</em> rule. How do you know if it means anything? Look at how long it gets:</p>
+<img src="img/profile.svg" alt="how long the rule is after each of thirty numbers; the blue line climbs to 4 and stays there, the red line for random numbers keeps climbing to about 15"/>
+<p>The blue row really has a rule, with four numbers. After eight numbers it has been found, and it never changes again. The red row is random. There the rule gets longer and longer, and it is always about half as long as the row.</p>
+<p>So a rule is worth something if it is much shorter than half. This is how random numbers are tested. If a short rule comes out, somebody can predict them.</p>
+
+<h3 id="the-nth-term">Jumping Ahead</h3>
+<p>What is the number for a board with two thousand million million squares? With the rule you could go on step by step, but that would take years.</p>
+<p>Jump instead. From the rule for one step you can work out a rule for two steps, from that one for four, and then for eight. After fifty doublings you are there. It is the same trick as in <a href="../binary-exponentiation/index.html">fast powers</a>. Since the numbers get enormous, one usually calculates on a <a href="../modular-inverse/index.html">clock</a> with a large prime number of hours.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>It helps whenever each number is a mixture of the ones before it:</p>
+<ul>
+<li><b>Counting problems.</b> Write a slow program for the first thirty cases. Find the rule. Then jump to the case that you really want.</li>
+<li><b>Scratched discs and QR codes.</b> The places of the errors are hidden in such a rule. See <a href="../reed-solomon/index.html">Reed-Solomon codes</a>.</li>
+<li><b>Testing random numbers.</b> A short rule means that they are easy to predict.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>A rule isn't a proof.</b> It fits the numbers you have put in. Calculate a few more with the slow program and compare.</p>
+<p><b>Too few numbers.</b> If you put in ten and get a rule of length five, it says nothing. Any ten numbers do that.</p>
+<p><b>Not every row has one.</b> The primes have none, and neither have the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> $1, 2, 6, 24$. There the rule gets longer and longer.</p>
+<p><b>You have to divide.</b> To repair a miss of $3$ with an old one of $2$, you take the old rule one and a half times. With whole numbers that gives fractions, and they become long. On a clock with a prime number of hours dividing always works.</p>
+<p>Elwyn Berlekamp found it in 1968 for repairing messages, and James Massey saw a year later that it finds the shortest rule. In books such a rule is a linear recurrence, and the miss is the discrepancy.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">berlekamp_massey</span>(s) {
-  C <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; B <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; L <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>; m <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; b <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> i = <span class="tk-num">0</span> .. N - <span class="tk-num">1</span> {
-    d <span class="tk-op">&lt;-</span> s[i] + sum_j C[j] * s[i - j]   <span class="tk-com"># C[0] = 1</span>
-    <span class="tk-kw">if</span> d = <span class="tk-num">0</span> { m <span class="tk-op">&lt;-</span> m + <span class="tk-num">1</span>; <span class="tk-kw">continue</span> }
-    T <span class="tk-op">&lt;-</span> C
-    C <span class="tk-op">&lt;-</span> C - (d / b) * x^m * B
-    <span class="tk-kw">if</span> <span class="tk-num">2</span> * L <span class="tk-op">&lt;=</span> i {
-      L <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span> - L; B <span class="tk-op">&lt;-</span> T; b <span class="tk-op">&lt;-</span> d; m <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
-    } <span class="tk-kw">else</span> m <span class="tk-op">&lt;-</span> m + <span class="tk-num">1</span>
+<pre><code><span class="tk-fn">find_rule</span>(s) {
+  rule <span class="tk-op">&lt;-</span> everything is <span class="tk-num">0</span>,  length <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  old <span class="tk-op">&lt;-</span> <span class="tk-str">"the number itself"</span>, missed by <span class="tk-num">1</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> number s[i] {
+    d <span class="tk-op">&lt;-</span> s[i] - what rule says
+    <span class="tk-kw">if</span> d = <span class="tk-num">0</span>: go on
+    before <span class="tk-op">&lt;-</span> rule
+    rule <span class="tk-op">&lt;-</span> rule + (d / old miss) times old,
+              moved along to this place
+    <span class="tk-kw">if</span> length <span class="tk-op">&lt;=</span> i / <span class="tk-num">2</span> {       <span class="tk-com"># it must get longer</span>
+      old <span class="tk-op">&lt;-</span> before, its miss <span class="tk-op">&lt;-</span> d
+      length <span class="tk-op">&lt;-</span> i + <span class="tk-num">1</span> - length
+    }
   }
-  <span class="tk-kw">return</span> c_j = -C[j], j = <span class="tk-num">1</span> .. L
+  <span class="tk-kw">return</span> rule
 }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(N^2)$" data-memory="$O(N)$">
-<li><strong>Time:</strong> $O(N^2)$ for $N$ terms; then $O(L^2 \log n)$ for the $n$-th term by powers of $x$ modulo the characteristic polynomial.</li>
+<li><strong>Time:</strong> $O(N^2)$ for $N$ terms; then $O(L^2 \log n)$ for the $n$-th term by powers of $x$ <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span> the characteristic polynomial.</li>
 <li><strong>Memory:</strong> $O(N)$ for the two recurrences.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter the first terms of a sequence. The demo finds the
-shortest recurrence modulo $998{,}244{,}353$, shows the discrepancy and
-length after each term, extends the sequence and computes the $n$-th
-term. The default is the number of domino tilings of a $3 \times 2k$
-board.</p>
+<p>These are the numbers of the domino boards. The page finds the rule, goes on with the row, and jumps far ahead. The table shows where the rule missed. Leave out the last four numbers. Is the rule still the same? Then type your telephone number.</p>
 
 <script>
 
@@ -192,24 +174,24 @@ function escapeHtml(s) {
 
 function bmRun() {
     const out = document.getElementById('bmout'), terms = document.getElementById('bms').value.split(/[\s,]+/).filter(x => x !== '');
-    if (!terms.length || terms.some(x => !/^-?\d+$/.test(x))) { out.textContent = 'Enter integers separated by commas or spaces.'; return; }
+    if (!terms.length || terms.some(x => !/^-?\d+$/.test(x))) { out.textContent = 'Write whole numbers with commas or spaces between them.'; return; }
     const s = terms.map(x => Number(BigInt(x) % BigInt(P))), steps = [], c = berlekampMassey(s, steps), L = c.length;
     const nStr = document.getElementById('bmn').value.trim();
-    let html = '<p>Shortest recurrence, length ' + L + ': ' + (L ? 's<sub>i</sub> = ' + c.map((x, j) => { const v = x > P / 2 ? P - x : x; return (x > P / 2 ? '−' : '') + (v === 1 ? '' : v + ' ') + 's<sub>i−' + (j + 1) + '</sub>'; }).join(' + ').replace(/\+ −/g, '− ') : 'all zero') + ' (mod ' + P + ').' +
-        (2 * L > s.length ? ' Only ' + s.length + ' terms for a recurrence of length ' + L + ': give at least ' + 2 * L + ' to trust it.' : '') + '</p>';
+    let html = '<p>The shortest rule uses ' + (L === 1 ? 'the last number: ' : 'the last ' + L + ' numbers: ') + (L ? 's<sub>i</sub> = ' + c.map((x, j) => { const v = x > P / 2 ? P - x : x; return (x > P / 2 ? '−' : '') + (v === 1 ? '' : v + ' ') + 's<sub>i−' + (j + 1) + '</sub>'; }).join(' + ').replace(/\+ −/g, '− ') : 'everything is 0') + '.' +
+        (2 * L > s.length ? ' But don\'t trust it. For a rule of this length you need at least ' + 2 * L + ' numbers, and there are only ' + s.length + '.' : '') + '</p>';
     const more = []; for (let k = s.length; k < s.length + 8; k++) more.push(nthTerm(c, s, k));
-    html += '<p>Next terms: ' + more.join(', ') + '.</p>';
-    if (/^\d+$/.test(nStr)) { const n = Number(BigInt(nStr) > 9007199254740991n ? 9007199254740991n : BigInt(nStr)); html += '<p>Term ' + n + ' (counting from 0) mod ' + P + ': ' + nthTerm(c, s, n) + '.</p>'; }
-    html += '<table style="font-size: 0.85em; border-collapse: collapse;"><tr><th style="text-align: left; padding-right: 1em;">term i</th><th style="text-align: left; padding-right: 1em;">discrepancy</th><th style="text-align: left;">length L</th></tr>' +
+    html += '<p>Then come ' + more.join(', ') + '.</p>';
+    if (/^\d+$/.test(nStr)) { const n = Number(BigInt(nStr) > 9007199254740991n ? 9007199254740991n : BigInt(nStr)); html += '<p>Number ' + n + ', counted from 0, is ' + nthTerm(c, s, n) + ' on a clock with ' + P + ' hours. All numbers here are on that clock.</p>'; }
+    html += '<table style="font-size: 0.85em; border-collapse: collapse;"><tr><th style="text-align: left; padding-right: 1em;">number</th><th style="text-align: left; padding-right: 1em;">misses by</th><th style="text-align: left;">length of the rule</th></tr>' +
         steps.map(st => '<tr><td>' + st.i + '</td><td>' + (st.d ? st.d : '0') + '</td><td>' + st.L + '</td></tr>').join('') + '</table>';
     out.innerHTML = html;
 }
 
 </script>
 <div id="demo">
-  <label>terms <input id="bms" size="50" value="1, 3, 11, 41, 153, 571, 2131, 7953"/></label><br/>
-  <label>n <input id="bmn" size="22" value="1000000000000000"/></label>
-  <button onClick="bmRun()">Find recurrence</button>
+  <label>numbers <input id="bms" size="50" value="1, 3, 11, 41, 153, 571, 2131, 7953"/></label><br/>
+  <label>jump to <input id="bmn" size="22" value="1000000000000000"/></label>
+  <button onClick="bmRun()">Find the rule</button>
   <div id="bmout"></div>
 </div>
 <script>
@@ -226,13 +208,13 @@ bmRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Guess the shortest rule. When it misses, blend in an old rule whose miss you know.</p>
-<details class="recall"><summary>A sequence follows a rule that uses the last three terms. How many terms do you need to find it?</summary>
+<p class="remember">Guess the shortest rule. When it misses, mix in an old one whose miss you know.</p>
+<details class="recall"><summary>A rule uses the last three numbers. How many numbers do you need to find it?</summary>
 <p>Six. Twice the length of the rule is always enough.</p></details>
-<details class="recall"><summary>Why keep an old rule that has failed?</summary>
-<p>You know by how much it missed. Scaled to the right size, that miss cancels the new one, and on all the earlier terms the old rule adds nothing, because it was right there.</p></details>
-<details class="recall"><summary>You enter $30$ terms, and a rule of length $15$ comes out. Do you believe it?</summary>
-<p>No. Random numbers give about that length too. A rule is convincing when it is much shorter than half the number of terms.</p></details>
+<details class="recall"><summary>Why do you keep an old rule that was wrong?</summary>
+<p>You know by how much it missed. In the right amount its miss cancels the new one, and in all earlier places it adds nothing, because it was right there.</p></details>
+<details class="recall"><summary>You put in $30$ numbers and get a rule of length $15$. Do you believe it?</summary>
+<p>No. Random numbers give about the same. A rule means something only if it is much shorter than half the row.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -240,13 +222,12 @@ bmRun();
 <li>Algebraic Coding Theory - Berlekamp (1968), the original decoding algorithm.</li>
 <li><a rel="external" href="https://doi.org/10.1109/TIT.1986.1057137">Solving Sparse Linear Equations over Finite Fields</a> - Wiedemann (1986), which uses it to solve large sparse linear systems.</li>
 <li class="related"><a href="../gauss-jordan/index.html">Gauss-Jordan Elimination</a> - the slower way to fit a recurrence of known length.</li>
-<li class="related"><a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a> - the division by each discrepancy modulo a prime.</li>
 <li class="related"><a href="../random-number-generators/index.html">Pseudorandom Number Generators</a> - the linear generators whose output it exposes.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 78" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="24.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(22.09,39.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="40.0" y="24.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(50.09,39.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="68.0" y="24.0" width="28.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(78.09,39.70) scale(0.013)" fill="black" d="M182-83l335 0l0 83l-443 0l0-83q92-96 160-170q68-74 94-104q49-60 66-96q17-37 17-76q0-61-36-96q-36-34-98-34q-45 0-93 16q-49 16-104 49l0-100q50-24 99-36q49-12 96-12q107 0 172 57q65 57 65 149q0 47-22 94q-21 46-70 103q-27 32-79 88q-52 56-159 168z"/><rect x="96.0" y="24.0" width="28.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(106.09,39.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="124.0" y="24.0" width="28.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(134.09,39.70) scale(0.013)" fill="red" d="M101-729l369 0l0 83l-279 0l0 179q21-8 42-11q21-4 43-4q113 0 180 67q66 67 66 181q0 115-70 182q-69 66-190 66q-58 0-106-8q-48-7-86-23l0-100q45 24 90 36q46 12 93 12q81 0 126-43q44-43 44-122q0-78-46-121q-45-44-127-44q-40 0-77 9q-38 9-72 27z"/><rect x="152.0" y="24.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(162.09,39.70) scale(0.013)" fill="black" d="M301-346q-66 0-102 37q-36 37-36 104q0 67 36 105q37 37 102 37q66 0 102-37q36-37 36-105q0-67-36-104q-37-37-102-37zm-86-41q-63-16-99-60q-35-44-35-106q0-87 59-138q59-51 161-51q102 0 161 51q59 51 59 138q0 62-35 106q-36 44-99 60q73 16 112 65q39 49 39 126q0 99-63 154q-63 56-174 56q-112 0-174-55q-63-56-63-154q0-78 39-127q39-49 112-65zm-36-157q0 59 31 89q32 31 91 31q59 0 91-31q31-30 31-89q0-60-31-91q-31-31-91-31q-59 0-91 31q-31 32-31 91z"/><rect x="180.0" y="24.0" width="28.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(186.17,39.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0zM981-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><path d="M82.0,24.0 C82.0,8.0 138.0,8.0 138.0,24.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><path d="M110.0,24.0 C110.0,16.0 138.0,16.0 138.0,24.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><path transform="translate(60.68,72.00) scale(0.012)" fill="blue" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122zM635-58q0-5 2-13t9-29t16-37t25-29t36-13q28 0 47 14t23 27t5 16q0 2 1 2l8-9q48-50 108-50q42 0 68 21t26 62t-29 122t-30 99q0 20 13 20q5 0 7-1q23-4 41-30t27-62q2-6 16-6q15 0 15 6q0 1-3 12q-6 22-17 44t-36 44t-53 21q-37 0-53-21t-17-44q0-15 28-93t29-118q0-46-34-46h-4q-67 0-113 78l-5 10l-26 104q-25 102-29 110q-10 21-34 21q-10 0-16-5t-9-9t-1-8q0-10 29-127t31-127q1-4 1-18q0-30-18-30q-30 0-49 78q-5 15-5 16q-2 5-15 5h-11q-4-5-4-7zM1507-382q0-14 15-22h701q17 9 17 22q0 12-16 21l-350 1h-349q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-701q-15-8-15-22zM2643-173q0-111 84-211t188-101q56 0 99 54q17-33 50-33q15 0 26 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h4q21 0 21 10q0 6-5 29t-22 60t-35 55q-15 14-36 23q-8 2-26 2q-37 0-63-17t-33-34l-6-16q-1-1-5 1q-2 2-4 4q-65 62-132 62q-61 0-107-44t-46-140zm350-188q0-6-6-24t-25-39t-51-22q-38 0-73 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 19 69t48 19q41 0 82-36t49-56q2-4 29-118t29-122zM3241-58q1-5 3-13t9-29t16-37t25-29t36-13q28 0 47 14t23 27t5 16q0 2 0 2l9-9q47-50 108-50q42 0 68 21t26 62t-29 122t-30 99q0 20 13 20q5 0 7-1q23-4 41-30t27-62q1-6 15-6q16 0 16 6q0 1-3 12q-6 22-17 44t-36 44t-54 21q-36 0-52-21t-17-44q0-15 28-93t29-118q0-46-34-46h-4q-67 0-113 78l-5 10l-26 104q-26 102-30 110q-10 21-33 21q-10 0-16-5t-9-9t-1-8q0-10 29-127t31-127q1-4 1-18q0-30-19-30q-29 0-49 78q-4 15-4 16q-2 5-15 5h-11q-5-5-5-7zM3757-19t0-10t11-16h452q11 6 11 16t-11 15h-452q-11-5-11-15zM4462-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q37-2 68-12t43-19t22-17q2-2 9-2q7 0 14 5v232l0 234q6 5 10 7t18 3t49 1h20v36h-9q-16-2-123-2q-106 0-123 2h-9v-36h20q17 0 30 0t19-1t13-2t6-1t5-4t4-3v-403zM5047-261t0-14t15-22h329v-165l1-165q11-14 21-14q14 0 22 16v328h328q16 9 16 22t-16 22h-328v328q-9 15-20 15h-2h-2q-13 0-20-15v-328h-329q-15-8-15-22zM6122-173q0-111 83-211t188-101q57 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-40 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q6-22 11-23q2-1 11-1h4q21 0 21 10q0 6-5 29t-22 60t-36 55q-14 14-35 23q-9 2-26 2q-38 0-63-17t-33-34l-7-16q-1-1-4 1q-2 2-4 4q-65 62-132 62q-61 0-107-44t-46-140zm350-188q0-6-6-24t-25-39t-51-22q-38 0-74 35t-55 89q-31 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 83-36t48-56q2-4 30-118t29-122zM6720-58q1-5 2-13t10-29t15-37t26-29t36-13q28 0 46 14t24 27t4 16q0 2 1 2l9-9q47-50 108-50q42 0 67 21t27 62t-30 122t-29 99q0 20 13 20q5 0 7-1q22-4 40-30t28-62q1-6 15-6q16 0 16 6q0 1-3 12q-7 22-18 44t-35 44t-54 21q-37 0-53-21t-16-44q0-15 28-93t29-118q0-46-35-46h-4q-66 0-112 78l-6 10l-25 104q-26 102-30 110q-10 21-33 21q-10 0-17-5t-8-9t-2-8q0-10 30-127t31-127q1-4 1-18q0-30-19-30q-30 0-49 78q-5 15-5 16q-1 5-14 5h-11q-5-5-5-7zM7236-19t0-10t10-16h452q12 6 12 16t-12 15h-452q-10-5-10-15zM7860-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 26-28t27-29t22-26t22-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-26 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t14 36q0 19-12 32t-35 14z"/></svg><figcaption>From $1, 1, 2, 3, 5, 8, 13$ the shortest rule is $a_n = a_{n-1} + a_{n-2}$, of length $2$; later terms only confirm it.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(57.01,16.00) scale(0.012)" fill="gray" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM758 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1143 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM1900 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(97.05,16.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11zM870 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1248 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM2354 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2893 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(148.29,16.00) scale(0.012)" fill="gray" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM953 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1381 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1909 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2481 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3020 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(26.55,42.00) scale(0.012)" fill="gray" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM765-728l0 728l-88 0l0-728zM1124 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><rect x="52.0" y="24.0" width="44.0" height="26.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(69.35,42.40) scale(0.015)" fill="black" d="M294 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><rect x="96.0" y="24.0" width="44.0" height="26.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(111.89,42.40) scale(0.015)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM726-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(163.12,42.00) scale(0.016)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(20.31,72.00) scale(0.012)" fill="gray" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1356 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247z"/><rect x="52.0" y="54.0" width="44.0" height="26.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(64.72,72.40) scale(0.015)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM912 10q-62 0-110-25q-48-24-79-68q-31-44-40-102l92 0q11 48 46 81q34 32 91 32q56 0 96-33q40-33 62-95q22-62 22-150l-6 0q-20 30-47 52q-27 22-61 34q-33 12-71 12q-63 0-115-31q-52-31-83-86q-31-54-31-124q0-68 30-124q31-56 87-89q55-33 130-31q45 0 89 17q45 17 83 55q37 39 59 105q23 67 23 167q0 97-19 172q-18 75-53 126q-34 52-84 78q-49 27-111 27zm8-343q33 0 62-14q29-13 51-36q21-22 33-51q12-29 12-62q0-42-20-78q-20-36-55-59q-35-23-80-23q-44 0-79 22q-35 22-55 59q-21 36-21 81q0 45 20 81q20 37 54 58q34 22 78 22z"/><rect x="96.0" y="54.0" width="44.0" height="26.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(110.25,72.40) scale(0.015)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM945-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(163.12,72.00) scale(0.016)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><path transform="translate(9.96,102.00) scale(0.012)" fill="gray" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM953 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1150 0l215-314l0 67l-204-299l103 0l67 106q27 41 46 77q19 35 40 69l-46 0q21-34 38-69q18-36 44-77l70-106l100 0l-204 303l0-65l213 308l-102 0l-80-123q-26-40-45-74q-18-34-38-66l46 0q-20 32-37 66q-17 34-44 74l-81 123zM1949 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2507 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><rect x="52.0" y="84.0" width="44.0" height="26.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(66.25,102.40) scale(0.015)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM945-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="96.0" y="84.0" width="44.0" height="26.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(110.25,102.40) scale(0.015)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM945-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(162.95,102.00) scale(0.016)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>The old rule and the new one have both missed by $2$. Mixed together the misses cancel.</figcaption></figure>
 </aside>
 </article>
       </div>

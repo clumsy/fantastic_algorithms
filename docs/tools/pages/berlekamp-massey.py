@@ -2,117 +2,99 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>$1, 3, 11, 41, 153$. What comes next? Try four times the last number
-minus the one before it: $4 \cdot 11 - 3 = 41$ and $4 \cdot 41 - 11 = 153$.
-So the next should be $571$. You can spot such a rule by eye when it is
-short. The Berlekamp-Massey algorithm spots it when it isn't.</p>
-<p>It finds the
-shortest linear recurrence $s_i = c_1 s_{i-1} + \dots + c_L s_{i-L}$
-that generates a given sequence, in $O(N^2)$ time for $N$ terms.
-Berlekamp devised it in 1968 for decoding BCH and Reed-Solomon codes, and
-Massey recast it in 1969 as finding the shortest linear feedback shift
-register that outputs a sequence. In programming it has a second life:
-many counting problems (tilings, paths in a fixed graph, numbers of
-strings avoiding a pattern) have answers that obey some recurrence, so a
-slow program that computes the first few dozen terms, followed by
-Berlekamp-Massey and a fast way to jump ahead, gives the $10^{18}$-th
-term. I like it because it finds the rule behind a sequence without
-being told how long the rule is.</p>
+<p>In how many ways can you cover a board with dominoes, if it is three squares wide? For a board two squares long there are $3$ ways, for four squares $11$, for six $41$ and for eight $153$. What comes next?</p>
+<p>You could draw them all. But look at the numbers, $1, 3, 11, 41, 153$. Take the last one four times and take away the one before it. $4 \cdot 41 - 11 = 153$. It fits. So the next is $4 \cdot 153 - 41 = 571$, and you haven't drawn a single domino.</p>
+<p>A short rule like this can be seen with some luck. But what if it uses the last ten numbers? There is a method that finds it for certain. It doesn't even have to know how long the rule is.</p>
+<p>The same method repairs the data on a scratched disc. And it shows that some "random" numbers aren't random at all.</p>
+<p>I like it because it does what you would do too. It guesses, sees that it is wrong, and improves the guess.</p>
 
-<h3 id="discrepancies">Discrepancies</h3>
-<p>The algorithm reads the terms one at a time and keeps the shortest
-recurrence $C$, of length $L$, that produces all the terms so far. For
-the next term it computes the <em>discrepancy</em> $d$: the term minus
-what $C$ predicts. If $d = 0$, $C$ still works. Otherwise it repairs
-$C$ with the recurrence $B$ it had just before its length last changed.
-$B$ was off by some $b \ne 0$ at that point, so subtracting $d/b$ times
-$B$, shifted to line up with the current term, cancels this
-discrepancy and leaves all the earlier predictions as they were.</p>
-<p>Watch it find the rule from the beginning of this post. After $1, 3$ it
-believes in "three times the last". That gives $9$, but the term is $11$, a
-miss of $2$. Adding twice the term before the last repairs it:
-$3 \cdot 3 + 2 \cdot 1 = 11$. The next prediction is
-$3 \cdot 11 + 2 \cdot 3 = 39$, but the term is $41$, again a miss of $2$.
-The old rule had missed by $2$ as well, so blend it in once, moved along by
-one term: add the last term and take away three times the one before.
-$3$ and $2$ become $4$ and $-1$, and that is the rule.</p>
-<p>The repaired recurrence may need to be longer. Massey proved that if
-a recurrence of length $L$ fails on term $i$, every recurrence that
-produces the first $i + 1$ terms has length at least $i + 1 - L$. So the
-length becomes $\max(L, i + 1 - L)$, and the algorithm always meets the
-lower bound. A consequence: if a sequence obeys some recurrence of
-length $L$, any $2L$ consecutive terms determine it. Each term costs
-$O(L)$, so $N$ terms cost $O(N^2)$.</p>
-<img src="img/profile.svg" alt="the length L after each of 30 terms: for a sequence from an order-4 recurrence L climbs in steps to 4 by the 8th term and stays; for random terms it keeps climbing, about i/2" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>The plot shows the length after each term. A sequence from a
-recurrence of order $4$ settles at $4$ after $8$ terms; for random terms
-the length keeps growing at about half the number of terms seen. That
-length, the <em>linear complexity</em>, is the basis of one of NIST's
-statistical tests for random bit generators: a generator whose output
-has a short recurrence is predictable.</p>
+<h3 id="discrepancies">Guess, Miss, Repair</h3>
+<p>Read the numbers one by one. Keep the shortest rule that fits everything you have seen so far. When the next number comes, look if the rule would have said the same:</p>
+<table class="steps">
+<thead><tr><th>rule so far</th><th>says</th><th>comes</th><th>misses by</th></tr></thead>
+<tbody>
+<tr><td>everything is 0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>3 · last</td><td>9</td><td>11</td><td>2</td></tr>
+<tr><td>3 · last + 2 · before</td><td>39</td><td>41</td><td>2</td></tr>
+<tr><td>4 · last − before</td><td>153</td><td>153</td><td class="result">0</td></tr>
+<tr><td>4 · last − before</td><td>571</td><td>571</td><td class="result">0</td></tr>
+</tbody>
+</table>
+<p>How do you get from one rule to the next? At the $11$ the rule missed by $2$. The number before the last one is $1$. Add it twice, and you have the missing $2$. So the new rule is three times the last and twice the one before.</p>
+<p>At the $41$ it misses by $2$ again. Now comes the trick. <b>Take an old rule that has missed as well.</b> The rule "three times the last" was right at first and then missed by $2$ at the $11$. So $11 - 3 \cdot 3$ is $2$. That is exactly what is missing now. Add the last number once, and take away the one before three times:</p>
+<p>$$3 + 1 = 4 \text{ times the last}, \qquad 2 - 3 = -1 \text{ times the one before}$$</p>
+<p>And why doesn't that spoil the earlier numbers? Because the old rule was right there. It adds nothing in those places. So the repair works only where it is needed.</p>
 
-<h3 id="the-nth-term">The n-th Term</h3>
-<p>With the recurrence in hand, the $n$-th term follows from
-$x^n \bmod \chi(x)$, where $\chi(x) = x^L - c_1 x^{L-1} - \dots - c_L$ is
-the characteristic polynomial. Shifting the sequence by one is
-multiplication by $x$, and $\chi(x)$ is zero on it, so if
-$x^n \equiv \sum_j a_j x^j \pmod{\chi}$ then $s_n = \sum_j a_j s_j$.
-<a href="../binary-exponentiation/index.html">Binary Exponentiation</a>
-on polynomials gives $x^n \bmod \chi$ in $O(L^2 \log n)$, faster than
-raising the $L \times L$ companion matrix to the $n$-th power in
-$O(L^3 \log n)$.</p>
-<p>The demo works modulo the prime $998{,}244{,}353$, as contest problems
-usually ask, so every discrepancy can be divided by. Over the rationals
-the same algorithm works but the fractions grow. It found the shortest
-recurrence for $600$ random sequences of order up to $6$: it reproduced
-every term, and Gaussian elimination confirmed that no shorter
-recurrence fits. Its $n$-th terms matched direct iteration.</p>
+<h3 id="how-many-terms">How Many Numbers Do You Need?</h3>
+<p>If the rule uses the last two numbers, four are enough to find it. For a rule with ten you need twenty. <b>Twice the length is always enough,</b> and with fewer you can't be sure.</p>
+<p>But every row of numbers has <em>some</em> rule. How do you know if it means anything? Look at how long it gets:</p>
+<img src="img/profile.svg" alt="how long the rule is after each of thirty numbers; the blue line climbs to 4 and stays there, the red line for random numbers keeps climbing to about 15"/>
+<p>The blue row really has a rule, with four numbers. After eight numbers it has been found, and it never changes again. The red row is random. There the rule gets longer and longer, and it is always about half as long as the row.</p>
+<p>So a rule is worth something if it is much shorter than half. This is how random numbers are tested. If a short rule comes out, somebody can predict them.</p>
+
+<h3 id="the-nth-term">Jumping Ahead</h3>
+<p>What is the number for a board with two thousand million million squares? With the rule you could go on step by step, but that would take years.</p>
+<p>Jump instead. From the rule for one step you can work out a rule for two steps, from that one for four, and then for eight. After fifty doublings you are there. It is the same trick as in <a href="../binary-exponentiation/index.html">fast powers</a>. Since the numbers get enormous, one usually calculates on a <a href="../modular-inverse/index.html">clock</a> with a large prime number of hours.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>It helps whenever each number is a mixture of the ones before it:</p>
+<ul>
+<li><b>Counting problems.</b> Write a slow program for the first thirty cases. Find the rule. Then jump to the case that you really want.</li>
+<li><b>Scratched discs and QR codes.</b> The places of the errors are hidden in such a rule. See <a href="../reed-solomon/index.html">Reed-Solomon codes</a>.</li>
+<li><b>Testing random numbers.</b> A short rule means that they are easy to predict.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>A rule isn't a proof.</b> It fits the numbers you have put in. Calculate a few more with the slow program and compare.</p>
+<p><b>Too few numbers.</b> If you put in ten and get a rule of length five, it says nothing. Any ten numbers do that.</p>
+<p><b>Not every row has one.</b> The primes have none, and neither have the factorials $1, 2, 6, 24$. There the rule gets longer and longer.</p>
+<p><b>You have to divide.</b> To repair a miss of $3$ with an old one of $2$, you take the old rule one and a half times. With whole numbers that gives fractions, and they become long. On a clock with a prime number of hours dividing always works.</p>
+<p>Elwyn Berlekamp found it in 1968 for repairing messages, and James Massey saw a year later that it finds the shortest rule. In books such a rule is a linear recurrence, and the miss is the discrepancy.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>berlekamp_massey(s) {
-  C <- 1; B <- 1; L <- 0; m <- 1; b <- 1
-  for i = 0 .. N - 1 {
-    d <- s[i] + sum_j C[j] * s[i - j]   # C[0] = 1
-    if d = 0 { m <- m + 1; continue }
-    T <- C
-    C <- C - (d / b) * x^m * B
-    if 2 * L <= i {
-      L <- i + 1 - L; B <- T; b <- d; m <- 1
-    } else m <- m + 1
+<pre><code>find_rule(s) {
+  rule <- everything is 0,  length <- 0
+  old <- "the number itself", missed by 1
+  for each number s[i] {
+    d <- s[i] - what rule says
+    if d = 0: go on
+    before <- rule
+    rule <- rule + (d / old miss) times old,
+              moved along to this place
+    if length &lt;= i / 2 {       # it must get longer
+      old <- before, its miss <- d
+      length <- i + 1 - length
+    }
   }
-  return c_j = -C[j], j = 1 .. L
+  return rule
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter the first terms of a sequence. The demo finds the
-shortest recurrence modulo $998{,}244{,}353$, shows the discrepancy and
-length after each term, extends the sequence and computes the $n$-th
-term. The default is the number of domino tilings of a $3 \times 2k$
-board.</p>
+<p>These are the numbers of the domino boards. The page finds the rule, goes on with the row, and jumps far ahead. The table shows where the rule missed. Leave out the last four numbers. Is the rule still the same? Then type your telephone number.</p>
 '''
 demo_js = ESC + r'''
 
 function bmRun() {
     const out = document.getElementById('bmout'), terms = document.getElementById('bms').value.split(/[\s,]+/).filter(x => x !== '');
-    if (!terms.length || terms.some(x => !/^-?\d+$/.test(x))) { out.textContent = 'Enter integers separated by commas or spaces.'; return; }
+    if (!terms.length || terms.some(x => !/^-?\d+$/.test(x))) { out.textContent = 'Write whole numbers with commas or spaces between them.'; return; }
     const s = terms.map(x => Number(BigInt(x) % BigInt(P))), steps = [], c = berlekampMassey(s, steps), L = c.length;
     const nStr = document.getElementById('bmn').value.trim();
-    let html = '<p>Shortest recurrence, length ' + L + ': ' + (L ? 's<sub>i</sub> = ' + c.map((x, j) => { const v = x > P / 2 ? P - x : x; return (x > P / 2 ? '−' : '') + (v === 1 ? '' : v + ' ') + 's<sub>i−' + (j + 1) + '</sub>'; }).join(' + ').replace(/\+ −/g, '− ') : 'all zero') + ' (mod ' + P + ').' +
-        (2 * L > s.length ? ' Only ' + s.length + ' terms for a recurrence of length ' + L + ': give at least ' + 2 * L + ' to trust it.' : '') + '</p>';
+    let html = '<p>The shortest rule uses ' + (L === 1 ? 'the last number: ' : 'the last ' + L + ' numbers: ') + (L ? 's<sub>i</sub> = ' + c.map((x, j) => { const v = x > P / 2 ? P - x : x; return (x > P / 2 ? '−' : '') + (v === 1 ? '' : v + ' ') + 's<sub>i−' + (j + 1) + '</sub>'; }).join(' + ').replace(/\+ −/g, '− ') : 'everything is 0') + '.' +
+        (2 * L > s.length ? ' But don\'t trust it. For a rule of this length you need at least ' + 2 * L + ' numbers, and there are only ' + s.length + '.' : '') + '</p>';
     const more = []; for (let k = s.length; k < s.length + 8; k++) more.push(nthTerm(c, s, k));
-    html += '<p>Next terms: ' + more.join(', ') + '.</p>';
-    if (/^\d+$/.test(nStr)) { const n = Number(BigInt(nStr) > 9007199254740991n ? 9007199254740991n : BigInt(nStr)); html += '<p>Term ' + n + ' (counting from 0) mod ' + P + ': ' + nthTerm(c, s, n) + '.</p>'; }
-    html += '<table style="font-size: 0.85em; border-collapse: collapse;"><tr><th style="text-align: left; padding-right: 1em;">term i</th><th style="text-align: left; padding-right: 1em;">discrepancy</th><th style="text-align: left;">length L</th></tr>' +
+    html += '<p>Then come ' + more.join(', ') + '.</p>';
+    if (/^\d+$/.test(nStr)) { const n = Number(BigInt(nStr) > 9007199254740991n ? 9007199254740991n : BigInt(nStr)); html += '<p>Number ' + n + ', counted from 0, is ' + nthTerm(c, s, n) + ' on a clock with ' + P + ' hours. All numbers here are on that clock.</p>'; }
+    html += '<table style="font-size: 0.85em; border-collapse: collapse;"><tr><th style="text-align: left; padding-right: 1em;">number</th><th style="text-align: left; padding-right: 1em;">misses by</th><th style="text-align: left;">length of the rule</th></tr>' +
         steps.map(st => '<tr><td>' + st.i + '</td><td>' + (st.d ? st.d : '0') + '</td><td>' + st.L + '</td></tr>').join('') + '</table>';
     out.innerHTML = html;
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>terms <input id="bms" size="50" value="1, 3, 11, 41, 153, 571, 2131, 7953"/></label><br/>
-  <label>n <input id="bmn" size="22" value="1000000000000000"/></label>
-  <button onClick="bmRun()">Find recurrence</button>
+  <label>numbers <input id="bms" size="50" value="1, 3, 11, 41, 153, 571, 2131, 7953"/></label><br/>
+  <label>jump to <input id="bmn" size="22" value="1000000000000000"/></label>
+  <button onClick="bmRun()">Find the rule</button>
   <div id="bmout"></div>
 </div>'''
 further = [

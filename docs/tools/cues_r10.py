@@ -51,28 +51,6 @@ def pd_grid():
     return pic(*out, h=y0 + 5 * c + 6)
 
 
-# ---------------------------------------------------------------- Wilson
-def wilson_walk():
-    s = 24; x0, y0 = 30, 10; n = 6
-    out = []
-    for i in range(4):
-        for j in range(n):
-            out.append(C(x0 + j * s * 1.4, y0 + i * s, 2.4, fill="#999999", stroke="#999999"))
-    X = lambda j, i: (x0 + j * s * 1.4, y0 + i * s)
-    tree = [(0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (5, 3)]
-    for a, b in zip(tree, tree[1:]):
-        out.append(L(*X(*a), *X(*b), color="black", w=2.4))
-    walk = [(1, 0), (2, 0), (2, 1), (1, 1), (1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]
-    for a, b in zip(walk, walk[1:]):
-        out.append(L(*X(*a), *X(*b), color="#bbbbbb", w=1.2, dash=True))
-    erased = [(1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3)]
-    for a, b in zip(erased, erased[1:]):
-        out.append(L(*X(*a), *X(*b), color=B, w=2.4))
-    out.append(C(*X(1, 0), 4.5, fill=B, stroke=B))
-    out.append(lab(x0 + 2.8 * s * 1.4, y0 + 3 * s + 20, "tree", None)); out.append(lab(X(2, 1)[0] - 6, X(2, 1)[1] + 4, "loop", Gy, anchor="end"))
-    return pic(*out, h=y0 + 3 * s + 26)
-
-
 # ---------------------------------------------------------------- low discrepancy
 def ld_error():
     ns = [2 ** k for k in range(4, 15)]
@@ -358,7 +336,20 @@ def mh_islands():
     return pic(*out, h=118)
 
 
+# ---------------------------------------------------------------- Wilson's Algorithm
+def wi_forget():
+    # a walk with a detour, and what is left of it
+    p = {"a": (24, 34), "b": (76, 34), "c": (76, 86), "d": (128, 86), "e": (128, 34), "f": (190, 34)}
+    way = lambda t, col, w, dash: P([p[k] for k in t], color=col, w=w, dash=dash)
+    out = [way("bcdeb", "#999999", 1.6, True), way("abef", B, 3, False)]
+    out += [C(*p[k], 5, fill=B if k in "abef" else "white", stroke=B if k in "abef" else Gy) for k in p]
+    return pic(*out, lab(102, 65, "forgotten", Gy), lab(24, 20, "start", B), lab(190, 20, "maze", B), h=98)
+
+
 CUES = {
+"wilson": [
+    ("intuition", wi_forget(), "The walk went round in a circle and then on. Only the straight way is left, and its doors are opened."),
+],
 "metropolis-hastings": [
     ("intuition", mh_islands(), "Towards the smaller island she goes only sometimes, as the red arrows say. The other way round she always goes."),
 ],
@@ -383,9 +374,6 @@ CUES = {
 "poisson-disk": [
     ("growing-from-active-points", pd_annulus(), "Candidates around the active point land in the ring from $r$ to $2r$; one too close to an existing point (red) is rejected."),
     ("growing-from-active-points", pd_grid(), "Cells $r/\\sqrt2$ wide hold one point at most; a candidate (red) checks only the $5 \\times 5$ cells around it (blue).", "Checking a candidate against every point"),
-],
-"wilson": [
-    ("intuition", wilson_walk(), "A random walk from the blue vertex goes round a loop before reaching the tree; erasing the loop leaves the blue path, added to the tree."),
 ],
 "low-discrepancy": [
     ("discrepancy-and-error", ld_error(), "Error against $n$, on log scales: random points fall like $1/\\sqrt n$, low-discrepancy points like $(\\log n)^2/n$."),

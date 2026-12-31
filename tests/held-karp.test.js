@@ -14,4 +14,9 @@ module.exports = (C, { R }) => {
             ok(c === best, 'tour length');
         }
     }
+    {
+    // the post's four parcels: home, A, B, C, D
+    const M = [[0, 3, 8, 4, 4], [3, 0, 5, 4, 7], [8, 5, 0, 7, 12], [4, 4, 7, 0, 6], [4, 7, 12, 6, 0]], best = C.heldKarp(M);
+    ok(best.length === 25 && ['0,1,2,3,4,0', '0,4,3,2,1,0'].includes([...best.tour].join()), 'four parcels ' + best.tour);
+    }
 };

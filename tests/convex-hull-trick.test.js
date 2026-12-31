@@ -25,5 +25,10 @@ module.exports = (C, { R }) => {
     }
     const h = Array.from({ length: 3000 }, (_, i) => i * 7 + (i % 5)), t0 = Date.now(), a = C.frogQuadratic(h, 1000), t1 = Date.now(), b = C.frogHull(h, 1000), t2 = Date.now();
     ok(a === b, 'large');
+    {
+    // the post's three firms and the frog on 1 2 4 5
+    const taxi = new C.LineHull(); [[2, 0], [1, 4], [0, 6]].forEach(l => taxi.add(...l)); ok(taxi.m.join() === '2,0' && [1, 2, 3, 4, 5].map(x => taxi.query(x)).join() === '2,4,6,6,6', 'three firms ' + taxi.m);
+    ok(C.frogQuadratic([1, 2, 4, 5], 4) === 18 && C.frogQuadratic([1, 2, 4], 4) === 13 && C.frogQuadratic([1, 2], 4) === 5, 'the frog');
+    }
     return 'envelopes and the frog DP match brute force; 3000 stones: quadratic ' + (t1 - t0) + ' ms, hull ' + (t2 - t1) + ' ms';
 };

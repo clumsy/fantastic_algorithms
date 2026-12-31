@@ -53,5 +53,11 @@ module.exports = (C, { R }) => {
     ok(C.chromaticNumber(10, pet) === 3, 'Petersen');
     const cyc = Array.from({ length: 19 }, (_, i) => [i, (i + 1) % 19]);
     const t0 = Date.now(); ok(C.chromaticNumber(19, cyc) === 3, 'odd cycle'); const ms = Date.now() - t0;
+    {
+    // the post's class, the numbers up to 100, the four coats and three dice
+    const kids = [[], [], []]; let id = 0; for (const [n, ...g] of [[7, 0], [5, 1], [5, 2], [6, 0, 1], [3, 0, 2], [2, 1, 2], [2, 0, 1, 2]]) for (let i = 0; i < n; i++, id++) g.forEach(h => kids[h].push(id));
+    ok(kids.map(k => k.length).join() === '18,15,12' && Number(C.unionSize(kids)) === 30, 'the class');
+    ok(Number(C.coprimeUpTo(100, 30)) === 26 && Number(C.coprimeUpTo(30, 6)) === 10 && Number(C.derangements(4)) === 9 && Number(C.boundedCompositions(7, 3, 5)) === 27, 'the counts');
+    }
     return 'union sizes and the alternating Bonferroni bounds matched 1,000 random families; derangements matched brute force to n = 8 and round(n!/e) to 18; surjections matched all k^n functions; coprime counts matched gcd on 1,500 cases; ' + 'coprime pairs up to 10^6 are a share ' + share.toFixed(7) + ' against 6/pi^2 = ' + (6 / Math.PI ** 2).toFixed(7) + '; chromatic numbers matched brute force on ' + graphs + ' graphs, Petersen is 3, and a 19-cycle took ' + ms + ' ms';
 };

@@ -1,9 +1,8 @@
-"""The Legendre polynomial P_5 with its roots, the Gauss points, and their weights as stems;
-then the error of Gauss, Simpson and the trapezoid rule on e^x over [0, 1] against the
-number of evaluations."""
+"""The places for one to five measurements, with dots as large as they count; then how many digits
+are right for e^x over [0, 1] with straight lines, Simpson and Gauss."""
 import math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
 
 def legendre(n, x):
@@ -28,30 +27,18 @@ def nodes(n):
     return x, w
 
 
-# panel 1: P_5 and the weights
-n = 5
-X, W = nodes(n)
-s = SVG(480, 262)
-L, R, Y0, SY, WY = 40, 440, 90, 60, 182          # x in [-1, 1] -> [L, R]; y -> Y0 - SY * y
-px = lambda x: L + (x + 1) / 2 * (R - L)
-s.line(L, Y0, R, Y0, color="gray", arrow=False)
-for t in (-1, 0, 1):
-    s.line(px(t), Y0 - 3, px(t), Y0 + 3, color="gray", arrow=False)
-    if t:
-        s.text(px(t), Y0 + SY + 14, t, size=11, color="gray")
-pts = [(-1 + 2 * k / 400) for k in range(401)]
-d = "M" + " L".join(f"{px(t):.1f},{Y0 - SY * legendre(n, t)[0] if abs(t) < 1 else Y0 - SY * (1 if t > 0 else -1):.1f}" for t in pts)
-s.path(d, color="black", arrow=False, sw=1.2)
-s.text(R - 6, Y0 - SY - 6, "P\u2085(x)", size=12, anchor="end", italic=True)
-for x, w in zip(X, W):
-    s.line(px(x), Y0, px(x), WY, color="#999999", dash=True, arrow=False)
-    s.line(px(x), WY, px(x), WY + 50 * w, color="blue", arrow=False, sw=3)
-    s.circle(px(x), Y0, 4, stroke="red", fill="red")
-    s.text(px(x), WY + 50 * w + 13, f"{w:.3f}", size=10, color="blue")
-s.text(14, 254, "the 5 Gauss points are the roots of P\u2085 (red); the stems are their weights (blue), which add up to 2", anchor="start", size=11, color="gray")
-s.save("img/nodes.svg")
+# places: one to five measurements, the area of a dot is how much it counts
+s = SVG(560, 262)
+for n in range(1, 6):
+    y = 26 + (n - 1) * 47; X, W = nodes(n)
+    s.line(70, y, 520, y, color="#999999", arrow=False)
+    s.text(40, y + 7, Plain(str(n)), size=20, color="gray")
+    for x, w in zip(X, W): s.circle(295 + 225 * x, y, 13 * math.sqrt(w), stroke="blue", fill="#dde6ff", sw=1.8)
+assert abs(nodes(2)[0][1] - 1 / math.sqrt(3)) < 1e-12
+for x, t in ((70, "\u22121"), (295, "0"), (520, "1")): s.text(x, 254, Plain(t), size=18, color="gray")
+s.save("img/places.svg")
 
-# panel 2: error against evaluations, log scale
+# errors: how many digits are right after so many measurements of e^x
 f, want = math.exp, math.e - 1
 
 
@@ -74,26 +61,22 @@ FLOOR = 1e-16
 err = lambda v: max(abs(v - want), FLOOR)
 series = [("Gauss", "blue", [(m, err(gauss(m))) for m in range(1, 13)]),
           ("Simpson", "red", [(m, err(simp(m))) for m in range(3, 26, 2)]),
-          ("trapezoid", "black", [(m, err(trap(m))) for m in range(2, 26)])]
-s = SVG(480, 304)
-L, R, T, B = 60, 450, 20, 250
+          ("straight lines", "black", [(m, err(trap(m))) for m in range(2, 26)])]
+s = SVG(560, 330)
+L, R, T, B = 118, 540, 18, 262
 gx = lambda m: L + (m - 1) / 24 * (R - L)
-gy = lambda e: T + (math.log10(e) - 0) / (-16) * (B - T)
+gy = lambda e: T + math.log10(e) / -16 * (B - T)
 s.line(L, B, R, B, color="gray", arrow=False)
 s.line(L, T, L, B, color="gray", arrow=False)
-for p in range(0, -17, -4):
-    s.line(L - 3, gy(10 ** p), L, gy(10 ** p), color="gray", arrow=False)
-    s.text(L - 6, gy(10 ** p) + 4, f"1e{p}" if p else "1", size=10, color="gray", anchor="end")
+for p in range(0, 17, 4):
+    s.line(L - 4, gy(10 ** -p), L, gy(10 ** -p), color="gray", arrow=False)
+    s.text(L - 10, gy(10 ** -p) + 6, Plain(f"{p} digits" if p else "wrong"), size=17, color="gray", anchor="end")
 for m in (1, 5, 10, 15, 20, 25):
-    s.text(gx(m), B + 14, m, size=10, color="gray")
-s.text((L + R) / 2, B + 30, "evaluations of e\u02e3 on [0, 1]", size=11, color="gray")
-s.text(16, (T + B) / 2, "error", size=11, color="gray")
-for i, (name, c, pts) in enumerate(series):
-    s.path("M" + " L".join(f"{gx(m):.1f},{gy(e):.1f}" for m, e in pts), color=c, arrow=False, sw=1.5)
+    s.text(gx(m), B + 22, Plain(str(m)), size=17, color="gray")
+s.text((L + R) / 2, B + 50, Plain("measurements"), size=18, color="gray")
+for (name, c, pts), (x, y) in zip(series, ((250, 205), (400, 156), (430, 52))):
+    s.path("M" + " L".join(f"{gx(m):.1f},{gy(e):.1f}" for m, e in pts), color=c, arrow=False, sw=2)
     for m, e in pts:
-        s.circle(gx(m), gy(e), 2.5, stroke=c, fill=c)
-    s.line(L + 110 * i, 288, L + 110 * i + 20, 288, color=c, arrow=False, sw=1.5)
-    s.text(L + 110 * i + 26, 292, name, size=12, color=c, anchor="start")
+        s.circle(gx(m), gy(e), 3.2, stroke=c, fill=c)
+    s.text(x, y, Plain(name), size=18, color=c)
 s.save("img/errors.svg")
-print("gauss 5:", err(gauss(5)), "simpson 5:", err(simp(5)), "trap 5:", err(trap(5)))
-print("gauss reaches", min(m for m, e in series[0][2] if e <= 1e-15))

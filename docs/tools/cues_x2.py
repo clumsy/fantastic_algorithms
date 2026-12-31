@@ -2,7 +2,7 @@
 import math, random
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -18,20 +18,6 @@ def chain(words, y=20, w=None, cols=None):
         out.append(R(x, y, wdt, 22, fill=FILL.get(c, "white"), stroke=c, sw=1.2, rx=4)); out.append(T(x + wdt / 2, y + 15, wd, size=12, color=c, mono=True))
         x += wdt + 6
     return out
-
-
-# ---------------------------------------------------------------- predictive text
-def pt_trie():
-    p = {"": (110, 14), "t": (110, 46), "th": (110, 78), "the": (60, 110), "tha": (160, 110)}
-    out = []
-    for k in ("t", "th", "the", "tha"):
-        out.append(edge(*p[k[:-1]], *p[k], r=10, color="#999999", label=k[-1], lcol=Gy))
-    best = {"t": "the", "th": "the", "the": "the", "tha": "that"}
-    for k, (x, y) in p.items():
-        out.append(node(x, y, "", r=10, stroke=B if k else "black"))
-        if k:
-            out.append(lab(x + 14, y + 4, best[k], B, anchor="start", mono=True))
-    return pic(*out, h=126)
 
 
 # ---------------------------------------------------------------- min mean cycle
@@ -66,20 +52,6 @@ def ru_sweep():
     return pic(*out, h=oy + 4)
 
 
-# ---------------------------------------------------------------- largest rectangle (stack)
-def lr_stack():
-    h = [2, 1, 5, 6, 2, 3]
-    bw = 26; x0 = 30; base = 96; out = []
-    for i, v in enumerate(h):
-        best = i in (2, 3)
-        out.append(R(x0 + i * bw, base - v * 13, bw - 3, v * 13, fill=LR if best else "#dddddd", stroke=Rd if best else "#999999", sw=1))
-        out.append(lab(x0 + i * bw + 11, base + 14, str(v)))
-    out.append(R(x0 + 2 * bw, base - 5 * 13, 2 * bw - 3, 5 * 13, fill="none", stroke=B, sw=2))
-    out.append(lab(x0 + 4 * bw + 6, 30, "5 × 2 = 10", B, anchor="start"))
-    out.append(arrow(x0 + 4.5 * bw, 50, x0 + 4.5 * bw, base - 2 * 13 - 4, Gy)); out.append(lab(x0 + 4.5 * bw + 4, 46, "pops", Gy, anchor="start"))
-    return pic(*out, h=base + 18)
-
-
 # ---------------------------------------------------------------- counting inversions
 def ci_jump():
     # the halves 2 5 8 and 1 6 7: the 1 goes first
@@ -89,16 +61,6 @@ def ci_jump():
     out.append(lab(20 + 1.5 * w, 86, "front half")); out.append(lab(126 + 1.5 * w, 86, "back half"))
     out.append(lab(110, 108, "+3 wrong pairs", Rd))
     return pic(*out, h=114)
-
-
-# ---------------------------------------------------------------- Gaussian quadrature
-def gq_count():
-    out = [lab(110, 14, "n points")]
-    out.append(boxes(30, 22, ["x₁", "x₂", "x₃"], w=26, h=22, mono=False, hi={0: Rd, 1: Rd, 2: Rd}))
-    out.append(boxes(130, 22, ["w₁", "w₂", "w₃"], w=26, h=22, mono=False, hi={0: B, 1: B, 2: B}))
-    out.append(lab(69, 64, "move", Rd)); out.append(lab(169, 64, "weigh", B))
-    out.append(lab(110, 90, "degree ≤ 5", Gy))
-    return pic(*out, h=96)
 
 
 # ---------------------------------------------------------------- Poisson disk
@@ -220,9 +182,18 @@ def mt_weights():
     return pic(*out, h=112)
 
 
+# ---------------------------------------------------------------- Largest Rectangle in a Histogram
+def lr_wait():
+    # 3, 5 and 6 wait; the 1 comes, and the banner of the 5 ends on both sides at a lower house
+    H, w, f = [3, 5, 6, 1], 34, 13; X = lambda i: 42 + i * w; out = []
+    for i, v in enumerate(H): out += [R(X(i), 88 - v * f, w, v * f, fill="#eeeeee" if v != 1 else "#ffe2d9", stroke="#999999" if v != 1 else O), lab(X(i) + w / 2, 104, Plain(str(v)), O if v == 1 else Gy, size=14)]
+    out += [R(X(1) + 1.5, 88 - 5 * f + 1.5, 2 * w - 3, 5 * f - 3, fill=LB, stroke=B, sw=2), lab(X(2), 62, "5 × 2", B, size=15)]
+    return pic(*out, h=110)
+
+
 CUES = {
-"predictive-text": [
-    ("intuition", pt_trie(), "Each node of the trie remembers the most frequent word through it: after $t$ or $th$ the answer $the$ is waiting there, $tha$ gives $that$."),
+"largest-rectangle": [
+    ("intuition", lr_wait(), "The $1$ comes, and the $5$ is done. Its banner ends here on the right, and on the left at the $3$ that waits before it."),
 ],
 "min-mean-cycle": [
     ("intuition", mmc_ratio(), "For one vertex, the average cost per extra step from $D_k$ to $D_n$; its worst over $k$, here $3$, is what the formula takes."),
@@ -233,14 +204,8 @@ CUES = {
 "rectangle-union": [
     ("intuition", ru_sweep(), "At this position the sweep line is covered over length $5$; that length changes only at rectangle edges."),
 ],
-"largest-rectangle": [
-    ("intuition", lr_stack(), "Bars $2, 1, 5, 6, 2, 3$: the bar of height $2$ pops $6$ and $5$; the $5$'s rectangle spans two bars, $10$, the largest."),
-],
 "counting-inversions": [
     ("intuition", ci_jump(), "The $1$ jumps ahead of the three people still waiting in the front half. All three are larger."),
-],
-"gaussian-quadrature": [
-    ("intuition", gq_count(), "Three points and three weights are six numbers to choose: enough to integrate every polynomial up to degree $5$ exactly."),
 ],
 "poisson-disk": [
     ("intuition", pd_clumps(), "Forty random points clump and leave holes (red); forty with a minimum spacing spread evenly (blue)."),

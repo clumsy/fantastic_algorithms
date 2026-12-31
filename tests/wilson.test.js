@@ -40,5 +40,11 @@ module.exports = (C, { R }) => {
     ok(C.countSpanningTrees(G) === 100352, 'the 4 x 4 grid has 100352 spanning trees');
     const big = C.wilson(C.gridGraph(60, 40));
     ok(isTree(C.gridGraph(60, 40), big.parent, 0), 'grid tree');
+    {
+    // the post's nine rooms: a die that gives exactly its four walks, and the ways that are left
+    const A = C.gridGraph(3, 3), step = [[1, 2], [2, 3], [3, 2], [2, 5], [3, 6], [6, 9], [9, 6], [6, 5], [4, 7], [7, 8], [8, 5], [9, 8]], ways = [];
+    const nine = C.wilson(A, 4, () => { const [a, b] = step.shift(), o = A[a - 1]; return (o.indexOf(b - 1) + 0.5) / o.length; }, p => ways.push(p.map(v => v + 1).join('')));
+    ok(ways.join() === '125,365,4785,98' && nine.steps === 12 && isTree(A, nine.parent, 4) && C.countSpanningTrees(C.gridGraph(3, 2)) === 15, 'nine rooms ' + ways);
+    }
     return 'random graphs: every spanning tree appears equally often (worst chi-square z ' + worst.toFixed(2) + '); the 4 x 4 grid has 100352 trees; a 60 x 40 maze took ' + big.steps + ' walk steps';
 };

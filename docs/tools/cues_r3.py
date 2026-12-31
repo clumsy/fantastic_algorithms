@@ -2,7 +2,7 @@
 import math
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -145,18 +145,6 @@ def mh_shingles():
     return pic(*out, h=88)
 
 
-# ---------------------------------------------------------------- weighted reservoir
-def wr_keys():
-    xs = [i / 100 for i in range(0, 101)]
-    curves = [[(x, x ** (1 / wt)) for x in xs] for wt in (1, 2, 4)]
-    return plot(curves, 0, 1, y0=0, y1=1, h=100, colors=(Gy, B, Rd), labels=[(0.55, 0.42, "w=1", Gy), (0.32, 0.66, "w=2", B), (0.14, 0.9, "w=4", Rd)])
-
-
-def wr_why():
-    wts = [1, 2, 4]
-    return vbars([w / 7 for w in wts], hi={2: Rd, 1: B}, labels=[Tex(f"$w{{=}}{w}$") for w in (1, 2, 4)], h=100, show=False, top=0.6)
-
-
 # ---------------------------------------------------------------- patience sorting
 def patience_piles():
     deal = [5, 2, 8, 3, 9, 1, 6]
@@ -195,30 +183,6 @@ def ts_slope():
     return pic(out, h=100)
 
 
-# ---------------------------------------------------------------- Manacher
-def man_mirror():
-    s = "abacabad"
-    w = 24; x0 = rowx(8, w)
-    out = [boxes(x0, 30, list(s), w=w, fills={i: LB for i in range(7)}, hi={3: B, 1: G, 5: G}, sub=[str(i) for i in range(8)])]
-    out.append(brace(x0, x0 + 7 * w, 28, "centre 3", B, up=True))
-    out.append(arc(x0 + 1.5 * w, x0 + 5.5 * w, 56, h=26, color=G, up=False, arrow=True))
-    out.append(lab(x0 + 3.5 * w, 100, "d₁[5] = d₁[1]", G))
-    return pic(*out, h=106)
-
-
-def man_radii():
-    s = "abacaba"
-    d1 = []
-    for i in range(7):
-        k = 1
-        while i - k >= 0 and i + k < 7 and s[i - k] == s[i + k]:
-            k += 1
-        d1.append(k)
-    w = 26; x0 = rowx(7, w) + 10
-    return pic(lab(x0 - 6, 23, "s", anchor="end"), boxes(x0, 8, list(s), w=w),
-               lab(x0 - 6, 51, "d₁", anchor="end"), boxes(x0, 36, [str(v) for v in d1], w=w, hi={3: Rd, 1: B, 5: B}), h=64)
-
-
 # ---------------------------------------------------------------- quotient filter
 def qf_split():
     out = [lab(110, 14, "101 | 0110")]
@@ -252,7 +216,35 @@ def ss_bound():
     return vbars([5, 3, 3], hi={2: B}, labels=["a", "b", "d"], h=100, line=11 / 3, linecol=Rd)
 
 
+# ---------------------------------------------------------------- Manacher's Algorithm
+def man_copy():
+    # RACECAR: what is known on the left of the E is known on the right
+    out = []
+    for i, x in enumerate("RACECAR"):
+        c = B if i > 3 else Rd if i == 3 else "black"
+        out += [R(12 + i * 28, 40, 28, 30, fill=LB if i > 3 else "white", stroke="#999999"), lab(26 + i * 28, 61, x, c, size=17)]
+    for k, h in ((1, 14), (2, 26), (3, 38)): out.append(P([(110 + math.copysign(28 * k * abs(t) ** 0.6, t), 38 - h * (1 - t * t)) for t in [j / 12 for j in range(-12, 13)]], color="#999999", w=1.3, dash=True))
+    return pic(*out, lab(54, 90, Plain("read"), "black"), lab(166, 90, Plain("known"), B), h=98)
+
+
+# ---------------------------------------------------------------- Weighted Reservoir Sampling
+def wr_best():
+    # one ticket or four: the best of four lies further to the right
+    X = lambda v: 20 + 180 * v; out = []
+    for y, ts, name in ((34, [0.62], "one ticket"), (84, [0.71, 0.28, 0.55, 0.83], "four tickets")):
+        out.append(L(X(0), y, X(1), y, color="#999999"))
+        for t in ts: on = t == max(ts); out.append(C(X(t), y, 6 if on else 4, fill=B if on else "white", stroke=B if on else Gy))
+        out.append(lab(X(0), y - 14, name, Gy, anchor="start"))
+    return pic(*out, lab(X(0), 108, "0"), lab(X(1), 108, "1"), h=114)
+
+
 CUES = {
+"weighted-reservoir": [
+    ("intuition", wr_best(), "With four tickets there are four tries, and the best of them usually lies further to the right."),
+],
+"manacher": [
+    ("intuition", man_copy(), "Once you know that the E is the middle, you know the right half without looking at it."),
+],
 "wavelet-tree": [
     ("intuition", wt_levels(), "Values $3, 1, 6, 2, 7, 0, 5, 4$: one bit each, is it $\\ge 4$? Zeros go left in order, ones right."),
     ("ranges-map-to-ranges", wt_ranges(), "Positions $[2, 6)$ hold two zeros, and two zeros come before position $2$: so they sit at $[2, 4)$ of the left child.", "The tree works because"),
@@ -272,20 +264,12 @@ CUES = {
     ("intuition", mh_perm(), "One shuffle $\\pi$: the first member of $A = \\{a, b, c\\}$ is $b$, and of $B$ it is $e$; they agree with chance $J = 2/5$."),
     ("jaccard-similarity", mh_shingles(), "The shingles of $w = 3$ words: $the\\ cat\\ sat$, $cat\\ sat\\ on$, and so on.", "Turn each document into a set"),
 ],
-"weighted-reservoir": [
-    ("intuition", wr_keys(), "Key $u^{1/w}$ against $u$: the heavier the item, the closer its key is pushed towards $1$."),
-    ("why-it-works", wr_why(), "Weights $1, 2, 4$: the largest key belongs to each with chance $w_i / \\sum w = 1/7, 2/7, 4/7$.", "$u^{1/w}$ has"),
-],
 "patience-sorting": [
     ("intuition", patience_piles(), "Dealing $5, 2, 8, 3, 9, 1, 6$ makes $3$ piles, and $2, 3, 6$ is an increasing run of length $3$, one card per pile."),
 ],
 "ternary-search": [
     ("golden-section", ts_golden(), "Probes at $.382$ and $.618$: after cutting to $[.382, 1]$ the old $.618$ is the new left probe, so each step costs one evaluation."),
     ("on-arrays", ts_slope(), "$a[3] = 8 > a[4] = 7$: the slope is falling, so the peak is at $3$ or left of it.", "For an array that rises and then falls"),
-],
-"manacher": [
-    ("intuition", man_mirror(), "Inside the palindrome $abacaba$ centred at $3$, the answer at $5$ is copied from its mirror at $1$."),
-    ("radii", man_radii(), "$d_1$ for $abacaba$: the centre $3$ reaches $4$ characters each way, so its palindrome has length $2 \\cdot 4 - 1 = 7$.", "For each position"),
 ],
 "quotient-filter": [
     ("intuition", qf_split(), "Fingerprint $1010110$: the quotient $101 = 5$ picks the slot, and only the remainder $0110$ is stored there."),

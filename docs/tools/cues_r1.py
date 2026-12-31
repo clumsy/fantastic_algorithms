@@ -2,7 +2,7 @@
 import math, random
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def zarr(s):
@@ -88,45 +88,6 @@ def alias_cumulative():
     return pic(*out, h=72)
 
 
-# ---------------------------------------------------------------- majority vote
-def mv_intuition():
-    votes = "ABACAAB"; cand = None; cnt = 0; cs = []
-    for v in votes:
-        if cnt == 0:
-            cand, cnt = v, 1
-        elif v == cand:
-            cnt += 1
-        else:
-            cnt -= 1
-        cs.append((cand if cnt else "·", cnt))
-    w = 24; x0 = 50
-    col = {"A": B, "B": Rd, "C": G}
-    out = [boxes(x0, 8, list(votes), w=w, hi={i: col[v] for i, v in enumerate(votes)}),
-           boxes(x0, 40, [f"{c}{n}" if n else "0" for c, n in cs], w=w, size=12, hi={i: col[c] for i, (c, n) in enumerate(cs) if n})]
-    out.append(lab(x0 - 4, 24, "vote", anchor="end")); out.append(lab(x0 - 4, 56, "cand", anchor="end"))
-    out.append(lab(x0 + 7 * w, 84, "A wins", B, anchor="end"))
-    return pic(*out, h=88)
-
-
-def mv_guarantee():
-    seq = list("abcbaaebab")   # the post's example: k = 3, two counters
-    k = 3; cnt = {}
-    for x in seq:
-        if x in cnt:
-            cnt[x] += 1
-        elif len(cnt) < k - 1:
-            cnt[x] = 1
-        else:
-            for y in list(cnt):
-                cnt[y] -= 1
-                if cnt[y] == 0:
-                    del cnt[y]
-    vals, labs, hi = [], [], {}
-    for c in "abc":
-        vals += [seq.count(c), cnt.get(c, 0)]; labs += [c, ""]; hi[len(vals) - 1] = B
-    return vbars(vals, hi=hi, labels=labs, h=100, top=4)
-
-
 # ---------------------------------------------------------------- Morris counter
 def morris_intuition():
     w = 30; x0 = 66
@@ -203,28 +164,6 @@ def rv_ring():
     out.append(C(kx, ky, 4, fill=Rd, stroke=Rd)); out.append(lab(kx - 8, ky - 4, "k", Rd, anchor="end"))
     out.append(f'<path d="M{kx:.1f},{ky:.1f} A{r + 8},{r + 8} 0 0 1 {cx + (r + 8) * math.cos(math.radians(-68)):.1f},{cy + (r + 8) * math.sin(math.radians(-68)):.1f}" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#cue-ar-red)"/>')
     return pic(*out, h=106)
-
-
-# ---------------------------------------------------------------- bitap
-def bitap_states():
-    p, t = "abc", "ababc"; m = len(p)
-    mask = {ch: sum(1 << j for j in range(m) if p[j] == ch) for ch in set(t)}
-    D, cols = 0, []
-    for ch in t:
-        D = ((D << 1) | 1) & mask.get(ch, 0); cols.append(D)
-    w, h, x0, y0 = 28, 22, 62, 22
-    out = [lab(x0 - 30, 14, "text", anchor="middle")]
-    for i, ch in enumerate(t):
-        out.append(T(x0 + i * w + w / 2, 15, ch, size=13, mono=True))
-    for j in range(m):
-        out.append(T(x0 - 30, y0 + j * h + 15, p[:j + 1], size=12, color=Gy, mono=True))
-        for i in range(len(t)):
-            on = cols[i] >> j & 1
-            full = on and j == m - 1
-            out.append(R(x0 + i * w, y0 + j * h, w, h, fill=LR if full else LB if on else "white", stroke=Rd if full else B if on else "#cccccc", sw=1.6 if on else 0.6))
-            out.append(T(x0 + i * w + w / 2, y0 + j * h + 15, str(on), size=12, color=Rd if full else B if on else Gy, mono=True))
-    out.append(lab(x0 + 4.5 * w, y0 + 3 * h + 16, "match", Rd))
-    return pic(*out, h=y0 + 3 * h + 22)
 
 
 # ---------------------------------------------------------------- Sattolo
@@ -317,19 +256,6 @@ def tw_cancelled():
 
 
 # ---------------------------------------------------------------- count-min
-def cm_grid():
-    rows_ = [[3, 7, 0, 2, 5, 1], [5, 1, 4, 0, 2, 6], [0, 2, 9, 3, 1, 4]]
-    at = [1, 0, 2]
-    w, h, x0, y0 = 26, 22, 42, 8
-    out = []
-    for r, vals in enumerate(rows_):
-        out.append(lab(x0 - 6, y0 + r * h + 15, f"h{'₁₂₃'[r]}", anchor="end"))
-        hi = {at[r]: Rd if vals[at[r]] == 5 else B}
-        out.append(boxes(x0, y0 + r * h, [str(v) for v in vals], w=w, h=h, size=12, hi=hi))
-    out.append(lab(x0 + 3 * w, y0 + 3 * h + 18, "min(7,5,9) = 5", Rd))
-    return pic(*out, h=y0 + 3 * h + 24)
-
-
 def cm_conservative():
     w = 30; x0 = 84
     out = [lab(x0 - 8, 23, "before", anchor="end"), boxes(x0, 8, ["3", "5", "4"], w=w),
@@ -380,7 +306,44 @@ def res_die():
     return pic(*out, h=108)
 
 
+# ---------------------------------------------------------------- Bitap
+def bitap_floor():
+    # the floor for ana before and after reading an a: one steps to the end, a new one comes
+    out = []
+    for r, (t, on, col) in enumerate((("after n", (0, 1, 0), B), ("after a", (1, 0, 1), B))):
+        y = 14 + r * 58; out.append(lab(62, y + 22, t, Gy, anchor="end"))
+        for j, ch in enumerate("ana"): out += [R(74 + j * 44, y, 40, 34, fill=LB if on[j] else "white", stroke=B if on[j] else "#999999"), lab(94 + j * 44, y + 23, ch, B if on[j] else Gy, size=16)]
+    out += [arrow(142, 50, 174, 70, Rd), arrow(62, 58, 84, 70, Gy)]
+    return pic(*out, h=112)
+
+
+# ---------------------------------------------------------------- Count-Min Sketch
+def cm_three():
+    # what the three helpers say for lime: 3, 1 and 7
+    out = []
+    for k, (t, v, col) in enumerate((("first", 3, None), ("second", 1, B), ("third", 7, None))):
+        y = 14 + k * 32; out += [lab(62, y + 17, t, B if col else None, anchor="end"), R(72, y, v * 15, 24, fill=LB if col else "#eeeeee", stroke=col or "#999999"), lab(72 + v * 15 + 8, y + 18, str(v), col or Gy, anchor="start", size=15)]
+    return pic(*out, h=112)
+
+
+# ---------------------------------------------------------------- Majority Vote and Misra-Gries
+def mv_room():
+    # five for Ann and four others: each of the others leads one out, and one is left
+    out = []
+    for i in range(5):
+        x = 26 + i * 42; on = i == 4
+        out += [C(x, 28, 12, fill=LB, stroke=B, sw=2 if on else 1.2), lab(x, 33, "A", B, size=14)]
+        if not on: out += [L(x, 41, x, 60, color="#999999", w=1.6, dash=True), C(x, 73, 12, stroke=Gy), lab(x, 78, "BCBB"[i], Gy, size=14)]
+    return pic(*out, lab(194, 62, Plain("left over"), B), h=94)
+
+
 CUES = {
+"majority-vote": [
+    ("intuition", mv_room(), "Even if each of the four others leads one of Ann’s five voters out, one of hers is left over."),
+],
+"bitap": [
+    ("intuition", bitap_floor(), "You read an a. The one on the n steps onto the last letter, and somebody new comes in from the left."),
+],
 "reservoir-sampling": [
     ("intuition", res_die(), "The fifth person rolls. With $1$, $2$ or $3$ she takes that chair, with $4$ or $5$ she has to go."),
 ],
@@ -402,10 +365,6 @@ CUES = {
     ("intuition", alias_columns(), "$p = (.1, .2, .3, .4)$ scaled by $4$: every column of height $1$ holds at most two outcomes."),
     ("the-problem", alias_cumulative(), "Cumulative sums: $u = .47$ falls in $c$'s interval, found by binary search in $O(\\log n)$.", "The usual approach builds"),
 ],
-"majority-vote": [
-    ("intuition", mv_intuition(), "One candidate and a counter: each differing vote cancels one, and $A$ is what survives."),
-    ("guarantees", mv_guarantee(), "On $abcbaaebab$ with $k = 3$: gray the true counts, blue the counters; each falls short by at most the number of decrement steps, here $2 \\le n/k$.", "Each decrement step throws away"),
-],
 "morris-counter": [
     ("intuition", morris_intuition(), "Store only $C$; bump it with chance $2^{-C}$; the estimate is $2^C - 1$."),
     ("counting-the-exponent", morris_bits(), "A billion needs $30$ bits; its exponent $30 = 11110_2$ needs $5$.", "An exact counter that reaches"),
@@ -419,9 +378,6 @@ CUES = {
     ("intuition", rv_intuition(), "Scores $h(\\text{server}, k)$ for one key: $B$ wins with $93$; if $B$ leaves, $A$ takes over and no other key moves."),
     ("the-problem", rv_mod(), "Keys $0..11$ under $h \\bmod 4$ and then $h \\bmod 3$: the red ones move.", "The trouble starts when"),
     ("compared-with-consistent-hashing", rv_ring(), "Consistent hashing: key $k$ walks clockwise round the ring to server $A$.", "Consistent hashing places servers"),
-],
-"bitap": [
-    ("intuition", bitap_states(), "Pattern $abc$ over text $ababc$: bit $j$ of a column says the last $j + 1$ characters match $p_0..p_j$; one shift and one AND per column."),
 ],
 "sattolo": [
     ("intuition", sattolo_pair(), "Fisher-Yates may leave $1$ in place and split into cycles; Sattolo's $0 \\to 3 \\to 1 \\to 4 \\to 2 \\to 0$ is always one cycle."),
@@ -438,7 +394,7 @@ CUES = {
     ("the-problem", tw_cancelled(), "Most timers are cancelled before they fire, so adding and cancelling must be $O(1)$.", "A network server may have"),
 ],
 "count-min": [
-    ("intuition", cm_grid(), "Item $x$ reads one counter per row, $7, 5, 9$; collisions only add, so the minimum $5$ is closest to its count."),
-    ("conservative-update", cm_conservative(), "Adding $2$ to counters $3, 5, 4$: a plain update gives $5, 7, 6$; a conservative one raises them only to $\\min + 2 = 5$.", "A cheap improvement"),
+    ("intuition", cm_three(), "Three answers for lime. Nobody can have counted too little, so the smallest one is the best."),
+    ("conservative-update", cm_conservative(), "Two more are sold. Normally all three add $2$. If they talk first, the one with $5$ leaves it, and the others go up to $5$.", "The helpers can also talk to each other"),
 ],
 }

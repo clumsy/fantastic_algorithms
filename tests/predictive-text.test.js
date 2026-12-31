@@ -17,4 +17,9 @@ module.exports = (C, { R }) => {
             ok(t9.topK(p, 3).join() === w9.slice(0, 3).map(x => x[0]).join(), 't9 topK ' + p);
         }
     }
+    {
+    // the post's five words, and the two on the keys 4663
+    const five = new C.Completer([['to', 40], ['tree', 6], ['the', 50], ['this', 25], ['they', 30]]), keys = new C.Completer([['good', 2], ['home', 1]], C.t9key);
+    ok(['t', 'th', 'tr', 'thi', 'they'].map(p => five.complete(p)).join() === 'the,the,tree,this,they' && keys.topK('4663', 3).join() === 'good,home', 'five words');
+    }
 };

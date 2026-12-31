@@ -18,5 +18,10 @@ module.exports = (C, { R }) => {
     const m = C.galeShapley(P, A, st);
     ok(C.blockingPairs(m, P, A).length === 0, 'stable n=1000');
     const avgRank = m.reduce((s, a, p) => s + P[p].indexOf(a), 0) / n;
+    {
+    // the post's three doctors (Ann, Bob, Cleo) and hospitals (City, Lake, Hill), and the two plans for two of each
+    const st = { proposals: 0 }, plan = C.galeShapley([[1, 0, 2], [0, 1, 2], [0, 2, 1]], [[0, 2, 1], [1, 0, 2], [0, 1, 2]], st);
+    ok([...plan].join() === '0,1,2' && st.proposals === 6 && [...C.galeShapley([[0, 1], [1, 0]], [[1, 0], [0, 1]])].join() === '0,1' && [...C.galeShapley([[1, 0], [0, 1]], [[0, 1], [1, 0]])].join() === '1,0', 'three doctors ' + plan + ' ' + st.proposals);
+    }
     return 'n = 1000 random lists: ' + st.proposals + ' proposals (n ln n ≈ ' + Math.round(n * Math.log(n)) + '), proposers get their choice #' + (avgRank + 1).toFixed(1) + ' on average';
 };

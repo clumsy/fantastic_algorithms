@@ -1,100 +1,52 @@
-"""Treap figures as Graphviz files: key on top, priority below."""
-KEYS = [(5, 91), (2, 63), (8, 77), (1, 12), (4, 40), (7, 55), (9, 30), (3, 18), (6, 25)]
+"""tree: the seven numbers of the post with their lots. insert: the tree cut in two at 35, and joined again with 35 and its lot 80."""
+import sys
+sys.path.insert(0, "../tools")
+from svg import SVG, Plain
+
+LOT = {10: 12, 20: 63, 30: 18, 40: 40, 50: 91, 60: 55, 70: 77, 35: 80}
 
 
-class Node:
-    def __init__(self, k, p):
-        self.k, self.p, self.l, self.r = k, p, None, None
+def build(keys):
+    if not keys: return None
+    k = max(keys, key=LOT.get)
+    return k, build([x for x in keys if x < k]), build([x for x in keys if x > k])
 
 
-def split(t, key):
-    if not t:
-        return None, None
-    if t.k < key:
-        a, b = split(t.r, key); t.r = a; return t, b
-    a, b = split(t.l, key); t.l = b; return a, t
+def depths(t, d=0): return {} if not t else {t[0]: d, **depths(t[1], d + 1), **depths(t[2], d + 1)}
 
 
-def merge(a, b):
-    if not a: return b
-    if not b: return a
-    if a.p > b.p:
-        a.r = merge(a.r, b); return a
-    b.l = merge(a, b.l); return b
+def draw(s, t, X, Y, r, size, blue=()):
+    d = depths(t); left = set()                  # the lot stands on the side where no line comes in
+    def sides(t):
+        if t[1]: left.add(t[1][0])
+        for c in t[1:]:
+            if c: sides(c)
+    sides(t)
+    def lines(t):
+        for c in t[1:]:
+            if c: s.line(X(t[0]), Y(d[t[0]]), X(c[0]), Y(d[c[0]]), color="gray", arrow=False, sw=1.6); lines(c)
+    lines(t)
+    for k in d:
+        on = k in blue
+        s.circle(X(k), Y(d[k]), r, stroke="blue" if on else "black", fill="#dde6ff" if on else "white", sw=2.4 if on else 1.3)
+        s.text(X(k), Y(d[k]) + 0.36 * size, Plain(str(k)), size=size, color="blue" if on else "black")
+        s.text(X(k) + (-r - 4 if k in left else r + 4), Y(d[k]) - 1, Plain(str(LOT[k])), size=size - 3, color="gray", anchor="end" if k in left else "start")
 
 
-def insert(t, k, p):
-    a, b = split(t, k)
-    return merge(merge(a, Node(k, p)), b)
+keys = [10, 20, 30, 40, 50, 60, 70]
+t = build(keys)
+assert depths(t) == {50: 0, 20: 1, 70: 1, 10: 2, 40: 2, 60: 2, 30: 3}
+s = SVG(540, 268)
+draw(s, t, lambda k: 52 + 7 * (k - 10), lambda d: 34 + 66 * d, 20, 20)
+s.save("img/tree.svg")
 
-
-def dot(fname, roots, hl=(), blue=(), labels=None):
-    with open(fname, "w") as f:
-        f.write('digraph t {\n  node [shape=circle, fontname="Times", width=0.62, fixedsize=true];\n  edge [arrowhead=none];\n')
-        for ri, (title, root) in enumerate(roots):
-            if title:
-                f.write(f'  subgraph cluster{ri} {{ label="{title}"; fontname="Times"; style=dashed; color=gray;\n')
-            stack = [root]
-            while stack:
-                n = stack.pop()
-                if not n: continue
-                col = ", color=red, fontcolor=red, penwidth=2" if n.k in hl else ", color=blue, fontcolor=blue, penwidth=2" if n.k in blue else ""
-                f.write(f'  n{ri}_{n.k} [label=<<b>{n.k}</b><br/><font point-size="9" color="gray">{n.p}</font>>{col}];\n')
-                for c in (n.l, n.r):
-                    if c:
-                        f.write(f"  n{ri}_{n.k} -> n{ri}_{c.k};\n")
-                        stack.append(c)
-                # keep left/right order with invisible placeholders
-                if bool(n.l) != bool(n.r):
-                    f.write(f'  ph{ri}_{n.k} [label="", style=invis, width=0.1];\n')
-                    if n.l: f.write(f"  n{ri}_{n.k} -> ph{ri}_{n.k} [style=invis];\n")
-                    else: f.write(f"  n{ri}_{n.k} -> ph{ri}_{n.k} [style=invis];\n")
-            if title:
-                f.write("  }\n")
-        f.write("}\n")
-
-
-def ordered_dot(fname, root, hl=(), blue=()):
-    """Like dot() but emits children in left-to-right order so Graphviz keeps BST layout."""
-    with open(fname, "w") as f:
-        f.write('digraph t {\n  node [shape=circle, fontname="Times", width=0.62, fixedsize=true];\n  edge [arrowhead=none];\n  ordering=out;\n')
-
-        def go(n):
-            col = ", color=red, fontcolor=red, penwidth=2" if n.k in hl else ", color=blue, fontcolor=blue, penwidth=2" if n.k in blue else ""
-            f.write(f'  n{n.k} [label=<<b>{n.k}</b><br/><font point-size="9" color="gray">{n.p}</font>>{col}];\n')
-            for side, c in (("l", n.l), ("r", n.r)):
-                if c:
-                    f.write(f"  n{n.k} -> n{c.k};\n"); go(c)
-                else:
-                    f.write(f'  e{n.k}{side} [label="", style=invis, width=0.1]; n{n.k} -> e{n.k}{side} [style=invis];\n')
-        go(root)
-        f.write("}\n")
-
-
-root = None
-for k, p in KEYS:
-    root = insert(root, k, p)
-ordered_dot("dot/tree.dot", root)
-
-# split at 5.5 -> keys < 6 and >= 6 (show as two trees)
-import copy
-a, b = split(copy.deepcopy(root), 6)
-with open("dot/split.dot", "w") as f:
-    f.write('digraph t {\n  node [shape=circle, fontname="Times", width=0.62, fixedsize=true];\n  edge [arrowhead=none];\n  ordering=out;\n')
-    def go(n, pre, color):
-        f.write(f'  {pre}{n.k} [label=<<b>{n.k}</b><br/><font point-size="9" color="gray">{n.p}</font>>, color={color}, fontcolor={color}];\n')
-        for side, c in (("l", n.l), ("r", n.r)):
-            if c: f.write(f"  {pre}{n.k} -> {pre}{c.k};\n"); go(c, pre, color)
-            else: f.write(f'  {pre}e{n.k}{side} [label="", style=invis, width=0.1]; {pre}{n.k} -> {pre}e{n.k}{side} [style=invis];\n')
-    f.write('  subgraph cluster_a { label="keys < 6"; fontname="Times"; style=dashed; color=gray;\n'); go(a, "a", "blue"); f.write("  }\n")
-    f.write('  subgraph cluster_b { label="keys ≥ 6"; fontname="Times"; style=dashed; color=gray;\n'); go(b, "b", "red"); f.write("  }\n")
-    f.write("}\n")
-
-# insert 6.5? keep integers: insert 10 with high priority 95 -> becomes root
-r2 = insert(copy.deepcopy(root), 10, 95)
-ordered_dot("dot/insert.dot", r2, hl={10})
-
-
-def show(n, d=0):
-    return "" if not n else show(n.l, d + 1) + f"{'  ' * d}{n.k}/{n.p}\n" + show(n.r, d + 1)
-print(show(root))
+a, b, c = build([10, 20, 30]), build([40, 50, 60, 70]), build([10, 20, 30, 35, 40, 50, 60, 70])
+assert depths(c)[35] == 1 and (a[0], b[0], c[0]) == (20, 50, 50)
+s = SVG(710, 238)
+draw(s, a, lambda k: 44 + 3.6 * (k - 10), lambda d: 80 + 58 * d, 17, 18)
+draw(s, b, lambda k: 208 + 3.6 * (k - 40), lambda d: 26 + 58 * d, 17, 18)
+s.line(162, 14, 162, 226, color="blue", arrow=False, dash=True, sw=2)
+s.line(350, 120, 386, 120, color="gray", sw=2)
+order = [10, 20, 30, 35, 40, 50, 60, 70]
+draw(s, c, lambda k: 424 + 32 * order.index(k) + (22 if k >= 50 else 0), lambda d: 26 + 58 * d, 17, 18, blue=(35,))
+s.save("img/insert.svg")

@@ -2,7 +2,7 @@
 an order-4 recurrence (L climbs to 4 and stays) and one of random terms (L follows about i/2)."""
 import random, sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG, Plain
 
 P = 998244353
 
@@ -29,24 +29,24 @@ c = [5, 0, P - 2, 7]
 rec = [random.randrange(P) for _ in range(4)]
 for i in range(4, N): rec.append(sum(c[j] * rec[i - 1 - j] for j in range(4)) % P)
 rnd = [random.randrange(P) for _ in range(N)]
-s = SVG(480, 250)
-X = lambda i: 50 + i * 13.5
-Y = lambda l: 210 - l * 11
+s = SVG(600, 292)
+X = lambda i: 40 + i * 18
+Y = lambda l: 236 - l * 13.6
 s.line(X(0), Y(0), X(N), Y(0), color="gray", arrow=False)
 s.line(X(0), Y(0), X(0), Y(16), color="gray", arrow=False)
 for l in (0, 4, 8, 12, 16):
-    s.text(X(0) - 8, Y(l) + 4, l, size=11, color="gray", anchor="end")
+    s.text(X(0) - 8, Y(l) + 6, l, size=17, color="gray", anchor="end")
 for i in (0, 10, 20, 30):
-    s.text(X(i), Y(0) + 16, i, size=11, color="gray")
-s.text(X(N / 2), Y(0) + 34, "terms seen", size=12, color="gray")
-s.text(16, Y(8), "L", size=12, color="gray", italic=True)
-for seq, col, label, ly in ((rnd, "red", "random terms: L about i/2", Y(16) - 8), (rec, "blue", Tex("order-4 recurrence: $L$ stops at 4"), Y(4) - 10)):
+    s.text(X(i), Y(0) + 24, i, size=17, color="gray")
+s.text(X(N / 2), Y(0) + 48, Plain("numbers seen"), size=18, color="gray")
+s.text(X(0) + 10, Y(16) + 6, Plain("length of the rule"), size=18, color="gray", anchor="start")
+for seq, col, label, ly in ((rnd, "red", Plain("random"), Y(16) + 6), (rec, "blue", Plain("with a rule"), Y(4) - 12)):
     L = lengths(seq)
     d = f"M{X(0)},{Y(0)}"
     for i, l in enumerate(L):
         d += f" L{X(i)},{Y(L[i - 1] if i else 0)} L{X(i)},{Y(l)}"
     d += f" L{X(N)},{Y(L[-1])}"
     s.path(d, color=col, arrow=False, sw=2)
-    s.text(X(N) - 2, ly, label, size=12, color=col, anchor="end")
+    s.text(X(N) - (2 if col == "blue" else 60), ly, label, size=18, color=col, anchor="end")
 s.save("img/profile.svg")
-print(lengths(rec)[-1], lengths(rnd)[-1])
+assert lengths(rec)[7:] == [4] * 23 and 13 < lengths(rnd)[-1] < 17

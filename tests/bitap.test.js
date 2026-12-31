@@ -6,4 +6,9 @@ module.exports = (C, { R }) => {
     for (let t = 0; t < 1500; t++) { const tx = Array.from({ length: R(30) }, () => 'abc'[R(3)]).join(''), p = Array.from({ length: 1 + R(6) }, () => 'abc'[R(3)]).join(''), k = R(3);
       ok(JSON.stringify(C.approxShiftAnd(tx, p, k)) === JSON.stringify(sellers(tx, p, k)), 'approx');
       ok(JSON.stringify(C.shiftAnd(tx, p)) === JSON.stringify(sellers(tx, p, 0)), 'exact'); }
+    {
+    // the post's banana and brown
+    const floor = []; ok(C.shiftAnd('banana', 'ana', floor).join() === '3,5' && floor.join() === '0,1,2,5,2,5', 'banana ' + floor);
+    ok(C.approxShiftAnd('brown', 'brwn', 1).join() === '4' && C.shiftAnd('brown', 'brwn').length === 0, 'brown');
+    }
 };

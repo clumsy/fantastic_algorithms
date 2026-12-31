@@ -40,5 +40,10 @@ module.exports = (C, { R }) => {
     ok(JSON.stringify(dom) === JSON.stringify([0, 4, 0, P - 1]), 'domino tilings ' + dom);
     const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53];
     ok(C.berlekampMassey(primes).length === 8, 'primes');
+    {
+    // the post's dominoes and the rules on the way
+    const dom = C.berlekampMassey([1, 3, 11, 41, 153, 571]).map(v => v > C.P / 2 ? v - C.P : v), upTo = k => C.berlekampMassey([1, 3, 11, 41].slice(0, k)).map(v => v > C.P / 2 ? v - C.P : v).join();
+    ok(dom.join() === '4,-1' && upTo(2) === '3' && upTo(3) === '3,2' && upTo(4) === '4,-1', 'dominoes ' + dom);
+    }
     return 'shortest recurrence on ' + count + ' random sequences of order up to 6 mod 998244353 (reproduces every term, and no shorter one fits by Gaussian elimination); n-th term equal to direct iteration; Fibonacci, F(90), 3 x n domino tilings';
 };

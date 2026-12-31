@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Gale-Shapley Stable Matching</title>
     <!-- preview -->
-    <meta name="description" content="Pairing two sides so that no two people would rather be together, by proposals and rejections."/>
+    <meta name="description" content="Doctors want hospitals, hospitals want doctors, and nobody should pick up the phone afterwards and swap. Let the doctors ask, from the top of their lists, and the hospitals say perhaps until somebody…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/gale-shapley/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Gale-Shapley Stable Matching"/>
-    <meta property="og:description" content="Pairing two sides so that no two people would rather be together, by proposals and rejections."/>
+    <meta property="og:description" content="Doctors want hospitals, hospitals want doctors, and nobody should pick up the phone afterwards and swap. Let the doctors ask, from the top of their lists, and the hospitals say perhaps until somebody…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/gale-shapley/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,55 +37,90 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A young doctor is assigned to one hospital and would rather be at
-another. That hospital would rather have her than the doctor it got. One
-phone call, and the whole plan starts to fall apart. Can doctors and
-hospitals be paired so that no such call is ever made?</p>
-<p>They always can. Given $n$ proposers and $n$ acceptors, each ranking
-all of the other side, the Gale-Shapley algorithm pairs them so that no proposer and acceptor would both rather
-be with each other than with their partners. The residency match for
-new doctors in the United States and New York City's high-school
-admissions run on variants of it, and Shapley and Roth shared the 2012
-economics Nobel prize for this line of work. I'm fond of it because a
-stable matching always exists, and the proof is the algorithm.</p>
+<p>Cleo has just become a doctor and gets a place at the Hill hospital. But she would rather work at the City hospital. And the City hospital would rather have Cleo than the doctor it got. One phone call, and the whole plan falls apart.</p>
+<p>That is what really happened in the 1940s. Hospitals called students earlier and earlier, in the end two years before they had finished. Everybody was afraid that somebody else would be quicker.</p>
+<p>Can you give out the places so that nobody wants to make such a call? You can, always, whatever the wishes are. And finding such a plan is no harder than a conversation at a dance.</p>
+<p>Today young doctors in the United States are given out in this way, and pupils in New York get their schools with it.</p>
+<p>I like it because there is no doubt that a good plan exists. You just carry on, and at the end you hold it in your hands.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Let one side propose, best choice first, and let the other side hold on to the best offer so far while rejecting the rest. Proposers only move down their lists and acceptors only trade up, so the process ends, and no pair is left who would both rather be together: the acceptor would have kept that proposer.</p>
+<p data-cue="0">One side asks and begins with its first choice. The other side only ever says perhaps, and keeps the best one who has asked so far. If somebody better comes, the one before is free again and asks the next on the list. Those who ask go down their lists, and those who are asked get better and better, so it must come to an end. And if somebody would rather be elsewhere, they have already asked there and were turned down for somebody better.</p>
 
-<h3 id="proposals">Proposals</h3>
-<p>While some proposer is unmatched, it proposes to the best acceptor
-on its list it has not tried yet. The acceptor keeps whichever of its
-current partner and the new proposer it ranks higher, and rejects the
-other, who becomes free again. Here are three of each:</p>
-<img src="img/rounds.svg" alt="preference lists and six proposals ending in the matching A with x, B with y, C with z" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>x is courted three times and trades up twice, from B to C to A.
-Acceptors only ever trade up, and proposers only move down their
-lists, so after at most $n^2$ proposals everyone is matched.</p>
+<h3 id="proposals">Three Doctors</h3>
+<p>Ann, Bob and Cleo each write down which hospital they like best, second and third. The hospitals write down their list of doctors as well:</p>
+<table class="steps words">
+<thead><tr><th>doctor</th><th>wants</th><th>hospital</th><th>wants</th></tr></thead>
+<tbody>
+<tr><td>Ann</td><td>Lake, City, Hill</td><td>City</td><td>Ann, Cleo, Bob</td></tr>
+<tr><td>Bob</td><td>City, Lake, Hill</td><td>Lake</td><td>Bob, Ann, Cleo</td></tr>
+<tr><td>Cleo</td><td>City, Hill, Lake</td><td>Hill</td><td>Ann, Bob, Cleo</td></tr>
+</tbody>
+</table>
+<p>Now the doctors ask, one after the other, and begin with their first choice. A hospital never says "yes" at once. It says "perhaps", and keeps the best one who has asked so far:</p>
+<table class="steps words">
+<thead><tr><th></th><th>asks</th><th>the hospital</th><th>free again</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Ann asks Lake</td><td>perhaps</td><td></td></tr>
+<tr><td>2</td><td>Bob asks City</td><td>perhaps</td><td></td></tr>
+<tr><td>3</td><td>Cleo asks City</td><td>likes her better than Bob</td><td>Bob</td></tr>
+<tr><td>4</td><td>Bob asks Lake</td><td>likes him better than Ann</td><td>Ann</td></tr>
+<tr><td>5</td><td>Ann asks City</td><td>likes her better than Cleo</td><td>Cleo</td></tr>
+<tr><td>6</td><td>Cleo asks Hill</td><td class="result">perhaps</td><td></td></tr>
+</tbody>
+</table>
+<p>Nobody is free any more, so every "perhaps" becomes a "yes". Ann goes to City, Bob to Lake and Cleo to Hill:</p>
+<img src="img/rounds.svg" alt="three doctors on the left and three hospitals on the right; six numbered lines show who asked whom; the three that count in the end, Ann to City, Bob to Lake and Cleo to Hill, are thick and blue"/>
+<p>City got better and better, from Bob to Cleo to Ann. And the doctors went further and further down their lists. That is why it has to come to an end.</p>
 
-<h3 id="why-it-is-stable">Why It Is Stable</h3>
-<p>Suppose proposer $p$ and acceptor $a$ prefer each other to their
-final partners. Then $p$ proposed to $a$ before reaching its final
-partner, and $a$ rejected $p$, at that moment or later, for someone it
-liked better. Since acceptors only trade up, $a$'s final partner is
-better than $p$ in $a$'s eyes, a contradiction. So no such pair
-exists.</p>
-<p>More surprisingly, the outcome does not depend on the order of the
-proposals, and it is the best stable matching for every proposer at
-once and the worst for every acceptor. Which side proposes matters:
-the residency match had hospitals proposing until 1997, when it was
-redesigned so that applicants propose. With $1{,}000$ of each and random lists, the demo's
-code made $7{,}530$ proposals, close to $n \ln n \approx 6{,}908$, and
-proposers got, on average, their $7.5$-th choice.</p>
+<h3 id="why-it-is-stable">Why Nobody Picks up the Phone</h3>
+<p>Cleo would rather be at City. Should she call? City has turned her down, because Ann had asked. Since then it could only have got somebody better still. So it won't change its mind. The call is of no use.</p>
+<p>It is the same for everybody. <b>If you would rather be somewhere else, you have already asked there,</b> because it stands higher on your list. And you were turned down for somebody they like better.</p>
+<p>You may think that the result depends on who asks first. It doesn't. Whoever begins, and whoever is next, the same pairs always come out. Try it with paper and pencil.</p>
+
+<h3 id="who-asks">It Matters Who Asks</h3>
+<p>Take two doctors and two hospitals. Ann wants North most and Bob South. But North wants Bob most, and South wants Ann.</p>
+<table class="steps words">
+<thead><tr><th></th><th>result</th><th>who is happy</th></tr></thead>
+<tbody>
+<tr><td>the doctors ask</td><td>Ann to North, Bob to South</td><td class="result">the doctors</td></tr>
+<tr><td>the hospitals ask</td><td>Bob to North, Ann to South</td><td class="result">the hospitals</td></tr>
+</tbody>
+</table>
+<p>Both plans hold, and nobody picks up the phone. But they aren't equally good for everybody. <b>Whoever asks gets the best partner that is possible in any such plan.</b> Whoever is asked gets the worst.</p>
+<p>In America the hospitals asked until 1997. Then the doctors noticed, and since then it is the other way round.</p>
+<p>With a thousand on each side and random wishes, about $7{,}500$ questions are needed. Those who ask get their seventh or eighth choice on average.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Many things are about pairs, and they are easily mixed up:</p>
+<ul>
+<li><b>Two sides, both have wishes, and nobody should run away.</b> Take this.</li>
+<li><b>Only one side has wishes, and things already belong to somebody.</b> See <a href="../top-trading-cycles/index.html">the six rooms</a>.</li>
+<li><b>There are no two sides.</b> Four students share two rooms, for example. Then such a plan doesn't always exist. See <a href="../stable-roommates/index.html">the room-mates</a>.</li>
+<li><b>It should cost as little as possible altogether.</b> Then wishes don't count, only numbers. See <a href="../hungarian/index.html">four friends and four jobs</a>.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Nobody runs away, but that doesn't mean all are happy.</b> In our example Cleo got her second choice. Other examples are worse.</p>
+<p><b>Those who are asked can lie.</b> For those who ask it never pays. But a hospital can sometimes get somebody better by pretending not to want certain people.</p>
+<p><b>Several places.</b> A hospital with five places keeps the best five who have asked so far. Otherwise everything stays the same.</p>
+<p><b>Couples.</b> If two doctors want to work in the same town, it may happen that no plan holds at all. In practice programs try and are usually lucky.</p>
+<p>David Gale and Lloyd Shapley wrote it down in 1962. It turned out that the hospitals had been using almost the same method since 1952. In 2012 Shapley and Alvin Roth got the Nobel Prize in economics for this and what came of it. In books such a plan is a stable matching.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">gale_shapley</span>(prop_prefs, acc_prefs) {
-  all proposers are free
-  <span class="tk-kw">while</span> some proposer p is free {
-    <span class="tk-kw">let</span> a = the best acceptor p has <span class="tk-kw">not</span> proposed to
-    <span class="tk-kw">if</span> a is free <span class="tk-kw">then</span> <span class="tk-fn">match</span>(p, a)
-    <span class="tk-kw">else</span> <span class="tk-kw">if</span> a prefers p to its partner q { <span class="tk-fn">match</span>(p, a); <span class="tk-fn">free</span>(q) }
-    <span class="tk-com"># otherwise a rejects p, who stays free</span>
+<pre><code><span class="tk-fn">pair_up</span>(doctors, hospitals) {
+  all doctors are free
+  <span class="tk-kw">while</span> a doctor d is free
+    <span class="tk-kw">and</span> still has someone on the list {
+      h <span class="tk-op">&lt;-</span> the best hospital d hasn't asked yet
+      <span class="tk-kw">if</span> h has nobody:
+        h keeps d
+      <span class="tk-kw">else</span> <span class="tk-kw">if</span> h likes d better than its doctor e {
+        h keeps d
+        e is free again
+      }
+      <span class="tk-com"># else: d stays free and asks the next one</span>
   }
+  every <span class="tk-str">"perhaps"</span> becomes a <span class="tk-str">"yes"</span>
 }
 </code></pre>
 
@@ -96,11 +131,7 @@ proposers got, on average, their $7.5$-th choice.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw random preferences for $n$ of each and see how
-well each side does, depending on who proposes. For up to $8$ of each,
-the player steps through the proposals: held offers are blue lines, the
-current proposal is green if accepted and red if rejected, and each
-proposer's list marks the choices already tried.</p>
+<p>Capital letters are doctors and small ones hospitals. Their lists stand beside them, and what has been asked already is grey. Go through it question by question. The table at the end compares what happens if the doctors ask with what happens if the hospitals do. Then take a thousand of each.</p>
 
 <script>
 
@@ -158,7 +189,7 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const GS_CODE = ['p <- a free proposer; a <- the best acceptor p has not tried', '  if a is free: hold p', '  else if a prefers p to its partner q: hold p, free q', '  else: a rejects p'];
+const GS_CODE = ['a free doctor asks the best hospital not asked yet', '  it has nobody: perhaps', '  it likes this one better: perhaps, and the other is free', '  it likes its own better: no'];
 let gsPlayer = null;
 function gsDrawStep(f) {
     const { A, B } = gsPlayer, n = A.length, L = i => String.fromCharCode(65 + i), l = i => String.fromCharCode(97 + i), DY = 40, H = 30 + n * DY;
@@ -179,10 +210,10 @@ function gsDrawStep(f) {
 }
 function gsNote(f) {
     const L = i => String.fromCharCode(65 + i), l = i => String.fromCharCode(97 + i);
-    if (f.line === 0) return L(f.p) + ' proposes to ' + l(f.a) + ', its choice #' + f.next[f.p] + '.';
-    if (f.line === 1) return l(f.a) + ' was free and holds ' + L(f.p) + '.';
-    if (f.line === 2) return l(f.a) + ' prefers ' + L(f.p) + ' to ' + L(f.dropped) + ': it trades up, and ' + L(f.dropped) + ' is free again.';
-    return l(f.a) + ' prefers its partner ' + L(f.partner[f.a]) + ' and rejects ' + L(f.p) + '.';
+    if (f.line === 0) return L(f.p) + ' asks ' + l(f.a) + ', number ' + f.next[f.p] + ' on the list.';
+    if (f.line === 1) return l(f.a) + ' has nobody, so it says perhaps.';
+    if (f.line === 2) return l(f.a) + ' likes ' + L(f.p) + ' better than ' + L(f.dropped) + ', so ' + L(f.dropped) + ' is free again.';
+    return l(f.a) + ' likes ' + L(f.partner[f.a]) + ' better and says no to ' + L(f.p) + '.';
 }
 
 
@@ -190,7 +221,7 @@ function gsNote(f) {
 function gsAsk(f, g) {
     const q = f.partner[f.a], L = i => String.fromCharCode(65 + i), a = String.fromCharCode(97 + f.a);
     if (f.line !== 0 || q < 0) return null;
-    return { q: a + ' is with ' + L(q) + ', and now ' + L(f.p) + ' proposes. What does ' + a + ' do?', a: ['stay with ' + L(q), 'change to ' + L(f.p)], right: g.line === 3 ? 0 : 1,
+    return { q: a + ' has ' + L(q) + ', and now ' + L(f.p) + ' asks. What does ' + a + ' do?', a: ['stay with ' + L(q), 'change to ' + L(f.p)], right: g.line === 3 ? 0 : 1,
         why: 'In ' + a + '’s list on the right, ' + (g.line === 3 ? L(q) + ' comes before ' + L(f.p) : L(f.p) + ' comes before ' + L(q)) + '.' };
 }
 
@@ -210,21 +241,21 @@ function gsRun() {
         gsPlayer.load(fr);
         document.getElementById('gsplayer').style.display = '';
         const L = i => String.fromCharCode(65 + i), l = i => String.fromCharCode(97 + i);
-        table = '<table class="trace"><tr><th>proposer</th><th>preferences</th><th></th><th>acceptor</th><th>preferences</th></tr>' + A.map((p, i) => '<tr><td>' + L(i) + '</td><td style="font-family: monospace;">' + p.map(l).join(' ') + '</td><td></td><td>' + l(i) + '</td><td style="font-family: monospace;">' + B[i].map(L).join(' ') + '</td></tr>').join('') + '</table>' +
-            '<p>Capitals propose: ' + mA.map((a, p) => L(p) + '–' + l(a)).join(', ') + '. Lower case propose: ' + mB.map((a, p) => L(a) + '–' + l(p)).sort().join(', ') + '.</p>';
+        table = '<table class="trace"><tr><th>doctor</th><th>wants</th><th></th><th>hospital</th><th>wants</th></tr>' + A.map((p, i) => '<tr><td>' + L(i) + '</td><td style="font-family: monospace;">' + p.map(l).join(' ') + '</td><td></td><td>' + l(i) + '</td><td style="font-family: monospace;">' + B[i].map(L).join(' ') + '</td></tr>').join('') + '</table>' +
+            '<p>If the doctors ask: ' + mA.map((a, p) => L(p) + '–' + l(a)).join(', ') + '. If the hospitals ask: ' + mB.map((a, p) => L(a) + '–' + l(p)).sort().join(', ') + '.</p>';
     }
     if (n > 8 && gsPlayer) document.getElementById('gsplayer').style.display = 'none';
-    document.getElementById('gsout').innerHTML = table + '<table class="trace"><tr><th>who proposes</th><th>proposals</th><th>proposers get choice #</th><th>acceptors get choice #</th></tr>' +
-        '<tr><td>side 1 (capitals)</td><td>' + sa.proposals + '</td><td>' + a1.toFixed(2) + '</td><td>' + b1.toFixed(2) + '</td></tr>' +
-        '<tr><td>side 2 (lower case)</td><td>' + sb.proposals + '</td><td>' + b2.toFixed(2) + '</td><td>' + a2.toFixed(2) + '</td></tr></table>' +
-        '<p>Average rank of the partner each side ends up with, 1 being first choice, over ' + n + ' of each.</p>';
+    document.getElementById('gsout').innerHTML = table + '<table class="trace"><tr><th>who asks</th><th>questions</th><th>those who ask get their choice</th><th>the others get their choice</th></tr>' +
+        '<tr><td>the doctors</td><td>' + sa.proposals + '</td><td>' + a1.toFixed(2) + '</td><td>' + b1.toFixed(2) + '</td></tr>' +
+        '<tr><td>the hospitals</td><td>' + sb.proposals + '</td><td>' + b2.toFixed(2) + '</td><td>' + a2.toFixed(2) + '</td></tr></table>' +
+        '<p>That is the average over ' + n + ' of each, and 1 would be the first choice for all.</p>';
 }
 
 </script>
 <script src="../player.js"></script>
 <div id="demo">
-  <label>n <input type="number" id="gsn" value="6" min="2" max="2000" style="width: 6em;" /></label>
-  <button onClick="gsRun()">Random preferences</button>
+  <label>how many of each <input type="number" id="gsn" value="6" min="2" max="2000" style="width: 6em;" /></label>
+  <button onClick="gsRun()">Other wishes</button>
   <div id="gsplayer"></div>
   <div id="gsout"></div>
 </div>
@@ -242,27 +273,24 @@ gsRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">One side proposes from the top of the list. The other says “maybe” and keeps the best.</p>
-<details class="recall"><summary>An acceptor takes the first offer it gets. Isn't that rash?</summary>
-<p>No, it is only holding the offer. When a better one comes, it switches, so accepting early costs it nothing.</p></details>
-<details class="recall"><summary>You proposed to $a$ and were turned down. Could you and $a$ still want to leave your partners for each other in the end?</summary>
-<p>No. $a$ turned you down for someone it likes better, and it only ever trades up. It has no reason to come back to you.</p></details>
-<details class="recall"><summary>Which side would you rather be on?</summary>
-<p>The proposing side. Every proposer gets the best partner it has in any stable matching, and every acceptor the worst.</p></details>
+<p class="remember">One side asks from the top of the list. The other says “perhaps” and keeps the best.</p>
+<details class="recall"><summary>A hospital takes the first doctor who asks. Isn't that rash?</summary>
+<p>No, it only says perhaps. If a better one comes, it changes, so it loses nothing by it.</p></details>
+<details class="recall"><summary>Cleo asked at City and was turned down. Could both of them still want each other in the end?</summary>
+<p>No. City turned her down for somebody it likes better, and since then it could only have got better. It has no reason to call her.</p></details>
+<details class="recall"><summary>Would you rather ask or be asked?</summary>
+<p>Ask. Whoever asks gets the best partner that is possible in any plan that holds, and whoever is asked gets the worst.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#stable-matching-or-hungarian">Hungarian</a>.</p>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://doi.org/10.1080/00029890.1962.11989827">College Admissions and the Stability of Marriage</a> - Gale and Shapley (1962), the original paper.</li>
 <li><a rel="external" href="https://www.nobelprize.org/prizes/economic-sciences/2012/popular-information/">Stable matching: theory, evidence, and practical design</a> - the Nobel committee's popular summary of the 2012 prize to Roth and Shapley.</li>
-<li class="related"><a href="../hungarian/index.html">Hungarian Algorithm</a> - matching by costs instead of preferences.</li>
-<li class="related"><a href="../stable-roommates/index.html">Stable Roommates by Irving</a> - the one-sided version, where it may not.</li>
-<li class="related"><a href="../top-trading-cycles/index.html">Top Trading Cycles</a> - trading goods that agents already own.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 126" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="41.0" y1="20.0" x2="177.0" y2="20.0" stroke="gray" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#cue-ar-gray)"/><line x1="40.8" y1="51.7" x2="177.3" y2="22.7" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="40.8" y1="85.7" x2="177.3" y2="56.7" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><line x1="40.1" y1="24.3" x2="178.0" y2="82.9" stroke="blue" stroke-width="2" marker-end="url(#cue-ar-blue)"/><circle cx="30.0" cy="20.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(26.02,24.70) scale(0.013)" fill="black" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="190.0" cy="20.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(186.45,24.70) scale(0.013)" fill="darkorange" d="M32 0l215-314l0 67l-204-299l103 0l67 106q27 41 46 77q19 35 40 69l-46 0q21-34 38-69q18-36 44-77l70-106l100 0l-204 303l0-65l213 308l-102 0l-80-123q-26-40-45-74q-18-34-38-66l46 0q-20 32-37 66q-17 34-44 74l-81 123z"/><circle cx="30.0" cy="54.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(26.02,58.70) scale(0.013)" fill="black" d="M535 204l-88 0l0-288l-7 0q-8 15-26 37q-17 23-49 41q-31 18-83 18q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l10 0l0-88l85 0zm-240-271q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27z"/><circle cx="190.0" cy="54.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(186.35,58.70) scale(0.013)" fill="darkorange" d="M68 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7z"/><circle cx="30.0" cy="88.0" r="11.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(27.56,92.70) scale(0.013)" fill="black" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><circle cx="190.0" cy="88.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(186.41,92.70) scale(0.013)" fill="darkorange" d="M62 0l0-65l306-394l0-5l-297 0l0-82l410 0l0 70l-297 389l0 5l307 0l0 82z"/><path transform="translate(104.68,18.00) scale(0.012)" fill="red" d="M253-84l-59-60l439-436l59 59zm380 0l-439-437l59-59l438 436z"/><path transform="translate(6.64,122.00) scale(0.012)" fill="gray" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM689 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1270 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1648 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM2482 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM3046 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3618 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><path transform="translate(163.74,122.00) scale(0.012)" fill="darkorange" d="M165-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM890 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1356-728l0 728l-88 0l0-728zM1715 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2657 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM3245 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3784 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM4341-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>$p$ and $q$ both propose to $x$, who holds $q$ and rejects $p$; $p$ moves on to $z$. Acceptors only trade up.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="12.0" y="60.0" width="52.0" height="28.0" fill="white" stroke="#999999" stroke-width="1" rx="6"/><path transform="translate(24.01,79.00) scale(0.015)" fill="gray" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0zM953 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1585 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><rect x="84.0" y="42.0" width="52.0" height="28.0" fill="white" stroke="#999999" stroke-width="1" rx="6"/><path transform="translate(93.84,61.00) scale(0.015)" fill="gray" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17zM895-728l0 728l-88 0l0-728zM1279 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1854 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28z"/><line x1="68.0" y1="68.0" x2="81.0" y2="58.0" stroke="#999999" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><rect x="156.0" y="24.0" width="52.0" height="28.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="6"/><path transform="translate(167.96,43.00) scale(0.015)" fill="blue" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81zM855-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1446-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><line x1="140.0" y1="50.0" x2="153.0" y2="40.0" stroke="#999999" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/><path transform="translate(75.06,114.00) scale(0.012)" fill="blue" d="M165-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM898 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1389 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM2003 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2356 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3136 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM4035 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM4413 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM4975 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM5547 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>Whoever is asked can only get somebody better. City begins with Bob and ends with Ann.</figcaption></figure>
 </aside>
 </article>
       </div>

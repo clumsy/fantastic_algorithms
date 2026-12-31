@@ -17,5 +17,10 @@ module.exports = (C, { R }) => {
     let steps = 0;
     for (let t = 0; t < 2000; t++) { const x = R(N + 10) - 5, q = [x, x * x + R(2 * N) - N]; let k = 0; const g = C.locate(P, q, () => k++); steps = Math.max(steps, k); if (t < 200) ok(g === C.locateLinear(P, q), 'big polygon'); }
     ok(steps <= 18, 'binary search steps ' + steps);
+    {
+    // the post's meadow: looks at 4, 2 and 3, and the sheep is inside
+    const M = [[2, 0], [7, 0], [10, 3], [10, 6], [7, 9], [3, 9], [0, 6], [0, 3]], looks = [];
+    ok(C.locate(M, [8, 6], s => { if (s.mid >= 0) looks.push(s.mid); }) === 1 && looks.join() === '4,2,3', 'the sheep ' + looks);
+    }
     return 'inside, boundary and outside answers match the O(n) test on 3000 random polygons (' + counts.join(' / ') + ' outside / boundary / inside); 100000 corners take at most ' + steps + ' steps';
 };

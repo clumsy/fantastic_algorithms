@@ -125,37 +125,6 @@ def hil_z():
     return pic(*out, h=102)
 
 
-# ---------------------------------------------------------------- fractal noise
-def fn_octaves():
-    rnd = random.Random(3)
-    def noise(freq, seed):
-        r = random.Random(seed); g = [r.uniform(-1, 1) for _ in range(freq + 2)]
-        def f(x):
-            t = x * freq; i = int(t); u = t - i; u2 = u * u * (3 - 2 * u)
-            return g[i] * (1 - u2) + g[i + 1] * u2
-        return f
-    fs = [noise(2 ** k * 2, k) for k in range(4)]
-    total = lambda x: sum(f(x) / 2 ** k for k, f in enumerate(fs))
-    return plot([lambda x: fs[0](x) * 0.6 + 2.6, lambda x: fs[2](x) * 0.25 + 1.6, total], 0, 1, h=110, colors=(Gy, Gy, B), axis=False,
-                labels=[(0.92, 3.2, "×1", Gy), (0.92, 2.0, "×¼", Gy), (0.9, -1.2, "sum", B)])
-
-
-def fn_gradient():
-    s = 70; ox, oy = 40, 14
-    out = [R(ox, oy, s, s, fill="#f4f4f4", stroke="#999999", sw=1)]
-    angs = [0.6, 2.4, 4.0, 5.5]
-    corners = [(ox, oy), (ox + s, oy), (ox, oy + s), (ox + s, oy + s)]
-    for (x, y), a in zip(corners, angs):
-        out.append(L(x, y, x + 22 * math.cos(a), y + 22 * math.sin(a), color=B, w=1.8, arrow=True))
-        out.append(C(x, y, 3, fill="black", stroke="black"))
-    q = (ox + 26, oy + 44)
-    out.append(C(*q, 4, fill=Rd, stroke=Rd))
-    for x, y in corners:
-        out.append(L(x, y, *q, color=Rd, w=0.8, dash=True))
-    out.append(lab(ox + s + 26, 52, "blend 4", Rd, anchor="start"))
-    return pic(*out, h=106)
-
-
 # ---------------------------------------------------------------- diamond-square
 def ds_steps():
     out = []
@@ -367,7 +336,20 @@ def ttc_ring():
     return pic(*out, h=124)
 
 
+# ---------------------------------------------------------------- Perlin Noise and Fractal Brownian Motion
+def fn_posts():
+    # the road between two posts, up at the left one and down at the right one
+    ease = lambda t: t ** 3 * (t * (6 * t - 15) + 10); X = lambda t: 30 + t * 160; Y = lambda h: 88 - h * 76
+    road = [(X(k / 40), Y((1 - ease(k / 40)) * (k / 40) + ease(k / 40) * (1 - k / 40))) for k in range(41)]
+    out = [L(X(0), Y(0), X(1), Y(0), color="#999999", w=1), L(X(0), Y(0), X(0.78), Y(0.78), color="#999999", w=1.4, dash=True), L(X(1), Y(0), X(0.22), Y(0.78), color="#999999", w=1.4, dash=True), P(road, color=B, w=2.8)]
+    out += [L(X(t), Y(0) - 12, X(t), Y(0) + 8, color="black", w=3) for t in (0, 1)]
+    return pic(*out, lab(X(0), 112, "left", "black"), lab(X(1), 112, "right", "black"), h=118)
+
+
 CUES = {
+"fractal-noise": [
+    ("intuition", fn_posts(), "Dashed is what each post says. The road follows the nearer one and changes over smoothly in the middle."),
+],
 "top-trading-cycles": [
     ("intuition", ttc_ring(), "No two of them can swap. All three together can, and each gets the room they point at."),
 ],
@@ -395,10 +377,6 @@ CUES = {
 "hilbert-curve": [
     ("intuition", hil_curve(), "The order-$3$ Hilbert curve visits $64$ cells, each step to a neighbour; neighbours on the curve (red) are neighbours in the plane."),
     ("locality", hil_z(), "Z-order on $4 \\times 4$: from $7$ to $8$ the curve jumps across the square.", "The simpler Morton or Z-order key"),
-],
-"fractal-noise": [
-    ("intuition", fn_octaves(), "Octaves of noise, each twice the frequency and half the height (two shown gray), add up to the rough blue profile."),
-    ("gradient-noise", fn_gradient(), "A random gradient at each lattice corner; a point inside blends the four dot products with its offsets.", "Place a lattice on the plane"),
 ],
 "diamond-square": [
     ("intuition", ds_string(), "The string after three rounds. The blue points came last and moved only by $2$."),

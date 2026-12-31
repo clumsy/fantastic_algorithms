@@ -1,40 +1,25 @@
-"""Seven lines, their lower envelope (blue), the lines it discards (dashed) and one query."""
+"""envelope: seven taxi firms as lines, price against kilometres. The five that are cheapest somewhere form the lower envelope
+(blue), two never are (dashed), and at 5 kilometres one point of it is asked for."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-# tangents to y = 8 - (x - 4)^2 / 2 are on the envelope; the same tangents raised by 1.6 never are
-tan = lambda t, up=0: (-(t - 4), 8 - (t - 4) ** 2 / 2 + up + (t - 4) * t)
-lines = [tan(t) for t in (0.6, 2.4, 4.2, 6.0, 7.6)] + [tan(t, 1.6) for t in (1.5, 3.3, 5.1)]
-X0, X1, Y0, Y1 = 0, 8, 1.5, 11
-W, H, L, T = 480, 300, 30, 15
-PW, PH = 420, 230
-px = lambda x: L + (x - X0) / (X1 - X0) * PW
-py = lambda y: T + (Y1 - y) / (Y1 - Y0) * PH
+F = [(3, 0), (2, 2), (1.2, 5), (0.7, 8), (0.2, 12), (2.2, 4), (1.3, 8)]      # for a kilometre, to get in
+XM, YM = 11, 18
+px = lambda x: 36 + x * 46
+py = lambda y: 262 - y * 14
 f = lambda l, x: l[0] * x + l[1]
-xs = [X0 + (X1 - X0) * k / 800 for k in range(801)]
-low = [min(range(len(lines)), key=lambda i: f(lines[i], x)) for x in xs]
-used = sorted(set(low))
-s = SVG(W, H + 30)
-for i, l in enumerate(lines):
-    # clip the segment from X0 to X1 to the plot box
-    ends = []
-    for x in (X0, X1):
-        y = f(l, x)
-        yc = max(min(y, Y1), Y0)
-        ends.append((x if y == yc else (yc - l[1]) / l[0], yc))
-    (xa_c, ya_c), (xb_c, yb_c) = ends
-    s.line(px(xa_c), py(ya_c), px(xb_c), py(yb_c), color="#999999", dash=i not in used, arrow=False, sw=1)
-# the envelope
-d = []
-for x, i in zip(xs, low):
-    d.append(f"{px(x):.1f},{py(f(lines[i], x)):.1f}")
-s.path("M" + " L".join(d), color="blue", arrow=False, sw=2.5)
-q = 5.2
-qi = min(range(len(lines)), key=lambda i: f(lines[i], q))
-s.line(px(q), py(Y1), px(q), py(Y0), color="red", dash=True, arrow=False)
-s.circle(px(q), py(f(lines[qi], q)), 4.5, stroke="red", fill="red")
-s.text(px(q) + 6, py(Y1) + 12, f"query x = {q}", size=11, color="red", anchor="start")
-s.text(14, H + 18, f"{len(lines)} lines; {len(used)} of them form the lower envelope (blue), the dashed ones are never the lowest", size=11, color="gray", anchor="start")
+xs = [XM * k / 440 for k in range(441)]
+low = [min(range(len(F)), key=lambda i: f(F[i], x)) for x in xs]
+assert sorted(set(low)) == [0, 1, 2, 3, 4]
+s = SVG(570, 304)
+s.line(px(0), py(0), px(XM) + 14, py(0), color="gray"); s.line(px(0), py(0), px(0), py(YM) - 4, color="gray")
+for i, l in enumerate(F):
+    x = min(XM, (YM - l[1]) / l[0])
+    s.line(px(0), py(l[1]), px(x), py(f(l, x)), color="#999999", dash=i not in low, arrow=False, sw=1.4)
+s.path("M" + " L".join(f"{px(x):.1f},{py(f(F[i], x)):.1f}" for x, i in zip(xs, low)), color="blue", arrow=False, sw=3)
+q = 5; y = min(f(l, q) for l in F)
+s.line(px(q), py(0), px(q), py(YM), color="red", dash=True, arrow=False); s.circle(px(q), py(y), 6, stroke="red", fill="red")
+s.text(px(q), py(0) + 24, Plain("5"), size=18, color="red"); s.text(px(XM), py(0) + 24, Plain("kilometres"), size=18, color="gray", anchor="end")
+s.text(px(0) + 10, py(YM) + 10, Plain("price"), size=18, color="gray", anchor="start")
 s.save("img/envelope.svg")
-print("used", used)

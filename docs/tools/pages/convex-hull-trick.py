@@ -2,100 +2,100 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>One taxi firm charges $5$ to get in and $1$ per kilometre, another $2$
-to get in and $2$ per kilometre. Up to $3$ kilometres you take the
-second, beyond that the first. With a hundred firms, most are never the
-cheapest at any distance, and the others take turns as the ride gets
-longer.</p>
-<p>The convex hull trick uses this to speed up dynamic
-programs whose transition picks the best of many linear functions:
-$$dp[i] = \min_{j < i} \big( m_j \cdot x_i + c_j \big),$$
-where $m_j$ and $c_j$ depend only on $j$ and $x_i$ only on $i$. Done
-directly that is $O(n^2)$; keeping the lines in a structure that answers
-"which line is lowest at $x$?" makes it $O(n \log n)$, or $O(n)$ when the
-queries come in order. The pattern appears in batch scheduling,
-splitting a sequence into groups with a quadratic cost, some geometry
-and many competitive programming problems. I like it because it turns a DP question into a picture: a set of lines
-and the lowest of them.</p>
+<p>One taxi firm takes nothing to get in and $2$ for each kilometre. Another takes $6$ for any ride in town. For a short ride you call the first, for a long one the second. And a third firm takes $4$ to get in and $1$ for each kilometre. When do you call that one?</p>
+<p>Never. Whatever the distance is, one of the other two is cheaper. You can cross it off your list for good.</p>
+<p>With a hundred firms it is just the same. Most are never the cheapest. The rest take turns, one for the short rides, then the next, and so on. If you keep only these, in the right order, you find the cheapest one with a few looks.</p>
+<p>This helps in places where nobody would think of taxis. When goods are packed into lorries, when a machine has to be set up again for each batch, or when a frog wants to cross a river.</p>
+<p>I like it because you throw things away without fear. Who is beaten now will always be beaten.</p>
+
+<h3 id="the-lower-envelope">Three Firms</h3>
+<p>Write down what each firm takes for a few distances:</p>
+<table class="steps">
+<thead><tr><th>kilometres</th><th>first, 2 each</th><th>second, 4 and 1 each</th><th>third, 6</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="result">2</td><td>5</td><td>6</td></tr>
+<tr><td>2</td><td class="result">4</td><td>6</td><td>6</td></tr>
+<tr><td>3</td><td class="result">6</td><td>7</td><td class="result">6</td></tr>
+<tr><td>4</td><td>8</td><td>8</td><td class="result">6</td></tr>
+<tr><td>5</td><td>10</td><td>9</td><td class="result">6</td></tr>
+</tbody>
+</table>
+<p>You don't have to look at every distance. Look where the first and the third are equally good. That is at $3$ kilometres, and both take $6$. The second takes $7$ there. For shorter rides the first is cheaper still, and for longer ones the third. So the second has no chance anywhere.</p>
+<p>In a picture each firm is a straight line. The steeper it is, the more a kilometre costs. The blue way along the bottom is what you really pay:</p>
+<img src="img/envelope.svg" alt="seven lines for seven taxi firms, price upwards and kilometres to the right; five of them form a bent blue line along the bottom, two dashed ones lie above it everywhere; a red line at 5 kilometres meets the blue one at a single point"/>
+<p>Five of the seven firms are on it, and the two dashed ones never are. <b>From left to right the lines get flatter and flatter.</b> So you can keep the firms in this order.</p>
+
+<h3 id="a-new-firm">A New Firm</h3>
+<p>Now a new firm comes, and it takes less for each kilometre than all the others. It will be the best one for very long rides. So it goes to the end of the list.</p>
+<p>But perhaps it makes the last one useless. From which distance on is the last one the cheapest? And from which distance does the new one beat the firm <em>before</em> the last? If that comes earlier, the last one is never needed. Cross it off, and ask the same about the next.</p>
+<p>Each firm is put on the list once and crossed off at most once. So with a million firms this is hardly any work. And to find the cheapest for a certain distance, open the list in the middle and see if you have to go to the left or to the right. That is about twenty looks.</p>
 
 <h3 id="the-frog">The Frog</h3>
-<p>A frog crosses $n$ stones of heights $h_0 < h_1 < \dots < h_{n-1}$.
-It can jump from any stone to any later one, and a jump from $j$ to $i$
-costs $(h_i - h_j)^2 + C$: the square of the climb plus a fixed price
-per jump. Many small jumps pay $C$ often, a few big ones pay in squares.
-The cheapest way to stone $i$ is</p>
-$$dp[i] = \min_{j < i} \big( dp[j] + (h_i - h_j)^2 \big) + C.$$
-<p>Expand the square: $dp[j] + h_j^2 - 2 h_j h_i + h_i^2$. The term $h_i^2$
-is the same for every $j$, so it comes out of the minimum, and what is
-left is a line in $h_i$ with slope $m_j = -2 h_j$ and intercept
-$c_j = dp[j] + h_j^2$:
-$$dp[i] = h_i^2 + C + \min_{j < i} \big( m_j h_i + c_j \big).$$
-Each stone, once solved, contributes one line; each later stone asks for
-the lowest line at its height.</p>
+<p>And now the frog. Stones lie in a river, and each is higher than the one before. A jump costs the square of the height that he climbs, and $4$ more for each jump. Many small jumps cost the $4$ very often, and large ones cost a lot because of the square. What is the cheapest way to the last stone?</p>
+<p>The stones have the heights $1, 2, 4$ and $5$. For each stone he asks all earlier ones, "how much is it if I come from you?" To the last stone, with height $5$, it is like this:</p>
+<table class="steps">
+<thead><tr><th>from the stone</th><th>to get there</th><th>climb</th><th>jump</th><th>together</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>4 · 4 = 16</td><td>4</td><td>20</td></tr>
+<tr><td>2</td><td>5</td><td>3 · 3 = 9</td><td>4</td><td class="result">18</td></tr>
+<tr><td>4</td><td>13</td><td>1 · 1 = 1</td><td>4</td><td class="result">18</td></tr>
+</tbody>
+</table>
+<p>With a thousand stones he would have to ask nearly half a million times. But look at the square. If the height here is $h$ and the stone he comes from has $2$, the climb is</p>
+<p>$$(h - 2)^2 = h^2 - 4h + 4$$</p>
+<p>The $h^2$ is the same for all stones, whichever he comes from. Leave it out. What remains is $4 - 4h$, and that is a straight line. <b>So each earlier stone is a taxi firm.</b> It has a price to get in and a price for each unit of height. The frog only wants to know which one is the cheapest at his height.</p>
+<p>And since the stones get higher and higher, the prices for each unit get lower and lower. So each new firm goes to the end of the list, as above.</p>
 
-<h3 id="the-lower-envelope">The Lower Envelope</h3>
-<p>The lowest of a set of lines, as a function of $x$, is a concave
-broken line called the <em>lower envelope</em>. Each line appears on it at
-most once, as one segment, and the lines appear in order of decreasing
-slope from left to right. Some lines never appear at all, and they can be
-thrown away. The name comes from duality: a line $y = mx + c$ is the point
-$(m, c)$, and the lines on the envelope are the points on the lower hull.</p>
-<img src="img/envelope.svg" alt="eight lines; the five on the lower envelope form a concave broken line in blue, three dashed ones are never the lowest, and a vertical query line meets the envelope at one point" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>Take the lines $2x$, $x + 4$ and $6$. The first and the last meet at
-$x = 3$, at height $6$, and the middle one is at $7$ there. To the left of
-that point $2x$ is lower than the middle line, and to the right $6$ is. So
-the middle line is never the lowest.</p>
-<p>When the lines arrive with decreasing slopes, as they do for the frog
-since $h_j$ grows, the envelope is a stack. A new line enters at the
-right end, and the line before it becomes useless if the new line and
-the one two back meet at or below it. Pop such lines and push the new
-one, just as Andrew's monotone chain builds a convex hull. Every line is
-pushed and popped at most once, so maintenance costs $O(n)$ in total. A
-query at $x$ is a binary search over the stack for the segment
-containing $x$, $O(\log n)$. If the queries also come in increasing
-order, a pointer that only moves right replaces the binary search, and
-the whole DP takes $O(n)$.</p>
+<h3 id="lines-in-any-order">Which One to Take</h3>
+<p>The trick needs two things. Straight lines, and an order:</p>
+<ul>
+<li><b>The lines come in order of steepness.</b> Take this.</li>
+<li><b>They come in any order.</b> Then a new one may belong in the middle, and a simple list isn't enough. See <a href="../li-chao-tree/index.html">Li Chao trees</a>.</li>
+<li><b>They aren't lines,</b> but the best place never moves back. See <a href="../divide-and-conquer-dp/index.html">the post boxes</a>.</li>
+<li><b>Only a few dozen.</b> Then try them all. That is faster than any trick.</li>
+</ul>
 
-<h3 id="lines-in-any-order">Lines in Any Order: Li Chao Trees</h3>
-<p>If the slopes arrive in no particular order, a new line may belong in
-the middle of the envelope, and the stack no longer works. <a href="../li-chao-tree/index.html">Li Chao Trees</a> handles that case
-without keeping the envelope at all: a segment tree over the query values
-in which every node keeps the line that wins at its midpoint, with
-insertions and queries in $O(\log U)$. The demo's core includes one, and
-the tests use it to solve the frog with heights in any order.</p>
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Cheapest or dearest?</b> If you look for the largest value, the picture stands on its head. Put a minus in front of everything, or turn all comparisons round.</p>
+<p><b>Two firms with the same price for a kilometre.</b> Only the one that is cheaper to get in counts. If you forget this, you divide by zero.</p>
+<p><b>Don't divide at all.</b> To compare where lines meet, multiply crosswise. Then whole numbers stay whole. But they get large, and may not fit into $64$ bits.</p>
+<p><b>What depends on what?</b> The hard part is to see the taxi firm in your own task. Multiply everything out. Sort into what depends only on where you are, only on where you come from, and on both. The last part must be a product of two numbers.</p>
+<p>In books the blue way is the lower envelope. If you draw each line as a point, it becomes a <a href="../convex-hull/index.html">convex hull</a>, and that is where the name comes from.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>add(m, c) {                     # slopes decreasing
-  while stack has 2 lines l1, l2 on top and (m, c) meets l1 at or below l2: pop l2
-  push (m, c)
-}
-query(x) {
-  binary search for the first line on the stack that is not beaten by the next at x
+<pre><code># a firm: price for a kilometre, price to get in
+add(new) {                  # cheaper per km than all
+  while the list has two or more {
+    last, before <- the last two
+    if new beats before not later than last does:
+      cross off last
+    else: stop
+  }
+  put new at the end
 }
 
-frog(h, C) {
-  dp[0] <- 0; add(-2 * h[0], h[0]^2)
+cheapest(km) {
+  open the list in the middle:
+    is the next firm cheaper at km?
+    yes: go right,  no: go left
+}
+
+frog(h, jump) {
+  cost[0] <- 0
+  add(-2 * h[0] per km, h[0]^2 to get in)
   for i in 1 .. n - 1 {
-    dp[i] <- query(h[i]) + h[i]^2 + C
-    add(-2 * h[i], dp[i] + h[i]^2)
+    cost[i] <- cheapest(h[i]) + h[i]^2 + jump
+    add(-2 * h[i], cost[i] + h[i]^2)
   }
-  return dp[n - 1]
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Step through the frog's DP on a row of stones. The top figure plots,
-for every solved stone $j$, the cost of reaching height $x$ in one jump
-from it, $dp[j] + (x - h_j)^2$. Each of these parabolas is its line plus
-the same $x^2$, so the lowest parabola at $x$ belongs to the lowest line,
-and their lower envelope (blue) is the envelope of the lines bent by
-$x^2$. Stones whose line has been popped are dashed. The bottom figure
-shows the stones and the cheapest route to the current one. The growth
-chart compares the $O(n^2)$ DP with the convex hull trick.</p>
+<p>Help the frog across, stone by stone. In the upper picture each curve is one earlier stone and what it would cost to come from there. The lowest one counts, in blue. Curves of stones that have been crossed off are dashed. Below you see his way. What does he do if each jump costs $300$?</p>
 '''
 demo_js = ESC + r'''
 
-const CH_CODE = ['dp[0] = 0; add the line of stone 0', 'query the lowest line at h[i]', 'dp[i] = that value + h[i]^2 + C', 'add the line of stone i, popping lines it makes useless', 'dp[n - 1] is the cheapest crossing'];
+const CH_CODE = ['the first stone costs nothing', 'which earlier stone is cheapest at this height?', 'that price, the square of the height and the jump', 'this stone joins the list, and useless ones are crossed off', 'he is across'];
 let chPlayer = null, chH = null, chC = 0;
 function chDraw(f) {
     const h = chH, n = h.length, W = 480, L = 30, R = 460, T = 14, B = 190;
@@ -127,19 +127,19 @@ function chLoad(h, C) {
     const alive = () => H.m.map((m, k) => owner.find(j => -2 * h[j] === m && dp[j] + h[j] * h[j] === H.c[k]));
     const frames = [];
     dp[0] = 0; H.add(-2 * h[0], h[0] * h[0]); owner.push(0);
-    frames.push({ line: 0, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: 0, note: 'stone 0 costs nothing; its line is the first on the stack' });
+    frames.push({ line: 0, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: 0, note: 'stone 0 costs nothing, and it is the first on the list' });
     for (let i = 1; i < n; i++) {
         const best = H.query(h[i]);
         dp[i] = best + h[i] * h[i] + C;
         for (let j = 0; j < i; j++) if (dp[j] + (h[i] - h[j]) ** 2 + C === dp[i]) { par[i] = j; break; }
-        frames.push({ line: 2, dp: dp.slice(), par: par.slice(), alive: alive(), q: i, at: i, note: 'stone ' + i + ' (height ' + h[i] + '): the lowest line belongs to stone ' + par[i] + ', so dp[' + i + '] = ' + dp[par[i]] + ' + ' + ((h[i] - h[par[i]]) ** 2) + ' + ' + C + ' = ' + dp[i] });
+        frames.push({ line: 2, dp: dp.slice(), par: par.slice(), alive: alive(), q: i, at: i, note: 'to stone ' + i + ' he comes best from stone ' + par[i] + ': ' + dp[par[i]] + ' to get there, ' + ((h[i] - h[par[i]]) ** 2) + ' to climb and ' + C + ' for the jump make ' + dp[i] });
         const before = H.m.length;
         H.add(-2 * h[i], dp[i] + h[i] * h[i]); owner.push(i);
         const popped = before + 1 - H.m.length;
-        frames.push({ line: 3, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: i, note: 'stone ' + i + "'s line goes on the stack" + (popped ? ', popping ' + popped + ' line' + (popped > 1 ? 's' : '') + ' it makes useless' : '') + '; ' + H.m.length + ' lines left' });
+        frames.push({ line: 3, dp: dp.slice(), par: par.slice(), alive: alive(), q: null, at: i, note: 'stone ' + i + ' joins the list' + (popped ? ', and ' + popped + (popped > 1 ? ' are' : ' is') + ' crossed off' : '') + '; now ' + H.m.length + (H.m.length === 1 ? ' is' : ' are') + ' on it' });
     }
     const last = frames[frames.length - 1];
-    frames.push({ ...last, line: 4, note: 'the cheapest crossing costs ' + dp[n - 1] + ' with ' + (() => { let k = 0; for (let v = n - 1; v > 0; v = par[v]) k++; return k; })() + ' jumps; the O(n^2) DP agrees: ' + frogQuadratic(h, C) });
+    frames.push({ ...last, line: 4, note: 'he gets across for ' + dp[n - 1] + ' with ' + (() => { let k = 0; for (let v = n - 1; v > 0; v = par[v]) k++; return k; })() + ' jumps; asking every stone gives ' + (frogQuadratic(h, C) === dp[n - 1] ? 'the same' : frogQuadratic(h, C) + ' (!)') });
     if (!chPlayer) chPlayer = new Player(document.getElementById('chplayer'), { code: CH_CODE, frames: [], draw: chDraw });
     chPlayer.load(frames);
     chPlayer.go(1e9);
@@ -161,8 +161,8 @@ demo_html = r'''
 <script src="../player.js"></script>
 <script src="../growth.js"></script>
 <div id="demo">
-  <label>price per jump C <select id="chc" onchange="chRandom()"><option>10</option><option selected>60</option><option>300</option></select></label>
-  <button onClick="chRandom()">Random stones</button>
+  <label>each jump costs <select id="chc" onchange="chRandom()"><option>10</option><option selected>60</option><option>300</option></select></label>
+  <button onClick="chRandom()">Other stones</button>
   <div id="chplayer"></div>
   <div id="chgrowth"></div>
 </div>'''

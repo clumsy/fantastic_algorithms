@@ -20,5 +20,11 @@ module.exports = (C, { R }) => {
     // random access stays logarithmic amortised
     T.rotations = 0; for (let i = 0; i < n; i++) T.has(R(n));
     ok(T.rotations / n < 3 * Math.log2(n), 'random access ' + T.rotations / n);
+    {
+    // the post's chains: the depths after asking for 1 among seven, and the steps for 1, 2, 3, ... among 1023
+    const chain = n => { const T = new C.SplayTree(); for (let i = 1; i <= n; i++) T.insert(i); return T; }, s = chain(7), all = () => [1, 2, 3, 4, 5, 6, 7].map(k => s.depthOf(k)).join('');
+    const was = all(); s.has(1); ok(was === '6543210' && all() === '0342312', 'seven numbers ' + all());
+    const big = chain(1023), took = [1, 2, 3, 4, 5, 6, 7].map(k => { big.rotations = 0; big.has(k); return big.rotations; }); ok(took.join() === '1022,511,257,129,66,33,21', 'the chain folds ' + took);
+    }
     return 'rotations per access: sequential ' + sequential.toFixed(2) + ', random ' + (T.rotations / n).toFixed(1);
 };

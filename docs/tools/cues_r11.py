@@ -168,27 +168,6 @@ def mk_collide():
     return pic(*out, h=112)
 
 
-# ---------------------------------------------------------------- point in convex polygon
-def pcp_fan():
-    poly = [(30, 90), (90, 100), (170, 80), (196, 30), (120, 10), (50, 30)]
-    out = [P(poly, color="black", w=1.4, close=True)]
-    for p in poly[2:-1]:
-        out.append(L(*poly[0], *p, color="#bbbbbb", w=1, dash=True))
-    q = (140, 50)
-    out.append(P([poly[0], poly[2], poly[3]], color="none", w=0, fill=LB, close=True))
-    out.append(C(*q, 4, fill=Rd, stroke=Rd)); out.append(lab(q[0] + 6, q[1] - 6, "q", Rd, anchor="start"))
-    out.append(C(*poly[0], 4, fill=B, stroke=B)); out.append(lab(poly[0][0] - 6, poly[0][1] + 4, "P₀", B, anchor="end"))
-    return pic(*out, h=112)
-
-
-def pcp_edge():
-    a, b, c = (30, 96), (180, 80), (150, 16)
-    out = [P([a, b, c], color="black", w=1.4, close=True, fill=LB)]
-    q = (165, 48)
-    out.append(C(*q, 4.5, fill=Rd, stroke=Rd)); out.append(lab(q[0] + 8, q[1] + 4, "×=0", Rd, anchor="start"))
-    return pic(*out, h=108)
-
-
 # ---------------------------------------------------------------- Knuth optimisation
 def ko_piles():
     p = [3, 4, 2, 5]
@@ -324,7 +303,19 @@ def tutte_luck():
     return pic(out, lab(66, 88, "bad luck", Rd, anchor="start"), h=108)
 
 
+# ---------------------------------------------------------------- Point in a Convex Polygon in O(log n)
+def pcp_look():
+    # from one post: the sheep is to the right of post 4, so only the right half is left
+    p = [(2, 0), (7, 0), (10, 3), (10, 6), (7, 9), (3, 9), (0, 6), (0, 3)]; X = lambda v: 46 + v[0] * 13; Y = lambda v: 116 - v[1] * 11
+    xy = [(X(v), Y(v)) for v in p]
+    out = [P(xy[:5], color="none", w=0, fill=LB, close=True), P(xy, color="black", w=1.4, close=True), L(*xy[0], *xy[4], color=Gy, w=1.6, dash=True), C(*xy[0], 4, fill="black"), C(X((8, 6)), Y((8, 6)), 4.5, fill=O, stroke=O)]
+    return pic(*out, lab(xy[4][0] + 8, xy[4][1] - 1, "4", Gy, size=14), lab(xy[0][0] - 12, xy[0][1] + 5, "0", "black", size=14), lab(190, 116, Plain("still here"), B), h=124)
+
+
 CUES = {
+"point-in-convex-polygon": [
+    ("intuition", pcp_look(), "The sheep is to the right of post $4$. So the left half of the meadow is done with, after one look."),
+],
 "tutte-matrix": [
     ("intuition", tutte_star(), "Bob, Cleo and Dan know nobody but Ann. One couple dances, and two sit out."),
     ("random-substitution", tutte_luck(), "Only one number in the whole range spoils it. Drawn at random, you almost never hit it.", "That happens only if the numbers fit each other exactly."),
@@ -359,10 +350,6 @@ CUES = {
 "minkowski-sum": [
     ("intuition", mk_sum(), "A triangle plus a square: the sum's edges are the triangle's (blue) and the square's (green), merged by angle."),
     ("collisions", mk_collide(), "$P$ and $Q$ overlap exactly when the origin lies in $P \\oplus (-Q)$: one sum and one point test.", "share a point exactly when"),
-],
-"point-in-convex-polygon": [
-    ("intuition", pcp_fan(), "Rays from $P_0$ cut the polygon into a fan of triangles; a binary search finds $q$'s wedge (blue), then one cross product decides."),
-    ("the-boundary", pcp_edge(), "A point on the wedge's far edge has cross product exactly $0$, which counts as on the boundary.", "With integer coordinates every test"),
 ],
 "knuth-optimization": [
     ("intuition", ko_split(), "The best split of $[0, 4)$ is at most that of $[0, 5)$, which is at most that of $[1, 5)$: each search runs over a short range."),

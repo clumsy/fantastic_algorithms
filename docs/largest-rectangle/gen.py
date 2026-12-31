@@ -1,20 +1,17 @@
-"""A histogram and its largest rectangle."""
+"""histogram: six houses and the largest banner that fits on their fronts."""
 import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
-H = [2, 1, 5, 6, 2, 3, 1, 3]
-best = (0, 0, 0, 0)
-for i in range(len(H)):
-    m = 10 ** 9
-    for j in range(i, len(H)):
-        m = min(m, H[j]); best = max(best, (m * (j - i + 1), i, j + 1, m))
-area, l, r, h = best
-BW, S, X0, Y0 = 40, 30, 30, 20
-s = SVG(X0 + len(H) * BW + 20, Y0 + 7 * S + 50)
+from svg import SVG, Plain
+
+H = [3, 5, 6, 1, 4, 2]
+area, l, r, h = max((min(H[i:j]) * (j - i), i, j, min(H[i:j])) for i in range(6) for j in range(i + 1, 7))
+assert (area, l, r, h) == (10, 1, 3, 5)
+BW, F, X0, Y0 = 72, 34, 14, 12
+s = SVG(2 * X0 + 6 * BW, Y0 + 6 * F + 36)
+top = lambda v: Y0 + (6 - v) * F
 for i, v in enumerate(H):
-    s.rect(X0 + i * BW, Y0 + (7 - v) * S, BW, v * S, stroke="black", fill="#e8e8e8")
-    s.text(X0 + i * BW + BW / 2, Y0 + 7 * S + 18, v, size=12, color="gray")
-s.rect(X0 + l * BW, Y0 + (7 - h) * S, (r - l) * BW, h * S, stroke="red", fill="none", sw=2.5)
-s.text(X0, Y0 + 7 * S + 40, f"largest rectangle: height {h} over bars {l} to {r - 1}, area {area}", anchor="start", size=12, color="red")
+    s.rect(X0 + i * BW, top(v), BW, v * F, fill="#eeeeee", sw=1.4)
+    s.text(X0 + (i + 0.5) * BW, Y0 + 6 * F + 26, Plain(str(v)), size=20, color="gray")
+s.rect(X0 + l * BW + 3, top(h) + 3, (r - l) * BW - 6, h * F - 6, stroke="blue", fill="#dde6ff", sw=3)
+s.text(X0 + (l + r) / 2 * BW, top(h) + h * F / 2 + 8, Plain("5 × 2 = 10"), size=22, color="blue")
 s.save("img/histogram.svg")
-print(best)

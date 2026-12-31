@@ -1,41 +1,32 @@
-"""A convex polygon cut into a fan of triangles from corner P0. A query point falls in one
-wedge, found by binary search on the angle from P0 (the wedges tried shaded lighter), then
-one cross product with the far edge decides."""
-import math, sys
+"""fan: a meadow with eight posts. The looks from post 0 are dashed and numbered; the slice of the sheep is light blue, and the only
+piece of fence in it is blue."""
+import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Plain
 
-cx, cy, R = 200, 130, 105
-n = 11
-P = [(cx + R * math.cos(2 * math.pi * k / n + 0.3) * (1 + 0.12 * math.sin(3 * k)), cy - R * math.sin(2 * math.pi * k / n + 0.3) * (1 + 0.12 * math.sin(3 * k))) for k in range(n)]
-q = (cx + 25, cy + 60)
-# screen y points down: compute in maths coordinates by flipping y
-cr = lambda o, a, b: (a[0] - o[0]) * (-(b[1] - o[1])) - (-(a[1] - o[1])) * (b[0] - o[0])
-o = P[0]; lo, hi, tried = 1, n - 1, []
+P = [(2, 0), (7, 0), (10, 3), (10, 6), (7, 9), (3, 9), (0, 6), (0, 3)]
+q = (8, 6)
+side = lambda a, b, p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+assert all(side(P[i], P[(i + 1) % 8], P[(i + 2) % 8]) > 0 for i in range(8))
+lo, hi, looks = 1, 7, []
 while hi - lo > 1:
-    mid = (lo + hi) // 2; tried.append(mid)
-    if cr(o, P[mid], q) >= 0:
-        lo = mid
-    else:
-        hi = mid
-s = SVG(480, 270)
-for i in range(1, n - 1):
-    tri = [o, P[i], P[i + 1]]
-    hit = i == lo
-    s.parts.append('<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in tri) + f'" fill="{"#dde6ff" if hit else "none"}" stroke="#bbbbbb" stroke-width="0.8"/>')
-for k, m in enumerate(tried):
-    s.line(o[0], o[1], P[m][0], P[m][1], color="red", arrow=False, sw=1.5, dash=True)
-    s.text(P[m][0] + (P[m][0] - cx) * 0.12, P[m][1] + (P[m][1] - cy) * 0.12 + 4, f"{k + 1}", size=11, color="red")
-s.parts.append('<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in P) + '" fill="none" stroke="black" stroke-width="2"/>')
-s.line(P[lo][0], P[lo][1], P[lo + 1][0], P[lo + 1][1], color="blue", arrow=False, sw=3)
-s.circle(o[0], o[1], 5, stroke="black", fill="black")
-s.text(o[0] + 10, o[1] + 4, "P0", size=12, anchor="start")
-s.circle(q[0], q[1], 5, stroke="blue", fill="blue")
-s.text(q[0] - 9, q[1] + 4, "q", size=13, color="blue", anchor="end", italic=True)
-s.text(340, 60, f"{n} corners: the binary search", size=11, color="gray", anchor="start")
-s.text(340, 76, f"tries {len(tried)} rays (red, in order)", size=11, color="gray", anchor="start")
-s.text(340, 92, "and lands in the blue wedge;", size=11, color="gray", anchor="start")
-s.text(340, 108, "q is inside if it is on the", size=11, color="gray", anchor="start")
-s.text(340, 124, "inner side of the blue edge", size=11, color="gray", anchor="start")
+    m = (lo + hi) // 2; looks.append(m)
+    if side(P[0], P[m], q) >= 0: lo = m
+    else: hi = m
+assert looks == [4, 2, 3] and (lo, hi) == (3, 4) and side(P[3], P[4], q) > 0 and side(P[0], P[4], q) == -24 and side(P[0], P[2], q) == 30
+s = SVG(460, 334)
+X = lambda p: 72 + 32 * p[0]; Y = lambda p: 306 - 30 * p[1]
+poly = lambda pts, fill, col, w: s.parts.append('<polygon points="' + " ".join(f"{X(p)},{Y(p)}" for p in pts) + f'" fill="{fill}" stroke="{col}" stroke-width="{w}"/>')
+poly([P[0], P[3], P[4]], "#dde6ff", "none", 0)
+for k, m in enumerate(looks, 1):
+    s.line(X(P[0]), Y(P[0]), X(P[m]), Y(P[m]), color="gray", arrow=False, dash=True, sw=1.6)
+    t = 0.5; x, y = X(P[0]) + t * (X(P[m]) - X(P[0])), Y(P[0]) + t * (Y(P[m]) - Y(P[0]))
+    s.circle(x, y, 12, stroke="white", fill="white"); s.text(x, y + 6, Plain(str(k)), size=17, color="gray")
+poly(P, "none", "black", 1.8)
+s.line(X(P[3]), Y(P[3]), X(P[4]), Y(P[4]), color="blue", arrow=False, sw=5)
+for i, p in enumerate(P):
+    dx, dy = (0, 22) if p[1] == 0 else (0, -12) if p[1] == 9 else (18, 6) if p[0] == 10 else (-18, 6)
+    s.circle(X(p), Y(p), 7 if i == 0 else 4.5, fill="black"); s.text(X(p) + dx, Y(p) + dy, Plain(str(i)), size=19)
+s.circle(X(q), Y(q), 7, stroke="darkorange", fill="darkorange")
+s.text(X(q) - 13, Y(q) + 7, Plain("sheep"), size=19, color="darkorange", anchor="end")
 s.save("img/fan.svg")
-print(lo, tried)

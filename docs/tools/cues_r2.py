@@ -2,7 +2,7 @@
 import math
 from richlib import (pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -19,19 +19,6 @@ def cuckoo_buckets():
     out.append(lab(110, 64, "free: no kick", Rd))
     out.append(lab(20, 88, "b = 1: 50%", Gy, anchor="start")); out.append(lab(200, 88, "b = 4: 95%", B, anchor="end"))
     return pic(*out, h=94)
-
-
-# ---------------------------------------------------------------- Karger
-def karger_contract():
-    a = {"a": (24, 26, "a"), "b": (24, 86, "b"), "c": (80, 56, "c", Rd), "d": (140, 56, "d", Rd), "e": (196, 26, "e"), "f": (196, 86, "f")}
-    e = [("a", "b"), ("a", "c"), ("b", "c"), ("c", "d", None, Rd), ("d", "e"), ("d", "f"), ("e", "f")]
-    g = net(a, e, 0, r=11)
-    out = [inner(g), lab(110, 42, "merge", Rd), lab(110, 112, Tex("cut c-d: $k = 1$"), B)]
-    return pic(*out, h=118)
-
-
-def karger_bound():
-    return vbars([2, 2, 3, 3, 2, 2], hi={2: Rd, 3: Rd}, labels=["a", "b", "c", "d", "e", "f"], h=96, top=3, line=1, linecol=B)
 
 
 # ---------------------------------------------------------------- cycle detection
@@ -65,20 +52,6 @@ def cyc_pollard():
 
 
 # ---------------------------------------------------------------- treap
-def treap_intuition():
-    # keys a..g with priorities; a max-heap on priority
-    nodes = {"d": (110, 18, "d", None, "9"), "b": (56, 56, "b", None, "7"), "f": (164, 56, "f", None, "8"),
-             "a": (28, 94, "a", None, "2"), "c": (84, 94, "c", None, "5"), "e": (136, 94, "e", None, "3"), "g": (192, 94, "g", None, "1")}
-    out = []
-    for p, c in (("d", "b"), ("d", "f"), ("b", "a"), ("b", "c"), ("f", "e"), ("f", "g")):
-        out.append(edge(*nodes[p][:2], *nodes[c][:2], r=12, color="#999999"))
-    for k, (x, y, t, _, pr) in nodes.items():
-        out.append(node(x, y, t, r=12)); out.append(lab(x + 15, y - 6, pr, B, anchor="start"))
-    out.append(L(20, 118, 200, 118, color=Gy, w=1, arrow=True)); out.append(lab(20, 132, "key a → g", anchor="start"))
-    out.append(lab(200, 132, "blue: priority", B, anchor="end"))
-    return pic(*out, h=136)
-
-
 def treap_implicit():
     vals = ["h", "e", "l", "l", "o"]
     w = 28; x0 = rowx(5, w)
@@ -87,15 +60,6 @@ def treap_implicit():
     out.append(boxes(x0 - 14, 80, vals[:2], w=w, hi={0: B, 1: B}))
     out.append(boxes(x0 + 2 * w + 14, 80, vals[2:], w=w, hi={0: G, 1: G, 2: G}))
     return pic(*out, h=108)
-
-
-# ---------------------------------------------------------------- xor filter
-def xor_threshold():
-    pts = [(x / 100, 1 / (1 + math.exp(-(x / 100 - 1.222) * 120))) for x in range(110, 136)]
-    out = plot([pts], 1.10, 1.35, y0=0, y1=1, h=96, colors=(B,), vlines=[1.222, 1.23], labels=[(1.16, 0.8, "fails", Rd), (1.30, 0.3, "peels", B)])
-    o = inner(out)
-    X = lambda v: 12 + (v - 1.10) / 0.25 * 196
-    return pic(o, lab(X(1.222) - 2, 110, "1.222", Gy, anchor="end"), lab(X(1.23) + 2, 110, "1.23", Rd, anchor="start"), h=114)
 
 
 # ---------------------------------------------------------------- perfect hashing
@@ -188,7 +152,40 @@ def sa_two():
     return pic(*out, h=98)
 
 
+# ---------------------------------------------------------------- Karger's Min Cut
+def karger_glue():
+    # A and C glued together: the two roads to D stay, side by side
+    out = [L(26, 24, 26, 90, color=Rd, w=3), L(26, 24, 84, 57, color=Gy), L(26, 90, 84, 57, color=Gy), C(26, 24, 12), C(26, 90, 12), C(84, 57, 12)]
+    out += [lab(26, 29, "A", "black", size=14), lab(26, 95, "C", "black", size=14), lab(84, 62, "D", "black", size=14), arrow(106, 57, 126, 57)]
+    out += [L(154, 51, 202, 51, color=Gy), L(154, 63, 202, 63, color=Gy), C(150, 57, 18, fill=LR, stroke=Rd), C(202, 57, 12), lab(150, 62, "AC", "black", size=14), lab(202, 62, "D", "black", size=14)]
+    return pic(*out, h=112)
+
+
+# ---------------------------------------------------------------- Treaps
+def treap_lots():
+    # three numbers that came in order; the lots put 20 at the top
+    out = [L(30, 22, 58, 58, color="#999999"), L(58, 58, 86, 94, color="#999999")]
+    for x, y, k in ((30, 22, "10"), (58, 58, "20"), (86, 94, "30")): out += [C(x, y, 13), lab(x, y + 5, Plain(k), "black", size=13)]
+    out += [arrow(96, 52, 122, 52), L(168, 34, 142, 72, color="#999999"), L(168, 34, 194, 72, color="#999999")]
+    for x, y, k, z, dx in ((168, 34, "20", "63", 24), (142, 72, "10", "12", 0), (194, 72, "30", "18", 0)): out += [C(x, y, 13, fill=LB if k == "20" else "white", stroke=B if k == "20" else "black"), lab(x, y + 5, Plain(k), B if k == "20" else "black", size=13), lab(x + dx, y + (0 if dx else 28), Plain(z), Gy)]
+    return pic(*out, h=112)
+
+
+# ---------------------------------------------------------------- Xor Filters
+def xf_boxes():
+    # cat has the digit 5, and its boxes contain 3, 2 and 0
+    out = [R(74, 8, 72, 26, fill=LB, stroke=B, rx=4), lab(110, 26, "cat   5", B, size=15)]
+    for x, v in ((40, "3"), (110, "2"), (180, "0")): out += [L(110, 34, x, 66, color=B, w=1.6), R(x - 17, 66, 34, 30), lab(x, 87, v, "black", size=17)]
+    return pic(*out, lab(75, 87, "+", Gy, size=17), lab(145, 87, "+", Gy, size=17), h=104)
+
+
 CUES = {
+"xor-filter": [
+    ("intuition", xf_boxes(), "The name cat has the digit $5$. Its three boxes add up to $5$, so it is probably on the list."),
+],
+"karger-min-cut": [
+    ("intuition", karger_glue(), "The red road is drawn, so A and C become one lump. Both roads to D stay, and now they count twice."),
+],
 "suffix-array": [
     ("intuition", sa_block(), "All endings that begin with ana stand together. You only have to find the first and the last."),
     ("building-sa", sa_two(), "Both begin with an. What follows has a number already, and the smaller one comes first.", "After two letters, anana and ana still have"),
@@ -205,20 +202,13 @@ CUES = {
     ("the-cuckoo-graph", "move:img/graph.svg", "Cells are vertices, keys are edges: inserts fail only on two cycles."),
     ("buckets-and-filters", cuckoo_buckets(), "With buckets of $b = 4$, key $x$ finds a free slot in $h_1(x)$'s bucket; tables reach about $95\\%$ load.", "The $50\\%$ limit is the main weakness"),
 ],
-"karger-min-cut": [
-    ("intuition", karger_contract(), "Two triangles joined by one edge: of $7$ edges only $c$-$d$ is in the cut, so a random merge spares it with chance $6/7$."),
-    ("why-it-often-works", karger_bound(), "Degrees in the graph above: each is at least $k = 1$ (dashed), as one vertex alone is a cut; so $m \\ge nk/2$ and a random edge is in the cut with chance $\\le 2/n$.", "Fix one minimum cut"),
-],
 "cycle-detection": [
     ("intuition", cyc_behind(), "Step $3$ in the building with nine rooms. The hare is three rooms behind the tortoise, then two, then one."),
     ("pollard-rho", cyc_pollard(), "The same walk, seen modulo $97$. It goes $5, 26, 95$ over and over.", "We can't see it"),
 ],
 "treap": [
-    ("intuition", treap_intuition(), "Keys $a..g$ in order left to right, priorities (blue) decreasing downwards: only one tree does both."),
-    ("implicit-treaps", treap_implicit(), "Positions instead of keys: splitting $hello$ at $2$ gives $he$ and $llo$ in $O(\\log n)$.", "The keys don't have to be stored"),
-],
-"xor-filter": [
-    ("why-1-23", xor_threshold(), "Chance that peeling succeeds against $m/n$: it jumps at $1.222$, and the filter uses $1.23$."),
+    ("intuition", treap_lots(), "Three numbers came in order and would hang in a chain. The lots $12$, $63$ and $18$ put the $20$ at the top."),
+    ("implicit-treaps", treap_implicit(), "The letters are found by counting. Cut after the second one, and you have “he” and “llo”."),
 ],
 "perfect-hashing": [
     ("intuition", ph_levels(), "Each level keeps the keys that landed alone; a key's index is the count of set bits before it: $fox, gnu, ant = 0, 1, 2$, $eel = 3$."),

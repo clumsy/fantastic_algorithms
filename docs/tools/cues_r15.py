@@ -140,27 +140,6 @@ def nt_fail():
     return pic(*out2, h=100)
 
 
-# ---------------------------------------------------------------- inclusion-exclusion
-def ie_venn():
-    out = [f'<circle cx="80" cy="46" r="34" fill="#dde6ff" fill-opacity="0.6" stroke="blue"/>', f'<circle cx="130" cy="46" r="34" fill="#dff2dd" fill-opacity="0.6" stroke="darkgreen"/>',
-           f'<circle cx="105" cy="86" r="34" fill="#ffe5e5" fill-opacity="0.6" stroke="red"/>']
-    for x, y, t in ((66, 40, "+1"), (144, 40, "+1"), (105, 104, "+1"), (105, 36, "+2−1"), (82, 76, "+2−1"), (128, 76, "+2−1"), (105, 64, "3−3+1")):
-        out.append(lab(x, y, t, Gy))
-    return pic(*out, h=124)
-
-
-def ie_colour():
-    p = {"a": (30, 30), "b": (110, 20), "c": (190, 30), "d": (70, 90), "e": (150, 90)}
-    col = {"a": B, "c": B, "d": B, "b": Rd, "e": G}
-    out = []
-    for x, y in (("a", "b"), ("b", "c"), ("a", "e"), ("b", "d"), ("b", "e"), ("c", "e"), ("d", "e")):
-        out.append(edge(*p[x], *p[y], r=11, color="#bbbbbb"))
-    for k, (x, y) in p.items():
-        out.append(node(x, y, k, r=11, stroke=col[k]))
-    out.append(lab(110, 116, "3 classes", B))
-    return pic(*out, h=120)
-
-
 # ---------------------------------------------------------------- simulated annealing
 def sa_accept():
     Ts = [2.0, 0.5, 0.1]
@@ -379,7 +358,17 @@ def nt_middle():
     return pic(*out, h=104)
 
 
+# ---------------------------------------------------------------- Inclusion-Exclusion
+def ie_twice():
+    # 18 play football, 15 swim, 8 do both: 10 + 8 + 7 = 25
+    out = [f'<circle cx="{x}" cy="50" r="42" fill="{c}" fill-opacity="0.1" stroke="{c}" stroke-width="1.8"/>' for x, c in ((82, B), (138, O))]
+    return pic(*out, lab(60, 56, Plain("10"), "black", size=16), lab(110, 56, Plain("8"), Rd, size=16), lab(160, 56, Plain("7"), "black", size=16), lab(38, 112, "football", B), lab(182, 112, "swimming", O), lab(110, 112, "both", Rd), h=118)
+
+
 CUES = {
+"inclusion-exclusion": [
+    ("intuition", ie_twice(), "The $8$ stand on both lists. So $18 + 15$ counts them twice, and $18 + 15 - 8 = 25$ is right."),
+],
 "catalan-numbers": [
     ("intuition", cat_arm(), "Person $1$ takes the hand of person $4$. Two people are left on one side and four on the other, so there are $1 \\cdot 2$ ways to go on."),
 ],
@@ -439,10 +428,6 @@ CUES = {
 "newtons-method": [
     ("intuition", nt_middle(), "One side is too short, the other too long by almost the same. So the middle is much closer than both."),
     ("when-it-fails", nt_fail(), "Here it is almost flat, so the line hits the ground far away on the other side, and the next guess is worse."),
-],
-"inclusion-exclusion": [
-    ("intuition", ie_venn(), "Each region's count in $|A| + |B| + |C| - |A \\cap B| - \\cdots + |A \\cap B \\cap C|$: every element ends up counted once."),
-    ("colouring", ie_colour(), "A $3$-colouring is three independent sets covering the vertices: $\\{a, c, d\\}$, $\\{b\\}$, $\\{e\\}$.", "Can the vertices of a graph be coloured"),
 ],
 "simulated-annealing": [
     ("intuition", sa_hills(), "If you only go down, you are stuck at place $2$. The way to the lowest place goes over the hill."),
