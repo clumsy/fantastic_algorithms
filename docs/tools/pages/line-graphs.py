@@ -114,7 +114,7 @@ function lgRun() {
     if (!yes) for (let v = 0; v < n && !claw; v++) { const N = []; for (let u = 0; u < n; u++) if (H[v][u]) N.push(u); for (let i = 0; i < N.length && !claw; i++) for (let j = i + 1; j < N.length && !claw; j++) for (let k = j + 1; k < N.length && !claw; k++) if (!H[N[i]][N[j]] && !H[N[i]][N[k]] && !H[N[j]][N[k]]) claw = [v, N[i], N[j], N[k]]; }
     let html = lgDrawGraph(n, E, 'H', claw ? new Set(claw) : null);
     if (G) html += lgDrawGraph(G.n, G.edges, 'G, with L(G) = H');
-    html += '<p>' + escapeHtml(yes ? 'A line graph: vertex i of H is edge i of G, ' + G.edges.map(([a, b], i) => i + ' = ' + a + '-' + b).join(', ') + '.' : 'Not a line graph' + (claw ? ': vertex ' + claw[0] + ' and its neighbours ' + claw.slice(1).join(', ') + ' form a claw (red).' : ': it has no claw, but two odd triangles on one edge whose third corners are not adjacent.')) + '</p>';
+    html += '<p>' + escapeHtml(yes ? 'It can come from a map. These are the points and their streets: ' + G.edges.map(([a, b], i) => i + ' is ' + a + '-' + b).join(', ') + '.' : 'It can’t come from a map' + (claw ? ', because ' + claw[0] + ' with ' + claw.slice(1).join(', ') + ' is a claw (red).' : '. It has no claw, but two triangles share a line, and their tips aren’t joined.')) + '</p>';
     out.innerHTML = html;
 }
 function lgPick(k) { document.getElementById('lgin').value = LG_PICK[k]; lgRun(); }

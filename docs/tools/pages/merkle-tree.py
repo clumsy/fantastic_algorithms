@@ -97,7 +97,7 @@ function mkRun() {
     nodes.forEach(v => { const c = inPath.has(v.id) ? 'red' : inProof.has(v.id) ? 'blue' : 'gray'; svg += '<circle cx="' + pos[v.id][0] + '" cy="' + pos[v.id][1] + '" r="' + (v.leaf ? 5 : 4) + '" fill="' + (c === 'gray' ? 'none' : c) + '" stroke="' + c + '" stroke-width="1.5"/>'; });
     svg += '</svg>';
     out.innerHTML = svg + '<p style="font-family: monospace; font-size: 0.85em; word-break: break-all;">root ' + hex(root) + '</p>' +
-        '<p>' + n + (n === 1 ? ' leaf' : ' leaves') + '; the proof for leaf ' + i + ' has ' + p.length + ' hash' + (p.length === 1 ? '' : 'es') + ' (blue) and recomputes the red path. It ' + (okp ? 'verifies' : 'does not verify') + '; with the leaf changed to "' + escapeHtml(lines[i]) + '!" it ' + (okb ? 'still verifies (!)' : 'fails') + '.</p>' +
+        '<p>' + 'There ' + (n === 1 ? 'is 1 piece' : 'are ' + n + ' pieces') + '. The proof for piece ' + i + ' has ' + p.length + (p.length === 1 ? ' number' : ' numbers') + ' (blue), and with it you compute the red ones. The top number ' + (okp ? 'is right' : 'is wrong') + '. If the piece were "' + escapeHtml(lines[i]) + '!" it would ' + (okb ? 'still be right (!)' : 'be wrong') + '.</p>' +
         '<p style="font-family: monospace; font-size: 0.75em; word-break: break-all;">' + p.map(h => hex(h).slice(0, 16) + '…').join('<br/>') + '</p>';
 }
 '''

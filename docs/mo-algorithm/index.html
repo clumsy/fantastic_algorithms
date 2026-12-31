@@ -179,7 +179,7 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const MO_CODE = ['sort the queries by (block of l, r)', 'move the window to the next query, one element at a time', 'read off the distinct count'];
+const MO_CODE = ['put the questions in order: by the block of the left end, then by the right end', 'move the window to the next question, one step at a time', 'read off how many different ones there are'];
 let moPlayer = null, moA = [], moQ = [];
 function moDraw(f) {
     const n = moA.length, W = 480, C = 440 / n, X = i => 20 + i * C;

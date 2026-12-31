@@ -64,14 +64,14 @@ echo "$out"
 bad=$(echo "$out" | grep -c FAIL || true)
 python3 - <<'EOF' || bad=$((bad + 1))
 import re, sys
-h = open("docs/subset-convolution/index.html").read()
-ok1 = re.search(r'<span class="formula"[^>]*><em>Möbius</em> transform</span>', h) is not None
+sys.path.insert(0, "docs/tools"); sys.dont_write_bytecode = True
+from formulas import wrap
+ok1 = re.search(r'<span class="formula"[^>]*><em>Möbius</em> transform</span>', wrap("the <em>Möbius</em> transform undoes it", "any-post")) is not None     # no post writes a name like that at the moment
 h = open("docs/polygon-area/index.html").read()
 ok2 = re.search(r'data-aka="Pick&#x27;s formula"', h) is not None
-h = open("docs/newtons-method/index.html").read()
-ok3 = re.search(r'data-aka="[^"]*"[^>]*>(Heron|Babylonian)', h) is not None
-h = open("docs/matrix-tree/index.html").read()
-ok4 = re.search(r'data-where="[^"]*Laplacian', h) is not None
+h = open("docs/lattice-points/index.html").read()
+ok3 = re.search(r'data-aka="Pick&#x27;s theorem"[^>]*>Pick\'s formula<', h) is not None
+ok4 = re.search(r'data-where="[^"]*the area of a polygon', h) is not None
 for ok, what in ((ok1, "a name across <em> tags is marked whole"), (ok2, "the box lists the other names"), (ok3, "an alternative name is matched"), (ok4, "a formula says what its symbols are")):
     print(("ok   " if ok else "FAIL ") + what)
 sys.exit(0 if ok1 and ok2 and ok3 and ok4 else 1)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site consistency checks: every relative link and image resolves, the index
 lists exactly the post folders, each post has the theme, contents and figure scripts, the favicon, an intuition section, a complexity section with time and memory and
-a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet, the reading paths and the which-algorithm questions list every post, no post links to the repository's code branches, and the labels of figures and margin cues are outlines."""
+a "// BEGIN core" block (and no prev/next pager), the complexity cheat sheet, the reading paths and the which-algorithm questions list every post, no post links to the repository's code branches, the labels of figures and margin cues are outlines, and the dark themes know every pale colour of the figures."""
 import os
 import re
 import sys
@@ -82,6 +82,16 @@ for slug in listed:
         live = re.search(r"<text[^>]*>(.*?)</text>", svg, re.S)
         if live:
             problems.append(f"{slug}, {name}: the label {unescape(live.group(1))!r} is text, not an outline (see tools/mathlabel.py)")
+
+# the dark themes make the text of a figure light, so they have to know every pale fill, or nobody can read what stands on it
+mapped = {c.lower() for c in re.findall(r'\[fill="([^"]+)" i\]', open(os.path.join(DOCS, "style.css")).read())}
+for slug in set(listed) - {"discrete-cosine-transform", "l-systems", "mandelbrot"}:            # their shades are the picture itself
+    imgs = os.path.join(DOCS, slug, "img")
+    for f in sorted(os.listdir(imgs)) if os.path.isdir(imgs) else []:
+        for c in sorted(set(re.findall(r'fill="(#[0-9a-fA-F]{6})"', open(os.path.join(imgs, f)).read())) if f.endswith(".svg") else []):
+            r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+            if 0.3 * r + 0.59 * g + 0.11 * b > 185 and c.lower() not in mapped:
+                problems.append(f"{slug}, {f}: the dark themes don't know the pale colour {c} (see the figure colours in style.css)")
 
 # every page tells search engines and link previews what it is about, in its own words, and is in the sitemap
 site, described = "https://clumsy.github.io/fantastic_algorithms/", {}

@@ -203,7 +203,7 @@ function odRun() {
     const lines = document.getElementById('odin').value.split('\n').map(s => s.trim()).filter(Boolean), out = document.getElementById('odout');
     try {
         const ops = lines.map(l => { const w = l.split(/\s+/); if (w[0] === 'count') return ['count']; if (!['add', 'remove', 'query'].includes(w[0]) || w.length !== 3) throw new Error('cannot read "' + l + '"'); return [w[0], Number(w[1]), Number(w[2])]; });
-        let n = 1; ops.forEach(op => op.slice(1).forEach(v => { if (!Number.isInteger(v) || v < 0 || v > 999) throw new Error('vertices are 0 to 999'); n = Math.max(n, v + 1); }));
+        let n = 1; ops.forEach(op => op.slice(1).forEach(v => { if (!Number.isInteger(v) || v < 0 || v > 999) throw new Error('there are towns 0 to 999'); n = Math.max(n, v + 1); }));
         const ans = offlineConnectivity(n, ops); let k = 0;
         out.innerHTML = '<ol start="0">' + ops.map(op => '<li><code>' + escapeHtml(op.join(' ')) + '</code>' + (op[0] === 'query' ? ': ' + (ans[k++] ? 'yes' : 'no') : op[0] === 'count' ? ': ' + ans[k++] + ' groups among ' + n + ' towns' : '') + '</li>').join('') + '</ol>';
     } catch (e) { out.innerHTML = '<p style="color: red;">' + escapeHtml(String(e.message || e)) + '</p>'; }

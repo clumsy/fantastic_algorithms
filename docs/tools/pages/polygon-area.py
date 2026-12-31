@@ -101,7 +101,7 @@ border crosses itself?</p>
 '''
 demo_js = ESC + r'''
 
-const PG_CODE = ['A <- 0', 'for each edge (a, b): A <- A + (a.x * b.y - b.x * a.y) / 2', 'dots inside: |A| - B/2 + 1'];
+const PG_CODE = ['A <- 0', 'for each side from a to b: A <- A + (a.x * b.y - b.x * a.y) / 2', 'dots inside: |A| - B/2 + 1'];
 const pgFigV = [[1, 2], [8, 3], [9, 7], [5, 6], [3, 9], [0, 6]];
 let pgPlayer = null;
 function pgFigDraw(f) {

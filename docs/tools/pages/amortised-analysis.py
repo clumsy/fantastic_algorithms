@@ -133,7 +133,7 @@ function amRun() {
     r.costs.forEach((c, i) => { worst = Math.max(worst, c + r.phi[i] - prev); prev = r.phi[i]; });
     const pushes = ops.filter(o => o === 'push').length;
     document.getElementById('amout').textContent = n + ' steps, ' + pushes + ' add and ' + (n - pushes) + ' take. Together they cost ' + r.total + ', which is ' + (r.total / n).toFixed(2) + ' for each. The most expensive one cost ' + r.costs.reduce((a, b) => Math.max(a, b), 0) + '. ' +
-        (shrink === 4 ? 'Real cost plus the change in potential was at most ' + worst + ' for every operation.' : 'With this rule no constant bound holds: alternating a push and a pop at a power of two copies the whole array every time.');
+        (shrink === 4 ? 'With the savings counted in, no step costs more than ' + worst + '.' : 'With this rule it can go wrong. If you add and take in turn just when the list is full, all of it is copied every time.');
 }
 '''
 demo_html = r'''

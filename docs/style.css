@@ -1051,6 +1051,8 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     display: inline-block;
     width: 100%;
     padding: 0 0.3em;
+    box-sizing: border-box;
+    white-space: pre-wrap;      /* a long step goes on in the next line instead of being cut off on a phone */
 }
 
 .player-line.current {
@@ -1223,6 +1225,7 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     --fig-c53: #ffa94d;
     --fig-c54: #e6c34a;
     --fig-c55: #a86b3c;
+    --fig-c56: #4a3d1e;
 }
 :root[data-theme="nord"] {
     --fig-c0: #d8dee9;
@@ -1281,6 +1284,7 @@ a.heading-link:hover::after, a.heading-link:focus-visible::after {
     --fig-c53: #d08770;
     --fig-c54: #ebcb8b;
     --fig-c55: #9c6b4e;
+    --fig-c56: #504a3a;
 }
 svg.fig [fill="black" i], #demo svg [fill="black" i], .player svg [fill="black" i] { fill: var(--fig-c0); }
 svg.fig [stroke="black" i], #demo svg [stroke="black" i], .player svg [stroke="black" i] { stroke: var(--fig-c0); }
@@ -1395,6 +1399,30 @@ svg.fig [stroke="gold" i], #demo svg [stroke="gold" i], .player svg [stroke="gol
 svg.fig [fill="saddlebrown" i], #demo svg [fill="saddlebrown" i], .player svg [fill="saddlebrown" i] { fill: var(--fig-c55); }
 svg.fig [stroke="saddlebrown" i], #demo svg [stroke="saddlebrown" i], .player svg [stroke="saddlebrown" i] { stroke: var(--fig-c55); }
 svg.fig text:not([fill]), #demo svg text:not([fill]), .player svg text:not([fill]), #demo svg marker path:not([fill]) { fill: var(--fig-c0); }   /* unset fill means black */
+
+/* more shades that the figures use: light keeps them as they are, and the dark themes give them the colour of a near one */
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#ffdede" i], [fill="#ffdddd" i], [fill="#ffeaea" i], [fill="#ffe0e0" i], [fill="#ffd6d6" i], [fill="#ffd0d0" i], [fill="#ffb0b0" i], [fill="#ffd9d0" i], [fill="#fff4ef" i]) { fill: var(--fig-c33); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#ffe0c0" i], [fill="#fff1e0" i], [fill="#ffeeda" i], [fill="#ffd8a8" i], [fill="#fff2cc" i], [fill="#ffff99" i], [fill="#ffff66" i]) { fill: var(--fig-c56); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#e6f4e6" i], [fill="#e8f5e9" i], [fill="#e3f3e3" i], [fill="#e4f2e4" i], [fill="#ddf0dd" i], [fill="#d8f0d0" i], [fill="#e3efc4" i]) { fill: var(--fig-c36); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#f3e3f5" i], [fill="#f4dcf4" i], [fill="#ecd9f7" i]) { fill: var(--fig-c37); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#d0e0ff" i], [fill="#f2f5ff" i], [fill="#e6ebff" i], [fill="#f4f6ff" i], [fill="#cfd8e6" i], [fill="#b8c6ff" i]) { fill: var(--fig-c24); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#fafafa" i], [fill="#f0f0f0" i], [fill="#e2e2e2" i]) { fill: var(--fig-c20); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#2962ff" i], [fill="#2563eb" i], [fill="#36c" i], [fill="rgb(58,87,235)" i], [fill="rgb(73,110,255)" i]) { fill: var(--fig-c38); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="#2962ff" i], [stroke="#2563eb" i], [stroke="#36c" i], [stroke="rgb(58,87,235)" i], [stroke="rgb(73,110,255)" i]) { stroke: var(--fig-c38); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="rgb(13,20,100)" i], [fill="rgb(28,42,145)" i], [fill="rgb(43,65,190)" i]) { fill: var(--fig-c30); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="rgb(13,20,100)" i], [stroke="rgb(28,42,145)" i], [stroke="rgb(43,65,190)" i]) { stroke: var(--fig-c30); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#d63031" i], [fill="#c62828" i], [fill="darkred" i]) { fill: var(--fig-c43); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="#d63031" i], [stroke="#c62828" i], [stroke="darkred" i]) { stroke: var(--fig-c43); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#e67e22" i]) { fill: var(--fig-c53); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="#e67e22" i]) { stroke: var(--fig-c53); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#27ae60" i], [fill="#2e7d32" i]) { fill: var(--fig-c45); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="#27ae60" i], [stroke="#2e7d32" i]) { stroke: var(--fig-c45); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#8e44ad" i], [fill="#7a3db8" i]) { fill: var(--fig-c50); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="#8e44ad" i], [stroke="#7a3db8" i]) { stroke: var(--fig-c50); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#777777" i], [fill="#888888" i], [fill="#666666" i]) { fill: var(--fig-c7); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="#777777" i], [stroke="#888888" i], [stroke="#666666" i]) { stroke: var(--fig-c7); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([fill="#555555" i], [fill="#37474f" i], [fill="#333" i], [fill="#2c3e50" i]) { fill: var(--fig-c8); }
+:root:is([data-theme="dark"], [data-theme="nord"]) :is(svg.fig, #demo svg, .player svg) :is([stroke="#555555" i], [stroke="#37474f" i], [stroke="#333" i], [stroke="#2c3e50" i]) { stroke: var(--fig-c8); }
 svg.fig { display: block; max-width: 100%; }
 
 /* Reading order (tools/readpaths.py): the line under each post's title, and reading-paths.html */
