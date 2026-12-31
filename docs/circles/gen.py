@@ -18,7 +18,7 @@ def tangents(c1, r1, c2, r2):
     return out
 
 s = SVG(560, 260)
-c1, r1, c2, r2 = (150, 130), 75, (410, 140), 45
+c1, r1, c2, r2 = (140, 128), 96, (400, 128), 36
 s.circle(*c1, r1, sw=2); s.circle(*c2, r2, sw=2)
 s.circle(*c1, 3, fill="black"); s.circle(*c2, 3, fill="black")
 for inner, p, q in tangents(c1, r1, c2, r2):
@@ -27,8 +27,8 @@ for inner, p, q in tangents(c1, r1, c2, r2):
     s.line(p[0] - ex[0], p[1] - ex[1], q[0] + ex[0], q[1] + ex[1], color=col, arrow=False, sw=2)
     s.line(c1[0], c1[1], p[0], p[1], color="gray", dash=True, arrow=False); s.line(c2[0], c2[1], q[0], q[1], color="gray", dash=True, arrow=False)
     s.circle(*p, 3.5, stroke=col, fill=col); s.circle(*q, 3.5, stroke=col, fill=col)
-s.text(150, 250, "outer tangents: both centres on one side", size=17, color="blue")
-s.text(420, 250, "inner: one centre on each side", size=17, color="red")
+s.text(150, 252, "blue: a belt", size=17, color="blue")
+s.text(420, 252, "red: a crossed belt", size=17, color="red")
 s.save("img/tangents.svg")
 
 # pieces
@@ -64,5 +64,5 @@ for p in P: s.line(O[0], O[1], p[0], p[1], color="gray", dash=True, arrow=False)
 s.circle(*O, 3, fill="black")
 s.parts.append('<polygon points="' + " ".join(f"{x},{y}" for x, y in P) + '" fill="none" stroke="black" stroke-width="2"/>')
 s.text(470, 60, "one piece", size=17, color="gray", anchor="end")
-s.text(470, 80, "per edge", size=17, color="gray", anchor="end")
+s.text(470, 80, "per wall", size=17, color="gray", anchor="end")
 s.save("img/pieces.svg")

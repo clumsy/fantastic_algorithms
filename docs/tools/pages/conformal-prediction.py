@@ -2,77 +2,72 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>The app says that the bus will come in $8$ minutes. How far can you trust it? Look at
-the last $19$ times and note by how much it was wrong. Sort these errors. The second largest
-is $3$ minutes. So you say "$8$, give or take $3$", and you will be right nine times out of
-ten. You don't need to know anything about how the app works.</p>
-<p>This post describes conformal prediction, which turns the point predictions of any model into intervals with
-a guaranteed coverage: with probability at least $1 - \alpha$, say $90\%$, the true value of a new point lies inside
-its interval. The guarantee holds for every model, from a straight line to a neural network, for every
-distribution of the data, and for a finite sample, with no asymptotics. It needs one assumption, that the new
-point is exchangeable with the calibration data, roughly that they come from the same source in no particular
-order.</p>
-<p>Vladimir Vovk, Alex Gammerman and Glenn Shafer developed it from the late 1990s and wrote it up in a book in
-2005; the split version used here is the one that spread through machine learning.</p>
-<p>I like it because the whole
-proof is one observation about ranks.</p>
+<p>The app says that the bus will come in $8$ minutes. How far can you trust it?</p>
+<p>You don't know how the app works, and you don't have to. Look at the last times and note by how much it was wrong. That is enough to say "$8$ minutes, give or take $4$, and I will be right four times out of five".</p>
+<p>This isn't only for buses. A program guesses the price of a house, the weight of a patient, or how long a delivery takes. A single number is of little use if you don't know how wrong it can be. With this method you can put a range around any guess, whatever made it, even a neural network that nobody understands.</p>
+<p>Vladimir Vovk, Alex Gammerman and Glenn Shafer worked it out from the late 1990s on. It became popular when everybody began to use models that nobody can look into.</p>
+<p>I like it because the whole proof is about standing in a line.</p>
 
-<h3 id="the-recipe">The Recipe</h3>
-<p>Split the data in two. Fit the model on the first part, the <em>training</em> points. On the second part, $n$
-<em>calibration</em> points $(x_i, y_i)$, compute how wrong the model is, the scores $s_i = |y_i - \hat y(x_i)|$.
-Sort them and take
-$$q = s_{(k)}, \qquad k = \lceil (n + 1)(1 - \alpha) \rceil, \tag{1}$$
-the $k$-th smallest score. The interval for a new $x$ is $\hat y(x) \pm q$. With $n = 19$ calibration points and
-$\alpha = 0.1$, (1) gives $k = \lceil 18 \rceil = 18$: the second-largest score. Below, a cubic fitted to $30$
-training points (grey) has calibration scores from $0.04$ to $1.62$, and the 18th is $q = 0.42$:</p>
-<img src="img/band.svg" alt="left: noisy points around a sine-like curve, grey training points, blue calibration points, a black fitted cubic and a light blue band of half-width 0.42 around it; right: the 19 calibration scores as sorted bars from 0.04 to 1.62, the 18th, 0.42, in red with a dashed line at its height" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="the-recipe">Nine Buses</h3>
+<p>These are the last nine buses, and how many minutes the app was off:</p>
+$$2, \quad 0.5, \quad 4, \quad 1, \quad 3, \quad 1.5, \quad 7, \quad 2.5, \quad 0$$
+<p>Put them in order:</p>
+<table class="steps">
+<thead><tr><th>place</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead>
+<tbody>
+<tr><td>off by</td><td>0</td><td>0.5</td><td>1</td><td>1.5</td><td>2</td><td>2.5</td><td>3</td><td class="result">4</td><td class="result">7</td></tr>
+</tbody>
+</table>
+<p><b>Take the eighth.</b> It is $4$ minutes. If you say "$8$, give or take $4$", you will be right in $80\%$ of all cases.</p>
+<p><b>Take the ninth.</b> It is $7$ minutes. With "$8$, give or take $7$" you will be right in $90\%$.</p>
+<p>That is the whole recipe. The only surprise is that the eighth of nine gives $80\%$ and not $89\%$.</p>
 
-<h3 id="why-it-works">Why It Works</h3>
-<p>Add the new point's score $s_{n+1}$ to the $n$ calibration scores. If the $n + 1$ points are exchangeable, any
-ordering of them is as likely as any other, so $s_{n+1}$ is equally likely to be the smallest, the second
-smallest, and so on up to the largest, each with probability $1/(n + 1)$ when there are no ties. It is at most the
-$k$-th smallest of the calibration scores exactly when it ranks among the first $k$ of all $n + 1$, so
-$$P\big(s_{n+1} \le s_{(k)}\big) = \frac{k}{n + 1} \ge 1 - \alpha, \tag{2}$$
-where the inequality comes from the ceiling in (1). From (1) again, $k < (n + 1)(1 - \alpha) + 1$, so the
-coverage is also below $1 - \alpha + 1/(n + 1)$: the interval is not wider than it needs to be. The model enters
-only through the scores, and a bad model just gets wide intervals. Nothing about the distribution is used
-either, except exchangeability.</p>
-<p>The demo's code ran $6{,}000$ random datasets for each setting, with noise that
-grows with $x$, heavy-tailed noise with no mean at all, and models of degree $1$, $3$ and $6$. With $n = 19$ and
-$\alpha = 0.1$, $90.4\%$ of new points fell inside, against $18/20 = 90\%$ from (2); with $n = 9$ and
-$\alpha = 0.25$, $80.3\%$ against $80\%$; with $n = 49$ and $\alpha = 0.05$, $95.8\%$ against $96\%$.</p>
-<p>The calibration set is what makes this work. A polynomial of degree $8$ fitted to $12$ points nearly passes
-through them, so its training residuals are tiny. An interval built from their quantile covered only $56.4\%$ of
-new points, where the conformal interval from $19$ fresh calibration points covered $90.0\%$.</p>
+<h3 id="why-it-works">Why Eight of Ten</h3>
+<p>The next bus also has an error. Put it in the line with the other nine. Now there are ten in the line, and the new one is just one of them. It doesn't know that it is new.</p>
+<p>So it is as likely to stand in the first place as in the second, the third or the tenth. Each place has a chance of one in ten.</p>
+<p><b>When is it at most as large as your $4$?</b> When it stands in one of the first eight places. That is $8$ of $10$, so $80\%$.</p>
+<p>You never needed to know what the errors look like. You also didn't need the app to be good. If it is bad, the errors are large, and your range is wide. But the promise holds.</p>
+<p>We tried this with $6{,}000$ sets of random numbers, among them very wild ones. The promise was $80\%$, and $80.3\%$ came out.</p>
+
+<h3 id="never-ask-the-pupil">Never Ask About What It Has Practised</h3>
+<p>Take the errors from cases that the model hasn't seen before. That is the one mistake that everybody makes.</p>
+<p>A model learned from twelve points, so well that its curve runs through nearly all of them. On those points its errors are tiny. We built a range from them that should be right in $90\%$ of all cases. It was right in $56\%$.</p>
+<p>So put some cases aside before you train. Here $30$ grey points were for learning, and $19$ blue ones for measuring:</p>
+<img src="img/band.svg" alt="left: noisy points around a curve, grey ones for learning and blue ones for measuring, a black line through them and a light blue band around it; right: the 19 errors in order, from 0.04 to 1.62, the 18th in red with a dashed line at its height"/>
+<p>With $19$ errors the new one makes twenty. The $18$th is $0.42$, and $18$ of $20$ is $90\%$. So the band goes $0.42$ up and down.</p>
 
 <h3 id="what-it-does-not-promise">What It Does Not Promise</h3>
-<p>The guarantee is <em>marginal</em>: averaged over all new points, not for each $x$. In the figure the noise
-grows from left to right, but the band has the same width everywhere, so it is too wide on the left and too narrow
-on the right. The demo shows the two halves separately. Dividing each score by an estimate of the spread at $x$,
-or fitting the interval's ends by quantile regression and then conformalising them, as Romano, Patterson and
-Candès did in 2019, makes the band follow the noise while keeping (2).</p>
-<p>If $n$ is too small, $k$ in (1) exceeds
-$n$ and the honest interval is infinite: $90\%$ needs at least $9$ calibration points.</p>
-<p>And exchangeability fails
-when the data drift, as in time series or a model used on a population it was not calibrated on; then (2) says
-nothing. The guarantee is also an average over calibration sets: for one fixed calibration set, the share of new
-points covered varies around $1 - \alpha$ by about $\sqrt{\alpha(1 - \alpha)/n}$, so $3\%$ for $n = 100$ and
-$\alpha = 0.1$.</p>
+<p><b>It isn't $90\%$ for every single case.</b> Look at the band again. On the left the points are close to the line, and on the right they are scattered. The band is as wide on both sides. So it is right too often on the left and not often enough on the right. Only taken together is it $90\%$.</p>
+<p>You can repair that. Let a second model guess how hard a case is, and divide each error by that. Then the band gets wide where it has to be.</p>
+<p><b>The world must stay the same.</b> If the buses drive on a new route, the old errors tell you nothing. A new bus must be a bus like the others.</p>
+<p><b>You need enough cases.</b> For $90\%$ you need at least nine, and for $95\%$ nineteen. With fewer you can't promise anything. In practice take a few hundred. Then the number that you get is also steady.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>It works for every model that you can ask but not understand:</p>
+<ul>
+<li><b>A price or a time.</b> Put a range around it, as above.</li>
+<li><b>What is in the picture?</b> A model says how sure it is of each animal. Measure how sure it was of the right one, in cases where you know it. Then you can answer with a short list, such as "dog or wolf", and the right one is on the list in $90\%$ of all cases. If the picture is unclear, the list gets longer.</li>
+<li><b>When should a person look?</b> If the range is too wide or the list too long, give the case to somebody who knows.</li>
+</ul>
+<p>In general, you have $n$ errors and want to be right with a chance of $1 - \alpha$. Then take the one in place $k = \lceil (n + 1)(1 - \alpha) \rceil$. The chance that you get is $k / (n + 1)$.</p>
+<p>If you have so few numbers that no model is needed, see <a href="../counting-intervals/index.html">Confidence Intervals by Counting</a>. There the same idea finds the middle of a whole country.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>split_conformal(train, calib, alpha, x) {
-  model <- fit(train)                        # any model at all
-  for i in 1 .. n: s[i] <- |calib.y[i] - model(calib.x[i])|
-  k <- ceil((n + 1) * (1 - alpha))
-  if k > n: return (-infinity, infinity)
-  q <- the k-th smallest of s
-  return (model(x) - q, model(x) + q)       # covers y with probability >= 1 - alpha
+<pre><code>range(model, aside, sure, x) {
+  # aside: cases that the model has never seen
+  for each case in aside:
+    note how far model is from the truth
+  sort the notes
+  n <- how many there are
+  k <- (n + 1) * sure, rounded up
+  if k > n: return anything is possible
+  q <- the note in place k
+  return model(x) - q, model(x) + q
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a polynomial is fitted to $30$ training points and calibrated on $200$ more; $2{,}000$ new points from the
-same source then show how many fall inside the band, overall and in each half of the range.</p>
+<p>A curve is fitted to $30$ points, and $200$ others are kept aside to measure its errors. Then come $2{,}000$ new points. You see how many of them are inside the band, in all and in each half. Take a curve that is much too simple or much too wild, and the promise still holds.</p>
 '''
 demo_js = ESC + r'''
 
@@ -91,16 +86,16 @@ function cpDraw() {
     document.getElementById('cpfig').innerHTML = svg + '</g></svg>';
     const inside = p => Math.abs(p[1] - evalPoly(coef, p[0])) <= q, share = a => a.length ? (100 * a.filter(inside).length / a.length).toFixed(1) + '%' : '-';
     const k = Math.ceil(201 * (1 - alpha));
-    document.getElementById('cpout').textContent = 'Degree ' + deg + '; the ' + k + 'th smallest of 200 calibration scores is q = ' + (isFinite(q) ? q.toFixed(2) : 'infinite') +
-        '. Of 2,000 new points, ' + share(cpData.test) + ' are inside the band (guaranteed on average: at least ' + (100 * (1 - alpha)) + '%): ' +
-        share(cpData.test.filter(p => p[0] < 0.5)) + ' where x < 0.5, ' + share(cpData.test.filter(p => p[0] >= 0.5)) + ' where x ≥ 0.5. Red dots are new points outside.';
+    document.getElementById('cpout').textContent = 'The ' + k + 'th of 200 errors is ' + (isFinite(q) ? q.toFixed(2) : 'infinite') + ', so the band goes that far up and down' +
+        '. Of 2,000 new points, ' + share(cpData.test) + ' are inside. The promise was ' + (100 * (1 - alpha)) + '%. In the left half it is ' +
+        share(cpData.test.filter(p => p[0] < 0.5)) + ', and in the right half ' + share(cpData.test.filter(p => p[0] >= 0.5)) + '. The red dots are outside.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <p><label>Coverage <select id="cpalpha" onchange="cpDraw()"><option value="0.05">95%</option><option value="0.1" selected>90%</option><option value="0.2">80%</option></select></label>
-  <label>Degree <select id="cpdeg" onchange="cpDraw()"><option>1</option><option selected>3</option><option>9</option></select></label>
-  <button onClick="cpNew()">New data</button></p>
+  <p><label>right in <select id="cpalpha" onchange="cpDraw()"><option value="0.05">95%</option><option value="0.1" selected>90%</option><option value="0.2">80%</option></select></label>
+  <label>curve <select id="cpdeg" onchange="cpDraw()"><option value="1">too simple</option><option value="3" selected>good</option><option value="9">too wild</option></select></label>
+  <button onClick="cpNew()">New points</button></p>
   <div id="cpfig"></div>
   <p id="cpout"></p>
 </div>'''

@@ -28,5 +28,10 @@ module.exports = (C, { R }) => {
         ok(viaFloor === all, 'triangle via floor sum');
     }
     const big = C.floorSum(10n ** 18n, 999999937n, 123456789n, 42n);
+    {
+    // the post's five days, the picture with eleven columns, and the triangle, once and twice as large
+    const F = (...v) => C.floorSum(...v.map(x => BigInt(x))); ok(F(5, 8, 11, 0) === 12n && F(5, 8, 3, 0) === 2n && F(11, 8, 5, 3) === 34n, 'five days');
+    const tri = [[0n, 0n], [4n, 0n], [4n, 3n]], pk = C.pick(tri); ok(pk.area2 === 12n && pk.boundary === 8n && pk.interior === 3n && C.ehrhart(tri, 2) === 33n, 'triangle');
+    }
     return 'floor sums match brute force on 3000 inputs; Pick and Ehrhart match point counts on 400 random lattice polygons; triangles with 18-digit sides agree with Pick; the sum for n = 10^18 has ' + big.toString().length + ' digits';
 };

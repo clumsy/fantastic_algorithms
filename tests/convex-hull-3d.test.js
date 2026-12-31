@@ -25,5 +25,10 @@ module.exports = (C, { R }) => {
     const S = Array.from({ length: 300 }, () => { let v; do v = rnd(1000); while (Math.hypot(...v) < 100); const k = 100000 / Math.hypot(...v); return v.map(x => Math.round(x * k)); });
     const FS = C.hull3d(S), on = new Set(FS.flat()).size;
     ok(on > 290, 'sphere points ' + on);
+    {
+        // the post's pyramid: P is inside, Q sees one face and R two, and each new corner brings two faces
+        const pyr = [[0, 0, 0], [6, 0, 0], [0, 6, 0], [0, 0, 6]], F0 = C.hull3d(pyr), sees = p => F0.filter(f => C.orient3(...f.map(i => pyr[i]), p) > 0).length;
+        ok([[1, 1, 1], [3, 3, 3], [4, 4, -1]].map(p => sees(p) + ' ' + C.hull3d([...pyr, p]).length).join() === '0 4,1 6,2 6', 'pyramid');
+    }
     return 'the incremental hull matched the brute-force face list on ' + sets + ' random point sets, with outward faces, a closed surface and V - E + F = 2 every time; a cube of side 200 with its corners nudged off the grid had volume ' + C.polyhedronVolume(cube, F).toFixed(0) + ' (8,000,000 unnudged) and area ' + C.polyhedronArea(cube, F).toFixed(0) + ' (240,000); ' + on + ' of 300 points on a sphere were hull vertices, with ' + FS.length + ' faces';
 };

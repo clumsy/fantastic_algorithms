@@ -20,11 +20,11 @@ for i in range(H):
         for dy, dx, w in ((0, 1, 7 / 16), (1, -1, 3 / 16), (1, 0, 5 / 16), (1, 1, 1 / 16)):
             y, x = i + dy, j + dx
             if y < H and 0 <= x < W: e[y][x] += err * w
-s = SVG(W * px + 150, 3 * (H * px + 22) + 10)
-for k, (name, out) in enumerate((("threshold", thr), ("ordered (Bayer)", ordd), ("Floyd-Steinberg", fs))):
+s = SVG(W * px + 136, 3 * (H * px + 22) + 10)
+for k, (name, out) in enumerate((("simply round", thr), ("fixed pattern", ordd), ("pass it on", fs))):
     y0 = 10 + k * (H * px + 22)
     d = "".join(f"M{j * px:.1f},{y0 + i * px:.1f}h{px}v{px}h-{px}z" for i in range(H) for j in range(W) if not out[i][j])
     s.rect(0, y0, W * px, H * px, stroke="#999999", fill="white", sw=0.5)
     s.parts.append(f'<path d="{d}" fill="black"/>')
-    s.text(W * px + 10, y0 + H * px / 2 + 5, name, size=15, color="gray", anchor="start")
+    s.text(W * px + 10, y0 + H * px / 2 + 5, name, size=19, color="gray", anchor="start")
 s.save("img/strips.svg")

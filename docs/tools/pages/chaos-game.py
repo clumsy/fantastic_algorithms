@@ -2,76 +2,84 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Draw three dots as the corners of a triangle, and start anywhere. Roll a
-die to pick a corner, go half of the way towards it, and make a mark. Do that
-a few thousand times. You might expect a grey cloud, but out comes the
-Sierpiński triangle, with every hole in its place.</p>
-<p>This post describes iterated function systems and the chaos game: a
-handful of affine maps, each shrinking the plane, define a fractal as
-the one set that is the union of its own images under all the maps, and
-applying the maps in a random order to a single point draws that set.
-Hutchinson proved in 1981 that such a set always exists and is unique,
-and Barnsley turned it into a way to describe images compactly; his fern
-is drawn by four maps, $24$ numbers in all. Beyond the pictures, the
-same machinery underlies fractal image compression, procedural plants
-in graphics, and the "collage theorem" approach of approximating a shape
-by finding maps that tile it with copies of itself.</p>
-<p>I like it because
-the result does not depend on the starting point, the order of the maps,
-or chance, though the method is nothing but chance.</p>
+<p>Draw three dots as the corners of a triangle, and put your pencil anywhere. Roll a die to choose a corner, go half of the way towards it, and make a mark. Then roll again.</p>
+<p>Do that a few thousand times. You would expect a grey cloud. But out comes a triangle full of triangular holes, each one exactly in its place. Chance alone draws a perfect pattern.</p>
+<p>With slightly different rules the same game draws a fern that looks as if it had just been picked. Films and computer games make plants like this, and in the nineties whole encyclopaedias stored their photos in this way.</p>
+<p>John Hutchinson found the theory in 1981, and Michael Barnsley made the game and the fern famous.</p>
+<p>I like it because everything in it is random, and the result never is.</p>
 
-<h3 id="the-attractor">The Attractor</h3>
-<p>Take maps $w_1, \dots, w_k$, each $w_i(x, y) = (ax + by + e,\ cx + dy + f)$
-with a matrix that shrinks distances by some factor below $1$. The
-<em>Hutchinson operator</em> sends a set $S$ to
-$W(S) = w_1(S) \cup \dots \cup w_k(S)$. It shrinks the Hausdorff distance
-between any two compact sets by the largest of the factors, so by the
-contraction mapping theorem it has exactly one fixed point, the
-<em>attractor</em> $A = W(A)$, and $W$ applied repeatedly to any starting set
-converges to it.</p>
-<p>Barnsley's fern is four such maps: one squashes
-everything onto the stem, one makes the slightly smaller, slightly
-rotated copy that continues upward, and two make the bottom pair of
-leaflets:</p>
-<img src="img/fern.svg" alt="left: Barnsley's fern from 150,000 chaos-game points, coloured by the map that placed them: the stem in brown, the large upper copy in green, and the lower left and right leaflets in blue and red; right: the fern's bounding box and its four images under the maps" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>Applying all $k$ maps to every point, the deterministic way, gives
-$k^n$ points after $n$ rounds. The chaos game keeps one point and
-applies one randomly chosen map per step. With the three dots every
-step halves the distance, so after ten steps only a thousandth of it is
-left.</p>
-<p>In general, each map shrinks the distance
-to $A$, so after a few dozen steps the point is within a pixel of the
-attractor and stays there, and with every map chosen with positive
-probability, the point visits every part of $A$. Its long-run frequencies
-are the attractor's invariant measure; probabilities proportional to each
-map's determinant, the area it keeps, fill the attractor about evenly.</p>
-<p>The demo's code was checked exactly on the Sierpiński triangle with
-corners $(0, 0)$, $(1, 0)$, $(0, 1)$, where a point belongs to the
-attractor exactly when $x$ and $y$ never have a $1$ in the same binary
-place: all $100{,}000$ chaos-game points passed for $40$ places, each
-corner triangle got a third of them, a start at $(1000, -1000)$ was in
-the triangle after $40$ steps, and every point lay next to the $6{,}561$
-points of $8$ rounds of the deterministic iteration.</p>
+<h3 id="five-jumps">Five Jumps</h3>
+<p>Let the corners be $A = (0, 0)$, $B = (8, 0)$ and $C = (0, 8)$. Begin at $(8, 8)$, far outside. The die says $A$, $B$, $C$, $A$, $B$:</p>
+<table class="steps">
+<thead><tr><th>corner</th><th>you land at</th></tr></thead>
+<tbody>
+<tr><td></td><td>8, 8</td></tr>
+<tr><td>A</td><td>4, 4</td></tr>
+<tr><td>B</td><td>6, 2</td></tr>
+<tr><td>C</td><td>3, 5</td></tr>
+<tr><td>A</td><td>1.5, 2.5</td></tr>
+<tr><td>B</td><td class="result">4.75, 1.25</td></tr>
+</tbody>
+</table>
+<p>To go halfway you take the average, first of the left numbers and then of the right ones.</p>
+<img src="img/triangle.svg" alt="the triangle with corners A, B and C made of many small triangles in three colours, red near A, blue near B and green near C, with a white hole in the middle; a black line shows the first five jumps from outside into it"/>
+<p>The colours show which corner came last. Everything near $A$ is red.</p>
+
+<h3 id="why-there-are-holes">Why There Are Holes</h3>
+<p>Say you are anywhere in the triangle, and the die says $A$. You go halfway, so you land in the half that is closer to $A$. That is a small copy of the whole triangle, half as wide.</p>
+<p>For $B$ it is the same, and for $C$. So you always land in one of three small copies. <b>What is between them can never be hit.</b> That is the big hole in the middle.</p>
+<p>Now look at one of the copies. It is the whole picture at half the size, so it has a hole in its middle too. And its three parts have holes as well. It goes on like this for ever.</p>
+
+<h3 id="why-the-start-doesnt-matter">Why the Start Doesn't Matter</h3>
+<p>Two people start in different places and use the same rolls of the die. They both go halfway to the same corner. So the distance between them is halved.</p>
+<p>After ten jumps it is a thousand times smaller. After twenty it is a million times smaller, and you can't see it any more. So wherever you begin, you soon land on the picture, and then you never leave it.</p>
+<p>That is why programs throw away the first $20$ points or so.</p>
+
+<h3 id="the-attractor">A Fern From 24 Numbers</h3>
+<p>To go halfway to a corner is a very simple rule. It takes the whole picture and makes it half as large. You can also turn it a little, squeeze it or lean it over. Six numbers are enough to say how.</p>
+<p>Barnsley's fern has four rules. Each one makes a small copy of the whole fern:</p>
+<img src="img/fern.svg" alt="left: a fern in four colours, the stem brown, the large upper part green, and the lowest leaf on each side blue and red; right: a grey box round the whole fern and the four smaller boxes that the four rules make of it"/>
+<p>The colours show which rule made which part:</p>
+<ul>
+<li><b>Green, $85\%$ of the time.</b> Go up a bit and turn a little. This makes the whole fern without the two lowest leaves.</li>
+<li><b>Blue and red, $7\%$ each.</b> These make the lowest leaf on the left and on the right.</li>
+<li><b>Brown, $1\%$.</b> Squeeze everything into a line. That is the stem.</li>
+</ul>
+<p>Look at one leaf. It is a small fern with leaves of its own. Nobody drew that. It follows from the four rules.</p>
+<p><b>Why not all four equally often?</b> The stem is only a thin line. If it got every fourth point, the leaves would stay thin. So give each rule about as many points as its part is large.</p>
+
+<h3 id="how-to-find-the-rules">How to Find the Rules for a Picture</h3>
+<p>Take the picture you want, and cover it with small copies of itself. For each copy write down how it was made smaller, turned and moved. That is all. If the copies cover the picture well, the game draws something very close to it.</p>
+<p>So a picture becomes a short list of numbers. That is how the photos in the encyclopaedias were stored. It took a long time to find the numbers, and JPEG was good enough, so hardly anybody does it any more.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Every rule must make things smaller.</b> If one makes them larger, the points run away.</p>
+<p><b>Don't take a bad random generator.</b> The pattern shows any fault in it. If two corners never follow each other, large parts stay white.</p>
+<p><b>You can do it without chance.</b> Apply all rules to every point, again and again. With three rules you have $3^8 = 6{,}561$ points after eight rounds. The game needs memory for only one point.</p>
+<p>In books the rules together are called an iterated function system, and the picture is its attractor. It is the only picture that is exactly covered by its own small copies.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>chaos_game(maps, probabilities, n) {
-  (x, y) <- any point
-  repeat 20 times:              # reach the attractor
-    (x, y) <- w(x, y), w random
+<pre><code>play(rules, n) {
+  p <- any point
+  repeat 20 times:            # get onto the picture
+    p <- a random rule, applied to p
   repeat n times {
-    pick map w with its probability
-    (x, y) <- w(x, y)
-    plot (x, y)
+    r <- a random rule, by its chance
+    p <- r applied to p
+    draw p in the colour of r
   }
 }
+
+# a rule has six numbers
+apply((a, b, c, d, e, f), (x, y)):
+  (a * x + b * y + e,  c * x + d * y + f)
+
+# halfway to the corner (u, v)
+(1/2, 0, 0, 1/2, u/2, v/2)
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can draw four attractors with the chaos game, colouring
-each point by the map that placed it, and switch between the usual
-probabilities and probabilities by area. With equal probabilities the
-fern's stem map, which keeps no area, gets a quarter of the points and
-the fronds look thin.</p>
+<p>Play the game yourself. Begin with $2{,}000$ points and take more, and watch the picture get clear. The colour shows which rule made a point. Then let all rules come equally often and see what happens to the fern.</p>
 '''
 demo_js = ESC + r'''
 
@@ -92,14 +100,14 @@ function cgRun() {
         img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = Math.min(255, img.data[o + 3] + 110);
     }
     ctx.putImageData(img, 0, 0);
-    document.getElementById('cgnote').textContent = n.toLocaleString('en-US') + ' points in ' + ms.toFixed(0) + ' ms; probabilities ' + maps.map(m => (m[6] / maps.reduce((s, q) => s + q[6], 0)).toFixed(2)).join(', ') + '; contraction factors ' + maps.map(m => contraction(m).toFixed(2)).join(', ') + '.';
+    document.getElementById('cgnote').textContent = n.toLocaleString('en-US') + ' points in ' + ms.toFixed(0) + ' ms. The chances of the rules are ' + maps.map(m => (m[6] / maps.reduce((s, q) => s + q[6], 0)).toFixed(2)).join(', ') + '. They make things at most this large: ' + maps.map(m => contraction(m).toFixed(2)).join(', ') + '.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>system <select id="cgk" onchange="cgRun()"><option value="fern">Barnsley's fern</option><option value="sierpinski">Sierpiński triangle</option><option value="dragon">Heighway dragon</option><option value="maple">maple leaf</option></select></label>
+  <label>picture <select id="cgk" onchange="cgRun()"><option value="sierpinski">triangle</option><option value="fern">fern</option><option value="dragon">dragon</option><option value="maple">maple leaf</option></select></label>
   <label>points <select id="cgn" onchange="cgRun()"><option>2000</option><option>20000</option><option selected>200000</option><option>1000000</option></select></label>
-  <label>probabilities <select id="cgp" onchange="cgRun()"><option value="given" selected>usual</option><option value="area">by area</option><option value="equal">equal</option></select></label>
+  <label>chances <select id="cgp" onchange="cgRun()"><option value="given" selected>usual</option><option value="area">by size</option><option value="equal">all equal</option></select></label>
   <div><canvas id="cgcv" width="360" height="360" style="width: 360px; height: 360px; max-width: 100%; border: 1px solid gray;"></canvas></div>
   <p id="cgnote"></p>
 </div>'''

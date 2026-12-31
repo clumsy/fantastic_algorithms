@@ -2,70 +2,95 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You have asked $30$ people for their income and worked out the median. How far could it be
-off? You would have to ask $30$ others, again and again, but you have only these. So write
-their numbers on slips, put them in a hat, and draw $30$ times, putting each slip back. Work
-out the median. Do it a thousand times, and you see how much it varies.</p>
-<p>This post describes the bootstrap, Bradley Efron's 1979 method for measuring how much a statistic would change if
-the data were collected again. It draws new samples from the one sample there is, $n$ values with replacement,
-recomputes the statistic on each, and reads the standard error or a confidence interval off the spread of the results.</p>
-<p>It works for the median, a correlation, a ratio of means, the area under a curve or the output of a whole pipeline,
-none of which has a simple formula for its uncertainty, and so it is how A/B tests report intervals for
-complicated metrics, how machine-learning scores get error bars, and how biologists rate the branches of an
-evolutionary tree.</p>
+<p>You have asked five people what they earn in a month, and you take the one in the middle. How far off could that be? If you asked five others, you would get another number. But you can't ask everybody in town, you have only these five.</p>
+<p>So do something that sounds like cheating. Write the five numbers on slips of paper and put them in a hat. Draw one, write it down, and <em>put it back</em>. Do that five times, and you have a new set of five. Look at the one in the middle again.</p>
+<p>Do it a thousand times, and you see how much the result jumps about. That is how sure you can be.</p>
+<p>Bradley Efron had this idea in 1979, when computers became fast enough for it. Today it tells companies whether a new web page is really better, and it puts the error bars on test results of language models.</p>
 <p>I like it because it seems to get something from nothing, and then mostly works.</p>
 
-<h3 id="the-plug-in-idea">The Plug-In Idea</h3>
-<p>A statistic $\hat\theta$ computed from $n$ values drawn from an unknown distribution $F$ varies from sample to
-sample, and that variation is what an interval must capture. The bootstrap replaces $F$ by the sample itself, the
-distribution that puts probability $1/n$ on each observed value, and draws from it instead: a <em>resample</em> of
-$n$ values with replacement, in which some values appear twice and about $1/e \approx 37\%$ of them not at all.
-The statistic of each of $B$ resamples gives $\hat\theta^*_1, \dots, \hat\theta^*_B$, and their spread around
-$\hat\theta$ estimates the spread of $\hat\theta$ around $\theta$.</p>
-<p>For the mean of $100$ exponential values the
-demo's code got a bootstrap standard error of $0.0961$ where the formula $s/\sqrt n$ gives $0.0960$. A few thousand
-resamples are usually enough for intervals; the remaining error comes from the one real sample, not from $B$.</p>
+<h3 id="the-plug-in-idea">Five Slips in a Hat</h3>
+<p>The five people earn $1{,}800$, $2{,}200$, $2{,}500$, $3{,}100$ and $7{,}000$ euros. The one in the middle has $2{,}500$. This is called the median. Now draw:</p>
+<table class="steps">
+<thead><tr><th>the five draws, sorted</th><th>middle</th></tr></thead>
+<tbody>
+<tr><td>1,800 &nbsp; 2,500 &nbsp; 2,500 &nbsp; 3,100 &nbsp; 7,000</td><td class="result">2,500</td></tr>
+<tr><td>1,800 &nbsp; 2,200 &nbsp; 2,200 &nbsp; 3,100 &nbsp; 7,000</td><td class="result">2,200</td></tr>
+<tr><td>2,500 &nbsp; 3,100 &nbsp; 3,100 &nbsp; 7,000 &nbsp; 7,000</td><td class="result">3,100</td></tr>
+<tr><td colspan="2">and so on, a thousand times</td></tr>
+</tbody>
+</table>
+<p>Some slips come twice, and some don't come at all. In a thousand rounds you get about this:</p>
+<table class="steps">
+<thead><tr><th>middle</th><th>how often</th></tr></thead>
+<tbody>
+<tr><td>1,800</td><td>58</td></tr>
+<tr><td>2,200</td><td>260</td></tr>
+<tr><td>2,500</td><td>364</td></tr>
+<tr><td>3,100</td><td>260</td></tr>
+<tr><td>7,000</td><td>58</td></tr>
+</tbody>
+</table>
+<p><b>So how sure are you?</b> In nearly nine of ten rounds the middle was between $2{,}200$ and $3{,}100$. But one time in $17$ it was $7{,}000$. Five people don't tell you much, and now you can say how little.</p>
+<p><b>Why put the slip back?</b> Otherwise you would draw all five every time and always get the same set.</p>
 
-<h3 id="intervals">Two Intervals</h3>
-<p>The <em>percentile interval</em> takes the middle $1 - \alpha$ of the bootstrap values directly,
-$$\big[\, q^*_{\alpha/2},\ q^*_{1 - \alpha/2} \,\big], \tag{1}$$
-where $q^*_p$ is the $p$-quantile of $\hat\theta^*_1, \dots, \hat\theta^*_B$. The <em>basic interval</em> instead
-treats $\hat\theta^* - \hat\theta$ as a stand-in for the error $\hat\theta - \theta$ and solves for $\theta$:
-$$\big[\, 2\hat\theta - q^*_{1 - \alpha/2},\ 2\hat\theta - q^*_{\alpha/2} \,\big]. \tag{2}$$
-The two agree when the bootstrap values are symmetric around $\hat\theta$. Below, one sample of $30$ values from an
-exponential distribution has median $0.59$; its $2{,}000$ bootstrap medians give the $95\%$ percentile interval
-$[0.35, 1.09]$, which contains the true median $\ln 2 \approx 0.69$. The bootstrap distribution is lumpy, because the
-median of a resample can only be one of the $30$ values or the midpoint of two:</p>
-<img src="img/hist.svg" alt="top: 30 grey dots, the sample, from 0 to about 1.5. Bottom: a lumpy histogram of 2,000 bootstrap medians, most between 0.35 and 1.09 in red, with dashed red lines at 0.35 and 1.09 and a blue line at the true median ln 2 = 0.69" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="intervals">Thirty Phone Calls</h3>
+<p>With more numbers it gets useful. You called a hotline $30$ times and noted how many minutes you had to wait. The middle one is $5.9$ minutes. Now draw $30$ slips, and do that $2{,}000$ times:</p>
+<img src="img/hist.svg" alt="above, thirty grey dots, the waiting times; below, a lumpy picture of the 2,000 middles, most of them between 3.5 and 10.9 minutes in red, and a blue line at the true middle of 6.9 minutes"/>
+<p>Sort the $2{,}000$ results and cut off the lowest $50$ and the highest $50$. What is left goes from $3.5$ to $10.9$ minutes. So you say that the middle waiting time lies there, and that in $95$ of $100$ cases you will be right with something like this.</p>
+<p>The numbers in this example come from a computer, so we know the truth. It is $6.9$ minutes, and it is inside.</p>
+<p><b>You didn't need a formula.</b> For an average there is one in every textbook, and it gives nearly the same. But for a median, a ratio or the score of a whole program there is none that is simple. The hat doesn't care what you compute.</p>
 
-<h3 id="where-it-fails">How Well It Works, and Where It Fails</h3>
-<p>The guarantee is only approximate and improves with $n$. Over $400$ samples of $30$ exponential values, the $95\%$
-percentile interval for the mean contained the true mean $91.3\%$ of the time, against $90.0\%$ for the textbook $t$
-interval; for the median, $93.8\%$. Skewed data make both bootstrap intervals too short on the long side, and Efron's
-BCa interval of 1987 corrects for bias and skewness with two extra constants.</p>
-<p>The bootstrap fails outright when the
-statistic depends on the extremes. For the maximum of $30$ values from the uniform distribution on $[0, 1]$, every
-resample's maximum is at most the sample's, which is below $1$, so the percentile interval (1) never contains the
-true maximum: it covered none of $300$ samples, while the basic interval (2) covered $86.3\%$. Bickel and
-Freedman worked out in 1981 when the bootstrap is reliable, roughly for smooth statistics such as means and their
-functions. And resampling single values assumes they are independent; time series need blocks of consecutive
-values resampled together.</p>
+<h3 id="why-it-works">Why It Works at All</h3>
+<p>You would like to go back to the town and ask again. You can't. But your slips are a small picture of the town. If many people in town earn about $2{,}500$, there are many such slips in your hat.</p>
+<p>So a draw from the hat is nearly like a visit to the town. You can't learn anything new about the town from it. But you learn how much a result jumps when you take a handful at random.</p>
+<p><b>More rounds don't replace more people.</b> A few thousand rounds are enough. After that you know very exactly what is in your hat. What isn't in it, you will never draw.</p>
+
+<h3 id="where-it-fails">When It Goes Wrong</h3>
+<p>We tried it on numbers where we knew the truth. If a method says "$95$ of $100$", how often was it really right?</p>
+<table class="steps">
+<thead><tr><th>30 numbers each time</th><th>right</th></tr></thead>
+<tbody>
+<tr><td>median</td><td>94%</td></tr>
+<tr><td>average, with the hat</td><td>91%</td></tr>
+<tr><td>average, with the formula</td><td>90%</td></tr>
+<tr><td>largest number</td><td class="result">0%</td></tr>
+</tbody>
+</table>
+<p><b>It can't find the largest.</b> No draw is ever larger than your largest slip. But somewhere in town there is almost certainly somebody who earns more. So never use it for a maximum, or for anything that hangs on one or two extreme values.</p>
+<p><b>It needs separate things.</b> If you asked ten families with three people each, draw whole families and not single people. For measurements one after the other, such as the temperature every hour, draw whole days.</p>
+<p><b>With very few numbers it is too sure of itself.</b> With ten or fewer, trust it only roughly.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Take it whenever somebody asks how sure you are:</p>
+<ul>
+<li><b>Is the new page better?</b> Draw from the visitors of the old page and from those of the new one, and compute the difference each time. If it is above zero in $97$ of $100$ rounds, it probably is.</li>
+<li><b>Is model A better than model B?</b> Both answered the same $500$ questions. Draw questions, and take both answers to each question that you draw.</li>
+<li><b>Family trees of animals.</b> Biologists draw places in the genes and build the tree again. If a branch is there in $95$ of $100$ trees, they trust it.</li>
+</ul>
+<p>In books this is called the bootstrap, and one round is a resample. To cut off the ends like above gives the percentile interval. Another way is the basic interval. It takes how far the results lie from your own number and turns that round. If the picture is symmetric, both are the same.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bootstrap_interval(x[1..n], stat, B, alpha) {
-  for b in 1 .. B {
-    y <- n values drawn from x with replacement
-    t[b] <- stat(y)
+<pre><code>how_sure(numbers, compute) {
+  repeat 2000 times {
+    draw <- as many as there are numbers,
+            each from all of them
+    put compute(draw) into results
   }
-  sort t
-  return (t at quantile alpha / 2, t at quantile 1 - alpha / 2)   # percentile
+  sort results
+  cut off the lowest and the highest 2.5%
+  return the ends of what is left
 }
-basic interval: (2 * stat(x) - upper, 2 * stat(x) - lower)
+
+# the other way: turned round your own number
+basic(numbers, compute) {
+  (low, high) <- how_sure(numbers, compute)
+  own <- compute(numbers)
+  return 2 * own - high, 2 * own - low
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a sample from the chosen distribution, the histogram of its bootstrap statistics and both $95\%$ intervals;
-the true value is in blue. "Repeat" draws $200$ samples and counts how often each interval contains it.</p>
+<p>The page makes up some numbers, draws from them $2{,}000$ times, and shows where the results lie. The truth is blue. "Repeat" does the whole thing for $200$ new sets of numbers and counts how often the truth was inside. Try it with the maximum, too.</p>
 '''
 demo_js = ESC + r'''
 
@@ -88,22 +113,22 @@ function bsOnce() {
     if (isFinite(truth)) svg += '<line x1="' + X(truth).toFixed(1) + '" y1="20" x2="' + X(truth).toFixed(1) + '" y2="172" stroke="blue" stroke-width="2"/>';
     svg += '<line x1="20" y1="172" x2="360" y2="172" stroke="black"/><text x="20" y="190" font-size="11">' + lo.toFixed(2) + '</text><text x="360" y="190" font-size="11" text-anchor="end">' + hi.toFixed(2) + '</text>';
     document.getElementById('bsfig').innerHTML = svg + '</svg>';
-    document.getElementById('bsout').textContent = s + ' of the sample: ' + est.toFixed(3) + '; percentile interval [' + P[0].toFixed(3) + ', ' + P[1].toFixed(3) + '], basic [' + Bi[0].toFixed(3) + ', ' + Bi[1].toFixed(3) + ']' + (isFinite(truth) ? '; true value ' + truth.toFixed(3) + '.' : '; this distribution has no finite maximum.');
+    document.getElementById('bsout').textContent = 'Your ' + n + ' numbers have the ' + s + ' ' + est.toFixed(3) + '. The middle 95% of the draws go from ' + P[0].toFixed(3) + ' to ' + P[1].toFixed(3) + ' (turned round: ' + Bi[0].toFixed(3) + ' to ' + Bi[1].toFixed(3) + ').' + (isFinite(truth) ? ' The truth is ' + truth.toFixed(3) + '.' : ' These numbers have no largest one.');
 }
 function bsRepeat() {
     const { d, s, n } = bsOpts(), gen = BS_DIST[d][0], stat = BS_STAT[s], truth = BS_DIST[d][1][s];
-    if (!isFinite(truth)) { document.getElementById('bsout').textContent = 'No finite true value to cover here.'; return; }
+    if (!isFinite(truth)) { document.getElementById('bsout').textContent = 'These numbers have no largest one, so there is nothing to find.'; return; }
     let p = 0, b = 0;
     for (let t = 0; t < 200; t++) { const a = Array.from({ length: n }, gen), boot = bootstrap(a, stat, 500), P = percentileInterval(boot), Bi = basicInterval(stat(a), boot); if (P[0] <= truth && truth <= P[1]) p++; if (Bi[0] <= truth && truth <= Bi[1]) b++; }
-    document.getElementById('bsout').textContent = 'Of 200 samples of ' + n + ', the 95% percentile interval contained the true ' + s + ' ' + (p / 2).toFixed(1) + '% of the time, the basic interval ' + (b / 2).toFixed(1) + '%.';
+    document.getElementById('bsout').textContent = '200 times ' + n + ' new numbers: the true ' + s + ' was inside in ' + (p / 2).toFixed(1) + '% of them, and with the other way in ' + (b / 2).toFixed(1) + '%. It should be 95%.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <p><label>Data <select id="bsd" onchange="bsOnce()"><option>exponential</option><option selected>uniform</option><option>normal</option></select></label>
-  <label>Statistic <select id="bss" onchange="bsOnce()"><option>mean</option><option selected>median</option><option>maximum</option></select></label>
-  <label>n <select id="bsn" onchange="bsOnce()"><option>10</option><option selected>30</option><option>100</option></select></label>
-  <button onClick="bsOnce()">New sample</button> <button onClick="bsRepeat()">Repeat 200 times</button></p>
+  <p><label>Numbers <select id="bsd" onchange="bsOnce()"><option value="exponential" selected>like waiting times</option><option value="uniform">even from 0 to 1</option><option value="normal">bell curve</option></select></label>
+  <label>compute <select id="bss" onchange="bsOnce()"><option>mean</option><option selected>median</option><option>maximum</option></select></label>
+  <label>how many <select id="bsn" onchange="bsOnce()"><option>10</option><option selected>30</option><option>100</option></select></label>
+  <button onClick="bsOnce()">New numbers</button> <button onClick="bsRepeat()">Repeat 200 times</button></p>
   <div id="bsfig"></div>
   <p id="bsout"></p>
 </div>'''

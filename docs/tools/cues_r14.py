@@ -9,36 +9,6 @@ def inner(s):
     return s[s.index(">") + 1:s.rindex("</svg>")]
 
 
-# ---------------------------------------------------------------- Lamport
-def lam_sign():
-    bits = "1011"
-    w = 30; x0 = 60
-    out = [lab(x0 - 6, 23, "bit", anchor="end"), boxes(x0, 8, list(bits), w=w)]
-    for row_, nm in ((0, "s⁰"), (1, "s¹")):
-        y = 40 + row_ * 26
-        out.append(lab(x0 - 6, y + 15, nm, anchor="end"))
-        out.append(boxes(x0, y, ["" for _ in bits], w=w, h=22, fills={i: (LB if int(b) == row_ else "#eeeeee") for i, b in enumerate(bits)},
-                         hi={i: B for i, b in enumerate(bits) if int(b) == row_}))
-    out.append(lab(110, 108, "reveal blue", B))
-    return pic(*out, h=112)
-
-
-def lam_merkle():
-    out = []
-    for k in range(4):
-        x = 30 + k * 50
-        col = Rd if k == 2 else "#999999"
-        out.append(R(x - 14, 76, 28, 18, fill=LR if k == 2 else "white", stroke=col, sw=1.2)); out.append(lab(x, 108, f"pk{k}", Rd if k == 2 else Gy))
-    for k in range(2):
-        x = 55 + k * 100
-        out.append(R(x - 14, 42, 28, 18, fill=LB if k == 0 else "white", stroke=B if k == 0 else Rd, sw=1.2))
-    out.append(R(91, 8, 28, 18, fill="white", stroke=Rd, sw=1.4)); out.append(lab(126, 22, "root", Rd, anchor="start"))
-    for a, b in (((30, 76), (55, 60)), ((80, 76), (55, 60)), ((130, 76), (155, 60)), ((180, 76), (155, 60)), ((55, 42), (105, 26)), ((155, 42), (105, 26))):
-        out.append(L(*a, *b, color="#bbbbbb", w=1))
-    out.append(R(166, 76, 28, 18, fill=LB, stroke=B, sw=1.2))
-    return pic(*out, h=112)
-
-
 # ---------------------------------------------------------------- Diffie-Hellman
 def dh_mitm():
     p = {"A": (20, 50), "M": (110, 50), "B": (200, 50)}
@@ -512,7 +482,22 @@ def ph_pairs():
     return pic(*out, *[C(x, y, 2.4, fill="black", stroke="none") for x, y in pts], h=104)
 
 
+# ---------------------------------------------------------------- Lamport and Merkle Signatures
+def lam_three():
+    # the post's three bits: 101 shows 42, 58, 36
+    out = [lab(8, 22, "sign", "black", anchor="start")]
+    for k, b in enumerate("101"): out.append(lab(86 + k * 48, 23, b, Rd, size=17))
+    for v, row_ in enumerate((("17", "58", "91"), ("42", "23", "36"))):
+        out.append(lab(8, 52 + v * 34, Plain(f"for {v}"), Gy, anchor="start"))
+        for k, t in enumerate(row_):
+            on = "101"[k] == str(v); out += [R(66 + k * 48, 36 + v * 34, 40, 25, fill=LR if on else "#eeeeee", stroke=Rd if on else "#999999", sw=1.8 if on else 1, rx=3), lab(86 + k * 48, 54 + v * 34, t if on else "?", Rd if on else Gy, size=15)]
+    return pic(*out, h=104)
+
+
 CUES = {
+"lamport-signatures": [
+    ("intuition", lam_three(), "To sign $101$ you show $42$, $58$ and $36$. The other three stay secret."),
+],
 "pigeonhole": [
     ("intuition", ph_totals(), "Seven totals go into six holes, by what they leave when divided by $6$. $14$ and $26$ share one."),
     ("what-it-proves", ph_files(), "Eight files with three bits, and only seven that are shorter.", "No program can make every file smaller."),
@@ -530,10 +515,6 @@ CUES = {
 "bfs-dfs": [
     ("intuition", bd_orders(), "The same maze twice, and the order in which the rooms are entered."),
     ("getting-dressed", bd_dress(), "An arrow says that one thing comes before the other.", "Search depth first."),
-],
-"lamport-signatures": [
-    ("intuition", lam_sign(), "Two secrets per hash bit; to sign the bits $1011$, reveal $s^1, s^0, s^1, s^1$ (blue) and keep the others."),
-    ("merkle-signatures", lam_merkle(), "Signature $2$ carries one-time key $pk_2$ and the sibling hashes (blue) from it up to the published root."),
 ],
 "diffie-hellman": [
     ("intuition", dh_both(), "First the power $3$ and then $7$, or the other way round. Both ways end at $6$."),
@@ -555,9 +536,9 @@ CUES = {
     ("the-montgomery-ladder", x_ladder(), "$13 \\cdot P$ on the ladder: $(R_0, R_1)$ goes $(1, 2), (3, 4), (6, 7), (13, 14)$ times $P$, one add and one double per bit.", "Curves of this form"),
 ],
 "chacha20": [
-    ("intuition", cc_state(), "The $4 \\times 4$ words of state: constants, eight key words, the block counter and the nonce."),
-    ("quarter-rounds", cc_rounds(), "Quarter rounds run on the four columns, then the four diagonals, ten times each.", "The only mixing step is the quarter round"),
-    ("quarter-rounds", cc_nonce(), "The same nonce twice: XORing the ciphertexts cancels the keystream and leaves $p_1 \\oplus p_2$.", "A nonce must never be used twice"),
+    ("intuition", cc_state(), "The square before the stirring. Only the blue part is secret."),
+    ("quarter-rounds", cc_rounds(), "First each of the four columns, then each of the four diagonals.", "First stir the four columns"),
+    ("what-to-watch-out-for", cc_nonce(), "The same noise twice. It cancels itself, and one message mixed with the other is left.", "Never use a nonce twice"),
 ],
 "binary-search": [
     ("intuition", bs_versions(), "Versions $0$ to $4$ work, and from $5$ on they crash. Binary search finds the $5$."),

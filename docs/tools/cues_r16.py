@@ -21,19 +21,6 @@ def jl_hist(k, h=90):
     return bins
 
 
-def jl_intro():
-    out = []
-    for k_, col, y0 in ((1, Gy, 50), (20, B, 108)):
-        bins = jl_hist(k_); mx = max(bins)
-        for i, b in enumerate(bins):
-            hgt = b / mx * 40
-            out.append(R(14 + i * 6.4, y0 - hgt, 5.6, hgt, fill=FILL.get(col, "#dddddd") if col == B else "#dddddd", stroke=col, sw=0.5))
-        out.append(lab(206, y0 - 30, f"k = {k_}", col, anchor="end"))
-    X1 = 14 + 10 * 6.4
-    out.append(L(X1, 4, X1, 110, color=Rd, w=1, dash=True)); out.append(lab(X1, 122, "1", Rd))
-    return pic(*out, h=126)
-
-
 def jl_one():
     bins = jl_hist(50); mx = max(bins)
     out = []
@@ -87,18 +74,6 @@ def dk_paths():
 def dk_stop():
     pts = [(k, max(-15.7, -2 ** (k / 1.6) + 1)) for k in range(0, 12)]
     return plot([pts], 0, 11, y0=-17, y1=1, h=96, colors=(B,), hlines=[-15.7], labels=[(8.5, -13.6, "rounding", Rd)])
-
-
-# ---------------------------------------------------------------- circles
-def ci_tangent():
-    c = (70, 58); r = 34; pt = (190, 58)
-    d = math.dist(c, pt); ang = math.acos(r / d)
-    tx, ty = c[0] + r * math.cos(-ang), c[1] + r * math.sin(-ang)
-    out = [C(*c, r, fill="none", stroke="black", sw=1.4), L(*c, tx, ty, color=B, w=1.6), L(tx, ty, *pt, color=Rd, w=1.6), L(*c, *pt, color=Gy, w=1, dash=True)]
-    out.append(C(*c, 3, fill="black", stroke="black")); out.append(C(*pt, 3.5, fill=Rd, stroke=Rd))
-    out.append(lab(c[0] + 8, c[1] - 18, "r", B)); out.append(lab(130, 40, "√(d² − r²)", Rd, anchor="start")); out.append(lab(130, 74, "d", Gy))
-    out.append(f'<path d="M{tx - 6:.1f},{ty + 3:.1f} l4,6 l6,-3" fill="none" stroke="gray" stroke-width="1"/>')
-    return pic(*out, h=106)
 
 
 # ---------------------------------------------------------------- Manhattan distance
@@ -162,23 +137,6 @@ def pa_add():
     out += [lab(52, 14, "holds 3", B), lab(168, 14, "holds 4", G), arrow(110, 48, 110, 64, Gy)]
     out += [boxes(82, 66, ["119"], w=56, h=24, size=13, hi={0: Rd}), lab(146, 82, "holds 7", Rd, anchor="start")]
     return pic(*out, h=98)
-
-
-# ---------------------------------------------------------------- BK-tree
-def bk_tree():
-    p = {"book": (110, 14), "books": (30, 58), "cake": (110, 58), "boo": (190, 58), "cape": (80, 102), "cart": (140, 102)}
-    e = [("book", "books", "1"), ("book", "cake", "4"), ("book", "boo", "1"), ("cake", "cape", "1"), ("cake", "cart", "2")]
-    out = []
-    for a, b, d in e:
-        col = Rd if b == "cake" else "#999999"
-        out.append(edge(*p[a], *p[b], r=12, color=col, label=d, lcol=Rd if b == "cake" else Gy))
-    for k, (x, y) in p.items():
-        wd = len(k) * 7.6 + 10
-        col = Rd if k in ("cake", "cape") else "black"
-        out.append(R(x - wd / 2, y - 10, wd, 20, fill=LR if col == Rd else "white", stroke=col, sw=1.2, rx=10))
-        out.append(T(x, y + 4.5, k, size=12, mono=True, color=col if col == Rd else None))
-    out.append(lab(14, 120, "query cape", Rd, anchor="start"))
-    return pic(*out, h=124)
 
 
 # ---------------------------------------------------------------- maximum subarray
@@ -261,14 +219,74 @@ def mg_digits():
     return pic(*out, h=74)
 
 
+# ---------------------------------------------------------------- BK-Trees: Searching by Edit Distance
+def bk_berlin():
+    # Berlin on the left, a ring of 490 to 510 km, you and your friend in it
+    out = [node(20, 60, "", r=5, stroke="black", fill="black"), lab(8, 84, "Berlin", "black", anchor="start")]
+    for q, col, d in ((130, Gy, True), (150, B, False), (170, Gy, True)):
+        pts = [(20 + q * math.cos(a), 60 - q * math.sin(a)) for a in [(-20 + k * 4) * math.pi / 180 for k in range(11)]]
+        out.append(P(pts, color=col, w=1.6 if col == B else 1.1, dash=d))
+    out += [C(170, 60, 20, fill="none", stroke=Rd, sw=1.6), node(170, 60, "", r=4, stroke=B, fill=B), node(178, 48, "", r=4, stroke=Rd, fill=Rd), arrow(28, 60, 162, 60, "#999999"), lab(90, 54, "500", Gy)]
+    return pic(*out, lab(196, 64, "you", B, anchor="start"), lab(194, 36, "he", Rd, anchor="start"), h=118)
+
+
+# ---------------------------------------------------------------- Circles: Intersections, Tangents and Shared Areas
+def ci_pond():
+    # radius 3, distance 5, string 4
+    c = (66, 62); u = 26; r = 3 * u * 0.62; k = 0.62 * u; pt = (c[0] + 5 * k * 1.7, c[1])
+    c = (62, 62); s = 27; r = 3 * s * 0.62; d = 5 * s * 0.62 * 1.0; pt = (c[0] + 5 * r / 3, 62); tx, ty = c[0] + r * 0.6, c[1] - r * 0.8
+    return pic(C(*c, r, fill=LB, stroke=B, sw=1.4), L(*c, tx, ty, color="black", w=1.6), L(tx, ty, *pt, color=Rd, w=2), L(*c, *pt, color=Gy, w=1, dash=True), C(*c, 3, fill="black"), C(*pt, 4, fill=Rd, stroke=Rd), lab(tx - 22, ty + 28, "3", "black", size=15), lab((tx + pt[0]) / 2 + 8, (ty + pt[1]) / 2 - 8, "4", Rd, size=15), lab((c[0] + pt[0]) / 2, 80, "5", Gy, size=15), lab(pt[0] + 8, 67, "you", Rd, anchor="start"), h=118)
+
+
+def ci_path():
+    # radius 5, distance 3, 4 to either side
+    c = (110, 66); u = 10.5; y = 66 - 3 * u
+    return pic(C(*c, 5 * u, fill=LB, stroke=B, sw=1.4), L(20, y, 200, y, color="black", w=1.4), L(110 - 4 * u, y, 110 + 4 * u, y, color=Rd, w=3), L(110, y, *c, color=Gy, w=1.4, dash=True), L(*c, 110 + 4 * u, y, color="black", w=1.2), C(*c, 3, fill="black"), lab(100, 54, "3", Gy, size=14), lab(136, 60, "5", "black", size=14), lab(88, y - 6, "4", Rd, size=14), lab(132, y - 6, "4", Rd, size=14), h=122)
+
+
+def ci_masts():
+    # 13, 15, 14 apart: 5 along, 12 up
+    k = 7.2; a = (54, 100); b = (54 + 14 * k, 100); m = (54 + 5 * k, 100 - 12 * k)
+    return pic(L(*a, *b, color="black", w=1.4), L(*a, *m, color=B, w=1.8), L(*b, *m, color=G, w=1.8), L(m[0], 100, *m, color=Rd, w=1.4, dash=True), C(*m, 4, fill=Rd, stroke=Rd), C(*a, 4, fill=B, stroke=B), C(*b, 4, fill=G, stroke=G), lab(58, 54, "13", B, size=14), lab(136, 54, "15", G, size=14), lab(m[0] + 10, 76, "12", Rd, size=14), lab(72, 116, "5", "black", size=14), lab(122, 116, "9", "black", size=14), h=122)
+
+
+# ---------------------------------------------------------------- Durand-Kerner: All Roots of a Polynomial
+def dk_two():
+    # guesses 0 and 4 on the line, chairs at 1 and 2, three rounds
+    X = lambda v: 16 + v * 46; out = [L(X(0) - 6, 86, X(4) + 6, 86, color=Gy, w=1.2)]
+    for v in range(5): out += [L(X(v), 82, X(v), 90, color=Gy, w=1), lab(X(v), 106, str(v), Rd if v in (1, 2) else Gy, size=14)]
+    rows_ = [(0, 4), (0.5, 2.5), (0.875, 2.125), (0.9875, 2.0125)]
+    for a, b in zip(rows_, rows_[1:]):
+        k = rows_.index(a); y1, y2 = 12 + k * 20, 12 + (k + 1) * 20
+        out += [L(X(a[0]), y1, X(b[0]), y2, color=B, w=1.6), L(X(a[1]), y1, X(b[1]), y2, color=G, w=1.6)]
+    for k, (p, q) in enumerate(rows_): out += [C(X(p), 12 + k * 20, 4, fill=B, stroke=B), C(X(q), 12 + k * 20, 4, fill=G, stroke=G)]
+    return pic(*out, L(X(1), 76, X(1), 86, color=Rd, w=2), L(X(2), 76, X(2), 86, color=Rd, w=2), h=112)
+
+
+# ---------------------------------------------------------------- Johnson-Lindenstrauss Random Projections
+def jl_four():
+    # the squares of the four mixtures and their average
+    out = []; Y = lambda v: 96 - v * 3.2
+    for k, (sg, v) in enumerate((("+ + +", 1), ("+ + −", 9), ("+ − +", 25), ("− + +", 1))): out += [R(20 + k * 48, Y(v), 32, 96 - Y(v), fill=LB, stroke=B, sw=1.4), lab(36 + k * 48, Y(v) - 5, str(v), "black", size=14), lab(36 + k * 48, 113, Plain(sg), Gy)]
+    return pic(*out, L(12, Y(9), 208, Y(9), color=Rd, w=1.6, dash=True), lab(206, Y(9) - 5, Plain("average 9"), Rd, anchor="end"), h=120)
+
+
 CUES = {
+"circles": [
+    ("intuition", ci_pond(), "The string touches the pond at a right angle to the radius. So it is $4$ long."),
+    ("a-circle-and-a-line", ci_path(), "The path is $3$ from the middle. It is $4$ to the edge in both directions."),
+    ("two-circles", ci_masts(), "Two right triangles with the same height. $5$ km along the line and $12$ km up, the two edges meet."),
+],
+"bk-tree": [
+    ("intuition", bk_berlin(), "He is at most $10$ km from you. So he is between $490$ and $510$ km from Berlin, and all others are out."),
+],
 "dot-and-cross": [
     ("intuition", dc_crosswise(), "You look to $(3, 1)$, and the tree is at $(1, 2)$. Blue minus red is positive, so it is on your left."),
     ("distances", dc_tree(), "The tree is $5 / \\sqrt{10} \\approx 1.58$ from the path. The nearest place is halfway.", "Which place on the path"),
 ],
 "johnson-lindenstrauss": [
-    ("intuition", jl_intro(), "The squared length of a unit vector after projection: noisy onto one direction ($k = 1$), tightly near $1$ when averaged over $k = 20$."),
-    ("one-length", jl_one(), "With $k = 50$ random normal rows, $|Ax|^2$ falls within $20\\%$ of $|x|^2 = 1$ (blue) almost every time.", "Let"),
+    ("intuition", jl_four(), "Four mixtures of Ann and Ben. Each is noisy, but their average is the right square of the distance, $9$."),
+    ("all-pairs", jl_one(), "With $50$ mixtures, nearly every square is within $20\\%$ of the right one (blue)."),
 ],
 "montgomery-multiplication": [
     ("intuition", mg_strike(), "Only the remainder modulo $7$ counts, so add $7$ until there is a zero at the end."),
@@ -276,11 +294,9 @@ CUES = {
     ("word-by-word", mm_words(), "Each step makes the last word zero and strikes it out. The number in the middle stays short."),
 ],
 "durand-kerner": [
-    ("intuition", dk_paths(), "Durand-Kerner on $z^3 - 1$ from $1.3$ times the powers of $0.4 + 0.9i$ (open circles): the three guesses push apart and each settles on a root (red)."),
-    ("when-to-stop", dk_stop(), "$\\log_{10}$ of the error per iteration: it falls faster and faster, then stops at the rounding floor.", "A guess cannot be closer to a root"),
-],
-"circles": [
-    ("intuition", ci_tangent(), "A tangent from a point at distance $d$: the radius meets it at a right angle, so its length is $\\sqrt{d^2 - r^2}$."),
+    ("intuition", dk_two(), "Two guests start at $0$ and $4$. After three rounds they are almost on their chairs, $1$ and $2$."),
+    ("aberth", dk_paths(), "Three guests for $z^3 - 1$. Two of the chairs are beside the line."),
+    ("when-to-stop", dk_stop(), "The error shrinks faster and faster, until only rounding is left.", "Don't wait until the formula gives"),
 ],
 "manhattan-distance": [
     ("intuition", md_diamond(), "The grid points at distance $3$ from the red centre form a diamond; turned by $45°$, it becomes a square."),
@@ -294,9 +310,6 @@ CUES = {
 "paillier": [
     ("intuition", pa_add(), "Multiply the two locked numbers. The result is locked as well, and it holds the sum."),
 ],
-"bk-tree": [
-    ("intuition", bk_tree(), "Query $cape$ within $1$ edit: $d(cape, book) = 4$, so only the child labelled $3..5$ can hold answers; that is $cake$'s branch, and $cape$ is found."),
-],
 "maximum-subarray": [
     ("intuition", ms_kadane(), "Kadane on $-2, 1, -3, 4, -1, 2, 1, -5, 4$: the run restarts at $4$ and peaks at $6$, the stretch $4, -1, 2, 1$."),
 ],
@@ -304,6 +317,6 @@ CUES = {
     ("intuition", pw_turnpike(), "Points $0, 2, 5, 9$ and their six distances; the largest, $9$, fixes the two ends, and each next largest places one more point."),
 ],
 "line-graphs": [
-    ("intuition", lg_clique(), "The three edges at one vertex become three dots in the line graph, all joined: a triangle."),
+    ("intuition", lg_clique(), "Three streets at one crossing become three points that are all joined."),
 ],
 }

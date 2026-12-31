@@ -18,5 +18,11 @@ module.exports = C => {
     const errs = { threshold: C.perceivedError(photo, C.threshold(photo)), ordered: C.perceivedError(photo, C.ordered(photo)), floyd: C.perceivedError(photo, C.diffuse(photo)), serpentine: C.perceivedError(photo, C.diffuse(photo, C.FLOYD_STEINBERG, true)), atkinson: C.perceivedError(photo, C.diffuse(photo, C.ATKINSON)) };
     ok(errs.floyd < errs.ordered && errs.ordered < errs.threshold / 2 && errs.atkinson > errs.floyd, 'errors ' + JSON.stringify(errs));
     ok(Math.abs(C.FLOYD_STEINBERG.reduce((s, k) => s + k[2], 0) - 1) < 1e-15 && Math.abs(C.ATKINSON.reduce((s, k) => s + k[2], 0) - 0.75) < 1e-15, 'kernel weights');
+    {
+    // the post's row of 40%: black, white, black, white, black, all debt in the row paid by the next pixel; and the pattern of four limits
+    let debt = 0; const seen = [], printed = [0, 0, 0, 0, 0].map(() => { const v = 40 + debt, p = v >= 50 ? 100 : 0; debt = v - p; seen.push(debt); return p / 100; });
+    ok(printed.join('') === '01010' && seen.join() === '40,-20,20,-40,0', 'one row ' + printed + ' ' + seen);
+    ok([0.4, 0.7].map(g => C.ordered([[g, g], [g, g]], 2).flat().reduce((a, b) => a + b)).join() === '2,3' && C.bayer(2).flat().map(v => (v + 0.5) / 4).join() === '0.125,0.625,0.875,0.375', 'fixed pattern');
+    }
     return 'Bayer matrices of sizes 2 to 16 hold every threshold once, and ordered dithering turned each of the 65 grey levels of an 8 x 8 tile into exactly that many white pixels; Floyd-Steinberg kept the total brightness of a gradient and a photo-like image within one row; after a Gaussian blur like the eye\'s, the error was ' + Object.entries(errs).map(([k, v]) => v.toFixed(3) + ' (' + k + ')').join(', ');
 };

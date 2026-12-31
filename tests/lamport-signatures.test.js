@@ -23,5 +23,11 @@ module.exports = (C, { R }) => {
     const many = [], msgs = []; for (let t = 0; t < 6; t++) { const m = C.utf8('reused ' + t); msgs.push(m); many.push(C.lamportSign(k.sk, m)); }
     const f = C.forgeFromReuse(many, msgs, 2000, t => C.utf8('forged ' + t));
     ok(f.msg && C.lamportVerify(k.pk, f.msg, f.sig), 'forgery after reuse');
+    {
+    // the post's three bits with the toy lock, and how likely a forgery is after 2, 4, 6 and 8 letters
+    const lock = x => x * x % 1000, sec = [[17, 42], [58, 23], [91, 36]], show = w => [...w].map((b, i) => sec[i][+b]).join();
+    ok(sec.map(p => p.map(lock).join()).join(' ') === '289,764 364,529 281,296' && show('101') === '42,58,36' && show('110') === '42,23,91', 'three bits');
+    const odds = k => 1 / (1 - 2 ** -k) ** 256; ok(Math.round(odds(6)) === 56 && Math.round(odds(8)) === 3 && Math.round(odds(4) / 1e6) === 15 && Math.round(Math.log10(odds(2))) === 32, 'odds ' + [2, 4, 6, 8].map(odds));
+    }
     return 'Lamport signatures (8 KiB, public key 16 KiB) verify and reject another message, a changed secret and another key; the Merkle scheme signs 16 messages under one 32-byte root, then refuses, and rejects another message, a wrong index and a key outside the tree; one signature reveals exactly 256 of the 512 secrets and no forgery in 2,000 tries, but after 6 signatures with the same key, ' + f.known + ' secrets are known and a forgery was found on try ' + f.tries;
 };

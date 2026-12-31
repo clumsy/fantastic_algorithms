@@ -73,5 +73,13 @@ module.exports = (C, { R }) => {
     // limits: a polygon inside the circle gives its own area, a circle inside the polygon gives πr²
     ok(Math.abs(C.circlePolygonArea({ c: [0, 0], r: 10 }, [[-1, -1], [2, -1], [0, 3]]) - 6) < 1e-12, 'polygon inside');
     ok(Math.abs(C.circlePolygonArea({ c: [0, 0], r: 1 }, [[-5, -5], [5, -5], [5, 5], [-5, 5]]) - Math.PI) < 1e-12, 'circle inside');
+    {
+        // the post's numbers: the string, the path under water, the two masts, the belts and the areas
+        const pond = { c: [0, 0], r: 5 }, near = (x, y) => Math.abs(x - y) < 1e-9;
+        ok(C.circleLine(pond, [-10, 3], [10, 3]).map(p => p.join()).join(' ') === '-4,3 4,3', 'path');
+        ok(C.circleCircle({ c: [0, 0], r: 13 }, { c: [14, 0], r: 15 }).points.map(p => p.join()).join(' ') === '5,-12 5,12', 'masts');
+        ok(C.commonTangents({ c: [0, 0], r: 8 }, { c: [13, 0], r: 3 }).map(t => dist(t.p, t.q)).every((d, i) => near(d, i < 2 ? 12 : Math.sqrt(48))), 'belts');
+        ok(near(dist(C.tangentsFromPoint({ c: [0, 0], r: 3 }, [5, 0])[0], [5, 0]), 4) && (25 * Math.acos(0.6)).toFixed(1) === '23.2' && C.lensArea({ c: [0, 0], r: 13 }, { c: [14, 0], r: 15 }).toFixed(0) === '239', 'areas');
+    }
     return 'circle-line and circle-circle counts matched integer tests (' + cl.join('/') + ' with 0/1/2 line points, ' + cc.join('/') + ' circle points, ' + same + ' identical); common tangents numbered 0 to 4 as the circles sit (' + [0, 1, 2, 3, 4].map(k => byCase[k]).join('/') + ') and each touched both circles; lens and circle-polygon areas matched a 600 x 600 grid count (worst difference ' + worst.toFixed(3) + ')';
 };

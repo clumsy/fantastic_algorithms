@@ -33,5 +33,10 @@ module.exports = (C, { R }) => {
     // the trace starts on the Fujiwara circle and ends at the roots
     const tr = C.durandKerner(C.fromRoots([[1, 1], [-1, 0.5], [0.2, -1.3]]), { trace: true });
     ok(tr.history.length === tr.iters + 1, 'history');
+    {
+    // the post's two guests: x^2 - 3x + 2 from 0 and 4
+    let g = [0, 4]; const p2 = x => x * x - 3 * x + 2, way = []; for (let k = 0; k < 4; k++) { g = g.map((x, i) => x - p2(x) / (x - g[1 - i])); way.push(g.map(x => +x.toFixed(5)).join(' ')); }
+    ok(way.join() === '0.5 2.5,0.875 2.125,0.9875 2.0125,0.99985 2.00015' && 0 - p2(0) / (0 - 2) === 1, 'two guests ' + way);
+    }
     return 'Durand-Kerner and Aberth found the roots of ' + polys + ' random polynomials of degree 1 to 20 (worst error ' + worst.toExponential(1) + ') in ' + (dkIt / polys).toFixed(1) + ' and ' + (abIt / polys).toFixed(1) + ' iterations on average; z^n = 1 up to n = 64; real starting points stayed real on x^2 + 1; a double root came out with error ' + dblErr.toExponential(1) + ' after ' + dbl.iters + ' iterations, against ' + simple.iters + ' for simple roots; Wilkinson\'s roots 1 to 6 came out within ' + small.toExponential(0) + ' but the middle ones were off by up to ' + wErr.toFixed(2) + ' because its coefficients do not fit in doubles, and a 2^-23 change in one coefficient gave imaginary parts up to ' + maxIm.toFixed(2);
 };

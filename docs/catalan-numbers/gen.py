@@ -1,9 +1,41 @@
-"""three: the Dyck word (()())() for n = 4 drawn three ways: as a mountain path that never goes below the axis,
-as the binary tree w = ( left ) right, and as the triangulation of a hexagon that the tree describes. Below the
-path, a bad path reflected after its first touch of -1 (the reflection argument)."""
-import sys, math
+"""hands: the five ways in which six people at a round table shake hands in pairs without crossing arms.
+three: the brackets (()())() as handshakes of eight people, as a binary tree and as a hexagon cut into triangles.
+mirror: the walk ())(() goes below zero after three steps; turned round from there on it ends at -2."""
+import math, sys
 sys.path.insert(0, "../tools")
 from svg import SVG
+
+
+def words(n):
+    out = []
+    def go(w, o, c):
+        if len(w) == 2 * n: out.append(w); return
+        if o < n: go(w + "(", o + 1, c)
+        if c < o: go(w + ")", o, c + 1)
+    go("", 0, 0); return out
+
+
+def pairs(w):
+    st, out = [], []
+    for i, c in enumerate(w):
+        if c == "(": st.append(i)
+        else: out.append((st.pop(), i))
+    return out
+
+
+def table(s, cx, cy, r, w, color="red"):
+    n = len(w)
+    at = [(cx + r * math.sin(2 * math.pi * (i + 0.5) / n), cy - r * math.cos(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
+    s.circle(cx, cy, r, stroke="#999999")
+    for a, b in pairs(w): s.line(*at[a], *at[b], color=color, arrow=False, sw=2.4)
+    for i, (x, y) in enumerate(at):
+        s.circle(x, y, 11, fill="white"); s.text(x, y + 5, i + 1, size=14)
+
+
+s = SVG(620, 130)
+W3 = words(3); assert len(W3) == 5
+for k, w in enumerate(sorted(W3, key=lambda w: dict(pairs(w))[0])): table(s, 62 + k * 124, 65, 46, w)
+s.save("img/hands.svg")
 
 w = "(()())()"
 def parse(w, i=0):
@@ -11,66 +43,44 @@ def parse(w, i=0):
     l, i = parse(w, i + 1); i += 1; r, i = parse(w, i); return (l, r), i
 tree, _ = parse(w)
 size = lambda t: 0 if t is None else 1 + size(t[0]) + size(t[1])
-diag = []; tris = []
+diag = []
 def tri(t, a, b):
     if t is None: return
-    k = a + 1 + size(t[0]); tris.append((a, k, b))
+    k = a + 1 + size(t[0])
     if k - a > 1: diag.append((a, k))
     if b - k > 1: diag.append((k, b))
     tri(t[0], a, k); tri(t[1], k, b)
 tri(tree, 0, size(tree) + 1)
-assert size(tree) == 4 and len(diag) == 3 and len(tris) == 4
-
-s = SVG(760, 330)
-# 1. mountain path, and a bad path with its reflection
-X0, Y0, U = 30, 120, 22
-s.text(X0 + 4 * U, 30, "a path that never dips", size=12, color="gray")
-s.line(X0, Y0, X0 + 8 * U, Y0, color="gray", arrow=False)
-h = 0; pts = [(X0, Y0)]
-for i, c in enumerate(w):
-    h += 1 if c == "(" else -1; pts.append((X0 + (i + 1) * U, Y0 - h * U))
-s.parts.append('<polyline points="' + " ".join(f"{x},{y}" for x, y in pts) + '" fill="none" stroke="red" stroke-width="2"/>')
-for i, c in enumerate(w): s.text(X0 + (i + 0.5) * U, Y0 + 18, c, size=13)
-bad = "())(()()"[:8]
-Y1 = 250
-s.text(X0 + 4 * U, 175, "a bad path, reflected after it first hits −1", size=12, color="gray")
-s.line(X0, Y1, X0 + 8 * U, Y1, color="gray", arrow=False)
-s.line(X0, Y1 + U, X0 + 8 * U, Y1 + U, color="gray", dash=True, arrow=False)
-h = 0; pb = [(X0, Y1)]; pr = None; hit = None; hr = 0
-for i, c in enumerate(bad):
-    d = 1 if c == "(" else -1
-    h += d
-    if hit is None and h == -1: hit = i + 1; hr = h
-    pb.append((X0 + (i + 1) * U, Y1 - h * U))
-assert hit is not None
-hr = -1; pr = [pb[hit]]
-for i in range(hit, 8):
-    d = 1 if bad[i] == "(" else -1; hr -= d; pr.append((X0 + (i + 1) * U, Y1 - hr * U))
-assert hr == -2
-s.parts.append('<polyline points="' + " ".join(f"{x},{y}" for x, y in pb) + '" fill="none" stroke="currentColor" stroke-width="1.5"/>')
-s.parts.append('<polyline points="' + " ".join(f"{x},{y}" for x, y in pr) + '" fill="none" stroke="blue" stroke-width="1.5" stroke-dasharray="5 3"/>')
-s.text(X0 + 8 * U + 6, Y1 + 2 * U + 4, "ends at −2", size=11, color="blue", anchor="start")
-# 2. binary tree
-TX = 300
-s.text(TX + 90, 30, "( left ) right", size=12, color="gray")
+assert size(tree) == 4 and len(diag) == 3
+s = SVG(600, 210)
+s.text(300, 24, w, size=24, mono=True)
+table(s, 95, 125, 66, w)
 pos = {}
 def place(t, depth, x0, x1, path):
     if t is None: return
-    x = (x0 + x1) / 2; pos[path] = (x, 60 + depth * 55)
+    x = (x0 + x1) / 2; pos[path] = (x, 64 + depth * 56)
     place(t[0], depth + 1, x0, x, path + "L"); place(t[1], depth + 1, x, x1, path + "R")
-place(tree, 0, TX, TX + 180, "")
+place(tree, 0, 215, 385, "")
 for p, (x, y) in pos.items():
     for c in "LR":
         if p + c in pos: s.line(x, y, *pos[p + c], color="gray", arrow=False)
-for p, (x, y) in pos.items(): s.circle(x, y, 9, fill="white")
-# 3. triangulation of the hexagon 0..5
-PX, PY, PR = 640, 150, 90
+for p, (x, y) in pos.items(): s.circle(x, y, 11, fill="#dde6ff", stroke="blue", sw=1.6)
+PX, PY, PR = 500, 125, 76
 V = [(PX + PR * math.cos(math.pi / 2 + 2 * math.pi * i / 6 + math.pi / 6), PY + PR * math.sin(math.pi / 2 + 2 * math.pi * i / 6 + math.pi / 6)) for i in range(6)]
-s.text(PX, 30, "a triangulated hexagon", size=12, color="gray")
-for i in range(6): s.line(*V[i], *V[(i + 1) % 6], color="currentColor", arrow=False)
-for a, b in diag: s.line(*V[a], *V[b], color="red", arrow=False, sw=2)
-for i, (x, y) in enumerate(V): s.text(x + (x - PX) * 0.15, y + (y - PY) * 0.15 + 4, i, size=12, color="gray")
-s.text(PX, 285, "root triangle on edge 0–5", size=11, color="gray")
-s.text(TX + 90, 290, "the same object, one of C₄ = 14", size=13)
+for i in range(6): s.line(*V[i], *V[(i + 1) % 6], color="black", arrow=False, sw=3 if i == 5 else 1.4)
+for a, b in diag: s.line(*V[a], *V[b], color="red", arrow=False, sw=2.4)
 s.save("img/three.svg")
-print(w, tree, diag)
+
+bad = "())(()"
+s = SVG(430, 196)
+X, Y = lambda i: 50 + i * 50, lambda h: 62 - h * 40
+s.line(X(0), Y(0), X(6), Y(0), color="gray", arrow=False); s.line(X(0), Y(-1), X(6), Y(-1), color="red", dash=True, arrow=False)
+h, at = 0, [0]
+for c in bad: h += 1 if c == "(" else -1; at.append(h)
+hit = at.index(-1); assert hit == 3 and at[-1] == 0
+flip = at[:hit + 1] + [-2 - v for v in at[hit + 1:]]; assert flip[-1] == -2
+s.path("M" + " L".join(f"{X(i)},{Y(v)}" for i, v in enumerate(at)), sw=2.4, arrow=False)
+s.path("M" + " L".join(f"{X(i)},{Y(v)}" for i, v in enumerate(flip) if i >= hit), color="blue", sw=2.4, dash=True, arrow=False)
+for v in (0, -1, -2): s.text(X(0) - 12, Y(v) + 6, str(v).replace("-", "−"), size=16, color="red" if v == -1 else "gray", anchor="end")
+s.text(X(6) + 10, Y(0) + 6, "bad", size=16, anchor="start"); s.text(X(6) + 10, Y(-2) + 6, "mirrored", size=16, color="blue", anchor="start")
+s.save("img/mirror.svg")

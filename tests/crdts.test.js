@@ -55,5 +55,10 @@ module.exports = (C, { rng }) => {
     for (const ch of 'dog') { const o = C.rgaInsertOp(b, 'b', C.rgaText(b).length, ch); C.rgaApply(b, o); opsB.push(o); }
     opsB.forEach(o => C.rgaApply(a, o)); opsA.forEach(o => C.rgaApply(b, o));
     ok(C.rgaText(a) === C.rgaText(b) && ['catdog', 'dogcat'].includes(C.rgaText(a)), 'no interleaving ' + C.rgaText(a));
+    {
+        // the post's two doors: 2 at A, then 3 more at A and 4 at B, and the larger number for each door; calling twice changes nothing
+        const first = C.gCounter.inc(C.gCounter.empty(), 'A', 2), ann = C.gCounter.inc(first, 'A', 3), bob = C.gCounter.inc(first, 'B', 4), both = C.gCounter.merge(ann, bob);
+        ok(C.gCounter.value(ann) === 5 && C.gCounter.value(bob) === 6 && C.gCounter.value(both) === 9 && eqJSON(C.gCounter.merge(both, bob), both), 'two doors');
+    }
     return 'grow-only counters merged commutatively, associatively and idempotently; in ' + rounds + ' random runs of 4 gossiping replicas, counters ended exactly at the sum of all updates and observed-remove sets agreed, with adds winning over concurrent removes; ' + edits.toLocaleString('en-US') + ' concurrent text edits on 3 replicas, delivered in different causal orders, converged to the same text every time, and two words typed at the same place came out as ' + C.rgaText(a) + ', not interleaved';
 };

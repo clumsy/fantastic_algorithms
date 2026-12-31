@@ -24,5 +24,10 @@ module.exports = (C, { R }) => {
         let n = 0, cur = img; for (let i = 0; i < 20; i++) for (let j = 0; j < 20; j++) if (cur[i][j] < 10) { cur = C.fillStack(cur, i, j, 10 + n).img; n++; }
         ok(count === n, 'region count ' + [count, n]);
     }
+    {
+    // the post's six pixels: A, B, C and D are painted, E and F are not
+    const tiny = [[0, 0, 1], [0, 1, 0], [0, 1, 0]], done = C.fillStack(tiny, 0, 0, 2), painted = (done.img || done.out || done[0]);
+    ok(JSON.stringify(painted) === '[[2,2,1],[2,1,0],[2,1,0]]' && done.pushes === 4, 'six pixels ' + JSON.stringify(done));
+    }
     return 'stack, queue and scanline fills recoloured the same ' + pixels.toLocaleString('en-US') + ' pixels in 200 random images, and labelling into regions agreed with them; the stack fill pushed ' + stackP.toLocaleString('en-US') + ' pixels and the scanline fill ' + scanP.toLocaleString('en-US') + ' runs; region counts matched repeated filling';
 };

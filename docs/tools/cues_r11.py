@@ -2,7 +2,7 @@
 import math, heapq
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot
+from cuelib import Plain, C, L, R, P, T, W, plot
 
 
 def inner(s):
@@ -129,20 +129,6 @@ def js_swap():
     return pic(*out, h=92)
 
 
-# ---------------------------------------------------------------- fifteen puzzle
-def fifteen():
-    s = 22; x0 = 66; out = []
-    tiles = list(range(1, 14)) + [15, 14, 0]
-    for k, v in enumerate(tiles):
-        r_, c = divmod(k, 4)
-        hi = v in (14, 15)
-        out.append(R(x0 + c * s, 6 + r_ * s, s, s, fill=LR if hi else ("white" if v else "#eeeeee"), stroke=Rd if hi else "#999999", sw=1.4 if hi else 0.6))
-        if v:
-            out.append(T(x0 + c * s + s / 2, 6 + r_ * s + 15, str(v), size=12, color=Rd if hi else None))
-    out.append(lab(110, 112, "odd: unsolvable", Rd))
-    return pic(*out, h=118)
-
-
 # ---------------------------------------------------------------- Minkowski sum
 def mk_sum():
     P1 = [(0, 0), (2, 0), (1, 1.5)]
@@ -223,45 +209,6 @@ def ko_split():
         out.append(L(x0 + s_ * w, y - 3, x0 + s_ * w, y + 23, color=Rd, w=2.4))
     out.append(lab(x0 + 2.5 * w, 98, "split ≥ 2", Rd))
     return pic(*out, h=104)
-
-
-# ---------------------------------------------------------------- lattice points
-def lp_floor():
-    n, a, b, m = 6, 2, 1, 5   # sum_{x<6} floor((2x+1)/5)
-    s = 26; ox, oy = 20, 100
-    out = []
-    for x in range(n):
-        cnt = (a * x + b) // m
-        for y in range(1, cnt + 1):
-            out.append(C(ox + x * s, oy - y * s, 3.4, fill=B, stroke=B))
-        out.append(lab(ox + x * s, oy + 14, str(cnt), B))
-    out.append(L(ox, oy - b / m * s, ox + 6.5 * s, oy - (a * 6.5 + b) / m * s, color=Rd, w=1.6))
-    out.append(L(ox - 4, oy, ox + 6.4 * s, oy, color="#999999", w=1))
-    return pic(*out, h=oy + 18)
-
-
-def lp_pick():
-    poly = [(0, 0), (4, 0), (4, 3), (1, 3)]
-    s = 24; ox, oy = 50, 92
-    X = lambda p: (ox + p[0] * s, oy - p[1] * s)
-    def on_seg(p, a, b):
-        cr = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
-        return cr == 0 and min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
-    def inside(p):
-        n = len(poly); sgn = [((poly[(i + 1) % n][0] - poly[i][0]) * (p[1] - poly[i][1]) - (poly[(i + 1) % n][1] - poly[i][1]) * (p[0] - poly[i][0])) for i in range(n)]
-        return all(v > 0 for v in sgn)
-    out = [P([X(p) for p in poly], color="black", w=1.4, close=True, fill="#eeeeee")]
-    I = Bc = 0
-    for x in range(5):
-        for y in range(4):
-            q = (x, y)
-            if any(on_seg(q, poly[i], poly[(i + 1) % 4]) for i in range(4)):
-                Bc += 1; out.append(C(*X(q), 3.2, fill=Rd, stroke=Rd))
-            elif inside(q):
-                I += 1; out.append(C(*X(q), 3.2, fill=B, stroke=B))
-    out.append(lab(212, 30, f"I = {I}", B, anchor="end")); out.append(lab(212, 48, f"B = {Bc}", Rd, anchor="end"))
-    out.append(lab(212, 66, f"A = {I + Bc / 2 - 1:g}", anchor="end"))
-    return pic(*out, h=100)
 
 
 # ---------------------------------------------------------------- Ukkonen
@@ -348,7 +295,48 @@ def tutte_sz():
     return pic(out, lab(150, 104, "random: nonzero", G), h=108)
 
 
+# ---------------------------------------------------------------- Which 15 Puzzles Can Be Solved
+def fifteen_jump():
+    # the 12 goes down: read in order, it jumps over 13, 14 and 15
+    out = []; w = 36; x0 = 38
+    for r, row_ in enumerate((("12", "13", "14", "15"), ("13", "14", "15", "12"))):
+        y = 18 + r * 58
+        for k, t in enumerate(row_):
+            hot = t == "12"; out += [R(x0 + k * w + 2, y, w - 4, 28, fill=LR if hot else "white", stroke=Rd if hot else "#999999", sw=1.6 if hot else 1, rx=3), lab(x0 + k * w + w / 2, y + 19, t, Rd if hot else "black", size=14)]
+    out.append(P([(x0 + w / 2, 48), (x0 + w / 2, 60), (x0 + 3.5 * w, 60)], color=Rd, w=1.6)); out.append(arrow(x0 + 3.5 * w, 60, x0 + 3.5 * w, 74, Rd, w=1.6))
+    return pic(*out, lab(110, 124, Plain("3 more wrong"), Rd), h=130)
+
+
+# ---------------------------------------------------------------- Counting Lattice Points: Floor Sums, Pick and Ehrhart
+def lp_days():
+    # five days of 11x/8: the certain part (blue) and the rest (red)
+    s = 17; ox, oy = 40, 100; out = []
+    for x in range(5):
+        h = 11 * x // 8
+        for y in range(1, h + 1): out.append(C(ox + x * 34, oy - y * s, 5, fill=B if y <= x else Rd, stroke=B if y <= x else Rd))
+        out.append(lab(ox + x * 34, oy + 18, str(h), "black", size=14))
+    return pic(*out, L(ox - 14, oy, ox + 4.4 * 34, oy, color="#999999", w=1), L(ox, oy, ox + 4.2 * 34, oy - 11 / 8 * 4.2 * s, color=Gy, w=1.4), h=124)
+
+
+def lp_tri():
+    # the triangle (0,0), (4,0), (4,3): 8 points on the border, 3 inside
+    s = 34; ox, oy = 38, 112; X = lambda x, y: (ox + x * s, oy - y * s)
+    out = [P([X(0, 0), X(4, 0), X(4, 3)], color="black", w=1.4, close=True, fill="#eeeeee")]
+    for x in range(5):
+        for y in range(4):
+            if 4 * y <= 3 * x:
+                on = y == 0 or x == 4 or 4 * y == 3 * x; out.append(C(*X(x, y), 4.6, fill=Rd if on else B, stroke=Rd if on else B))
+    return pic(*out, lab(58, 40, "border 8", Rd), lab(58, 60, "inside 3", B), h=122)
+
+
 CUES = {
+"lattice-points": [
+    ("intuition", lp_days(), "What you get on five days. The blue points are certain, one row more each day. Only the two red ones are left to count."),
+    ("pick-and-ehrhart", lp_tri(), "The area is $6$, and $6 - 8/2 + 1 = 3$."),
+],
+"fifteen-puzzle": [
+    ("intuition", fifteen_jump(), "The $12$ slides down. In the order of reading it jumps over three tiles."),
+],
 "half-plane-intersection": [
     ("intuition", hp_region(), "Five half-planes, each a line keeping one side; what all of them keep is the convex region (gray)."),
     ("unbounded-and-empty", hp_box(), "Two half-planes alone leave an open wedge; the four sides of a large box (dashed) close it.", "If the region is unbounded"),
@@ -369,9 +357,6 @@ CUES = {
     ("intuition", js_gantt(), "Jobs with $a < b$ go first by increasing $a$ ($C, A$), the rest last by decreasing $b$ ($D, E, B$): the second machine rarely waits."),
     ("why-it-is-optimal", js_swap(), "$\\min(a_j, b_i) = 1 < \\min(a_i, b_j) = 4$ breaks the rule; swapping $i$ and $j$ never lengthens the schedule.", "Take any order and two neighbouring jobs"),
 ],
-"fifteen-puzzle": [
-    ("intuition", fifteen(), "Sam Loyd's $14$-$15$ puzzle: one pair out of order, with the blank home, so the parity is odd and it cannot be solved."),
-],
 "minkowski-sum": [
     ("intuition", mk_sum(), "A triangle plus a square: the sum's edges are the triangle's (blue) and the square's (green), merged by angle."),
     ("collisions", mk_collide(), "$P$ and $Q$ overlap exactly when the origin lies in $P \\oplus (-Q)$: one sum and one point test.", "share a point exactly when"),
@@ -383,10 +368,6 @@ CUES = {
 "knuth-optimization": [
     ("intuition", ko_split(), "The best split of $[0, 4)$ is at most that of $[0, 5)$, which is at most that of $[1, 5)$: each search runs over a short range."),
     ("merging-piles", ko_piles(), "Piles $3, 4, 2, 5$: merge $3 + 4 = 7$ and $2 + 5 = 7$, then $14$; the cost is $7 + 7 + 14 = 28$.", "A row of"),
-],
-"lattice-points": [
-    ("intuition", lp_floor(), "Points under $y = (2x + 1)/5$ column by column: $\\sum_{x < 6} \\lfloor (2x+1)/5 \\rfloor = 0 + 0 + 1 + 1 + 1 + 2 = 5$."),
-    ("pick-and-ehrhart", lp_pick(), "A lattice trapezoid: $I$ interior points (blue) and $B$ boundary points (red) give its area $A = I + B/2 - 1$.", "For a polygon with integer corners"),
 ],
 "ukkonen": [
     ("intuition", uk_tree(), "The suffix tree of $abab\\$$: every suffix is a path from the root, and its leaf records where it starts."),

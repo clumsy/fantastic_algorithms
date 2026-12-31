@@ -32,5 +32,11 @@ module.exports = (C, { R }) => {
     ok(a === b, 'reproducible');
     const seen = new Map(); for (let t = 0; t < 3000; t++) { const v = C.rewrite('F', C.LSYSTEMS.bush.rules, 1, rnd); seen.set(v, (seen.get(v) || 0) + 1); }
     ok(seen.size === 3 && [...seen.values()].every(c => Math.abs(c / 3000 - 1 / 3) < 0.04), 'three equally likely variants ' + [...seen.values()]);
+    {
+    // the post's algae, its twig with 3, 9 and 27 sticks, and the fern with 3, 18, 84 and 360
+    const alg = [0, 1, 2, 3, 4].map(n => C.rewrite('A', { A: 'AB', B: 'A' }, n)); ok(alg.join() === 'A,AB,ABA,ABAAB,ABAABABA', 'algae ' + alg);
+    ok([1, 2, 3].map(n => C.turtle(C.rewrite('F', { F: 'F[+F]F' }, n), 25).segs.length).join() === '3,9,27', 'twig');
+    ok([1, 2, 3, 4].map(n => count(C.rewrite('X', { X: 'F+[[X]-X]-F[-FX]+X', F: 'FF' }, n), 'F')).join() === '3,18,84,360', 'fern');
+    }
     return 'Koch snowflake: 3 x 4^n segments and a closed curve for n = 0..5; Hilbert: every point of the 2^n grid visited once for n = 1..6; dragon: no edge drawn twice and the end at distance 2^(n/2) for n = 1..12; brackets balanced and restoring the turtle; stochastic rules reproducible from a seed, with their three variants equally likely';
 };

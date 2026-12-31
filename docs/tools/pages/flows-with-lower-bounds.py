@@ -2,63 +2,90 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Every night shift needs at least two nurses and has room for at most five. Any program for
-flows can handle the five. But how do you tell it about the two? Don't tell it at all. Put two
-nurses on every shift yourself, and then let it sort out who is missing where.</p>
-<p>This post describes flows in which every edge has a lower bound as well as a capacity: at least $\ell$ and at most
-$c$ units must pass along it. Shifts that need at least two people and at most five, a factory that must ship a minimum
-to each customer, or a matrix of fractions to be rounded so that every row and column sum rounds too, are all such
-flows. A single reduction turns any of them into one ordinary maximum-flow problem, solved for instance by
-<a href="../dinic/index.html">Dinic's Maximum Flow</a>, which answers whether the bounds can be met at all, finds a
-flow that meets them, and then the largest or smallest such flow from $s$ to $t$.</p>
-<p>Alan Hoffman's circulation
-theorem of 1960 says exactly when the bounds are consistent.</p>
-<p>I like it because the trick is to pay the lower bounds
-first and only then ask the flow algorithm to clean up.</p>
+<p>Every shift in a hospital needs at least two nurses and has room for at most four. Who works when?</p>
+<p>There are good programs that send things through a network, such as water through pipes or nurses into shifts. All of them understand "at most four". None of them understands "at least two". They might leave the night shift empty and call it a solution.</p>
+<p>So how do you tell the program about the two? You don't. You put two nurses on every shift yourself, without asking anybody. Then you let the program sort out who is missing where.</p>
+<p>This trick turns up in many plans. A lorry must not drive half empty, a supplier has a contract for a minimum, and a course needs at least five people. Alan Hoffman worked out in 1960 when such a plan is possible at all.</p>
+<p>I like it because you begin by doing something wrong on purpose, and then you let somebody else tidy up.</p>
 
-<h3 id="the-reduction">The Reduction</h3>
-<p>A <em>circulation</em> obeys conservation at every vertex: as much enters as leaves. Send the lower bound $\ell$
-along every edge $(u, v)$ up front. The edge can then take only $c - \ell$ more, and conservation is off by
-$$e(v) = \sum_{(u, v)} \ell(u, v) - \sum_{(v, w)} \ell(v, w) \tag{1}$$
-at each vertex $v$: forced flow coming in minus forced flow going out. Add a new source $S$ with an edge of capacity
-$e(v)$ to every $v$ with $e(v) > 0$, and a new sink $T$ with an edge of capacity $-e(v)$ from every $v$ with
-$e(v) < 0$:</p>
-<img src="img/reduction.svg" alt="left: an edge from u to v with bounds [2, 5]; right: after sending 2 up front, the edge u to v has capacity 3, a new source S has an edge of capacity 2 into v, and u has an edge of capacity 2 to a new sink T" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>A flow in the new network that fills every edge leaving $S$ makes up all the surpluses and deficits of (1), so
-adding $\ell$ back on each edge gives a circulation within the bounds. Conversely, a circulation within the bounds,
-minus $\ell$ on every edge, is such a flow. So a feasible circulation exists exactly when the maximum flow from $S$ to
-$T$ equals $\sum_{e(v) > 0} e(v)$, one max-flow computation. For a flow from $s$ to $t$ instead of a circulation, add
-an edge $t \to s$ of unlimited capacity first, which lets any amount travel round.</p>
+<h3 id="seven-nurses">Seven Nurses</h3>
+<p>Team $1$ has four nurses, for the early or the late shift. Team $2$ has three, for the late or the night shift. All of them want to work today. The early shift takes $2$ to $3$, the late one $2$ to $4$, and the night $2$ to $3$.</p>
+<p><b>First the minimum.</b> Write two empty lines on every shift. That makes six places that must be filled. Now it is a normal puzzle. The early shift can only ask team $1$, and the night shift only team $2$:</p>
+<table class="steps">
+<thead><tr><th>shift</th><th>must</th><th>may</th><th>team 1</th><th>team 2</th></tr></thead>
+<tbody>
+<tr><td>early</td><td>2</td><td>1 more</td><td>2</td><td></td></tr>
+<tr><td>late</td><td>2</td><td>2 more</td><td>2</td><td class="result">+1</td></tr>
+<tr><td>night</td><td>2</td><td>1 more</td><td></td><td>2</td></tr>
+</tbody>
+</table>
+<p>The six lines are full, and one nurse of team $2$ is left. She goes to a shift that still has room. Done.</p>
+<p><b>What if the night shift needs four?</b> Then one line stays empty, because team $2$ has only three. So you know that there is no plan, and you even know where it fails.</p>
 
-<h3 id="the-largest-flow">The Largest and the Smallest Flow</h3>
-<p>A feasible flow is a start, not the answer. Remove the edge $t \to s$ and the edges of $S$ and $T$, remember how
-much the edge $t \to s$ carried, and run the maximum flow from $s$ to $t$ again in what is left: it can only use the
-spare room above the lower bounds, and residual edges never push an edge below $\ell$, since they hold exactly the flow
-above it. The largest flow is the amount on $t \to s$ plus the extra found.</p>
-<p>Running from $t$ to $s$ instead, at most
-as much as $t \to s$ carried, pushes flow back and gives the smallest feasible flow.</p>
-<p>The demo's code compared both feasibility and the largest value with
-a search over every integer flow on $1{,}500$ random networks: $409$ of them had a circulation and $638$ a flow
-from $s$ to $t$, and the reduction found exactly those, with the same largest and smallest values.</p>
+<h3 id="the-reduction">One Pipe</h3>
+<p>In a larger network a minimum can be anywhere, and not only at the end. So look at a single pipe from $u$ to $v$. It must carry at least $2$ and at most $5$:</p>
+<img src="img/reduction.svg" alt="left: a pipe from u to v that must carry 2 to 5; right: the same pipe with room for 3 more, a new source S that gives 2 to v, and a new drain T that takes 2 from u"/>
+<p>Send the $2$ through at once. Now three things have changed:</p>
+<ol>
+<li>The pipe has room for only $3$ more.</li>
+<li>At $v$ two units have arrived that nobody has taken on. So $v$ has $2$ too many.</li>
+<li>From $u$ two units have left that nobody has brought. So $u$ has $2$ too few.</li>
+</ol>
+<p><b>Do that for every pipe, and add up for each place.</b> Often much of it cancels. A place with one pipe in and one pipe out, both with a minimum of $2$, has nothing too many and nothing too few.</p>
+<p><b>Then let a normal program settle the rest.</b> Add a new source $S$ that hands out what is too many, and a new drain $T$ that collects what is too few. Ask for the largest flow from $S$ to $T$, for example with <a href="../dinic/index.html">Dinic's method</a>. If everything gets through, the books are balanced. Add the first $2$ back on every pipe, and you have a plan that keeps all the limits.</p>
+<p>If something is left over, no plan exists.</p>
+
+<h3 id="the-largest-flow">As Much as Possible, or as Little</h3>
+<p>Now you have <em>some</em> plan. But perhaps you want to send as much as possible from $s$ to $t$.</p>
+<p>During the repair, let everything that arrives at $t$ go back to $s$ through an extra pipe. Then it goes round in a circle, and each place gets as much as it gives.</p>
+<p>After that, take the extra pipe away and look for more ways from $s$ to $t$ in what is still free. This can never break a minimum, because the first $2$ are no longer in the network. Nobody can take them away.</p>
+<p><b>For as little as possible</b>, do the opposite. Look for ways from $t$ back to $s$, and send back as much as you can. That is the smallest number of buses that still serves every line.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Wherever a rule says "at least":</p>
+<ul>
+<li><b>Shifts and courses.</b> At least so many, at most so many.</li>
+<li><b>Rounding a table.</b> A report says $0.6 + 1.7 = 2.3$. Rounded one by one that becomes $1 + 2 = 2$, and readers complain. Let every number go up or down, and also every sum in every row and column. Each of them is a pipe with a minimum and a maximum that are one apart. There is always a solution, here $1 + 1 = 2$.</li>
+<li><b>Buses and planes.</b> Every trip must be made at least once. With how few machines can you do it?</li>
+</ul>
+<p><b>If it also costs money</b>, and you want the cheapest plan, the first step is the same. Then take <a href="../min-cost-flow/index.html">Minimum-Cost Flow</a> for the rest.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Check that the minimum isn't above the maximum.</b> It sounds silly, but tables with typing errors are common.</p>
+<p><b>Don't forget the extra pipe</b> from $t$ to $s$. Without it, the program believes that nothing may leave $s$ and nothing may arrive at $t$, and says that there is no plan.</p>
+<p><b>Say why it is impossible.</b> "No plan" helps nobody. Look at the places where something is left over, and name them.</p>
+<p><b>People aren't water.</b> The numbers come out whole, so no nurse is cut in half. But if a rule says "Ann only together with Bob", this method can't do it.</p>
+<p>We compared it with trying everything on $1{,}500$ small random networks, and it was right each time. In books a flow that goes round in circles is called a circulation, and the minimum of a pipe is its lower bound.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>feasible(G, s, t) {                          # edges (u, v) with bounds [lo, hi]
-  H <- a network with the vertices of G and two new ones S, T
-  for each edge (u, v): add (u, v) with capacity hi - lo; e(v) += lo; e(u) -= lo
-  if s, t given: add (t, s) with capacity infinity
-  for each v: if e(v) > 0 add (S, v) with capacity e(v); if e(v) < 0 add (v, T) with capacity -e(v)
-  if max_flow(H, S, T) < sum of the positive e(v): return "infeasible"
-  return flow(u, v) = lo + flow in H on (u, v)
+<pre><code>any_plan(pipes, s, t) {
+  H <- a new network, with S and T added
+  for each pipe u -> v with least, most {
+    add u -> v with room most - least to H
+    extra[v] <- extra[v] + least
+    extra[u] <- extra[u] - least
+  }
+  add t -> s with room without end to H
+  for each place v {
+    if extra[v] > 0: add S -> v, room extra[v]
+    if extra[v] &lt; 0: add v -> T, room -extra[v]
+  }
+  send as much as possible from S to T
+  if a pipe from S isn't full: return no plan
+  return least + what H carries, for each pipe
 }
-max_flow_with_lower_bounds(G, s, t) {
-  run feasible(G, s, t); f0 <- flow on (t, s)
-  remove (t, s), S and T; return f0 + max_flow(H, s, t)
+
+largest_plan(pipes, s, t) {
+  any_plan(pipes, s, t)
+  a <- what t -> s carries
+  take away t -> s, S and T
+  return a + the largest flow from s to t
+             in what is still free
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a random network with a bound $[\ell, c]$ on every edge; the feasible maximum flow is shown on the edges,
-or a message if the bounds cannot be met.</p>
+<p>Each pipe has a minimum and a maximum in brackets. The number before them is what it carries in the largest plan. Red pipes are full. Sometimes there is no plan at all, and then the page says so.</p>
 '''
 demo_js = ESC + r'''
 
@@ -80,7 +107,7 @@ function flNew() {
     });
     for (let i = 0; i < n; i++) { const a = P(i); svg += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="14" fill="white" stroke="black"/><text x="' + a[0] + '" y="' + (a[1] + 5) + '" font-size="14" text-anchor="middle">' + (i === 0 ? 's' : i === n - 1 ? 't' : i) + '</text>'; }
     document.getElementById('flfig').innerHTML = svg + '</svg>';
-    document.getElementById('flout').textContent = r ? 'The largest flow from s to t within all the bounds is ' + r.value + ' (edges at capacity in red, others carrying flow in blue).' : 'No flow meets every lower bound: some vertex is forced to receive more than it can pass on, or the reverse.';
+    document.getElementById('flout').textContent = r ? 'All limits are kept, and ' + r.value + ' units get from s to t. More is not possible.' : 'There is no plan. Some place must take more than it can pass on, or give more than it gets.';
 }
 '''
 demo_html = r'''

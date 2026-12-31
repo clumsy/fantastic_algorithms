@@ -42,5 +42,10 @@ module.exports = (C, { R }) => {
             feas++; maxes++;
         }
     }
+    {
+    // the post's seven nurses: s, two teams, three shifts, t; with a night shift for four there is no plan
+    const day = night => [[0, 1, 4, 4], [0, 2, 3, 3], [1, 3, 0, 4], [1, 4, 0, 4], [2, 4, 0, 3], [2, 5, 0, 3], [3, 6, 2, 3], [4, 6, 2, 4], [5, 6, ...night]];
+    const plan = C.maxFlowWithLowerBounds(7, day([2, 3]), 0, 6); ok(plan.value === 7 && plan.flow.slice(6).every((f, i) => f >= 2 && f <= [3, 4, 3][i]) && C.maxFlowWithLowerBounds(7, day([4, 4]), 0, 6) === null, 'nurses ' + JSON.stringify(plan));
+    }
     return '1500 random networks with lower bounds: a circulation found exactly when one exists (' + circ + ' times), and the largest and smallest s-t flows matched brute force over every integer flow in ' + maxes + ' feasible cases';
 };

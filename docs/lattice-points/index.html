@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Counting Lattice Points: Floor Sums, Pick and Ehrhart</title>
     <!-- preview -->
-    <meta name="description" content="Lattice points under a line in O(log m) by a Euclid-like recursion; Pick&#x27;s theorem and the Ehrhart polynomial for lattice polygons with huge coordinates."/>
+    <meta name="description" content="Every day you get a bit more pocket money, but it is rounded down to whole euros. How much is it in a billion days? Turn the paper by a quarter a few times, and you know. The same trick counts the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/lattice-points/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Counting Lattice Points: Floor Sums, Pick and Ehrhart"/>
-    <meta property="og:description" content="Lattice points under a line in O(log m) by a Euclid-like recursion; Pick&#x27;s theorem and the Ehrhart polynomial for lattice polygons with huge coordinates."/>
+    <meta property="og:description" content="Every day you get a bit more pocket money, but it is rounded down to whole euros. How much is it in a billion days? Turn the paper by a quarter a few times, and you know. The same trick counts the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/lattice-points/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,78 +37,87 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>How many points with whole coordinates lie under a line that runs across
-a billion columns? Counting column by column takes a billion steps. The
-answer comes after a few dozen, from an algorithm that is more than two
-thousand years old.</p>
-<p>This post describes how to count <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice points</span>, the points with
-integer coordinates, in regions too large to visit: under a line, inside
-a polygon, inside a polygon blown up by a factor $t$. The workhorse is the
-<em>floor sum</em> $\sum_{x=0}^{n-1} \lfloor (ax + b)/m \rfloor$, which
-counts the lattice points under a line and takes $O(\log m)$ steps by a
-recursion that is Euclid's algorithm on the slope, however large $n$ is.</p>
-<p>Around it sit two theorems: Pick's (1899), which gives the area of a
-lattice polygon from its points, $A = I + B/2 - 1$, and Ehrhart's
-(1962), which says the number of lattice points in the polygon scaled by
-$t$ is the polynomial $A t^2 + (B/2) t + 1$.</p>
-<p>Number theory uses floor
-sums for Dedekind sums and counting under curves, competitive
-programming for problems with $n$ up to $10^{18}$, and <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> uses <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's
-theorem</span> for small polygons.</p>
-<p>I like it because counting points under a
-line turns out to be the same computation as finding a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The greatest common divisor: the largest integer dividing both numbers, $\gcd(12, 18) = 6$.">gcd</span>.</p>
+<p>Your pocket money grows. On day $x$ you get $\frac{11}{8} x$ euros, but only whole euros, always rounded down. How much is it together after five days? You can add that up. And after a billion days?</p>
+<p>A computer would need a billion additions. But there is a way that takes about ten steps, whatever the number of days.</p>
+<p>You can also see it as a picture. Draw the line $y = \frac{11}{8} x$ on squared paper, and count the points of the grid below it. In the same way you can count the points in any shape with straight sides, even if the shape is as large as the solar system.</p>
+<p>The method is more than two thousand years old. It is Euclid's, for the greatest common divisor, only that nobody told Euclid.</p>
+<p>I like it because you turn the paper by a quarter, and half of the work is gone.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Count the grid points under a straight line by columns and you get a long sum. Count the same points by rows and you get the same kind of sum, but for the line with its slope turned upside down, and after removing the whole number of steps the slope becomes the remainder of a division. Turning it over again and again is Euclid's algorithm, so even a line across a billion columns takes only a few dozen steps.</p>
+<p data-cue="0">Count the points under a line column by column, and you get a long sum. If the line is steep, take out the whole steps first, because a formula adds those up at once. What is left is a shallow line with many columns but only a few rows. So turn the paper and count by rows. Now the line is steep again, and you can take out whole steps once more. After a few turns nothing is left.</p>
 
-<h3 id="the-floor-sum">The Floor Sum</h3>
-<p>$\lfloor (ax + b)/m \rfloor$ is the number of lattice points in column
-$x$ strictly above the axis and on or below the line $y = (ax + b)/m$, so
-the floor sum counts all of them for $0 \le x < n$. Two reductions keep the
-numbers small. If $a \ge m$, each column gets $\lfloor a/m \rfloor x$ extra
-points, contributing $\lfloor a/m \rfloor \cdot n(n-1)/2$, and $a$ becomes
-$a \bmod m$; the same for $b$, contributing $\lfloor b/m \rfloor \cdot n$.
-Now $a, b < m$, the line is shallow, and its top is at height
-$y_{\max} = \lfloor (an + b)/m \rfloor$.</p>
-<p>Take $y = 11x/8$ for $x = 0, \dots, 4$. Since $11 = 8 + 3$, every column
-$x$ has $x$ points for certain, $0 + 1 + 2 + 3 + 4 = 10$ in all. What is
-left is the line $y = 3x/8$, which adds one point each in columns $3$ and
-$4$. That makes $12$.</p>
-<p>The trick is to count the same points by rows instead of columns.
-Swapping the axes turns the line of slope $a/m$ into one of slope
-$m/a$, and the count becomes a floor sum with $n' = y_{\max}$, the
-modulus $a$ and the slope $m$: from $(a, m)$ to $(m \bmod a, a)$ after
-the next reduction, exactly the step of Euclid's algorithm. So the
-recursion has $O(\log m)$ levels.</p>
-<img src="img/floor.svg" alt="lattice points under the line y = (5x + 3) / 8 for x from 0 to 10, counted per column in red (0, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6) and per row in green (10, 8, 6, 5, 3, 2), both adding up to 34" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="five-days">Five Days</h3>
+<p>First by hand, day by day:</p>
+<table class="steps">
+<thead><tr><th>day x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+<tbody>
+<tr><td>11x / 8</td><td>0</td><td>1.375</td><td>2.75</td><td>4.125</td><td>5.5</td></tr>
+<tr><td>you get</td><td>0</td><td>1</td><td>2</td><td>4</td><td>5</td></tr>
+</tbody>
+</table>
+<p>Together that is $12$. The rounding is the difficult part. Without it, one formula would do.</p>
 
-<h3 id="pick-and-ehrhart">Pick and Ehrhart</h3>
-<p data-cue="1">For a polygon with integer corners, twice its area is an integer from
-the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = \tfrac12 \sum_{i=1}^{n} \left(x_i\, y_{i+1} - x_{i+1}\, y_i\right)">shoelace formula</span>, and the number $B$ of lattice points on its boundary
-is the sum over edges of $\gcd(|\Delta x|, |\Delta y|)$. <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s formula" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's theorem</span>
-then gives the interior count, $I = A - B/2 + 1$, with no search at all.
-Scaling the polygon by an integer $t$ multiplies the area by $t^2$ and the
-boundary count by $t$, so $t P$ contains $A t^2 + (B/2) t + 1$ points:
-that is the <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="L(t) = A\, t^2 + \tfrac{B}{2}\, t + 1" data-where="$L(t)$ the lattice points in the polygon scaled by $t$; $A$ its area, $B$ its boundary lattice points">Ehrhart polynomial</span> of the polygon, and in higher dimensions
-it remains a polynomial but no longer has such a simple form. Regions
-bounded by lines that are not lattice segments, such as a triangle under a
-line with rational slope, need the floor sum instead. The tests check
-the floor sum against brute force, Pick and Ehrhart against counting the
-points of $400$ random lattice polygons, and triangles with $18$-digit
-sides against Pick through the floor sum.</p>
+<h3 id="the-floor-sum">Two Steps, Again and Again</h3>
+<p><b>First take out the whole part.</b> $\frac{11}{8}$ is $1 + \frac38$. So on day $x$ you get $x$ euros for certain, and that makes $0 + 1 + 2 + 3 + 4 = 10$. For this sum there is a formula, so it costs one step, even for a billion days. What is left is $\frac38 x$, rounded down:</p>
+<table class="steps">
+<thead><tr><th>day x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+<tbody>
+<tr><td>for certain</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><td>from 3x / 8</td><td>0</td><td>0</td><td>0</td><td class="result">1</td><td class="result">1</td></tr>
+</tbody>
+</table>
+<p>$10 + 2 = 12$. Good.</p>
+<p><b>Then turn the paper.</b> The line $\frac38 x$ is shallow. There are many days, but only a few rows of points. So count by rows and not by columns. Here is a larger example, with $\frac{5x + 3}{8}$ and eleven days:</p>
+<img src="img/floor.svg" alt="points of a grid under a rising line; the numbers of points in the 11 columns are in red and add up to 34, and the numbers in the 6 rows are in green and also add up to 34"/>
+<p>There are eleven red numbers, but only six green ones. Both add up to $34$, because they count the same points.</p>
+<p><b>Seen from the side, the line is steep.</b> $\frac38$ has become $\frac83$. And from $\frac83 = 2 + \frac23$ you can take out a whole part again. Then turn the paper, and so on. The numbers go from $11, 8$ to $8, 3$ to $3, 2$ to $2, 1$. These are the steps of <a href="../extended-euclid/index.html">Euclid's algorithm</a>, and it is very quick. For a billion days and numbers with nine digits it takes fewer than $50$.</p>
+
+<h3 id="pick-and-ehrhart">Points in a Triangle</h3>
+<p data-cue="1">Now take a shape whose corners lie on the grid, such as the triangle $(0,0)$, $(4,0)$, $(4,3)$. How many points are inside?</p>
+<p>Its area is $6$. On the border there are $4 + 3 + 1 = 8$ points. Georg Pick found in 1899 that this is enough to know:
+$$\text{inside} = \text{area} - \frac{\text{border}}{2} + 1 = 6 - 4 + 1 = 3.$$</p>
+<p>Check it. They are $(2,1)$, $(3,1)$ and $(3,2)$.</p>
+<p><b>How do you count the border without walking along it?</b> From $(0,0)$ to $(4,3)$ you go $4$ to the right and $3$ up. The greatest common divisor of $4$ and $3$ is $1$, so there is no point in between. From $(0,0)$ to $(400, 300)$ it would be $100$ pieces.</p>
+<p><b>Make the shape larger.</b> Twice as large, the triangle has $6 \cdot 4 + 4 \cdot 2 + 1 = 33$ points with its border. In general, $t$ times as large, it has $6t^2 + 4t + 1$. The first number is the area and the second is half of the border. Eugène Ehrhart showed in 1962 that this works for every such shape, and in three dimensions there is a similar formula.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Whenever something is counted or rounded in even steps:</p>
+<ul>
+<li><b>Very long sums with rounding.</b> Interest, fees or points that are rounded every day.</li>
+<li><b>How many pairs?</b> Take $x$ apples for $3$ and $y$ pears for $5$ euros. How many ways are there to spend at most a million? These are the points in a triangle.</li>
+<li><b>Mistakes in a drawing.</b> If you count the points in a shape and <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="A = I + \tfrac{B}{2} - 1" data-aka="Pick&#x27;s theorem" data-where="$A$ the area of a polygon with lattice-point corners, $I$ and $B$ the lattice points inside and on its boundary">Pick's formula</span> doesn't agree, a corner is wrong.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The numbers get huge.</b> The sum for a billion days has nineteen digits. Use a type for large whole numbers.</p>
+<p><b>Pick needs corners on the grid.</b> If a corner lies between the points, the formula is wrong. Then count under each side with the method above, and add and subtract.</p>
+<p><b>Is the line itself counted?</b> Here a point on the line counts, because $\frac{8}{8}$ rounded down is $1$. If you don't want it, subtract $1$ from the top of the fraction first.</p>
+<p><b>Negative numbers.</b> Many programming languages round $-1.5$ to $-1$. Here it must be $-2$.</p>
+<p>In books this is called a floor sum, and the points with whole coordinates are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Points whose coordinates are all integers.">lattice points</span>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">floor_sum</span>(n, m, a, b) {                 <span class="tk-com"># sum over x &lt; n of floor((a * x + b) / m)</span>
-  ans <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
-  <span class="tk-kw">loop</span> {
-    <span class="tk-kw">if</span> a <span class="tk-op">&gt;=</span> m: ans += (n - <span class="tk-num">1</span>) * n / <span class="tk-num">2</span> * (a div m); a <span class="tk-op">&lt;-</span> a mod m
-    <span class="tk-kw">if</span> b <span class="tk-op">&gt;=</span> m: ans += n * (b div m);         b <span class="tk-op">&lt;-</span> b mod m
-    y <span class="tk-op">&lt;-</span> a * n + b
-    <span class="tk-kw">if</span> y &lt; m: <span class="tk-kw">return</span> ans
-    (n, b, m, a) <span class="tk-op">&lt;-</span> (y div m, y mod m, a, m)       <span class="tk-com"># count by rows: swap the roles</span>
+<pre><code><span class="tk-com"># sum of (a * x + b) / m, rounded down, for x &lt; n</span>
+<span class="tk-fn">pocket_money</span>(n, m, a, b) {
+  total <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  <span class="tk-kw">repeat</span> {
+    <span class="tk-com"># take out the whole parts</span>
+    total <span class="tk-op">&lt;-</span> total + (a / m, down) * n * (n - <span class="tk-num">1</span>) / <span class="tk-num">2</span>
+    total <span class="tk-op">&lt;-</span> total + (b / m, down) * n
+    a <span class="tk-op">&lt;-</span> a mod m
+    b <span class="tk-op">&lt;-</span> b mod m
+    top <span class="tk-op">&lt;-</span> a * n + b
+    <span class="tk-kw">if</span> top &lt; m: <span class="tk-kw">return</span> total
+    <span class="tk-com"># turn the paper</span>
+    n <span class="tk-op">&lt;-</span> top / m, down
+    b <span class="tk-op">&lt;-</span> top mod m
+    (a, m) <span class="tk-op">&lt;-</span> (m, a)
   }
 }
-<span class="tk-fn">pick</span>(P): A <span class="tk-op">&lt;-</span> |shoelace| / <span class="tk-num">2</span>; B <span class="tk-op">&lt;-</span> sum of <span class="tk-fn">gcd</span>(|dx|, |dy|) over edges; I <span class="tk-op">&lt;-</span> A - B / <span class="tk-num">2</span> + <span class="tk-num">1</span>
+
+<span class="tk-fn">inside</span>(shape) {
+  border <span class="tk-op">&lt;-</span> <span class="tk-kw">for</span> <span class="tk-kw">each</span> side <span class="tk-fn">gcd</span>(across, up), added
+  <span class="tk-kw">return</span> area - border / <span class="tk-num">2</span> + <span class="tk-num">1</span>
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -118,9 +127,7 @@ sides against Pick through the floor sum.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Enter the parameters of a floor sum, as large as you like, and compare
-with the direct sum where it is small enough; or enter a lattice polygon to
-get its area, boundary and interior counts and its <span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="L(t) = A\, t^2 + \tfrac{B}{2}\, t + 1" data-where="$L(t)$ the lattice points in the polygon scaled by $t$; $A$ its area, $B$ its boundary lattice points">Ehrhart polynomial</span>.</p>
+<p>Above, a sum with numbers as large as you like. For small ones the page also adds up day by day and compares. Below, enter the corners of a shape, and you get its area and its points.</p>
 
 <script>
 
@@ -177,7 +184,7 @@ function lpFloor() {
         let steps = 0, [N, M, A, Bb] = [n, m, a, b];
         for (;;) { steps++; if (A >= M) A %= M; if (Bb >= M) Bb %= M; const y = A * N + Bb; if (y < M) break; [N, Bb, M, A] = [y / M, y % M, A, M]; }
         const r = floorSum(n, m, a, b);
-        out.textContent = 'sum over x < ' + n + ' of floor((' + a + ' x + ' + b + ') / ' + m + ') = ' + r + ', in ' + steps + ' rounds' + (n <= 200000n ? '; the direct sum agrees: ' + (floorSumNaive(n, m, a, b) === r) : '');
+        out.textContent = 'Together ' + r + ', after turning the paper ' + steps + ' times.' + (n <= 200000n ? (floorSumNaive(n, m, a, b) === r ? ' Added up day by day it is the same.' : ' Added up day by day it is NOT the same.') : '');
     } catch (e) { out.textContent = String(e.message || e); }
 }
 function lpPick() {
@@ -186,15 +193,15 @@ function lpPick() {
         const P = document.getElementById('lpp').value.split(/[;\n]+/).map(s => s.trim()).filter(Boolean).map(s => s.split(/[\s,]+/).map(v => BigInt(v)));
         if (P.length < 3 || P.some(p => p.length !== 2)) throw new Error('at least three corners, written x, y; x, y; ...');
         const k = pick(P);
-        out.innerHTML = 'area ' + (k.area2 % 2n ? k.area2 / 2n + '.5' : k.area2 / 2n) + ', ' + k.boundary + ' points on the boundary, ' + k.interior + ' inside. Scaled by t it holds ' + (k.area2 % 2n ? k.area2 + '/2' : k.area2 / 2n) + ' t<sup>2</sup> + ' + (k.boundary % 2n ? k.boundary + '/2' : k.boundary / 2n) + ' t + 1 points: ' + [1, 2, 3, 10].map(t => 't = ' + t + ': ' + ehrhart(P, t)).join(', ') + '.';
+        out.innerHTML = 'Area ' + (k.area2 % 2n ? k.area2 / 2n + '.5' : k.area2 / 2n) + ', ' + k.boundary + ' points on the border, ' + k.interior + ' inside. Made t times as large it has ' + (k.area2 % 2n ? k.area2 + '/2' : k.area2 / 2n) + ' t<sup>2</sup> + ' + (k.boundary % 2n ? k.boundary + '/2' : k.boundary / 2n) + ' t + 1 points: ' + [1, 2, 3, 10].map(t => 't = ' + t + ': ' + ehrhart(P, t)).join(', ') + '.';
     } catch (e) { out.textContent = String(e.message || e); }
 }
 
 </script>
 <div id="demo">
-  <p>floor sum: <label>n <input id="lpn" value="1000000000000000000" size="20" /></label> <label>m <input id="lpm" value="999999937" size="11" /></label> <label>a <input id="lpa" value="123456789" size="11" /></label> <label>b <input id="lpb" value="42" size="6" /></label> <button onClick="lpFloor()">Sum</button></p>
+  <p><label>days <input id="lpn" value="1000000000000000000" size="20" /></label> <label>divide by <input id="lpm" value="999999937" size="11" /></label> <label>times <input id="lpa" value="123456789" size="11" /></label> <label>plus <input id="lpb" value="42" size="6" /></label> <button onClick="lpFloor()">Add up</button></p>
   <p id="lpfout"></p>
-  <p><label>lattice polygon <input id="lpp" value="0, 0; 1000000007, 3; 5, 999999999" size="36" /></label> <button onClick="lpPick()">Count</button></p>
+  <p><label>corners <input id="lpp" value="0, 0; 4, 0; 4, 3" size="36" /></label> <button onClick="lpPick()">Count</button></p>
   <p id="lppout"></p>
 </div>
 <script>
@@ -211,26 +218,27 @@ lpFloor(); lpPick();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Take out the whole steps, turn the picture on its side, and repeat. That is Euclid's algorithm.</p>
-<details class="recall"><summary>Why does it help to count by rows once the line is shallow?</summary>
-<p>A shallow line covers many columns but only a few rows. Counted by rows it is steep, and whole steps can be taken out again.</p></details>
-<details class="recall"><summary>A polygon with whole corners has area $10$ and $8$ points on its boundary. How many are inside?</summary>
-<p>$10 - 8/2 + 1 = 7$, by Pick's theorem.</p></details>
-<details class="recall"><summary>The same polygon is made twice as large. How many points does it contain now, boundary included?</summary>
-<p>$10 \cdot 4 + 4 \cdot 2 + 1 = 49$. The area grows with the square of the scale, the boundary only in proportion to it.</p></details>
+<p class="remember">Take out the whole steps, turn the paper, and repeat. That is Euclid's algorithm.</p>
+<details class="recall"><summary>Why does it help to count by rows when the line is shallow?</summary>
+<p>A shallow line has many columns but only a few rows. Seen from the side it is steep, and you can take out whole steps again.</p></details>
+<details class="recall"><summary>A shape has its corners on the grid, the area $10$ and $8$ points on its border. How many are inside?</summary>
+<p>$10 - 8/2 + 1 = 7$, by Pick's formula.</p></details>
+<details class="recall"><summary>The same shape is made twice as large. How many points does it have now, with its border?</summary>
+<p>$10 \cdot 4 + 4 \cdot 2 + 1 = 49$. The area grows with the square, the border only in proportion.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li>Geometrisches zur Zahlenlehre - Georg Pick (1899), the theorem.</li>
 <li>Sur les polyèdres rationnels homothétiques à n dimensions - Eugène Ehrhart, Comptes rendus 254 (1962).</li>
 <li><a href="../extended-euclid/index.html">Extended Euclidean Algorithm</a> - the same recursion on a pair of numbers.</li>
+<li class="related"><a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a> - the shoelace formula and Pick's theorem on small polygons.</li>
 <li class="related"><a href="../stern-brocot/index.html">Stern-Brocot Trees and Continued Fractions</a> - continued fractions of the slope, the same sequence of quotients.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(16.21,114.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(42.21,114.00) scale(0.012)" fill="blue" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="72.0" cy="74.0" r="3.4" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(69.56,114.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="98.0" cy="74.0" r="3.4" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(95.56,114.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="124.0" cy="74.0" r="3.4" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(121.56,114.00) scale(0.012)" fill="blue" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="150.0" cy="74.0" r="3.4" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="150.0" cy="48.0" r="3.4" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(146.34,114.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="20.0" y1="94.8" x2="189.0" y2="27.2" stroke="red" stroke-width="1.6"/><line x1="16.0" y1="100.0" x2="186.4" y2="100.0" stroke="#999999" stroke-width="1"/></svg><figcaption>Points under $y = (2x + 1)/5$ column by column: $\sum_{x &lt; 6} \lfloor (2x+1)/5 \rfloor = 0 + 0 + 1 + 1 + 1 + 2 = 5$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="pick-and-ehrhart"><svg class="fig" viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="50.0,92.0 146.0,92.0 146.0,20.0 74.0,20.0" fill="#eeeeee" stroke="black" stroke-width="1.4"/><circle cx="50.0" cy="92.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="74.0" cy="92.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="74.0" cy="68.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="74.0" cy="44.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="74.0" cy="20.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="98.0" cy="92.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="98.0" cy="68.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="98.0" cy="44.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="98.0" cy="20.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="122.0" cy="92.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="122.0" cy="68.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="122.0" cy="44.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="122.0" cy="20.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="146.0" cy="92.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="146.0" cy="68.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="146.0" cy="44.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><circle cx="146.0" cy="20.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(181.14,30.00) scale(0.012)" fill="blue" d="M47-1q-18 0-18-10q0-2 3-15q5-21 11-24q3-1 16-1h7q66 0 84-7q1 0 2-1q5-3 12-26t54-215q13-50 20-78q77-308 77-311q-3-4-3-5q-11-7-78-7h-22q-10-6-4-27q4-17 7-20t15-3h4q80 2 161 2q134 0 141-2h11q7 7 7 12t-3 18t-8 18q-3 2-25 2q-34 0-70 4q-16 3-21 12q-8 15-56 210q-12 51-25 100q-76 303-76 310q0 8 10 10t58 4h35q7 9 7 10t-4 20q-4 14-11 21h-17q-41-2-151-2q-40 0-73 0t-52 0t-25 1zM922-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM2068-344q0-180 89-284t198-105q76 0 109 40t33 88q0 27-16 44t-43 17q-25 0-42-16t-16-43q0-48 52-58q-25-24-69-28q-78 0-128 66q-52 73-52 223l1 4q6-7 9-14q45-66 118-66h4q51 0 89 21q27 15 53 44t43 62q23 54 23 118v20q0 25-6 47q-12 65-70 127t-147 61q-31 0-60-9t-61-33t-56-64t-40-107t-15-155zm236-93q-33 0-57 19t-38 49t-18 63t-7 68q0 92 13 131t42 64q27 20 58 20q57 0 86-42q15-20 20-49t6-116q0-88-6-118t-20-49q-29-40-79-40z"/><path transform="translate(171.17,48.00) scale(0.012)" fill="red" d="M254-701q-30 0-35-1t-6-12q0-30 13-36q1-1 143-1q284 0 300 2q69 11 115 49t48 102q0 70-64 126t-146 76l-12 3q71 10 116 51t46 101q0 80-79 155t-195 85q-7 1-232 1q-220 0-223-2q-5-4-5-9q0-8 3-15q5-21 11-24q4-1 16-1h7q30 0 66-3q15-3 21-13q3-5 79-306t76-318q0-7-63-10zm460 103q0-33-17-62t-53-37q-8-3-102-4q-22 0-46 0t-38 1h-15q-16 2-21 11q-2 5-35 132q0 4-1 7l-34 139h89q89 0 102-3q66-11 118-63t53-121zm-60 346q0-48-25-80t-66-38q-6-1-91-1q-130 0-131 1q0 3-19 81t-38 155l-20 77q0 4 13 4t89 2q98 0 106-1q68-7 125-64t57-136zM1202-382q0-14 15-22h701q17 9 17 22q0 12-16 21l-350 1h-349q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-701q-15-8-15-22zM2536-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-13q-23-3-174-3q-150 0-173 3h-13v-51h28q24 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM3086-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-13q-23-3-174-3q-150 0-173 3h-13v-51h28q24 0 42 0t28-1t17-3t9-2t7-6t6-4v-569z"/><path transform="translate(161.02,66.00) scale(0.012)" fill="gray" d="M229-81q0 26 50 30q20 0 20 13q0 1-2 14q-3 15-7 20t-14 4q-2 0-13 0t-37-1t-71-1q-78 0-100 2h-9q-8-8-8-12q3-30 15-39h15q77-3 112-55q7-6 200-335t195-333q8-14 27-14h8h19q7 10 7 11l31 356q30 355 33 358q5 12 71 12q28 0 28 11q0 3-4 16q-3 16-5 20t-16 4q-3 0-15 0t-43-1t-80-1q-104 0-135 2h-14q-6-7-6-10t2-20q4-14 7-17l4-4h22q59-3 70-18l-13-165h-262l-37 64q-45 75-45 89zm339-205q0-12-14-172t-15-160l-30 47q-17 30-69 118l-99 167l113 1q114 0 114-1zM1192-382q0-14 16-22h700q17 9 17 22q0 12-16 21l-349 1h-350q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-700q-16-8-16-22zM2526-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-24-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM2948-644q61-89 168-89q53 0 105 29t86 101q41 91 41 251q0 170-47 261q-22 46-61 73t-67 34t-56 8q-29 0-57-6t-67-36t-61-73q-47-91-47-261q0-191 63-292zm247-13q-33-35-78-35q-46 0-79 35q-28 29-37 79t-8 212q0 173 8 228t40 87q31 33 76 33q44 0 75-33q32-33 39-92t9-223q0-160-9-210t-36-81zM3478-66q0-26 18-46t48-20q26 0 46 18t21 47q0 27-19 47t-47 20t-47-19t-20-47zM3878-173q0 27-17 44t-43 18h-8q51 87 134 87q77 0 112-66q21-37 21-141q0-113-29-153q-29-36-64-36h-7q-86 0-130 75q-4 7-7 8t-17 3q-19 0-21-7q-2-4-2-193v-141q0-55 6-55q2-3 4-3q1 0 23 9t61 18t82 9q78 0 150-31q8-5 14-5q9 0 9 20v15q-90 106-226 106q-34 0-61-6l-11-3v190q21-16 33-25t39-17t56-9q89 0 151 71t62 170q0 101-71 173t-171 72q-89 0-143-59t-54-134q0-27 12-42t25-20t25-4q28 0 46 18t17 44z"/></svg><figcaption>A lattice trapezoid: $I$ interior points (blue) and $B$ boundary points (red) give its area $A = I + B/2 - 1$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(35.58,118.00) scale(0.014)" fill="black" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="74.0" cy="83.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(71.15,118.00) scale(0.014)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="108.0" cy="83.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="108.0" cy="66.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(103.73,118.00) scale(0.014)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="142.0" cy="83.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="142.0" cy="66.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="142.0" cy="49.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="142.0" cy="32.0" r="5.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(137.48,118.00) scale(0.014)" fill="black" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="176.0" cy="83.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="176.0" cy="66.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="176.0" cy="49.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="176.0" cy="32.0" r="5.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="176.0" cy="15.0" r="5.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(171.85,118.00) scale(0.014)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><line x1="26.0" y1="100.0" x2="189.6" y2="100.0" stroke="#999999" stroke-width="1"/><line x1="40.0" y1="100.0" x2="182.8" y2="1.8" stroke="gray" stroke-width="1.4"/></svg><figcaption>What you get on five days. The blue points are certain, one row more each day. Only the two red ones are left to count.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="pick-and-ehrhart"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="38.0,112.0 174.0,112.0 174.0,10.0" fill="#eeeeee" stroke="black" stroke-width="1.4"/><circle cx="38.0" cy="112.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="72.0" cy="112.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="106.0" cy="112.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="106.0" cy="78.0" r="4.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="140.0" cy="112.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="140.0" cy="78.0" r="4.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="140.0" cy="44.0" r="4.6" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="174.0" cy="112.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="174.0" cy="78.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="174.0" cy="44.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><circle cx="174.0" cy="10.0" r="4.6" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(33.75,40.00) scale(0.012)" fill="red" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM911 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1289 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1853 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2490 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2843 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM3732 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(35.82,60.00) scale(0.012)" fill="blue" d="M77 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM407-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1096 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1438 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1885 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2522 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3389 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/></svg><figcaption>The area is $6$, and $6 - 8/2 + 1 = 3$.</figcaption></figure>
 </aside>
 </article>
       </div>

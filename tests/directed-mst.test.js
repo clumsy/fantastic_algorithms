@@ -37,4 +37,10 @@ module.exports = (C, { R }) => {
     const t0 = Date.now(), A = C.arborescence(n, E, 0), ms = Date.now() - t0;
     ok(A && A.chosen.length === n - 1, 'big');
     return solved + ' random graphs match brute force over all choices of incoming edges (' + none + ' with an unreachable vertex); 2,000 vertices and ' + E.length + ' edges in ' + ms + ' ms';
+    {
+    // the post's villages S, A, B, C, D: the plan for 17, and 12 if everyone could take the cheapest
+    const water = [[0, 1, 4], [0, 2, 9], [0, 3, 8], [1, 2, 6], [2, 3, 2], [3, 2, 1], [3, 4, 5], [1, 4, 7], [4, 1, 9]], best = C.arborescence(5, water, 0);
+    ok(best.weight === 17 && best.chosen.map(i => 'SABCD'[water[i][0]] + 'SABCD'[water[i][1]]).sort().join() === 'AB,BC,CD,SA', 'villages ' + JSON.stringify(best));
+    ok([1, 2, 3, 4].reduce((s, v) => s + Math.min(...water.filter(e => e[1] === v).map(e => e[2])), 0) === 12, 'everyone the cheapest');
+    }
 };

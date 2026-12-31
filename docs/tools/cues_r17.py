@@ -39,19 +39,6 @@ def psi_locks():
     return pic(*out, h=114)
 
 
-# ---------------------------------------------------------------- GSW
-def gsw_noise():
-    vals = [("fresh", 1, B), ("× 1", 8, B), ("× 2", 64, O), ("× 3", 512, Rd)]
-    out = []
-    for k, (n, v, c) in enumerate(vals):
-        y = 8 + k * 24
-        wd = math.log2(v + 1) * 18 + 4
-        out.append(lab(50, y + 15, n, anchor="end")); out.append(R(56, y, wd, 18, fill=FILL[c], stroke=c, sw=1))
-    lim = math.log2(300) * 18 + 60
-    out.append(L(lim, 2, lim, 104, color=Rd, w=1.4, dash=True)); out.append(lab(lim - 4, 114, "q/4", Rd, anchor="end"))
-    return pic(*out, h=118)
-
-
 # ---------------------------------------------------------------- NTT
 def ntt_roots():
     p, w_ = 17, 9   # 9 has order 8 mod 17 (3^2)
@@ -63,18 +50,6 @@ def ntt_roots():
     sq = [pow(w_ * w_, k, p) for k in range(4)]
     out.append(lab(170, 30, "ω = 9 mod 17", Gy)); out.append(lab(170, 54, "ω² = 13", B)); out.append(lab(170, 78, " ".join(map(str, sq)), B))
     return pic(*out, h=116)
-
-
-# ---------------------------------------------------------------- Haar
-def haar_steps():
-    a = [9, 7, 3, 5]
-    avg1 = [8, 4]; d1 = [1, -1]; avg2 = [6]; d2 = [2]
-    w = 30; x0 = 70
-    out = [lab(x0 - 6, 21, "signal", anchor="end"), boxes(x0, 6, [str(v) for v in a], w=w),
-           lab(x0 - 6, 51, "round 1", anchor="end"), boxes(x0, 36, [str(v) for v in avg1 + d1], w=w, hi={0: B, 1: B, 2: Rd, 3: Rd}),
-           lab(x0 - 6, 81, "round 2", anchor="end"), boxes(x0, 66, [str(v) for v in avg2 + d2 + d1], w=w, hi={0: B, 1: Rd, 2: Rd, 3: Rd})]
-    out.append(lab(x0, 106, "average", B, anchor="start")); out.append(lab(x0 + 4 * w, 106, "details", Rd, anchor="end"))
-    return pic(*out, h=110)
 
 
 # ---------------------------------------------------------------- CRDTs
@@ -101,23 +76,6 @@ def raft_log():
     return pic(*out, h=120)
 
 
-# ---------------------------------------------------------------- k-means
-def km_pp():
-    rnd = random.Random(4)
-    cl = [(0.2, 0.3), (0.75, 0.25), (0.5, 0.8)]
-    pts = [(cx + rnd.gauss(0, 0.06), cy + rnd.gauss(0, 0.06)) for cx, cy in cl for _ in range(10)]
-    X = lambda p: (14 + p[0] * 192, 8 + p[1] * 100)
-    c0 = pts[3]
-    out = []
-    for p_ in pts:
-        d = math.dist(p_, c0)
-        rr = 1.5 + d * 8
-        out.append(C(*X(p_), rr, fill=LB, stroke=B, sw=0.6))
-    out.append(C(*X(c0), 5, fill=Rd, stroke=Rd)); out.append(lab(X(c0)[0], X(c0)[1] + 18, "first", Rd))
-    out.append(lab(206, 112, "size ∝ D²", B, anchor="end"))
-    return pic(*out, h=116)
-
-
 # ---------------------------------------------------------------- PageRank
 def pr_graph():
     links = {"A": "BC", "B": "C", "C": "A", "D": "C"}
@@ -138,22 +96,6 @@ def pr_graph():
         out.append(node(x, y, f"{r[k]:.2f}", r=14, size=12, stroke=B if r[k] > 0.3 else "black"))
         out.append(lab(x, y - 18 if y < 60 else y + 26, k, Gy))
     return pic(*out, h=128)
-
-
-# ---------------------------------------------------------------- k-d tree
-def kd_search():
-    pts = [(0.3, 0.4), (0.7, 0.3), (0.2, 0.8), (0.8, 0.75), (0.55, 0.62), (0.1, 0.2)]
-    X = lambda p: (14 + p[0] * 192, 8 + p[1] * 100)
-    out = [R(14, 8, 192, 100, fill="none", stroke="#999999", sw=1)]
-    out.append(L(X((0.55, 0))[0], 8, X((0.55, 0))[0], 108, color=B, w=1.4))
-    out.append(L(14, X((0, 0.4))[1], X((0.55, 0))[0], X((0, 0.4))[1], color=G, w=1.2))
-    out.append(L(X((0.55, 0))[0], X((0, 0.62))[1], 206, X((0, 0.62))[1], color=G, w=1.2))
-    q = (0.48, 0.58); best = (0.55, 0.62)
-    for p_ in pts:
-        out.append(C(*X(p_), 3, fill="black", stroke="black"))
-    out.append(C(*X(q), 4, fill=Rd, stroke=Rd)); out.append(C(*X(q), math.dist(q, best) * 192, fill="none", stroke=Rd, sw=1, dash=True))
-    out.append(lab(X(q)[0] - 8, X(q)[1] + 4, "q", Rd, anchor="end"))
-    return pic(*out, h=116)
 
 
 # ---------------------------------------------------------------- Runge-Kutta
@@ -254,16 +196,6 @@ def ff_grid():
     return pic(*out, h=8 + 5 * s + 18)
 
 
-# ---------------------------------------------------------------- ANS
-def ans_slots():
-    sym = "aaab"   # a with 3/4, b with 1/4
-    w = 22; x0 = rowx(8, w)
-    out = [boxes(x0, 24, [sym[i % 4] for i in range(8)], w=w, hi={i: (B if sym[i % 4] == "a" else Rd) for i in range(8)}, sub=[str(i) for i in range(8)])]
-    out.append(lab(110, 14, "slots"))
-    out.append(lab(110, 80, "a: ×4/3   b: ×4", Gy))
-    return pic(*out, h=86)
-
-
 # ---------------------------------------------------------------- 3D hull
 def h3_visible():
     pts = {"a": (30, 96), "b": (110, 110), "c": (190, 90), "d": (100, 30), "e": (150, 50)}
@@ -275,16 +207,6 @@ def h3_visible():
     out.append(C(*p, 4.5, fill=B, stroke=B)); out.append(lab(p[0] + 8, p[1], "p", B, anchor="start"))
     out.append(lab(130, 124, "visible faces", Rd))
     return pic(*out, h=128)
-
-
-# ---------------------------------------------------------------- line vs convex polygon
-def lcp_chains():
-    poly = [(40, 90), (100, 104), (176, 80), (196, 40), (130, 12), (56, 28)]
-    out = [P(poly, color="black", w=1.4, close=True)]
-    out.append(L(14, 70, 210, 46, color=Rd, w=1.6))
-    out.append(C(*poly[1], 4.5, fill=B, stroke=B)); out.append(C(*poly[4], 4.5, fill=G, stroke=G))
-    out.append(lab(poly[1][0], poly[1][1] + 14, "lowest", B)); out.append(lab(poly[4][0] + 10, poly[4][1] + 2, "highest", G, anchor="start"))
-    return pic(*out, h=120)
 
 
 # ---------------------------------------------------------------- union of intervals
@@ -347,63 +269,6 @@ def tm_walls():
         out.append(lab(X(x), Y(y) + 4, nm, B))
     return pic(*out, h=122)
 
-# ---------------------------------------------------------------- conformal prediction
-def cp_scores():
-    vals = [0.04, 0.06, 0.07, 0.07, 0.08, 0.1, 0.12, 0.2, 0.25, 0.26, 0.26, 0.28, 0.29, 0.3, 0.33, 0.34, 0.41, 0.42, 1.62]
-    assert len(vals) == 19
-    return vbars([min(v, 0.6) for v in vals], hi={17: Rd}, h=110, top=0.6, show=False, line=0.42)
-
-
-# ---------------------------------------------------------------- expression parsing
-def ep_postfix():
-    toks = "3 4 2 * 1 5 - 2 3 ^ ^ / +".split()
-    assert len(toks) == 13
-    ops = {i: (Rd if t == "^" else B) for i, t in enumerate(toks) if not t.isdigit()}
-    out = [boxes(6, 26, toks, w=16, h=22, hi=ops, size=13), lab(110, 16, "postfix", Gy)]
-    return pic(*out, h=56)
-
-
-# ---------------------------------------------------------------- Bron-Kerbosch
-def bk_moonmoser():
-    out = []
-    for g in range(3):
-        for i in range(3):
-            x, y = 40 + g * 70, 24 + i * 30
-            out.append(node(x, y, "abc"[g] + str(i + 1), stroke=B if i == 0 else "black", r=13, size=12))
-    return pic(*out, h=96)
-
-
-# ---------------------------------------------------------------- directed MST
-def dm_cycle():
-    pos = {"r": (30, 60), "a": (100, 20), "b": (100, 100), "c": (180, 100), "d": (180, 20)}
-    out = [arrow(42, 53, 88, 27, B), arrow(180, 88, 180, 33, B), arrow(168, 94, 113, 94, Rd), arrow(113, 106, 168, 106, Rd)]
-    out += [lab(60, 32, "4", B), lab(192, 62, "5", B), lab(140, 88, "1", Rd), lab(140, 122, "2", Rd)]
-    out += [node(x, y, v, r=12) for v, (x, y) in pos.items()]
-    return pic(*out, h=128)
-
-
-# ---------------------------------------------------------------- bootstrap
-def bs_resample():
-    rows = [["3", "7", "1", "4", "9"], ["7", "7", "4", "1", "4"], ["9", "3", "3", "1", "4"]]
-    out = [boxes(40, 10, rows[0], w=24, h=22, size=13)]
-    for k, r in enumerate(rows[1:]):
-        out.append(boxes(40, 50 + 34 * k, r, w=24, h=22, size=13, hi={i: B for i in range(5) if r.count(r[i]) > 1}))
-    out += [lab(190, 25, "4.8", Gy), lab(190, 65, "4.6", B), lab(190, 99, "4.0", B)]
-    return pic(*out, h=118)
-
-
-# ---------------------------------------------------------------- counting intervals
-def ci_order():
-    xs = [3, 9, 14, 18, 22, 25, 27, 31, 33, 36, 38, 41, 45, 47, 52, 58, 63, 70, 84, 97]
-    assert len(xs) == 20 and xs == sorted(xs)
-    out = [L(10, 40, 210, 40, color="#999999", w=1)]
-    for i, v in enumerate(xs):
-        x = 10 + v * 2; col = Rd if i in (5, 14) else ("black" if 5 < i < 14 else "#999999")
-        out.append(C(x, 40, 4 if i in (5, 14) else 3, fill=col, stroke=col))
-    out += [lab(10 + 25 * 2, 24, "6th", Rd), lab(10 + 52 * 2, 24, "15th", Rd), brace(60, 114, 54, "95.9%", Rd)]
-    return pic(*out, h=86)
-
-
 # ---------------------------------------------------------------- edge colouring
 def ec_fan():
     u, fan = (30, 60), [(120, 100), (150, 60), (120, 20)]
@@ -423,15 +288,6 @@ def xb_basis():
         out.append(boxes(48, y, list(bits), w=22, h=22, hi={k: B}))
     out.append(lab(170, 60, "rank 3", B))
     return pic(*out, h=104)
-
-
-# ---------------------------------------------------------------- flows with lower bounds
-def fl_reduce():
-    out = [node(20, 70, "u", r=12), node(95, 70, "v", r=12), arrow(33, 70, 82, 70, "black"), lab(57, 60, "[2, 5]", "black")]
-    out += [node(140, 90, "u", r=12), node(200, 90, "v", r=12), arrow(153, 90, 187, 90, "black"), lab(170, 82, "3", "black")]
-    out += [node(200, 30, "S", stroke=Rd, r=12), node(140, 30, "T", stroke=Rd, r=12), arrow(200, 43, 200, 77, Rd), arrow(140, 77, 140, 43, Rd)]
-    out += [lab(210, 64, "2", Rd), lab(130, 64, "2", Rd)]
-    return pic(*out, h=110)
 
 
 # ---------------------------------------------------------------- offline dynamic connectivity
@@ -466,25 +322,6 @@ def vt_compress():
     return pic(*out, h=110)
 
 
-# ---------------------------------------------------------------- confidence sequences
-def cs_wealth():
-    import math
-    s = [11]
-    def rnd():
-        s[0] = (s[0] * 1103515245 + 12345) % 2147483648; return s[0] / 2147483648
-    xs = [1.0 if rnd() < 0.5 else 0.0 for _ in range(60)]
-    def path(m):
-        w, out = 1.0, [1.0]
-        for x in xs: w *= 1 + 0.4 * (x - m) if m < 0.5 else 1 - 0.4 * (x - m); out.append(w)
-        return out
-    right, wrong = path(0.5), path(0.3)
-    Y = lambda v: 100 - math.log10(max(v, 0.05)) * 40
-    out = [L(10, Y(20), 210, Y(20), color=Rd, w=1, dash=True), lab(190, Y(20) - 4, "1/α", Rd)]
-    out.append(P([(10 + i * 200 / 60, Y(v)) for i, v in enumerate(right)], color=B, w=1.5))
-    out.append(P([(10 + i * 200 / 60, Y(min(v, 30))) for i, v in enumerate(wrong)], color="black", w=1.5))
-    return pic(*out, h=156)
-
-
 # ---------------------------------------------------------------- Lamport Clocks and Vector Clocks
 def vc_two():
     # Bob's answer against Ann's question, and against Cem's bike
@@ -510,7 +347,208 @@ def dct_four():
     return pic(*out, h=102)
 
 
+# ---------------------------------------------------------------- Asymmetric Numeral Systems
+def ans_walk():
+    # aaba from 3: 4, 5, 23, 30 on a line
+    X = lambda v: 14 + v * 6.2; out = [L(X(0), 62, X(32), 62, color=Gy, w=1.2)]
+    pts = [3, 4, 5, 23, 30]
+    for a, b in zip(pts, pts[1:]):
+        col = Rd if b == 23 else B
+        out.append(arc(X(a), X(b), 58, h=34 if b == 23 else 18 if b == 30 else 9, color=col, arrow=b > 5))
+    for v in (3, 5, 23, 30): out += [L(X(v), 58, X(v), 66, color="black", w=1.2), lab(X(v), 82, str(v), "black", size=13)]
+    out += [lab(X(14), 24, "b", Rd, size=14), lab(X(26.5), 34, "a", B, size=14), lab(X(4), 42, "a a", B, size=13)]
+    return pic(*out, h=88)
+
+
+# ---------------------------------------------------------------- Bootstrap: Confidence Intervals by Resampling
+def bst_hat():
+    # five slips, one round of drawing: 1,800 and 3,100 once, 2,200 twice, 7,000 once
+    out = [lab(6, 24, "hat", "black", anchor="start"), lab(6, 78, "draw", "black", anchor="start")]
+    v = ["1.8", "2.2", "2.5", "3.1", "7.0"]; X = lambda k: 56 + k * 36
+    for k, t in enumerate(v): out += [R(X(k) - 15, 8, 30, 24, fill="#eeeeee" if t == "2.5" else "white", stroke=Gy if t == "2.5" else "black", rx=2), lab(X(k), 25, t, Gy if t == "2.5" else "black", size=13)]
+    for k, s in enumerate((0, 1, 1, 3, 4)): out += [L(X(s), 33, X(k), 60, color=B if s == 1 else "#999999", w=1.6 if s == 1 else 1.1), R(X(k) - 15, 62, 30, 24, fill=LB if s == 1 else "white", stroke=B if s == 1 else "black", rx=2), lab(X(k), 79, v[s], B if s == 1 else "black", size=13)]
+    return pic(*out, lab(X(2), 102, "middle", B), h=108)
+
+
+# ---------------------------------------------------------------- Maximal Cliques by Bron-Kerbosch
+def bk_pivot():
+    # Bob knows A, C, D, G; only B, E, F are left to begin with
+    at = {"A": (60, 18), "C": (30, 60), "D": (60, 102), "G": (110, 18), "B": (104, 60), "E": (176, 36), "F": (176, 84)}; out = []
+    for k in "ACDG": out.append(edge(*at["B"], *at[k], r=12, color="#999999"))
+    for k, (x, y) in at.items(): out.append(node(x, y, k, r=12, stroke=Rd if k == "B" else B if k in "EF" else Gy, fill="white" if k in "ACDG" else None))
+    return pic(*out, lab(36, 126, "skip", Gy), lab(176, 118, "begin here", B), h=132)
+
+
+# ---------------------------------------------------------------- Confidence Sequences: Intervals You Can Watch
+def cs_money():
+    # the money of the post's gambler over 11 tosses, on a scale where each step up is a factor
+    v = [1.0]
+    for f in "HHHTHHHHHHH": v.append(v[-1] * (1.5 if f == "H" else 0.5))
+    X = lambda k: 22 + k * 16.5; Y = lambda w: 100 - math.log(w) * 25
+    out = [L(X(0), Y(20), X(11) + 8, Y(20), color=Rd, w=1.2, dash=True), lab(X(0), Y(20) - 6, "20", Rd, anchor="start", size=13), L(X(0), 100, X(11) + 8, 100, color="#999999", w=1), P([(X(k), Y(w)) for k, w in enumerate(v)], color=B, w=2)]
+    for k, w in enumerate(v): out.append(C(X(k), Y(w), 3.2, fill=Rd if w > 20 else B, stroke=Rd if w > 20 else B))
+    return pic(*out, lab(X(4) + 4, Y(v[4]) + 18, "tails", Gy), lab(X(11), 116, "11 tosses", Gy, anchor="end"), h=122)
+
+
+# ---------------------------------------------------------------- Conformal Prediction: Intervals for Any Model
+def cp_line():
+    # nine errors in order and the ten places where the next one can stand
+    v = ["0", ".5", "1", "1.5", "2", "2.5", "3", "4", "7"]; w = 21; x0 = 16
+    out = [boxes(x0, 34, v, w=w, h=24, size=12, hi={7: Rd})]
+    for k in range(10):
+        x = x0 + k * w; out.append(arrow(x, 12, x, 31, B if k < 8 else "#999999", w=1.6 if k < 8 else 1.2))
+    out += [brace(x0, x0 + 7 * w, 70, Plain("8 of 10 places"), B)]
+    return pic(*out, h=104)
+
+
+# ---------------------------------------------------------------- Confidence Intervals by Counting: Medians, Rare Events, Proportions
+def ci_five():
+    # five people as coins: only two of 32 outcomes are bad
+    out = []
+    for r, (row_, col, word) in enumerate((("HHHHH", Rd, "all above"), ("TTTTT", Rd, "all below"), ("HTHHT", B, "fine"))):
+        y = 18 + r * 32
+        for k, c in enumerate(row_): out.append(node(16 + k * 26, y, c, r=11, stroke=col))
+        out.append(lab(142, y + 5, word, col, anchor="start"))
+    return pic(*out, h=98)
+
+
+# ---------------------------------------------------------------- Minimum Spanning Arborescence by Chu-Liu/Edmonds
+def dm_ring():
+    # B and C feed each other; three ways to break in, by what they cost more
+    b, c = (110, 26), (110, 96)
+    out = [arc(100, 100, 60, h=1, color="none")] if False else []
+    out += [arrow(104, 40, 104, 82, Rd, w=2), arrow(116, 82, 116, 40, Rd, w=2), lab(96, 66, "2", Rd, size=13), lab(125, 66, "1", Rd, size=13)]
+    for y1, y2, t, col in ((10, 22, Plain("9 − 1 = 8"), Gy), (46, 32, Plain("6 − 1 = 5"), B), (96, 96, Plain("8 − 2 = 6"), Gy)):
+        out += [arrow(68, y1, 95, y2, col, w=2 if col == B else 1.3), lab(64, y1 + 5, t, col, anchor="end")]
+    return pic(*out, node(*b, "B", r=13, stroke=Rd), node(*c, "C", r=13, stroke=Rd), lab(140, 66, "the ring", Rd, anchor="start"), h=114)
+
+
+# ---------------------------------------------------------------- Dithering
+def dith_row():
+    # five pixels of 40%: black white black white black, and the debts between them
+    out = []; w = 38; x0 = 15
+    for k, (p, d) in enumerate((("0", "40"), ("1", "−20"), ("0", "20"), ("1", "−40"), ("0", "0"))):
+        x = x0 + k * w; out += [R(x, 14, w, 34, fill="black" if p == "0" else "white", stroke="black", sw=1.2)]
+        if k < 4: out += [arc(x + w / 2, x + 1.5 * w, 52, h=12, color=Rd, up=False, arrow=True), lab(x + w, 82, Plain(d), Rd, size=13)]
+    return pic(*out, lab(110, 102, Plain("2 of 5 = 40%"), "black"), h=108)
+
+
+# ---------------------------------------------------------------- Expression Parsing: Shunting-Yard and Pratt
+def ep_pile():
+    # after reading 3 + 4 *: the output and the pile with + below *
+    out = [lab(8, 26, "output", "black", anchor="start"), boxes(70, 10, ["3", "4"], w=26, h=24, size=14)]
+    for k, (t, col) in enumerate((("*", Rd), ("+", B))): out += [R(74, 58 + k * 26, 44, 24, fill=FILL[col], stroke=col, sw=1.5), T(96, 75 + k * 26, t, size=16, color=col, mono=True)]
+    return pic(*out, lab(8, 88, "waiting", "black", anchor="start"), lab(130, 76, "goes first", Rd, anchor="start"), lab(130, 101, "goes last", B, anchor="start"), h=116)
+
+
+# ---------------------------------------------------------------- Flows with Lower Bounds: Circulations and Demands
+def fl_lines():
+    # three shifts with two lines each that must be filled, and the seventh nurse
+    out = []
+    for k, (n, a, col) in enumerate((("early", "11", B), ("late", "112", B), ("night", "22", B))):
+        y = 12 + k * 32; out.append(lab(8, y + 16, n, "black", anchor="start"))
+        for j in range(2): out += [R(58 + j * 34, y, 30, 22, fill=LB, stroke=B, sw=1.6), lab(73 + j * 34, y + 16, "T" + a[j], B)]
+        if len(a) > 2: out += [R(126, y, 30, 22, fill=LG, stroke=G, sw=1.6), lab(141, y + 16, "T" + a[2], G)]
+    return pic(*out, lab(166, 60, "is left", G, anchor="start"), h=106)
+
+
+# ---------------------------------------------------------------- Multiplying Encrypted Bits: the GSW Scheme
+def gsw_wipe():
+    # the secret (1, 3) through locked bits: 1 then 1 survives, 1 then 0 is wiped out
+    out = []
+    for r, (m2, res, col) in enumerate((("1", "1, 3", B), ("0", "0, 0", Rd))):
+        y = 14 + r * 46
+        out += [boxes(6, y, ["1, 3"], w=42, h=26, size=13, hi={0: B}), arrow(50, y + 13, 66, y + 13, Gy), R(68, y, 28, 26, fill="#eeeeee", stroke="black", sw=1.4, rx=4), lab(82, y + 18, "1", "black", size=14), arrow(98, y + 13, 114, y + 13, Gy),
+                R(116, y, 28, 26, fill="#eeeeee", stroke="black", sw=1.4, rx=4), lab(130, y + 18, m2, "black", size=14), arrow(146, y + 13, 162, y + 13, Gy), boxes(164, y, [res], w=48, h=26, size=13, hi={0: col})]
+    return pic(*out, h=92)
+
+
+# ---------------------------------------------------------------- Haar Wavelet Transform
+def haar_pair():
+    # 10 and 4 as 7, give or take 3; 6 and 6 as 6, give or take 0
+    out = []; Y = lambda v: 96 - v * 7.4
+    for x0, (a, b), txt in ((14, (10, 4), "7 and 3"), (122, (6, 6), "6 and 0")):
+        m = (a + b) / 2
+        for k, v in enumerate((a, b)): out += [R(x0 + k * 40, Y(v), 32, 96 - Y(v), fill=LB, stroke=B, sw=1.4), lab(x0 + 16 + k * 40, Y(v) - 5, str(v), "black", size=14)]
+        out += [L(x0 - 6, Y(m), x0 + 78, Y(m), color=Rd, w=1.6, dash=True), lab(x0 + 36, 116, Plain(txt), Rd, size=15)]
+    return pic(*out, h=122)
+
+
+# ---------------------------------------------------------------- k-means and k-means++
+def km_road():
+    # houses at 1, 2, 9, 10 and the stations in three rounds
+    X = lambda v: 8 + v * 20; out = []
+    for k, st in enumerate(((1, 2), (1, 7), (1.5, 9.5))):
+        y = 26 + k * 34; out.append(L(X(0.4), y, X(10.4), y, color="#bbbbbb", w=1.2))
+        for h in (1, 2, 9, 10): near = min(st, key=lambda s: abs(s - h)); out.append(R(X(h) - 5, y - 5, 10, 10, fill=LB if near == st[0] else LG, stroke=B if near == st[0] else G, sw=1.4))
+        for s, col in zip(st, (B, G)): out.append(P([(X(s) - 6, y - 19), (X(s) + 6, y - 19), (X(s), y - 9)], color=col, fill=col, close=True))
+    for h in (1, 2, 9, 10): out.append(lab(X(h), 116, str(h), "black", size=13))
+    return pic(*out, h=122)
+
+
+# ---------------------------------------------------------------- k-d Trees
+def kd_river():
+    # you, a cafe at 200 m, the river at 300 m
+    you = (76, 62); r = 44
+    out = [R(142, 4, 16, 116, fill=LB, stroke=B, sw=1), lab(150, 134, "river", B), C(*you, r, fill="none", stroke=Rd, sw=1.4, dash=True), C(*you, 4, fill=Rd, stroke=Rd), lab(you[0] - 8, you[1] + 4, "you", Rd, anchor="end")]
+    out += [C(you[0] + r * 0.6, you[1] - r * 0.8, 4.5, fill="black"), lab(you[0] + r * 0.6 + 8, you[1] - r * 0.8 - 2, "200", "black", anchor="start"), L(you[0] + 6, you[1], 140, you[1], color=Gy, w=1.2, dash=True), lab(112, you[1] + 15, "300", Gy)]
+    for x, y in ((182, 24), (196, 62), (176, 98), (206, 104), (28, 18), (22, 112)): out.append(C(x, y, 3.2, fill="#999999", stroke="#999999"))
+    return pic(*out, h=140)
+
+
+# ---------------------------------------------------------------- Line Through a Convex Polygon in O(log n)
+def lcp_hill():
+    # the heights of the eight corners around the table, and the line at 16
+    v = [-6, 2, 22, 34, 38, 30, 10, -2, -6]; n = [1, 2, 3, 4, 5, 6, 7, 0, 1]
+    X = lambda k: 18 + k * 23; Y = lambda h: 84 - h * 1.7
+    out = [L(8, Y(16), 212, Y(16), color=Rd, w=1.4, dash=True), P([(X(k), Y(h)) for k, h in enumerate(v)], color=B, w=2)]
+    for k, h in enumerate(v): out += [C(X(k), Y(h), 3.6, fill=G if h in (38, -6) else B, stroke=G if h in (38, -6) else B), lab(X(k), 118, str(n[k]), Gy, size=13)]
+    return pic(*out, lab(26, Y(16) - 6, "line", Rd), h=124)
+
+
 CUES = {
+"line-convex-polygon": [
+    ("intuition", lcp_hill(), "Once round the table, beginning at corner $1$. The height goes up once and down once."),
+],
+"kd-tree": [
+    ("intuition", kd_river(), "Everything beyond the river is further than $300$ metres, and you have a café at $200$."),
+],
+"k-means": [
+    ("intuition", km_road(), "Four houses along a road, and two stations (the triangles) in three rounds."),
+],
+"haar-wavelet": [
+    ("intuition", haar_pair(), "The red line is the average. On the right there is nothing to give or take."),
+],
+"gsw-homomorphic": [
+    ("intuition", gsw_wipe(), "The secret goes through two locked bits. It survives only if both are $1$."),
+],
+"flows-with-lower-bounds": [
+    ("intuition", fl_lines(), "The blue places must be filled first. One nurse of team $2$ is left, and the late shift has room."),
+],
+"expression-parsing": [
+    ("intuition", ep_pile(), "After 3 + 4 *, both signs wait. The times came last and goes first."),
+],
+"directed-mst": [
+    ("intuition", dm_ring(), "Three ways into the ring. Each saves the red pipe that it replaces, so the one for $5$ is the best."),
+],
+"counting-intervals": [
+    ("intuition", ci_five(), "Heads means that a person sleeps more than the middle. Only two of $32$ results put the middle outside."),
+],
+"conformal-prediction": [
+    ("intuition", cp_line(), "The next error can stand in any of ten places. In eight of them it is at most $4$."),
+],
+"confidence-sequences": [
+    ("intuition", cs_money(), "Heads makes your euro $1.5$ times as large, tails halves it. After $11$ tosses you have more than $20$, and you no longer believe that the coin is fair."),
+],
+"bron-kerbosch": [
+    ("intuition", bk_pivot(), "Bob knows four of the others. A group of only those four could always take him in, so begin with Bob, Eve and Finn."),
+],
+"bootstrap": [
+    ("intuition", bst_hat(), "One round, in thousands of euros. $2.2$ came twice, $2.5$ never. The middle is now $2.2$."),
+],
+"asymmetric-numeral-systems": [
+    ("intuition", ans_walk(), "The message $aaba$ walks from $3$ to $30$. Each $a$ is a small step, and the $b$ is a jump."),
+],
 "discrete-cosine-transform": [
     ("intuition", dct_four(), "The four pixels, and what comes back from only two numbers."),
 ],
@@ -526,29 +564,17 @@ CUES = {
 "private-set-intersection": [
     ("intuition", psi_locks(), "Each side raises the hash to its own secret power and the other adds theirs: $H(x)^{ab} = H(x)^{ba}$, so common items match."),
 ],
-"gsw-homomorphic": [
-    ("intuition", gsw_noise(), "The noise after each multiplication, on a log scale: it grows by a factor each time, and past $q/4$ (dashed) the bit can no longer be read."),
-],
 "number-theoretic-transform": [
     ("intuition", ntt_roots(), "Modulo $17$, $\\omega = 9$ has order $8$: its powers are $1, 9, 13, 15, 16, 8, 4, 2$, and its square $13$ has order $4$ (blue)."),
 ],
-"haar-wavelet": [
-    ("intuition", haar_steps(), "$9, 7, 3, 5$: averages $8, 4$ and half-differences $1, -1$; then $6$ and $2$. Flat stretches give zero details."),
-],
 "crdts": [
-    ("intuition", crdt_merge(), "A grow-only counter, one entry per replica: merging takes the larger of each entry, $(3, 4, 1)$, whatever the order; the value is $8$."),
+    ("intuition", crdt_merge(), "Three doors, and the larger number for each. Whoever calls whom, the sum is $8$."),
 ],
 "raft": [
     ("intuition", raft_log(), "Terms in each server's log: entry $4$ is on the leader and two others, $3$ of $5$, a majority, so it is committed (green)."),
 ],
-"k-means": [
-    ("intuition", km_pp(), "$k$-means++: after the first centre (red), each point is picked next with chance $\\propto D^2$ (circle size), so another cluster is likely."),
-],
 "pagerank": [
     ("intuition", pr_graph(), "Four pages with damping $0.85$: $C$, linked from three pages, ranks highest, and $A$, linked only by $C$, inherits much of it."),
-],
-"kd-tree": [
-    ("intuition", kd_search(), "Splits alternate vertical (blue) and horizontal (green); from $q$'s cell, the best so far (dashed circle) crosses the vertical wall, so the other side is checked too."),
 ],
 "runge-kutta": [
     ("intuition", rk_hour(), "One hour from $1$ gram. The first speed leads to $2$, the speed at half-time to $2.5$. The truth is the grey curve."),
@@ -559,22 +585,17 @@ CUES = {
     ("intuition", nm_flip(), "The worst corner flips through the midpoint of the other two, down into the valley (blue)."),
 ],
 "dithering": [
-    ("intuition", dith_fs(), "Floyd-Steinberg: a $0.4$ grey becomes black, and its error $0.4$ is shared with the neighbours ahead, $\\frac7{16}, \\frac3{16}, \\frac5{16}, \\frac1{16}$."),
+    ("intuition", dith_row(), "Five pixels that should be $40\\%$ white. The red numbers are what each one hands to the next."),
+    ("floyd-steinberg", dith_fs(), "This pixel owes $40\\%$. The four that come after it share the debt, in sixteenths."),
 ],
 "seam-carving": [
     ("intuition", seam(), "Pixel energies; the cheapest top-to-bottom path with each step to a neighbour below (red) is the seam to remove."),
 ],
 "flood-fill": [
-    ("intuition", ff_grid(), "From the red pixel, the fill spreads through every touching empty pixel and stops at the walls."),
-],
-"asymmetric-numeral-systems": [
-    ("intuition", ans_slots(), "$a$ has $\\frac34$ of the slots and $b$ $\\frac14$: coding $a$ multiplies the state by about $\\frac43$, coding $b$ by $4$."),
+    ("intuition", ff_grid(), "From the red pixel the paint comes to every open pixel that touches it, and stops at the walls."),
 ],
 "convex-hull-3d": [
-    ("intuition", h3_visible(), "The new point $p$ sees two faces (red); they are cut away and the rim $b, c, e, d$ is joined to $p$ by new faces."),
-],
-"line-convex-polygon": [
-    ("intuition", lcp_chains(), "The extreme vertices on either side of the line (blue and green), found by binary search, split the outline into two chains, each crossed once."),
+    ("intuition", h3_visible(), "The lamp $p$ lights two faces (red). They go, and new faces run from the rim to $p$."),
 ],
 "union-of-intervals": [
     ("intuition", ui_sweep(), "$[1, 4]$, $[3, 6]$, $[8, 10]$: the counter (red) goes up at starts and down at ends; where it is above zero lies the union, $[1, 6]$ and $[8, 10]$."),
@@ -588,32 +609,11 @@ CUES = {
 "trapezoidal-map": [
     ("intuition", tm_walls(), "Walls up and down from the four endpoints cut the box around $s_1$ and $s_2$ into $3 \\cdot 2 + 1 = 7$ trapezoids, $A$ to $G$."),
 ],
-'conformal-prediction': [
-    ("intuition", cp_scores(), "The $19$ calibration scores sorted (the largest, $1.62$, cut off): with $\\alpha = 0.1$ the band's half-width is the $\\lceil 20 \\cdot 0.9 \\rceil = 18$th, $q = 0.42$ (red)."),
-],
-'expression-parsing': [
-    ("intuition", ep_postfix(), '3 + 4 * 2 / (1 - 5) ^ 2 ^ 3 in postfix: each operator follows its operands, and the two powers (red) come out last-first, since ^ groups from the right.'),
-],
-'bron-kerbosch': [
-    ("intuition", bk_moonmoser(), 'The Moon-Moser graph for $n = 9$: three groups, each vertex joined to all vertices outside its group; a maximal clique takes one vertex from each group, $3^3 = 27$ of them (one in blue).'),
-],
-'directed-mst': [
-    ("intuition", dm_cycle(), "Each vertex's cheapest incoming edge: $b$ and $c$ choose each other (red), a cycle the root $r$ never enters, so it is contracted and re-priced."),
-],
-'bootstrap': [
-    ("intuition", bs_resample(), 'A sample $3, 7, 1, 4, 9$ (mean $4.8$) and two resamples with replacement, repeats in blue; their means $4.6$ and $4.0$ start the bootstrap distribution.'),
-],
-'counting-intervals': [
-    ("intuition", ci_order(), 'Twenty sorted values from any distribution: the 6th and 15th (red) bracket the true median with probability $1 - 2\\,P(K \\le 5) = 95.9\\%$, $K$ binomial.'),
-],
 'edge-colouring': [
     ("intuition", ec_fan(), 'A fan of $u$: the uncoloured edge $uv$ (dashed), then $f_1$, whose red edge is free at $v$, and $f_2$, whose blue edge is free at $f_1$.'),
 ],
 'xor-basis': [
     ("intuition", xb_basis(), 'The basis of $5, 9, 12, 6$: one number per leading bit (blue); $12 = 9 \\oplus 5$ adds nothing, so there are $2^3 = 8$ distinct XORs.'),
-],
-'flows-with-lower-bounds': [
-    ("intuition", fl_reduce(), 'An edge that must carry $2$ to $5$ units: send $2$ first, leave capacity $3$, and let the new source $S$ and sink $T$ settle the $2$ (red).'),
 ],
 'offline-dynamic-connectivity': [
     ("intuition", od_spans(), 'When each edge is present over seven steps, cut into segment-tree nodes; the three queries of $1$ and $3$ answer yes, no, yes (red).'),
@@ -623,8 +623,5 @@ CUES = {
 ],
 'virtual-tree': [
     ("intuition", vt_compress(), 'The virtual tree of $4, 7, 9, 12$: the keys (blue), their pairwise ancestors $0, 1, 2$ (red), and paths of length $3$ shrunk to one edge.'),
-],
-'confidence-sequences': [
-    ("intuition", cs_wealth(), 'Wealth of a gambler betting against the true mean $0.5$ (blue) stays low; against the wrong $0.3$ (black) it soon passes $1/\\alpha = 20$ (red) and $0.3$ leaves the sequence.'),
 ],
 }

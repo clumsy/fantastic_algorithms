@@ -31,5 +31,11 @@ module.exports = C => {
     const kept = [2, 5, 20, 80].map(k => C.nearestSameLabel(P.map(x => C.project(C.gaussianMatrix(k, d, k + 1), x)), lab));
     ok(kept[3] === 1 && kept[0] < kept[3], 'clusters survive projection ' + kept);
     ok(C.jlDimension(1e6, 0.1) === Math.ceil(4 * Math.log(1e6) / (0.005 - 0.001 / 3)), 'bound formula');
+    {
+    // the post's Ann and Ben, their four mixtures, and the table of how many are needed
+    const ann = [4, 1, 3], ben = [3, 3, 1], mix = (s, p) => s.reduce((t, v, i) => t + v * p[i], 0), sq4 = [[1, 1, 1], [1, 1, -1], [1, -1, 1], [-1, 1, 1]].map(s => (mix(s, ann) - mix(s, ben)) ** 2);
+    ok(sq4.join() === '1,9,25,1' && sq4.reduce((p, q) => p + q) / 4 === C.dist(ann, ben) ** 2, 'four mixtures ' + sq4);
+    ok([100, 1000, 1e6, 1e9].map(n => C.jlDimension(n, 0.3)).join() === '512,768,1536,2303', 'how many');
+    }
     return 'squared distance ratios had standard deviation ' + sds.map(([k, t, sd]) => sd.toFixed(3) + ' (' + (t === 'g' ? 'Gaussian' : 'sparse') + ', k = ' + k + ')').join(', ') + ' against sqrt(2/k) = ' + [20, 80, 320].map(k => Math.sqrt(2 / k).toFixed(3)).join(', ') + '; at the proof\'s k = ' + res[0][1] + ' and ' + res[2][1] + ' for eps 0.5 and 0.3 the worst pair moved by ' + res.map(r => r[2].toFixed(3)).join(', ') + '; k = ' + kmin + ' already kept all 4,950 pairs within 0.3 for 5 of 5 matrices; in 10 clusters of 1,000-dimensional points the nearest neighbour stayed in the same cluster for ' + kept.map(v => Math.round(100 * v) + '%').join(', ') + ' of points at k = 2, 5, 20, 80';
 };

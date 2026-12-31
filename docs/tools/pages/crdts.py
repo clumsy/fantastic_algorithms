@@ -2,72 +2,89 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Two people count the visitors at two doors. Now and then they call each
-other. If each adds the other's number to his own, the same visitors are soon
-counted twice. Instead, each keeps two numbers, "my door" and "your door", and
-when they talk, the larger one is right. Now they may call as often as they
-like, and nothing can go wrong.</p>
-<p>This post describes conflict-free replicated data types (CRDTs): counters, sets, registers and texts that many
-replicas can update at the same time, offline and without locks, and that always end up equal once they have exchanged
-their updates.</p>
-<p>Marc Shapiro, Nuno Preguiça, Carlos Baquero and Marek Zawirski named and characterised them in 2011, after
-the collaborative text structures of the 2000s. They are behind the offline editing of Apple Notes, the collaborative
-editing libraries Automerge and Yjs, and the counters and sets of Riak and Redis Enterprise.
-Where <a href="../vector-clocks/index.html">Lamport Clocks and Vector Clocks</a> detect that two updates conflict, a CRDT is designed so that
-concurrent updates never conflict at all.</p>
-<p>I like them because the hard part of distributed systems, agreeing, is replaced by
-a bit of algebra that makes agreement unnecessary.</p>
+<p>Two people count the visitors at two doors of a museum. Now and then they call each other to compare. It sounds easy, but it goes wrong quickly.</p>
+<p>The same thing happens in your phone. You write a note on the train, without a signal. At home somebody changes the same note on the laptop. Later both devices find each other again. Whose version is right?</p>
+<p>The usual answer is that one of them loses, or that a window asks you what to keep. But you can store the data in such a way that this question never comes up. Then you may change anything, anywhere, at any time, and in the end all copies are the same.</p>
+<p>Notes on Apple phones work like that, and so do many editors in which several people write at once. Marc Shapiro and three colleagues worked out the theory in 2011.</p>
+<p>I like it because it makes a hard problem go away. If nobody can disagree, nobody has to agree.</p>
 
-<h3 id="merging-is-a-join">Merging Is a Join</h3>
-<p>A state-based CRDT has a merge operation that is commutative, associative and idempotent: merging $a$ and $b$ is the same
-as merging $b$ and $a$, the grouping does not matter, and merging something with itself changes nothing. Then any two replicas
-that have received the same updates, in any order, any number of times, through any route, hold the same state. Updates
-must only move a state upwards, so that a merge never undoes one.</p>
-<p>The simplest is a counter that only grows. Each replica keeps a vector with one entry per replica and increments only
-its own entry; the merge takes the larger value of every entry, and the counter's value is the sum:</p>
-<img src="img/counter.svg" alt="two replicas of a grow-only counter, each with entries for a and b; apart, A raises its own entry to 5 and B raises its own to 4; merging takes the maximum of each entry, giving 5 and 4 on both, value 9" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>A counter that can also go down is two of them, increments and decrements, and its value is the difference. A
-<em>last-writer-wins</em> register keeps the value with the largest timestamp, with ties broken by replica, which is simple
-but silently drops concurrent writes. The demo's tests let four replicas update and gossip at random; once everyone had merged
-everyone, every counter equalled the exact sum of all updates.</p>
+<h3 id="two-doors">Two Doors</h3>
+<p>Ann stands at door $A$ and Bob at door $B$. Two visitors came through $A$, and both know that. Then the line is cut. Ann counts three more, and Bob counts four.</p>
+<p><b>With one number each it goes wrong.</b> Ann has $5$ and Bob has $6$. How many are there? If they add, they get $11$, and the first two are counted twice. If they take the larger one, they get $6$, and Ann's three are lost. The right answer is $9$, but you can't find it from $5$ and $6$.</p>
+<p><b>So each keeps two numbers</b>, one for each door:</p>
+<table class="steps">
+<thead><tr><th></th><th>door A</th><th>door B</th></tr></thead>
+<tbody>
+<tr><td>at first, both</td><td>2</td><td>0</td></tr>
+<tr><td>Ann later</td><td>5</td><td>0</td></tr>
+<tr><td>Bob later</td><td>2</td><td>4</td></tr>
+<tr><td>after the call, both</td><td class="result">5</td><td class="result">4</td></tr>
+</tbody>
+</table>
+<p>For each door they take the larger number. Only Ann ever changes the first one, so the larger one is simply the newer one. $5 + 4 = 9$.</p>
+<img src="img/counter.svg" alt="two copies of the counter with one number for each door; apart, Ann raises hers to 5 and Bob raises his to 4; after the call both have 5 and 4, together 9"/>
 
-<h3 id="sets-and-add-wins">Sets and Add Wins</h3>
-<p>A set where one replica adds $x$ while another removes it has no single right answer, so a CRDT picks one. The
-<em>observed-remove set</em> gives every add a unique tag, and a remove deletes only the tags its replica has seen. An add
-that the remove had not seen keeps its tag, so $x$ stays: concurrent add and remove resolve as "add wins", which is what a
-shopping cart or a list of collaborators usually wants. The cost is metadata: tombstones of removed tags, which systems compact
-once every replica is known to have seen them.</p>
+<h3 id="merging-is-a-join">Why Nothing Can Go Wrong</h3>
+<p>Let them call as often as they like. Try to break it:</p>
+<ul>
+<li><b>They call twice.</b> The larger of $5$ and $5$ is $5$. Nothing changes.</li>
+<li><b>An old message comes late.</b> It says $3$, but they already have $5$. The larger one is $5$.</li>
+<li><b>Ann tells Cem, and Cem tells Bob.</b> It doesn't matter who calls whom first.</li>
+</ul>
+<p>So everybody who has heard the same news has the same numbers, in whatever way he heard it. That is all you need.</p>
+<p><b>There is one condition.</b> The numbers may only go up. What if visitors also leave? Then keep two counters, one for those who come in and one for those who go out, and subtract. Both of them only go up.</p>
 
-<h3 id="text">Text</h3>
-<p>Collaborative text is the hard case, because a position like "the fifth character" changes meaning as others type.
-The RGA of Roh, Jeon, Kim and Lee gives every character a unique id, a pair of a counter and a replica name, and records each
-insertion as "after the character with id $p$". Deleted characters stay as invisible tombstones, so references to them still
-resolve.</p>
-<p>To apply an insertion, start just after $p$ and skip over every character with a larger id: those were inserted
-concurrently at the same place and sort first. Every replica skips the same characters, so all replicas build the same
-sequence, whatever order the operations arrive in, as long as an operation arrives after the ones it refers to. Two people
-typing a word each at the same spot get the two words side by side, never letter by letter interleaved.</p>
-<p>In the tests,
-$4{,}500$ concurrent edits on three replicas, delivered in different orders, always converged.</p>
+<h3 id="sets-and-add-wins">A Shopping List</h3>
+<p>Milk is on the list. In the kitchen somebody crosses it out. At the same time you are on your way and add milk again, because you want to bake. Should there be milk on the list?</p>
+<p>There is no right answer to that, so you have to make a rule. Most people would rather have milk twice than not at all. So adding should win.</p>
+<p><b>Give every entry a number of its own.</b> The old milk is number $17$, and the new one is number $18$. Crossing out means "number $17$ is gone". Nobody has said anything about number $18$, so it stays.</p>
+<p>The numbers that are gone must be remembered, at least until everybody has heard of it. If not, an old copy could bring number $17$ back.</p>
+
+<h3 id="text">A Text</h3>
+<p>Text is the hardest case. You type "very" after the fifth letter. But somebody else has just put a word at the beginning. Now the fifth letter is somewhere else.</p>
+<p><b>So give every letter a name that it keeps for ever.</b> Then you don't say "after the fifth letter". You say "after the letter with this name". That is always the same place, whatever others type.</p>
+<p>A letter that is deleted becomes invisible, but its name stays. Somebody might just be typing after it.</p>
+<p><b>Two people type at the same place.</b> Then the names decide who comes first, and all copies follow the same rule. If one types "red" and the other "big", you get "redbig" or "bigred" on all devices, but never "rbeidg".</p>
+<p>In the test three copies made $4{,}500$ changes and heard of them in different orders. In the end all three were the same.</p>
+
+<h3 id="which-one-to-take">When to Take It</h3>
+<p>Ask yourself whether somebody has to decide at once:</p>
+<ul>
+<li><b>People work without a connection</b>, such as with notes, lists, drawings and texts. This is what it was made for.</li>
+<li><b>Computers on several continents count something</b>, such as likes. Each counts for itself and tells the others later.</li>
+<li><b>There is always a connection to one server.</b> Then let the server decide the order. That is simpler, and you have less to store.</li>
+<li><b>Money.</b> Don't take it. There are $100$ euros in the account, and two people take out $100$ at the same moment. Both copies would say yes. For this you need somebody who decides, such as <a href="../raft/index.html">Raft</a>.</li>
+</ul>
+<p><b>The same is not always the right thing.</b> All copies will be equal. But if two people rewrite one sentence, the result can be a sentence that neither of them wanted.</p>
+<p><b>It takes room.</b> Names and deleted letters can be larger than the text. Libraries such as Yjs and Automerge pack them tightly, so take one of these.</p>
+<p>In books this is called a CRDT, for conflict-free replicated data type. To take the larger number for each door gives the same result in every order, in every grouping, and if you do it twice. If you want to know which of two changes came first, see <a href="../vector-clocks/index.html">Vector Clocks</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>g_counter:  inc at replica r: S[r] += 1
-            merge(A, B): S[r] = max(A[r], B[r]) for every r
-            value: sum of S
+<pre><code># a counter that only goes up, one number per door
+visitor(me):     n[me] <- n[me] + 1
+total():         sum of n
+merge(other) {
+  for each door d:
+    n[d] <- max(n[d], other.n[d])
+}
 
-or_set:     add x: give it a fresh tag t; adds[x] += {t}
-            remove x: removed += adds[x]           # only the tags seen here
-            value: {x : some tag of x is not removed}
+# a list where adding wins
+add(x):          there <- there + (x, new number)
+remove(x):       gone <- gone + all my numbers of x
+merge(other):    join there, join gone
+is_on_list(x):   some number of x isn't gone
 
-rga insert (id, after p, char c):
-  i <- position just after p
-  while the character at i has an id larger than id: i <- i + 1
-  insert c at i                                   # deletes only mark tombstones
+# a text: every letter has a name
+insert(name, after, letter) {
+  i <- the place just after the letter "after"
+  while the letter at i has a larger name:
+    i <- i + 1
+  put letter with name at i
+}
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Two editors share one replicated text. Type in either while they are offline from each other, then sync: each sends
-the other the operations it has not seen, and both show the same text.</p>
+<p>Two people share one text, but they have no connection. Change something on the left and something else on the right. Then press the button, and both have the same text. Try to delete a word on one side while you change it on the other.</p>
 '''
 demo_js = ESC + r'''
 
@@ -87,7 +104,7 @@ function crSync() {
 }
 function crNote(what) {
     const ta = rgaText(cr.a.doc), tb = rgaText(cr.b.doc);
-    document.getElementById('crnote').textContent = (what ? 'Synced. ' : '') + (ta === tb ? 'The two copies are equal.' : 'The copies differ until they sync.') + ' Operations made: ' + cr.a.mine.length + ' on the left, ' + cr.b.mine.length + ' on the right; tombstones kept: ' + cr.a.doc.seq.filter((e, i) => i && e.dead).length + '.';
+    document.getElementById('crnote').textContent = (what ? 'Connected. ' : '') + (ta === tb ? 'Both have the same text.' : 'The texts are different until they connect.') + ' Changes so far: ' + cr.a.mine.length + ' on the left, ' + cr.b.mine.length + ' on the right. Deleted letters still in memory: ' + cr.a.doc.seq.filter((e, i) => i && e.dead).length + '.';
 }
 function crInit() { document.getElementById('cra').value = 'The cat sat.'; crEdit('a'); crSync(); }
 '''
@@ -97,7 +114,7 @@ demo_html = r'''
     <textarea id="cra" rows="4" cols="28" oninput="crEdit('a')"></textarea>
     <textarea id="crb" rows="4" cols="28" oninput="crEdit('b')"></textarea>
   </div>
-  <button onClick="crSync()">Sync</button>
+  <button onClick="crSync()">Connect</button>
   <p id="crnote"></p>
 </div>'''
 further = [

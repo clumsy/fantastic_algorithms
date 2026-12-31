@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Catalan Numbers</title>
     <!-- preview -->
-    <meta name="description" content="1, 2, 5, 14, 42: balanced parentheses, binary trees and polygon triangulations as one object, the reflection that proves C(2n, n)/(n + 1), ranking by ballot numbers, and uniform sampling by the cycle…"/>
+    <meta name="description" content="Eight people at a round table shake hands without crossing arms. There are 14 ways, just as many as there are ways to nest four pairs of brackets or to cut a hexagon into triangles. Why it is always…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/catalan-numbers/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Catalan Numbers"/>
-    <meta property="og:description" content="1, 2, 5, 14, 42: balanced parentheses, binary trees and polygon triangulations as one object, the reflection that proves C(2n, n)/(n + 1), ranking by ballot numbers, and uniform sampling by the cycle…"/>
+    <meta property="og:description" content="Eight people at a round table shake hands without crossing arms. There are 14 ways, just as many as there are ways to nest four pairs of brackets or to cut a hexagon into triangles. Why it is always…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/catalan-numbers/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,88 +37,79 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Eight people sit at a round table. All of them shake hands at the same
-time, in pairs, and no arms may cross. In how many ways can they do it? In
-$14$. In how many ways can you nest four pairs of brackets? Also $14$. And
-cut a hexagon into triangles? $14$ again. These must be the same question in
-different clothes.</p>
-<p>This post describes the Catalan numbers
-$$C_n = \frac{1}{n+1}\binom{2n}{n}: \quad 1, 1, 2, 5, 14, 42, 132, 429, \ldots$$
-They count a long list of different-looking things.</p>
-<p>Examples are balanced strings of $n$ pairs of
-parentheses, binary trees with $n$ nodes, ways to cut an $(n+2)$-sided polygon into
-triangles, and paths on a grid that never cross the diagonal. Others are ways to pair up $2n$ points on a circle with
-chords that do not cross, and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="An ordering of a set of items, or the rearrangement that produces it; $n$ items have $n!$ permutations.">permutations</span> that one pass through a stack can sort. Stanley's
-book lists over $200$ such families. Each family maps one-to-one onto the others, and the count
-shows up whenever something splits at its first "return" into an inside and an outside part. In
-programming it counts parse trees and the binary search trees on $n$ keys of <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>. It also gives the size of
-a search space before you decide to enumerate it.</p>
-<p>I like it because the reflection argument
-that proves the formula fits in one picture.</p>
+<p>Eight people sit at a round table. All of them shake hands at the same time, in pairs, and no arms may cross. In how many ways can they do it? In $14$.</p>
+<p>In how many ways can you nest four pairs of brackets? Also $14$. In how many ways can you cut a hexagon into triangles? $14$ again. That can't be chance. These must be the same question in different clothes.</p>
+<p>They are, and there are more than $200$ of them. The answers are $1, 2, 5, 14, 42, 132, 429$ and so on. They are called Catalan numbers, after Eugène Catalan. A mathematician in Mongolia, Minggatu, had found them a hundred years before him.</p>
+<p>I like it because a trick with a mirror turns a hard question into a subtraction.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">A balanced string of parentheses splits at the partner of its first '(' into what is inside and what comes after, and so does a binary tree at its root, or a triangulated polygon at the triangle on one side. Every structure that splits this way into two smaller ones of the same kind is counted by the same numbers.</p>
+<p data-cue="0">Person 1 at the round table takes somebody's hand, and her arm cuts the table in two. Nobody may reach across, so each side is a smaller table with the same question. Brackets split in the same way, into what is inside the first pair and what comes after. So do trees at the top, and polygons at one triangle. Whatever splits like that is counted by the same numbers.</p>
 
-<h3 id="one-object-three-ways">One Object, Three Ways</h3>
-<p>A balanced string of parentheses is either empty or $(\,A\,)\,B$ with $A$ and $B$ balanced:
-$A$ is what lies inside the first pair, $B$ what follows it. Reading $A$ as a left subtree and
-$B$ as a right subtree turns every string into a binary tree. The tree in turn picks
-a triangulation: the root is the triangle on one fixed side of the polygon, and the subtrees
-triangulate what is left on either side. The same split gives the recurrence
-$$C_{n+1} = \sum_{i=0}^{n} C_i\, C_{n-i}.$$</p>
-<img src="img/three.svg" alt="the string (()())() for n = 4 drawn as a mountain path that never goes below the axis; its binary tree, a root with a left child that has a right child, and a right child; and the hexagon with diagonals 0-3, 1-3 and 3-5. Below the path, a bad path that dips to -1 is reflected from that point on and ends at -2" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="six-people">Six People</h3>
+<p>Begin with two people. There is one way. With four there are two, because one pair can't sit across the other. With six people there are five:</p>
+<img src="img/hands.svg" alt="five round tables with six people each, and on each table three lines that join them in pairs without crossing"/>
+<p><b>How do you find them without forgetting one?</b> Look at person $1$. She may shake hands with $2$, $4$ or $6$. She can't take $3$, because then $2$ sits alone on one side of her arm.</p>
+<table class="steps">
+<thead><tr><th>person 1 with</th><th>on one side</th><th>on the other</th><th>ways</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>nobody</td><td>4 people, 2 ways</td><td>1 &middot; 2 = 2</td></tr>
+<tr><td>4</td><td>2 people, 1 way</td><td>2 people, 1 way</td><td>1 &middot; 1 = 1</td></tr>
+<tr><td>6</td><td>4 people, 2 ways</td><td>nobody</td><td>2 &middot; 1 = 2</td></tr>
+<tr><td></td><td></td><td></td><td class="result">5</td></tr>
+</tbody>
+</table>
+<p>Her arm cuts the table in two. Each part is a smaller table of the same kind, and you know those already.</p>
+<p><b>For eight people do the same.</b> The numbers so far are $1, 1, 2, 5$. Pair them from both ends and add: $1 \cdot 5 + 1 \cdot 2 + 2 \cdot 1 + 5 \cdot 1 = 14$. The next one is $1 \cdot 14 + 1 \cdot 5 + 2 \cdot 2 + 5 \cdot 1 + 14 \cdot 1 = 42$.</p>
 
-<h3 id="the-reflection">The Reflection</h3>
-<p data-cue="1">Write "(" as a step up and ")" as a step down. A balanced string is a path from height $0$
-back to $0$ in $2n$ steps that never goes below $0$.</p>
-<p>There are $\binom{2n}{n}$ paths from
-$0$ to $0$ in all. A bad one touches $-1$ somewhere. Flip every step after the first such touch, and
-it becomes a path that ends at $-2$, with $n - 1$ ups and $n + 1$ downs. The flip is reversible,
-because every path to $-2$ must touch $-1$ and can be flipped back from there. So the bad paths number
-$\binom{2n}{n+1}$. Since $\binom{2n}{n+1} = \binom{2n}{n} \cdot \frac{n}{n + 1}$, the good paths number
-$$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \binom{2n}{n}\left(1 - \frac{n}{n+1}\right) = \frac{1}{n+1}\binom{2n}{n}.$$
-For $n = 4$ that is $70 - 56 = 14$.
-The same flip counts prefixes that stay ahead, the ballot numbers: strings with $a$ ups and
-$b \le a$ downs in which ups never fall behind number $\binom{a+b}{b} - \binom{a+b}{b-1}$.</p>
+<h3 id="one-object-three-ways">The Same Thing in Other Clothes</h3>
+<p>Go round the table. When you meet a pair for the first time, write "(". When you meet it for the second time, write ")". So each way to shake hands gives you brackets that fit together, and you can go back from the brackets to the hands.</p>
+<img src="img/three.svg" alt="the brackets (()())() shown as eight people at a round table with four arms that don't cross, as a tree with four nodes, and as a hexagon cut into four triangles"/>
+<p><b>Trees.</b> The first bracket has a partner. What is between them goes to the left, and what comes after goes to the right. Do the same with each part, and you get a tree.</p>
+<p><b>Polygons.</b> Take the triangle on one fixed side. What is left over on its two sides are smaller polygons.</p>
+<p><b>Everything here splits in the same way</b>, into two smaller things of the same kind. That is why the numbers must be the same. If you meet a new question that splits like this, you know the answer already.</p>
 
-<h3 id="computing">Computing, Ranking and Sampling</h3>
-<ul>
-<li><em>Exact values</em>: $C_{k+1} = C_k \cdot \frac{2(2k+1)}{k+2}$, which always divides
-exactly. $C_{1000}$ has $598$ digits. They grow like $4^n / (n^{3/2}\sqrt\pi)$.</li>
-<li><em>Modulo a prime</em> $p &gt; 2n$: <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$n! = 1 \cdot 2 \cdot 3 \cdots n$, the number of orders of $n$ things; $0! = 1$ and $5! = 120$.">factorials</span> and one Fermat inverse, as in <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, for $n!^2 (n+1)$. For a small $p$, use
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="\binom{n}{k} \equiv \prod_i \binom{n_i}{k_i} \pmod p, \quad n_i, k_i \text{ the base-}p\text{ digits of } n, k, \ p \text{ prime}">Lucas' theorem</span> on $\binom{2n}{n}$ and $\binom{2n}{n+1}$.</li>
-<li><em>Ranking</em>: list the strings in <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Dictionary order: compare the first position where two sequences differ; a sequence that is a prefix of another comes first.">lexicographic</span> order, "(" before ")". Each ")" at a
-position skips all the strings that would have put "(" there, and a ballot number counts them.
-So string number $r$ is built left to right in $O(n)$ big-number steps, the same idea as
-<a href="../permutation-rank/index.html">Ranking Permutations</a>.</li>
-<li><em>Uniform sampling</em>: shuffle $n + 1$ ups and $n$ downs. Of the $2n + 1$ rotations
-of the sequence, exactly one keeps every prefix sum positive: the one starting just after the
-last lowest point. Rotate to it and drop the first up. This is the cycle lemma of Dvoretzky and
-Motzkin, and it gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Chosen so that every possible outcome has the same probability.">uniformly random</span> balanced string, binary tree or triangulation in $O(n)$
-time. Over $140{,}000$ draws with $n = 4$, the $14$ strings came up with a chi-square of
-$18.1$ on $13$ degrees of freedom, as expected for a uniform distribution.</li>
-</ul>
-<p>The demo's code was checked against each formula up to $n = 60$, and <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="$a \bmod m$ is the remainder of $a$ divided by $m$; $a \equiv b \pmod m$ means $m$ divides $a - b$. Arithmetic modulo $m$ wraps around like a clock with $m$ hours.">modulo</span>
-$998{,}244{,}353$ up to $n = 5000$. Brute force confirmed the strings, their ranks, trees, triangulations,
-ballot numbers and stack-sortable permutations up to $n = 9$.</p>
+<h3 id="the-reflection">The Mirror</h3>
+<p>There is a shorter way than adding up all the numbers before. Take three pairs of brackets. Read "(" as a step up and ")" as a step down. You start at $0$ and end at $0$, and you must never go below.</p>
+<p><b>First forget the rule.</b> Three steps up and three down can be ordered in $20$ ways. How many of them break the rule?</p>
+<img src="img/mirror.svg" alt="the walk ())(() goes below zero after three steps; from there on it is reflected, and the reflected walk ends at minus two"/>
+<p>Take one that does. Look at the moment when it first comes to $-1$. From there on, turn every step round, as in a mirror. The walk now ends at $-2$, so it has two steps up and four down.</p>
+<p><b>This works in both directions.</b> Every walk to $-2$ must come past $-1$. So you can turn it back, and you get exactly one bad walk. There are $15$ ways to order two steps up and four down. So $15$ walks are bad, and $20 - 15 = 5$ are good.</p>
+<p>For four pairs it is $70 - 56 = 14$. With a little algebra this becomes
+$$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \frac{1}{n+1} \binom{2n}{n}.$$
+Here $\binom{2n}{n}$ is the number of ways to choose $n$ things from $2n$.</p>
+
+<h3 id="computing">How Fast They Grow</h3>
+<p>Each number is nearly four times the one before. For $10$ pairs there are $16{,}796$ ways, and for $20$ pairs more than six billion.</p>
+<p><b>That is worth knowing before you write a program.</b> A search tree for ten keys can have $16{,}796$ shapes. You can try all of them and take the best. For twenty keys you can't, and you need something like <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>.</p>
+<p><b>To compute the next one</b>, multiply by $2(2k + 1)$ and divide by $k + 2$. From $C_3 = 5$ you get $5 \cdot 14 / 5 = 14$. It always comes out even.</p>
+<p><b>Do you need a random one?</b> For tests you may want a random tree, and all shapes should be equally likely. Shuffle $n + 1$ steps up and $n$ steps down and put them in a circle. There is exactly one place to start from which you never come back to $0$. Start there, drop the first step, and you have your brackets.</p>
+<p><b>Do you need number $1{,}000$ of the list?</b> You can build it directly. For each place, count how many begin with "(", and skip them if your number is larger. This is the same idea as in <a href="../permutation-rank/index.html">Ranking Permutations</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code><span class="tk-fn">catalan</span>(n) {
   c <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">0</span>..n-<span class="tk-num">1</span>: c <span class="tk-op">&lt;-</span> c * <span class="tk-num">2</span>(<span class="tk-num">2</span> * k + <span class="tk-num">1</span>) / (k + <span class="tk-num">2</span>)      <span class="tk-com"># exact at every step</span>
+  <span class="tk-kw">for</span> k <span class="tk-kw">in</span> <span class="tk-num">0</span>..n-<span class="tk-num">1</span>:
+    c <span class="tk-op">&lt;-</span> c * <span class="tk-num">2</span> * (<span class="tk-num">2</span> * k + <span class="tk-num">1</span>) / (k + <span class="tk-num">2</span>)
   <span class="tk-kw">return</span> c
 }
-<span class="tk-fn">unrank</span>(n, r) {                                        <span class="tk-com"># the r-th balanced string, 0-based</span>
+
+<span class="tk-fn">number</span>(n, r) {              <span class="tk-com"># brackets number r</span>
   w <span class="tk-op">&lt;-</span> <span class="tk-str">""</span>
-  <span class="tk-kw">while</span> |w| &lt; <span class="tk-num">2</span> * n
-    k <span class="tk-op">&lt;-</span> completions <span class="tk-kw">if</span> the next character is <span class="tk-str">"("</span>    <span class="tk-com"># a ballot number, 0 if all n are open</span>
+  <span class="tk-kw">while</span> w is shorter than <span class="tk-num">2</span> * n {
+    k <span class="tk-op">&lt;-</span> how many go on with <span class="tk-str">"("</span> here
     <span class="tk-kw">if</span> r &lt; k: w <span class="tk-op">&lt;-</span> w + <span class="tk-str">"("</span>
-    <span class="tk-kw">else</span>: r <span class="tk-op">&lt;-</span> r - k; w <span class="tk-op">&lt;-</span> w + <span class="tk-str">")"</span>
+    <span class="tk-kw">else</span> {
+      r <span class="tk-op">&lt;-</span> r - k
+      w <span class="tk-op">&lt;-</span> w + <span class="tk-str">")"</span>
+    }
+  }
   <span class="tk-kw">return</span> w
 }
-<span class="tk-fn">random_dyck</span>(n) {
-  s <span class="tk-op">&lt;-</span> shuffle of n + <span class="tk-num">1</span> ups <span class="tk-kw">and</span> n downs
-  start just after the last minimum of the prefix sums; rotate; drop the first up
+
+<span class="tk-fn">random_brackets</span>(n) {
+  s <span class="tk-op">&lt;-</span> n + <span class="tk-num">1</span> ups <span class="tk-kw">and</span> n downs, shuffled
+  start just after the last lowest point
+  go round once, <span class="tk-kw">and</span> drop the first up
 }
 </code></pre>
 
@@ -129,8 +120,7 @@ ballot numbers and stack-sortable permutations up to $n = 9$.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can pick $n$ and a rank, or draw a uniformly random string, and see it as a path,
-a binary tree and a triangulation.</p>
+<p>Choose how many pairs you want, and which number in the list. You see the brackets as a walk that never goes below zero, as a tree, and as a polygon cut into triangles. With "random" all of them are equally likely.</p>
 
 <script>
 
@@ -238,8 +228,8 @@ function caShow(w) {
 function caN_() { const n = Math.floor(Number(document.getElementById('can').value)); return n >= 0 && n <= 200 ? n : null; }
 function caRank() {
     const n = caN_(), out = document.getElementById('caout'); if (n === null) { out.textContent = 'n from 0 to 200.'; return; }
-    let r; try { r = BigInt(document.getElementById('carank').value.trim() || '0'); } catch (e2) { out.textContent = 'The rank must be a whole number.'; return; }
-    const c = catalan(n); if (r < 0n || r >= c) { out.textContent = 'Ranks for n = ' + n + ' run from 0 to ' + (c - 1n).toLocaleString('en-US') + '.'; return; }
+    let r; try { r = BigInt(document.getElementById('carank').value.trim() || '0'); } catch (e2) { out.textContent = 'The number must be a whole number.'; return; }
+    const c = catalan(n); if (r < 0n || r >= c) { out.textContent = 'For ' + n + ' pairs the numbers go from 0 to ' + (c - 1n).toLocaleString('en-US') + '.'; return; }
     caShow(dyckUnrank(n, r));
 }
 function caRandom() { const n = caN_(); if (n === null) { document.getElementById('caout').textContent = 'n from 0 to 200.'; return; } caShow(randomDyck(n)); document.getElementById('carank').value = dyckRank(caW).toString(); }
@@ -247,7 +237,7 @@ function caNext(d) { const n = caN_(); if (n === null || !caW || caW.length !== 
 
 </script>
 <div id="demo">
-  n <input id="can" value="5" size="4"/> rank <input id="carank" value="17" size="22"/>
+  pairs <input id="can" value="4" size="4"/> number <input id="carank" value="6" size="22"/>
   <button onClick="caRank()">Show</button>
   <button onClick="caNext(-1)">&larr;</button>
   <button onClick="caNext(1)">&rarr;</button>
@@ -268,13 +258,13 @@ caRank();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Whatever splits into an inside and a rest, both of the same kind, is counted by $1, 1, 2, 5, 14, 42$.</p>
+<p class="remember">Whatever splits into two smaller things of the same kind is counted by $1, 1, 2, 5, 14, 42$.</p>
 <details class="recall"><summary>How do you get from $1, 1, 2, 5$ to the next number?</summary>
-<p>Pair them up from both ends and add: $1 \cdot 5 + 1 \cdot 2 + 2 \cdot 1 + 5 \cdot 1 = 14$. Each product is one way to divide the rest between inside and outside.</p></details>
-<details class="recall"><summary>Why does flipping a bad path count the bad ones?</summary>
-<p>After the flip it ends at $-2$, and every path to $-2$ comes from exactly one bad path. So there are as many bad paths as paths to $-2$, and those are easy to count.</p></details>
+<p>Pair them from both ends and add: $1 \cdot 5 + 1 \cdot 2 + 2 \cdot 1 + 5 \cdot 1 = 14$. Each product is one way to cut the table in two.</p></details>
+<details class="recall"><summary>Of $20$ walks with three steps up and three down, why are $15$ bad?</summary>
+<p>Turn a bad walk round from the moment when it is at $-1$. Then it ends at $-2$. Every walk to $-2$ comes from exactly one bad walk, and there are $15$ of those.</p></details>
 <details class="recall"><summary>In how many ways can six people shake hands without crossing arms?</summary>
-<p>Five. Three pairs, so it is $C_3$.</p></details>
+<p>Five. Person $1$ can take $2$, $4$ or $6$, and that gives $2 + 1 + 2$.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -285,8 +275,7 @@ caRank();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="44.0" y="20.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(51.09,35.70) scale(0.013)" fill="red" d="M432-759q-65 112-97 222q-32 111-32 223q0 112 32 223q32 111 97 223l-78 0q-74-116-110-226q-36-111-36-220q0-109 36-219q36-111 110-226z"/><rect x="66.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(73.09,35.70) scale(0.013)" fill="black" d="M432-759q-65 112-97 222q-32 111-32 223q0 112 32 223q32 111 97 223l-78 0q-74-116-110-226q-36-111-36-220q0-109 36-219q36-111 110-226z"/><rect x="88.0" y="20.0" width="22.0" height="22.0" fill="#dde6ff" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(95.09,35.70) scale(0.013)" fill="black" d="M170-759l78 0q74 115 110 226q36 110 36 219q0 110-36 220q-36 111-110 226l-78 0q65-113 97-224q32-111 32-222q0-111-32-222q-32-111-97-223z"/><rect x="110.0" y="20.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(117.09,35.70) scale(0.013)" fill="red" d="M170-759l78 0q74 115 110 226q36 110 36 219q0 110-36 220q-36 111-110 226l-78 0q65-113 97-224q32-111 32-222q0-111-32-222q-32-111-97-223z"/><rect x="132.0" y="20.0" width="22.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(139.09,35.70) scale(0.013)" fill="black" d="M432-759q-65 112-97 222q-32 111-32 223q0 112 32 223q32 111 97 223l-78 0q-74-116-110-226q-36-111-36-220q0-109 36-219q36-111 110-226z"/><rect x="154.0" y="20.0" width="22.0" height="22.0" fill="#dff2dd" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(161.09,35.70) scale(0.013)" fill="black" d="M170-759l78 0q74 115 110 226q36 110 36 219q0 110-36 220q-36 111-110 226l-78 0q65-113 97-224q32-111 32-222q0-111-32-222q-32-111-97-223z"/><polyline points="66.0,46.0 66.0,50.0 110.0,50.0 110.0,46.0" fill="none" stroke="blue" stroke-width="1.2"/><path transform="translate(71.21,62.00) scale(0.012)" fill="blue" d="M77 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM407-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1096 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM1438 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1885 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2522 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/><polyline points="132.0,46.0 132.0,50.0 176.0,50.0 176.0,46.0" fill="none" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(140.96,62.00) scale(0.012)" fill="darkgreen" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM893-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM1190-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1522 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1875 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342z"/><path transform="translate(59.36,90.00) scale(0.012)" fill="gray" d="M55-277q0-127 74-243t186-185t224-69q99 0 157 56q10 11 17 18t9 11l1 4q3 0 29-29q8-7 17-15t18-18t11-12l16-17h7q15 0 15 8q0 5-35 151q-40 153-40 154q-2 5-5 6t-20 3h-18q-6-7-6-10q0-1 1-8t2-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-80 102q-36 63-56 146t-21 137q0 125 83 180q53 38 130 38q100 0 178-75t104-163q4-14 6-16t18-3q22 0 22 10q0 6-1 10q-32 118-137 202t-224 85q-124 0-210-82t-86-219zM922-195q-21 0-33-13t-13-35q0-42 38-76t90-33q27 0 34 1q58 9 88 41t31 69q0 40-26 79t-73 55l-3 1q0 1 7 3t23 7t29 16q64 41 64 109q0 61-48 107t-122 46q-62 0-107-33t-46-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-2 15t-6 13t-8 9t-9 6t-8 4t-6 2l-4 1q40 35 97 35q43 0 64-42q14-25 14-78v-16q0-74-50-98q-12-5-48-6l-32-1l-3-1q-1-3-1-13q0-14 6-14q22 0 45-4q27-3 48-32t22-87v-7q0-44-27-61q-17-11-37-11q-24 0-45 9t-30 18t-9 9h3q2 1 6 1t8 4t9 6t8 8t6 12t2 16q0 17-10 30t-35 14zM1634-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM2801-823q3-2 471-2h466l45 121q12 34 24 67t19 51t7 18h-22l-22-1q-26-68-81-114t-120-67q-58-20-134-26t-241-5h-128q-150 0-150 1q3 3 181 248t180 247q6 10 2 17l-25 30q-27 31-77 91t-99 117l-199 236q0 1 234 1q28 0 81 0t77 1q191 0 299-30t174-131q11-17 26-54h44l-95 281l-466 1q-467 0-470-2q-7-2-7-10q0-6 68-86q75-88 140-165l201-239q0-1-204-281l-204-281l-1-12q0-17 6-22zM4134-277q0-127 73-243t186-185t225-69q99 0 157 56q10 11 16 18t9 11l1 4q4 0 30-29q8-7 16-15t18-18t11-12l17-17h6q16 0 16 8q0 5-36 151q-39 153-39 154q-2 5-6 6t-20 3h-17q-7-7-7-10q0-1 1-8t3-22t1-35q0-78-36-137t-119-59q-29 0-62 8t-79 26t-92 62t-80 102q-35 63-56 146t-21 137q0 125 84 180q53 38 130 38q100 0 178-75t103-163q5-14 7-16t17-3q22 0 22 10q0 6-1 10q-32 118-136 202t-225 85q-124 0-210-82t-85-219zM5044-302q0-18 15-32t34-15q14 0 24 9t10 24q0 17-16 32t-34 16q-12 0-22-8t-11-26zm-126 244q0-6 7-24t18-40t35-40t46-17q31 0 51 18t21 48q0 14-11 44t-31 82t-33 87q-4 18-4 25q0 20 13 20q7 0 15-3t18-10t21-28t20-46q2-9 3-10t14-2q15 0 15 8q0 6-7 24t-19 40t-35 38t-48 18q-25 0-46-17t-22-50q0-13 4-24t33-89q30-79 34-94t6-31q0-18-13-18h-2q-23 0-43 25t-29 66q-1 1-2 2t-1 2t-1 2t-2 1t-4 0t-6 0h-11q-4-5-4-7zM5280-277q0-127 73-243t186-185t225-69q99 0 157 56q10 11 16 18t9 11l1 4q4 0 30-29q8-7 17-15t17-18t11-12l17-17h6q16 0 16 8q0 5-36 151q-39 153-39 154q-2 5-6 6t-19 3h-18q-7-7-7-10q0-1 1-8t3-22t1-35q0-78-35-137t-120-59q-29 0-62 8t-79 26t-91 62t-81 102q-35 63-56 146t-21 137q0 125 84 180q53 38 130 38q100 0 178-75t103-163q5-14 7-16t17-3q22 0 22 10q0 6-1 10q-32 118-136 202t-224 85q-125 0-211-82t-85-219zM6278-299q0-24 17-37t33-13q13 0 22 8t11 21q0 22-15 37t-34 15q-14 0-23-8t-11-23zm-7 172q0-23-20-23q-17 0-32 9t-28 24t-18 29t-14 25l-5 11q-2 1-12 1h-11q-5-5-5-6t3-11q16-38 46-71t68-39q1 0 7 0t9-1q19 1 34 8q20 11 30 24t10 41v13l-38 155q-40 155-42 161q-14 39-55 70t-92 31q-39 0-53-17t-15-35q0-21 15-36t36-16q13 0 22 8t10 24q0 28-25 43q5 1 11 1q27 0 49-22t33-51l9-33q8-34 20-81t25-97t21-87t8-44q0-5-1-8zM6790-382q0-14 15-22h701q17 9 17 22q0 12-16 21l-350 1h-349q-18-5-18-22zm0 214q0-17 18-22h699q16 11 16 22q0 14-17 22h-701q-15-8-15-22zM8070-173q0 27-17 44t-43 18h-8q51 87 134 87q77 0 112-66q21-37 21-141q0-113-29-153q-29-36-64-36h-7q-86 0-130 75q-4 7-7 8t-17 3q-18 0-21-7q-2-4-2-193v-141q0-55 6-55q2-3 4-3q1 0 23 9t61 18t82 9q78 0 150-31q9-5 14-5q9 0 9 20v15q-90 106-226 106q-34 0-61-6l-11-3v190q21-16 33-25t39-17t56-9q90 0 151 71t62 170q0 101-71 173t-171 72q-89 0-143-59t-54-134q0-27 12-42t25-20t26-4q27 0 45 18t17 44z"/></svg><figcaption>$(())()$ splits at the partner of its first $($: $()$ inside and $()$ after, so $C_n = \sum C_i C_{n-1-i}$.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="the-reflection"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="20.0" y1="90.0" x2="200.0" y2="90.0" stroke="#999999" stroke-width="1"/><line x1="20.0" y1="114.0" x2="200.0" y2="114.0" stroke="red" stroke-width="1" stroke-dasharray="4 3"/><polyline points="20.0,90.0 50.0,66.0 80.0,42.0 110.0,66.0 140.0,42.0 170.0,66.0 200.0,90.0" fill="none" stroke="blue" stroke-width="2"/><circle cx="20.0" cy="90.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="50.0" cy="66.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="80.0" cy="42.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="110.0" cy="66.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="140.0" cy="42.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="170.0" cy="66.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="200.0" cy="90.0" r="3.0" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(193.17,118.00) scale(0.012)" fill="red" d="M560-327l0 84l-457 0l0-84zM981-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/></svg><figcaption>$(()())$ as a path of up and down steps that never goes below $0$; the bad paths touch $-1$ (dashed).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="82.0" cy="66.0" r="48.0" fill="white" stroke="#999999" stroke-width="1.2"/><line x1="100.4" y1="21.7" x2="100.4" y2="110.3" stroke="red" stroke-width="2.6"/><circle cx="100.4" cy="21.7" r="10.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(97.75,26.30) scale(0.013)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="126.3" cy="47.6" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(122.33,52.30) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="126.3" cy="84.4" r="10.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(122.28,89.00) scale(0.013)" fill="blue" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="100.4" cy="110.3" r="10.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(96.20,115.00) scale(0.013)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="63.6" cy="110.3" r="10.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(59.75,115.00) scale(0.013)" fill="darkgreen" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="37.7" cy="84.4" r="10.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(33.67,89.00) scale(0.013)" fill="darkgreen" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="37.7" cy="47.6" r="10.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(34.02,52.30) scale(0.013)" fill="darkgreen" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><circle cx="63.6" cy="21.7" r="10.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(59.58,26.30) scale(0.013)" fill="darkgreen" d="M309 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(146.00,60.00) scale(0.012)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM1498-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM2067 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM2915 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3300 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7z"/><path transform="translate(146.00,80.00) scale(0.012)" fill="darkgreen" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM790 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM1290 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM2306 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM3154 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM3539 198l23-76l9 2q27 7 49 4q22-3 39-22q18-19 31-58l16-45l-209-549l97 0l116 324q18 51 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l117-324l96 0l-240 628q-17 43-40 71q-23 28-54 42q-31 13-69 13q-24 0-41-3q-17-4-24-7zM4296 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>Person $1$ takes the hand of person $4$. Two people are left on one side and four on the other, so there are $1 \cdot 2$ ways to go on.</figcaption></figure>
 </aside>
 </article>
       </div>

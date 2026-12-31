@@ -54,5 +54,10 @@ module.exports = (C, { R }) => {
     // K3 is the line graph of both K3 and the claw K(1,3): Whitney's one exception
     const K3 = [[0, 1, 1], [1, 0, 1], [1, 1, 0]].map(r => r.map(Boolean)), G3 = C.rootGraph(K3);
     ok(G3 !== null, 'K3');
+    {
+    // the post's five streets: who meets whom, and the way back
+    const map5 = [[0, 2], [1, 2], [2, 3], [3, 4], [0, 1]], Q = C.lineGraph(5, map5); ok(Q.map((r, i) => r.map((v, j) => v ? j + 1 : 0).filter(Boolean).join('')).join() === '235,135,124,3,12' && C.isLineGraph(Q) && C.rootGraph(Q) !== null, 'five streets');
+    const claw = [[0, 1, 1, 1], [1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]].map(r => r.map(Boolean)); ok(!C.isLineGraph(claw), 'claw');
+    }
     return 'van Rooij and Wilf\'s test and the Krausz clique cover agreed with the list of all line graphs on every one of the ' + graphs.toLocaleString('en-US') + ' labelled graphs with up to 6 vertices (' + yes.toLocaleString('en-US') + ' line graphs); ' + big + ' shuffled line graphs of random graphs with up to 11 vertices were recognised and their root graphs rebuilt';
 };

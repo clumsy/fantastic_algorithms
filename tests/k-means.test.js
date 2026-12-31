@@ -25,5 +25,10 @@ module.exports = (C, { rng }) => {
     ok(seedPP < seedR / 3 && endPP < endR, 'k-means++ ' + [seedPP, seedR, endPP, endR]);
     // fewer distinct points than k
     ok(C.seedPlusPlus([[1, 1], [1, 1], [2, 2]], 3, r).length === 2, 'duplicates');
+    {
+    // the post's four houses: the stations and the cost in three rounds, and the lots for the second station
+    const road = [[1], [2], [9], [10]]; let at = [[1], [2]]; const log = []; for (let i = 0; i < 4; i++) { log.push(at.join(' ') + ' ' + C.cost(road, at)); at = C.lloydStep(road, at).centres; }
+    ok(log.join() === '1 2 113,1 7 14,1.5 9.5 1,1.5 9.5 1' && road.map(h => C.d2(h, [1])).join() === '0,1,64,81', 'four houses ' + log);
+    }
     return 'Lloyd\'s algorithm never raised the cost; on points on a line it never went below the exact optimum from dynamic programming, and the best of 5 k-means++ runs reached it in ' + hit + ' of 100 cases; on 25 random blobs the seeding alone cost ' + seedPP.toFixed(1) + ' times the true clustering with k-means++ against ' + seedR.toFixed(1) + ' times with random starts, and after Lloyd ' + endPP.toFixed(2) + ' against ' + endR.toFixed(2);
 };

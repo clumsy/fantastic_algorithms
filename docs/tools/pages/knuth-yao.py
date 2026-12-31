@@ -2,90 +2,88 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You have a coin and want to choose fairly between three restaurants. Two
-flips have four outcomes, which is one too many. You could start again
-whenever the fourth comes up, but that wastes flips. And what if the coin is
-bent?</p>
-<p>This post describes how to turn random bits into random choices
-exactly and with as few bits as possible: von Neumann's trick for a fair
-bit from a biased coin, Lumbroso's Fast Dice Roller for a uniform integer
-in $[0, n)$, and Knuth and Yao's tree for any distribution with rational
-probabilities. The common shortcut, <code>rand() % n</code>, is biased
-unless $n$ divides the generator's range, and floating-point sampling
-rounds probabilities. These methods have no bias at all, which matters
-for cryptography, for reproducible simulations and for any sampler built
-on a hardware or entropy source where bits are expensive. I like them
-because the best possible use of a coin flip turns out to be reading the
-binary digits of the probabilities.</p>
+<p>You have a coin and want to choose fairly between three restaurants. One toss has two results, and two tosses have four. Neither is three. What do you do?</p>
+<p>A computer has the same problem all the time. Deep inside, it can only make random bits, that is, toss coins. From these it must roll dice, shuffle cards and draw lots. Many programs do it slightly wrong. The error is small, but it is there, and in a casino or in a secret code it matters.</p>
+<p>So here is how to do it exactly right, and with as few tosses as possible.</p>
+<p>John von Neumann solved one part of it in 1951, and Donald Knuth and Andrew Yao found the best possible method in 1976.</p>
+<p>I like it because the best way to toss a coin turns out to be reading a number, digit by digit.</p>
 
-<h3 id="a-fair-bit-from-a-biased-coin">A Fair Bit from a Biased Coin</h3>
-<p>Flip a coin of unknown bias $q$ twice. Heads then tails and tails then
-heads both have probability $q(1 - q)$, so output the first flip when
-they differ and start again when they agree. The result is exactly fair,
-whatever $q$ is, at a cost of $1/(q(1-q))$ flips per bit on average:
-$4$ for a fair coin, $11$ for $q = 0.1$. John von Neumann gave it in
-1951. Peres (1992) showed how to reuse the discarded pairs to approach
-the entropy of the coin.</p>
+<h3 id="three-restaurants">Three Restaurants</h3>
+<p>Toss twice:</p>
+<table class="steps words">
+<thead><tr><th>tosses</th><th>you go to</th></tr></thead>
+<tbody>
+<tr><td>heads, heads</td><td>the Italian</td></tr>
+<tr><td>heads, tails</td><td>the Indian</td></tr>
+<tr><td>tails, heads</td><td>the Greek</td></tr>
+<tr><td>tails, tails</td><td>toss again</td></tr>
+</tbody>
+</table>
+<p>That is perfectly fair, because the first three rows are equally likely. Three times out of four you are done after two tosses. On average it takes $2.67$.</p>
+<p><b>It must be possible that you never finish.</b> After any fixed number of tosses there are $2, 4, 8, 16$ results, and none of these numbers can be divided by $3$. So every method for three either starts again now and then, or it isn't fair.</p>
+<p><b>The usual shortcut isn't fair.</b> Take a random number from $0$ to $7$ and keep the remainder after dividing by $3$. Then $0$ and $1$ come up three times in eight, and $2$ only twice. Programmers write this as <code>rand() % 3</code>. With large random numbers the error is tiny, but it never goes away.</p>
 
-<h3 id="uniform-integers">Uniform Integers</h3>
-<p>To get a uniform integer below $n$, keep a uniform value $c$ in
-$[0, v)$, starting with $v = 1$, $c = 0$. Each bit doubles both:
-$v \leftarrow 2v$, $c \leftarrow 2c + \text{bit}$, and $c$ stays uniform.
-Once $v \ge n$, either $c &lt; n$, which is the answer, or $c - n$ is
-uniform in $[0, v - n)$: keep it and carry on, instead of throwing all
-those bits away as plain rejection sampling does.</p>
-<p>For a number below $5$, three bits give a $c$ below $8$. If it is at
-most $4$, that is the answer. Otherwise $c - 5$ is $0$, $1$ or $2$, each
-equally likely, and it is worth keeping: one more bit turns it into a number
-below $6$, and five of those six are answers.</p>
-<p>This is Lumbroso's
-Fast Dice Roller (2013); it uses fewer than $\log_2 n + 2$ bits on
-average, close to the $\log_2 n$ minimum.</p>
+<h3 id="uniform-integers">Don't Throw Anything Away</h3>
+<p>Now choose one of five. Three tosses give a number from $0$ to $7$. If it is $0$ to $4$, you are done. If it is $5$, $6$ or $7$, you could start again.</p>
+<p>But wait. If it is $5$, $6$ or $7$, all three are equally likely. So you still hold a fair choice between three things. Keep it! One more toss turns three into six. Five of the six are an answer, and with the last one you start again.</p>
+<table class="steps">
+<thead><tr><th>way</th><th>tosses on average</th></tr></thead>
+<tbody>
+<tr><td>always start again</td><td>4.8</td></tr>
+<tr><td>keep what is left</td><td class="result">3.6</td></tr>
+</tbody>
+</table>
+<p>Jérémie Lumbroso described it in 2013. It works for every number, and the program has only six lines.</p>
 
-<h3 id="the-knuth-yao-tree">The Knuth-Yao Tree</h3>
-<p>For a distribution $p_1, \dots, p_m$, Knuth and Yao (1976) build the
-<em>discrete distribution generating</em> (DDG) tree: start at the root,
-and each random bit moves one level down. At level $d$, outcome $i$ gets
-a leaf exactly when the $d$-th binary digit of $p_i$ is $1$, and every
-other node at that level branches on. A leaf at level $d$ is reached with
-probability $2^{-d}$, so outcome $i$ is reached with probability
-$\sum_d (\text{digit}_d\, p_i)\, 2^{-d} = p_i$:</p>
-<img src="img/ddg.svg" alt="the Knuth-Yao tree for a 3/8, b 2/8, c 2/8, d 1/8: no leaves at level 1, leaves a, b, c at level 2 and a, d at level 3; on average 2.25 bits against an entropy of 1.906" style="display: block; width: 90%; margin: 2em auto;"/>
-<p>They proved that this tree uses the fewest bits on average of any
-method, and that the average lies between the entropy $H$ of the
-distribution and $H + 2$. The tree need not be stored: the walk only
-needs its position among the branching nodes of the current level, and
-the next binary digit of each $p_i = w_i / S$ comes from one step of long
-division. So integer weights give exact samples for any rational
-distribution, at $O(m)$ work per level. A single Bernoulli($p$) bit is
-the two-outcome case: compare random bits with the binary digits of $p$
-until they differ, $2$ bits on average.</p>
-<p>The demo's code was checked exactly by feeding it every string of
-$16$ bits. For the dice roller with $n$ up to $40$, Knuth-Yao on $120$
-random integer weightings and Bernoulli for several $p$, every outcome's
-probability matched to within the mass of the strings that needed more
-than $16$ bits.</p>
+<h3 id="a-fair-bit-from-a-biased-coin">And if the Coin Is Bent?</h3>
+<p>Your coin shows heads nine times out of ten. Can it still be fair? Yes. Toss twice and look at the order.</p>
+<p>Heads then tails has a chance of $0.9 \cdot 0.1$. Tails then heads has $0.1 \cdot 0.9$. <b>That is the same.</b> So for "heads, tails" say heads, for "tails, heads" say tails, and otherwise toss again.</p>
+<p>You don't even have to know how bent the coin is. But the more it is bent, the longer it takes. Here you need $11$ tosses on average for one fair result.</p>
+<p>That was von Neumann's idea. It needs tosses that don't depend on each other. A coin that remembers the last toss would spoil it.</p>
+
+<h3 id="the-knuth-yao-tree">Unequal Chances</h3>
+<p>Now four prizes, and they aren't equally likely. $a$ has $3$ chances in $8$, $b$ and $c$ have $2$ each, and $d$ has $1$. You could toss three times and look it up in a table. But often you know earlier.</p>
+<p>Put the prizes on a tree, as high up as possible. Each toss goes down to the left or to the right:</p>
+<img src="img/ddg.svg" alt="a tree with two branches at each point; a, b and c hang on the second level, and a second a and d on the third; next to it the chances: a 3 in 8, b 2 in 8, c 2 in 8, d 1 in 8"/>
+<p>A place on the second level is reached one time in four, or two in eight. That is just right for $b$ and for $c$. A place on the third level is reached one time in eight, and that fits $d$. And $a$ has three in eight, so it gets one place on each of the two levels, $2 + 1$.</p>
+<p>Three times out of four you are done after two tosses. The average is $2.25$, and not $3$.</p>
+<p><b>How do you find the places?</b> Write the chance in binary. $\frac38$ is $0.011$. There is a $1$ in the second place and a $1$ in the third, and these are exactly the two levels. So the digits of the chance tell you where to hang it.</p>
+<p><b>Nobody can do better.</b> Knuth and Yao proved that this tree needs the fewest tosses of all. It is never more than two tosses above the <a href="../entropy/index.html">entropy</a>, which is the least that anyone can hope for. Here that is $1.9$.</p>
+<p><b>You don't need to draw the tree.</b> You only need to know how many open places there are on each level. So it also works for chances such as one in three, whose digits never end.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Most of the time a library does it for you:</p>
+<ul>
+<li><b>A number from $1$ to $n$.</b> Take the function of your library for it, such as <code>randrange</code> in Python. Good ones do what you saw above. Don't write <code>% n</code>.</li>
+<li><b>Unequal chances, and very many draws.</b> Take the <a href="../alias-method/index.html">alias method</a>. It uses more random bits, but each draw is one look into a table.</li>
+<li><b>Each random bit is expensive, or it must be exact.</b> Then take this one. New secret codes that quantum computers can't break draw their small errors in this way.</li>
+</ul>
+<p><b>Mind the time.</b> How long the search takes depends on what comes out. In a secret code somebody could measure that. There you must always go down to the same level.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fast_dice_roller(n) {
-  v <- 1; c <- 0
-  loop {
-    v <- 2 * v; c <- 2 * c + bit()
+<pre><code>fair(n) {                   # 0 to n - 1
+  v <- 1                    # c is fair among v values
+  c <- 0
+  repeat {
+    v <- 2 * v
+    c <- 2 * c + toss()     # toss gives 0 or 1
     if v >= n {
-      if c < n: return c
-      v <- v - n; c <- c - n
+      if c &lt; n: return c
+      v <- v - n            # keep what is left
+      c <- c - n
     }
   }
 }
 
-knuth_yao(w) {            # S = sum of w
-  r <- w; d <- 0
-  loop {
-    d <- 2 * d + bit()
-    for i = 1 .. m {
-      r[i] <- 2 * r[i]       # next digit of w[i]/S
-      if r[i] >= S {
-        r[i] <- r[i] - S
+unequal(w) {                # weights like 3, 2, 2, 1
+  S <- sum of w
+  d <- 0
+  repeat {
+    d <- 2 * d + toss()
+    for each prize i {
+      w[i] <- 2 * w[i]      # the next binary digit
+      if w[i] >= S {
+        w[i] <- w[i] - S
         if d = 0: return i
         d <- d - 1
       }
@@ -95,16 +93,13 @@ knuth_yao(w) {            # S = sum of w
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter integer weights and draw samples with Knuth-Yao,
-compare the counts with the weights, and see how many random bits each
-sample cost against the entropy. The second part makes fair bits from a
-biased coin with von Neumann's trick.</p>
+<p>Enter the weights of your prizes and draw a hundred thousand times. The blue bars are what came, and the red lines are what should come. You also see how many tosses it took. Below that, make fair tosses from a bent coin.</p>
 '''
 demo_js = ESC + r'''
 
 function kyRun() {
     const out = document.getElementById('kyout'), w = document.getElementById('kyw').value.split(/[\s,]+/).filter(Boolean).map(Number), T = Math.floor(+document.getElementById('kyt').value);
-    if (!w.length || w.some(x => !Number.isInteger(x) || x < 0) || w.every(x => x === 0) || w.length > 20) { out.textContent = 'Give up to 20 whole-number weights, not all zero.'; return; }
+    if (!w.length || w.some(x => !Number.isInteger(x) || x < 0) || w.every(x => x === 0) || w.length > 20) { out.textContent = 'Write up to 20 whole numbers, not all of them zero.'; return; }
     if (!(T >= 1 && T <= 1000000)) { out.textContent = 'Between 1 and 1,000,000 samples.'; return; }
     let used = 0; const bit = () => { used++; return Math.random() < 0.5 ? 1 : 0; };
     const count = new Array(w.length).fill(0), S = w.reduce((a, b) => a + b, 0);
@@ -119,24 +114,24 @@ function kyRun() {
             '<text x="' + (X + bw / 2 - 3) + '" y="156" text-anchor="middle" font-size="11" fill="gray">' + i + '</text>';
     });
     svg += '</svg>';
-    out.innerHTML = svg + '<p>' + T.toLocaleString('en-US') + ' samples (blue) against the expected counts (red). ' + (used / T).toFixed(3) + ' random bits per sample; entropy ' + H.toFixed(3) + ' bits, so the bound is ' + (H + 2).toFixed(3) + '.</p>';
+    out.innerHTML = svg + '<p>' + T.toLocaleString('en-US') + ' draws. Blue is what came, red is what should come. It took ' + (used / T).toFixed(3) + ' random bits per draw. No method can do it with fewer than ' + H.toFixed(3) + '.</p>';
 }
 function vnRun() {
     const out = document.getElementById('vnout'), q = +document.getElementById('vnq').value;
-    if (!(q > 0 && q < 1)) { out.textContent = 'The bias must be strictly between 0 and 1.'; return; }
+    if (!(q > 0 && q < 1)) { out.textContent = 'The chance must be between 0 and 1.'; return; }
     let flips = 0, ones = 0; const T = 100000, coin = () => { flips++; return Math.random() < q ? 1 : 0; };
     for (let k = 0; k < T; k++) ones += vonNeumann(coin);
-    out.textContent = 'Coin with P(1) = ' + q + ': ' + T.toLocaleString('en-US') + ' output bits, ' + (ones / T * 100).toFixed(2) + '% ones, ' + (flips / T).toFixed(2) + ' flips per bit (1/(q(1 − q)) = ' + (1 / (q * (1 - q))).toFixed(2) + ').';
+    out.textContent = T.toLocaleString('en-US') + ' fair results, ' + (ones / T * 100).toFixed(2) + '% ones, ' + (flips / T).toFixed(2) + ' flips for each (expected ' + (1 / (q * (1 - q))).toFixed(2) + ').';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <label>weights <input id="kyw" size="24" value="3, 2, 2, 1, 7"/></label>
-  <label>samples <input id="kyt" size="8" value="100000"/></label>
-  <button onClick="kyRun()">Sample</button>
+  <label>weights <input id="kyw" size="24" value="3, 2, 2, 1"/></label>
+  <label>draws <input id="kyt" size="8" value="100000"/></label>
+  <button onClick="kyRun()">Draw</button>
   <div id="kyout"></div>
-  <label>biased coin, P(1) = <input id="vnq" size="5" value="0.1"/></label>
-  <button onClick="vnRun()">Make fair bits</button>
+  <label>bent coin, chance of heads <input id="vnq" size="5" value="0.1"/></label>
+  <button onClick="vnRun()">Make it fair</button>
   <p id="vnout"></p>
 </div>'''
 further = [

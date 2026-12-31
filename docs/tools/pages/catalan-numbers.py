@@ -2,91 +2,81 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Eight people sit at a round table. All of them shake hands at the same
-time, in pairs, and no arms may cross. In how many ways can they do it? In
-$14$. In how many ways can you nest four pairs of brackets? Also $14$. And
-cut a hexagon into triangles? $14$ again. These must be the same question in
-different clothes.</p>
-<p>This post describes the Catalan numbers
-$$C_n = \frac{1}{n+1}\binom{2n}{n}: \quad 1, 1, 2, 5, 14, 42, 132, 429, \ldots$$
-They count a long list of different-looking things.</p>
-<p>Examples are balanced strings of $n$ pairs of
-parentheses, binary trees with $n$ nodes, ways to cut an $(n+2)$-sided polygon into
-triangles, and paths on a grid that never cross the diagonal. Others are ways to pair up $2n$ points on a circle with
-chords that do not cross, and permutations that one pass through a stack can sort. Stanley's
-book lists over $200$ such families. Each family maps one-to-one onto the others, and the count
-shows up whenever something splits at its first "return" into an inside and an outside part. In
-programming it counts parse trees and the binary search trees on $n$ keys of <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>. It also gives the size of
-a search space before you decide to enumerate it.</p>
-<p>I like it because the reflection argument
-that proves the formula fits in one picture.</p>
+<p>Eight people sit at a round table. All of them shake hands at the same time, in pairs, and no arms may cross. In how many ways can they do it? In $14$.</p>
+<p>In how many ways can you nest four pairs of brackets? Also $14$. In how many ways can you cut a hexagon into triangles? $14$ again. That can't be chance. These must be the same question in different clothes.</p>
+<p>They are, and there are more than $200$ of them. The answers are $1, 2, 5, 14, 42, 132, 429$ and so on. They are called Catalan numbers, after Eugène Catalan. A mathematician in Mongolia, Minggatu, had found them a hundred years before him.</p>
+<p>I like it because a trick with a mirror turns a hard question into a subtraction.</p>
 
-<h3 id="one-object-three-ways">One Object, Three Ways</h3>
-<p>A balanced string of parentheses is either empty or $(\,A\,)\,B$ with $A$ and $B$ balanced:
-$A$ is what lies inside the first pair, $B$ what follows it. Reading $A$ as a left subtree and
-$B$ as a right subtree turns every string into a binary tree. The tree in turn picks
-a triangulation: the root is the triangle on one fixed side of the polygon, and the subtrees
-triangulate what is left on either side. The same split gives the recurrence
-$$C_{n+1} = \sum_{i=0}^{n} C_i\, C_{n-i}.$$</p>
-<img src="img/three.svg" alt="the string (()())() for n = 4 drawn as a mountain path that never goes below the axis; its binary tree, a root with a left child that has a right child, and a right child; and the hexagon with diagonals 0-3, 1-3 and 3-5. Below the path, a bad path that dips to -1 is reflected from that point on and ends at -2" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="six-people">Six People</h3>
+<p>Begin with two people. There is one way. With four there are two, because one pair can't sit across the other. With six people there are five:</p>
+<img src="img/hands.svg" alt="five round tables with six people each, and on each table three lines that join them in pairs without crossing"/>
+<p><b>How do you find them without forgetting one?</b> Look at person $1$. She may shake hands with $2$, $4$ or $6$. She can't take $3$, because then $2$ sits alone on one side of her arm.</p>
+<table class="steps">
+<thead><tr><th>person 1 with</th><th>on one side</th><th>on the other</th><th>ways</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>nobody</td><td>4 people, 2 ways</td><td>1 &middot; 2 = 2</td></tr>
+<tr><td>4</td><td>2 people, 1 way</td><td>2 people, 1 way</td><td>1 &middot; 1 = 1</td></tr>
+<tr><td>6</td><td>4 people, 2 ways</td><td>nobody</td><td>2 &middot; 1 = 2</td></tr>
+<tr><td></td><td></td><td></td><td class="result">5</td></tr>
+</tbody>
+</table>
+<p>Her arm cuts the table in two. Each part is a smaller table of the same kind, and you know those already.</p>
+<p><b>For eight people do the same.</b> The numbers so far are $1, 1, 2, 5$. Pair them from both ends and add: $1 \cdot 5 + 1 \cdot 2 + 2 \cdot 1 + 5 \cdot 1 = 14$. The next one is $1 \cdot 14 + 1 \cdot 5 + 2 \cdot 2 + 5 \cdot 1 + 14 \cdot 1 = 42$.</p>
 
-<h3 id="the-reflection">The Reflection</h3>
-<p>Write "(" as a step up and ")" as a step down. A balanced string is a path from height $0$
-back to $0$ in $2n$ steps that never goes below $0$.</p>
-<p>There are $\binom{2n}{n}$ paths from
-$0$ to $0$ in all. A bad one touches $-1$ somewhere. Flip every step after the first such touch, and
-it becomes a path that ends at $-2$, with $n - 1$ ups and $n + 1$ downs. The flip is reversible,
-because every path to $-2$ must touch $-1$ and can be flipped back from there. So the bad paths number
-$\binom{2n}{n+1}$. Since $\binom{2n}{n+1} = \binom{2n}{n} \cdot \frac{n}{n + 1}$, the good paths number
-$$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \binom{2n}{n}\left(1 - \frac{n}{n+1}\right) = \frac{1}{n+1}\binom{2n}{n}.$$
-For $n = 4$ that is $70 - 56 = 14$.
-The same flip counts prefixes that stay ahead, the ballot numbers: strings with $a$ ups and
-$b \le a$ downs in which ups never fall behind number $\binom{a+b}{b} - \binom{a+b}{b-1}$.</p>
+<h3 id="one-object-three-ways">The Same Thing in Other Clothes</h3>
+<p>Go round the table. When you meet a pair for the first time, write "(". When you meet it for the second time, write ")". So each way to shake hands gives you brackets that fit together, and you can go back from the brackets to the hands.</p>
+<img src="img/three.svg" alt="the brackets (()())() shown as eight people at a round table with four arms that don't cross, as a tree with four nodes, and as a hexagon cut into four triangles"/>
+<p><b>Trees.</b> The first bracket has a partner. What is between them goes to the left, and what comes after goes to the right. Do the same with each part, and you get a tree.</p>
+<p><b>Polygons.</b> Take the triangle on one fixed side. What is left over on its two sides are smaller polygons.</p>
+<p><b>Everything here splits in the same way</b>, into two smaller things of the same kind. That is why the numbers must be the same. If you meet a new question that splits like this, you know the answer already.</p>
 
-<h3 id="computing">Computing, Ranking and Sampling</h3>
-<ul>
-<li><em>Exact values</em>: $C_{k+1} = C_k \cdot \frac{2(2k+1)}{k+2}$, which always divides
-exactly. $C_{1000}$ has $598$ digits. They grow like $4^n / (n^{3/2}\sqrt\pi)$.</li>
-<li><em>Modulo a prime</em> $p &gt; 2n$: factorials and one Fermat inverse, as in <a href="../modular-inverse/index.html">Modular Inverses and Montgomery’s Trick</a>, for $n!^2 (n+1)$. For a small $p$, use
-Lucas' theorem on $\binom{2n}{n}$ and $\binom{2n}{n+1}$.</li>
-<li><em>Ranking</em>: list the strings in lexicographic order, "(" before ")". Each ")" at a
-position skips all the strings that would have put "(" there, and a ballot number counts them.
-So string number $r$ is built left to right in $O(n)$ big-number steps, the same idea as
-<a href="../permutation-rank/index.html">Ranking Permutations</a>.</li>
-<li><em>Uniform sampling</em>: shuffle $n + 1$ ups and $n$ downs. Of the $2n + 1$ rotations
-of the sequence, exactly one keeps every prefix sum positive: the one starting just after the
-last lowest point. Rotate to it and drop the first up. This is the cycle lemma of Dvoretzky and
-Motzkin, and it gives a uniformly random balanced string, binary tree or triangulation in $O(n)$
-time. Over $140{,}000$ draws with $n = 4$, the $14$ strings came up with a chi-square of
-$18.1$ on $13$ degrees of freedom, as expected for a uniform distribution.</li>
-</ul>
-<p>The demo's code was checked against each formula up to $n = 60$, and modulo
-$998{,}244{,}353$ up to $n = 5000$. Brute force confirmed the strings, their ranks, trees, triangulations,
-ballot numbers and stack-sortable permutations up to $n = 9$.</p>
+<h3 id="the-reflection">The Mirror</h3>
+<p>There is a shorter way than adding up all the numbers before. Take three pairs of brackets. Read "(" as a step up and ")" as a step down. You start at $0$ and end at $0$, and you must never go below.</p>
+<p><b>First forget the rule.</b> Three steps up and three down can be ordered in $20$ ways. How many of them break the rule?</p>
+<img src="img/mirror.svg" alt="the walk ())(() goes below zero after three steps; from there on it is reflected, and the reflected walk ends at minus two"/>
+<p>Take one that does. Look at the moment when it first comes to $-1$. From there on, turn every step round, as in a mirror. The walk now ends at $-2$, so it has two steps up and four down.</p>
+<p><b>This works in both directions.</b> Every walk to $-2$ must come past $-1$. So you can turn it back, and you get exactly one bad walk. There are $15$ ways to order two steps up and four down. So $15$ walks are bad, and $20 - 15 = 5$ are good.</p>
+<p>For four pairs it is $70 - 56 = 14$. With a little algebra this becomes
+$$C_n = \binom{2n}{n} - \binom{2n}{n+1} = \frac{1}{n+1} \binom{2n}{n}.$$
+Here $\binom{2n}{n}$ is the number of ways to choose $n$ things from $2n$.</p>
+
+<h3 id="computing">How Fast They Grow</h3>
+<p>Each number is nearly four times the one before. For $10$ pairs there are $16{,}796$ ways, and for $20$ pairs more than six billion.</p>
+<p><b>That is worth knowing before you write a program.</b> A search tree for ten keys can have $16{,}796$ shapes. You can try all of them and take the best. For twenty keys you can't, and you need something like <a href="../optimal-bst/index.html">Optimal Binary Search Trees</a>.</p>
+<p><b>To compute the next one</b>, multiply by $2(2k + 1)$ and divide by $k + 2$. From $C_3 = 5$ you get $5 \cdot 14 / 5 = 14$. It always comes out even.</p>
+<p><b>Do you need a random one?</b> For tests you may want a random tree, and all shapes should be equally likely. Shuffle $n + 1$ steps up and $n$ steps down and put them in a circle. There is exactly one place to start from which you never come back to $0$. Start there, drop the first step, and you have your brackets.</p>
+<p><b>Do you need number $1{,}000$ of the list?</b> You can build it directly. For each place, count how many begin with "(", and skip them if your number is larger. This is the same idea as in <a href="../permutation-rank/index.html">Ranking Permutations</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
 <pre><code>catalan(n) {
   c <- 1
-  for k in 0..n-1: c <- c * 2(2 * k + 1) / (k + 2)      # exact at every step
+  for k in 0..n-1:
+    c <- c * 2 * (2 * k + 1) / (k + 2)
   return c
 }
-unrank(n, r) {                                        # the r-th balanced string, 0-based
+
+number(n, r) {              # brackets number r
   w <- ""
-  while |w| < 2 * n
-    k <- completions if the next character is "("    # a ballot number, 0 if all n are open
-    if r < k: w <- w + "("
-    else: r <- r - k; w <- w + ")"
+  while w is shorter than 2 * n {
+    k <- how many go on with "(" here
+    if r &lt; k: w <- w + "("
+    else {
+      r <- r - k
+      w <- w + ")"
+    }
+  }
   return w
 }
-random_dyck(n) {
-  s <- shuffle of n + 1 ups and n downs
-  start just after the last minimum of the prefix sums; rotate; drop the first up
+
+random_brackets(n) {
+  s <- n + 1 ups and n downs, shuffled
+  start just after the last lowest point
+  go round once, and drop the first up
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can pick $n$ and a rank, or draw a uniformly random string, and see it as a path,
-a binary tree and a triangulation.</p>
+<p>Choose how many pairs you want, and which number in the list. You see the brackets as a walk that never goes below zero, as a tree, and as a polygon cut into triangles. With "random" all of them are equally likely.</p>
 '''
 demo_js = ESC + r'''
 
@@ -113,8 +103,8 @@ function caShow(w) {
 function caN_() { const n = Math.floor(Number(document.getElementById('can').value)); return n >= 0 && n <= 200 ? n : null; }
 function caRank() {
     const n = caN_(), out = document.getElementById('caout'); if (n === null) { out.textContent = 'n from 0 to 200.'; return; }
-    let r; try { r = BigInt(document.getElementById('carank').value.trim() || '0'); } catch (e2) { out.textContent = 'The rank must be a whole number.'; return; }
-    const c = catalan(n); if (r < 0n || r >= c) { out.textContent = 'Ranks for n = ' + n + ' run from 0 to ' + (c - 1n).toLocaleString('en-US') + '.'; return; }
+    let r; try { r = BigInt(document.getElementById('carank').value.trim() || '0'); } catch (e2) { out.textContent = 'The number must be a whole number.'; return; }
+    const c = catalan(n); if (r < 0n || r >= c) { out.textContent = 'For ' + n + ' pairs the numbers go from 0 to ' + (c - 1n).toLocaleString('en-US') + '.'; return; }
     caShow(dyckUnrank(n, r));
 }
 function caRandom() { const n = caN_(); if (n === null) { document.getElementById('caout').textContent = 'n from 0 to 200.'; return; } caShow(randomDyck(n)); document.getElementById('carank').value = dyckRank(caW).toString(); }
@@ -122,7 +112,7 @@ function caNext(d) { const n = caN_(); if (n === null || !caW || caW.length !== 
 '''
 demo_html = r'''
 <div id="demo">
-  n <input id="can" value="5" size="4"/> rank <input id="carank" value="17" size="22"/>
+  pairs <input id="can" value="4" size="4"/> number <input id="carank" value="6" size="22"/>
   <button onClick="caRank()">Show</button>
   <button onClick="caNext(-1)">&larr;</button>
   <button onClick="caNext(1)">&rarr;</button>

@@ -1,6 +1,11 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's eleven words: a search for cat within 1 compares four of them, and all four are answers
+    const eleven = new C.BKTree(C.levenshtein); 'bat cat bath boat books mat bats brother cart bo boot'.split(' ').forEach(w => eleven.insert(w));
+    let compared = []; const old = eleven.dist; eleven.dist = (a, b) => { compared.push(a === 'cat' && b !== 'cat' ? b : a === 'cat' ? 'cat' : a); return old(a, b); };
+    const near = eleven.within('cat', 1); eleven.dist = old;
+    ok(compared.length === 4 && JSON.stringify(near).match(/bat|cat|mat|cart/g).sort().join() === 'bat,cart,cat,mat', 'cat: ' + compared + ' ' + JSON.stringify(near));
     // edit distance against the full table on random strings
     const full = (a, b) => { const D = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0)); for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return D[a.length][b.length]; };
     const word = (n, al = 'abcdefgh') => Array.from({ length: n }, () => al[R(al.length)]).join('');

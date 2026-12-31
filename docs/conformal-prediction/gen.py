@@ -2,7 +2,7 @@
 half-width q around the fit. scores: the 19 calibration scores sorted, the 18th (red) is q, k = ceil(20 * 0.9)."""
 import math, sys
 sys.path.insert(0, "../tools")
-from svg import SVG, Tex
+from svg import SVG
 
 s = [20260]
 def rnd():
@@ -42,12 +42,12 @@ S.parts.append('<polygon points="%s" fill="#dde6ff" stroke="none"/>' % " ".join(
 S.path("M" + " L".join(f"{X(x):.1f},{Y(ev(coef, x)):.1f}" for x in xs), color="black", arrow=False, sw=2)
 for x, y in train: S.circle(X(x), Y(y), 3.2, stroke="gray", fill="gray")
 for x, y in calib: S.circle(X(x), Y(y), 3.6, stroke="blue", fill="white", sw=1.6)
-S.text(195, 280, "training (grey), calibration (blue), band ±q", size=14)
+S.text(195, 282, "grey: learning, blue: measuring", size=16)
 bw, x0, base, top = 13, 395, 240, max(scores)
 for i, v in enumerate(scores):
     h = 200 * v / top; col = "red" if i == k - 1 else "gray"
     S.rect(x0 + i * bw, base - h, bw - 3, h, stroke=col, fill="#ffe5e5" if i == k - 1 else "#eeeeee")
 S.line(x0 - 4, base - 200 * q / top, x0 + 19 * bw + 2, base - 200 * q / top, color="red", dash=True, arrow=False)
-S.text(x0 + 9.5 * bw, 262, Tex(r"19 scores $|y - \hat y|$, sorted"), size=14)
-S.text(x0 + 9.5 * bw, 280, f"the 18th: q = {q:.2f}", size=14, color="red")
+S.text(x0 + 9.5 * bw, 262, "19 errors in order", size=16)
+S.text(x0 + 9.5 * bw, 280, f"the 18th: {q:.2f}", size=16, color="red")
 S.save("img/band.svg")

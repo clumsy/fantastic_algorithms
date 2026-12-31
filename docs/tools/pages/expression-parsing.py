@@ -2,93 +2,109 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Type <code>3 + 4 * 2</code> into a very cheap calculator, and it may say $14$. It has simply
-calculated from left to right. The right answer is $11$, because the times comes first. So the
-plus has to wait until it is clear what follows. Where does it wait? On a stack.</p>
-<p>This post describes two ways to parse arithmetic such as <code>3 + 4 * 2 / (1 - 5) ^ 2 ^ 3</code> into the tree
-that says what is computed first: Edsger Dijkstra's shunting-yard algorithm, from his 1961 report on the ALGOL 60 compiler
-for the X1 computer, and Vaughan Pratt's top-down operator precedence, from 1973. Both read the tokens once, from left to
-right, in linear time, and both are driven by a small table of operators, so a new operator is one more row rather
-than new code.</p>
-<p>Calculators, spreadsheet formulas and template languages use them, and the hand-written parsers of
-production compilers handle binary operators with the same kind of precedence loop.</p>
-<p>I like them because the rules every pupil learns,
-multiplication before addition and powers from the right, turn into a stack and a loop of a few lines.</p>
+<p>Type <code>3 + 4 * 2</code> into a very cheap calculator, and it may say $14$. It has simply gone from left to right. The right answer is $11$, because times comes before plus.</p>
+<p>You see that at a glance. A program sees one sign after another. When it reads the plus, it doesn't know yet that a times will follow. So the plus has to wait. But where, and for how long?</p>
+<p>It waits on a pile. That is the whole secret, and with it you can write a calculator, the formulas of a spreadsheet or your own small language in an afternoon.</p>
+<p>Edsger Dijkstra found the method around 1960 for one of the first programs that translated a language for computers. He called it the shunting yard, because the signs wait like railway wagons on a side track.</p>
+<p>I like it because it does what you learned at school, and the computer never has to look ahead.</p>
 
-<h3 id="precedence-and-associativity">Precedence and Associativity</h3>
-<p>Two rules decide where the parentheses go when none are written. <em>Precedence</em> says which operator binds
-more tightly: <code>*</code> and <code>/</code> before <code>+</code> and <code>-</code>, and <code>^</code> before both. <em>Associativity</em> settles ties
-between equal operators: <code>2 - 3 - 4</code> means $(2 - 3) - 4 = -5$, left to right, but <code>2 ^ 3 ^ 2</code> means
-$2^{(3^2)} = 512$, right to left. A minus sign with nothing on its left is negation, which binds more tightly than
-<code>*</code> but less than <code>^</code>, so <code>-2 ^ 2</code> is $-(2^2) = -4$. With these rules the example is this tree, evaluated from the
-leaves up to $3 + 8 / (-4)^8 = 3 + 8/65536 = 3.0001220703125$:</p>
-<img src="img/tree.svg" alt="the tree of 3 + 4 * 2 / (1 - 5) ^ 2 ^ 3: plus at the root with 3 on the left and a division on the right; the division has 4 times 2 on its left and a power on its right, whose base is 1 minus 5 and whose exponent is the power 2 ^ 3" style="display: block; width: 36%; margin: 2em auto;"/>
+<h3 id="the-shunting-yard">Three Plus Four Times Two</h3>
+<p>There are two places. Numbers go straight to the output. Signs go to the pile and wait there. Before a new sign goes onto the pile, look at the one on top. If that one is as strong or stronger, it goes to the output first:</p>
+<table class="steps">
+<thead><tr><th>read</th><th>output</th><th>waiting</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>3</td><td></td></tr>
+<tr><td>+</td><td>3</td><td>+</td></tr>
+<tr><td>4</td><td>3 4</td><td>+</td></tr>
+<tr><td>*</td><td>3 4</td><td>+ *</td></tr>
+<tr><td>2</td><td>3 4 2</td><td>+ *</td></tr>
+<tr><td>end</td><td class="result">3 4 2 * +</td><td></td></tr>
+</tbody>
+</table>
+<p>When the times comes, the plus is on top. It is weaker, so it stays. At the end, everything that still waits goes out, from the top.</p>
+<p><b>Now the order is right.</b> The output says what to do, step by step, without any brackets. Go through it and keep a pile of numbers. Each sign takes the top two and puts back the result:</p>
+<table class="steps">
+<thead><tr><th>read</th><th>pile of numbers</th></tr></thead>
+<tbody>
+<tr><td>3, 4, 2</td><td>3 4 2</td></tr>
+<tr><td>*</td><td>3 8</td></tr>
+<tr><td>+</td><td class="result">11</td></tr>
+</tbody>
+</table>
+<p>Some old pocket calculators wanted you to type it like this. Their fans still swear by it.</p>
 
-<h3 id="the-shunting-yard">The Shunting-Yard</h3>
-<p>Dijkstra's algorithm moves tokens from the input to an output list in postfix order, where every operator
-follows its two operands, using a stack of operators that are waiting, like wagons shunted aside in a railway
-yard. A number goes straight to the output. An operator first sends to the output every waiting operator that
-binds more tightly, or as tightly and is left-associative, and then waits itself. An opening parenthesis waits
-like an operator that nothing passes; a closing one sends out everything back to it. At the end the stack empties
-into the output.</p>
-<p>For <code>3 + 4 * 2</code>, the output starts with $3$, and the plus waits. $4$ goes out. The times binds more
-tightly than the plus, so it sends nothing out and waits on top of it. $2$ goes out, and then the stack empties from
-the top: <code>3 4 2 * +</code>. For the longer example the output is <code>3 4 2 * 1 5 - 2 3 ^ ^ / +</code>: when the second <code>^</code>
-arrives the first one stays, because <code>^</code> is right-associative, so the second ends up applied first.</p>
-<p>Evaluating postfix needs one more stack: push numbers, and let each operator replace the top two with its
-result. The same pass checks the input, since an operator with too few operands, or a parenthesis without a
-partner, shows up at once.</p>
+<h3 id="precedence-and-associativity">Who Goes First?</h3>
+<p>Two rules decide.</p>
+<p><b>Stronger signs go first.</b> Powers are the strongest, then times and divided by, then plus and minus.</p>
+<p><b>Equal signs go from left to right.</b> <code>8 - 3 - 2</code> is $3$, because $8 - 3$ comes first. If you began on the right, you would get $7$. So when the second minus comes, the first one is sent out.</p>
+<p><b>Powers are the exception.</b> <code>2 ^ 3 ^ 2</code> means $2^{(3^2)} = 2^9 = 512$. They go from right to left. So when the second <code>^</code> comes, the first one stays and waits for it.</p>
+<p><b>Brackets are easy.</b> An opening one goes onto the pile, and nothing passes it. A closing one sends out everything down to it. For <code>(3 + 4) * 2</code> you get <code>3 4 + 2 *</code>, and that is $14$.</p>
 
-<h3 id="pratt-parsing">Pratt Parsing</h3>
-<p>Pratt's method builds the tree by recursion. Each binary operator has a <em>left binding power</em>, how strongly
-it pulls the operand on its left, and a <em>right binding power</em> for the operand on its right; here $1, 2$ for
-<code>+</code> and <code>-</code>, $3, 4$ for <code>*</code> and <code>/</code>, and $8, 7$ for <code>^</code>. A call <code>parse(min)</code> reads one operand,
-a number, a parenthesised expression or a negation, and then keeps extending it: while the next operator's left
-power is at least <code>min</code>, it takes the operator and parses the right operand with
-<code>parse(right power)</code>.</p>
-<p>Making the right power one more than the left gives left associativity, since
-the next equal operator then fails the test and is taken by the caller; making it one less, as for <code>^</code>,
-lets the recursion take it, and the operator associates to the right. Negation parses its operand with power
-$5$, between <code>*</code> and <code>^</code>. The demo's code built $4{,}000$ random trees, printed each with only the
-parentheses the rules require and a few spare ones, and both parsers rebuilt exactly the same tree every time;
-seven kinds of malformed input, such as <code>(1 + 2</code> or <code>1 2</code>, were rejected by both.</p>
+<h3 id="the-tree">The Same as a Tree</h3>
+<p>Here is a longer one, <code>3 + 4 * 2 / (1 - 5) ^ 2 ^ 3</code>. Drawn as a tree, it shows who needs whose result:</p>
+<img src="img/tree.svg" alt="the tree of 3 + 4 * 2 / (1 - 5) ^ 2 ^ 3: plus at the top with 3 on the left and a division on the right; the division has 4 times 2 on its left and a power on its right, whose base is 1 minus 5 and whose exponent is 2 ^ 3"/>
+<p>You calculate from the bottom up. What is at the top comes last. If you want to do more than calculate, such as simplify a formula or translate it, then build this tree. A sign takes the top two trees from the pile and becomes their parent.</p>
+
+<h3 id="pratt-parsing">Another Way: Who Pulls Harder?</h3>
+<p>In <code>3 + 4 * 2</code> the $4$ stands between two signs. Both want it. The times pulls harder, so it gets the $4$.</p>
+<p>Vaughan Pratt turned that into a method in 1973. Give every sign two numbers, for how hard it pulls to the left and to the right:</p>
+<table class="steps">
+<thead><tr><th>sign</th><th>left</th><th>right</th></tr></thead>
+<tbody>
+<tr><td>+ and -</td><td>1</td><td>2</td></tr>
+<tr><td>* and /</td><td>3</td><td>4</td></tr>
+<tr><td>^</td><td>8</td><td>7</td></tr>
+</tbody>
+</table>
+<p>In <code>8 - 3 - 2</code> the first minus pulls at the $3$ with its right hand, that is $2$. The second pulls with its left hand, only $1$. So the first one gets it, and you go from left to right. For powers the numbers are the other way round, and so is the order.</p>
+<p>The program is a function that calls itself. It reads a number, then takes signs as long as they pull hard enough. In that way it builds the tree directly.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Both read the text once and are fast:</p>
+<ul>
+<li><b>You only want the result.</b> Take the pile. It is easy to get right.</li>
+<li><b>You are writing a language.</b> Take Pratt's method. It fits well with the rest of the program, and new signs such as <code>!</code> or <code>a ? b : c</code> need only a few lines.</li>
+<li><b>You have a whole grammar.</b> There are programs that write the reader for you.</li>
+</ul>
+<p>In both cases a new sign is only one more line in a table. We tried both on $4{,}000$ random formulas, and they always built the same tree.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>A minus can be two things.</b> In <code>5 - 3</code> it takes something away. In <code>-3</code> it only turns the sign. If there is no number and no closing bracket before it, it is the second kind.</p>
+<p><b>What is <code>-2 ^ 2</code>?</b> In mathematics it is $-4$, because the power comes first. Some spreadsheets say $4$. Decide, and write it down.</p>
+<p><b>Say what is wrong.</b> If a sign finds fewer than two numbers, something is missing. If a bracket is left on the pile at the end, nobody closed it. Tell the user where.</p>
+<p><b>Never give the text to <code>eval</code>.</b> That runs whatever somebody types, and not only sums.</p>
+<p>In books the output of the shunting yard is called postfix or reverse Polish notation. How strong a sign is, is its precedence, and the direction for equal signs is its associativity.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>shunting_yard(tokens) {
-  out <- []; ops <- []
-  for tok in tokens {
-    if tok is a number: append tok to out
-    else if tok is "(" or a prefix operator: push tok onto ops
-    else if tok is ")" {
-      while top(ops) != "(": append pop(ops) to out    # error if ops runs out
-      pop(ops)
-    } else {                                           # a binary operator
-      while ops not empty and top(ops) != "(" and
-            (prec(top(ops)) > prec(tok) or (prec(top(ops)) = prec(tok) and tok is left-associative)):
-        append pop(ops) to out
-      push tok onto ops
+<pre><code>shunting_yard(text) {
+  for each piece x of text {
+    if x is a number: put x into output
+    if x is "(": push x onto the pile
+    if x is ")": send out all down to the "(",
+                 and drop the "("
+    if x is a sign {
+      while the top is a sign that is stronger,
+            or as strong and x goes left to right:
+        send out the top
+      push x onto the pile
     }
   }
-  while ops not empty: append pop(ops) to out          # error on a "("
-  return out                                           # postfix
+  send out all that is left
 }
 
-parse(min) {                                           # Pratt
-  tok <- next token
-  if tok is a number: left <- tok
-  else if tok is "(": left <- parse(0); expect ")"
-  else if tok is "-": left <- negate(parse(5))
-  while the next token is a binary operator op with left_power(op) >= min {
-    take op
-    left <- node(op, left, parse(right_power(op)))
+pratt(least) {
+  tree <- the next number,
+          or pratt(0) between two brackets
+  while the next sign s has left(s) >= least {
+    read s
+    tree <- s with tree and pratt(right(s))
   }
-  return left
+  return tree
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Type an expression to see the shunting-yard's output list and operator stack after each token, the postfix
-result, the tree from Pratt's parser, and the value.</p>
+<p>Type a formula. You see each step with the output and the pile, then the tree in brackets, and the result. Take away a bracket and see what happens.</p>
 '''
 demo_js = ESC + r'''
 
@@ -106,8 +122,8 @@ function epRun() {
 '''
 demo_html = r'''
 <div id="demo">
-  <p><input id="epin" type="text" size="34" value="3 + 4 * 2 / (1 - 5) ^ 2 ^ 3" oninput="epRun()"/>
-  <button onClick="document.getElementById('epin').value='-2 ^ 2 - 2 - 3 * -(4 + 1)'; epRun()">Example</button></p>
+  <p><input id="epin" type="text" size="34" value="3 + 4 * 2" oninput="epRun()"/>
+  <button onClick="document.getElementById('epin').value='3 + 4 * 2 / (1 - 5) ^ 2 ^ 3'; epRun()">A longer one</button></p>
   <div id="epout"></div>
 </div>'''
 further = [

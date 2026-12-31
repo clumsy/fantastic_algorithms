@@ -187,30 +187,6 @@ def sa_accept():
     return plot(curves, 0, 3, y0=0, y1=1, h=96, colors=(Rd, O, B), labels=[(2.4, 0.4, "T = 2", Rd), (1.0, 0.25, "T = .5", O), (0.5, 0.06, "T = .1", B)])
 
 
-# ---------------------------------------------------------------- Catalan
-def cat_split():
-    s = "(())()"
-    w = 22; x0 = rowx(6, w)
-    out = [boxes(x0, 20, list(s), w=w, hi={0: Rd, 3: Rd}, fills={1: LB, 2: LB, 4: LG, 5: LG})]
-    out.append(brace(x0 + w, x0 + 3 * w, 46, "inside", B)); out.append(brace(x0 + 4 * w, x0 + 6 * w, 46, "after", G))
-    out.append(lab(110, 90, "C₃ = Σ Cᵢ Cⱼ = 5", Gy))
-    return pic(*out, h=96)
-
-
-def cat_paths():
-    steps = "(()())"
-    X = lambda i: 20 + i * 30; Y = lambda h: 90 - h * 24
-    h = 0; pts = [(X(0), Y(0))]
-    for i, ch in enumerate(steps):
-        h += 1 if ch == "(" else -1; pts.append((X(i + 1), Y(h)))
-    out = [L(X(0), Y(0), X(6), Y(0), color="#999999", w=1), L(X(0), Y(-1), X(6), Y(-1), color=Rd, w=1, dash=True)]
-    out.append(P(pts, color=B, w=2))
-    for x, y in pts:
-        out.append(C(x, y, 3, fill=B, stroke=B))
-    out.append(lab(206, Y(-1) + 4, "−1", Rd, anchor="end"))
-    return pic(*out, h=Y(-1) + 10)
-
-
 # ---------------------------------------------------------------- Fermat's Little Theorem and Euler's Theorem
 def fe_week():
     # days after Monday: 2, 4, 1 and round again
@@ -377,7 +353,19 @@ def hm_xor():
     return pic(*out, h=114)
 
 
+# ---------------------------------------------------------------- Catalan Numbers
+def cat_arm():
+    # eight people, person 1 takes person 4's hand: two on one side, four on the other
+    cx, cy, q = 82, 66, 48; at = [(cx + q * math.sin(math.pi / 4 * (i + 0.5)), cy - q * math.cos(math.pi / 4 * (i + 0.5))) for i in range(8)]
+    out = [C(cx, cy, q, stroke="#999999"), L(*at[0], *at[3], color=Rd, w=2.6)]
+    for i, (x, y) in enumerate(at): out.append(node(x, y, i + 1, r=10, stroke=Rd if i in (0, 3) else B if i in (1, 2) else G))
+    return pic(*out, lab(146, 60, Plain("2: 1 way"), B, anchor="start"), lab(146, 80, Plain("4: 2 ways"), G, anchor="start"), h=130)
+
+
 CUES = {
+"catalan-numbers": [
+    ("intuition", cat_arm(), "Person $1$ takes the hand of person $4$. Two people are left on one side and four on the other, so there are $1 \\cdot 2$ ways to go on."),
+],
 "random-number-generators": [
     ("linear-congruential", rng_front(), "The first and the last binary digit of the sixteen numbers, blue for a $1$. The last one goes back and forth.", "Now look at which ones are odd."),
 ],
@@ -440,9 +428,5 @@ CUES = {
 ],
 "simulated-annealing": [
     ("the-acceptance-rule", sa_accept(), "Chance $e^{-\\Delta/T}$ of accepting a move that is worse by $\\Delta$: at $T = 2$ often, at $T = 0.1$ almost never.", "compute"),
-],
-"catalan-numbers": [
-    ("intuition", cat_split(), "$(())()$ splits at the partner of its first $($: $()$ inside and $()$ after, so $C_n = \\sum C_i C_{n-1-i}$."),
-    ("the-reflection", cat_paths(), "$(()())$ as a path of up and down steps that never goes below $0$; the bad paths touch $-1$ (dashed).", "Write"),
 ],
 }

@@ -34,5 +34,10 @@ module.exports = C => {
         return out;
     };
     for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const g = gt(enc(a >> 1), enc(a & 1), enc(b >> 1), enc(b & 1)), want = a > b ? 1 : 0; ok(dec(g) === want, 'comparator ' + [a, b]); deepest = Math.max(deepest, noise(g, want)); }
+    {
+    // the post's secret pair (1, 3) on a clock of ten: two locked ones, a locked zero, and their products
+    const v2 = [1, 3], open2 = M => M.map(r => (r[0] * v2[0] + r[1] * v2[1]) % 10).join(), times = (A, B) => A.map(r => [0, 1].map(j => (r[0] * B[0][j] + r[1] * B[1][j]) % 10)), one = [[4, 9], [7, 2]], uno = [[8, 1], [0, 1]], zero = [[1, 3], [4, 2]];
+    ok([one, uno, zero, times(one, uno), times(one, zero), times(zero, uno)].map(open2).join(' ') === '1,3 1,3 0,0 1,3 0,0 0,0' && JSON.stringify(times(one, zero)) === '[[0,0],[5,5]]', 'secret pair');
+    }
     return 'fresh ciphertexts (n = 24, q = 2^30, N = 750) decrypted, with errors up to ' + Math.max(...fresh) + '; AND, NAND and NOT were correct on all inputs; a balanced tree of ANDs had errors ' + tree.join(', ') + ' at depths 1 to 3, while a chain of 24 ANDs with fresh right operands had ' + chain.join(', ') + ' after 6, 12, 18 and 24, against a limit of ' + (P.q / 8).toLocaleString('en-US') + '; an encrypted 2-bit comparator matched a > b on all 16 inputs, with errors up to ' + deepest.toLocaleString('en-US');
 };

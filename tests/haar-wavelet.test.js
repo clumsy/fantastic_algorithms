@@ -28,5 +28,10 @@ module.exports = (C, { R }) => {
     const img = Array.from({ length: 32 }, (_, i) => Array.from({ length: 32 }, (_, j) => (i > 10 && j > 8 && i < 25 ? 200 : 40) + i));
     const c2 = C.haar2(img), back = C.ihaar2(c2);
     ok(back.every((r, i) => close(r, img[i])) && Math.abs(sq(c2.flat()) - sq(img.flat())) < 1e-6 * sq(img.flat()), '2D');
+    {
+    // the post's eight numbers, with plain halves instead of the square roots
+    let a8 = [6, 6, 6, 6, 1, 1, 10, 4], d8 = []; while (a8.length > 1) { const h = a8.length / 2, at = i => [a8[2 * i], a8[2 * i + 1]]; d8 = [...Array(h)].map((_, i) => (at(i)[0] - at(i)[1]) / 2).concat(d8); a8 = [...Array(h)].map((_, i) => (at(i)[0] + at(i)[1]) / 2); }
+    ok(a8.concat(d8).join() === '5,1,0,-3,0,0,0,3' && C.haar([6, 6, 6, 6, 1, 1, 10, 4]).filter(v => Math.abs(v) > 1e-9).length === 4 && Math.sqrt(2 * Math.log(256)).toFixed(1) === '3.3', 'eight numbers ' + a8.concat(d8));
+    }
     return 'the transform inverts exactly and keeps sums of squares for N up to 1,024, and its basis is orthonormal; a 256-sample signal with 4 jumps had ' + nonzero + ' nonzero coefficients, so those rebuilt it exactly, against an error of ' + eD.toFixed(2) + ' for the same number of DCT coefficients; thresholding cut the error of a noisy copy from ' + before.toFixed(2) + ' to ' + after.toFixed(2) + '; the 2D transform inverted exactly';
 };

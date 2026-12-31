@@ -1,6 +1,10 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's party of seven: five groups, 25 looks without the clever choice and 12 with it
+    const party = C.graphFromEdges(7, [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [2, 4], [3, 4], [4, 5], [5, 6], [1, 6]]), looks = [{ calls: 0 }, { calls: 0 }];
+    const g7 = [true, false].map((p, i) => C.bronKerbosch(party, p, looks[i]).map(g => g.map(v => 'ABCDEFG'[v]).sort().join('')).sort().join());
+    ok(g7.every(g => g === 'ABCD,BG,CDE,EF,FG') && looks[0].calls === 12 && looks[1].calls === 25, 'party ' + g7 + ' ' + looks.map(l => l.calls));
     const key = cs => cs.map(c => c.slice().sort((a, b) => a - b).join(',')).sort().join('|');
     let graphs = 0, cliques = 0;
     for (let t = 0; t < 400; t++) {

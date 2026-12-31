@@ -2,6 +2,9 @@
 const crypto = require('crypto');
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's H and its noise, and the tiny numbers of the stirring
+    ok((72 ^ 0b10110101) === 0b11111101 && (0b11111101 ^ 0b10110101) === 72, 'one letter');
+    const a4 = (0b0101 + 0b0011) % 16, d4 = 0b1001 ^ a4; ok(a4 === 0b1000 && d4 === 0b0001 && ((d4 << 2 | d4 >> 2) & 15) === 0b0100, 'tiny numbers');
     const fromHex = h => Uint8Array.from(h.replace(/[\s:]/g, '').match(/../g), x => parseInt(x, 16));
     const bytes = n => Uint8Array.from({ length: n }, () => R(256));
     // RFC 8439 2.1.1: the quarter round test vector

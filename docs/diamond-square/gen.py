@@ -15,7 +15,7 @@ def midpoint(n, H, seed, rounds=None):
     return h, step
 
 
-s = SVG(560, 275)
+s = SVG(590, 275)
 for k in range(1, 4):
     y0 = 50 + (k - 1) * 75
     for rr, col in ((k - 1, "#bbbbbb"), (k, "blue")):
@@ -24,10 +24,10 @@ for k in range(1, 4):
         s.path("M" + " L".join(f"{20 + 220 * x / 1024:.1f},{y0 - 28 * v:.1f}" for x, v in pts), color=col, arrow=False, sw=1.6 if col == "blue" else 1)
         if col == "blue":
             for x, v in pts: s.circle(20 + 220 * x / 1024, y0 - 28 * v, 2, stroke=col, fill=col)
-    s.text(250, y0 + 4, f"round {k}", size=11, color="gray", anchor="start")
+    s.text(250, y0 + 4, f"round {k}", size=15, color="gray", anchor="start")
 for k, H in enumerate((0.3, 0.6, 0.9)):
     y0 = 60 + k * 75
     h, _ = midpoint(10, H, 2)
-    s.path("M" + " L".join(f"{320 + 220 * x / 1024:.1f},{y0 - 20 * v:.1f}" for x, v in enumerate(h)), color="blue", arrow=False, sw=1)
-    s.text(320, y0 + 26, f"H = {H}", size=11, color="gray", anchor="start")
+    s.path("M" + " L".join(f"{350 + 220 * x / 1024:.1f},{y0 - 20 * v:.1f}" for x, v in enumerate(h)), color="blue", arrow=False, sw=1)
+    s.text(350, y0 + 28, f"H = {H}", size=16, color="gray", anchor="start")
 s.save("img/midpoint.svg")

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Line Through a Convex Polygon in O(log n)</title>
     <!-- preview -->
-    <meta name="description" content="Where a line meets a convex polygon, by three binary searches: the farthest vertex in a direction on a cyclic sequence with one peak, then the crossed edge on each of the two chains between the…"/>
+    <meta name="description" content="A round table has a million corners, and a stick lies across it. Where does the stick leave the table? Walk round, and the way goes up once and down once. So there are two sorted lists in the ring…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/line-convex-polygon/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Line Through a Convex Polygon in O(log n)"/>
-    <meta property="og:description" content="Where a line meets a convex polygon, by three binary searches: the farthest vertex in a direction on a cyclic sequence with one peak, then the crossed edge on each of the two chains between the…"/>
+    <meta property="og:description" content="A round table has a million corners, and a stick lies across it. Where does the stick leave the table? Walk round, and the way goes up once and down once. So there are two sorted lists in the ring…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/line-convex-polygon/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,64 +37,106 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>A round table has a million corners, so finely is it cut. Where does a straight line
-drawn across it meet the edge? Checking a million edges would work. But along the edge
-everything goes up once and down once, and in something so orderly you can search by
-halving. About $80$ looks are enough.</p>
-<p>This post describes how to intersect a line with a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon in $O(\log n)$ time: find the polygon's farthest vertex in a direction by binary
-search, then the two edges the line crosses by two more. <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> does
-the same for a point.</p>
-<p>Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
-checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.</p>
-<p>I like it because a convex polygon's corners, in order, behave like a sorted array in two different ways at once, and each search uses one of them.</p>
+<p>Think of a round table that is cut so finely that it has a million corners. Lay a straight stick across it. Between which corners does the stick leave the table?</p>
+<p>You could check all million sides, one after another. But you don't have to. Walk along the edge, and you come closer and closer to the stick, then you cross it, and then you move away. In something so orderly you can search by halving. About $80$ looks are enough.</p>
+<p>Computer games ask this all the time. Does this ray of light hit the stone? Does this wall lie between two people? The stone has thousands of corners, and the question comes a million times per second.</p>
+<p>I like it because a ring of corners doesn't look like a sorted list, and yet there are two sorted lists hidden in it.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Walk around a convex shape and your distance along any fixed direction goes up to one highest point and back down, once. That single peak can be found by halving, like a search in a sorted list. The two corners farthest from a line on its two sides split the outline into two halves, each of which crosses the line exactly once, so halving finds each crossing too.</p>
+<p data-cue="0">Walk round the edge of a table without dents, and watch how high you are above a line. You go up to one highest corner and down to one lowest corner, and that is all. Between these two the heights are sorted, on both ways round. So find the two corners first, then look for the line in each of the two sorted lists by halving. Even for a million corners you look at only about eighty.</p>
 
-<h3 id="the-farthest-vertex">The Farthest Vertex</h3>
-<p>Walk around a convex polygon and watch $d \cdot p$, the position of each corner along a direction $d$: it rises to one maximum, falls to one
-minimum, and rises again. It is a cyclic sequence with one peak, so a binary search can find the peak, but it has to tell which side of the peak the
-middle of the range is on without seeing the whole sequence. Compare the direction of the polygon's edge at the start of the range, rising or falling,
-with the edge at the middle, and the positions of the two corners: together they say whether the peak lies in the first half. This is KACTL's
-<code>extrVertex</code>, and the demo's code checks it against a scan for $20$ random directions on each of $1{,}500$ random polygons, with every
-starting corner.</p>
+<h3 id="eight-corners">Eight Corners</h3>
+<p>Take a table with eight corners. The stick goes from $(-1, 3)$ through $(9, 5)$. On this line, $5y - x$ is always $16$. Above it the number is larger, and below it is smaller. So it tells you how high a corner lies, as seen from the stick:</p>
+<table class="steps">
+<thead><tr><th>corner</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+<tbody>
+<tr><td>place</td><td>2, 0</td><td>6, 0</td><td>8, 2</td><td>8, 6</td><td>6, 8</td><td>2, 8</td><td>0, 6</td><td>0, 2</td></tr>
+<tr><td>5y &minus; x</td><td>&minus;2</td><td class="result">&minus;6</td><td>2</td><td>22</td><td>34</td><td class="result">38</td><td>30</td><td>10</td></tr>
+</tbody>
+</table>
+<img src="img/chains.svg" alt="a table with eight corners numbered 0 to 7 and a dashed line through it; the lowest corner 1 and the highest corner 5 are green, the sides 2 to 3 and 6 to 7 that the line crosses are thick blue, and the part of the line inside is red"/>
+<p>Go round and read the numbers. They fall to $-6$, rise to $38$, and fall again. <b>There is only one valley and only one hill.</b> That is true for every table without a dent.</p>
 
-<h3 id="crossing-the-line">Crossing the Line</h3>
-<p>The line through $a$ and $b$ misses the polygon exactly when the farthest corners on both sides of it, in the two directions perpendicular to it,
-are on the same side. Otherwise those two corners split the boundary into two chains, each going from one side of the line to the other, and on each
-chain the sign of the cross product $(p - a) \times (b - a)$ changes exactly once. A binary search along each chain finds the edge where it changes:</p>
-<img src="img/chains.svg" alt="a convex polygon of fourteen corners crossed by a dashed line; the two corners farthest from the line on either side are green; the two edges where the line enters and leaves are thick blue, and the chord between the crossings is red" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>The answer says which edges are crossed, which corner is touched if the line only grazes the polygon, or which side the line runs along, and the
-crossing points follow from the edges. With integer coordinates every decision is the sign of an exact cross product. In the tests, $29{,}914$ lines
-through random points, through corners and along sides gave the same chords as clipping the line against every edge, and $2{,}000$ queries against a
-polygon of $100{,}000$ corners took about $20$ ms.</p>
+<h3 id="crossing-the-line">Two Sorted Lists</h3>
+<p>Now cut the ring at the valley and at the hill. You get two lists:</p>
+<table class="steps">
+<thead><tr><th></th><th>from valley to hill</th></tr></thead>
+<tbody>
+<tr><td>one way</td><td>&minus;6 &nbsp; 2 &nbsp; | &nbsp; 22 &nbsp; 34 &nbsp; 38</td></tr>
+<tr><td>the other way</td><td>&minus;6 &nbsp; &minus;2 &nbsp; 10 &nbsp; | &nbsp; 30 &nbsp; 38</td></tr>
+</tbody>
+</table>
+<p>Both are sorted. So look for $16$ in each by <a href="../binary-search/index.html">halving</a>, as in a phone book. In the first it falls between corner $2$ and corner $3$. In the second it falls between corner $7$ and corner $6$. These are the two sides that the stick crosses.</p>
+<p><b>What if the hill is below the stick?</b> Then the whole table is, and they don't meet. The same is true if the valley is above it. So after finding these two corners you often know the answer already.</p>
+<p><b>What if a corner has exactly $16$?</b> Then the stick goes through that corner. If the hill itself has $16$, it only touches the table there.</p>
+
+<h3 id="the-farthest-vertex">How to Find the Hill</h3>
+<p>To find the highest corner in a ring by halving is a little harder. You stand at some corner and look at your two neighbours. Do you go up or down? That alone isn't enough. If you go up, the hill may be ahead of you. But it could also be behind you, if you started on the other side of the valley.</p>
+<p>So compare with the place where you began. There are only a few cases:</p>
+<ul>
+<li><b>At the start it goes up, and in the middle it goes down.</b> Then the hill is in the first half.</li>
+<li><b>At both it goes up.</b> If the middle is higher than the start, the hill is further on. If it is lower, you have already passed over the hill and through the valley, so it is in the first half.</li>
+<li><b>At the start it goes down.</b> It is the same, the other way round.</li>
+</ul>
+<p>Every look halves what is left. For a million corners that is $20$ looks for the hill, $20$ for the valley, and $20$ for each of the two lists.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>It pays when many lines meet the same shape:</p>
+<ul>
+<li><b>Light and shots in games.</b> Wrap the stone in a tight <a href="../convex-hull/index.html">hull</a> first, then ask this.</li>
+<li><b>Is there a wall between them?</b> Lay a line between two shapes. If both hills or valleys are on the right side, they don't touch.</li>
+<li><b>Cutting a line at the edge of a window</b>, when you draw a map.</li>
+<li><b>The farthest point in a direction.</b> This is the first half of the method alone, and many programs that detect collisions need nothing else.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>No dents.</b> A star has many hills and many valleys. There a line can cross many sides, and halving would miss some of them. For such shapes check every side.</p>
+<p><b>No three corners in a line.</b> Then two neighbours could be equally high, and you wouldn't know which way to go. Take out the one in the middle first.</p>
+<p><b>Stay with whole numbers.</b> The number for the height is a <a href="../dot-and-cross/index.html">cross product</a>. For whole coordinates it is exact, and touching is really touching.</p>
+<p><b>For ten corners don't bother.</b> Checking all of them is just as fast and much shorter.</p>
+<p>We tried it with $100{,}000$ corners, and $2{,}000$ lines took $20$ milliseconds. If you ask about a point and not about a line, see <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-com"># points and vectors are (x, y); +, - and t * v act on each coordinate</span>
-<span class="tk-fn">dot</span>(u, v) = u.x * v.x + u.y * v.y;  <span class="tk-fn">perp</span>(v) = (-v.y, v.x)   <span class="tk-com"># v turned a quarter turn left</span>
-<span class="tk-fn">extreme_vertex</span>(P, d) = the corner of P with the largest <span class="tk-fn">dot</span>(corner, d)   <span class="tk-com"># binary search: The Farthest Vertex</span>
+<pre><code><span class="tk-com"># corners against the clock, no dents</span>
+<span class="tk-fn">height</span>(p) = how far p lies above the line, as a number
 
-<span class="tk-fn">line_hull</span>(a, b, P) {                      <span class="tk-com"># P convex, counter-clockwise</span>
-  A <span class="tk-op">&lt;-</span> <span class="tk-fn">extreme_vertex</span>(P, <span class="tk-fn">perp</span>(a - b))      <span class="tk-com"># farthest on one side of the line</span>
-  B <span class="tk-op">&lt;-</span> <span class="tk-fn">extreme_vertex</span>(P, <span class="tk-fn">perp</span>(b - a))      <span class="tk-com"># farthest on the other</span>
-  <span class="tk-kw">if</span> A <span class="tk-kw">and</span> B are on the same side of the line: <span class="tk-kw">return</span> miss
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> chain, from B to A <span class="tk-kw">and</span> from A to B {
-    binary search the chain <span class="tk-kw">for</span> the last corner on B's side
-    the edge after it crosses the line
+<span class="tk-fn">crossings</span>(corners) {
+  hill   <span class="tk-op">&lt;-</span> <span class="tk-fn">highest</span>(corners, height)
+  valley <span class="tk-op">&lt;-</span> <span class="tk-fn">highest</span>(corners, -height)
+  <span class="tk-kw">if</span> <span class="tk-fn">height</span>(hill) &lt; <span class="tk-num">0</span> <span class="tk-kw">or</span> <span class="tk-fn">height</span>(valley) &gt; <span class="tk-num">0</span>:
+    <span class="tk-kw">return</span> they don't meet
+  one <span class="tk-op">&lt;-</span> halve from valley to hill,
+         going forwards, <span class="tk-kw">for</span> the change of sign
+  two <span class="tk-op">&lt;-</span> halve from valley to hill,
+         going backwards, <span class="tk-kw">for</span> the change of sign
+  <span class="tk-kw">return</span> one, two
+}
+
+<span class="tk-fn">highest</span>(corners, h) {
+  lo <span class="tk-op">&lt;-</span> <span class="tk-num">0</span>
+  hi <span class="tk-op">&lt;-</span> number of corners
+  <span class="tk-kw">while</span> hi - lo &gt; <span class="tk-num">1</span> {
+    mid <span class="tk-op">&lt;-</span> (lo + hi) / <span class="tk-num">2</span>, rounded down
+    <span class="tk-kw">if</span> h rises at lo:
+      first_half <span class="tk-op">&lt;-</span> h falls at mid
+                    <span class="tk-kw">or</span> <span class="tk-fn">h</span>(mid) &lt; <span class="tk-fn">h</span>(lo)
+    <span class="tk-kw">else</span>:
+      first_half <span class="tk-op">&lt;-</span> h falls at mid
+                    <span class="tk-kw">and</span> <span class="tk-fn">h</span>(mid) &gt; <span class="tk-fn">h</span>(lo)
+    <span class="tk-kw">if</span> first_half: hi <span class="tk-op">&lt;-</span> mid, <span class="tk-kw">else</span> lo <span class="tk-op">&lt;-</span> mid
   }
-  <span class="tk-kw">return</span> the two crossed edges (<span class="tk-kw">or</span> the touched corner, <span class="tk-kw">or</span> the side the line runs along)
+  <span class="tk-kw">return</span> lo <span class="tk-kw">or</span> its neighbour, whichever is higher
 }
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
 <ul class="complexity" data-time="$O(\log n)$ per query" data-memory="$O(1)$">
-<li><strong>Time:</strong> $O(\log n)$ per query for a convex polygon of $n$ corners, with no preprocessing: two searches for the extreme vertices and two for the crossed edges.</li>
+<li><strong>Time:</strong> $O(\log n)$ per query for a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set is convex when the segment between any two of its points stays inside it; a function is convex when the segment between two points of its graph lies on or above the graph.">convex</span> polygon of $n$ corners, with no preprocessing: two searches for the extreme vertices and two for the crossed edges.</li>
 <li><strong>Memory:</strong> $O(1)$ besides the polygon.</li>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Drag the two points that define the line. The polygon's two extreme corners for the line's direction are green, the crossed edges blue, and the
-chord red; the line below says what the line does to the polygon.</p>
+<p>Drag the two points of the line. The hill and the valley are green, the two crossed sides are blue. Move the line slowly off the shape and watch how it touches the last corner.</p>
 
 <script>
 
@@ -192,7 +234,7 @@ function lhDraw() {
     for (const e of [e1, e2]) svg += '<circle cx="' + P[e][0] + '" cy="' + P[e][1] + '" r="6" fill="darkgreen"/>';
     for (const [k, p] of [['a', lhA], ['b', lhB]]) svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="darkorange" fill-opacity="0.85" style="cursor: grab;" data-k="' + k + '"/>';
     document.getElementById('lhfig').innerHTML = svg + '</svg>';
-    document.getElementById('lhnote').textContent = n + ' corners. ' + (h[0] < 0 ? 'The line misses the polygon.' : h[1] < 0 ? 'The line touches corner ' + h[0] + ' only.' : h[0] === h[1] ? 'The line runs along side ' + h[0] + '.' : 'The line crosses sides ' + h[0] + ' and ' + h[1] + '; the chord is ' + Math.hypot(ch[1][0] - ch[0][0], ch[1][1] - ch[0][1]).toFixed(1) + ' long.');
+    document.getElementById('lhnote').textContent = n + ' corners. ' + (h[0] < 0 ? 'The line misses it.' : h[1] < 0 ? 'The line only touches corner ' + h[0] + '.' : h[0] === h[1] ? 'The line runs along side ' + h[0] + '.' : 'The line crosses sides ' + h[0] + ' and ' + h[1] + '. The part inside is ' + Math.hypot(ch[1][0] - ch[0][0], ch[1][1] - ch[0][1]).toFixed(1) + ' long.');
 }
 function lhInit() {
     const f = document.getElementById('lhfig');
@@ -204,7 +246,7 @@ function lhInit() {
 
 </script>
 <div id="demo">
-  <button onClick="lhNew(10)">10 points</button> <button onClick="lhNew(30)">30 points</button> <button onClick="lhNew(300)">300 points</button>
+  <button onClick="lhNew(10)">small</button> <button onClick="lhNew(30)">medium</button> <button onClick="lhNew(300)">large</button>
   <div id="lhfig"></div>
   <p id="lhnote"></p>
 </div>
@@ -222,25 +264,24 @@ lhInit();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">First find the two corners furthest from the line. Then the border between them crosses the line exactly once on each side.</p>
-<details class="recall"><summary>How can you tell that the line misses the polygon?</summary>
-<p>Both of the furthest corners lie on the same side of it. Then everything else does too.</p></details>
-<details class="recall"><summary>Why does halving need the two furthest corners first?</summary>
-<p>Between them the side changes exactly once. In a piece of the border that you picked at random it could change twice or never, and halving wouldn't know where to go.</p></details>
-<details class="recall"><summary>Does it work for a star-shaped polygon?</summary>
-<p>No. There the border goes up and down many times, and the line can cross it many times. Halving would miss some of the crossings.</p></details>
+<p class="remember">First find the lowest and the highest corner. Between them the heights are sorted, on both ways round.</p>
+<details class="recall"><summary>How can you tell that the line misses the table?</summary>
+<p>The highest corner is below the line, or the lowest is above it. Then all the others are too.</p></details>
+<details class="recall"><summary>Why do you need the lowest and the highest corner before you can halve?</summary>
+<p>Only between them are the heights sorted. In a piece that begins just anywhere they could go up and down again.</p></details>
+<details class="recall"><summary>Does it work for a star?</summary>
+<p>No. A star has many hills and many valleys, and a line can cross many of its sides. Halving would miss some.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://github.com/kth-competitive-programming/kactl/blob/main/content/geometry/LineHullIntersection.h">LineHullIntersection.h</a> - the KTH contest notebook's extrVertex and lineHull, which this code follows.</li>
 <li><a rel="external" href="https://doi.org/10.1145/7531.24036">Intersection of Convex Objects in Two and Three Dimensions</a> - Chazelle and Dobkin (1987), Journal of the ACM: logarithmic-time tests on convex polygons.</li>
-<li class="related"><a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a> - where a line meets one segment.</li>
 <li class="related"><a href="../minkowski-sum/index.html">Minkowski Sums of Convex Polygons</a> - collision tests between convex shapes.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><polygon points="40.0,90.0 100.0,104.0 176.0,80.0 196.0,40.0 130.0,12.0 56.0,28.0" fill="none" stroke="black" stroke-width="1.4"/><line x1="14.0" y1="70.0" x2="210.0" y2="46.0" stroke="red" stroke-width="1.6"/><circle cx="100.0" cy="104.0" r="4.5" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="130.0" cy="12.0" r="4.5" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(81.63,118.00) scale(0.012)" fill="blue" d="M165-728l0 728l-88 0l0-728zM541 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1024 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247zM1931 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2470 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3027-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(140.00,14.00) scale(0.012)" fill="darkgreen" d="M165-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM668 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1131 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1611-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2344 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2883 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3440-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/></svg><figcaption>The extreme vertices on either side of the line (blue and green), found by binary search, split the outline into two chains, each crossed once.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="8.0" y1="56.8" x2="212.0" y2="56.8" stroke="red" stroke-width="1.4" stroke-dasharray="4 3"/><polyline points="18.0,94.2 41.0,80.6 64.0,46.6 87.0,26.2 110.0,19.4 133.0,33.0 156.0,67.0 179.0,87.4 202.0,94.2" fill="none" stroke="blue" stroke-width="2"/><circle cx="18.0" cy="94.2" r="3.6" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(15.35,118.00) scale(0.013)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><circle cx="41.0" cy="80.6" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(37.03,118.00) scale(0.013)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><circle cx="64.0" cy="46.6" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(59.98,118.00) scale(0.013)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><circle cx="87.0" cy="26.2" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(82.80,118.00) scale(0.013)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><circle cx="110.0" cy="19.4" r="3.6" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(106.15,118.00) scale(0.013)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><circle cx="133.0" cy="33.0" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(128.97,118.00) scale(0.013)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><circle cx="156.0" cy="67.0" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(152.32,118.00) scale(0.013)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><circle cx="179.0" cy="87.4" r="3.6" fill="blue" stroke="blue" stroke-width="1.2"/><path transform="translate(174.90,118.00) scale(0.013)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><circle cx="202.0" cy="94.2" r="3.6" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><path transform="translate(199.35,118.00) scale(0.013)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(16.05,50.80) scale(0.012)" fill="red" d="M165-728l0 728l-88 0l0-728zM319 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM649-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM1382 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>Once round the table, beginning at corner $1$. The height goes up once and down once.</figcaption></figure>
 </aside>
 </article>
       </div>

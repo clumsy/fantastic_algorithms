@@ -279,18 +279,6 @@ def ky_vn():
     return pic(*out, h=8 + 4 * 24 + 2)
 
 
-def ky_uniform():
-    n = 3
-    out = []
-    steps = [(1, 0), (2, 1), (4, 3)]
-    for k, (v, c) in enumerate(steps):
-        y = 8 + k * 26
-        out.append(lab(40, y + 15, f"v={v}", anchor="end"))
-        out.append(boxes(46, y, [str(i) for i in range(v)], w=22, h=20, size=12, hi={c: B} if c < v else {}, fills={i: (LB if i < n else LR) for i in range(v)} if v >= n else {}))
-    out.append(lab(46 + 4 * 22 + 8, 8 + 2 * 26 + 15, "c = 3 ≥ n", Rd, anchor="start"))
-    return pic(*out, h=8 + 3 * 26 + 2)
-
-
 # ---------------------------------------------------------------- particle filter
 def pf_degeneracy():
     rnd = random.Random(2)
@@ -344,6 +332,15 @@ def mt_lll():
     return pic(*out, h=116)
 
 
+# ---------------------------------------------------------------- Exact Sampling from Random Bits (Knuth-Yao)
+def ky_five():
+    # three tosses give eight equal results; five are answers, three are kept and doubled
+    w = 24; x0 = 14
+    out = [boxes(x0, 12, [str(k) for k in range(8)], w=w, h=24, size=14, hi={k: B if k < 5 else O for k in range(8)}), brace(x0, x0 + 5 * w, 42, "done", B), brace(x0 + 5 * w, x0 + 8 * w, 42, "keep", O)]
+    x1 = x0 + w; out += [arrow(x0 + 6.5 * w, 70, x0 + 5.5 * w, 88, O), boxes(x1, 92, [str(k) for k in range(6)], w=w, h=24, size=14, hi={k: B if k < 5 else Rd for k in range(6)})]
+    return pic(*out, lab(x1 + 6 * w + 6, 109, "again", Rd, anchor="start"), h=122)
+
+
 CUES = {
 "online-matching": [
     ("intuition", om_greedy(), "Vertex $1$ arrives and takes $a$; then $2$, whose only neighbour is $a$, finds it gone. Shuffling the seats first limits that loss."),
@@ -390,8 +387,8 @@ CUES = {
     ("the-rule", pn_recur(), "The ways for $0$ to $7$ stones. For $7$, go back by $1$ and $2$ and add, then by $5$ and $7$ and subtract.", "and you stop when there are no stones left"),
 ],
 "knuth-yao": [
-    ("a-fair-bit-from-a-biased-coin", ky_vn(), "Von Neumann: $HT$ and $TH$ both have chance $q(1 - q)$, so output the first flip; on $HH$ or $TT$ flip again."),
-    ("uniform-integers", ky_uniform(), "For $n = 3$: bits $1, 1$ double $v$ to $4$ and $c$ to $3$; $c \\ge n$, so the leftover $c - n = 0$ in $[0, 1)$ is kept and the bits continue.", "To get a uniform integer below"),
+    ("intuition", ky_five(), "One of five. The three results that are left over are doubled with one more toss, and five of the six are answers."),
+    ("a-fair-bit-from-a-biased-coin", ky_vn(), "The two blue rows are equally likely, however bent the coin is."),
 ],
 "particle-filter": [
     ("resampling-and-degeneracy", pf_degeneracy(), "Twelve particles after a few steps without resampling: two carry almost all the weight, and the effective sample size $1/\\sum w_i^2$ is about $3$ of $12$."),

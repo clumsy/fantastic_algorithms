@@ -2,75 +2,85 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A city wants to build three fire stations. Put them anywhere to begin with. Every
-house belongs to the nearest station. Now move each station to the middle of its
-houses. Some houses are then nearer to another one, so do it again. After a few
-rounds nothing moves any more. Whether the places are good depends on where you
-began.</p>
-<p>This post describes $k$-means clustering: Lloyd's algorithm, which finds $k$ centres that locally minimise the sum of squared
-distances from every point to its nearest centre, and $k$-means++, the seeding of Arthur and Vassilvitskii (2007) that makes it
-reliable.</p>
-<p>$k$-means is the default first step for grouping data: customer segments, colour palettes that reduce an image to $k$
-colours, the codebooks of vector quantisation, and the coarse cells that approximate nearest-neighbour indexes use to search
-billions of embeddings. Lloyd's algorithm is a few lines and fast, but it only finds a local minimum, and a bad start can leave it
-far from the best.</p>
-<p>I like $k$-means++ because a one-line change to how the first centres are drawn turns "usually fine" into a
-proven guarantee.</p>
+<p>A city wants to build three fire stations. Where should they stand?</p>
+<p>Put them anywhere to begin with. Every house belongs to the nearest station. Now move each station to the middle of its houses. After that some houses are nearer to another one, so do it again. After a few rounds nothing moves any more.</p>
+<p>That is all, and it is one of the most used methods there is. Shops find groups of similar customers with it. A photo with millions of colours becomes one with sixteen. And a search through billions of pictures first asks which group is the nearest.</p>
+<p>Stuart Lloyd described it in 1957. It has one weakness. How good the places are depends on where you began. Fifty years later David Arthur and Sergei Vassilvitskii found a small repair for that.</p>
+<p>I like it because a simple rule gets you nearly all the way, and one more line does the rest.</p>
 
-<h3 id="lloyds-algorithm">Lloyd's Algorithm</h3>
-<p>Start with $k$ centres. Assign every point to its nearest centre, then move every centre to the mean of the points assigned to it,
-and repeat until the assignment stops changing. Both steps lower the cost
-$\sum_i \min_j |x_i - c_j|^2$: reassigning a point to a nearer centre lowers its term, and the mean is the point that minimises
-the sum of squared distances to a set.</p>
-<p>Take the points $1, 2, 9, 10$ and start with the centres $1$ and $2$. Then $2$, $9$ and $10$ go to the second one, which
-moves to $7$. Now $2$ is closer to the first, so the groups are $1, 2$ and $9, 10$, with centres $1.5$ and $9.5$, and
-nothing changes any more.</p>
-<p>There are finitely many assignments, so it stops, usually within a few dozen rounds; each
-round costs $O(nkd)$ for $n$ points in $d$ dimensions.</p>
-<p>What it stops at is a local minimum. With two starting centres in one well-separated group and none in another, it can never
-move one across, because every point of the empty group is closer to some other centre:</p>
-<img src="img/stuck.svg" alt="left: four blobs of points after Lloyd's algorithm from a bad start: two centres share the top-left blob and one centre sits between the two blobs on the right; right: from a k-means++ start, one centre in each blob" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="lloyds-algorithm">Four Houses and Two Stations</h3>
+<p>Four houses stand along a road, at kilometre $1$, $2$, $9$ and $10$. You put the stations at $1$ and $2$. That is a bad beginning, but see what happens:</p>
+<table class="steps">
+<thead><tr><th>stations</th><th>houses of the first</th><th>houses of the second</th><th>cost</th></tr></thead>
+<tbody>
+<tr><td>1 and 2</td><td>1</td><td>2, 9, 10</td><td>113</td></tr>
+<tr><td>1 and 7</td><td>1, 2</td><td>9, 10</td><td>14</td></tr>
+<tr><td>1.5 and 9.5</td><td>1, 2</td><td>9, 10</td><td class="result">1</td></tr>
+</tbody>
+</table>
+<p>In the first row the second station has the houses $2$, $9$ and $10$. Their middle is $7$, so it moves there. Now house $2$ is nearer to the other one. In the third row nothing changes any more.</p>
+<p><b>The cost</b> is the square of each distance, added up. In the second row that is $0 + 1 + 4 + 9 = 14$. A house that is twice as far away counts four times as much.</p>
+<p><b>It can only go down.</b> If a house changes to a nearer station, its part gets smaller. And the middle of the houses is exactly the place where the sum of the squares is the smallest. So both steps make it better or leave it as it is. It can't go round in circles, and usually it stops after a few dozen rounds.</p>
 
-<h3 id="k-means-plus-plus">k-means++</h3>
-<p>Pick the first centre uniformly from the points. Then pick each next centre at random from the points, with probability
-proportional to $D(x)^2$, the squared distance from $x$ to the nearest centre chosen so far. Points in a blob that already has a
-centre are close to it and rarely chosen; a blob without a centre is far away and attracts the next pick. Arthur and Vassilvitskii
-proved that the expected cost of the seeding alone is within a factor $8(\ln k + 2)$ of the optimum, for any data, and Lloyd's
-iterations can only lower it.</p>
-<p>In the demo's tests, on $25$ random blobs, the $k$-means++ seeding before any iteration cost $2.7$ times the true clustering, against
-$22$ times for $k$ random points; after Lloyd's algorithm the ratios were $1.37$ and $4.67$. On points on a line, where clusters are
-runs of the sorted points and <a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a> finds the exact optimum, the best of
-five $k$-means++ runs reached it in $75$ of $100$ cases. Finding the optimum in general is NP-hard, even in the plane, so restarts and
-better seeds are the practical answer.</p>
+<h3 id="stuck">When It Gets Stuck</h3>
+<p>Here are four groups and four stations, twice with the same points:</p>
+<img src="img/stuck.svg" alt="four groups of points; on the left two crosses share one group and one cross stands between two others; on the right there is one cross in each group"/>
+<p>On the left two stations share one group. A third one stands between two groups and serves both. Everybody can see how to do it better. But no station can jump over to the other side, because all the points there are nearer to somebody else. So the rule stops, and it stays bad for ever.</p>
 
-<h3 id="choosing-k-and-other-limits">Choosing k and Other Limits</h3>
-<p>The cost always falls as $k$ grows, so it cannot choose $k$ by itself; the usual heuristics look for an elbow in the curve or compare
-silhouettes. $k$-means assumes round clusters of similar size, because it splits space into the Voronoi cells of the centres, and it is
-sensitive to outliers, which squared distances pull hard. For elongated or nested clusters, density-based methods such as DBSCAN or a
-mixture of Gaussians fit better. For very large data, mini-batch $k$-means updates the centres from small random samples, and
-$k$-means$\|$ draws many centres per round instead of one to parallelise the seeding.</p>
+<h3 id="k-means-plus-plus">Start Far Apart</h3>
+<p>So choose the beginning with care. Put the first station at any house. For each house, take the square of the distance to the nearest station so far. Then draw the next place by chance, and give each house as many lots as this square.</p>
+<p>Take the road again, with the first station at $1$:</p>
+<table class="steps">
+<thead><tr><th>house</th><th>distance</th><th>lots</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>9</td><td>8</td><td class="result">64</td></tr>
+<tr><td>10</td><td>9</td><td class="result">81</td></tr>
+</tbody>
+</table>
+<p>$145$ of the $146$ lots are on the other side. So the second station almost certainly goes there.</p>
+<p><b>Why not simply take the farthest house?</b> Because that is often a lonely one, far outside. A whole group together has more lots than one lonely house.</p>
+<p>This is called k-means++. On $25$ random maps the usual method ended $4.67$ times as expensive as the true groups when it began at random places, and $1.37$ times with this beginning. Libraries do it by default today.</p>
+
+<h3 id="choosing-k-and-other-limits">How Many Groups?</h3>
+<p>You have to say the number yourself. The cost can't tell you, because it always gets smaller with more stations. With one at every house it is zero.</p>
+<p>Try $1, 2, 3, 4$ and so on, and look at how much each new one helps. At first a lot, and then suddenly hardly at all. Take the number where that happens. Often it is even better to ask what you need. If you want to print shirts in three sizes, take three.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p>The rule is simple, but your data may not be:</p>
+<ul>
+<li><b>Bring everything to the same scale.</b> Age goes from $0$ to $100$ and income to $100{,}000$. Then only the income counts. Divide each by its usual spread first.</li>
+<li><b>The groups must be round and of similar size.</b> Two long thin groups side by side get cut in the wrong way. For that take a method that follows dense places, such as DBSCAN.</li>
+<li><b>Lonely points pull hard</b>, because of the squares. Look at them first, and perhaps take them out.</li>
+<li><b>Run it several times</b> from different beginnings, and keep the cheapest result.</li>
+<li><b>Millions of points.</b> Take a few hundred random ones in each round, and move the stations only a little. That is nearly as good and much faster.</li>
+</ul>
+<p><b>There is always some result.</b> Even if there are no groups at all, you get $k$ of them. So look at the picture before you believe it.</p>
+<p>To find the very best places is hard, even on a flat map. Only along a road is there a fast way, and it is in <a href="../divide-and-conquer-dp/index.html">Divide and Conquer DP Optimisation</a>. If you want one middle and care about distances and not squares, you need another method again.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>kmeans_plus_plus_seed(P, k) {
-  C <- [a uniformly random point of P]
-  while |C| < k {
-    D[x] <- min over c in C of |x - c|^2, for every x
-    C <- C + [x drawn with probability D[x] / sum D]
+<pre><code>begin(points, k) {
+  S <- one random point
+  while S has fewer than k places {
+    for each point x:
+      lots[x] <- distance^2 to the nearest in S
+    draw a point by its lots, add it to S
   }
-  return C
+  return S
 }
 
-lloyd(P, C) {
-  repeat until the assignment does not change {
-    assign every point to its nearest centre
-    move every centre to the mean of its points
-  }
+k_means(points, S) {
+  repeat {
+    give every point to its nearest place in S
+    move every place to the average of its points
+  } until nobody changes sides
+  return S
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Draw random blobs, seed the centres randomly or with $k$-means++, and step through Lloyd's algorithm. The cost is shown after every
-step; try several random seedings to see Lloyd's algorithm get stuck.</p>
+<p>Put the stations at random places, or far apart, and go step by step. Watch the cost fall. Try the random beginning a few times, and sooner or later you see it get stuck.</p>
 '''
 demo_js = ESC + r'''
 
@@ -93,8 +103,8 @@ function kmDraw() {
 '''
 demo_html = r'''
 <div id="demo">
-  k <select id="kmk" onchange="kmNew()"><option>3</option><option selected>6</option><option>10</option></select>
-  <button onClick="kmNew()">New blobs</button> <button onClick="kmSeed('random')">Random seeds</button> <button onClick="kmSeed('plusplus')">k-means++ seeds</button>
+  groups <select id="kmk" onchange="kmNew()"><option>3</option><option selected>6</option><option>10</option></select>
+  <button onClick="kmNew()">New points</button> <button onClick="kmSeed('random')">Begin at random</button> <button onClick="kmSeed('plusplus')">Begin far apart</button>
   <button onClick="kmStep()">One step</button> <button onClick="kmStep(true)">Run to the end</button>
   <div id="kmfig"></div>
   <p id="kmnote"></p>

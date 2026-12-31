@@ -1,6 +1,12 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's coloured numbers: aaba from 3 to 30 and back, what the letters cost, and the sizes for a million letters
+    const F = { a: [3, 0], b: [1, 3] }, put = (x, s) => 4 * Math.floor(x / F[s][0]) + x % F[s][0] + F[s][1], way = [3];
+    for (const s of 'aaba') way.push(put(way[way.length - 1], s));
+    ok(way.join() === '3,4,5,23,30', 'aaba ' + way);
+    let x30 = 30, back = ''; while (x30 !== 3) { const r = x30 % 4, s = r < 3 ? 'a' : 'b'; back = s + back; x30 = F[s][0] * Math.floor(x30 / 4) + r - F[s][1]; } ok(back === 'aaba', 'back ' + back);
+    const H = p => -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p)); ok(Math.round(H(0.75) * 125) === 101 && Math.round(H(0.99) * 125) === 10 && Math.log2(4 / 3).toFixed(3) === '0.415', 'sizes');
     const sample = (p, n) => Array.from({ length: n }, () => { let u = Math.random(), s = 0; while (u >= p[s] && s < p.length - 1) { u -= p[s]; s++; } return s; });
     const counts = (xs, k) => { const c = new Array(k).fill(0); xs.forEach(x => c[x]++); return c; };
     // round trips over many alphabets and skews, including single-symbol messages and empty ones

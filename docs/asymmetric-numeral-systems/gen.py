@@ -1,26 +1,21 @@
-"""slots: rANS with M = 16 slots shared by three symbols in proportion to their probabilities: a 9/16, b 5/16, c 2/16.
-The state x = 1000 (bits: about 10) encodes one more 'c' as 16 (x div 2) + 14 + x mod 2 = 8014, about 3 more bits,
-log2(16/2); encoding 'a' would add only log2(16/9), less than a bit. Decoding reads x mod 16 to find the slot, and so the
-symbol, then inverts the step."""
-import sys, math
+"""slots: the numbers 0 to 31 in groups of four, three blue ones for the letter a and a red one for b. From x = 5 the
+letter a leads to the blue number in place 5, which is 6, and the letter b to the red one in place 5, which is 23."""
+import sys
 sys.path.insert(0, "../tools")
-from svg import SVG
+from svg import SVG, Tex
 
-f = {"a": 9, "b": 5, "c": 2}; cum = {"a": 0, "b": 9, "c": 14}
-cols = {"a": ("#2962ff", "#e8eeff"), "b": ("#e67e22", "#fff1e0"), "c": ("#2e7d32", "#e6f4e6")}
-s = SVG(640, 230)
-x0, w = 40, 34
-k = 0
-for sym in "abc":
-    for t in range(f[sym]):
-        c, fill = cols[sym]
-        s.rect(x0 + k * w, 30, w, 40, stroke=c, fill=fill, sw=1.2); s.text(x0 + k * w + w / 2, 56, sym, size=16, color=c)
-        s.text(x0 + k * w + w / 2, 88, str(k), size=12, color="gray"); k += 1
-s.text(x0 + 8 * w, 20, "the 16 slots: x mod 16 says which symbol is on top of the state", size=14, color="gray")
-for sym, x in (("c", 1000), ("a", 1000)):
-    nx = (x // f[sym]) * 16 + x % f[sym] + cum[sym]
-    y = 130 if sym == "c" else 185
-    c = cols[sym][0]
-    s.text(40, y, f"encode {sym}:  x = {x}  →  16 · ⌊{x}/{f[sym]}⌋ + {x} mod {f[sym]} + {cum[sym]} = {nx}", size=15, color=c, anchor="start")
-    s.text(40, y + 22, f"adds log₂({nx}/{x}) = {math.log2(nx / x):.2f} bits, about log₂(16/{f[sym]}) = {math.log2(16 / f[sym]):.2f};  {nx} mod 16 = {nx % 16}, a slot of {sym}", size=14, color="gray", anchor="start")
+s = SVG(560, 200)
+w, x0 = 34, 8
+at = lambda n: (x0 + n % 16 * w + w / 2, 56 + n // 16 * 84)
+for n in range(32):
+    x, y = at(n); red = n % 4 == 3
+    s.rect(x - w / 2, y, w, 34, stroke="red" if red else "blue", fill="#ffe5e5" if red else "#dde6ff", sw=2.6 if n in (5, 6, 23) else 1)
+    s.text(x, y + 23, n, size=16, color="red" if red else "blue")
+(x5, y5), (x6, _), (x23, y23) = at(5), at(6), at(23)
+s.path(f"M{x5},{y5 - 3} C{x5},{y5 - 26} {x6},{y5 - 26} {x6},{y5 - 4}", color="blue", sw=2)
+s.text(x6 + 16, y5 - 16, "a", size=18, color="blue", italic=True)
+s.path(f"M{x5},{y5 + 37} C{x5},{y5 + 60} {x23},{y23 - 26} {x23},{y23 - 4}", color="red", sw=2)
+s.text(x23 + 14, y23 - 14, "b", size=18, color="red", italic=True)
+s.text(x0, 194, Tex("blue: $a$, red: $b$"), size=16, color="gray", anchor="start")
 s.save("img/slots.svg")
+assert [n for n in range(32) if n % 4 != 3][5] == 6 and [n for n in range(32) if n % 4 == 3][5] == 23

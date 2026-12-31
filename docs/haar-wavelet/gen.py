@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, "../tools")
 from svg import SVG
 
-x = [6, 6, 6, 6, 2, 2, 10, 4]
+x = [6, 6, 6, 6, 1, 1, 10, 4]
 rows = [([str(v) for v in x], ["s"] * 8)]
 a = x[:]; det = []
 while len(a) > 1:
@@ -21,6 +21,6 @@ for r, (vals, kinds) in enumerate(rows):
         col = "#2962ff" if k == "a" else "#999999" if zero else "#e67e22" if k == "d" else "black"
         fill = "#e8eeff" if k == "a" else "#f4f4f4" if zero else "#fff1e0" if k == "d" else "white"
         s.rect(80 + i * 58, y, 52, 32, stroke=col, fill=fill, sw=1.5)
-        s.text(80 + i * 58 + 26, y + 22, v, size=16, color=col)
-    s.text(70, y + 22, ["signal", "round 1", "round 2", "round 3"][r], size=14, color="gray", anchor="end")
+        s.text(80 + i * 58 + 26, y + 22, v.replace("-", "−"), size=18, color=col)
+    s.text(70, y + 22, ["numbers", "round 1", "round 2", "round 3"][r], size=17, color="gray", anchor="end")
 s.save("img/levels.svg")

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Bootstrap: Confidence Intervals by Resampling</title>
     <!-- preview -->
-    <meta name="description" content="How much would a median, a correlation or any statistic change with new data? Resample the data you have, with replacement, thousands of times: standard errors, percentile and basic intervals, how…"/>
+    <meta name="description" content="You asked five people what they earn. How sure can you be of the result? Put the numbers in a hat, draw again and again, and watch the result jump about. It works for a median, a ratio or the score…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/bootstrap/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Bootstrap: Confidence Intervals by Resampling"/>
-    <meta property="og:description" content="How much would a median, a correlation or any statistic change with new data? Resample the data you have, with replacement, thousands of times: standard errors, percentile and basic intervals, how…"/>
+    <meta property="og:description" content="You asked five people what they earn. How sure can you be of the result? Put the numbers in a hat, draw again and again, and watch the result jump about. It works for a median, a ratio or the score…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/bootstrap/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,68 +37,94 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You have asked $30$ people for their income and worked out the median. How far could it be
-off? You would have to ask $30$ others, again and again, but you have only these. So write
-their numbers on slips, put them in a hat, and draw $30$ times, putting each slip back. Work
-out the median. Do it a thousand times, and you see how much it varies.</p>
-<p>This post describes the bootstrap, Bradley Efron's 1979 method for measuring how much a statistic would change if
-the data were collected again. It draws new samples from the one sample there is, $n$ values with replacement,
-recomputes the statistic on each, and reads the standard error or a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A range computed from the data that, over repeated experiments, contains the true value a stated fraction of the time, such as $95\%$.">confidence interval</span> off the spread of the results.</p>
-<p>It works for the median, a correlation, a ratio of means, the area under a curve or the output of a whole pipeline,
-none of which has a simple formula for its uncertainty, and so it is how A/B tests report intervals for
-complicated metrics, how machine-learning scores get error bars, and how biologists rate the branches of an
-evolutionary tree.</p>
+<p>You have asked five people what they earn in a month, and you take the one in the middle. How far off could that be? If you asked five others, you would get another number. But you can't ask everybody in town, you have only these five.</p>
+<p>So do something that sounds like cheating. Write the five numbers on slips of paper and put them in a hat. Draw one, write it down, and <em>put it back</em>. Do that five times, and you have a new set of five. Look at the one in the middle again.</p>
+<p>Do it a thousand times, and you see how much the result jumps about. That is how sure you can be.</p>
+<p>Bradley Efron had this idea in 1979, when computers became fast enough for it. Today it tells companies whether a new web page is really better, and it puts the error bars on test results of language models.</p>
 <p>I like it because it seems to get something from nothing, and then mostly works.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">You cannot collect the data again, but you can pretend your sample is the whole population and draw new samples from it, each the same size, some values twice and some not at all. Recompute your number on each pretend sample. How much it jumps around tells you how much it would jump around if you could really sample again, and the middle 95% of the jumps is a confidence interval.</p>
+<p data-cue="0">You can't ask the whole town again. But the numbers that you have are a small picture of the town. So put them in a hat, draw as many as you have, and put each one back. Compute your result again. How much it jumps from round to round tells you how much it would jump if you could really ask others. Cut off the few lowest and highest results, and what is left is how sure you are.</p>
 
-<h3 id="the-plug-in-idea">The Plug-In Idea</h3>
-<p>A statistic $\hat\theta$ computed from $n$ values drawn from an unknown distribution $F$ varies from sample to
-sample, and that variation is what an interval must capture. The bootstrap replaces $F$ by the sample itself, the
-distribution that puts probability $1/n$ on each observed value, and draws from it instead: a <em>resample</em> of
-$n$ values with replacement, in which some values appear twice and about $1/e \approx 37\%$ of them not at all.
-The statistic of each of $B$ resamples gives $\hat\theta^*_1, \dots, \hat\theta^*_B$, and their spread around
-$\hat\theta$ estimates the spread of $\hat\theta$ around $\theta$.</p>
-<p>For the mean of $100$ exponential values the
-demo's code got a bootstrap standard error of $0.0961$ where the formula $s/\sqrt n$ gives $0.0960$. A few thousand
-resamples are usually enough for intervals; the remaining error comes from the one real sample, not from $B$.</p>
+<h3 id="the-plug-in-idea">Five Slips in a Hat</h3>
+<p>The five people earn $1{,}800$, $2{,}200$, $2{,}500$, $3{,}100$ and $7{,}000$ euros. The one in the middle has $2{,}500$. This is called the median. Now draw:</p>
+<table class="steps">
+<thead><tr><th>the five draws, sorted</th><th>middle</th></tr></thead>
+<tbody>
+<tr><td>1,800 &nbsp; 2,500 &nbsp; 2,500 &nbsp; 3,100 &nbsp; 7,000</td><td class="result">2,500</td></tr>
+<tr><td>1,800 &nbsp; 2,200 &nbsp; 2,200 &nbsp; 3,100 &nbsp; 7,000</td><td class="result">2,200</td></tr>
+<tr><td>2,500 &nbsp; 3,100 &nbsp; 3,100 &nbsp; 7,000 &nbsp; 7,000</td><td class="result">3,100</td></tr>
+<tr><td colspan="2">and so on, a thousand times</td></tr>
+</tbody>
+</table>
+<p>Some slips come twice, and some don't come at all. In a thousand rounds you get about this:</p>
+<table class="steps">
+<thead><tr><th>middle</th><th>how often</th></tr></thead>
+<tbody>
+<tr><td>1,800</td><td>58</td></tr>
+<tr><td>2,200</td><td>260</td></tr>
+<tr><td>2,500</td><td>364</td></tr>
+<tr><td>3,100</td><td>260</td></tr>
+<tr><td>7,000</td><td>58</td></tr>
+</tbody>
+</table>
+<p><b>So how sure are you?</b> In nearly nine of ten rounds the middle was between $2{,}200$ and $3{,}100$. But one time in $17$ it was $7{,}000$. Five people don't tell you much, and now you can say how little.</p>
+<p><b>Why put the slip back?</b> Otherwise you would draw all five every time and always get the same set.</p>
 
-<h3 id="intervals">Two Intervals</h3>
-<p>The <em>percentile interval</em> takes the middle $1 - \alpha$ of the bootstrap values directly,
-$$\big[\, q^*_{\alpha/2},\ q^*_{1 - \alpha/2} \,\big], \tag{1}$$
-where $q^*_p$ is the $p$-quantile of $\hat\theta^*_1, \dots, \hat\theta^*_B$. The <em>basic interval</em> instead
-treats $\hat\theta^* - \hat\theta$ as a stand-in for the error $\hat\theta - \theta$ and solves for $\theta$:
-$$\big[\, 2\hat\theta - q^*_{1 - \alpha/2},\ 2\hat\theta - q^*_{\alpha/2} \,\big]. \tag{2}$$
-The two agree when the bootstrap values are symmetric around $\hat\theta$. Below, one sample of $30$ values from an
-exponential distribution has median $0.59$; its $2{,}000$ bootstrap medians give the $95\%$ percentile interval
-$[0.35, 1.09]$, which contains the true median $\ln 2 \approx 0.69$. The bootstrap distribution is lumpy, because the
-median of a resample can only be one of the $30$ values or the midpoint of two:</p>
-<img src="img/hist.svg" alt="top: 30 grey dots, the sample, from 0 to about 1.5. Bottom: a lumpy histogram of 2,000 bootstrap medians, most between 0.35 and 1.09 in red, with dashed red lines at 0.35 and 1.09 and a blue line at the true median ln 2 = 0.69" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="intervals">Thirty Phone Calls</h3>
+<p>With more numbers it gets useful. You called a hotline $30$ times and noted how many minutes you had to wait. The middle one is $5.9$ minutes. Now draw $30$ slips, and do that $2{,}000$ times:</p>
+<img src="img/hist.svg" alt="above, thirty grey dots, the waiting times; below, a lumpy picture of the 2,000 middles, most of them between 3.5 and 10.9 minutes in red, and a blue line at the true middle of 6.9 minutes"/>
+<p>Sort the $2{,}000$ results and cut off the lowest $50$ and the highest $50$. What is left goes from $3.5$ to $10.9$ minutes. So you say that the middle waiting time lies there, and that in $95$ of $100$ cases you will be right with something like this.</p>
+<p>The numbers in this example come from a computer, so we know the truth. It is $6.9$ minutes, and it is inside.</p>
+<p><b>You didn't need a formula.</b> For an average there is one in every textbook, and it gives nearly the same. But for a median, a ratio or the score of a whole program there is none that is simple. The hat doesn't care what you compute.</p>
 
-<h3 id="where-it-fails">How Well It Works, and Where It Fails</h3>
-<p>The guarantee is only approximate and improves with $n$. Over $400$ samples of $30$ exponential values, the $95\%$
-percentile interval for the mean contained the true mean $91.3\%$ of the time, against $90.0\%$ for the textbook $t$
-interval; for the median, $93.8\%$. Skewed data make both bootstrap intervals too short on the long side, and Efron's
-BCa interval of 1987 corrects for bias and skewness with two extra constants.</p>
-<p>The bootstrap fails outright when the
-statistic depends on the extremes. For the maximum of $30$ values from the uniform distribution on $[0, 1]$, every
-resample's maximum is at most the sample's, which is below $1$, so the percentile interval (1) never contains the
-true maximum: it covered none of $300$ samples, while the basic interval (2) covered $86.3\%$. Bickel and
-Freedman worked out in 1981 when the bootstrap is reliable, roughly for smooth statistics such as means and their
-functions. And resampling single values assumes they are independent; time series need blocks of consecutive
-values resampled together.</p>
+<h3 id="why-it-works">Why It Works at All</h3>
+<p>You would like to go back to the town and ask again. You can't. But your slips are a small picture of the town. If many people in town earn about $2{,}500$, there are many such slips in your hat.</p>
+<p>So a draw from the hat is nearly like a visit to the town. You can't learn anything new about the town from it. But you learn how much a result jumps when you take a handful at random.</p>
+<p><b>More rounds don't replace more people.</b> A few thousand rounds are enough. After that you know very exactly what is in your hat. What isn't in it, you will never draw.</p>
+
+<h3 id="where-it-fails">When It Goes Wrong</h3>
+<p>We tried it on numbers where we knew the truth. If a method says "$95$ of $100$", how often was it really right?</p>
+<table class="steps">
+<thead><tr><th>30 numbers each time</th><th>right</th></tr></thead>
+<tbody>
+<tr><td>median</td><td>94%</td></tr>
+<tr><td>average, with the hat</td><td>91%</td></tr>
+<tr><td>average, with the formula</td><td>90%</td></tr>
+<tr><td>largest number</td><td class="result">0%</td></tr>
+</tbody>
+</table>
+<p><b>It can't find the largest.</b> No draw is ever larger than your largest slip. But somewhere in town there is almost certainly somebody who earns more. So never use it for a maximum, or for anything that hangs on one or two extreme values.</p>
+<p><b>It needs separate things.</b> If you asked ten families with three people each, draw whole families and not single people. For measurements one after the other, such as the temperature every hour, draw whole days.</p>
+<p><b>With very few numbers it is too sure of itself.</b> With ten or fewer, trust it only roughly.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Take it whenever somebody asks how sure you are:</p>
+<ul>
+<li><b>Is the new page better?</b> Draw from the visitors of the old page and from those of the new one, and compute the difference each time. If it is above zero in $97$ of $100$ rounds, it probably is.</li>
+<li><b>Is model A better than model B?</b> Both answered the same $500$ questions. Draw questions, and take both answers to each question that you draw.</li>
+<li><b>Family trees of animals.</b> Biologists draw places in the genes and build the tree again. If a branch is there in $95$ of $100$ trees, they trust it.</li>
+</ul>
+<p>In books this is called the bootstrap, and one round is a resample. To cut off the ends like above gives the percentile interval. Another way is the basic interval. It takes how far the results lie from your own number and turns that round. If the picture is symmetric, both are the same.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">bootstrap_interval</span>(x[<span class="tk-num">1</span>..n], stat, B, alpha) {
-  <span class="tk-kw">for</span> b <span class="tk-kw">in</span> <span class="tk-num">1</span> .. B {
-    y <span class="tk-op">&lt;-</span> n values drawn from x with replacement
-    t[b] <span class="tk-op">&lt;-</span> <span class="tk-fn">stat</span>(y)
+<pre><code><span class="tk-fn">how_sure</span>(numbers, compute) {
+  <span class="tk-kw">repeat</span> <span class="tk-num">2000</span> times {
+    draw <span class="tk-op">&lt;-</span> as many as there are numbers,
+            <span class="tk-kw">each</span> from all of them
+    put <span class="tk-fn">compute</span>(draw) into results
   }
-  sort t
-  <span class="tk-kw">return</span> (t at quantile alpha / <span class="tk-num">2</span>, t at quantile <span class="tk-num">1</span> - alpha / <span class="tk-num">2</span>)   <span class="tk-com"># percentile</span>
+  sort results
+  cut off the lowest <span class="tk-kw">and</span> the highest <span class="tk-num">2.5</span>%
+  <span class="tk-kw">return</span> the ends of what is left
 }
-basic interval: (<span class="tk-num">2</span> * <span class="tk-fn">stat</span>(x) - upper, <span class="tk-num">2</span> * <span class="tk-fn">stat</span>(x) - lower)
+
+<span class="tk-com"># the other way: turned round your own number</span>
+<span class="tk-fn">basic</span>(numbers, compute) {
+  (low, high) <span class="tk-op">&lt;-</span> <span class="tk-fn">how_sure</span>(numbers, compute)
+  own <span class="tk-op">&lt;-</span> <span class="tk-fn">compute</span>(numbers)
+  <span class="tk-kw">return</span> <span class="tk-num">2</span> * own - high, <span class="tk-num">2</span> * own - low
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -108,8 +134,7 @@ basic interval: (<span class="tk-num">2</span> * <span class="tk-fn">stat</span>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a sample from the chosen distribution, the histogram of its bootstrap statistics and both $95\%$ intervals;
-the true value is in blue. "Repeat" draws $200$ samples and counts how often each interval contains it.</p>
+<p>The page makes up some numbers, draws from them $2{,}000$ times, and shows where the results lie. The truth is blue. "Repeat" does the whole thing for $200$ new sets of numbers and counts how often the truth was inside. Try it with the maximum, too.</p>
 
 <script>
 
@@ -166,22 +191,22 @@ function bsOnce() {
     if (isFinite(truth)) svg += '<line x1="' + X(truth).toFixed(1) + '" y1="20" x2="' + X(truth).toFixed(1) + '" y2="172" stroke="blue" stroke-width="2"/>';
     svg += '<line x1="20" y1="172" x2="360" y2="172" stroke="black"/><text x="20" y="190" font-size="11">' + lo.toFixed(2) + '</text><text x="360" y="190" font-size="11" text-anchor="end">' + hi.toFixed(2) + '</text>';
     document.getElementById('bsfig').innerHTML = svg + '</svg>';
-    document.getElementById('bsout').textContent = s + ' of the sample: ' + est.toFixed(3) + '; percentile interval [' + P[0].toFixed(3) + ', ' + P[1].toFixed(3) + '], basic [' + Bi[0].toFixed(3) + ', ' + Bi[1].toFixed(3) + ']' + (isFinite(truth) ? '; true value ' + truth.toFixed(3) + '.' : '; this distribution has no finite maximum.');
+    document.getElementById('bsout').textContent = 'Your ' + n + ' numbers have the ' + s + ' ' + est.toFixed(3) + '. The middle 95% of the draws go from ' + P[0].toFixed(3) + ' to ' + P[1].toFixed(3) + ' (turned round: ' + Bi[0].toFixed(3) + ' to ' + Bi[1].toFixed(3) + ').' + (isFinite(truth) ? ' The truth is ' + truth.toFixed(3) + '.' : ' These numbers have no largest one.');
 }
 function bsRepeat() {
     const { d, s, n } = bsOpts(), gen = BS_DIST[d][0], stat = BS_STAT[s], truth = BS_DIST[d][1][s];
-    if (!isFinite(truth)) { document.getElementById('bsout').textContent = 'No finite true value to cover here.'; return; }
+    if (!isFinite(truth)) { document.getElementById('bsout').textContent = 'These numbers have no largest one, so there is nothing to find.'; return; }
     let p = 0, b = 0;
     for (let t = 0; t < 200; t++) { const a = Array.from({ length: n }, gen), boot = bootstrap(a, stat, 500), P = percentileInterval(boot), Bi = basicInterval(stat(a), boot); if (P[0] <= truth && truth <= P[1]) p++; if (Bi[0] <= truth && truth <= Bi[1]) b++; }
-    document.getElementById('bsout').textContent = 'Of 200 samples of ' + n + ', the 95% percentile interval contained the true ' + s + ' ' + (p / 2).toFixed(1) + '% of the time, the basic interval ' + (b / 2).toFixed(1) + '%.';
+    document.getElementById('bsout').textContent = '200 times ' + n + ' new numbers: the true ' + s + ' was inside in ' + (p / 2).toFixed(1) + '% of them, and with the other way in ' + (b / 2).toFixed(1) + '%. It should be 95%.';
 }
 
 </script>
 <div id="demo">
-  <p><label>Data <select id="bsd" onchange="bsOnce()"><option>exponential</option><option selected>uniform</option><option>normal</option></select></label>
-  <label>Statistic <select id="bss" onchange="bsOnce()"><option>mean</option><option selected>median</option><option>maximum</option></select></label>
-  <label>n <select id="bsn" onchange="bsOnce()"><option>10</option><option selected>30</option><option>100</option></select></label>
-  <button onClick="bsOnce()">New sample</button> <button onClick="bsRepeat()">Repeat 200 times</button></p>
+  <p><label>Numbers <select id="bsd" onchange="bsOnce()"><option value="exponential" selected>like waiting times</option><option value="uniform">even from 0 to 1</option><option value="normal">bell curve</option></select></label>
+  <label>compute <select id="bss" onchange="bsOnce()"><option>mean</option><option selected>median</option><option>maximum</option></select></label>
+  <label>how many <select id="bsn" onchange="bsOnce()"><option>10</option><option selected>30</option><option>100</option></select></label>
+  <button onClick="bsOnce()">New numbers</button> <button onClick="bsRepeat()">Repeat 200 times</button></p>
   <div id="bsfig"></div>
   <p id="bsout"></p>
 </div>
@@ -199,12 +224,12 @@ bsOnce();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Treat your sample as the whole world, draw from it again and again, and see how much the result jumps about.</p>
+<p class="remember">Put your numbers in a hat, draw again and again, and see how much the result jumps about.</p>
 <details class="recall"><summary>Why must each slip be put back?</summary>
-<p>Otherwise you would draw all $30$ slips every time and always get the same sample, only in another order.</p></details>
-<details class="recall"><summary>Do more draws make the result more accurate?</summary>
-<p>Only up to a point. They show more precisely what is in your sample. What isn't in it can't be drawn.</p></details>
-<details class="recall"><summary>Why does it fail for the largest value?</summary>
+<p>Otherwise you would draw all of them every time and always get the same set, only in another order.</p></details>
+<details class="recall"><summary>Do more rounds make the result more accurate?</summary>
+<p>Only up to a point. They show more precisely what is in your hat. What isn't in it can't be drawn.</p></details>
+<details class="recall"><summary>Why does it fail for the largest number?</summary>
 <p>No draw can be larger than your own largest one. But the true maximum is almost certainly larger.</p></details>
 <p class="alike">Easily mixed up with <a href="../lookalikes.html#bootstrap-or-conformal-prediction">Conformal prediction</a>.</p>
 
@@ -221,7 +246,7 @@ bsOnce();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 118" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="40.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(48.09,25.70) scale(0.013)" fill="black" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="64.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(72.09,25.70) scale(0.013)" fill="black" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="88.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(96.09,25.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="112.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(120.09,25.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="136.0" y="10.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(144.09,25.70) scale(0.013)" fill="black" d="M291-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><rect x="40.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(48.09,65.70) scale(0.013)" fill="blue" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="64.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(72.09,65.70) scale(0.013)" fill="blue" d="M68-729l459 0l0 42l-261 687l-103 0l254-646l-349 0z"/><rect x="88.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(96.09,65.70) scale(0.013)" fill="blue" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="112.0" y="50.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(120.09,65.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="136.0" y="50.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(144.09,65.70) scale(0.013)" fill="blue" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><rect x="40.0" y="84.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(48.09,99.70) scale(0.013)" fill="black" d="M291-323q63 0 99-46q36-45 36-125q0-80-36-126q-36-45-99-45q-65 0-99 43q-33 43-33 128q0 85 33 128q33 43 99 43zm-176 308l0-91q31 18 66 28q34 9 72 9q94 0 142-70q48-71 48-208q-23 49-65 75q-41 26-95 26q-105 0-163-65q-58-65-58-184q0-118 59-182q60-65 168-65q127 0 186 91q59 91 59 287q0 184-71 281q-71 97-206 97q-36 0-72-7q-36-8-70-22z"/><rect x="64.0" y="84.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(72.09,99.70) scale(0.013)" fill="blue" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="88.0" y="84.0" width="24.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(96.09,99.70) scale(0.013)" fill="blue" d="M379-390q72 19 110 67q38 49 38 122q0 100-68 158q-67 57-187 57q-50 0-103-9q-52-9-102-27l0-98q50 26 98 38q48 13 96 13q81 0 125-36q43-37 43-106q0-63-43-101q-44-37-118-37l-75 0l0-81l75 0q68 0 106-30q38-30 38-83q0-56-35-86q-36-30-101-30q-44 0-90 10q-46 9-97 29l0-91q59-16 105-23q46-8 82-8q106 0 170 53q64 54 64 142q0 60-34 100q-33 40-97 57z"/><rect x="112.0" y="84.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(120.09,99.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="136.0" y="84.0" width="24.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(144.09,99.70) scale(0.013)" fill="black" d="M359-639l-230 385l230 0zm-16-90l114 0l0 475l97 0l0 80l-97 0l0 174l-98 0l0-174l-309 0l0-93z"/><path transform="translate(181.02,25.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM756 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1187 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><path transform="translate(181.03,65.00) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM756 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1190 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><path transform="translate(180.96,99.00) scale(0.012)" fill="blue" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM756 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1190 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/></svg><figcaption>A sample $3, 7, 1, 4, 9$ (mean $4.8$) and two resamples with replacement, repeats in blue; their means $4.6$ and $4.0$ start the bootstrap distribution.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 108" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(6.00,24.00) scale(0.012)" fill="black" d="M165-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM821 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1445-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><path transform="translate(6.00,78.00) scale(0.012)" fill="black" d="M282 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM689 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1218 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1750 0l-166-546l93 0l67 238q14 49 29 111q16 62 31 140l-15 0q14-75 30-137q15-62 29-114l65-238l94 0l64 238q14 51 29 112q15 62 30 139l-16 0q16-76 31-138q15-61 30-113l66-238l93 0l-165 546l-88 0l-71-247q-10-38-21-77q-10-39-20-80q-9-41-20-83l20 0q-10 42-20 83q-10 41-20 81q-10 39-21 76l-71 247z"/><rect x="41.0" y="8.0" width="30.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="2"/><path transform="translate(47.60,25.00) scale(0.013)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM551 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM982 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><rect x="77.0" y="8.0" width="30.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="2"/><path transform="translate(82.20,25.00) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM973 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="113.0" y="8.0" width="30.0" height="24.0" fill="#eeeeee" stroke="gray" stroke-width="1" rx="2"/><path transform="translate(118.40,25.00) scale(0.013)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1175 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="149.0" y="8.0" width="30.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="2"/><path transform="translate(156.17,25.00) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM740 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1117-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="185.0" y="8.0" width="30.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="2"/><path transform="translate(191.32,25.00) scale(0.013)" fill="black" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM585 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1019 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="56.0" y1="33.0" x2="56.0" y2="60.0" stroke="#999999" stroke-width="1.1"/><rect x="41.0" y="62.0" width="30.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="2"/><path transform="translate(47.60,79.00) scale(0.013)" fill="black" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM551 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM982 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><line x1="92.0" y1="33.0" x2="92.0" y2="60.0" stroke="blue" stroke-width="1.6"/><rect x="77.0" y="62.0" width="30.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="2"/><path transform="translate(82.20,79.00) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM973 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="92.0" y1="33.0" x2="128.0" y2="60.0" stroke="blue" stroke-width="1.6"/><rect x="113.0" y="62.0" width="30.0" height="24.0" fill="#dde6ff" stroke="blue" stroke-width="1" rx="2"/><path transform="translate(118.20,79.00) scale(0.013)" fill="blue" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM754 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM973 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="164.0" y1="33.0" x2="164.0" y2="60.0" stroke="#999999" stroke-width="1.1"/><rect x="149.0" y="62.0" width="30.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="2"/><path transform="translate(156.17,79.00) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM740 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1117-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="200.0" y1="33.0" x2="200.0" y2="60.0" stroke="#999999" stroke-width="1.1"/><rect x="185.0" y="62.0" width="30.0" height="24.0" fill="white" stroke="black" stroke-width="1" rx="2"/><path transform="translate(191.32,79.00) scale(0.013)" fill="black" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641zM585 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zM1019 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(109.00,102.00) scale(0.012)" fill="blue" d="M77 0l0-546l86 0l0 122l-7 0q11-44 36-73q24-29 56-44q33-15 68-15q59 0 96 37q37 37 48 96l-12 0q10-41 36-71q26-29 63-46q36-16 80-16q47 0 86 21q39 20 63 62q23 41 23 105l0 368l-88 0l0-366q0-59-33-84q-33-26-77-26q-37 0-64 16q-26 15-41 42q-14 27-14 62l0 356l-88 0l0-375q0-45-30-73q-31-28-77-28q-32 0-60 15q-28 15-45 44q-17 30-17 73l0 344zM953 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1400 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2012 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2507-728l0 728l-88 0l0-728zM2891 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>One round, in thousands of euros. $2.2$ came twice, $2.5$ never. The middle is now $2.2$.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -1,6 +1,9 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's numbers: six people, the mirror for three and four pairs, 10 and 20 pairs, and the brackets of the figure
+    ok(C.catalan(3) === 5n && C.binom(6, 3) === 20n && C.binom(6, 4) === 15n && C.binom(8, 4) - C.binom(8, 5) === 14n, 'mirror');
+    ok(C.catalan(10) === 16796n && C.catalan(20) === 6564120420n && C.dyckRank('(()())()') === 6n && 1 * 14 + 1 * 5 + 2 * 2 + 5 * 1 + 14 * 1 === 42, 'growth');
     const all = n => { const out = []; const go = (w, o, c) => { if (w.length === 2 * n) { out.push(w); return; } if (o < n) go(w + '(', o + 1, c); if (c < o) go(w + ')', o, c + 1); }; go('', 0, 0); return out; };
     const known = [1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862, 16796, 58786, 208012];
     const T = C.catalanTable(60);

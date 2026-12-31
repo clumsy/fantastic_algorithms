@@ -2,109 +2,101 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You stand $5$ metres from the centre of a round pond with a radius of $3$
-metres, and stretch a string so that it just touches the edge. How long is it?
-$4$ metres. The string meets the radius at a right angle, and
-$3^2 + 4^2 = 5^2$. Almost everything about circles is this one triangle.</p>
-<p>This post describes the circle computations that contest notebooks and geometry libraries carry next to
-the line tests of <a href="../dot-and-cross/index.html">Dot and Cross Products: Lines and Segments</a>: where a circle
-meets a line, where two circles meet, the tangent lines from a point and the common tangents of two circles,
-and two areas, the lens two circles share and the part of a circle inside a polygon. Each one comes down to a
-right triangle. Drop a perpendicular from the centre, and Pythagoras says how far the answer lies from its
-foot.</p>
-<p>These come up when finding the coverage of a sensor or antenna, routing a belt or a cable around pulleys,
-which is what the common tangents give, and testing whether a robot of round shape fits through a gap.</p>
-<p>I like
-them because one picture, a radius meeting a line at a right angle, solves all of them.</p>
+<p>You stand $5$ metres from the middle of a round pond with a radius of $3$ metres. You stretch a string so that it just touches the edge. How long is it?</p>
+<p>It is $4$ metres. Where the string touches the pond, it makes a right angle with the radius. And $3^2 + 4^2 = 5^2$.</p>
+<p>Nearly everything about circles is this one triangle. Where does a line cut a circle? Where can you hear two radio stations? How long is the belt round two wheels? You find a right angle, and Pythagoras does the rest.</p>
+<p>Programs need this for maps, for robots that must fit through a gap, and for belts and cables.</p>
+<p>I like it because one picture answers so many questions, and you have known it since school.</p>
 
-<h3 id="a-circle-and-a-line">A Circle and a Line</h3>
-<p>Let the line pass through $a$ with direction $d$, and the circle have centre $c$ and radius $r$. The point
-of the line nearest the centre is the foot $f = a + t\,d$ with $t = (c - a) \cdot d / |d|^2$, at distance
-$h_c = |(c - a) \times d| / |d|$ from $c$. If $h_c > r$ the line misses the circle; if $h_c = r$ it touches at $f$; otherwise
-it cuts the circle at $f \pm \sqrt{r^2 - h_c^2}\; d / |d|$. With integer input the case is decided exactly by the sign of
-$r^2 |d|^2 - ((c - a) \times d)^2$, and only the two points themselves need a square root. The code returns them in
-order along the line, which is what clipping a segment to a circle needs.</p>
+<h3 id="a-circle-and-a-line">A Line Through a Circle</h3>
+<p>A path passes a pond with a radius of $5$ metres. Its nearest point is $3$ metres from the middle. How much of the path is under water?</p>
+<p>Go from the middle to that nearest point. There you meet the path at a right angle. From there to the edge it is $\sqrt{5^2 - 3^2} = 4$ metres, to the left and to the right. So $8$ metres are under water.</p>
+<p><b>That is the whole method.</b> Find the nearest point of the line. Then go the same way in both directions.</p>
+<p><b>If the distance is larger than the radius</b>, there is no water on the path. If it is equal, the path only touches the pond.</p>
+<p><b>How do you find the nearest point?</b> With the <a href="../dot-and-cross/index.html">dot product</a>. It tells you how far along the path you have to go until the middle is right beside you.</p>
 
-<h3 id="two-circles">Two Circles</h3>
-<p>Subtracting the equations of two circles, $|p - c_1|^2 = r_1^2$ and $|p - c_2|^2 = r_2^2$, cancels the
-$|p|^2$ terms and leaves the equation of a line, the <em>radical axis</em>. Any common point lies on it, so
-two circles meet where one of them meets that line. To find it, put $c_1$ at the origin and $c_2$ at $(d, 0)$,
-with $d = |c_2 - c_1|$. The two circles are
-$$x^2 + y^2 = r_1^2 \tag{1}$$
-$$(x - d)^2 + y^2 = r_2^2 \tag{2}$$
-Subtracting (2) from (1) cancels $x^2$ and $y^2$ and leaves $2 d x - d^2 = r_1^2 - r_2^2$, so the radical axis
-is the vertical line
-$$x = \frac{d^2 + r_1^2 - r_2^2}{2d}, \tag{3}$$
-perpendicular to the line of centres at that distance from $c_1$. The two points are
-$\sqrt{r_1^2 - x^2}$ either side of it. Which case applies is three comparisons of $d^2$ with $(r_1 + r_2)^2$
-and $(r_1 - r_2)^2$: apart, touching outside, crossing, touching inside, or one inside the other. Two equal circles
-with the same centre share every point, and the code reports that case separately.</p>
+<h3 id="two-circles">Two Radio Masts</h3>
+<p>Two masts stand $14$ km apart. One reaches $13$ km, the other $15$ km. Where exactly do the two edges meet?</p>
+<p>Draw a line from mast to mast. The two meeting points lie on both sides of it, at the same height. Call the way along the line $x$ and the height $h$. Then there are two right triangles:</p>
+$$x^2 + h^2 = 13^2 \qquad (14 - x)^2 + h^2 = 15^2$$
+<p>Subtract the first from the second. The $h^2$ disappears, and so does $x^2$. What is left is $196 - 28x = 56$, so $x = 5$. Then $h = \sqrt{169 - 25} = 12$.</p>
+<p>So go $5$ km towards the other mast and $12$ km to either side.</p>
+<p><b>First look whether they meet at all.</b> Compare the distance of the masts with the sum of the two radii. If it is larger, they are too far apart. Then compare it with the difference. If it is smaller, one circle lies inside the other.</p>
 
-<h3 id="tangents">Tangents</h3>
-<p>A tangent touches the circle where it is perpendicular to the radius. From a point $p$ at distance $d$
-from the centre, the radius, the tangent and the segment to the centre form a right triangle with
-hypotenuse $d$, so the touch points lie $r^2/d$ along the way to $p$ and $r\sqrt{d^2 - r^2}/d$ to either side.</p>
-<p>A common tangent of two circles is a line at distance $r_1$ from $c_1$ and $r_2$ from $c_2$. With a unit
-normal $n$, that means $n \cdot c_1 + e = \pm r_1$ and $n \cdot c_2 + e = \pm r_2$ for some offset $e$. Subtracting
-gives $n \cdot (c_2 - c_1) = r_1 - r_2$ for the <em>outer</em> tangents, with both circles on the same side,
-and $r_1 + r_2$ for the <em>inner</em> ones, which pass between them. Each is a unit vector with a prescribed
-dot product with $c_2 - c_1$: two solutions, one, or none. So two circles apart have four common tangents,
-three when they touch outside, two when they cross, one when they touch inside, and none when one holds the
-other.</p>
-<img src="img/tangents.svg" alt="two circles of different sizes with their four common tangents: two outer ones in blue that keep both centres on one side, two inner ones in red that cross between the circles; dashed radii meet each tangent at a right angle" style="display: block; width: 85%; margin: 2em auto;"/>
+<h3 id="tangents">A Belt Round Two Wheels</h3>
+<p>Two wheels have the radii $8$ and $3$, and their middles are $13$ apart. How long is the straight piece of the belt?</p>
+<img src="img/tangents.svg" alt="two circles of different size with four lines that touch both: two blue outer ones, like a belt, and two red ones that cross between the circles; dashed radii meet each line at a right angle"/>
+<p>There is a trick. Make both wheels smaller by $3$, at the same time. The small one becomes a point, and the large one has the radius $5$. The belt only moves a little to the side, and it stays just as long.</p>
+<p>Now it is the string at the pond again. You stand $13$ from the middle, and the radius is $5$. So the string is $\sqrt{13^2 - 5^2} = 12$ long.</p>
+<p><b>The red lines cross between the wheels.</b> With a belt like that, the second wheel turns the other way. Here you make the small wheel smaller and the large one <em>larger</em> by $3$. That gives $\sqrt{13^2 - 11^2} \approx 6.9$.</p>
+<p>How many such lines are there? It depends on how the circles lie:</p>
+<table class="steps words">
+<thead><tr><th>the circles</th><th>lines that touch both</th></tr></thead>
+<tbody>
+<tr><td>apart</td><td>4</td></tr>
+<tr><td>touch from outside</td><td>3</td></tr>
+<tr><td>cross</td><td>2</td></tr>
+<tr><td>touch from inside</td><td>1</td></tr>
+<tr><td>one inside the other</td><td>0</td></tr>
+</tbody>
+</table>
 
-<h3 id="shared-areas">Shared Areas</h3>
-<p>The lens two crossing circles share is two circular segments, one cut from each circle by the common chord.
-A segment of a circle of radius $r$ with half-angle $\alpha$ has area $r^2(\alpha - \sin\alpha\cos\alpha)$, and
-the law of cosines gives $\cos\alpha_1 = (d^2 + r_1^2 - r_2^2)/(2 d r_1)$.</p>
-<p>The part of a circle inside a polygon is a sum over the edges, like <a href="../polygon-area/index.html">Polygon Area and Point in Polygon</a>. The shoelace formula adds the signed area of the
-triangle from the origin to each edge; here, put the origin at the centre and add the signed area the disc
-shares with each triangle $(c, p, q)$. Edges entirely outside the circle contribute a sector,
-$\tfrac12 r^2 \theta$ for the angle $\theta$ the edge spans. An edge that cuts the circle contributes a sector, then a
-triangle up to the stretch of edge inside the circle, then another sector.</p>
-<p>Pieces from edges seen
-clockwise from the centre are negative and cancel what lies outside, so the method works for any simple polygon,
-convex or not. The code matched counting the cells of a $600 \times 600$ grid for random circles and star-shaped
-polygons, to within the grid's own error.</p>
-<img src="img/pieces.svg" alt="a quadrilateral and a circle around a point inside it; the shared area is split into four coloured pieces, one per edge, each bounded by arcs of the circle where the edge lies outside it and by the edge where it lies inside" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="shared-areas">How Much Do They Share?</h3>
+<p>Back to the path and the pond with a radius of $5$. How large is the smaller part that the path cuts off?</p>
+<p><b>Take a slice of cake and cut off the triangle.</b> The slice from the middle to the two ends of the path has an area of $23.2$. The triangle in it has $3 \cdot 4 = 12$. So $11.2$ square metres are left.</p>
+<p>What two circles share is two such pieces, back to back. For the two masts it is about $239$ square kilometres.</p>
+<p><b>A circle and a room.</b> A lamp shines $5$ metres in all directions, but there are walls. How much of the floor is lit? Go along the walls, and take one piece for each:</p>
+<img src="img/pieces.svg" alt="a room with four walls and a circle round a point in it; the lit area is cut into four coloured pieces, one for each wall, that end at the circle or at the wall, whichever is nearer"/>
+<p>Where the wall is farther away than the light reaches, the piece is a slice of cake. Where it is nearer, it is a triangle. If a wall runs the other way round, its piece counts as negative. With that it works for rooms of any shape, just as for the <a href="../polygon-area/index.html">area of a polygon</a>.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Compare squares, not roots.</b> To find out whether two circles meet, compare $14^2$ with $(13 + 15)^2$. With whole numbers that is exact. A root is rounded, and then circles that touch may seem to miss each other.</p>
+<p><b>Touching is a knife edge.</b> When a line only just touches, a tiny error decides between no point, one and two. If your numbers come from measuring, allow a small margin.</p>
+<p><b>Never take the root of a negative number.</b> Rounding can turn $0$ into $-0.0000001$. Test for that first and take $0$.</p>
+<p><b>Two equal circles</b> in the same place have all points in common. Treat this case on its own.</p>
+<p>In books a line that touches a circle is called a tangent, and what two circles share is a lens.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
-dot(u, v) = u.x * v.x + u.y * v.y;  |v| = sqrt(dot(v, v))
-perp(v)   = (-v.y, v.x)                 # v turned a quarter turn left
+<pre><code># points and arrows are pairs (x, y)
+dot(u, v)  = u.x * v.x + u.y * v.y
+side(v)    = (-v.y, v.x)          # a quarter turn
 
-circle_line(c, r, a, d) {                 # line a + t * d
-  f <- a + d * dot(c - a, d) / dot(d, d)   # foot of the perpendicular from c
-  h2 <- r^2 - |c - f|^2
-  if h2 < 0: return none
-  return f - d * sqrt(h2 / dot(d, d)), f + d * sqrt(h2 / dot(d, d))
+line_and_circle(c, r, a, d) {     # from a towards d
+  f <- a + d * dot(c - a, d) / dot(d, d)
+  h2 <- r^2 - dot(c - f, c - f)
+  if h2 &lt; 0: return nothing
+  k <- sqrt(h2 / dot(d, d))
+  return f - k * d, f + k * d
 }
 
-circle_circle(c1, r1, c2, r2) {
-  v <- c2 - c1; d2 <- dot(v, v)
-  if d2 > (r1 + r2)^2 or d2 < (r1 - r2)^2: return none
-  x <- (d2 + r1^2 - r2^2) / (2 * d2)         # along v, as a fraction of |v|
-  f <- c1 + x * v
+two_circles(c1, r1, c2, r2) {
+  v <- c2 - c1
+  d2 <- dot(v, v)
+  if d2 > (r1 + r2)^2: return nothing
+  if d2 &lt; (r1 - r2)^2: return nothing
+  x <- (d2 + r1^2 - r2^2) / (2 * d2)
   h <- sqrt(r1^2 / d2 - x^2)
-  return f - h * perp(v), f + h * perp(v)
+  f <- c1 + x * v
+  return f - h * side(v), f + h * side(v)
 }
 
-common_tangents(c1, r1, c2, r2) {
-  for s in (+1, -1) {                      # outer, inner
-    d <- c2 - c1; dr <- r1 - s * r2; h2 <- dot(d, d) - dr^2
-    if h2 < 0: continue
-    for sign in (-1, +1) {
-      n <- (d * dr + perp(d) * sqrt(h2) * sign) / dot(d, d)     # unit normal
-      output the line through c1 + r1 * n and c2 + s * r2 * n
+belts(c1, r1, c2, r2) {
+  v <- c2 - c1
+  for s in (+1, -1) {             # outside, crossed
+    r <- r1 - s * r2
+    h2 <- dot(v, v) - r^2
+    if h2 &lt; 0: continue
+    for t in (+1, -1) {
+      n <- r * v + t * sqrt(h2) * side(v)
+      n <- n / dot(v, v)
+      output c1 + r1 * n, c2 + s * r2 * n
     }
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Drag the two centres, or the handles on the right of each circle to change its radius. The drawing shows
-where the circles meet, their common tangents, and the shaded lens, and the line shows where the segment
-$a b$ meets each circle.</p>
+<p>Drag the two circles, or the small handles on their right to make them larger. You see where they meet, all lines that touch both, and what they share. The straight line shows where it cuts each circle.</p>
 '''
 demo_js = ESC + r'''
 
@@ -132,7 +124,7 @@ function ciDraw() {
     const d = Math.hypot(ciB.c[0] - ciA.c[0], ciB.c[1] - ciA.c[1]);
     const how = X.kind === 'same' ? 'The circles are the same.' : X.points.length === 2 ? 'The circles cross at ' + X.points.map(pt).join(' and ') + '.' : X.points.length === 1 ? 'The circles touch at ' + pt(X.points[0]) + '.' : d > ciA.r + ciB.r ? 'The circles are apart.' : 'One circle is inside the other.';
     const nt = T.length, inner = T.filter(t => t.inner).length;
-    document.getElementById('cinote').innerHTML = escapeHtml(how + ' ' + nt + ' common tangent' + (nt === 1 ? '' : 's') + ' (' + (nt - inner) + ' outer, ' + inner + ' inner). Shared area ' + lens.toFixed(0) + ' of ' + (Math.PI * ciA.r * ciA.r).toFixed(0) + ' and ' + (Math.PI * ciB.r * ciB.r).toFixed(0) + '. The segment meets the circles at ' + segPts.map(P => P.length).join(' and ') + ' points.');
+    document.getElementById('cinote').innerHTML = escapeHtml(how + ' ' + nt + ' line' + (nt === 1 ? ' touches' : 's touch') + ' both (' + (nt - inner) + ' outside, ' + inner + ' crossed). They share an area of ' + lens.toFixed(0) + ', out of ' + (Math.PI * ciA.r * ciA.r).toFixed(0) + ' and ' + (Math.PI * ciB.r * ciB.r).toFixed(0) + '. The straight line cuts them in ' + segPts.map(P => P.length).join(' and ') + ' points.');
 }
 function ciAt(ev) { const r = document.getElementById('cisvg').getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(CI_W, (ev.clientX - r.left) * CI_W / r.width))), Math.round(Math.max(0, Math.min(CI_H, (ev.clientY - r.top) * CI_H / r.height)))]; }
 function ciInit() {
@@ -160,7 +152,7 @@ demo_html = r'''
 <div id="demo">
   <button onClick="ciPreset('cross')">Crossing</button> <button onClick="ciPreset('apart')">Apart</button>
   <button onClick="ciPreset('outside')">Touching outside</button> <button onClick="ciPreset('inside')">Touching inside</button>
-  <button onClick="ciPreset('nested')">Nested</button>
+  <button onClick="ciPreset('nested')">One inside the other</button>
   <div id="cifig"></div>
   <p id="cinote"></p>
 </div>'''

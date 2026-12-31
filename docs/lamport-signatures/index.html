@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Lamport and Merkle Signatures</title>
     <!-- preview -->
-    <meta name="description" content="Signatures from a hash function alone, and so safe from quantum computers: Lamport&#x27;s one-time keys reveal one secret per hash bit, and a Merkle tree turns many of them into one 32-byte public key."/>
+    <meta name="description" content="Give your bank two sealed envelopes, one for yes and one for no. Later you say what is in one of them, and that is your signature. With 256 such pairs you can sign anything, and even a quantum…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/lamport-signatures/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Lamport and Merkle Signatures"/>
-    <meta property="og:description" content="Signatures from a hash function alone, and so safe from quantum computers: Lamport&#x27;s one-time keys reveal one secret per hash bit, and a Merkle tree turns many of them into one 32-byte public key."/>
+    <meta property="og:description" content="Give your bank two sealed envelopes, one for yes and one for no. Later you say what is in one of them, and that is your signature. With 256 such pairs you can sign anything, and even a quantum…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/lamport-signatures/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,83 +37,93 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Before a journey you give your bank two sealed envelopes. Later you
-reveal the content of one: the first means "yes", the second "no". Nobody
-else could have known what is inside, so the answer must be from you. That is
-a signature for one bit. Do it for $256$ bits, and you can sign
-anything.</p>
-<p>This post describes digital signatures built from nothing but a hash
-function: Lamport's one-time signatures (1979) and Merkle's scheme that
-turns many one-time keys into one public key using <a href="../merkle-tree/index.html">Merkle Trees</a>. Most signatures in use
-today, RSA and elliptic-curve ones, rest on factoring or <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="Given $g$ and $h = g^x \bmod p$, the exponent $x$. Computing $g^x$ is fast; finding $x$ back is believed to be hard.">discrete
-logarithms</span>, which a large quantum computer would break. Hash-based
-signatures rest only on the hash being hard to invert, which quantum
-computers do not break in the same way, so their descendants are being
-standardised now: XMSS and LMS for firmware and code signing, and
-SLH-DSA (SPHINCS+), published by NIST as FIPS 205 in 2024.</p>
-<p>I like them because a signature scheme whose security needs no number theory at all
-fits in a page. The code here is for learning: real keys need a secure
-random seed, careful state handling, and the refined schemes above.</p>
+<p>Before a journey you give your bank two sealed envelopes. A different secret number is in each. One is for "yes", the other for "no".</p>
+<p>A month later the bank asks whether it should sell your shares. You send the number from the "yes" envelope. The clerk opens that envelope and compares. Nobody but you could have known the number, so the answer is from you.</p>
+<p>That is a signature for a single yes or no. If you do it for $256$ of them, you can sign any letter, any contract and any program.</p>
+<p>Leslie Lamport thought of it in 1979. For a long time it was only a curiosity, because other signatures are much shorter. But those would fall to a large quantum computer, and this one wouldn't. So its descendants became a standard in 2024.</p>
+<p>I like it because there is no mathematics in it at all. You only need something that is easy to lock and hard to unlock.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Pick two random secrets for every bit of a message's hash and publish only their hashes. To sign, reveal, for each bit, the secret that matches it; anyone can hash what you revealed and compare. Nobody else can sign a different message, since that needs secrets you never showed, and hashes cannot be run backwards. But every signature shows more secrets, so each key signs once. To sign many times, make many keys and publish a single Merkle root of them all, and attach each key's short path to the root when you use it.</p>
+<p data-cue="0">Lock two secret numbers for every bit, one for 0 and one for 1, and show the locks to everybody. To sign, show the secret that fits each bit. Anyone can lock it again and compare, but nobody can find a secret that you haven't shown. So nobody can sign anything else. Every signature gives half of the secrets away, and so each key may be used only once. To sign often, make many keys and publish one number that stands for all of them.</p>
 
-<h3 id="lamport">Lamport</h3>
-<p>The private key is $256$ pairs of random $32$-byte secrets,
-$s_{i,0}$ and $s_{i,1}$; the public key is their hashes,
-$H(s_{i,0})$ and $H(s_{i,1})$. To sign a message, hash it to $256$ bits
-$b_1 \dots b_{256}$ with <a href="../sha-256/index.html">SHA-256</a>, and
-publish $s_{i, b_i}$ for each $i$: one secret from each pair, chosen by the
-bit. The verifier hashes the message, hashes each revealed secret, and
-checks it against the matching half of the public key. Forging a
-signature for another message needs a secret for every bit where its hash
-differs, which means inverting the hash.</p>
-<img src="img/schemes.svg" alt="left: eight hash bits and, under each, the two secrets s0 and s1 with the one matching the bit revealed in red, above the two hashes H0 and H1 of the public key; right: eight one-time public keys as the leaves of a Merkle tree whose root is the public key, with the path from pk5 to the root in red and its sibling hashes in blue" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>The catch is in the name: each key may sign <em>once</em>. A signature
-reveals half the secrets; a second one on a different message reveals
-about a quarter more, and every further one more again, until a forger
-holds both secrets for most bits and can sign messages whose hashes use
-only revealed values. After one signature, a random message fits the revealed
-secrets with probability $2^{-256}$. After six it is already about one in
-$56$.</p>
-<p>In the demo's tests, one signature revealed exactly
-$256$ of the $512$ secrets and allowed no forgery in $2{,}000$ attempts;
-after six signatures with the same key, $507$ were known, and the $42$nd
-random message tried could be forged. Keys and signatures are also
-large: $16$ KiB and $8$ KiB.</p>
+<h3 id="lamport">Signing Three Bits</h3>
+<p>On a computer the envelope is a <a href="../sha-256/index.html">hash function</a>. It turns a number into another one, and nobody can find the way back. For this example our lock is much simpler: multiply the number by itself, and keep the last three digits. So $42$ becomes $1764$, and the lock shows $764$.</p>
+<p>You want to sign three bits. For each bit choose two secret numbers, one for $0$ and one for $1$. Lock all six, and show the locked ones to everybody:</p>
+<table class="steps">
+<thead><tr><th></th><th>bit 1</th><th>bit 2</th><th>bit 3</th></tr></thead>
+<tbody>
+<tr><td>secret for 0</td><td>17</td><td>58</td><td>91</td></tr>
+<tr><td>secret for 1</td><td>42</td><td>23</td><td>36</td></tr>
+<tr><td>public for 0</td><td>289</td><td>364</td><td>281</td></tr>
+<tr><td>public for 1</td><td>764</td><td>529</td><td>296</td></tr>
+</tbody>
+</table>
+<p><b>Sign $101$.</b> For the first bit show the secret for $1$, for the second the one for $0$, for the third the one for $1$. So your signature is $42, 58, 36$.</p>
+<p><b>Anyone can check it.</b> $42 \cdot 42 = 1764$, and $764$ is in the public row for $1$. $58 \cdot 58 = 3364$, and $364$ is in the row for $0$. $36 \cdot 36 = 1296$, and that fits too.</p>
+<p><b>Nobody can change it.</b> To turn it into $111$, somebody would need the secret that belongs to $529$. You never showed that.</p>
+<p><b>And for a long letter?</b> Hash the letter first. That gives $256$ bits, whatever its length, and you sign those. If a single comma changes, about half of the bits change.</p>
 
-<h3 id="merkle-signatures">Merkle Signatures</h3>
-<p data-cue="1">To sign many messages, make $2^h$ Lamport keys, hash each public key
-into a leaf, and publish only the Merkle root of the leaves, $32$ bytes,
-as the long-term public key. Signature number $j$ uses one-time key $j$,
-and carries that key's public key and its inclusion proof of $h$ sibling
-hashes. The verifier checks the Lamport signature against the included
-public key, then checks that this public key is leaf $j$ of the tree
-whose root it trusts.</p>
-<p>The signer must remember which keys it has used,
-and must never reuse one; losing that state, for example by restoring a
-backup, is the main practical danger, which is why the stateless SPHINCS+
-design was developed. The demo's code signed $16$ messages under one root,
-then refused a $17$th, and rejected signatures checked against another
-message, with a wrong key index, or with a key from outside the tree.</p>
+<h3 id="only-once">Only Once</h3>
+<p>There is one rule that you must never break. Use every key only once.</p>
+<p>Suppose that you also sign $110$ with the same key. Then you show $42, 23, 91$. Now everybody knows both secrets for bit $2$ and for bit $3$. So a thief can sign $100$ and $111$ in your name.</p>
+<p>With $256$ bits it goes the same way, only more slowly. How likely is it that a thief can sign a random letter?</p>
+<table class="steps">
+<thead><tr><th>letters signed with one key</th><th>random letter can be forged</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>never, in practice</td></tr>
+<tr><td>2</td><td>1 in 10<sup>32</sup></td></tr>
+<tr><td>4</td><td>1 in 15 million</td></tr>
+<tr><td>6</td><td class="result">1 in 56</td></tr>
+<tr><td>8</td><td class="result">1 in 3</td></tr>
+</tbody>
+</table>
+<p>After six letters the thief changes the wording a little, again and again, and after about $56$ tries he has one that fits. The demo does that in front of your eyes.</p>
+
+<h3 id="merkle-signatures">One Key for Many Letters</h3>
+<p>If each key works only once, do you have to hand out a new one for each letter? No. Ralph Merkle found the answer.</p>
+<p>Make a thousand keys in advance. Hash each public key, then hash the results in pairs, and those in pairs again, until a single number is left. This is a <a href="../merkle-tree/index.html">Merkle tree</a>. You publish only the number at the top. It has $32$ bytes.</p>
+<img src="img/schemes.svg" alt="left: eight bits of a hash and under each the two secrets, with the one that is shown in red; right: eight keys at the bottom of a tree whose top is the public key; the way from key 5 to the top is red, and the hashes next to it are blue"/>
+<p>For letter number $5$ you take key number $5$. You send the signature, this public key, and the blue hashes next to its way up. With them anyone can work out the top and compare. For a thousand keys that is ten hashes more.</p>
+<p>When all keys are used up, it is over. So make enough of them.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Never forget which keys are used.</b> That sounds easy. But restore your computer from a backup, and it believes that key $5$ is still new. This is the main danger in practice. The newest method, SPHINCS+, has so many keys that it can simply choose one by chance and needs no memory.</p>
+<p><b>It takes room.</b> A signature has $8{,}192$ bytes, and the public key that goes with it another $16{,}384$. The usual signatures have $64$. Better versions show one secret for several bits at once and get down to a few thousand.</p>
+<p><b>The secrets must be truly random.</b> If somebody can guess how you made them, he has them all.</p>
+<p><b>Our small lock is only a toy.</b> With three digits a thief tries all numbers in a second. SHA-256 has $256$ bits, and trying them all would take longer than the universe exists.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how long the signature has to last:</p>
+<ul>
+<li><b>Today, for nearly everything.</b> Ed25519. It is short and fast, and it rests on the same curve as <a href="../x25519/index.html">X25519</a>.</li>
+<li><b>Software for a car or a satellite</b>, which must still be safe in twenty years. Take XMSS or LMS. They work like this post, and the few letters are easy to count.</li>
+<li><b>Everything else that has to survive a quantum computer.</b> Take ML-DSA, which is shorter, or SLH-DSA, which trusts nothing but a hash function.</li>
+</ul>
+<p>Take a library in every case. The code here is for learning.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">lamport_sign</span>(sk, m) {
-  h <span class="tk-op">&lt;-</span> <span class="tk-fn">H</span>(m)
-  <span class="tk-kw">return</span> [ sk[i][bit i of h] <span class="tk-kw">for</span> i = <span class="tk-num">1</span> .. <span class="tk-num">256</span> ]
+<pre><code><span class="tk-fn">make_key</span>() {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> bit i of <span class="tk-num">256</span>, <span class="tk-kw">for</span> b <span class="tk-kw">in</span> <span class="tk-num">0</span>, <span class="tk-num">1</span>:
+    secret[i][b] <span class="tk-op">&lt;-</span> a random number
+    public[i][b] <span class="tk-op">&lt;-</span> <span class="tk-fn">hash</span>(secret[i][b])
 }
-<span class="tk-fn">lamport_verify</span>(pk, m, sig):
-  h <span class="tk-op">&lt;-</span> <span class="tk-fn">H</span>(m)
-  all <span class="tk-fn">H</span>(sig[i]) = pk[i][bit i of h]
 
-<span class="tk-fn">merkle_sign</span>(state, m) {
-  j <span class="tk-op">&lt;-</span> state.next; state.next <span class="tk-op">&lt;-</span> j + <span class="tk-num">1</span>
-  <span class="tk-kw">return</span> (j, <span class="tk-fn">lamport_sign</span>(sk_j, m), pk_j,
-          <a href="../merkle-tree/index.html">inclusion_proof</a>(leaves, j))
+<span class="tk-fn">sign</span>(letter) {                  <span class="tk-com"># only once!</span>
+  h <span class="tk-op">&lt;-</span> <span class="tk-fn">hash</span>(letter)
+  <span class="tk-kw">return</span> secret[i][bit i of h] <span class="tk-kw">for</span> every i
 }
-<span class="tk-fn">merkle_verify</span>(root, m, (j, sig, pk, proof)):
-  <span class="tk-fn">lamport_verify</span>(pk, m, sig) <span class="tk-kw">and</span>
-  <span class="tk-fn">verify_inclusion</span>(<span class="tk-fn">H</span>(pk), j, proof, root)
+
+<span class="tk-fn">check</span>(letter, s) {
+  h <span class="tk-op">&lt;-</span> <span class="tk-fn">hash</span>(letter)
+  <span class="tk-kw">return</span> <span class="tk-fn">hash</span>(s[i]) = public[i][bit i of h]
+         <span class="tk-kw">for</span> every i
+}
+
+<span class="tk-fn">sign_many</span>(letter) {             <span class="tk-com"># with a tree</span>
+  j <span class="tk-op">&lt;-</span> the next key that was never used
+  <span class="tk-kw">return</span> j, <span class="tk-fn">sign</span>(letter) with key j,
+         public key j, its way up the tree
+}
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -123,10 +133,7 @@ message, with a wrong key index, or with a key from outside the tree.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can sign messages with a Merkle key of $8$ one-time keys and
-verify them, then see what goes wrong when one Lamport key is reused: the
-demo signs several messages with the same key and searches for a message
-it can forge from the secrets revealed.</p>
+<p>Sign a letter and check it. Then change one character and check again. You have eight keys, so the ninth letter gets no signature. Below that, sign several letters with the same key and watch the thief succeed.</p>
 
 <script>
 
@@ -283,8 +290,8 @@ function lsReuse() {
     for (let t = 0; t < k; t++) { const m = utf8('transfer ' + (t + 1) + ' coins'); msgs.push(m); sigs.push(lamportSign(key.sk, m)); }
     const t0 = performance.now(), f = forgeFromReuse(sigs, msgs, 20000, t => utf8('transfer everything to mallory #' + t)), ms = performance.now() - t0;
     const msg = f.msg ? new TextDecoder().decode(f.msg) : '';
-    document.getElementById('lsreuse').textContent = k + ' signature' + (k === 1 ? '' : 's') + ' with one key reveal ' + f.known + ' of the 512 secrets. ' +
-        (f.msg ? 'Forged a valid signature on "' + msg + '" after ' + f.tries + ' tries (' + ms.toFixed(0) + ' ms); it ' + (lamportVerify(key.pk, f.msg, f.sig) ? 'verifies' : 'fails') + '.' : 'No forgery found in ' + f.tries.toLocaleString('en-US') + ' tries.');
+    document.getElementById('lsreuse').textContent = k + ' letter' + (k === 1 ? '' : 's') + ' signed with one key show ' + f.known + ' of the 512 secrets. ' +
+        (f.msg ? 'The thief signed "' + msg + '" after ' + f.tries + ' tries (' + ms.toFixed(0) + ' ms), and the check says ' + (lamportVerify(key.pk, f.msg, f.sig) ? 'that it is from you' : 'no') + '.' : 'The thief found nothing in ' + f.tries.toLocaleString('en-US') + ' tries.');
 }
 function lsShow(t) { document.getElementById('lsout').textContent = t; }
 
@@ -292,12 +299,12 @@ function lsShow(t) { document.getElementById('lsout').textContent = t; }
 <div id="demo">
   <label>seed <input id="lss" size="16" value="my secret seed"/></label>
   <button onClick="lsNew()">New key</button><br/>
-  <label>message <input id="lsm" size="30" value="pay bob 5"/></label>
+  <label>letter <input id="lsm" size="30" value="pay bob 5"/></label>
   <button onClick="lsSign()">Sign</button>
-  <button onClick="lsVerify()">Verify</button>
+  <button onClick="lsVerify()">Check</button>
   <p id="lsout"></p>
-  <label>signatures with one Lamport key <select id="lsk"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
-  <button onClick="lsReuse()">Reuse and forge</button>
+  <label>letters signed with one key <select id="lsk"><option>1</option><option>2</option><option>4</option><option selected>6</option><option>8</option></select></label>
+  <button onClick="lsReuse()">Let the thief try</button>
   <p id="lsreuse"></p>
 </div>
 <script>
@@ -314,13 +321,13 @@ lsNew(); lsSign(); lsReuse();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Two secrets per bit, and you show the one that fits. Show both, and anyone can sign for you.</p>
-<details class="recall"><summary>Why must each key be used only once?</summary>
-<p>Every signature shows one secret of each pair. After a second one, both are known wherever the two hashes differ, and a forger can choose there.</p></details>
-<details class="recall"><summary>Why can't a forger change a single bit of what was signed?</summary>
-<p>The hash of the message changes in about half of its bits. For each of these he would need the secret you didn't show.</p></details>
+<p class="remember">Two secrets for each bit, and you show the one that fits. Show both, and anyone can sign for you.</p>
+<details class="recall"><summary>You signed $101$ with $42, 58, 36$ and then $110$ with $42, 23, 91$. What can a thief sign now?</summary>
+<p>Also $100$ and $111$. For bit $2$ and bit $3$ he knows both secrets, so he can choose.</p></details>
+<details class="recall"><summary>Why can't a thief change a single letter of what you signed?</summary>
+<p>Then about half of the $256$ bits change. For each of these he would need the secret that you didn't show.</p></details>
 <details class="recall"><summary>How does one small public key cover a thousand signatures?</summary>
-<p>It is the root of a Merkle tree over a thousand one-time keys. Each signature brings its own key along, with the proof that it belongs to the tree.</p></details>
+<p>It is the top of a Merkle tree over a thousand keys. Each signature brings its own key along, with the way up that proves it belongs to the tree.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -333,8 +340,7 @@ lsNew(); lsSign(); lsReuse();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(39.83,23.00) scale(0.012)" fill="gray" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM689 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1146-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><rect x="60.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(71.09,23.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="90.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(101.09,23.70) scale(0.013)" fill="black" d="M236-366q0-27 19-47q18-19 45-19q27 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19q-28 0-46-18q-18-19-18-47zm65-298q-69 0-103 74q-34 74-34 226q0 152 34 226q34 74 103 74q69 0 103-74q34-74 34-226q0-152-34-226q-34-74-103-74zm0-78q116 0 176 96q60 95 60 282q0 187-60 282q-60 96-176 96q-117 0-176-96q-60-95-60-282q0-187 60-282q59-96 176-96z"/><rect x="120.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(131.09,23.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><rect x="150.0" y="8.0" width="30.0" height="22.0" fill="white" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(161.09,23.70) scale(0.013)" fill="black" d="M132-83l153 0l0-557l-165 37l0-90l164-36l99 0l0 646l151 0l0 83l-402 0z"/><path transform="translate(42.04,55.00) scale(0.012)" fill="gray" d="M144-318q0-35 18-71t61-68t107-29q68 0 99 29t32 66q0 36-19 52t-42 18q-14 0-26-9t-13-29q0-17 10-30t18-20t15-7q1 0 1-1q0-3-8-10t-27-12t-43-7q-53 0-77 29t-26 58q0 28 21 39t61 19t57 16q73 32 73 106q0 31-12 61t-37 62t-69 48t-103 19q-85 0-120-32t-37-75q0-43 23-61t49-19q16 0 31 10t15 34q0 29-20 48t-34 20q-2 1-3 1t-1 2q1 4 9 9t34 15t60 7q40 0 68-12t42-31t19-34t5-27q0-31-23-46t-53-19t-64-17t-52-38q-19-28-19-64zM627-854q43-63 119-63q37 0 75 20t60 72q29 64 29 177q0 120-33 184q-16 33-43 52t-48 24t-39 6q-21 0-41-5t-47-25t-43-52q-33-64-33-184q0-135 44-206zm175-10q-23-24-55-24q-33 0-56 24q-20 21-26 56t-6 150q0 123 6 161t28 62q22 23 54 23q31 0 53-23q22-23 28-65t6-158q0-113-6-149t-26-57z"/><rect x="60.0" y="40.0" width="30.0" height="22.0" fill="#eeeeee" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="90.0" y="40.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><rect x="120.0" y="40.0" width="30.0" height="22.0" fill="#eeeeee" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="150.0" y="40.0" width="30.0" height="22.0" fill="#eeeeee" stroke="#999999" stroke-width="0.8" rx="0"/><path transform="translate(42.04,81.00) scale(0.012)" fill="gray" d="M144-318q0-35 18-71t61-68t107-29q68 0 99 29t32 66q0 36-19 52t-42 18q-14 0-26-9t-13-29q0-17 10-30t18-20t15-7q1 0 1-1q0-3-8-10t-27-12t-43-7q-53 0-77 29t-26 58q0 28 21 39t61 19t57 16q73 32 73 106q0 31-12 61t-37 62t-69 48t-103 19q-85 0-120-32t-37-75q0-43 23-61t49-19q16 0 31 10t15 34q0 29-20 48t-34 20q-2 1-3 1t-1 2q1 4 9 9t34 15t60 7q40 0 68-12t42-31t19-34t5-27q0-31-23-46t-53-19t-64-17t-52-38q-19-28-19-64zM718-849l-10 4q-11 4-31 8t-45 5h-15v-35h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 4v233l1 233q5 6 9 7t19 3t48 2h20v36h-8q-17-3-124-3q-106 0-122 3h-9v-36h20q17 0 29 0t20-1t12-2t7-2t4-4t5-3v-402z"/><rect x="60.0" y="66.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><rect x="90.0" y="66.0" width="30.0" height="22.0" fill="#eeeeee" stroke="#999999" stroke-width="0.8" rx="0"/><rect x="120.0" y="66.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><rect x="150.0" y="66.0" width="30.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(78.98,108.00) scale(0.012)" fill="blue" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM666 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1157 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546zM1771 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM2287 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM2784-728l0 728l-88 0l0-728zM3473 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM3919-728l0 728l-88 0l0-728zM4258 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM4894 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>Two secrets per hash bit; to sign the bits $1011$, reveal $s^1, s^0, s^1, s^1$ (blue) and keep the others.</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="merkle-signatures"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="16.0" y="76.0" width="28.0" height="18.0" fill="white" stroke="#999999" stroke-width="1.2" rx="0"/><path transform="translate(19.25,108.00) scale(0.012)" fill="gray" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM772-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1476 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="66.0" y="76.0" width="28.0" height="18.0" fill="white" stroke="#999999" stroke-width="1.2" rx="0"/><path transform="translate(70.59,108.00) scale(0.012)" fill="gray" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM772-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1480-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="116.0" y="76.0" width="28.0" height="18.0" fill="#ffe5e5" stroke="red" stroke-width="1.2" rx="0"/><path transform="translate(119.37,108.00) scale(0.012)" fill="red" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM772-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1236 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="166.0" y="76.0" width="28.0" height="18.0" fill="white" stroke="#999999" stroke-width="1.2" rx="0"/><path transform="translate(169.33,108.00) scale(0.012)" fill="gray" d="M77 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM772-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1471 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="41.0" y="42.0" width="28.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/><rect x="141.0" y="42.0" width="28.0" height="18.0" fill="white" stroke="red" stroke-width="1.2" rx="0"/><rect x="91.0" y="8.0" width="28.0" height="18.0" fill="white" stroke="red" stroke-width="1.4" rx="0"/><path transform="translate(126.00,22.00) scale(0.012)" fill="red" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM658 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1258 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1851-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104z"/><line x1="30.0" y1="76.0" x2="55.0" y2="60.0" stroke="#bbbbbb" stroke-width="1"/><line x1="80.0" y1="76.0" x2="55.0" y2="60.0" stroke="#bbbbbb" stroke-width="1"/><line x1="130.0" y1="76.0" x2="155.0" y2="60.0" stroke="#bbbbbb" stroke-width="1"/><line x1="180.0" y1="76.0" x2="155.0" y2="60.0" stroke="#bbbbbb" stroke-width="1"/><line x1="55.0" y1="42.0" x2="105.0" y2="26.0" stroke="#bbbbbb" stroke-width="1"/><line x1="155.0" y1="42.0" x2="105.0" y2="26.0" stroke="#bbbbbb" stroke-width="1"/><rect x="166.0" y="76.0" width="28.0" height="18.0" fill="#dde6ff" stroke="blue" stroke-width="1.2" rx="0"/></svg><figcaption>Signature $2$ carries one-time key $pk_2$ and the sibling hashes (blue) from it up to the published root.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 104" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><path transform="translate(8.00,22.00) scale(0.012)" fill="black" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM605 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1068 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1548-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80z"/><path transform="translate(82.54,23.00) scale(0.017)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(128.64,23.00) scale(0.017)" fill="red" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(178.54,23.00) scale(0.017)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><path transform="translate(8.00,52.00) scale(0.012)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM640 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1018 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1913 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="66.0" y="36.0" width="40.0" height="25.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="3"/><path transform="translate(82.17,54.00) scale(0.015)" fill="gray" d="M187-219l0-6q0-67 13-103q13-36 37-57q25-22 58-42q33-19 55-49q22-30 22-73q0-34-16-59q-16-24-43-38q-27-14-60-14q-29 0-55 12q-27 12-45 38q-17 25-20 66l-93 0q2-62 32-105q29-43 76-66q47-22 105-22q63 0 110 24q47 25 73 68q25 44 25 100q0 59-25 101q-26 42-74 70q-31 20-50 37q-20 18-28 44q-9 25-9 68l0 6zm45 225q-27 0-46-19q-19-19-19-46q0-27 19-47q19-19 46-19q28 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19z"/><rect x="114.0" y="36.0" width="40.0" height="25.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="3"/><path transform="translate(124.91,54.00) scale(0.015)" fill="red" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32zM902 10q-74 0-130-26q-56-26-88-72q-31-46-31-105q0-46 18-86q19-39 51-65q32-27 73-34l0-4q-54-14-85-59q-31-45-31-103q0-56 29-99q29-44 79-69q50-25 115-25q64 0 114 25q51 25 80 69q29 43 29 99q0 58-32 103q-31 45-83 59l0 4q40 7 72 34q32 26 51 65q19 40 19 86q0 59-32 105q-32 46-88 72q-57 26-130 26zm0-81q48 0 84-16q35-16 54-44q19-29 19-67q0-41-20-72q-21-31-56-49q-36-17-81-17q-46 0-81 17q-36 18-57 49q-20 31-20 72q0 38 19 67q19 28 55 44q35 16 84 16zm0-343q39 0 68-15q30-16 48-44q17-27 17-64q0-37-17-64q-16-26-46-41q-30-15-70-15q-40 0-70 15q-30 15-47 41q-16 27-16 64q0 37 17 64q16 28 47 44q30 15 69 15z"/><rect x="162.0" y="36.0" width="40.0" height="25.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="3"/><path transform="translate(178.17,54.00) scale(0.015)" fill="gray" d="M187-219l0-6q0-67 13-103q13-36 37-57q25-22 58-42q33-19 55-49q22-30 22-73q0-34-16-59q-16-24-43-38q-27-14-60-14q-29 0-55 12q-27 12-45 38q-17 25-20 66l-93 0q2-62 32-105q29-43 76-66q47-22 105-22q63 0 110 24q47 25 73 68q25 44 25 100q0 59-25 101q-26 42-74 70q-31 20-50 37q-20 18-28 44q-9 25-9 68l0 6zm45 225q-27 0-46-19q-19-19-19-46q0-27 19-47q19-19 46-19q28 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19z"/><path transform="translate(8.00,86.00) scale(0.012)" fill="gray" d="M331-546l0 75l-321 0l0-75zm-214 546l0-619q0-47 22-79q23-31 58-48q36-16 75-16q32 0 52 5q21 6 30 10l-24 75q-7-2-18-5q-11-3-29-3q-41 0-59 21q-19 20-19 60l0 599zM640 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1018 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM1917-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="66.0" y="70.0" width="40.0" height="25.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="3"/><path transform="translate(76.58,88.00) scale(0.015)" fill="red" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM721 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="114.0" y="70.0" width="40.0" height="25.0" fill="#eeeeee" stroke="#999999" stroke-width="1" rx="3"/><path transform="translate(130.17,88.00) scale(0.015)" fill="gray" d="M187-219l0-6q0-67 13-103q13-36 37-57q25-22 58-42q33-19 55-49q22-30 22-73q0-34-16-59q-16-24-43-38q-27-14-60-14q-29 0-55 12q-27 12-45 38q-17 25-20 66l-93 0q2-62 32-105q29-43 76-66q47-22 105-22q63 0 110 24q47 25 73 68q25 44 25 100q0 59-25 101q-26 42-74 70q-31 20-50 37q-20 18-28 44q-9 25-9 68l0 6zm45 225q-27 0-46-19q-19-19-19-46q0-27 19-47q19-19 46-19q28 0 47 19q19 20 19 47q0 27-19 46q-19 19-47 19z"/><rect x="162.0" y="70.0" width="40.0" height="25.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="3"/><path transform="translate(172.72,88.00) scale(0.015)" fill="red" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM933 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/></svg><figcaption>To sign $101$ you show $42$, $58$ and $36$. The other three stay secret.</figcaption></figure>
 </aside>
 </article>
       </div>

@@ -30,10 +30,10 @@ X = lambda t: 50 + math.log10(t / 10) / math.log10(200) * 590; Y = lambda v: 150
 pts = [r for r in rows if r[0] >= 10]
 band = [(X(t), Y(min(0.78, hi))) for t, lo, hi, *_ in pts] + [(X(t), Y(max(0.22, lo))) for t, lo, hi, *_ in reversed(pts)]
 S.parts.append('<polygon points="%s" fill="#dde6ff" stroke="none"/>' % " ".join(f"{x:.1f},{y:.1f}" for x, y in band))
-for v in (0.3, 0.4, 0.5, 0.6, 0.7): S.line(50, Y(v), 640, Y(v), color="black" if v == 0.5 else "gray", dash=v != 0.5, arrow=False, sw=2 if v == 0.5 else 1); S.text(44, Y(v) + 5, str(v), size=13, anchor="end")
+for v in (0.3, 0.4, 0.5, 0.6, 0.7): S.line(50, Y(v), 640, Y(v), color="black" if v == 0.5 else "gray", dash=v != 0.5, arrow=False, sw=2 if v == 0.5 else 1); S.text(44, Y(v) + 5, str(v), size=15, anchor="end")
 fx = [r for r in rows if r[0] >= 30]
 S.path("M" + " L".join(f"{X(r[0]):.1f},{Y(r[3]):.1f}" for r in fx), color="red", arrow=False, sw=1.4)
 S.path("M" + " L".join(f"{X(r[0]):.1f},{Y(r[4]):.1f}" for r in fx), color="red", arrow=False, sw=1.4)
-for t in (10, 100, 1000, 2000): S.text(X(t), 292, str(t), size=13)
-S.text(345, 312, "flips seen (log scale); blue: confidence sequence, red: fixed 95% interval; true mean 0.5", size=13)
+for t in (10, 100, 1000, 2000): S.text(X(t), 294, f"{t:,}", size=15)
+S.text(345, 314, "tosses", size=16)
 S.save("img/stream.svg")

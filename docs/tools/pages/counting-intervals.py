@@ -2,76 +2,96 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Ask $20$ random people how long they slept last night, and sort the answers. Somewhere between
-the $6$th and the $15$th lies the median of the whole country, and you will be right $96$ times
-out of $100$. You don't need to know anything about sleep. It is the same calculation as with
-$20$ coins.</p>
-<p>This post describes confidence intervals that come from counting, with no assumption about the shape of the data:
-two sorted sample values that bracket the true median, or any quantile, with a known probability; the "rule of
-three" for an event never seen in $n$ trials; and, for a proportion, Edwin Wilson's interval of 1927 and the exact one
-of Charles Clopper and Egon Pearson from 1934, which fix the textbook interval where it fails worst.</p>
-<p>All of them rest
-on the binomial distribution: how many of $n$ independent trials succeed. They answer questions such as "how slow is
-the median request?", "how likely is a failure we have not seen in $3{,}000$ tests?" and "what share of users
-clicked?", and they are exact or close to it even for small samples.</p>
-<p>I like them because the hardest-looking cases,
-an unknown distribution and zero observed events, turn out to be the easiest.</p>
+<p>How long do people in this country sleep? You ask five people at random and write down the shortest and the longest answer. The middle of the whole country lies between them. How sure can you be?</p>
+<p>$94\%$. After only five questions, and without knowing anything about sleep.</p>
+<p>That sounds impossible, but it is the same calculation as with five coins. You can use it for the usual waiting time on a website, for the price of a flat, or for anything else that you can put in order.</p>
+<p>The same kind of counting answers two more questions. Nothing has ever gone wrong, so how safe are we? And which shop is better, one with five good reviews out of five, or one with $93$ out of $100$?</p>
+<p>I like it because the cases that look hardest turn out to be the easiest.</p>
 
-<h3 id="quantiles-from-order-statistics">Quantiles from Order Statistics</h3>
-<p>Sort a sample of $n$ values, $x_{(1)} \le \dots \le x_{(n)}$. Each value falls below the true median $m$ with
-probability $\frac12$, independently, whatever the distribution, so the number $K$ of values below $m$ is binomial
-with $n$ trials and probability $\frac12$. The $i$-th smallest value is below $m$ exactly when $K \ge i$, and the
-$j$-th is above it exactly when $K < j$, so
-$$P\big(x_{(i)} \le m \le x_{(j)}\big) = P(i \le K \le j - 1). \tag{1}$$
-For $n = 20$, $P(K \le 5) = 0.0207$, so taking $i = 6$ and, by symmetry, $j = 15$ gives
-$1 - 2 \cdot 0.0207 = 95.9\%$: the 6th and 15th smallest of any $20$ values bracket the median that often. The
-same works for any quantile $q$ with probability $q$ in place of $\frac12$, which is how the $99$th percentile of
-latencies gets an honest interval. The demo's code drew $20{,}000$ samples of $20$ from uniform, exponential and
-Cauchy distributions, the last with no mean at all, and the bracket held $96.0\%$ of the time against (1)'s $95.9\%$.</p>
+<h3 id="quantiles-from-order-statistics">Five Sleepers</h3>
+<p>The middle of the country is the number of hours that half of all people stay below. So each person you ask is like a coin. Heads, she sleeps more than that. Tails, she sleeps less.</p>
+<p><b>When are you wrong?</b> Only if the middle isn't between your shortest and your longest answer. Then all five are above it, or all five are below. That means five heads or five tails. The chance is $\frac{1}{32} + \frac{1}{32} = \frac{1}{16}$, or $6\%$.</p>
+<p><b>Ask more people, and you can be stricter.</b> Then you don't need the shortest and the longest any more:</p>
+<table class="steps">
+<thead><tr><th>people</th><th>the middle lies between</th><th>sure</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>the 1st and the 5th</td><td>94%</td></tr>
+<tr><td>10</td><td>the 2nd and the 9th</td><td>98%</td></tr>
+<tr><td>20</td><td>the 6th and the 15th</td><td class="result">96%</td></tr>
+<tr><td>100</td><td>the 40th and the 61st</td><td>96%</td></tr>
+</tbody>
+</table>
+<p>For $20$ people you ask how often $20$ tosses give $5$ heads or fewer. That is $2\%$, and $5$ tails or fewer is another $2\%$.</p>
+<p><b>It works for anything.</b> We tried it on very different numbers, some of them so wild that they don't even have an average. It was right in $96.0\%$ of $20{,}000$ rounds.</p>
+<p>And you don't have to take the middle. For the slowest $1\%$ of the answers of a website, toss a coin that shows heads one time in $100$.</p>
 
-<h3 id="the-rule-of-three">The Rule of Three</h3>
-<p>If an event has probability $p$ per trial, it fails to appear in $n$ independent trials with probability
-$(1 - p)^n$. After seeing it zero times, the largest $p$ that is not ruled out at the $95\%$ level is the one with
-$(1 - p)^n = 0.05$, so
-$$p \le 1 - 0.05^{1/n} \approx \frac{-\ln 0.05}{n} \approx \frac{3}{n}, \tag{2}$$
-using $\ln(1 - p) \approx -p$ for small $p$ and $-\ln 0.05 = 2.996$. No adverse reactions in $100$ patients means
-the rate is below $1 - 0.05^{1/100} = 2.95\%$, and the rule of three says $3\%$; no crash in $3{,}000$ test runs
-bounds the crash rate by $1$ in $1{,}000$. Hanley and Lippman-Hand made it popular in medicine in 1983 under the title
-"If nothing goes wrong, is everything all right?".</p>
+<h3 id="the-rule-of-three">Nothing Has Ever Gone Wrong</h3>
+<p>You tested a program $3{,}000$ times, and it never crashed. Will it never crash? You can't say that. But you can say how rare a crash must be.</p>
+<p>Suppose that it crashed once in $1{,}000$ runs. Then the chance of $3{,}000$ good runs in a row would be $0.999^{3000} = 5\%$. You would have been quite lucky. So with $95\%$ certainty it crashes less often than that.</p>
+<p><b>The rule is easy to remember.</b> Divide $3$ by the number of tries:</p>
+<table class="steps">
+<thead><tr><th>tries, nothing happened</th><th>3 / tries</th><th>exactly</th></tr></thead>
+<tbody>
+<tr><td>20</td><td>15%</td><td>13.9%</td></tr>
+<tr><td>100</td><td>3%</td><td>2.95%</td></tr>
+<tr><td>600</td><td>0.5%</td><td>0.498%</td></tr>
+<tr><td>3,000</td><td>0.1%</td><td>0.0998%</td></tr>
+</tbody>
+</table>
+<p>A new drug was given to $100$ patients, and nobody got ill from it. That sounds good. But it could still hurt three in a hundred.</p>
 
-<h3 id="proportions">Proportions: Wald, Wilson, Clopper-Pearson</h3>
-<p>The interval in most textbooks for $x$ successes in $n$ trials is Wald's, $\hat p \pm 1.96 \sqrt{\hat p (1 -
-\hat p)/n}$ with $\hat p = x/n$. It plugs the estimate into the standard error, and near $0$ or $1$ that goes badly
-wrong: with $x = 0$ the interval is $[0, 0]$, certainty from no information. Wilson instead keeps the unknown $p$ in
-the standard error and solves $|\hat p - p| \le z \sqrt{p (1 - p) / n}$ for $p$, a quadratic whose two roots are
-$$\frac{\hat p + \frac{z^2}{2n} \pm z \sqrt{\frac{\hat p (1 - \hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \tag{3}$$
-with $z = 1.96$ for $95\%$. For $0$ of $20$, (3) gives $[0, 0.161]$.</p>
-<p>Clopper and Pearson invert the exact binomial
-test: the lower end is the $p$ at which $P(X \ge x) = 2.5\%$, the upper the $p$ at which $P(X \le x) = 2.5\%$, so its
-coverage is never below $95\%$, at the price of being wider; for $0$ of $20$ it is $[0, 0.168]$. Coverage can be
-computed exactly, summing the binomial probabilities of the $x$ whose interval contains $p$:</p>
-<img src="img/coverage.svg" alt="exact coverage of nominal 95% intervals for n = 40 against the true p from 0 to 1: Wald in red drops below 80% near both ends and is mostly below 95%; Wilson in blue zigzags around 95%; Clopper-Pearson in green stays above 95%" style="display: block; width: 95%; margin: 2em auto;"/>
-<p>The zigzags come from $x$ being a whole number. For $n = 40$, averaged over $p$, Wald covers $89.4\%$, Wilson
-$95.3\%$, and Clopper-Pearson never less than $95.2\%$; at $p = 0.02$ with $n = 50$, Wald covers only $63.5\%$, Wilson
-$92.2\%$ and Clopper-Pearson $98.2\%$. Brown, Cai and DasGupta's 2001 survey recommends Wilson for most uses.</p>
+<h3 id="proportions">Five of Five or 93 of 100?</h3>
+<p>One shop has five reviews, and all are good. Another has $93$ good ones out of $100$. Is $100\%$ better than $93\%$?</p>
+<p><b>The usual formula says yes.</b> It takes the share and goes a bit up and down from it, by $1.96 \sqrt{p(1 - p)/n}$. For five of five this is zero. So it claims that every future customer will be happy, for certain. That is nonsense.</p>
+<p><b>Ask the other way round.</b> For which true shares would five of five be nothing unusual? For $90\%$, surely. Even for $60\%$ it happens now and then. For $30\%$ hardly ever. Edwin Wilson turned this question into a formula in 1927:</p>
+<table class="steps">
+<thead><tr><th></th><th>usual</th><th>Wilson</th></tr></thead>
+<tbody>
+<tr><td>5 of 5</td><td>100% to 100%</td><td class="result">57% to 100%</td></tr>
+<tr><td>93 of 100</td><td>88% to 98%</td><td class="result">86% to 97%</td></tr>
+<tr><td>0 of 20</td><td>0% to 0%</td><td>0% to 16%</td></tr>
+</tbody>
+</table>
+<p>So the second shop is the safer choice. It has at least $86\%$, and the first only at least $57\%$. Many websites sort by exactly this lower number, and then one happy customer doesn't put you on top.</p>
+
+<h3 id="how-often-are-they-right">How Often Are They Right?</h3>
+<p>All of them promise $95\%$. For $40$ tries you can work out how often they really are right, for every true share:</p>
+<img src="img/coverage.svg" alt="for each true share from 0 to 1, how often the range is right with 40 tries: the usual formula in red falls far below 95% near both ends, Wilson in blue stays around 95%, and Clopper-Pearson in green is always above it"/>
+<p><b>The red line falls off at both ends.</b> With a true share of $2\%$ and $50$ tries, the usual formula is right in only $64\%$ of all cases.</p>
+<p><b>Wilson is right on average.</b> Take it for nearly everything.</p>
+<p><b>The green one is never below $95\%$.</b> Charles Clopper and Egon Pearson made it in 1934. Its ranges are a little wider. Take it when somebody's safety depends on it.</p>
+<p>The lines have teeth because you can only count whole cases.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The people must be random.</b> If you ask five colleagues from the night shift, no formula will help.</p>
+<p><b>They must not depend on each other.</b> Five people from one family are not five coins. And $3{,}000$ runs with the same input are only one test.</p>
+<p><b>Very rare things need very many tries.</b> To show that something happens less than once in a million, you need three million tries without it.</p>
+<p>In books the tosses follow the binomial distribution, and the sorted values are called order statistics.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>median_interval(x sorted, n, alpha) {          # any continuous distribution
-  i <- the largest i with P(K <= i - 1) <= alpha / 2,  K ~ binomial(n, 1/2)
-  return (x[i], x[n + 1 - i])
+<pre><code>middle(answers, risk) {
+  sort answers
+  n <- how many there are
+  i <- the largest i so that n tosses give
+       fewer than i heads with chance &lt;= risk / 2
+  return answers[i], answers[n + 1 - i]
 }
-zero_events_upper(n, alpha) = 1 - alpha ^ (1 / n)   # about 3 / n for alpha = 0.05
-wilson(x, n, z) {
-  p <- x / n; d <- 1 + z^2 / n
-  c <- (p + z^2 / (2 * n)) / d
-  h <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / d
-  return (c - h, c + h)
+
+never_happened(n):  less than about 3 / n
+
+wilson(good, n) {
+  z <- 1.96                         # for 95%
+  p <- good / n
+  d <- 1 + z^2 / n
+  m <- (p + z^2 / (2 * n)) / d
+  h <- sqrt(p * (1 - p) / n + z^2 / (4 * n^2))
+  h <- z * h / d
+  return m - h, m + h
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Enter successes and trials to compare the three $95\%$ intervals for a proportion and their exact coverage at the
-estimate, or a sample size to see which order statistics bracket the median.</p>
+<p>Enter how many were good and how many there were in all. You see the three ranges and how often each is really right. Below that is what the same number of sleepers would tell you about the middle of the country.</p>
 '''
 demo_js = ESC + r'''
 
@@ -91,8 +111,8 @@ function ciRun() {
 '''
 demo_html = r'''
 <div id="demo">
-  <p><label>Successes <input id="cix" type="number" value="0" min="0" style="width: 5em" oninput="ciRun()"/></label>
-  <label>Trials <input id="cin" type="number" value="20" min="1" style="width: 5em" oninput="ciRun()"/></label></p>
+  <p><label>good <input id="cix" type="number" value="5" min="0" style="width: 5em" oninput="ciRun()"/></label>
+  <label>of <input id="cin" type="number" value="5" min="1" style="width: 5em" oninput="ciRun()"/></label></p>
   <div id="ciout"></div>
 </div>'''
 further = [

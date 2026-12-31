@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Line Graphs and How to Recognise Them</title>
     <!-- preview -->
-    <meta name="description" content="The graph of a graph&#x27;s edges: why matchings become independent sets, Krausz&#x27;s clique cover, the claw and van Rooij and Wilf&#x27;s odd triangles, Whitney&#x27;s uniqueness, and rebuilding the root graph."/>
+    <meta name="description" content="Draw a street map the other way round, with streets as points and lines where they meet. Then forget the map. Can you find it again from the second picture alone? A riddle for a pencil, and hard…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/line-graphs/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Line Graphs and How to Recognise Them"/>
-    <meta property="og:description" content="The graph of a graph&#x27;s edges: why matchings become independent sets, Krausz&#x27;s clique cover, the claw and van Rooij and Wilf&#x27;s odd triangles, Whitney&#x27;s uniqueness, and rebuilding the root graph."/>
+    <meta property="og:description" content="Draw a street map the other way round, with streets as points and lines where they meet. Then forget the map. Can you find it again from the second picture alone? A riddle for a pencil, and hard…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/line-graphs/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -36,65 +36,87 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>On a street map the crossings are points and the streets are lines. Draw it
-the other way round: every street is a point, and two points are joined when
-the streets meet at a crossing. The new picture is easy to draw. But if
-somebody shows you only the new one, can you find the old map again?</p>
-<p>This post describes line graphs and how to recognise them. The line graph $L(G)$ of a graph $G$ has one vertex
-for each edge of $G$, and two of them are adjacent when the edges share an endpoint. It turns questions about
-edges into questions about vertices: a matching of $G$ is an <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices no two of which are joined by an edge.">independent set</span> of $L(G)$, an edge colouring of $G$ is
-a vertex colouring of $L(G)$, and an Eulerian tour of $G$ gives a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A Hamiltonian path or cycle visits every vertex of the graph exactly once.">Hamiltonian</span> cycle of $L(G)$.</p>
-<p>Going back is the
-harder direction: given a graph $H$, is it the line graph of some $G$, and which? Independent sets are hard to
-find in general graphs but easy in line graphs, because they are matchings, so recognising one is worth it.</p>
-<p>I like
-the subject because the answer is a short list of forbidden pictures, and the graph $G$ is determined by $H$ in all
-but one case.</p>
+<p>On a street map the crossings are points and the streets are lines. Now draw it the other way round. Every street becomes a point, and two points are joined when the streets meet.</p>
+<p>Why would anyone do that? Because sometimes the streets are what you care about. Five streets need new tar, and two that meet can't be closed on the same day. In the second picture that is an old and well-known question. Colour the points so that neighbours are different, with as few colours as possible.</p>
+<p>So a question about lines becomes a question about points. And now comes the interesting part. If somebody shows you only the second picture, can you find the map again?</p>
+<p>Hassler Whitney answered that in 1932. Yes, you can, and there is only one map, except in a single case.</p>
+<p>I like it because it is a riddle that you can solve with a pencil.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Turn every edge of a graph into a dot, and join two dots when their edges touch. All the edges at one corner touch each other, so they become a cluster of dots all joined together, and every dot sits in at most two clusters, one for each end of its edge. A graph is made this way exactly when it can be cut into such clusters, and a star with three loose arms can never be.</p>
+<p data-cue="0">Turn every street into a point, and join two points when the streets meet. All streets of one crossing meet each other, so they become a cluster in which everybody is joined to everybody. A street has two ends, so its point is in at most two clusters. To find the map again, divide the picture into such clusters. If that is impossible, there never was a map.</p>
 
-<h3 id="cliques-at-vertices">Cliques at Vertices</h3>
-<p>The edges of $G$ at one vertex all share it, so they form a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices every two of which are joined by an edge.">clique</span> in $L(G)$. Every edge of $G$ has two endpoints,
-so every vertex of $L(G)$ lies in at most two of these cliques, and every edge of $L(G)$ lies in exactly one, the clique
-of the endpoint the two edges share:</p>
-<img src="img/pair.svg" alt="left: a graph G of five vertices and five edges, with the three edges at its central vertex drawn red; right: its line graph, with one vertex per edge of G, in which those three edges form a red triangle" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>Krausz proved in 1943 that this is the whole story: $H$ is a line graph exactly when its edges can be split into
-cliques with every vertex in at most two. Given such a cover, make a vertex of $G$ for each clique and an edge of $G$
-for each vertex of $H$, joining its two cliques, or its one clique and a new private vertex. The demo's code finds a
-cover by backtracking. Whitney showed in 1932 that the cover, and so $G$, is unique up to renaming for connected
-graphs, with one exception: the triangle $K_3$ is the line graph of both the triangle and the claw $K_{1,3}$.</p>
+<h3 id="five-streets">Five Streets</h3>
+<p>Here is a map with five streets, and next to it the picture of the streets:</p>
+<img src="img/pair.svg" alt="left: a map with five crossings and the streets 1 to 5, where 1, 2 and 3 meet at one crossing and are red; right: the points 1 to 5, where 1, 2 and 3 are joined to each other by red lines"/>
+<table class="steps">
+<thead><tr><th>street</th><th>meets</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2, 3, 5</td></tr>
+<tr><td>2</td><td>1, 3, 5</td></tr>
+<tr><td>3</td><td>1, 2, 4</td></tr>
+<tr><td>4</td><td>3</td></tr>
+<tr><td>5</td><td>1, 2</td></tr>
+</tbody>
+</table>
+<p>Look at the red ones. The streets $1$, $2$ and $3$ meet at one crossing. So each of them meets the other two, and in the second picture you get a triangle. If four streets met there, all four points would be joined to each other.</p>
+<p><b>So every crossing becomes a cluster</b>, a group in which everybody is joined to everybody.</p>
 
-<h3 id="a-local-test">A Local Test</h3>
-<p>A vertex of $L(G)$ that is an edge $uv$ of $G$ has its neighbours split between the edges at $u$ and the edges at
-$v$, two cliques. So it cannot have three neighbours that are pairwise non-adjacent: line graphs contain no
-<em>claw</em>.</p>
-<p>The claw is not enough. Van Rooij and Wilf showed in 1965 that $H$ is a line graph exactly when it is
-claw-free and, whenever two triangles $abc$ and $abd$ share an edge and are both <em>odd</em>, $c$ and $d$ are
-adjacent. A triangle is odd when some vertex is adjacent to one or three of its corners. In a line graph, the
-three edges of $G$ behind an odd triangle all meet at one vertex, so they lie in one clique with those of the
-other odd triangle. Beineke turned the same facts into a list of nine forbidden induced subgraphs in 1970. The demo's
-code checks both tests against all $33{,}867$ labelled graphs with up to six vertices, of which $12{,}400$ are line graphs.</p>
-<p>The local test takes $O(n^4)$ time as written. Roussopoulos (1973) and Lehot (1974) gave algorithms that recognise a
-line graph and rebuild $G$ in time linear in the size of $H$, by growing the clique cover from one vertex
-outwards; Naverniouk's contest code, which this post started from, uses a simpler search of that kind.</p>
+<h3 id="cliques-at-vertices">The Way Back</h3>
+<p>A street has two ends. So its point belongs to at most two clusters, one for each end. This is the key to the riddle.</p>
+<p>Take the second picture alone, and divide its lines into clusters, so that no point is in more than two:</p>
+<table class="steps">
+<thead><tr><th>cluster</th><th>becomes the crossing of</th></tr></thead>
+<tbody>
+<tr><td>1, 2, 3</td><td>streets 1, 2 and 3</td></tr>
+<tr><td>1, 5</td><td>streets 1 and 5</td></tr>
+<tr><td>2, 5</td><td>streets 2 and 5</td></tr>
+<tr><td>3, 4</td><td>streets 3 and 4</td></tr>
+</tbody>
+</table>
+<p>Every cluster is a crossing. Street $1$ is in the first and the second cluster, so it goes from one to the other. Street $4$ is only in one, so its other end is a dead end. And there is your map.</p>
+<p>If you can divide the picture like that, it comes from a map. If you can't, it doesn't. József Krausz proved this in 1943.</p>
+<p><b>The single exception is a triangle.</b> It can come from three streets round a block, or from three streets that meet at one crossing. Nobody can tell which.</p>
+
+<h3 id="a-local-test">Which Pictures Can't Be Real?</h3>
+<p>Look for a point with three neighbours that are strangers to each other. That would be a street which meets three others, and no two of these meet. But the street has only two ends. So two of the three must come to the same end, and there they meet. <b>So this shape is impossible.</b> It is called a claw.</p>
+<p>Is a picture without a claw always real? No, there are eight more shapes that must not appear. Lowell Beineke found the full list of nine in 1970. We checked it with a computer for all $33{,}867$ pictures with up to six points. $12{,}400$ of them are real.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Go to the side where your question is easier:</p>
+<ul>
+<li><b>Which streets can be closed on the same day?</b> Those that don't meet. In the second picture these are points without a line between them. To find the largest such group is terribly hard in general. But if you know that the picture comes from a map, go back to the map. There it is a <a href="../hopcroft-karp/index.html">matching</a>, and that is easy.</li>
+<li><b>How many days do you need?</b> Colour the streets so that those that meet have different colours. That is <a href="../edge-colouring/index.html">edge colouring</a>. In the example you need three days, because three streets meet at one crossing.</li>
+<li><b>Which bond comes next?</b> Chemists draw a molecule with atoms as points. If they care about the bonds, they take the second picture.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>The second picture can be much larger.</b> A crossing with $100$ streets becomes a cluster with $4{,}950$ lines. A map with one very large square may not fit into memory any more. Often you can work on the streets directly and never draw the second picture.</p>
+<p><b>Don't forget dead ends.</b> A street that is in no cluster at all has two dead ends.</p>
+<p><b>To find the clusters by trying takes long.</b> The code here does that, and it is fine for small pictures. Nicholas Roussopoulos and Philippe Lehot found ways in the 1970s that look at each line only a few times.</p>
+<p>In books the second picture is called the line graph of the first, and a cluster is a <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices every two of which are joined by an edge.">clique</span>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">is_line_graph</span>(H) {
-  <span class="tk-kw">if</span> some vertex has three pairwise non-adjacent neighbours: <span class="tk-kw">return</span> false      <span class="tk-com"># a claw</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> edge a b {
-    T <span class="tk-op">&lt;-</span> the vertices c adjacent to a <span class="tk-kw">and</span> b with triangle a b c odd
-    <span class="tk-kw">if</span> two vertices of T are <span class="tk-kw">not</span> adjacent: <span class="tk-kw">return</span> false
-  }
-  <span class="tk-kw">return</span> true
+<pre><code><span class="tk-fn">streets_as_points</span>(map) {
+  one point <span class="tk-kw">for</span> <span class="tk-kw">each</span> street
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> crossing:
+    join all streets that <span class="tk-kw">end</span> there
 }
 
-<span class="tk-fn">root_graph</span>(H) {                           <span class="tk-com"># a Krausz cover, by backtracking</span>
-  <span class="tk-kw">while</span> some edge a b is uncovered {
-    choose a clique K through a <span class="tk-kw">and</span> b of uncovered edges, with every member <span class="tk-kw">in</span> fewer than <span class="tk-num">2</span> cliques
-    mark K's edges covered; backtrack <span class="tk-kw">if</span> no choice works
+<span class="tk-fn">back_to_the_map</span>(picture) {
+  <span class="tk-kw">while</span> some line a-b is <span class="tk-kw">in</span> no cluster {
+    choose a cluster K that contains a <span class="tk-kw">and</span> b:
+      all joined to <span class="tk-kw">each</span> other by free lines,
+      <span class="tk-kw">each</span> <span class="tk-kw">in</span> fewer than <span class="tk-num">2</span> clusters so far
+    <span class="tk-kw">if</span> there is none: go back, choose again
   }
-  one vertex of G per clique; <span class="tk-kw">each</span> vertex of H is the edge joining its cliques
+  one crossing <span class="tk-kw">for</span> <span class="tk-kw">each</span> cluster
+  <span class="tk-kw">each</span> point is a street between its clusters,
+    with a dead <span class="tk-kw">end</span> where one is missing
+}
+
+<span class="tk-fn">is_real</span>(picture) {              <span class="tk-com"># no search needed</span>
+  no point has <span class="tk-num">3</span> neighbours that are strangers,
+  <span class="tk-kw">and</span> none of the <span class="tk-num">8</span> other shapes appears
 }
 </code></pre>
 
@@ -105,8 +127,7 @@ outwards; Naverniouk's contest code, which this post started from, uses a simple
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type a graph as edges like <code>0-1 1-2</code>, or pick one. The demo draws it, says whether it is a line graph,
-and if so draws a root graph $G$ and checks that $L(G)$ is the graph typed in.</p>
+<p>Draw a picture by writing its lines, such as <code>0-1 1-2</code>, or take one from the buttons. The page says whether it can come from a map. If so, it draws the map. Begin with the claw, and then take away one of its lines.</p>
 
 <script>
 
@@ -213,9 +234,9 @@ function lgDrawGraph(n, E, title, hi) {
 }
 function lgRun() {
     const out = document.getElementById('lgout'), E = lgParse(document.getElementById('lgin').value);
-    if (!E || !E.length) { out.textContent = 'Type edges like 0-1 1-2 2-0, with vertices numbered below 30.'; return; }
+    if (!E || !E.length) { out.textContent = 'Write lines like 0-1 1-2 2-0, with numbers below 30.'; return; }
     const n = Math.max(...E.flat()) + 1;
-    if (n > 16) { out.textContent = 'Use at most 16 vertices.'; return; }
+    if (n > 16) { out.textContent = 'Take at most 16 points.'; return; }
     const H = Array.from({ length: n }, () => new Array(n).fill(false));
     E.forEach(([a, b]) => { H[a][b] = H[b][a] = true; });
     const yes = isLineGraph(H), G = yes ? rootGraph(H) : null;
@@ -230,9 +251,9 @@ function lgPick(k) { document.getElementById('lgin').value = LG_PICK[k]; lgRun()
 
 </script>
 <div id="demo">
-  edges <input id="lgin" value="0-1 0-2 0-3 1-2 1-3 2-3" size="40"/> <button onClick="lgRun()">Test</button>
-  <button onClick="lgPick('k4')">K4</button> <button onClick="lgPick('claw')">Claw</button> <button onClick="lgPick('net')">Net</button>
-  <button onClick="lgPick('wheel')">Wheel</button> <button onClick="lgPick('k5minus')">K5 minus an edge</button>
+  lines <input id="lgin" value="1-2 1-3 2-3 1-5 2-5 3-4" size="40"/> <button onClick="lgRun()">Is it real?</button>
+  <button onClick="lgPick('k4')">All four joined</button> <button onClick="lgPick('claw')">The claw</button> <button onClick="lgPick('net')">Triangle with legs</button>
+  <button onClick="lgPick('wheel')">Wheel</button> <button onClick="lgPick('k5minus')">Five, one line missing</button>
   <div id="lgout"></div>
 </div>
 <script>
@@ -249,13 +270,13 @@ lgRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Streets become points, and each crossing becomes a cluster. Every point lies in at most two clusters.</p>
+<p class="remember">Streets become points, and each crossing becomes a cluster. Every point is in at most two clusters.</p>
 <details class="recall"><summary>Why at most two?</summary>
 <p>A street has only two ends. At each of them it meets the other streets of that crossing, and these all meet each other.</p></details>
-<details class="recall"><summary>Why can a line graph contain no claw, a point with three neighbours that don't know each other?</summary>
-<p>Three streets that touch the same one must share its two ends. So two of them meet at the same end, and those two are neighbours.</p></details>
+<details class="recall"><summary>Why can't a street meet three others that never meet each other?</summary>
+<p>All three must come to one of its two ends. So two of them come to the same end, and there they meet.</p></details>
 <details class="recall"><summary>You are shown a triangle. Which map does it come from?</summary>
-<p>Either from three streets around a block, or from three streets that meet at one crossing. It is the only connected case with two answers.</p></details>
+<p>Either from three streets round a block, or from three streets that meet at one crossing. It is the only case with two answers.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -266,12 +287,11 @@ lgRun();
 <li><a rel="external" href="https://naverniouk.com/tools/">Igor Naverniouk's code archive</a> - lineGraph.cpp, tested on UVa 10988.</li>
 <li class="related"><a href="../blossom/index.html">Edmonds' Blossom Algorithm</a> - maximum matching, which is a maximum independent set of the line graph.</li>
 <li class="related"><a href="../eulerian-tour/index.html">Eulerian Tours</a> - Eulerian tours, which become Hamiltonian cycles of the line graph.</li>
-<li class="related"><a href="../edge-colouring/index.html">Edge Colouring: Vizing's Theorem by Misra-Gries</a> - colouring the vertices of a line graph by colouring edges.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="50.5" y1="54.2" x2="21.5" y2="23.8" stroke="blue" stroke-width="2.2"/><path transform="translate(39.13,36.80) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="16.0" cy="18.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="50.5" y1="65.8" x2="21.5" y2="96.2" stroke="darkgreen" stroke-width="2.2"/><path transform="translate(25.83,78.80) scale(0.012)" fill="darkgreen" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="16.0" cy="102.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="64.0" y1="60.0" x2="96.0" y2="60.0" stroke="darkorange" stroke-width="2.2"/><path transform="translate(76.57,73.00) scale(0.012)" fill="darkorange" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><circle cx="104.0" cy="60.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="56.0" cy="60.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(52.63,64.30) scale(0.012)" fill="black" d="M235 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546z"/><line x1="150.0" y1="35.0" x2="150.0" y2="85.0" stroke="red" stroke-width="1.6"/><line x1="159.0" y1="89.7" x2="193.0" y2="66.3" stroke="red" stroke-width="1.6"/><line x1="159.0" y1="30.3" x2="193.0" y2="53.7" stroke="red" stroke-width="1.6"/><circle cx="150.0" cy="24.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(146.63,28.30) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="150.0" cy="96.0" r="11.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(146.33,100.30) scale(0.012)" fill="darkgreen" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="202.0" cy="60.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(198.57,64.30) scale(0.012)" fill="darkorange" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><line x1="116.0" y1="60.0" x2="136.0" y2="60.0" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/></svg><figcaption>The three edges at one vertex become three dots in the line graph, all joined: a triangle.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="50.5" y1="54.2" x2="21.5" y2="23.8" stroke="blue" stroke-width="2.2"/><path transform="translate(39.13,36.80) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="16.0" cy="18.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="50.5" y1="65.8" x2="21.5" y2="96.2" stroke="darkgreen" stroke-width="2.2"/><path transform="translate(25.83,78.80) scale(0.012)" fill="darkgreen" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="16.0" cy="102.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><line x1="64.0" y1="60.0" x2="96.0" y2="60.0" stroke="darkorange" stroke-width="2.2"/><path transform="translate(76.57,73.00) scale(0.012)" fill="darkorange" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><circle cx="104.0" cy="60.0" r="8.0" fill="white" stroke="black" stroke-width="1.2"/><circle cx="56.0" cy="60.0" r="10.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(52.63,64.30) scale(0.012)" fill="black" d="M235 0l-209-546l97 0l116 324q18 50 31 100q13 50 27 97l-32 0q14-47 27-97q13-50 31-100l116-324l97 0l-209 546z"/><line x1="150.0" y1="35.0" x2="150.0" y2="85.0" stroke="red" stroke-width="1.6"/><line x1="159.0" y1="89.7" x2="193.0" y2="66.3" stroke="red" stroke-width="1.6"/><line x1="159.0" y1="30.3" x2="193.0" y2="53.7" stroke="red" stroke-width="1.6"/><circle cx="150.0" cy="24.0" r="11.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(146.63,28.30) scale(0.012)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><circle cx="150.0" cy="96.0" r="11.0" fill="#dff2dd" stroke="darkgreen" stroke-width="1.8"/><path transform="translate(146.33,100.30) scale(0.012)" fill="darkgreen" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><circle cx="202.0" cy="60.0" r="11.0" fill="#ffe2d9" stroke="darkorange" stroke-width="1.8"/><path transform="translate(198.57,64.30) scale(0.012)" fill="darkorange" d="M299 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q40 0 75 11q35 10 64 29q29 19 50 47q21 28 33 64l-85 24q-6-21-18-39q-12-17-30-30q-17-13-39-20q-23-7-50-7q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28q28 0 51-7q23-8 40-21q18-13 30-32q13-19 18-40l84 23q-10 37-32 66q-21 28-50 48q-29 21-65 31q-36 11-76 11z"/><line x1="116.0" y1="60.0" x2="136.0" y2="60.0" stroke="gray" stroke-width="1.4" marker-end="url(#cue-ar-gray)"/></svg><figcaption>Three streets at one crossing become three points that are all joined.</figcaption></figure>
 </aside>
 </article>
       </div>

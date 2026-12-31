@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Durand-Kerner: All Roots of a Polynomial</title>
     <!-- preview -->
-    <meta name="description" content="Find every complex root of a polynomial at once: guesses on a circle that move by p(z) over their distances to each other, Aberth&#x27;s cubic refinement, when to stop, and why double roots and…"/>
+    <meta name="description" content="Five guests look for five chairs in the dark and push each other away when they get too close. In the same way you find all zeros of a formula at once, with nothing but a division by the distances to…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/durand-kerner/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Durand-Kerner: All Roots of a Polynomial"/>
-    <meta property="og:description" content="Find every complex root of a polynomial at once: guesses on a circle that move by p(z) over their distances to each other, Aberth&#x27;s cubic refinement, when to stop, and why double roots and…"/>
+    <meta property="og:description" content="Five guests look for five chairs in the dark and push each other away when they get too close. In the same way you find all zeros of a formula at once, with nothing but a division by the distances to…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/durand-kerner/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,84 +37,88 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Five guests look for five chairs in the dark. If each searches alone, two
-may end up at the same chair and one chair stays empty. If they push each
-other away when they get too close, everybody finds one. The roots of a
-polynomial can be found in the same way, all at once.</p>
-<p>This post describes the Durand-Kerner method, which finds all $n$ complex roots of a degree-$n$
-polynomial at once. It keeps $n$ guesses and moves each of them by a step that also depends on where the
-others are. It also covers Aberth's refinement, which converges faster.</p>
-<p>
-<a href="../newtons-method/index.html">Newton's Method</a> finds one root from one start. To get all of them,
-you would have to divide each root out and start again, and the rounding errors of each division pile up on
-the next root. Durand-Kerner needs no division of the polynomial and no starting guesses beyond a circle.
-Weierstrass described the iteration in 1891, and Durand (1960) and Kerner (1966) rediscovered it as a
-practical method. Aberth's 1973 version is the core of MPSolve, one of the most reliable polynomial
-solvers. Polynomial roots give the poles of filters and control systems, the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A number $\lambda$ with $A v = \lambda v$ for some nonzero vector $v$: along $v$, the matrix only stretches by $\lambda$.">eigenvalues</span> of small matrices
-through their characteristic polynomial, and the intersections of curves.</p>
-<p>I like it because its update looks
-too simple to work, yet the guesses behave like charges that repel each other into place.</p>
+<p>Five guests look for five chairs in the dark. If everybody searches alone, two of them may end up at the same chair, and one chair stays empty. If they push each other away as soon as they get too close, everybody finds one.</p>
+<p>The zeros of a formula such as $x^2 - 3x + 2$ can be found in this way. You ask where it becomes $0$. A formula with $x^5$ has five such places, and you want all of them at once.</p>
+<p>That comes up more often than you would think. Will this bridge swing itself to pieces? Does this filter whistle? Where do two curves meet? In each case somebody writes down a formula and needs all its zeros.</p>
+<p>Karl Weierstrass used the idea in 1891 for a proof. Émile Durand and Immo Kerner found it again in the 1960s, when there were computers to try it on.</p>
+<p>I like it because the guesses behave like people. They are polite and give way, and so everybody gets a seat.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Put one guess per root on a big circle around them all. Move each guess as Newton's method would if the other guesses were already right: divide its value by its distances to the others. Guesses that crowd towards the same root get small distances and big steps that throw them apart, so they spread out until each settles on its own root.</p>
+<p data-cue="0">Give every zero its own guest, and let them all start on a large circle. At each guess, work out the formula and divide by the distances to all the other guests. What is left is about the distance to your own chair, so go that far. If two guests come close to each other, they divide by a very small number and jump apart. So in the end everybody sits on a chair of his own.</p>
 
-<h3 id="all-roots-at-once">All Roots at Once</h3>
-<p>Make the polynomial monic, so $p(z) = \prod_j (z - r_j)$. If every guess but $z_i$ were already exact,
-$z_j = r_j$ for $j \ne i$, then $p(z_i) = (z_i - r_i) \prod_{j \ne i}(z_i - z_j)$, and dividing $p(z_i)$ by
-$\prod_{j \ne i}(z_i - z_j)$ would leave exactly $z_i - r_i$, the error of $z_i$.
-So update every guess with
-$$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$
-Take $x^2 - 3x + 2$, with roots $1$ and $2$, and guess $0$ and $4$. The
-guesses move to $0.5$ and $2.5$, then to $0.875$ and $2.125$, then to
-$0.9875$ and $2.0125$.</p>
-<p>Near the roots this converges quadratically, like Newton's method. The denominator is the <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The rate of change of a function: the slope of its tangent line, $f&#x27;(x) = \lim_{h \to 0} (f(x + h) - f(x))/h$.">derivative</span> of $p$ if the other guesses
-were exact, and it also pushes guesses apart. Two guesses heading for the same root make their
-denominators small, and their steps throw them away from each other.</p>
-<p>Start the guesses spread on a circle that contains all the roots. Fujiwara's bound
-$|z| \le 2 \max_i |a_i/a_0|^{1/i}$ gives the radius. Rotate the angles off the real axis. For a polynomial
-with real coefficients, real starting guesses stay real for ever, and on $x^2 + 1$ the demo's code confirmed
-it: from $1$ and $-3$ the guesses wandered along the real line and never found $\pm i$. From the
-circle they converged at once. For a degree-7 example:</p>
-<img src="img/paths.svg" alt="seven coloured paths in the complex plane, each starting on a dashed circle of radius 2.61 and ending on one of seven roots marked with crosses, after 14 iterations; some paths swing past other roots before settling" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="two-guests">Two Guests, Two Chairs</h3>
+<p>Take $x^2 - 3x + 2$. It is $0$ at $1$ and at $2$, but suppose that we don't know that. We guess $0$ and $4$.</p>
+<p>Now each guess takes one step. Put it into the formula, and divide by its distance to the other guess. That is how far it moves back:</p>
+<table class="steps">
+<thead><tr><th>guess</th><th>formula</th><th>distance to the other</th><th>new guess</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>2</td><td>0 &minus; 4 = &minus;4</td><td class="result">0 &minus; 2/(&minus;4) = 0.5</td></tr>
+<tr><td>4</td><td>6</td><td>4 &minus; 0 = 4</td><td class="result">4 &minus; 6/4 = 2.5</td></tr>
+</tbody>
+</table>
+<p>Do that again, and again:</p>
+<table class="steps">
+<thead><tr><th>round</th><th>first</th><th>second</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>4</td></tr>
+<tr><td>1</td><td>0.5</td><td>2.5</td></tr>
+<tr><td>2</td><td>0.875</td><td>2.125</td></tr>
+<tr><td>3</td><td>0.9875</td><td>2.0125</td></tr>
+<tr><td>4</td><td class="result">0.99985</td><td class="result">2.00015</td></tr>
+</tbody>
+</table>
+<p>After four rounds you have three correct digits, and from then on their number doubles with every round.</p>
 
-<h3 id="aberth">Aberth's Method</h3>
-<p>Aberth's iteration takes Newton's step $w_i = p(z_i)/p'(z_i)$ and corrects it for the other guesses:
-$$z_i \leftarrow z_i - \frac{w_i}{1 - w_i \sum_{j \ne i} \frac{1}{z_i - z_j}}.$$
-This is Newton's method applied to $p(z) / \prod_{j \ne i} (z - z_j)$, a function with the other
-guesses' roots divided out. It converges cubically near simple roots, and in place, using each new
-guess as soon as it is computed. On $400$ random polynomials of degree $1$ to $20$ with known roots, Durand-Kerner
-took $30.1$ iterations on average and Aberth $15.0$, and both found every root to within $2 \times 10^{-10}$.</p>
+<h3 id="all-roots-at-once">Why You Divide by the Distance</h3>
+<p>Our formula can also be written as $(x - 1)(x - 2)$. So at the guess $0$ it is the distance to the first chair times the distance to the second.</p>
+<p>You want only the distance to your own chair. So divide by the distance to the other chair. You don't know where that is, but the other guest is on the way there. Take him instead.</p>
+<p><b>If the other guest is already sitting, the step is exact.</b> Try it with $0$ and $2$. The formula gives $2$, the distance is $-2$, and you go straight to $1$.</p>
+<p><b>If two come close to each other</b>, you divide by a very small number. So both make a large jump and land far apart. Nobody planned that, it follows from the division.</p>
+<p>With more guests you divide by the distances to all the others, one after the other:
+$$z_i \leftarrow z_i - \frac{p(z_i)}{\prod_{j \ne i} (z_i - z_j)}.$$</p>
+
+<h3 id="chairs-beside-the-line">Chairs Beside the Line</h3>
+<p>$x^2 + 1$ is never $0$ for an ordinary number. But with <em>complex</em> numbers it is, at $i$ and at $-i$. You can think of them as points in a plane, one step above and one step below the line of ordinary numbers.</p>
+<p><b>So don't begin on the line.</b> If all guesses are ordinary numbers, every calculation gives an ordinary number again. They would run up and down the line for ever and never find a chair beside it.</p>
+<p>Begin on a large circle round everything, turned a little so that no two guesses mirror each other. Here seven guests look for seven chairs:</p>
+<img src="img/paths.svg" alt="seven coloured paths that begin on a dashed circle and each end at one of seven crosses; some pass close to another cross before they settle"/>
+<p>How large must the circle be? Look at how large the numbers in front of the powers are. There is a simple rule for that, and it is in the pseudocode.</p>
+
+<h3 id="aberth">A Faster Version</h3>
+<p data-cue="1">Oliver Aberth improved the step in 1973. Each guest first asks <a href="../newtons-method/index.html">Newton's method</a> where he would go if he were alone. Then he corrects that for the others. For $400$ formulas with up to $20$ zeros, the simple version took $30$ rounds on average, and this one took $15$.</p>
+<p>It is what serious programs use. The code is hardly longer, so take it if you can.</p>
 
 <h3 id="when-to-stop">When to Stop</h3>
-<p data-cue="1">A guess cannot be closer to a root than the rounding error of evaluating $p$ allows. The demo's code stops
-moving a guess once $|p(z)|$ falls below about $4 n \varepsilon \sum |a_k| |z|^{n-k}$, the error
-<span class="formula" tabindex="0" role="button" aria-expanded="false" data-formula="a_0 + a_1 x + \dots + a_n x^n = a_0 + x\big(a_1 + x(a_2 + \dots + x\, a_n)\big)">Horner's rule</span> can make, and gives it one more step. A tolerance on the step size instead stalled
-on $13\%$ of the random polynomials, which then ran to the iteration limit.</p>
-<p>Two cases are hard, whatever the method:</p>
+<p data-cue="2"><b>Don't wait until the formula gives $0$.</b> A computer rounds after every step, so often it never gets there. Work out how large the rounding errors can be at this place. If the formula gives less than that, you can't get any closer, and the guest may sit down.</p>
+<p><b>Two chairs in the same place.</b> $(x - 1)^2$ has the zero $1$ twice. There the curve only touches the line and is very flat. So half of the digits get lost. You get $1.00000004$, and that is no bug. It is all that the numbers can tell you.</p>
+<p><b>Formulas that can't stand a touch.</b> James Wilkinson multiplied $(x - 1)(x - 2) \cdots (x - 20)$. That looks harmless. But change one of the numbers by a ten-millionth, and ten of the twenty zeros leave the line, up to $2.8$ away from it. The method finds the right zeros. It is the formula that was changed. Then you need more digits.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>It depends on how many zeros you need:</p>
 <ul>
-<li><em>Multiple roots.</em> At a double root the convergence slows to linear, and only about half of the
-digits can be trusted: a root of multiplicity $m$ is only determined to $\varepsilon^{1/m}$. The demo's
-double root at $1$ came out with error $4 \times 10^{-8}$, about the square root of the
-$2 \times 10^{-16}$ precision.</li>
-<li><em>Ill-conditioned roots.</em> Wilkinson's polynomial $(x - 1)(x - 2)\cdots(x - 20)$ has coefficients
-up to $1.4 \times 10^{19}$, beyond the $2^{53}$ that doubles store exactly. The rounding alone moved its middle
-roots by up to $0.55$. Changing the $x^{19}$ coefficient by $2^{-23}$ turned ten of them into complex
-pairs with imaginary parts up to $2.8$. The roots were found correctly. It was the polynomial that the
-computer stored that differed. Libraries such as MPSolve detect this and switch to more digits.</li>
+<li><b>Only $x^2$.</b> Take the formula from school.</li>
+<li><b>One zero, and you know about where it is.</b> Take <a href="../newtons-method/index.html">Newton's method</a>.</li>
+<li><b>All zeros, up to about $100$.</b> Take what your library has, such as <code>numpy.roots</code>. It turns the formula into a table of numbers and works on that.</li>
+<li><b>All zeros of a very large formula, or with hundreds of digits.</b> Then this method is the best, in Aberth's version. The program MPSolve does it like that.</li>
 </ul>
-<p>The other route to all roots is to build the companion matrix, whose eigenvalues are the roots, and run
-a QR eigenvalue algorithm. That is what <code>numpy.roots</code> does, at $O(n^3)$, against $O(n^2)$ per
-iteration here. Durand-Kerner and Aberth suit high degrees and multiple precision.</p>
+<p><b>Don't take them out one by one.</b> You could find one zero, divide it out, and look for the next. But each division makes small errors, and the last zeros suffer from all of them. Here nobody divides the formula.</p>
+<p>In books a formula like this is called a polynomial, and its zeros are its roots.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">durand_kerner</span>(a[<span class="tk-num">0</span>..n]) {              <span class="tk-com"># p(z) = a0 z^n + ... + an</span>
-  divide all a by a0
-  r <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> max |a_i|^(<span class="tk-num">1</span>/i)              <span class="tk-com"># Fujiwara: every root has |z| &lt;= r</span>
-  z_k <span class="tk-op">&lt;-</span> r * <span class="tk-fn">exp</span>(i * (<span class="tk-num">2</span> * pi * k / n + <span class="tk-num">0.4</span>))  <span class="tk-kw">for</span> k = <span class="tk-num">0</span>..n-<span class="tk-num">1</span>
-  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> every z_k is done {
-    <span class="tk-kw">for</span> <span class="tk-kw">each</span> k <span class="tk-kw">not</span> done:
-      <span class="tk-kw">if</span> |<span class="tk-fn">p</span>(z_k)| is at rounding level: mark done after one more step
-      z_k <span class="tk-op">&lt;-</span> z_k - <span class="tk-fn">p</span>(z_k) / prod_{j <span class="tk-op">!=</span> k} (z_k - z_j)
+<pre><code><span class="tk-com"># p(z) = z^n + a[1] * z^(n-1) + ... + a[n]</span>
+<span class="tk-fn">all_zeros</span>(a) {
+  r <span class="tk-op">&lt;-</span> <span class="tk-num">2</span> * the largest |a[i]|^(<span class="tk-num">1</span>/i)
+  put n guesses evenly on a circle of radius r,
+    turned by <span class="tk-num">0.4</span> so that none mirrors another
+  <span class="tk-kw">repeat</span> <span class="tk-kw">until</span> everybody sits {
+    <span class="tk-kw">for</span> <span class="tk-kw">each</span> guess z[i] that doesn't sit yet {
+      step <span class="tk-op">&lt;-</span> <span class="tk-fn">p</span>(z[i])
+      <span class="tk-kw">for</span> <span class="tk-kw">each</span> other guess z[j]:
+        step <span class="tk-op">&lt;-</span> step / (z[i] - z[j])
+      z[i] <span class="tk-op">&lt;-</span> z[i] - step
+      <span class="tk-kw">if</span> <span class="tk-fn">p</span>(z[i]) is only rounding error:
+        z[i] sits after one more step
+    }
   }
 }
 </code></pre>
@@ -126,8 +130,7 @@ iteration here. Durand-Kerner and Aberth suit high degrees and multiple precisio
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below you can enter polynomial coefficients and watch the guesses move to the roots, step by step,
-with either method.</p>
+<p>Write the numbers in front of the powers, the highest first. For $x^2 - 3x + 2$ that is 1, -3, 2. Then follow the guesses with the arrows. The second method in the list is Aberth's, and it needs fewer rounds.</p>
 
 <script>
 
@@ -221,7 +224,7 @@ function dkParse() {
 }
 function dkRun() {
     const out = document.getElementById('dkout'), c = dkParse();
-    if (!c) { out.textContent = 'Enter 2 to 41 coefficients, highest degree first, separated by commas, e.g. 1, 0, 0, -1 or 1, 2i, -3. The first must be nonzero.'; return; }
+    if (!c) { out.textContent = 'Write 2 to 41 numbers with commas between them, the highest power first, such as 1, -3, 2 or 1, 2i, -3. The first must not be 0.'; return; }
     dkC = c;
     const method = document.getElementById('dkm').value;
     if (method === 'dk') { const r = durandKerner(c, { trace: true }); dkHist = r.history; }
@@ -244,18 +247,18 @@ function dkDraw() {
     svg += '</svg>';
     const z = dkHist[dkStep], fmt = q => q[0].toPrecision(10) + (Math.abs(q[1]) < 1e-12 * Math.max(1, Math.abs(q[0])) ? '' : (q[1] < 0 ? ' − ' : ' + ') + Math.abs(q[1]).toPrecision(10) + 'i');
     const res = z.map(q => cabs(horner(monic(dkC), q)));
-    document.getElementById('dkout').innerHTML = svg + '<p>Iteration ' + dkStep + ' of ' + (dkHist.length - 1) + '. Guesses, with |p(z)| for the monic polynomial:</p><pre style="font-size: 0.8em;">' + escapeHtml(z.map((q, i) => fmt(q) + '    |p| = ' + res[i].toExponential(1)).join('\n')) + '</pre>';
+    document.getElementById('dkout').innerHTML = svg + '<p>Round ' + dkStep + ' of ' + (dkHist.length - 1) + '. The guesses, and how far the formula is from 0 there:</p><pre style="font-size: 0.8em;">' + escapeHtml(z.map((q, i) => fmt(q) + '    |p| = ' + res[i].toExponential(1)).join('\n')) + '</pre>';
 }
 
 </script>
 <div id="demo">
-  coefficients <input id="dkc" value="1, 0, 0, 0, 0, -1" size="40"/>
-  <select id="dkm" onchange="dkRun()"><option value="dk">Durand-Kerner</option><option value="ab">Aberth</option></select>
-  <button onClick="dkRun()">Solve</button>
+  numbers <input id="dkc" value="1, 0, 0, 0, 0, -1" size="40"/>
+  <select id="dkm" onchange="dkRun()"><option value="dk">simple</option><option value="ab">Aberth</option></select>
+  <button onClick="dkRun()">Find the zeros</button>
   <button onClick="dkGo(-1e9)">Start</button>
   <button onClick="dkGo(-1)">&larr;</button>
   <button onClick="dkGo(1)">&rarr;</button>
-  <button onClick="document.getElementById('dkc').value='1, -10, 35, -50, 24, 0, 0, 1';dkRun()">Example</button>
+  <button onClick="document.getElementById('dkc').value='1, -10, 35, -50, 24, 0, 0, 1';dkRun()">Seven guests</button>
   <div id="dkout"></div>
 </div>
 <script>
@@ -272,13 +275,13 @@ dkRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">One guess per root. Each moves as if the others were already right, and those that get too close push each other away.</p>
-<details class="recall"><summary>Why does the step divide by the distances to the other guesses?</summary>
-<p>If the others were right, the value of $p$ would be the error of this guess times exactly these distances. Dividing them out leaves the error.</p></details>
-<details class="recall"><summary>Why not start with guesses on the real line?</summary>
-<p>If the coefficients are real, real guesses stay real for ever. The complex roots, such as $\pm i$ of $x^2 + 1$, would never be found.</p></details>
-<details class="recall"><summary>A root came out as $1.00000004$ and not as $1$. Is that a bug?</summary>
-<p>Not if it is a double root. There the curve is so flat that rounding hides the last half of the digits.</p></details>
+<p class="remember">One guest for each chair. Everybody moves as if the others were already sitting, and those that get too close push each other away.</p>
+<details class="recall"><summary>Why do you divide by the distance to the other guess?</summary>
+<p>The formula is the distance to your own chair times the distance to the other chair. Divide by the second, and the first is left. The other guest stands in for his chair.</p></details>
+<details class="recall"><summary>Why not begin with ordinary numbers?</summary>
+<p>Then every step gives an ordinary number again. Zeros beside the line, such as $i$ and $-i$ of $x^2 + 1$, would never be found.</p></details>
+<details class="recall"><summary>A zero came out as $1.00000004$ and not as $1$. Is that a bug?</summary>
+<p>Not if it is there twice. At such a place the curve is so flat that rounding hides half of the digits.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -291,8 +294,9 @@ dkRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="20.0" y1="58.0" x2="200.0" y2="58.0" stroke="#eeeeee" stroke-width="1"/><line x1="110.0" y1="4.0" x2="110.0" y2="112.0" stroke="#eeeeee" stroke-width="1"/><polyline points="162.0,58.0 159.4,72.3 146.9,59.2 150.2,57.4 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0" fill="none" stroke="blue" stroke-width="1.4"/><circle cx="162.0" cy="58.0" r="3.0" fill="white" stroke="blue" stroke-width="1.4"/><polyline points="130.8,11.2 98.3,65.1 83.5,87.6 91.3,91.9 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6" fill="none" stroke="darkgreen" stroke-width="1.4"/><circle cx="130.8" cy="11.2" r="3.0" fill="white" stroke="darkgreen" stroke-width="1.4"/><polyline points="76.2,20.6 72.3,36.6 99.6,27.3 88.5,24.7 90.1,23.4 90.0,23.4 90.0,23.4 90.0,23.4 90.0,23.4 90.0,23.4 90.0,23.4" fill="none" stroke="darkorange" stroke-width="1.4"/><circle cx="76.2" cy="20.6" r="3.0" fill="white" stroke="darkorange" stroke-width="1.4"/><circle cx="150.0" cy="58.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="90.0" cy="23.2" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="90.0" cy="92.8" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(169.90,20.00) scale(0.012)" fill="red" d="M382-372q-11 0-59-12t-69-12q-22 0-37 4t-26 11t-13 12t-8 13l-2 4q-3 3-16 3q-23 0-23-9q0-5 3-15q14-43 47-74t73-37q13-2 19-2q27 0 49 18t42 37t42 18q24 0 48-36t25-36q2-1 17-1h14q7 6 7 9q0 4-6 15t-15 23t-19 24t-15 21l-8 10q-47 56-150 149t-126 118l-13 14l16 1q25 0 71 12t69 12q42 0 77-21t46-55q5-10 8-12t16-2q21 0 21 11q0 5-1 10q-18 68-72 113t-108 46q-29 0-51-19t-43-37t-42-19q-48 0-86 66q-7 9-19 9h-6h-14q-7-6-7-10q0-16 64-94q43-50 146-143t126-119q13-18 8-18zM647-759q-21 0-33-14t-13-34q0-43 38-76t90-33q27 0 34 0q58 10 88 42t31 69q0 40-26 78t-73 56l-3 1q0 1 7 2t23 7t29 17q64 41 64 109q0 61-48 107t-122 46q-62 0-107-34t-46-84q0-22 14-35t35-14q22 0 36 14t14 35q0 8-2 15t-6 13t-8 9t-9 6t-8 3t-6 3l-4 0q40 35 97 35q43 0 64-41q14-26 14-78v-16q0-74-50-99q-12-4-48-5l-32-1l-3-1q-1-3-1-13q0-14 6-14q22 0 45-4q27-4 48-32t22-88v-6q0-44-27-61q-17-11-37-11q-24 0-45 8t-30 18t-9 10h3q2 0 6 1t8 4t9 6t8 8t6 12t2 15q0 17-10 31t-35 14zM1359-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM2693-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h28v51h-12q-23-3-175-3q-149 0-172 3h-14v-51h29q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569z"/></svg><figcaption>Durand-Kerner on $z^3 - 1$ from $1.3$ times the powers of $0.4 + 0.9i$ (open circles): the three guesses push apart and each settles on a root (red).</figcaption></figure>
-<figure class="cue" data-anchor="1" data-section="when-to-stop"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="14.2" x2="208.0" y2="14.2" stroke="#999999" stroke-width="1"/><line x1="12.0" y1="80.5" x2="208.0" y2="80.5" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="12.0,14.2 29.8,16.5 47.6,20.0 65.5,25.5 83.3,33.9 101.1,46.8 118.9,66.8 136.7,80.5 154.5,80.5 172.4,80.5 190.2,80.5 208.0,80.5" fill="none" stroke="blue" stroke-width="1.8"/><path transform="translate(138.31,71.60) scale(0.012)" fill="red" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM658 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1221 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1715-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2423 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2830 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3160-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3884 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24z"/></svg><figcaption>$\log_{10}$ of the error per iteration: it falls faster and faster, then stops at the rounding floor.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="10.0" y1="86.0" x2="206.0" y2="86.0" stroke="gray" stroke-width="1.2"/><line x1="16.0" y1="82.0" x2="16.0" y2="90.0" stroke="gray" stroke-width="1"/><path transform="translate(11.58,106.00) scale(0.014)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="62.0" y1="82.0" x2="62.0" y2="90.0" stroke="gray" stroke-width="1"/><path transform="translate(59.15,106.00) scale(0.014)" fill="red" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><line x1="108.0" y1="82.0" x2="108.0" y2="90.0" stroke="gray" stroke-width="1"/><path transform="translate(103.73,106.00) scale(0.014)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><line x1="154.0" y1="82.0" x2="154.0" y2="90.0" stroke="gray" stroke-width="1"/><path transform="translate(149.67,106.00) scale(0.014)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="200.0" y1="82.0" x2="200.0" y2="90.0" stroke="gray" stroke-width="1"/><path transform="translate(195.48,106.00) scale(0.014)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><line x1="16.0" y1="12.0" x2="39.0" y2="32.0" stroke="blue" stroke-width="1.6"/><line x1="200.0" y1="12.0" x2="131.0" y2="32.0" stroke="darkgreen" stroke-width="1.6"/><line x1="39.0" y1="32.0" x2="56.2" y2="52.0" stroke="blue" stroke-width="1.6"/><line x1="131.0" y1="32.0" x2="113.8" y2="52.0" stroke="darkgreen" stroke-width="1.6"/><line x1="56.2" y1="52.0" x2="61.4" y2="72.0" stroke="blue" stroke-width="1.6"/><line x1="113.8" y1="52.0" x2="108.6" y2="72.0" stroke="darkgreen" stroke-width="1.6"/><circle cx="16.0" cy="12.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="200.0" cy="12.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="39.0" cy="32.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="131.0" cy="32.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="56.2" cy="52.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="113.8" cy="52.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><circle cx="61.4" cy="72.0" r="4.0" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="108.6" cy="72.0" r="4.0" fill="darkgreen" stroke="darkgreen" stroke-width="1.2"/><line x1="62.0" y1="76.0" x2="62.0" y2="86.0" stroke="red" stroke-width="2"/><line x1="108.0" y1="76.0" x2="108.0" y2="86.0" stroke="red" stroke-width="2"/></svg><figcaption>Two guests start at $0$ and $4$. After three rounds they are almost on their chairs, $1$ and $2$.</figcaption></figure>
+<figure class="cue" data-anchor="1" data-section="aberth"><svg class="fig" viewBox="0 0 220 116" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="20.0" y1="58.0" x2="200.0" y2="58.0" stroke="#eeeeee" stroke-width="1"/><line x1="110.0" y1="4.0" x2="110.0" y2="112.0" stroke="#eeeeee" stroke-width="1"/><polyline points="162.0,58.0 159.4,72.3 146.9,59.2 150.2,57.4 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0 150.0,58.0" fill="none" stroke="blue" stroke-width="1.4"/><circle cx="162.0" cy="58.0" r="3.0" fill="white" stroke="blue" stroke-width="1.4"/><polyline points="130.8,11.2 98.3,65.1 83.5,87.6 91.3,91.9 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6 90.0,92.6" fill="none" stroke="darkgreen" stroke-width="1.4"/><circle cx="130.8" cy="11.2" r="3.0" fill="white" stroke="darkgreen" stroke-width="1.4"/><polyline points="76.2,20.6 72.3,36.6 99.6,27.3 88.5,24.7 90.1,23.4 90.0,23.4 90.0,23.4 90.0,23.4 90.0,23.4 90.0,23.4 90.0,23.4" fill="none" stroke="darkorange" stroke-width="1.4"/><circle cx="76.2" cy="20.6" r="3.0" fill="white" stroke="darkorange" stroke-width="1.4"/><circle cx="150.0" cy="58.0" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="90.0" cy="23.2" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><circle cx="90.0" cy="92.8" r="4.0" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(169.90,20.00) scale(0.012)" fill="red" d="M382-372q-11 0-59-12t-69-12q-22 0-37 4t-26 11t-13 12t-8 13l-2 4q-3 3-16 3q-23 0-23-9q0-5 3-15q14-43 47-74t73-37q13-2 19-2q27 0 49 18t42 37t42 18q24 0 48-36t25-36q2-1 17-1h14q7 6 7 9q0 4-6 15t-15 23t-19 24t-15 21l-8 10q-47 56-150 149t-126 118l-13 14l16 1q25 0 71 12t69 12q42 0 77-21t46-55q5-10 8-12t16-2q21 0 21 11q0 5-1 10q-18 68-72 113t-108 46q-29 0-51-19t-43-37t-42-19q-48 0-86 66q-7 9-19 9h-6h-14q-7-6-7-10q0-16 64-94q43-50 146-143t126-119q13-18 8-18zM647-759q-21 0-33-14t-13-34q0-43 38-76t90-33q27 0 34 0q58 10 88 42t31 69q0 40-26 78t-73 56l-3 1q0 1 7 2t23 7t29 17q64 41 64 109q0 61-48 107t-122 46q-62 0-107-34t-46-84q0-22 14-35t35-14q22 0 36 14t14 35q0 8-2 15t-6 13t-8 9t-9 6t-8 3t-6 3l-4 0q40 35 97 35q43 0 64-41q14-26 14-78v-16q0-74-50-99q-12-4-48-5l-32-1l-3-1q-1-3-1-13q0-14 6-14q22 0 45-4q27-4 48-32t22-88v-6q0-44-27-61q-17-11-37-11q-24 0-45 8t-30 18t-9 10h3q2 0 6 1t8 4t9 6t8 8t6 12t2 15q0 17-10 31t-35 14zM1359-382q0-14 15-22h701q16 9 16 22q0 12-15 21l-350 1h-350q-17-5-17-22zm0 214q0-17 17-22h700q15 11 15 22q0 14-16 22h-701q-15-8-15-22zM2693-636l-14 6q-16 5-44 11t-64 7h-21v-50h21q52-2 96-17t61-26t31-24q2-4 13-4q10 0 19 7v329l1 330q8 8 13 10t27 4t68 2h28v51h-12q-23-3-175-3q-149 0-172 3h-14v-51h29q24 0 42 0t27-1t18-3t9-2t6-6t7-4v-569z"/></svg><figcaption>Three guests for $z^3 - 1$. Two of the chairs are beside the line.</figcaption></figure>
+<figure class="cue" data-anchor="2" data-section="when-to-stop"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><line x1="12.0" y1="14.2" x2="208.0" y2="14.2" stroke="#999999" stroke-width="1"/><line x1="12.0" y1="80.5" x2="208.0" y2="80.5" stroke="#999999" stroke-width="1" stroke-dasharray="4 3"/><polyline points="12.0,14.2 29.8,16.5 47.6,20.0 65.5,25.5 83.3,33.9 101.1,46.8 118.9,66.8 136.7,80.5 154.5,80.5 172.4,80.5 190.2,80.5 208.0,80.5" fill="none" stroke="blue" stroke-width="1.8"/><path transform="translate(138.31,71.60) scale(0.012)" fill="red" d="M77 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM658 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1221 7q-55 0-97-23q-41-23-65-68q-23-46-23-115l0-347l88 0l0 339q0 63 33 99q33 36 91 36q39 0 70-17q31-17 49-50q18-33 18-80l0-327l88 0l0 546l-85 0l0-132l12 0q-25 76-72 108q-47 31-107 31zM1715-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM2423 12q-68 0-120-35q-53-35-82-98q-29-64-29-150q0-87 29-150q30-63 82-98q52-34 120-34q53 0 85 18q31 17 48 40q17 22 25 37l7 0l0-270l88 0l0 728l-85 0l0-84l-10 0q-8 15-26 37q-17 23-49 41q-31 18-83 18zm13-79q50 0 84-26q34-26 52-73q17-46 17-106q0-61-17-106q-17-45-52-71q-34-25-84-25q-52 0-86 27q-35 27-52 72q-17 46-17 103q0 57 17 103q18 47 52 75q35 27 86 27zM2830 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM3160-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3884 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24z"/></svg><figcaption>The error shrinks faster and faster, until only rounding is left.</figcaption></figure>
 </aside>
 </article>
       </div>

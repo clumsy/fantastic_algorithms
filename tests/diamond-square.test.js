@@ -25,5 +25,11 @@ module.exports = C => {
     }
     const m = C.midpoint1d(10, 0.5, 1);
     ok(m.length === 1025 && m[0] === 0 && m[1024] === 0 && m.every(Number.isFinite), '1D');
+    {
+    // the post's string: averages of neighbours, and the coin moves them by 8, 4 and 2
+    let line = [0, 0]; const coins = ['H', 'HT', 'THHT'], rounds = coins.map((c, r) => { const next = []; for (let i = 0; i + 1 < line.length; i++) next.push(line[i], (line[i] + line[i + 1]) / 2 + (c[i] === 'H' ? 1 : -1) * 8 / 2 ** r); next.push(line[line.length - 1]); return (line = next).join(' '); });
+    ok(rounds.join() === '0 8 0,0 8 8 0 0,0 2 8 10 8 6 0 -2 0', 'the string ' + rounds);
+    ok([1, 0.6, 0.3].map(H => Math.round(100 * 2 ** -H)).join() === '50,66,81' && (4 + 8 + 6 + 2) / 4 === 5 && (4 + 8 + 9) / 3 === 7, 'steps and the cloth');
+    }
     return 'corners kept, every cell set, seeded, bounded by the sum of the amplitudes; the mean squared height difference grows like d^(2H): fitted exponents ' + slopes.map(s => s.toFixed(2)).join(', ') + ' for H = 0.3, 0.6, 0.9 (expected 0.6, 1.2, 1.8)';
 };

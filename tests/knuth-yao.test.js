@@ -42,5 +42,11 @@ module.exports = (C, { R }) => {
         const want = 1 / (q * (1 - q));
         ok(Math.abs(ones / T - 0.5) < 0.012 && Math.abs(flips / T / want - 1) < 0.05, 'von Neumann ' + q);
     }
+    {
+    // the post's averages: 3.6 tosses for one of five, 8/3 for one of three, 2.25 for the four prizes; and % 3 on eight values
+    const mean = (f, T = 60000) => { let used = 0; const bit = () => { used++; return R(2); }; for (let i = 0; i < T; i++) f(bit); return used / T; };
+    ok(Math.abs(mean(b => C.fastDiceRoller(5, b)) - 3.6) < 0.05 && Math.abs(mean(b => C.fastDiceRoller(3, b)) - 8 / 3) < 0.05 && Math.abs(mean(b => C.knuthYao([3, 2, 2, 1], b)) - 2.25) < 0.02, 'tosses');
+    ok([0, 1, 2].map(r => [0, 1, 2, 3, 4, 5, 6, 7].filter(x => x % 3 === r).length).join() === '3,3,2', 'the shortcut');
+    }
     return 'exact output distributions over all 2^16 bit strings: Fast Dice Roller for n = 1..40, Knuth-Yao for ' + dists + ' random integer weightings, Bernoulli for 6 values of p; average bits below H + 2 and log2 n + 2; von Neumann unbiased with 1/(p(1-p)) flips per bit';
 };

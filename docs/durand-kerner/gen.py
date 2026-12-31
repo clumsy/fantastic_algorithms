@@ -28,10 +28,10 @@ for it in range(60):
     if max(abs(p(q)) for q in z) < 1e-13: break
 iters = len(paths[0]) - 1
 for q in z: assert min(abs(q - r) for r in roots) < 1e-9
-S, CX, CY = 300 / (2 * rad), 210, 185
+S, CX, CY = 340 / (2 * rad), 200, 190
 X = lambda q: CX + q.real * S * 1.0
 Y = lambda q: CY - q.imag * S * 1.0
-s = SVG(700, 390)
+s = SVG(400, 380)
 s.parts.append(f'<circle cx="{CX}" cy="{CY}" r="{rad * S:.1f}" fill="none" stroke="gray" stroke-dasharray="4 3"/>')
 s.line(CX - rad * S - 10, CY, CX + rad * S + 10, CY, color="#bbbbbb", arrow=False); s.line(CX, CY - rad * S - 10, CX, CY + rad * S + 10, color="#bbbbbb", arrow=False)
 cols = ["#d63031", "#2962ff", "#27ae60", "#e67e22", "#8e44ad", "#8b4513", "#7f8c8d"]
@@ -43,15 +43,5 @@ for i, path in enumerate(paths):
 for r in roots:
     x, y = X(r), Y(r)
     s.line(x - 5, y - 5, x + 5, y + 5, color="black", arrow=False, sw=2); s.line(x - 5, y + 5, x + 5, y - 5, color="black", arrow=False, sw=2)
-s.text(CX, CY + rad * S + 30, f"start on |z| = {rad:.2f}, the Fujiwara bound", size=12, color="gray")
-TX = 470
-s.text(TX, 60, f"degree {n}, {iters} iterations", size=13, anchor="start")
-s.text(TX, 84, "open circles: starting guesses", size=12, color="gray", anchor="start")
-s.text(TX, 104, "dots: the first 12 iterations", size=12, color="gray", anchor="start")
-s.text(TX, 124, "crosses: the true roots", size=12, color="gray", anchor="start")
-s.text(TX, 160, "each guess moves by p(z) divided by", size=12, anchor="start")
-s.text(TX, 180, "the product of its distances to the", size=12, anchor="start")
-s.text(TX, 200, "other guesses, which push each other", size=12, anchor="start")
-s.text(TX, 220, "apart instead of onto one root", size=12, anchor="start")
 s.save("img/paths.svg")
 print(iters, round(rad, 3))

@@ -15,15 +15,15 @@ def proj(k, seed):
 def dist(a, b): return math.sqrt(sum((p - q) ** 2 for p, q in zip(a, b)))
 D = [[dist(X[i], X[j]) for j in range(N)] for i in range(N)]
 ks = [20, 80, 320]; cols = ["#d63031", "#e67e22", "#2962ff"]
-s = SVG(720, 300)
+s = SVG(520, 300)
 X0, Y0, W, H = 40, 30, 450, 220
 lo, hi, B = 0.4, 1.6, 60
 px = lambda r: X0 + (r - lo) / (hi - lo) * W
 s.line(X0, Y0 + H, X0 + W, Y0 + H, color="gray", arrow=False)
 for t in [0.5, 1.0, 1.5]:
-    s.line(px(t), Y0 + H, px(t), Y0 + H + 5, color="gray", arrow=False); s.text(px(t), Y0 + H + 18, f"{t:g}", size=11, color="gray")
+    s.line(px(t), Y0 + H, px(t), Y0 + H + 5, color="gray", arrow=False); s.text(px(t), Y0 + H + 22, f"{t:g}", size=16, color="gray")
 for t in [0.7, 1.3]: s.line(px(t), Y0, px(t), Y0 + H, color="gray", dash=True, arrow=False)
-s.text(X0 + W / 2, Y0 + H + 36, "projected distance ÷ original distance, all 1,770 pairs", size=12, color="gray")
+s.text(X0 + W / 2, Y0 + H + 44, "distance after mixing, divided by the true one", size=16, color="gray")
 stats = []
 hists = []
 for k, col in zip(ks, cols):
@@ -42,11 +42,6 @@ for h, col in hists:
         pts += [f"{X0 + b * W / B:.1f},{y:.1f}", f"{X0 + (b + 1) * W / B:.1f},{y:.1f}"]
     pts.append(f"{X0 + W},{Y0 + H}")
     s.parts.append(f'<polyline points="{" ".join(pts)}" fill="{col}" fill-opacity="0.15" stroke="{col}" stroke-width="1.5"/>')
-TX = 510
-for i, (k, mn, mx, out) in enumerate(stats):
-    y = 60 + 50 * i
-    s.text(TX, y, f"k = {k}", size=13, color=cols[i], anchor="start")
-    s.text(TX, y + 18, f"range {mn:.2f} to {mx:.2f}, {out} outside ±0.3", size=11, color="gray", anchor="start")
-s.text(TX, 230, "from d = 500 dimensions", size=12, color="gray", anchor="start")
+for (k, mn, mx, out), col, (x, y) in zip(stats, cols, ((95, 150), (180, 92), (330, 40))): s.text(x, y, k, size=19, color=col)
 s.save("img/ratios.svg")
 print(stats)

@@ -13,6 +13,9 @@ for u, v in E:
     s.line(*G[u], *G[v], color="red" if (u, v) in red else "black", arrow=False, sw=2.5 if (u, v) in red else 1.5)
 for k, (x, y) in G.items():
     s.circle(x, y, 7, fill="black")
+NUM = {("a", "c"): 1, ("b", "c"): 2, ("c", "d"): 3, ("d", "e"): 4, ("a", "b"): 5}
+for e, (dx, dy) in {("a", "c"): (6, -12), ("b", "c"): (6, 22), ("c", "d"): (-6, -12), ("d", "e"): (16, 6), ("a", "b"): (-16, 6)}.items():
+    s.text((G[e[0]][0] + G[e[1]][0]) / 2 + dx, (G[e[0]][1] + G[e[1]][1]) / 2 + dy, NUM[e], size=19, color="red" if e in red else "black")
 # line graph: vertex at each edge's midpoint shifted right
 M = {e: ((G[e[0]][0] + G[e[1]][0]) / 2 + 300, (G[e[0]][1] + G[e[1]][1]) / 2) for e in E}
 for i, e in enumerate(E):
@@ -21,8 +24,8 @@ for i, e in enumerate(E):
             both = e in red and f in red and set(e) & set(f) == {"c"}
             s.line(*M[e], *M[f], color="red" if both else "black", arrow=False, sw=2.5 if both else 1.5)
 for e, (x, y) in M.items():
-    s.circle(x, y, 8, stroke="red" if e in red else "black", fill="white", sw=2)
-s.text(160, 220, "G", size=18, italic=True)
-s.text(460, 220, "L(G)", size=18, italic=True)
+    s.circle(x, y, 15, stroke="red" if e in red else "black", fill="white", sw=2); s.text(x, y + 6, NUM[e], size=17, color="red" if e in red else "black")
+s.text(160, 222, "the map", size=17, color="gray")
+s.text(460, 222, "the streets as points", size=17, color="gray")
 s.line(290, 120, 330, 120, color="gray", sw=1.5)
 s.save("img/pair.svg")

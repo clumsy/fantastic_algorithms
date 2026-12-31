@@ -2,68 +2,86 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>Write a $7$ after $123$, and you have $1237$. The number has grown tenfold, and the
-last digit can be read off again at any time. Now suppose that nearly all your digits
-are zeros. Isn't it a waste that a $0$ takes as much room as a $7$? What if a common
-digit made the number only a little larger, and a rare one a lot?</p>
-<p>This post describes asymmetric numeral systems (ANS), Jarek Duda's entropy coder of 2009, in its range form, rANS. Like
-<a href="../arithmetic-coding/index.html">Arithmetic Coding</a>, it spends $\log_2(1/p)$ bits on a symbol of probability $p$, fractions of a bit
-included, so a symbol that is right $99\%$ of the time costs $0.015$ bits instead of the whole bit that <a href="../huffman-coding/index.html">Huffman Coding</a> needs. Unlike arithmetic coding, it keeps a single integer of state and decodes a symbol with one table lookup, one multiplication and a shift,
-as fast as Huffman decoding. That combination is why Facebook's Zstandard, Apple's LZFSE, JPEG XL and many game and video codecs switched to it
-within a few years.</p>
-<p>I like it because it is positional notation, the way digits pack a number, generalised so that each digit can take a
-different amount of room.</p>
+<p>Write a $7$ after $123$, and you have $1237$. The number is ten times as large now, and you can read the last digit again whenever you want.</p>
+<p>But suppose that nearly all your digits are zeros. Isn't it a waste that a $0$ takes as much room as a $7$? It would be better if a common digit made the number only a little larger, and a rare one a lot.</p>
+<p>That is possible, and it is one of the best ways to make files smaller. Jarek Duda, a student in Kraków at that time, found it around 2009. Ten years later it was in Facebook's Zstandard, in Apple's phones and in the picture format JPEG XL.</p>
+<p>I like it because it puts a whole message into one number, and nothing about it is harder than division with remainder.</p>
 
-<h3 id="a-number-that-holds-the-message">A Number That Holds the Message</h3>
-<p>Appending a decimal digit $d$ to a number $x$ gives $10x + d$: the number grows by a factor $10$, about $3.3$ bits, and $x \bmod 10$ reads the
-digit back.</p>
-<p>ANS does this with digits of different widths. Split the range $0 \dots M - 1$ into slots, giving symbol $s$ a block of $f_s$ of them
-starting at $c_s$, in proportion to its probability $f_s / M$. To encode $s$,
-$$x \leftarrow M \lfloor x / f_s \rfloor + (x \bmod f_s) + c_s,$$
-which multiplies $x$ by about $M / f_s$, adding $\log_2(M / f_s)$ bits: few for a frequent symbol, many for a rare one. To decode, $x \bmod M$ falls
-in the slot block of the last symbol encoded, which identifies it, and the formula runs backwards:
-$x \leftarrow f_s \lfloor x / M \rfloor + (x \bmod M) - c_s$. In the figure, $M = 16$ and the state is $1000$. The
-rare $c$, with $2$ slots from $14$, gives $16 \cdot 500 + 0 + 14 = 8014$. The common $a$, with $9$ slots from $0$, gives
-only $16 \cdot 111 + 1 = 1777$:</p>
-<img src="img/slots.svg" alt="sixteen slots shared by three symbols, a with 9, b with 5 and c with 2; encoding c into the state 1000 gives 8014, adding 3 bits, and its remainder modulo 16 is 14, a slot of c; encoding a instead gives 1777, adding 0.83 bits, with remainder 1, a slot of a" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>The decoder recovers symbols in the opposite order from the encoder, a stack, so the encoder runs over the message backwards and the decoder
-forwards.</p>
+<h3 id="a-number-that-holds-the-message">Three of Four Numbers Are Blue</h3>
+<p>Your message has only the letters $a$ and $b$, and $a$ comes three times as often. So colour all numbers. Three of every four are blue and belong to $a$. Every fourth one is red and belongs to $b$:</p>
+<img src="img/slots.svg" alt="the numbers from 0 to 31; 3, 7, 11 and so on are red and belong to b, the others are blue and belong to a; from 5 the letter a leads to 6 and the letter b leads to 23"/>
+<p>The whole message is one number $x$. To add a letter, go to the number in place $x$ of that colour, where you count from $0$.</p>
+<p>Say you are at $5$. The blue numbers are $0, 1, 2, 4, 5, 6$, and place $5$ is the $6$. So an $a$ takes you from $5$ to $6$. The red ones are $3, 7, 11, 15, 19, 23$. So a $b$ takes you from $5$ to $23$.</p>
+<p>Let us write $aaba$, beginning at $3$:</p>
+<table class="steps">
+<thead><tr><th>letter</th><th>from</th><th>to</th><th>times</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>3</td><td>4</td><td>1.3</td></tr>
+<tr><td>a</td><td>4</td><td>5</td><td>1.3</td></tr>
+<tr><td>b</td><td>5</td><td>23</td><td class="result">4.6</td></tr>
+<tr><td>a</td><td>23</td><td class="result">30</td><td>1.3</td></tr>
+</tbody>
+</table>
+<p><b>A common letter costs little, and a rare one a lot.</b> There are so many blue numbers that the next one is never far away.</p>
 
-<h3 id="keeping-the-state-small">Keeping the State Small</h3>
-<p>The state cannot grow forever. rANS keeps it in the interval $[L, 256L)$ with $L = 2^{23}$: before encoding a symbol, the encoder moves the
-low byte of $x$ to the output while $x$ is too large for the step to stay below $256L$; after decoding one, the decoder shifts input bytes into $x$
-while it is below $L$. The two are exact mirrors, so the decoder reads back exactly the bytes the encoder wrote, in reverse, and all arithmetic fits
-in 32 bits. Probabilities are quantised to $M = 4096$ slots, which costs a little for very skewed sources.</p>
-<p>In the demo's tests, binary sources with $p = 0.5$, $0.9$ and $0.99$ took $1.0001$, $0.4716$ and $0.0822$ bits per symbol against entropies
-of $1.0000$, $0.4715$ and $0.0821$, where Huffman needs a whole bit each; English-like letters took $4.169$ bits against an entropy of $4.169$ and
-Huffman's $4.199$. A million letters encoded in about $25$ ms and decoded in about $15$.</p>
-<p>The table variant, tANS, folds the state transitions into a lookup table of size $M$ for even faster decoding, at the cost of building
-the table; Zstandard's FSE is tANS. Both interleave several states in practice, so that consecutive symbols' arithmetic can run in parallel.</p>
+<h3 id="reading-it-back">Reading It Back</h3>
+<p>You get the number $30$. What was the message?</p>
+<p>$30$ leaves the remainder $2$ when you divide by $4$. So it is blue, and the last letter was an $a$. Which place does it have among the blue ones? Before it are seven full groups of four with three blue numbers each, and then two more. That is $7 \cdot 3 + 2 = 23$. So before that $a$ you were at $23$.</p>
+<p>$23$ leaves the remainder $3$, so it is red and that was a $b$. Before it are $5$ red ones, so you were at $5$. Go on like this until you are back at $3$.</p>
+<p><b>You get the letters in reverse</b>, like plates from a pile. So whoever writes begins with the last letter. Then the reader gets the first one first.</p>
+
+<h3 id="what-you-save">What You Save</h3>
+<p>If you spend one bit on every letter, a million letters take $125{,}000$ bytes. With three blue numbers in four, an $a$ costs $0.415$ bits and a $b$ costs $2$. If $a$ really comes three times as often, the file has about $101{,}000$ bytes.</p>
+<p><b>The more one letter dominates, the better it gets.</b> Suppose that $99$ of $100$ letters are an $a$. Then you colour $99$ of $100$ numbers blue, and the million letters fit into about $10{,}000$ bytes. <a href="../huffman-coding/index.html">Huffman's code</a> can't do that. It must spend at least one whole bit on each letter.</p>
+<p>No method can do better than this. How much a letter must cost at least is what <a href="../entropy/index.html">entropy</a> tells you.</p>
+
+<h3 id="keeping-the-state-small">When the Number Gets Too Large</h3>
+<p>The number for a long text would have millions of digits. Nobody wants to calculate with that. So keep only the top part, and send off the rest as you go.</p>
+<p><b>While you write</b>, keep $x$ below about two billion. If the next letter would make it too large, first write the lowest byte of $x$ into the file and drop it.</p>
+<p><b>While you read</b>, do the opposite. When $x$ falls below about eight million, take a byte from the file and hang it on at the end.</p>
+<p>Both sides follow the same rule. So the reader takes a byte at exactly the moments when the writer gave one away. All numbers fit into $32$ bits.</p>
+<p><b>The groups are larger, too.</b> Real programs use groups of $4{,}096$ numbers instead of $4$. Then you can give each of $256$ possible bytes its fair share. The demo does it like that. On $99\%$ equal letters it needed $0.0822$ bits per letter, and the limit was $0.0821$.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Three methods do the same job:</p>
+<ul>
+<li><b><a href="../huffman-coding/index.html">Huffman's code</a></b> is simple and fast. It is fine if no letter is very common.</li>
+<li><b><a href="../arithmetic-coding/index.html">Arithmetic coding</a></b> makes files just as small as this. It is slower, but it can easily change its mind about the letters after each one.</li>
+<li><b>This method</b> makes the same small files and reads as fast as Huffman's code. For each letter you need one look into a table and one multiplication. So it is the best choice for files that are written once and read often.</li>
+</ul>
+<p><b>It doesn't find any patterns.</b> It only knows how often each letter comes. So real programs first replace what they have seen before, with something like <a href="../lz77-deflate/index.html">LZ77</a>, and use this for what is left.</p>
+<p>In general, a group has $M$ numbers, and letter $s$ gets $f_s$ of them, beginning with number $c_s$. To write $s$, go from $x$ to $M \lfloor x / f_s \rfloor + (x \bmod f_s) + c_s$. That makes $x$ about $M / f_s$ times as large and costs $\log_2 (M / f_s)$ bits. The kind that calculates like this is called rANS. If you put all the steps into a table beforehand, it is called tANS, and that is what Zstandard does.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>encode(symbols, f, c) {                  # sum of f = M, c = cumulative f
-  x <- L
-  for s in reversed(symbols) {
-    while x >= (L / M) * 256 * f[s]: output x mod 256; x <- x div 256
-    x <- M * (x div f[s]) + x mod f[s] + c[s]
+<pre><code># f[s]: how many of M numbers belong to letter s
+# c[s]: the first of them
+write(text) {
+  x <- 2^23
+  for each letter s, from the last to the first {
+    while x is too large for s:
+      put the lowest byte of x into the file
+      x <- x / 256, rounded down
+    x <- M * (x / f[s], rounded down)
+         + x mod f[s] + c[s]
   }
-  output the 4 bytes of x
+  put x into the file
 }
 
-decode(bytes, n) {
-  x <- the first 4 bytes
+read(file, n) {
+  x <- the last number in the file
   repeat n times {
-    s <- the symbol whose slots contain x mod M
-    x <- f[s] * (x div M) + x mod M - c[s]
-    while x < L: x <- 256 * x + next byte
+    r <- x mod M
+    s <- the letter that r belongs to
     output s
+    x <- f[s] * (x / M, rounded down) + r - c[s]
+    while x &lt; 2^23:
+      x <- 256 * x + the next byte, backwards
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Type a text. The demo counts its characters, encodes it with rANS, decodes it back, and compares the size with the entropy of the character
-counts and with a Huffman code.</p>
+<p>Type a text. The page counts the letters, puts the text into one number, reads it back, and compares the size with Huffman's code. The text to begin with has almost only $a$ in it, and there you see the largest difference.</p>
 '''
 demo_js = ESC + r'''
 

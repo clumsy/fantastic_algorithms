@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Maximal Cliques by Bron-Kerbosch</title>
     <!-- preview -->
-    <meta name="description" content="Every maximal clique of a graph from three sets of vertices, the pivot that makes it O(3^(n/3)), matching the most cliques a graph can have, and maximum cliques and independent sets from the same…"/>
+    <meta name="description" content="At a party, find every group in which everybody knows everybody, none forgotten and none twice. You need three lists and one clever choice of a person, whose friends you may skip. Biologists use the…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/bron-kerbosch/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Maximal Cliques by Bron-Kerbosch"/>
-    <meta property="og:description" content="Every maximal clique of a graph from three sets of vertices, the pivot that makes it O(3^(n/3)), matching the most cliques a graph can have, and maximum cliques and independent sets from the same…"/>
+    <meta property="og:description" content="At a party, find every group in which everybody knows everybody, none forgotten and none twice. You need three lists and one clever choice of a person, whose friends you may skip. Biologists use the…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/bron-kerbosch/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,62 +37,74 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>At a party you are looking for groups in which everybody knows everybody. You start with
-one person, add another who knows her, then one who knows both, until nobody fits any more.
-That gives one group. Now you want all of them, and none of them twice.</p>
-<p>This post describes the Bron-Kerbosch algorithm, which lists every maximal <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices every two of which are joined by an edge.">clique</span> of a graph: every set of
-vertices that are all joined to each other and cannot take one more. The largest of them is a maximum clique, and a
-maximum clique of the complementary graph is a maximum <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices no two of which are joined by an edge.">independent set</span>, so the same search answers both questions,
-which are <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="At least as hard as every problem in NP: a fast algorithm for it would give fast algorithms for all of them. None is known.">NP-hard</span>.</p>
-<p>Coen Bron and Joep Kerbosch published it in 1973 as "Algorithm 457". It finds groups of friends
-who all know each other in social networks, protein complexes in interaction graphs, and common substructures of
-two molecules, as cliques of a product graph.</p>
-<p>I like it because three sets of vertices and one choice of pivot make
-it as fast as possible in the worst case.</p>
+<p>At a party you look for groups in which everybody knows everybody. You begin with one person, add somebody who knows her, then somebody who knows both, until nobody fits any more. That gives you one group.</p>
+<p>Now you want all of them, none forgotten and none twice. How do you keep track?</p>
+<p>With three lists. Who is in the group, who could still join, and who has been tried already. That is all you need.</p>
+<p>It isn't only for parties. Biologists look for proteins that all stick to each other. Chemists look for the largest part that two molecules have in common. And if you swap knowing and not knowing, you find the most appointments that don't get in each other's way.</p>
+<p>Coen Bron and Joep Kerbosch published it in Eindhoven in 1973. It takes about ten lines.</p>
+<p>I like it because one clever choice of a person saves most of the work.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Grow a group in which everyone knows everyone, one person at a time, keeping a list of who could still join. When nobody can, the group is complete. To avoid finding the same group twice, remember who was already tried, and skip anyone who is friends with a chosen pivot person: a group made only of the pivot's friends could always take the pivot too, so it turns up in another branch.</p>
+<p data-cue="0">Let a group grow, one person at a time, and keep a list of who could still join. When nobody can, the group is complete. Remember who was tried before, so that you don't find the same group twice. And save work: choose one person and skip his friends. A group made only of his friends could always take him in as well, so you will find it from him anyway.</p>
 
-<h3 id="three-sets">Three Sets</h3>
-<p>The search keeps three disjoint sets: $R$, the clique being grown; $P$, the vertices joined to all of $R$ that
-may still be added; and $X$, the vertices joined to all of $R$ that were already tried in an earlier branch. For
-each $v$ in $P$ it recurses with $R \cup \{v\}$, $P \cap N(v)$ and $X \cap N(v)$, where $N(v)$ are the neighbours
-of $v$, then moves $v$ from $P$ to $X$.</p>
-<p>When $P$ and $X$ are both empty, nothing can extend $R$, so $R$ is a
-maximal clique; when only $P$ is empty, $R$ could still take a vertex of $X$, so it is not maximal, and that
-clique was reported elsewhere. Every maximal clique is found exactly once:</p>
-<img src="img/graph.svg" alt="seven vertices a to g: a, b, c, d all joined, a dashed blue box around them; c, d, e joined, a dashed red triangle; edges e-f, f-g and b-g coloured; the caption lists the maximal cliques abcd, cde, ef, fg, bg" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="a-party-of-seven">A Party of Seven</h3>
+<p>Ann, Bob, Cat, Dan, Eve, Finn and Gus are at the party. A line means that two people know each other:</p>
+<img src="img/graph.svg" alt="seven people A to G; A, B, C and D all know each other and stand in a dashed blue box; C, D and E all know each other and stand in a dashed red triangle; E knows F, F knows G, and B knows G"/>
+<p>There are five groups that can't take anybody else. They are $ABCD$, $CDE$, $EF$, $FG$ and $BG$. A pair counts too, if nobody knows both.</p>
+<p>$ABC$ isn't one of them, because Dan fits in.</p>
 
-<h3 id="pivoting">Pivoting</h3>
-<p>Without more care the search tries every subset of a clique as a prefix. The pivot rule removes most of that
-work. Pick a vertex $u$ of $P \cup X$ and branch only on the vertices of $P$ that are <em>not</em> neighbours of
-$u$. A maximal clique cannot consist only of neighbours of $u$, since it could then take $u$ itself, so it contains
-$u$ or a non-neighbour of $u$, and one of the remaining branches finds it. Choosing the $u$ with the most neighbours
-in $P$ leaves the fewest branches.</p>
-<p>Etsuji Tomita, Akira Tanaka and Haruhisa Takahashi proved in 2006 that the search
-then takes $O(3^{n/3})$ time on $n$ vertices. Moon and Moser had shown in 1965 that no graph has more maximal
-cliques than that: $n/3$ groups of three vertices, joined to every vertex outside their own group, have
-$3^{n/3}$ of them, one vertex from each group. So no algorithm that lists them all can be faster in the worst case.</p>
-<p>For a random graph on $50$ vertices with edge probability $\frac12$, the demo's code found the same $1{,}033$ maximal
-cliques in $2{,}325$ recursive calls with the pivot and $9{,}867$ without it, and the Moon-Moser graph on $18$
-vertices gave its $3^6 = 729$ cliques in $1{,}093$ calls.</p>
-<p>For sparse graphs, David Eppstein, Maarten Löffler and Darren Strash took the outer loop over the vertices in a
-<em>degeneracy order</em>, each vertex having few later neighbours, which bounds the time by $O(d\, n\, 3^{d/3})$
-for degeneracy $d$, small for road networks and most social graphs. The demo's code checked every maximal clique,
-the maximum clique and the maximum independent set against trying all subsets on $400$ random graphs.</p>
+<h3 id="three-sets">Three Lists</h3>
+<p>Start with Ann. She knows $B$, $C$ and $D$, so only they can join:</p>
+<table class="steps">
+<thead><tr><th>in the group</th><th>could join</th><th>tried</th><th></th></tr></thead>
+<tbody>
+<tr><td>A</td><td>B, C, D</td><td></td><td></td></tr>
+<tr><td>A, B</td><td>C, D</td><td></td><td></td></tr>
+<tr><td>A, B, C</td><td>D</td><td></td><td></td></tr>
+<tr><td>A, B, C, D</td><td></td><td></td><td class="result">complete</td></tr>
+<tr><td>A, B, D</td><td></td><td>C</td><td>not complete</td></tr>
+</tbody>
+</table>
+<p>With each new person the second list gets shorter. Keep only those who know the new one as well.</p>
+<p><b>What is the third list for?</b> Look at the last row. We went back to $A, B$ and tried Dan without Cat. Nobody could join any more. But Cat is on the third list, so she knows everybody in the group. The group isn't complete, and the complete one was found before.</p>
+<p><b>So the rule is simple.</b> If both lists are empty, you have a new group. If only the second is empty, you have seen it already.</p>
+
+<h3 id="pivoting">Whom You May Skip</h3>
+<p>For these seven people the search looks at $25$ groups to find five. Much of that is waste. $A, B, D$ and $A, C$ and $A, D$ all lead to nothing new.</p>
+<p><b>Choose one person with many friends</b>, say Bob. He knows $A$, $C$, $D$ and $G$. Now think of any complete group. Can it consist only of friends of Bob? No, because then he would fit in too.</p>
+<p>So every complete group contains Bob or somebody who doesn't know him. Those are only Eve and Finn. It is enough to begin with $B$, $E$ and $F$, and you can leave out the other four.</p>
+<p>Do the same at every step, with the person who knows most of those who could still join. Then it takes $12$ groups instead of $25$. Among $50$ people where every second pair knows each other, it was $2{,}325$ instead of $9{,}867$, to find $1{,}033$ groups.</p>
+
+<h3 id="how-many-can-there-be">How Many Can There Be?</h3>
+<p>Seat $30$ people at ten tables of three. Nobody knows the others at his own table, but everybody knows all people at the other tables. Then you get a complete group whenever you take one person from each table. That makes $3^{10} = 59{,}049$ groups.</p>
+<p>With $60$ people it is three and a half billion. It can't be worse than that, as Leo Moser and John Moon proved in 1965. And the search with the clever choice is never much slower than the list is long.</p>
+<p><b>Real networks are kinder.</b> Most people know few others, compared to the size of a town. If you begin with the person who has the fewest friends, and go on with the fewest among the rest, you can do networks with millions of people.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Once you have all groups, you can answer more than one question:</p>
+<ul>
+<li><b>The largest group.</b> Take the largest from the list. If you want only that one, stop as soon as those in the group and those who could join are too few together.</li>
+<li><b>A group where nobody knows anybody.</b> Swap lines and gaps, and do the same.</li>
+<li><b>Two molecules.</b> Make a point for every pair of atoms that could match, and a line where two pairs fit together. The largest group is the largest common part.</li>
+</ul>
+<p><b>Don't expect a miracle.</b> If you need only one large group in a huge and dense network, no method is known that is always fast. Take a good one that you find by chance and improve it.</p>
+<p>In books such a group is called a maximal <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="A set of vertices every two of which are joined by an edge.">clique</span>, and the largest one is the maximum clique. The chosen person is the pivot. With it the search takes $O(3^{n/3})$ for $n$ people.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">bron_kerbosch</span>(R, P, X) {
-  <span class="tk-kw">if</span> P <span class="tk-kw">and</span> X are empty: report R                     <span class="tk-com"># a maximal clique</span>
-  u <span class="tk-op">&lt;-</span> the vertex of P ∪ X with the most neighbours <span class="tk-kw">in</span> P
-  <span class="tk-kw">for</span> v <span class="tk-kw">in</span> P \ <span class="tk-fn">N</span>(u) {
-    <span class="tk-fn">bron_kerbosch</span>(R ∪ {v}, P ∩ <span class="tk-fn">N</span>(v), X ∩ <span class="tk-fn">N</span>(v))
-    P <span class="tk-op">&lt;-</span> P \ {v}; X <span class="tk-op">&lt;-</span> X ∪ {v}
+<pre><code><span class="tk-fn">groups</span>(<span class="tk-kw">in</span>, could, tried) {
+  <span class="tk-kw">if</span> could <span class="tk-kw">and</span> tried are both empty:
+    output <span class="tk-kw">in</span>
+  p <span class="tk-op">&lt;-</span> the one <span class="tk-kw">in</span> could <span class="tk-kw">or</span> tried who knows
+       the most people <span class="tk-kw">in</span> could
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> v <span class="tk-kw">in</span> could who doesn't know p {
+    <span class="tk-fn">groups</span>(<span class="tk-kw">in</span> + v,
+           those <span class="tk-kw">in</span> could who know v,
+           those <span class="tk-kw">in</span> tried who know v)
+    move v from could to tried
   }
 }
-start: <span class="tk-fn">bron_kerbosch</span>({}, all vertices, {})
 
-<span class="tk-fn">maximum_independent_set</span>(G) = the largest clique of the complement of G
+<span class="tk-fn">groups</span>(nobody, everybody, nobody)
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -102,8 +114,7 @@ start: <span class="tk-fn">bron_kerbosch</span>({}, all vertices, {})
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a random graph and its maximal cliques; step through them, largest first, and compare the number of
-recursive calls with and without the pivot.</p>
+<p>Here is a new party. Go through its groups one by one, the largest first. Below you see how much work it was with the clever choice and without it. Take more people, and the difference gets larger.</p>
 
 <script>
 
@@ -169,15 +180,15 @@ function bkDraw() {
     for (const [u, v] of E) { const a = P(u), b = P(v), on = c.has(u) && c.has(v); svg += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + (on ? 'blue' : '#999999') + '" stroke-width="' + (on ? 2.5 : 0.8) + '"/>'; }
     for (let i = 0; i < n; i++) { const a = P(i); svg += '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="11" fill="' + (c.has(i) ? '#dde6ff' : 'white') + '" stroke="' + (c.has(i) ? 'blue' : 'black') + '"/><text x="' + a[0].toFixed(1) + '" y="' + (a[1] + 4).toFixed(1) + '" font-size="11" text-anchor="middle">' + i + '</text>'; }
     document.getElementById('bkfig').innerHTML = svg + '</svg>';
-    document.getElementById('bkout').textContent = cl.length + ' maximal cliques; showing ' + (bkI + 1) + ': {' + cl[bkI].slice().sort((x, y) => x - y).join(', ') + '}, size ' + cl[bkI].length +
-        '. Maximum clique ' + cl[0].length + ', maximum independent set ' + mis.length + '. Recursive calls: ' + s1.calls + ' with the pivot, ' + s2.calls + ' without.';
+    document.getElementById('bkout').textContent = cl.length + ' complete groups. This is number ' + (bkI + 1) + ' with ' + cl[bkI].length + (cl[bkI].length === 1 ? ' person: ' : ' people: ') + cl[bkI].slice().sort((x, y) => x - y).join(', ') +
+        '. The largest group has ' + cl[0].length + ' people. At most ' + mis.length + ' can sit together where nobody knows anybody. The search looked at ' + s1.calls + ' groups, and without the clever choice at ' + s2.calls + '.';
 }
 
 </script>
 <div id="demo">
-  <p><label>Vertices <select id="bkn" onchange="bkNew()"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
-  <label>Edge probability <select id="bkp" onchange="bkNew()"><option>0.3</option><option selected>0.5</option><option>0.7</option></select></label>
-  <button onClick="bkNew()">New graph</button> <button onClick="bkNext()">Next clique</button></p>
+  <p><label>people <select id="bkn" onchange="bkNew()"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
+  <label>who know <select id="bkp" onchange="bkNew()"><option value="0.3">few others</option><option value="0.5" selected>half of the others</option><option value="0.7">most others</option></select></label>
+  <button onClick="bkNew()">New party</button> <button onClick="bkNext()">Next group</button></p>
   <div id="bkfig"></div>
   <p id="bkout"></p>
 </div>
@@ -195,11 +206,11 @@ bkNew();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Three lists: who is in, who could join, and who has already been tried. When the last two are empty, the group is complete.</p>
+<p class="remember">Three lists: who is in, who could join, and who was tried. When the last two are empty, the group is complete.</p>
 <details class="recall"><summary>Nobody can join any more, but the third list isn't empty. What does that mean?</summary>
 <p>Somebody who was tried earlier knows everyone in the group. So the group isn't complete, and the complete one has been found already.</p></details>
-<details class="recall"><summary>Why may you skip the pivot's friends?</summary>
-<p>A group consisting only of his friends could take him in too. So every complete group contains him or somebody who doesn't know him, and it is enough to begin with those.</p></details>
+<details class="recall"><summary>Why may you skip Bob's friends?</summary>
+<p>A group of only his friends could take him in too. So every complete group contains Bob or somebody who doesn't know him, and it is enough to begin with those.</p></details>
 <details class="recall"><summary>How do you find the largest group in which nobody knows anybody?</summary>
 <p>Swap knowing and not knowing, and look for the largest group in which everybody knows everybody.</p></details>
 
@@ -215,7 +226,7 @@ bkNew();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 96" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><circle cx="40.0" cy="24.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(33.62,28.30) scale(0.012)" fill="blue" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122zM784-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-9v-36h20q17 0 29 0t20-1t12-2t7-1t4-4t5-3v-403z"/><circle cx="40.0" cy="54.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(33.62,58.30) scale(0.012)" fill="black" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122zM703-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 26-28t27-29t22-26t22-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-26 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t14 36q0 19-12 32t-35 14z"/><circle cx="40.0" cy="84.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(33.62,88.30) scale(0.012)" fill="black" d="M36-173q0-111 84-211t188-101q56 0 99 54q18-33 51-33q14 0 25 9t11 22q0 14-41 176t-42 182q0 28 8 37t23 9q10-1 22-9q23-23 45-106q7-22 11-23q2-1 11-1h5q21 0 21 10q0 6-6 29t-22 60t-35 55q-14 14-35 23q-9 2-27 2q-37 0-62-17t-33-34l-7-16q-1-1-4 1q-3 2-5 4q-65 62-132 62q-60 0-107-44t-46-140zm350-188q0-6-5-24t-26-39t-50-22q-39 0-74 35t-55 89q-32 87-45 180q0 3 0 12t-1 13q0 50 20 69t47 19q42 0 82-36t49-56q2-4 30-118t28-122zM717-195q-21 0-33-13t-12-35q0-42 37-76t90-33q28 0 35 1q57 9 88 41t31 69q0 40-27 79t-73 55l-2 1q0 1 7 3t22 7t30 16q64 41 64 109q0 61-49 107t-122 46q-62 0-107-33t-45-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-3 15t-5 13t-9 9t-9 6t-8 4t-6 2l-3 1q40 35 96 35q43 0 65-42q13-25 13-78v-16q0-74-50-98q-11-5-47-6l-33-1l-2-1q-2-3-2-13q0-14 7-14q21 0 45-4q26-3 48-32t22-87v-7q0-44-28-61q-17-11-36-11q-25 0-46 9t-30 18t-8 9h2q3 1 6 1t8 4t10 6t7 8t7 12t2 16q0 17-11 30t-35 14z"/><circle cx="110.0" cy="24.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(104.28,28.30) scale(0.012)" fill="blue" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117zM674-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 67-12t44-19t22-17q1-2 9-2q7 0 13 5v232l1 234q5 5 9 7t19 3t48 1h20v36h-8q-17-2-124-2q-106 0-122 2h-9v-36h20q17 0 29 0t20-1t12-2t7-1t4-4t5-3v-403z"/><circle cx="110.0" cy="54.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(104.28,58.30) scale(0.012)" fill="black" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117zM593-169q-21 0-33-14t-13-34q0-55 41-96t103-40q71 0 118 44t48 112q0 34-15 64t-37 53t-63 58q-28 24-77 71l-46 44l59 0q122 0 130-3q5-2 18-70v-2h31v2q0 3-10 71t-11 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 26-28t27-29t22-26t22-26t18-24t16-24t12-23t10-25t6-23t2-26q0-49-26-85t-76-35q-26 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t14 36q0 19-12 32t-35 14z"/><circle cx="110.0" cy="84.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(104.28,88.30) scale(0.012)" fill="black" d="M80-712q0-11 5-25t13-14q1 0 79-6t80-6q14 0 14 9t-38 158q-9 37-18 77t-17 59l-4 21q0 3 6-3q54-44 111-44q69 0 110 50t43 128q0 122-87 221t-187 99q-55 0-100-42t-46-135v-10q0-23 9-64t54-216q55-217 55-230t-42-16q-6 0-9 0h-5q-11 0-15 0t-7-3t-4-8zm290 354v-6q0-82-68-82q-18 0-38 9t-36 23t-29 27t-20 24l-6 9l-23 94q-25 95-25 135q0 52 27 79q17 17 44 17q36 0 74-35q27-25 44-61t36-116q20-79 20-117zM607-195q-21 0-33-13t-12-35q0-42 37-76t90-33q28 0 35 1q57 9 88 41t31 69q0 40-27 79t-73 55l-2 1q0 1 7 3t22 7t30 16q64 41 64 109q0 61-49 107t-122 46q-62 0-107-33t-45-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-3 15t-5 13t-9 9t-9 6t-8 4t-6 2l-3 1q40 35 96 35q43 0 65-42q13-25 13-78v-16q0-74-50-98q-11-5-47-6l-33-1l-2-1q-2-3-2-13q0-14 7-14q21 0 45-4q26-3 48-32t22-87v-7q0-44-28-61q-17-11-36-11q-25 0-46 9t-30 18t-8 9h2q3 1 6 1t8 4t10 6t7 8t7 12t2 16q0 17-11 30t-35 14z"/><circle cx="180.0" cy="24.0" r="13.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(174.26,28.30) scale(0.012)" fill="blue" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134zM678-285l-10 4q-11 4-31 8t-45 6h-15v-36h15q36-2 68-12t43-19t22-17q1-2 9-2q7 0 13 5v232l1 234q6 5 10 7t18 3t48 1h21v36h-9q-16-2-124-2q-105 0-122 2h-9v-36h20q17 0 30 0t19-1t13-2t6-1t5-4t4-3v-403z"/><circle cx="180.0" cy="54.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(174.26,58.30) scale(0.012)" fill="black" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134zM597-169q-21 0-33-14t-13-34q0-55 42-96t102-40q71 0 119 44t48 112q0 34-16 64t-37 53t-62 58q-28 24-78 71l-46 44l59 0q122 0 130-3q5-2 19-70v-2h31v2q-1 3-10 71t-12 72v2h-289v-15v-9q0-6 5-12t23-27q23-25 39-44q7-7 27-28t26-29t23-26t22-26t17-24t17-24t11-23t11-25t5-23t2-26q0-49-26-85t-76-35q-25 0-45 13t-27 25t-8 15q0 1 4 1q14 0 29 11t15 36q0 19-13 32t-35 14z"/><circle cx="180.0" cy="84.0" r="13.0" fill="white" stroke="black" stroke-width="1.2"/><path transform="translate(174.26,88.30) scale(0.012)" fill="black" d="M37-175q0-120 95-216t205-95q61 0 96 26t37 69q0 32-21 54t-53 23q-21 0-33-10t-12-34t12-37t24-23t16-7h1q0-2-7-6t-23-9t-37-4q-33 0-63 15q-23 10-47 34q-49 49-71 137t-23 127q0 51 29 76q24 26 64 26h4q123 0 203-93q10-11 14-11q4 0 14 10t11 15t-10 17t-32 30t-49 33t-71 28t-88 12q-82 0-133-53t-52-134zM611-195q-21 0-32-13t-13-35q0-42 38-76t90-33q27 0 34 1q58 9 88 41t31 69q0 40-26 79t-74 55l-2 1q0 1 7 3t23 7t29 16q64 41 64 109q0 61-48 107t-122 46q-63 0-108-33t-45-85q0-22 14-35t35-14q22 0 36 14t14 35q0 8-2 15t-6 13t-8 9t-10 6t-7 4t-7 2l-3 1q40 35 97 35q42 0 64-42q13-25 13-78v-16q0-74-49-98q-12-5-48-6l-32-1l-3-1q-1-3-1-13q0-14 6-14q22 0 45-4q26-3 48-32t22-87v-7q0-44-27-61q-17-11-37-11q-25 0-46 9t-29 18t-9 9h3q2 1 6 1t8 4t9 6t8 8t6 12t2 16q0 17-11 30t-35 14z"/></svg><figcaption>The Moon-Moser graph for $n = 9$: three groups, each vertex joined to all vertices outside its group; a maximal clique takes one vertex from each group, $3^3 = 27$ of them (one in blue).</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 132" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="95.3" y1="51.7" x2="68.7" y2="26.3" stroke="#999999" stroke-width="1.2"/><line x1="92.0" y1="60.0" x2="42.0" y2="60.0" stroke="#999999" stroke-width="1.2"/><line x1="95.3" y1="68.3" x2="68.7" y2="93.7" stroke="#999999" stroke-width="1.2"/><line x1="105.7" y1="48.1" x2="108.3" y2="29.9" stroke="#999999" stroke-width="1.2"/><circle cx="60.0" cy="18.0" r="12.0" fill="white" stroke="gray" stroke-width="1.8"/><path transform="translate(55.52,22.70) scale(0.013)" fill="gray" d="M25 0l265-728l107 0l268 728l-98 0l-154-432q-15-40-33-99q-19-60-46-153l18 0q-27 94-46 154q-19 61-32 98l-150 432zm133-203l0-81l374 0l0 81z"/><circle cx="30.0" cy="60.0" r="12.0" fill="white" stroke="gray" stroke-width="1.8"/><path transform="translate(25.25,64.70) scale(0.013)" fill="gray" d="M382 10q-93 0-166-45q-73-46-115-129q-41-84-41-199q0-116 41-200q42-83 115-129q73-45 166-45q56 0 105 16q49 16 88 47q39 31 65 75q26 44 36 100l-93 0q-8-37-27-65q-18-29-46-48q-27-20-59-30q-33-9-69-9q-65 0-118 33q-53 33-83 97q-31 64-31 158q0 92 31 157q31 64 84 97q52 33 117 33q36 0 69-10q32-10 59-29q28-20 46-48q19-29 27-66l93 0q-9 56-36 100q-26 44-65 75q-39 31-88 47q-49 17-105 17z"/><circle cx="60.0" cy="102.0" r="12.0" fill="white" stroke="gray" stroke-width="1.8"/><path transform="translate(55.31,106.70) scale(0.013)" fill="gray" d="M315 0l-176 0l0-82l170 0q89 0 147-34q59-34 87-97q29-64 29-152q0-88-28-150q-29-63-85-97q-57-34-141-34l-183 0l0-82l189 0q107 0 182 44q76 43 116 125q40 81 40 194q0 114-40 195q-41 82-119 126q-77 44-188 44zm-134-728l0 728l-93 0l0-728z"/><circle cx="110.0" cy="18.0" r="12.0" fill="white" stroke="gray" stroke-width="1.8"/><path transform="translate(105.15,22.70) scale(0.013)" fill="gray" d="M385 10q-97 0-170-46q-73-45-114-129q-41-84-41-198q0-116 41-200q41-83 113-129q72-45 165-45q58 0 108 17q50 17 90 49q39 31 65 75q26 44 36 96l-95 0q-12-35-30-62q-19-28-44-48q-26-20-58-31q-33-10-71-10q-64 0-116 33q-53 33-83 97q-31 64-31 158q0 92 31 156q31 64 84 98q53 33 120 33q62 0 109-26q47-26 73-75q26-48 26-113l28 5l-217 0l0-81l280 0l0 80q0 90-39 157q-39 66-106 102q-67 37-154 37z"/><circle cx="104.0" cy="60.0" r="12.0" fill="#ffe5e5" stroke="red" stroke-width="1.8"/><path transform="translate(99.75,64.70) scale(0.013)" fill="red" d="M88 0l0-728l258 0q76 0 125 27q50 26 74 69q24 44 24 97q0 47-16 78q-17 30-44 48q-27 18-59 27l0 7q34 2 68 23q34 22 57 61q23 40 23 97q0 55-25 99q-26 44-79 69q-54 26-140 26zm93-82l171 0q85 0 120-33q36-32 36-80q0-36-18-67q-19-31-53-50q-34-18-81-18l-175 0zm0-326l160 0q39 0 71-16q31-15 50-43q18-28 18-66q0-47-32-80q-33-33-104-33l-163 0z"/><circle cx="176.0" cy="36.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(172.09,40.70) scale(0.013)" fill="blue" d="M88 0l0-728l443 0l0 82l-350 0l0 238l326 0l0 82l-326 0l0 244l355 0l0 82z"/><circle cx="176.0" cy="84.0" r="12.0" fill="#dde6ff" stroke="blue" stroke-width="1.8"/><path transform="translate(172.16,88.70) scale(0.013)" fill="blue" d="M88 0l0-728l440 0l0 82l-347 0l0 250l314 0l0 82l-314 0l0 314z"/><path transform="translate(24.41,126.00) scale(0.012)" fill="gray" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM688-196l0-109l16 0l233-241l109 0l-252 259l-10 0zm-83 196l0-728l88 0l0 728zm345 0l-209-267l63-62l259 329zM1154 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1396 204l0-750l85 0l0 88l10 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35q-52 0-84-18q-32-18-49-41q-17-22-26-37l-7 0l0 288zm240-271q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><path transform="translate(145.77,118.00) scale(0.012)" fill="blue" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM919 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM1493 216q-60 0-104-16q-45-15-74-40q-29-26-46-56l71-45q12 15 29 34q17 19 47 33q29 13 77 13q66 0 108-31q42-31 42-99l0-109l-8 0q-9 16-26 37q-17 21-49 38q-31 16-84 16q-65 0-117-31q-53-31-83-90q-30-60-30-145q0-85 30-147q29-62 82-97q52-34 120-34q53 0 84 18q32 17 49 39q17 23 26 38l9 0l0-88l85 0l0 560q0 70-32 115q-31 45-85 66q-54 21-121 21zm-2-303q50 0 84-23q34-22 52-65q17-43 17-102q0-58-17-103q-17-44-52-69q-34-25-84-25q-52 0-87 26q-34 27-52 72q-17 44-17 99q0 56 18 99q17 43 52 67q35 24 86 24zM1885 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM2215-327l0 327l-88 0l0-546l85 0l0 132l-12 0q25-75 71-107q46-32 108-32q55 0 97 23q41 23 64 68q24 46 24 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3087-327l0 327l-88 0l0-728l88 0l0 314l-15 0q25-75 71-107q46-32 108-32q55 0 97 23q42 23 65 68q23 46 23 115l0 347l-88 0l0-339q0-63-33-99q-33-36-90-36q-39 0-71 17q-31 18-49 50q-18 33-18 80zM3820 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM4173 0l0-546l85 0l0 84l6 0q15-41 54-67q39-25 88-25q9 0 23 1q13 0 21 1l0 88q-4-1-20-3q-15-2-33-2q-39 0-70 17q-31 16-48 45q-18 28-18 65l0 342zM4762 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18z"/></svg><figcaption>Bob knows four of the others. A group of only those four could always take him in, so begin with Bob, Eve and Finn.</figcaption></figure>
 </aside>
 </article>
       </div>

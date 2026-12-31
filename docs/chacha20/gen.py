@@ -7,7 +7,7 @@ import svg
 from svg import SVG
 
 svg.COLORS["green"] = "#2a8a2a"
-s = SVG(560, 220)
+s = SVG(560, 206)
 KIND = ["c", "c", "c", "c", "k", "k", "k", "k", "k", "k", "k", "k", "n", "N", "N", "N"]
 COL = {"c": "gray", "k": "blue", "n": "red", "N": "green"}
 LAB = {"c": "const", "k": "key", "n": "count", "N": "nonce"}
@@ -19,8 +19,7 @@ for panel in range(2):
         r, c = divmod(i, 4)
         group = c if panel == 0 else next(g for g, d in enumerate(diag) if i in d)
         s.rect(x0 + c * 60, 20 + r * 40, 54, 34, stroke=DC[group], fill="none", sw=2)
-        s.text(x0 + c * 60 + 27, 20 + r * 40 + 16, i, size=10, color="gray")
-        s.text(x0 + c * 60 + 27, 20 + r * 40 + 28, LAB[KIND[i]], size=11, color="black")
-    s.text(x0 + 117, 196, "column round: 4 quarter rounds" if panel == 0 else "diagonal round: 4 quarter rounds", size=12, color="gray")
-s.text(280, 214, "outline colour: which quarter round uses the word", size=11, color="gray")
+        s.text(x0 + c * 60 + 27, 20 + r * 40 + 14, i, size=12, color="gray")
+        s.text(x0 + c * 60 + 27, 20 + r * 40 + 29, LAB[KIND[i]], size=14, color="black")
+    s.text(x0 + 117, 196, "first the columns" if panel == 0 else "then the diagonals", size=16, color="gray")
 s.save("img/state.svg")

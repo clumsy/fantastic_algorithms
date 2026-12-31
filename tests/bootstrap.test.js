@@ -1,6 +1,10 @@
 'use strict';
 module.exports = (C, { R }) => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's five incomes: all 3,125 possible rounds, and how often each one is in the middle
+    const pay = [1800, 2200, 2500, 3100, 7000], often = {};
+    for (let k = 0; k < 3125; k++) { const d = []; for (let i = 0, t = k; i < 5; i++, t = Math.floor(t / 5)) d.push(pay[t % 5]); const m = C.median(d); often[m] = (often[m] || 0) + 1; }
+    ok(pay.map(p => Math.round(often[p] / 3.125)).join() === '58,260,365,260,58', 'five incomes ' + JSON.stringify(often));
     const rnd = () => (R(1 << 30) + 0.5) / (1 << 30);
     const expo = n => Array.from({ length: n }, () => -Math.log(rnd()));          // mean 1, median ln 2
     const unif = n => Array.from({ length: n }, rnd);                             // maximum 1

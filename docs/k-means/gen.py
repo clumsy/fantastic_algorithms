@@ -23,10 +23,10 @@ def pp():
 good, Ag = lloyd(pp())
 cols = ["#2962ff", "#d63031", "darkgreen", "#e67e22"]
 s = SVG(620, 300)
-for ox, (C, A), title in ((10, (bad, Ab), "random start: stuck"), (320, (good, Ag), "k-means++ start")):
+for ox, (C, A), title in ((10, (bad, Ab), "a bad beginning"), (320, (good, Ag), "far apart")):
     for p, a in zip(P, A): s.circle(ox + 20 + p[0] * 2.6, 10 + p[1] * 2.6, 3, stroke=cols[a], fill=cols[a])
     for j, c in enumerate(C):
         x, y = ox + 20 + c[0] * 2.6, 10 + c[1] * 2.6
         s.line(x - 7, y - 7, x + 7, y + 7, color="black", arrow=False, sw=3); s.line(x - 7, y + 7, x + 7, y - 7, color="black", arrow=False, sw=3)
-    s.text(ox + 150, 292, title, size=16, color="gray")
+    s.text(ox + 150, 292, title, size=18, color="gray")
 s.save("img/stuck.svg")

@@ -342,7 +342,7 @@ CUES = {
     ("why-hashes-are-not-enough", psi_hash(), "A hashed phone number is safe only if the space is large: hashing all $10^4$ numbers of an exchange finds it at once."),
 ],
 "gsw-homomorphic": [
-    ("ciphertexts-are-matrices", gsw_gadget(), "$G^{-1}$ writes each entry in binary, $13 = 1011_2$: a matrix of $0$s and $1$s that keeps the error small when multiplied.", "The gadget has an inverse"),
+    ("ciphertexts-are-matrices", gsw_gadget(), "$13$ in zeros and ones. So you add three numbers and multiply by nothing larger than $1$.", "But suppose that you also have its double"),
 ],
 "number-theoretic-transform": [
     ("newton-for-power-series", ntt_newton(), "Newton for $1/f$: $g \\leftarrow g(2 - fg)$ doubles the number of correct terms each step, $1, 2, 4, 8$."),
@@ -352,31 +352,31 @@ CUES = {
     ("jpeg", dct_jpeg(), "The table of JPEG. The quick patterns at the bottom right are divided by the largest numbers.", "Then comes the rounding."),
 ],
 "haar-wavelet": [
-    ("edges-and-noise", haar_edges(), "A step from $2$ to $6$ in $16$ samples: only the details that straddle the jump are nonzero, one at the top level here."),
-    ("images-and-smoother-wavelets", haar_image(), "One round on an image: a half-size copy and three detail images, horizontal, vertical and diagonal."),
+    ("edges-and-noise", haar_edges(), "One jump in $16$ numbers. All the grey ones are zero.", "When is a difference zero?"),
+    ("images-and-smoother-wavelets", haar_image(), "A small copy and three pictures with what is missing."),
 ],
 "crdts": [
-    ("sets-and-add-wins", crdt_orset(), "Observed-remove set: one replica removes tag $\\#a$ while the other adds $x$ again as $\\#b$; the merge keeps $\\#b$, so $x$ stays."),
-    ("text", crdt_rga(), "RGA: each character has an id like $2A$, and an insertion says \"after $2A$\", which stays meaningful whatever others type."),
+    ("sets-and-add-wins", crdt_orset(), "The old milk is $\\#a$, the new one is $\\#b$. Only $\\#a$ was crossed out, so there is still milk.", "Give every entry a number of its own."),
+    ("text", crdt_rga(), "Each letter keeps its name. \"After $2A$\" is always the same place.", "So give every letter a name"),
 ],
 "raft": [
     ("terms-and-elections", raft_terms(), "Terms over time: term $2$ ended in a split vote with no leader, so a new election started term $3$.", "Time is divided into numbered terms"),
     ("why-committed-entries-survive", raft_overlap(), "A committed entry is on a majority (blue) and a winner's voters are a majority (green): they share $s_3$, which refuses a candidate missing the entry.", "A server votes only for a candidate"),
 ],
 "k-means": [
-    ("k-means-plus-plus", km_ratios(), "Cost after Lloyd's algorithm against the true clustering: $4.67\\times$ from random seeds, $1.37\\times$ from $k$-means++.", "In the demo's tests"),
+    ("k-means-plus-plus", km_ratios(), "How much more the result costs than the true groups, on $25$ random maps.", "This is called k-means++."),
 ],
 "pagerank": [
     ("power-iteration", pr_converge(), "Power iteration: the error shrinks by at least $d = 0.85$ per pass, whatever the size of the web; about $170$ passes reach $10^{-12}$."),
     ("personalised-pagerank", pr_personal(), "Jumping back always to one page ranks the others by how easily walks reach them from it: close pages high, far ones low."),
 ],
 "kd-tree": [
-    ("splitting-at-medians", kd_build(), "Six points: the median $x = 7$ splits first (blue), then each half at its median $y$ (green)."),
-    ("the-curse-of-dimensionality", kd_curse(), "Nodes visited per query among $20{,}000$ uniform points: $22$ in $2$ dimensions, $903$ in $8$, $19{,}371$ (nearly all) in $16$."),
+    ("splitting-at-medians", kd_build(), "The first cut is blue. The green ones cut the two halves the other way.", "First cut from left to right."),
+    ("the-curse-of-dimensionality", kd_curse(), "How many of $20{,}000$ points the search looks at, by how many numbers a point has."),
 ],
 "flood-fill": [
-    ("a-stack-of-pixels", ff_conn(), "A diagonal line of pixels: with four neighbours it is three separate regions, with eight it is one.", "Which pixels count as connected"),
-    ("all-regions-at-once", ff_twopass(), "Two-pass labelling: the first pass gives provisional labels and records that $1$ and $3$ meet; union-find then merges them."),
+    ("what-to-watch-out-for", ff_conn(), "Three pixels on a diagonal. With four neighbours they are separate, with eight they hang together.", "Is a corner enough?"),
+    ("all-regions-at-once", ff_twopass(), "In the last row the numbers $3$ and $1$ meet, so they are one island.", "There is also a way without filling"),
 ],
 "chinese-remainder": [
     ("any-moduli", cr_any(), "Numbers that are $2$ mod $4$ (blue) and $4$ mod $6$ (green): all are even, so they can meet, at $10$ and then every $12$.", "So a number that is"),

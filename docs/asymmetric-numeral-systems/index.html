@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Asymmetric Numeral Systems</title>
     <!-- preview -->
-    <meta name="description" content="Duda&#x27;s entropy coder behind Zstandard and JPEG XL: one integer of state that grows by log₂(1/p) bits per symbol, slots in proportion to probabilities, byte-wise renormalisation in rANS, and coding as…"/>
+    <meta name="description" content="Put a whole message into one number, with little room for common letters and a lot for rare ones. Colour the numbers in two colours and jump from one to the next, and you know how Zstandard and JPEG…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/asymmetric-numeral-systems/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Asymmetric Numeral Systems"/>
-    <meta property="og:description" content="Duda&#x27;s entropy coder behind Zstandard and JPEG XL: one integer of state that grows by log₂(1/p) bits per symbol, slots in proportion to probabilities, byte-wise renormalisation in rANS, and coding as…"/>
+    <meta property="og:description" content="Put a whole message into one number, with little room for common letters and a lot for rare ones. Colour the numbers in two colours and jump from one to the next, and you know how Zstandard and JPEG…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/asymmetric-numeral-systems/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,64 +37,83 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>Write a $7$ after $123$, and you have $1237$. The number has grown tenfold, and the
-last digit can be read off again at any time. Now suppose that nearly all your digits
-are zeros. Isn't it a waste that a $0$ takes as much room as a $7$? What if a common
-digit made the number only a little larger, and a rare one a lot?</p>
-<p>This post describes asymmetric numeral systems (ANS), Jarek Duda's entropy coder of 2009, in its range form, rANS. Like
-<a href="../arithmetic-coding/index.html">Arithmetic Coding</a>, it spends $\log_2(1/p)$ bits on a symbol of probability $p$, fractions of a bit
-included, so a symbol that is right $99\%$ of the time costs $0.015$ bits instead of the whole bit that <a href="../huffman-coding/index.html">Huffman Coding</a> needs. Unlike arithmetic coding, it keeps a single integer of state and decodes a symbol with one table lookup, one multiplication and a shift,
-as fast as Huffman decoding. That combination is why Facebook's Zstandard, Apple's LZFSE, JPEG XL and many game and video codecs switched to it
-within a few years.</p>
-<p>I like it because it is positional notation, the way digits pack a number, generalised so that each digit can take a
-different amount of room.</p>
+<p>Write a $7$ after $123$, and you have $1237$. The number is ten times as large now, and you can read the last digit again whenever you want.</p>
+<p>But suppose that nearly all your digits are zeros. Isn't it a waste that a $0$ takes as much room as a $7$? It would be better if a common digit made the number only a little larger, and a rare one a lot.</p>
+<p>That is possible, and it is one of the best ways to make files smaller. Jarek Duda, a student in Kraków at that time, found it around 2009. Ten years later it was in Facebook's Zstandard, in Apple's phones and in the picture format JPEG XL.</p>
+<p>I like it because it puts a whole message into one number, and nothing about it is harder than division with remainder.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Writing a digit at the end of a number multiplies it by ten and the last digit can be read back with a remainder. Do the same with digits of different sizes: a likely symbol multiplies the number by a little, an unlikely one by a lot, and a remainder still tells which symbol was written last. The number then grows by exactly the information in each symbol, fractions of a bit included, and only its top bytes ever need to leave for the output.</p>
+<p data-cue="0">Put a digit at the end of a number, and the number gets ten times as large, whichever digit it is. Now share out the numbers unfairly, with many for a common letter and few for a rare one. To write a letter, jump to the next free number of its colour. A common letter moves you only a little, a rare one moves you far. The colour of the number that you stand on tells which letter came last, so you can walk all the way back.</p>
 
-<h3 id="a-number-that-holds-the-message">A Number That Holds the Message</h3>
-<p>Appending a decimal digit $d$ to a number $x$ gives $10x + d$: the number grows by a factor $10$, about $3.3$ bits, and $x \bmod 10$ reads the
-digit back.</p>
-<p>ANS does this with digits of different widths. Split the range $0 \dots M - 1$ into slots, giving symbol $s$ a block of $f_s$ of them
-starting at $c_s$, in proportion to its probability $f_s / M$. To encode $s$,
-$$x \leftarrow M \lfloor x / f_s \rfloor + (x \bmod f_s) + c_s,$$
-which multiplies $x$ by about $M / f_s$, adding $\log_2(M / f_s)$ bits: few for a frequent symbol, many for a rare one. To decode, $x \bmod M$ falls
-in the slot block of the last symbol encoded, which identifies it, and the formula runs backwards:
-$x \leftarrow f_s \lfloor x / M \rfloor + (x \bmod M) - c_s$. In the figure, $M = 16$ and the state is $1000$. The
-rare $c$, with $2$ slots from $14$, gives $16 \cdot 500 + 0 + 14 = 8014$. The common $a$, with $9$ slots from $0$, gives
-only $16 \cdot 111 + 1 = 1777$:</p>
-<img src="img/slots.svg" alt="sixteen slots shared by three symbols, a with 9, b with 5 and c with 2; encoding c into the state 1000 gives 8014, adding 3 bits, and its remainder modulo 16 is 14, a slot of c; encoding a instead gives 1777, adding 0.83 bits, with remainder 1, a slot of a" style="display: block; width: 85%; margin: 2em auto;"/>
-<p>The decoder recovers symbols in the opposite order from the encoder, a stack, so the encoder runs over the message backwards and the decoder
-forwards.</p>
+<h3 id="a-number-that-holds-the-message">Three of Four Numbers Are Blue</h3>
+<p>Your message has only the letters $a$ and $b$, and $a$ comes three times as often. So colour all numbers. Three of every four are blue and belong to $a$. Every fourth one is red and belongs to $b$:</p>
+<img src="img/slots.svg" alt="the numbers from 0 to 31; 3, 7, 11 and so on are red and belong to b, the others are blue and belong to a; from 5 the letter a leads to 6 and the letter b leads to 23"/>
+<p>The whole message is one number $x$. To add a letter, go to the number in place $x$ of that colour, where you count from $0$.</p>
+<p>Say you are at $5$. The blue numbers are $0, 1, 2, 4, 5, 6$, and place $5$ is the $6$. So an $a$ takes you from $5$ to $6$. The red ones are $3, 7, 11, 15, 19, 23$. So a $b$ takes you from $5$ to $23$.</p>
+<p>Let us write $aaba$, beginning at $3$:</p>
+<table class="steps">
+<thead><tr><th>letter</th><th>from</th><th>to</th><th>times</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>3</td><td>4</td><td>1.3</td></tr>
+<tr><td>a</td><td>4</td><td>5</td><td>1.3</td></tr>
+<tr><td>b</td><td>5</td><td>23</td><td class="result">4.6</td></tr>
+<tr><td>a</td><td>23</td><td class="result">30</td><td>1.3</td></tr>
+</tbody>
+</table>
+<p><b>A common letter costs little, and a rare one a lot.</b> There are so many blue numbers that the next one is never far away.</p>
 
-<h3 id="keeping-the-state-small">Keeping the State Small</h3>
-<p>The state cannot grow forever. rANS keeps it in the interval $[L, 256L)$ with $L = 2^{23}$: before encoding a symbol, the encoder moves the
-low byte of $x$ to the output while $x$ is too large for the step to stay below $256L$; after decoding one, the decoder shifts input bytes into $x$
-while it is below $L$. The two are exact mirrors, so the decoder reads back exactly the bytes the encoder wrote, in reverse, and all arithmetic fits
-in 32 bits. Probabilities are quantised to $M = 4096$ slots, which costs a little for very skewed sources.</p>
-<p>In the demo's tests, binary sources with $p = 0.5$, $0.9$ and $0.99$ took $1.0001$, $0.4716$ and $0.0822$ bits per symbol against entropies
-of $1.0000$, $0.4715$ and $0.0821$, where Huffman needs a whole bit each; English-like letters took $4.169$ bits against an entropy of $4.169$ and
-Huffman's $4.199$. A million letters encoded in about $25$ ms and decoded in about $15$.</p>
-<p>The table variant, tANS, folds the state transitions into a lookup table of size $M$ for even faster decoding, at the cost of building
-the table; Zstandard's FSE is tANS. Both interleave several states in practice, so that consecutive symbols' arithmetic can run in parallel.</p>
+<h3 id="reading-it-back">Reading It Back</h3>
+<p>You get the number $30$. What was the message?</p>
+<p>$30$ leaves the remainder $2$ when you divide by $4$. So it is blue, and the last letter was an $a$. Which place does it have among the blue ones? Before it are seven full groups of four with three blue numbers each, and then two more. That is $7 \cdot 3 + 2 = 23$. So before that $a$ you were at $23$.</p>
+<p>$23$ leaves the remainder $3$, so it is red and that was a $b$. Before it are $5$ red ones, so you were at $5$. Go on like this until you are back at $3$.</p>
+<p><b>You get the letters in reverse</b>, like plates from a pile. So whoever writes begins with the last letter. Then the reader gets the first one first.</p>
+
+<h3 id="what-you-save">What You Save</h3>
+<p>If you spend one bit on every letter, a million letters take $125{,}000$ bytes. With three blue numbers in four, an $a$ costs $0.415$ bits and a $b$ costs $2$. If $a$ really comes three times as often, the file has about $101{,}000$ bytes.</p>
+<p><b>The more one letter dominates, the better it gets.</b> Suppose that $99$ of $100$ letters are an $a$. Then you colour $99$ of $100$ numbers blue, and the million letters fit into about $10{,}000$ bytes. <a href="../huffman-coding/index.html">Huffman's code</a> can't do that. It must spend at least one whole bit on each letter.</p>
+<p>No method can do better than this. How much a letter must cost at least is what <a href="../entropy/index.html">entropy</a> tells you.</p>
+
+<h3 id="keeping-the-state-small">When the Number Gets Too Large</h3>
+<p>The number for a long text would have millions of digits. Nobody wants to calculate with that. So keep only the top part, and send off the rest as you go.</p>
+<p><b>While you write</b>, keep $x$ below about two billion. If the next letter would make it too large, first write the lowest byte of $x$ into the file and drop it.</p>
+<p><b>While you read</b>, do the opposite. When $x$ falls below about eight million, take a byte from the file and hang it on at the end.</p>
+<p>Both sides follow the same rule. So the reader takes a byte at exactly the moments when the writer gave one away. All numbers fit into $32$ bits.</p>
+<p><b>The groups are larger, too.</b> Real programs use groups of $4{,}096$ numbers instead of $4$. Then you can give each of $256$ possible bytes its fair share. The demo does it like that. On $99\%$ equal letters it needed $0.0822$ bits per letter, and the limit was $0.0821$.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Three methods do the same job:</p>
+<ul>
+<li><b><a href="../huffman-coding/index.html">Huffman's code</a></b> is simple and fast. It is fine if no letter is very common.</li>
+<li><b><a href="../arithmetic-coding/index.html">Arithmetic coding</a></b> makes files just as small as this. It is slower, but it can easily change its mind about the letters after each one.</li>
+<li><b>This method</b> makes the same small files and reads as fast as Huffman's code. For each letter you need one look into a table and one multiplication. So it is the best choice for files that are written once and read often.</li>
+</ul>
+<p><b>It doesn't find any patterns.</b> It only knows how often each letter comes. So real programs first replace what they have seen before, with something like <a href="../lz77-deflate/index.html">LZ77</a>, and use this for what is left.</p>
+<p>In general, a group has $M$ numbers, and letter $s$ gets $f_s$ of them, beginning with number $c_s$. To write $s$, go from $x$ to $M \lfloor x / f_s \rfloor + (x \bmod f_s) + c_s$. That makes $x$ about $M / f_s$ times as large and costs $\log_2 (M / f_s)$ bits. The kind that calculates like this is called rANS. If you put all the steps into a table beforehand, it is called tANS, and that is what Zstandard does.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">encode</span>(symbols, f, c) {                  <span class="tk-com"># sum of f = M, c = cumulative f</span>
-  x <span class="tk-op">&lt;-</span> L
-  <span class="tk-kw">for</span> s <span class="tk-kw">in</span> <span class="tk-fn">reversed</span>(symbols) {
-    <span class="tk-kw">while</span> x <span class="tk-op">&gt;=</span> (L / M) * <span class="tk-num">256</span> * f[s]: output x mod <span class="tk-num">256</span>; x <span class="tk-op">&lt;-</span> x div <span class="tk-num">256</span>
-    x <span class="tk-op">&lt;-</span> M * (x div f[s]) + x mod f[s] + c[s]
+<pre><code><span class="tk-com"># f[s]: how many of M numbers belong to letter s</span>
+<span class="tk-com"># c[s]: the first of them</span>
+<span class="tk-fn">write</span>(text) {
+  x <span class="tk-op">&lt;-</span> <span class="tk-num">2</span>^<span class="tk-num">23</span>
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> letter s, from the last to the first {
+    <span class="tk-kw">while</span> x is too large <span class="tk-kw">for</span> s:
+      put the lowest byte of x into the file
+      x <span class="tk-op">&lt;-</span> x / <span class="tk-num">256</span>, rounded down
+    x <span class="tk-op">&lt;-</span> M * (x / f[s], rounded down)
+         + x mod f[s] + c[s]
   }
-  output the <span class="tk-num">4</span> bytes of x
+  put x into the file
 }
 
-<span class="tk-fn">decode</span>(bytes, n) {
-  x <span class="tk-op">&lt;-</span> the first <span class="tk-num">4</span> bytes
+<span class="tk-fn">read</span>(file, n) {
+  x <span class="tk-op">&lt;-</span> the last number <span class="tk-kw">in</span> the file
   <span class="tk-kw">repeat</span> n times {
-    s <span class="tk-op">&lt;-</span> the symbol whose slots contain x mod M
-    x <span class="tk-op">&lt;-</span> f[s] * (x div M) + x mod M - c[s]
-    <span class="tk-kw">while</span> x &lt; L: x <span class="tk-op">&lt;-</span> <span class="tk-num">256</span> * x + next byte
+    r <span class="tk-op">&lt;-</span> x mod M
+    s <span class="tk-op">&lt;-</span> the letter that r belongs to
     output s
+    x <span class="tk-op">&lt;-</span> f[s] * (x / M, rounded down) + r - c[s]
+    <span class="tk-kw">while</span> x &lt; <span class="tk-num">2</span>^<span class="tk-num">23</span>:
+      x <span class="tk-op">&lt;-</span> <span class="tk-num">256</span> * x + the next byte, backwards
   }
 }
 </code></pre>
@@ -106,8 +125,7 @@ the table; Zstandard's FSE is tANS. Both interleave several states in practice, 
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Type a text. The demo counts its characters, encodes it with rANS, decodes it back, and compares the size with the entropy of the character
-counts and with a Huffman code.</p>
+<p>Type a text. The page counts the letters, puts the text into one number, reads it back, and compares the size with Huffman's code. The text to begin with has almost only $a$ in it, and there you see the largest difference.</p>
 
 <script>
 
@@ -200,25 +218,24 @@ anRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Append a digit to a number, but let common digits take little room and rare ones a lot.</p>
-<details class="recall"><summary>The state is $8014$ and there are $16$ slots. Which symbol was written last?</summary>
-<p>$8014 \bmod 16 = 14$, and slot $14$ belongs to $c$. Taken off, the state is $2 \cdot 500 + 14 - 14 = 1000$ again.</p></details>
-<details class="recall"><summary>Why does the encoder run over the message backwards?</summary>
-<p>What was written last is read first, as with a pile of plates. If you start with the last symbol, the decoder gets the first one first.</p></details>
-<details class="recall"><summary>What does it have over arithmetic coding, if both files are the same size?</summary>
-<p>Speed. The state is one single number, and reading a symbol takes one look into a table and one multiplication.</p></details>
+<p class="remember">Put letters at the end of a number, but let common ones take little room and rare ones a lot.</p>
+<details class="recall"><summary>The number is $30$, and three of every four numbers belong to $a$. Which letter was written last?</summary>
+<p>$30$ divided by $4$ leaves $2$. The remainders $0$, $1$ and $2$ belong to $a$, so it was an $a$.</p></details>
+<details class="recall"><summary>Why do you begin to write with the last letter?</summary>
+<p>What was written last is read first, as with a pile of plates. If you begin at the end, the reader gets the text in the right order.</p></details>
+<details class="recall"><summary>What is better about it than arithmetic coding, if both files are the same size?</summary>
+<p>Speed. The reader needs one look into a table and one multiplication for each letter.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
 <li><a rel="external" href="https://arxiv.org/abs/0902.0271">Asymmetric Numeral Systems</a> - Duda (2009), arXiv:0902.0271.</li>
 <li><a rel="external" href="https://arxiv.org/abs/1311.2540">Asymmetric Numeral Systems: Entropy Coding Combining Speed of Huffman Coding with Compression Rate of Arithmetic Coding</a> - Duda (2013), arXiv:1311.2540.</li>
 <li><a rel="external" href="https://doi.org/10.17487/RFC8878">RFC 8878: Zstandard Compression and the application/zstd Media Type</a> - Collet and Kucherawy (2021): FSE, a tabled ANS.</li>
-<li class="related"><a href="../lz77-deflate/index.html">LZ77 and DEFLATE</a> - the match finding that Zstandard pairs it with.</li>
 </ul>
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 86" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><rect x="22.0" y="24.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(29.09,39.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(29.21,59.00) scale(0.012)" fill="gray" d="M315 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><rect x="44.0" y="24.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(51.09,39.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(52.56,59.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117z"/><rect x="66.0" y="24.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(73.09,39.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(73.34,59.00) scale(0.012)" fill="gray" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82z"/><rect x="88.0" y="24.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(95.09,39.70) scale(0.013)" fill="red" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><path transform="translate(95.29,59.00) scale(0.012)" fill="gray" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><rect x="110.0" y="24.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(117.09,39.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(117.12,59.00) scale(0.012)" fill="gray" d="M59-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/><rect x="132.0" y="24.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(139.09,39.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(139.44,59.00) scale(0.012)" fill="gray" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><rect x="154.0" y="24.0" width="22.0" height="22.0" fill="#dde6ff" stroke="blue" stroke-width="1.8" rx="0"/><path transform="translate(161.09,39.70) scale(0.013)" fill="blue" d="M343-275l-30 0q-79 0-118 28q-40 27-40 82q0 49 30 77q29 27 82 27q74 0 117-52q42-51 43-142l0-20zm174-37l0 312l-90 0l0-81q-29 49-73 72q-43 23-106 23q-83 0-133-47q-50-47-50-126q0-91 61-139q62-47 180-47l121 0l0-14q-1-66-33-95q-33-30-105-30q-46 0-93 13q-47 13-91 39l0-90q50-19 95-29q46-9 89-9q68 0 116 20q48 20 78 60q18 24 26 60q8 36 8 108z"/><path transform="translate(161.28,59.00) scale(0.012)" fill="gray" d="M315 10q-45 0-90-17q-46-16-83-55q-38-40-60-106q-22-67-22-168q0-96 18-171q18-74 53-126q35-51 84-78q50-26 112-26q61 0 109 24q48 25 79 68q31 43 40 101l-91 0q-12-48-47-80q-34-31-90-31q-56 0-96 32q-41 33-62 95q-22 62-22 149l6 0q20-30 47-52q28-22 61-33q34-12 72-12q62 0 114 31q52 31 83 85q31 55 31 125q0 68-31 123q-30 56-85 89q-55 33-130 33zm0-82q44 0 80-22q35-22 55-59q21-36 21-82q0-44-20-81q-20-36-55-58q-34-21-78-21q-33 0-62 13q-28 13-50 36q-21 22-33 51q-12 29-12 61q0 43 20 80q20 37 55 60q35 22 79 22z"/><rect x="176.0" y="24.0" width="22.0" height="22.0" fill="#ffe5e5" stroke="red" stroke-width="1.8" rx="0"/><path transform="translate(183.09,39.70) scale(0.013)" fill="red" d="M448-273q0-104-33-158q-33-53-98-53q-66 0-99 54q-34 53-34 157q0 104 34 157q33 54 99 54q65 0 98-53q33-53 33-158zm-264-204q22-40 59-62q38-21 88-21q99 0 155 76q57 76 57 209q0 135-57 212q-57 77-156 77q-49 0-86-21q-37-21-60-62l0 69l-90 0l0-760l90 0z"/><path transform="translate(183.60,59.00) scale(0.012)" fill="gray" d="M98 0l323-640l0-6l-373 0l0-82l470 0l0 87l-323 641z"/><path transform="translate(96.71,14.00) scale(0.012)" fill="gray" d="M263 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM693-728l0 728l-88 0l0-728zM1069 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM1662-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1950 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(72.88,80.00) scale(0.012)" fill="gray" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM706 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM1636-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM1852-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728zM2777-762l-234 871l-82 0l235-871zM3109 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM4029 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26zM4454 6q-27 0-47-19q-19-19-19-47q0-27 19-46q20-19 47-19q27 0 47 19q19 19 19 46q0 28-19 47q-20 19-47 19zm0-395q-27 0-47-19q-19-19-19-47q0-27 19-46q20-20 47-20q27 0 47 20q19 19 19 46q0 28-19 47q-20 19-47 19zM5384-55l-402-402l56-58l403 404zm-346 0l-56-56l402-404l57 58zM5600-148l0-76l318-504l56 0l0 117l-37 0l-238 376l0 6l430 0l0 81zm342 148l0-170l0-36l0-522l89 0l0 728z"/></svg><figcaption>$a$ has $\frac34$ of the slots and $b$ $\frac14$: coding $a$ multiplies the state by about $\frac43$, coding $b$ by $4$.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 88" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="14.0" y1="62.0" x2="212.4" y2="62.0" stroke="gray" stroke-width="1.2"/><path d="M32.6,58.0 C32.6,49.0 38.8,49.0 38.8,58.0" fill="none" stroke="blue" stroke-width="1.5"/><path d="M38.8,58.0 C38.8,49.0 45.0,49.0 45.0,58.0" fill="none" stroke="blue" stroke-width="1.5"/><path d="M45.0,58.0 C45.0,24.0 156.6,24.0 156.6,58.0" fill="none" stroke="red" stroke-width="1.5" marker-end="url(#cue-ar-red)"/><path d="M156.6,58.0 C156.6,40.0 200.0,40.0 200.0,58.0" fill="none" stroke="blue" stroke-width="1.5" marker-end="url(#cue-ar-blue)"/><line x1="32.6" y1="58.0" x2="32.6" y2="66.0" stroke="black" stroke-width="1.2"/><path transform="translate(28.58,82.00) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="45.0" y1="58.0" x2="45.0" y2="66.0" stroke="black" stroke-width="1.2"/><path transform="translate(41.15,82.00) scale(0.013)" fill="black" d="M291 10q-64 0-115-25q-51-26-81-69q-30-44-33-100l90 0q3 33 22 58q19 25 50 40q30 14 67 14q44 0 78-20q35-21 54-57q20-36 20-82q0-47-21-84q-20-37-56-58q-35-22-81-22q-34 0-68 11q-35 11-56 28l-87-11l43-361l383 0l0 82l-305 0l-25 212l4 0q22-18 56-30q35-12 72-12q50 0 92 18q43 18 74 51q31 33 48 77q18 45 18 98q0 69-32 124q-31 55-86 86q-55 32-125 32z"/><line x1="156.6" y1="58.0" x2="156.6" y2="66.0" stroke="black" stroke-width="1.2"/><path transform="translate(148.62,82.00) scale(0.013)" fill="black" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM920 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27z"/><line x1="200.0" y1="58.0" x2="200.0" y2="66.0" stroke="black" stroke-width="1.2"/><path transform="translate(191.88,82.00) scale(0.013)" fill="black" d="M310 10q-71 0-126-25q-56-24-88-68q-33-43-35-101l94 0q3 35 23 60q21 25 55 39q34 13 76 13q45 0 81-16q35-16 56-44q20-29 20-67q0-39-19-69q-20-30-58-47q-37-18-92-18l-59 0l0-80l59 0q43 0 75-15q33-16 51-44q18-28 18-65q0-36-16-63q-16-27-45-42q-29-15-69-15q-37 0-70 14q-32 13-53 38q-21 25-22 61l-89 0q2-58 34-101q32-43 85-68q53-24 117-24q68 0 117 27q49 27 75 72q27 44 27 96q0 62-33 104q-32 43-88 60l0 6q47 7 79 31q33 24 51 61q17 36 17 82q0 60-32 107q-32 47-88 74q-57 27-128 27zM933 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><path transform="translate(96.52,24.00) scale(0.014)" fill="red" d="M331 12q-52 0-84-18q-32-18-49-41q-17-22-26-37l-10 0l0 84l-85 0l0-728l88 0l0 270l7 0q9-15 26-37q16-23 48-40q31-18 84-18q68 0 120 34q52 35 82 98q30 63 30 150q0 86-30 150q-29 63-81 98q-52 35-120 35zm-14-79q52 0 86-27q35-28 52-75q17-46 17-103q0-57-17-103q-17-45-51-72q-35-27-87-27q-50 0-84 25q-34 26-52 71q-17 45-17 106q0 60 18 106q17 47 52 73q34 26 83 26z"/><path transform="translate(174.37,34.00) scale(0.014)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/><path transform="translate(29.67,42.00) scale(0.013)" fill="blue" d="M230 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM1073 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10z"/></svg><figcaption>The message $aaba$ walks from $3$ to $30$. Each $a$ is a small step, and the $b$ is a jump.</figcaption></figure>
 </aside>
 </article>
       </div>

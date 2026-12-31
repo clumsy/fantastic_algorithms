@@ -2,55 +2,97 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A round table has a million corners, so finely is it cut. Where does a straight line
-drawn across it meet the edge? Checking a million edges would work. But along the edge
-everything goes up once and down once, and in something so orderly you can search by
-halving. About $80$ looks are enough.</p>
-<p>This post describes how to intersect a line with a convex polygon in $O(\log n)$ time: find the polygon's farthest vertex in a direction by binary
-search, then the two edges the line crosses by two more. <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon in O(log n)</a> does
-the same for a point.</p>
-<p>Many queries against one big convex region ask this: ray casting against a convex hull, clipping lines to a convex window,
-checking whether a line separates two convex objects, and the support function that collision detection algorithms such as GJK call over and over.</p>
-<p>I like it because a convex polygon's corners, in order, behave like a sorted array in two different ways at once, and each search uses one of them.</p>
+<p>Think of a round table that is cut so finely that it has a million corners. Lay a straight stick across it. Between which corners does the stick leave the table?</p>
+<p>You could check all million sides, one after another. But you don't have to. Walk along the edge, and you come closer and closer to the stick, then you cross it, and then you move away. In something so orderly you can search by halving. About $80$ looks are enough.</p>
+<p>Computer games ask this all the time. Does this ray of light hit the stone? Does this wall lie between two people? The stone has thousands of corners, and the question comes a million times per second.</p>
+<p>I like it because a ring of corners doesn't look like a sorted list, and yet there are two sorted lists hidden in it.</p>
 
-<h3 id="the-farthest-vertex">The Farthest Vertex</h3>
-<p>Walk around a convex polygon and watch $d \cdot p$, the position of each corner along a direction $d$: it rises to one maximum, falls to one
-minimum, and rises again. It is a cyclic sequence with one peak, so a binary search can find the peak, but it has to tell which side of the peak the
-middle of the range is on without seeing the whole sequence. Compare the direction of the polygon's edge at the start of the range, rising or falling,
-with the edge at the middle, and the positions of the two corners: together they say whether the peak lies in the first half. This is KACTL's
-<code>extrVertex</code>, and the demo's code checks it against a scan for $20$ random directions on each of $1{,}500$ random polygons, with every
-starting corner.</p>
+<h3 id="eight-corners">Eight Corners</h3>
+<p>Take a table with eight corners. The stick goes from $(-1, 3)$ through $(9, 5)$. On this line, $5y - x$ is always $16$. Above it the number is larger, and below it is smaller. So it tells you how high a corner lies, as seen from the stick:</p>
+<table class="steps">
+<thead><tr><th>corner</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+<tbody>
+<tr><td>place</td><td>2, 0</td><td>6, 0</td><td>8, 2</td><td>8, 6</td><td>6, 8</td><td>2, 8</td><td>0, 6</td><td>0, 2</td></tr>
+<tr><td>5y &minus; x</td><td>&minus;2</td><td class="result">&minus;6</td><td>2</td><td>22</td><td>34</td><td class="result">38</td><td>30</td><td>10</td></tr>
+</tbody>
+</table>
+<img src="img/chains.svg" alt="a table with eight corners numbered 0 to 7 and a dashed line through it; the lowest corner 1 and the highest corner 5 are green, the sides 2 to 3 and 6 to 7 that the line crosses are thick blue, and the part of the line inside is red"/>
+<p>Go round and read the numbers. They fall to $-6$, rise to $38$, and fall again. <b>There is only one valley and only one hill.</b> That is true for every table without a dent.</p>
 
-<h3 id="crossing-the-line">Crossing the Line</h3>
-<p>The line through $a$ and $b$ misses the polygon exactly when the farthest corners on both sides of it, in the two directions perpendicular to it,
-are on the same side. Otherwise those two corners split the boundary into two chains, each going from one side of the line to the other, and on each
-chain the sign of the cross product $(p - a) \times (b - a)$ changes exactly once. A binary search along each chain finds the edge where it changes:</p>
-<img src="img/chains.svg" alt="a convex polygon of fourteen corners crossed by a dashed line; the two corners farthest from the line on either side are green; the two edges where the line enters and leaves are thick blue, and the chord between the crossings is red" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>The answer says which edges are crossed, which corner is touched if the line only grazes the polygon, or which side the line runs along, and the
-crossing points follow from the edges. With integer coordinates every decision is the sign of an exact cross product. In the tests, $29{,}914$ lines
-through random points, through corners and along sides gave the same chords as clipping the line against every edge, and $2{,}000$ queries against a
-polygon of $100{,}000$ corners took about $20$ ms.</p>
+<h3 id="crossing-the-line">Two Sorted Lists</h3>
+<p>Now cut the ring at the valley and at the hill. You get two lists:</p>
+<table class="steps">
+<thead><tr><th></th><th>from valley to hill</th></tr></thead>
+<tbody>
+<tr><td>one way</td><td>&minus;6 &nbsp; 2 &nbsp; | &nbsp; 22 &nbsp; 34 &nbsp; 38</td></tr>
+<tr><td>the other way</td><td>&minus;6 &nbsp; &minus;2 &nbsp; 10 &nbsp; | &nbsp; 30 &nbsp; 38</td></tr>
+</tbody>
+</table>
+<p>Both are sorted. So look for $16$ in each by <a href="../binary-search/index.html">halving</a>, as in a phone book. In the first it falls between corner $2$ and corner $3$. In the second it falls between corner $7$ and corner $6$. These are the two sides that the stick crosses.</p>
+<p><b>What if the hill is below the stick?</b> Then the whole table is, and they don't meet. The same is true if the valley is above it. So after finding these two corners you often know the answer already.</p>
+<p><b>What if a corner has exactly $16$?</b> Then the stick goes through that corner. If the hill itself has $16$, it only touches the table there.</p>
+
+<h3 id="the-farthest-vertex">How to Find the Hill</h3>
+<p>To find the highest corner in a ring by halving is a little harder. You stand at some corner and look at your two neighbours. Do you go up or down? That alone isn't enough. If you go up, the hill may be ahead of you. But it could also be behind you, if you started on the other side of the valley.</p>
+<p>So compare with the place where you began. There are only a few cases:</p>
+<ul>
+<li><b>At the start it goes up, and in the middle it goes down.</b> Then the hill is in the first half.</li>
+<li><b>At both it goes up.</b> If the middle is higher than the start, the hill is further on. If it is lower, you have already passed over the hill and through the valley, so it is in the first half.</li>
+<li><b>At the start it goes down.</b> It is the same, the other way round.</li>
+</ul>
+<p>Every look halves what is left. For a million corners that is $20$ looks for the hill, $20$ for the valley, and $20$ for each of the two lists.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>It pays when many lines meet the same shape:</p>
+<ul>
+<li><b>Light and shots in games.</b> Wrap the stone in a tight <a href="../convex-hull/index.html">hull</a> first, then ask this.</li>
+<li><b>Is there a wall between them?</b> Lay a line between two shapes. If both hills or valleys are on the right side, they don't touch.</li>
+<li><b>Cutting a line at the edge of a window</b>, when you draw a map.</li>
+<li><b>The farthest point in a direction.</b> This is the first half of the method alone, and many programs that detect collisions need nothing else.</li>
+</ul>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>No dents.</b> A star has many hills and many valleys. There a line can cross many sides, and halving would miss some of them. For such shapes check every side.</p>
+<p><b>No three corners in a line.</b> Then two neighbours could be equally high, and you wouldn't know which way to go. Take out the one in the middle first.</p>
+<p><b>Stay with whole numbers.</b> The number for the height is a <a href="../dot-and-cross/index.html">cross product</a>. For whole coordinates it is exact, and touching is really touching.</p>
+<p><b>For ten corners don't bother.</b> Checking all of them is just as fast and much shorter.</p>
+<p>We tried it with $100{,}000$ corners, and $2{,}000$ lines took $20$ milliseconds. If you ask about a point and not about a line, see <a href="../point-in-convex-polygon/index.html">Point in a Convex Polygon</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code># points and vectors are (x, y); +, - and t * v act on each coordinate
-dot(u, v) = u.x * v.x + u.y * v.y;  perp(v) = (-v.y, v.x)   # v turned a quarter turn left
-extreme_vertex(P, d) = the corner of P with the largest dot(corner, d)   # binary search: The Farthest Vertex
+<pre><code># corners against the clock, no dents
+height(p) = how far p lies above the line, as a number
 
-line_hull(a, b, P) {                      # P convex, counter-clockwise
-  A <- extreme_vertex(P, perp(a - b))      # farthest on one side of the line
-  B <- extreme_vertex(P, perp(b - a))      # farthest on the other
-  if A and B are on the same side of the line: return miss
-  for each chain, from B to A and from A to B {
-    binary search the chain for the last corner on B's side
-    the edge after it crosses the line
+crossings(corners) {
+  hill   <- highest(corners, height)
+  valley <- highest(corners, -height)
+  if height(hill) &lt; 0 or height(valley) > 0:
+    return they don't meet
+  one <- halve from valley to hill,
+         going forwards, for the change of sign
+  two <- halve from valley to hill,
+         going backwards, for the change of sign
+  return one, two
+}
+
+highest(corners, h) {
+  lo <- 0
+  hi <- number of corners
+  while hi - lo > 1 {
+    mid <- (lo + hi) / 2, rounded down
+    if h rises at lo:
+      first_half <- h falls at mid
+                    or h(mid) &lt; h(lo)
+    else:
+      first_half <- h falls at mid
+                    and h(mid) > h(lo)
+    if first_half: hi <- mid, else lo <- mid
   }
-  return the two crossed edges (or the touched corner, or the side the line runs along)
+  return lo or its neighbour, whichever is higher
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Drag the two points that define the line. The polygon's two extreme corners for the line's direction are green, the crossed edges blue, and the
-chord red; the line below says what the line does to the polygon.</p>
+<p>Drag the two points of the line. The hill and the valley are green, the two crossed sides are blue. Move the line slowly off the shape and watch how it touches the last corner.</p>
 '''
 demo_js = ESC + r'''
 
@@ -73,7 +115,7 @@ function lhDraw() {
     for (const e of [e1, e2]) svg += '<circle cx="' + P[e][0] + '" cy="' + P[e][1] + '" r="6" fill="darkgreen"/>';
     for (const [k, p] of [['a', lhA], ['b', lhB]]) svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="darkorange" fill-opacity="0.85" style="cursor: grab;" data-k="' + k + '"/>';
     document.getElementById('lhfig').innerHTML = svg + '</svg>';
-    document.getElementById('lhnote').textContent = n + ' corners. ' + (h[0] < 0 ? 'The line misses the polygon.' : h[1] < 0 ? 'The line touches corner ' + h[0] + ' only.' : h[0] === h[1] ? 'The line runs along side ' + h[0] + '.' : 'The line crosses sides ' + h[0] + ' and ' + h[1] + '; the chord is ' + Math.hypot(ch[1][0] - ch[0][0], ch[1][1] - ch[0][1]).toFixed(1) + ' long.');
+    document.getElementById('lhnote').textContent = n + ' corners. ' + (h[0] < 0 ? 'The line misses it.' : h[1] < 0 ? 'The line only touches corner ' + h[0] + '.' : h[0] === h[1] ? 'The line runs along side ' + h[0] + '.' : 'The line crosses sides ' + h[0] + ' and ' + h[1] + '. The part inside is ' + Math.hypot(ch[1][0] - ch[0][0], ch[1][1] - ch[0][1]).toFixed(1) + ' long.');
 }
 function lhInit() {
     const f = document.getElementById('lhfig');
@@ -85,7 +127,7 @@ function lhInit() {
 '''
 demo_html = r'''
 <div id="demo">
-  <button onClick="lhNew(10)">10 points</button> <button onClick="lhNew(30)">30 points</button> <button onClick="lhNew(300)">300 points</button>
+  <button onClick="lhNew(10)">small</button> <button onClick="lhNew(30)">medium</button> <button onClick="lhNew(300)">large</button>
   <div id="lhfig"></div>
   <p id="lhnote"></p>
 </div>'''

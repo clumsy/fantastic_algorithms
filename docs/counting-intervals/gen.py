@@ -29,10 +29,10 @@ assert min(cov["cp"]) >= 0.95 - 1e-9 and min(cov["wald"]) < 0.5
 S = SVG(660, 320)
 X = lambda p: 50 + p * 580; Y = lambda c: 250 - (c - 0.8) / 0.2 * 230
 for c in (0.8, 0.85, 0.9, 0.95, 1.0):
-    S.line(50, Y(c), 630, Y(c), color="gray", dash=c == 0.95, arrow=False); S.text(44, Y(c) + 5, f"{c:.0%}", size=13, anchor="end")
+    S.line(50, Y(c), 630, Y(c), color="gray", dash=c == 0.95, arrow=False); S.text(44, Y(c) + 5, f"{c:.0%}", size=15, anchor="end")
 for name, col in (("wald", "red"), ("wilson", "blue"), ("cp", "darkgreen")):
     S.path("M" + " L".join(f"{X(p):.1f},{Y(max(0.8, c)):.1f}" for p, c in zip(ps, cov[name])), color=col, arrow=False, sw=1.4)
-for p in (0, 0.25, 0.5, 0.75, 1): S.text(X(p), 272, str(p), size=13)
-S.text(340, 292, "true p, for n = 40 trials", size=14)
-S.text(180, 314, "Wald", size=15, color="red"); S.text(330, 314, "Wilson", size=15, color="blue"); S.text(490, 314, "Clopper-Pearson", size=15, color="darkgreen")
+for p in (0, 0.25, 0.5, 0.75, 1): S.text(X(p), 272, f"{p:.0%}", size=15)
+S.text(340, 293, "the true share, with 40 tries", size=16)
+S.text(150, 316, "the usual formula", size=16, color="red"); S.text(330, 316, "Wilson", size=16, color="blue"); S.text(490, 316, "Clopper-Pearson", size=16, color="darkgreen")
 S.save("img/coverage.svg")

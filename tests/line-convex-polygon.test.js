@@ -27,5 +27,10 @@ module.exports = (C, { R }) => {
     // a polygon with 100,000 corners on a parabola: the search takes O(log n) steps
     const N = 100000, big = Array.from({ length: N }, (_, i) => [i, i * i]), t0 = Date.now();
     for (let k = 0; k < 2000; k++) { const x = R(N); C.lineHull([x, -1], [x + 1, 2 * x + 1e9], big); }
+    {
+    // the post's table with eight corners and the line 5y - x = 16
+    const eight = [[2, 0], [6, 0], [8, 2], [8, 6], [6, 8], [2, 8], [0, 6], [0, 2]];
+    ok(eight.map(([x, y]) => 5 * y - x).join() === '-2,-6,2,22,34,38,30,10' && C.extremeVertex(eight, [-1, 5]) === 5 && C.extremeVertex(eight, [1, -5]) === 1 && C.lineHull([-1, 3], [9, 5], eight).slice().sort().join() === '2,6', 'eight corners');
+    }
     return 'extreme vertices and chords matched an O(n) scan and clipping for ' + lines.toLocaleString('en-US') + ' lines against 1,500 random convex polygons, including ' + misses + ' misses, ' + touches + ' lines touching one corner and ' + sides + ' along a side; 2,000 lines against a polygon of 100,000 corners took ' + (Date.now() - t0) + ' ms';
 };

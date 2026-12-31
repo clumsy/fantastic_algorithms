@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Confidence Sequences: Intervals You Can Watch</title>
     <!-- preview -->
-    <meta name="description" content="Intervals for a mean that stay valid however often you look and whenever you stop: why peeking breaks the usual 95% interval, and a betting game per candidate mean whose wealth Ville&#x27;s inequality…"/>
+    <meta name="description" content="You toss a fair coin, look after every ten tosses, and stop when it looks bent. One time in three you accuse it wrongly. Bet against the coin instead, and you may look as often as you like, because…"/>
     <link rel="canonical" href="https://clumsy.github.io/fantastic_algorithms/confidence-sequences/"/>
     <meta property="og:type" content="article"/>
     <meta property="og:site_name" content="Fantastic Algorithms"/>
     <meta property="og:title" content="Confidence Sequences: Intervals You Can Watch"/>
-    <meta property="og:description" content="Intervals for a mean that stay valid however often you look and whenever you stop: why peeking breaks the usual 95% interval, and a betting game per candidate mean whose wealth Ville&#x27;s inequality…"/>
+    <meta property="og:description" content="You toss a fair coin, look after every ten tosses, and stop when it looks bent. One time in three you accuse it wrongly. Bet against the coin instead, and you may look as often as you like, because…"/>
     <meta property="og:url" content="https://clumsy.github.io/fantastic_algorithms/confidence-sequences/"/>
     <meta property="og:image" content="https://clumsy.github.io/fantastic_algorithms/apple-touch-icon.png"/>
     <meta name="twitter:card" content="summary"/>
@@ -37,65 +37,89 @@
     <div class="content">
 <br />
 <h3 id="introduction">Introduction</h3>
-<p>You are testing whether a coin is fair. After every ten flips you look at the result and stop as
-soon as it looks suspicious. The coin is fair, but in a run of $600$ flips you will accuse it wrongly
-about one time in three. It isn't the looking that is wrong. It is that you use a rule made for
-looking only once.</p>
-<p>This post describes confidence sequences: intervals for a mean that hold at every moment at once, so the data may
-be watched as they arrive and the experiment stopped whenever the answer looks clear. The usual $95\%$ interval is
-valid only at one sample size fixed in advance. Checking it every day of an A/B test and stopping at the first
-interval that excludes zero is a common mistake, and it makes false discoveries far more likely than $5\%$.</p>
-<p>Herbert
-Robbins and Donald Darling studied such sequences in the 1960s; the version here, by Ian Waudby-Smith and Aaditya
-Ramdas in 2023, turns the interval into a betting game, and Jean Ville's inequality of 1939 bounds the chance that a
-fair game ever makes a gambler rich. Experimentation platforms use such "always valid" intervals so that analysts can
-look at results at any time.</p>
-<p>I like it because the proof that peeking is safe is the statement that nobody gets rich
-betting against a fair coin.</p>
+<p>Is this coin fair? You toss it, and after every ten tosses you look at the result. As soon as it looks suspicious, you stop and say that the coin is bent.</p>
+<p>That sounds sensible, but it goes wrong. Take a coin that is perfectly fair, and toss it up to $600$ times. In this way you will accuse it about one time in three.</p>
+<p>Companies make this mistake every day. They show a new web page to half of their visitors, look at the numbers each morning, and stop when the new page seems better. Very often it isn't.</p>
+<p>It isn't wrong to look. What is wrong is a rule that was made for looking only once. There are rules that let you look as often as you like and stop whenever you like. The simplest one comes from gambling.</p>
+<p>I like it because it rests on something that everybody knows. In a fair game nobody gets rich.</p>
 
 <h3 id="intuition">Intuition</h3>
-<p data-cue="0">Imagine a gambler for every possible value of the average, each betting that the data will prove their value wrong. If a value is right, its gambler is playing a fair game and almost never gets rich, however long they play. If it is wrong, the gambler keeps winning and soon is. So at any moment, the values whose gamblers are still poor form an interval you can trust, and looking at it as often as you like changes nothing.</p>
+<p data-cue="0">If you don't believe a number, bet against it. In a fair game nobody gets rich, however long he plays. So if the number is right, your money stays small, and if it is wrong, you win again and again. Put one gambler against each possible number. At any moment the numbers whose gamblers are still poor are the ones that can still be true. You may look as often as you like, and stop whenever you like.</p>
 
-<h3 id="peeking-breaks-fixed-intervals">Peeking Breaks Fixed Intervals</h3>
-<p>A fixed $95\%$ interval $\bar x_t \pm 1.96\, s / \sqrt t$ misses the true mean with probability $5\%$ at any one
-$t$. But the sample mean wanders, and over many $t$ the chance that it strays outside at least once creeps up towards
-certainty, slowly, as the law of the iterated logarithm says.</p>
-<p>In the demo's code, $150$ streams of $600$ values were
-checked every $10$ values: the fixed interval missed the true mean at some point in $54$ of them. Below, a single
-stream of $2{,}000$ fair coin flips: the fixed interval (red) first misses the true mean $0.5$ at flip $634$
-and misses it after $1{,}206$ of the flips, while the confidence sequence (blue) never does:</p>
-<img src="img/stream.svg" alt="the 95% confidence sequence as a light blue band narrowing from 0.3 to 0.78 at 10 flips to about 0.49 to 0.6 at 2,000 flips, always containing the true mean 0.5 (black line); the fixed 95% interval as two red lines that are narrower and, from about 600 flips on, mostly lie entirely above 0.5" style="display: block; width: 95%; margin: 2em auto;"/>
+<h3 id="betting-against-the-coin">Bet Against the Coin</h3>
+<p>You think that the coin shows heads too often. Then bet on heads! Begin with $1$ euro. Before each toss put half of what you have on heads. If it comes, you win as much as you put down. If not, you lose it.</p>
+<p>So with heads you have $1.5$ times as much, and with tails half as much. The coin shows this:</p>
+<table class="steps">
+<thead><tr><th>toss</th><th>you have</th></tr></thead>
+<tbody>
+<tr><td>heads</td><td>1.50</td></tr>
+<tr><td>heads</td><td>2.25</td></tr>
+<tr><td>heads</td><td>3.38</td></tr>
+<tr><td>tails</td><td>1.69</td></tr>
+<tr><td>heads, four times</td><td>8.54</td></tr>
+<tr><td>heads</td><td>12.81</td></tr>
+<tr><td>heads</td><td>19.22</td></tr>
+<tr><td>heads</td><td class="result">28.83</td></tr>
+</tbody>
+</table>
+<p>After $11$ tosses you have more than $20$ euros. If the coin were fair, this would be a fair game, and that hardly ever happens in a fair game. So you say that the coin is bent.</p>
+<p><b>The rule is this.</b> Stop as soon as you have $20$ times what you began with. If the coin is fair, you will be wrong at most one time in $20$, however long you play and however often you look.</p>
 
-<h3 id="betting-against-each-mean">Betting Against Each Mean</h3>
-<p>For every candidate mean $m$, imagine a gambler who starts with $1$ and before each new value $x_i \in [0, 1]$ bets
-a fraction $\lambda_i$ of the wealth that it lies above $m$, ending with
-$$K_t(m) = \prod_{i=1}^{t} \big(1 + \lambda_i (x_i - m)\big). \tag{1}$$
-If $m$ is the true mean, each factor has <span class="term" tabindex="0" role="button" aria-expanded="false" data-def="The average value of a random quantity, each outcome weighted by its probability: $E[X] = \sum_x x\, P(X = x)$.">expectation</span> $1$ whatever $\lambda_i$ was, as long as it was chosen before
-seeing $x_i$, so $K_t(m)$ is a fair game. Ville's inequality says that a fair game that starts at $1$ and never goes
-negative reaches $1/\alpha$ at any time at all with probability at most $\alpha$:
-$$P\big(K_t(m) \ge 1/\alpha \text{ for some } t\big) \le \alpha. \tag{2}$$
-So the set of $m$ whose gamblers are still below $1/\alpha$ is a confidence sequence: by (2) it excludes the true
-mean, at any time, with probability at most $\alpha$. A wrong $m$ is a game the gambler wins, so its wealth grows
-exponentially and $m$ drops out.</p>
-<p>Two gamblers per $m$, one betting high and one betting low, each with half the
-money, catch errors on both sides. The bet size here is chosen from the past values, smaller when they vary more,
-and is capped at half of what the gambler could lose.</p>
-<p>In the demo's code the $95\%$ sequence missed the true mean at
-some point in $0$ of the $150$ streams, while being about $2.03$ times as wide as the fixed interval at the end: the
-price of being allowed to look.</p>
+<h3 id="why-it-is-safe">Why at Most One in Twenty</h3>
+<p>Let $1{,}000$ people play against a fair coin, each with one euro. Everybody who gets to $20$ euros stops.</p>
+<p>In a fair game nobody wins on average. So all of them together still have about $1{,}000$ euros. Now, how many of them can have $20$? At most $50$, because they would already own all the money there is. And $50$ of $1{,}000$ is one in twenty.</p>
+<p><b>It doesn't matter when you look.</b> The sum of the money stays the same after ten tosses and after ten thousand. This is why you may stop whenever you like, or go on for longer than you had planned.</p>
+<p>Jean Ville proved this in 1939.</p>
+
+<h3 id="betting-against-each-mean">From a Bet to a Range</h3>
+<p>Often you don't only ask whether the coin is fair. You want to know how often it shows heads.</p>
+<p>So let many gamblers play. One bets against $50\%$, one against $51\%$, one against $52\%$, and so on. For each of them the game is made so that it would be fair if his number were the true one.</p>
+<p><b>Whoever gets rich has shown that his number is wrong.</b> Those who are still poor stand for the numbers that are still possible. Together they make a range, and it gets narrower with every toss.</p>
+<p>The gambler with the true number plays a fair game. So he gets rich at most one time in $20$. With $95\%$ certainty the true number is in the range, all the time, from the first toss to the last.</p>
+
+<h3 id="peeking-breaks-fixed-intervals">The Usual Range and This One</h3>
+<p>Here are $2{,}000$ tosses of a fair coin. The red lines are the range from the textbook, worked out again after each toss. The blue band is the range of the gamblers:</p>
+<img src="img/stream.svg" alt="a light blue band that gets narrower from 10 to 2,000 tosses and always contains the black line at 0.5; two red lines, closer together, that lie above 0.5 after about 600 tosses"/>
+<p>After $634$ tosses the red range no longer contains $0.5$. If you look at that moment, you accuse a fair coin. The blue band never leaves it out.</p>
+<p>We did that with $150$ fair coins, $600$ tosses each, and looked after every ten:</p>
+<table class="steps">
+<thead><tr><th>rule</th><th>coins accused</th></tr></thead>
+<tbody>
+<tr><td>the textbook, looking once at the end</td><td>about 8</td></tr>
+<tr><td>the textbook, looking 60 times</td><td class="result">54</td></tr>
+<tr><td>the gamblers, looking 60 times</td><td class="result">0</td></tr>
+</tbody>
+</table>
+<p><b>This has a price.</b> At the end the blue band was about twice as wide as the red one. To make it as narrow, you need about four times as many tosses.</p>
+
+<h3 id="which-one-to-take">Which One to Take</h3>
+<p>Decide before you begin:</p>
+<ul>
+<li><b>You know the number of tosses beforehand, and you look only once.</b> Take the usual range. It is narrower.</li>
+<li><b>You will look three or four times, at moments that are fixed.</b> Tests of new medicines do it like that. There are rules for it that cost only a little.</li>
+<li><b>You want to look all the time</b>, stop early if it is clear, or go on if it isn't. Then take the gamblers.</li>
+</ul>
+<p><b>Place the bet before you see the toss.</b> The gambler may use everything he saw before, and he should. But if he peeks at the next one, he gets rich in a fair game too, and nothing is proved.</p>
+<p><b>The values must have limits.</b> Here they are $0$ and $1$. For the time that people spend on a page you have to set a largest value first.</p>
+<p>In books this is called a confidence sequence. Herbert Robbins and Donald Darling began with it in the 1960s, and the gamblers became popular about 2020, through Ian Waudby-Smith and Aaditya Ramdas. After $t$ values the gambler against $m$ has $K_t(m) = \prod_i (1 + \lambda_i (x_i - m))$, where $\lambda_i$ is how much he dares to bet.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code><span class="tk-fn">confidence_sequence</span>(stream, alpha) {               <span class="tk-com"># values in [0, 1]</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> m <span class="tk-kw">in</span> a fine grid of [<span class="tk-num">0</span>, <span class="tk-num">1</span>]: up[m] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>; down[m] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>
-  <span class="tk-kw">for</span> <span class="tk-kw">each</span> new value x {
-    lambda <span class="tk-op">&lt;-</span> a bet size from the values seen before x
+<pre><code><span class="tk-com"># the values x are between 0 and 1</span>
+<span class="tk-fn">watch</span>(values) {
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> m <span class="tk-kw">in</span> <span class="tk-num">0</span>, <span class="tk-num">0.005</span>, ..., <span class="tk-num">1</span> {
+    up[m]   <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>           <span class="tk-com"># bets that x is above m</span>
+    down[m] <span class="tk-op">&lt;-</span> <span class="tk-num">1</span>           <span class="tk-com"># bets that x is below m</span>
+  }
+  <span class="tk-kw">for</span> <span class="tk-kw">each</span> new x {
+    b <span class="tk-op">&lt;-</span> how much to bet, from the values before x
     <span class="tk-kw">for</span> <span class="tk-kw">each</span> m {
-      up[m] <span class="tk-op">&lt;-</span> up[m] * (<span class="tk-num">1</span> + <span class="tk-fn">min</span>(lambda, <span class="tk-num">0.5</span> / m) * (x - m))
-      down[m] <span class="tk-op">&lt;-</span> down[m] * (<span class="tk-num">1</span> - <span class="tk-fn">min</span>(lambda, <span class="tk-num">0.5</span> / (<span class="tk-num">1</span> - m)) * (x - m))
+      up[m]   <span class="tk-op">&lt;-</span> up[m]   * (<span class="tk-num">1</span> + b * (x - m))
+      down[m] <span class="tk-op">&lt;-</span> down[m] * (<span class="tk-num">1</span> - b * (x - m))
     }
-    report the m with (up[m] + down[m]) / <span class="tk-num">2</span> &lt; <span class="tk-num">1</span> / alpha          <span class="tk-com"># valid at every time at once</span>
+    show all m where (up[m] + down[m]) / <span class="tk-num">2</span> &lt; <span class="tk-num">20</span>
   }
 }
+<span class="tk-com"># b is never so large that anyone can go broke</span>
 </code></pre>
 
 <h3 id="complexity">Complexity</h3>
@@ -105,8 +129,7 @@ price of being allowed to look.</p>
 </ul>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a stream of coin flips with the chosen probability: the confidence sequence and the fixed interval after
-each flip, and whether the fixed one has ever missed. "Repeat" runs $100$ streams of $500$ flips.</p>
+<p>Toss a coin $1{,}000$ times and watch both ranges. "Repeat" takes $100$ new coins, looks at each after every ten tosses, and counts how often each range was wrong at some moment.</p>
 
 <script>
 
@@ -169,7 +192,7 @@ function csRun() {
     svg += '<text x="364" y="' + (Y(p) + 4) + '" font-size="11">' + p + '</text><g transform="translate(20,215)">' + /*text 11 black start 10*/'<path transform="translate(0,0) scale(0.011)" fill="black" d="M394 0l0-15c-79-1-95-11-95-59l0-600l-8-2l-180 91l0 14c12-5 23-9 27-11c18-7 35-11 45-11c21 0 30 15 30 47l0 453c0 33-8 56-24 65c-15 9-29 12-71 13l0 15zM976-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322z"/>' + '</g><g transform="translate(190,215)">' + /*text 11 black middle blue: sequence, red: fixed interval*/'<path transform="translate(-74.52,0) scale(0.011)" fill="black" d="M468-243c0-123-76-217-176-217c-61 0-119 36-139 85l0-306l-5-2c-42 15-69 23-116 36l-29 8l0 16c6-1 10-1 17-1c40 0 49 9 49 51l0 519c0 31 85 64 165 64c132 0 234-110 234-253zm-88 46c0 111-48 175-130 175c-52 0-97-23-97-48l0-252c0-39 47-75 99-75c78 0 128 78 128 200zM757 0l0-15c-64-4-75-14-75-69l0-597l-4-2c-52 17-90 27-159 44l0 16l6 0c11-1 23-2 31-2c32 0 42 14 42 61l0 477c0 54-14 67-77 72l0 15zM1257-36l0-14l-5 0c-46 0-57-11-57-57l0-343l-158 0l0 17c62 3 74 13 74 63l0 235c0 27-5 42-17 51c-28 24-59 36-90 36c-39 0-71-34-71-76l0-326l-146 0l0 14c48 3 62 18 62 64l0 252c0 79 48 130 121 130c37 0 76-16 103-43l43-43l0 83l4 2c50-20 86-31 137-45zM1702-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM1914-402c0-31-26-57-56-57c-30 0-55 26-55 57c0 29 25 54 54 54c31 0 57-25 57-54zm0 359c0-31-26-57-56-57c-30 0-55 26-55 57c0 29 25 54 54 54c31 0 57-25 57-54zM2598-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128zM3063-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM3571 217l0-14c-55-12-63-20-63-62l0-598l-11 0l-54 32c-46-27-76-36-115-36c-125 0-221 112-221 256c0 126 66 215 160 215c58 0 113-26 157-74l0 188c0 56-18 71-89 76l0 17zm-147-344c0 24-4 37-14 45c-22 19-55 31-86 31c-31 0-58-10-78-30c-32-29-53-94-53-160c0-118 53-192 138-192c62 0 93 33 93 100zM4052-36l0-14l-5 0c-46 0-57-11-57-57l0-343l-158 0l0 17c62 3 74 13 74 63l0 235c0 27-5 42-17 51c-28 24-59 36-90 36c-39 0-71-34-71-76l0-326l-146 0l0 14c48 3 62 18 62 64l0 252c0 79 48 130 121 130c37 0 76-16 103-43l43-43l0 83l4 2c50-20 86-31 137-45zM4497-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM5002 0l0-15c-49-5-61-17-61-66l0-229c0-94-44-150-118-150c-46 0-77 17-145 81l0-79l-7-2c-49 18-83 29-138 45l0 17c6-3 16-4 27-4c28 0 37 15 37 64l0 248c0 57-11 71-62 75l0 15l212 0l0-15c-51-4-66-16-66-52l0-281c48-45 70-57 103-57c49 0 73 31 73 97l0 209c0 63-13 80-63 84l0 15zM5429-147l-14-9c-48 70-84 94-141 94c-92 0-155-80-155-195c0-104 55-174 136-174c36 0 49 11 59 48l6 22c8 29 26 46 48 46c26 0 47-19 47-42c0-56-70-103-154-103c-47 0-95 18-135 51c-54 45-84 114-84 197c0 129 79 222 190 222c43 0 81-14 115-42c30-24 50-53 82-115zM5885-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM6100-13c0-50-35-89-80-89c-35 0-59 23-59 57c0 32 23 51 59 51c6 0 13-1 19-2c7-2 8-2 8-2c8 0 14 6 14 14c0 32-28 69-82 106l9 19c67-33 112-94 112-154zM6740-407c0-33-21-53-55-53c-42 0-71 23-120 94l0-92l-5-2c-53 22-89 35-148 54l0 16c14-3 23-4 35-4c25 0 34 16 34 60l0 250c0 50-7 57-71 69l0 15l240 0l0-15c-68-3-85-18-85-75l0-225c0-32 43-82 70-82c6 0 15 5 26 15c16 14 27 20 40 20c24 0 39-17 39-45zM7162-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM7673-42l0-16c-18 1-20 1-23 1c-36 0-44-11-44-57l0-567l-5-2c-48 17-83 27-147 44l0 16c8-1 14-1 22-1c37 0 46 10 46 51l0 156c-38-32-65-43-105-43c-115 0-208 113-208 255c0 128 75 215 185 215c56 0 94-20 128-67l0 64l4 3zm-151-60c0 7-7 19-17 30c-18 20-43 30-72 30c-83 0-138-80-138-203c0-113 49-187 125-187c53 0 102 47 102 100zM7874-402c0-31-26-57-56-57c-30 0-55 26-55 57c0 29 25 54 54 54c31 0 57-25 57-54zm0 359c0-31-26-57-56-57c-30 0-55 26-55 57c0 29 25 54 54 54c31 0 57-25 57-54zM8593-621c0-36-44-62-104-62c-63 0-115 27-141 72c-26 45-34 81-35 161l-82 0l0 32l82 0l0 314c0 73-11 85-83 89l0 15l260 0l0-15c-82-3-93-14-93-89l0-314l122 0l0-32l-123 0l0-116c0-59 19-89 57-89c22 0 35 10 53 39c16 27 28 36 45 36c24 0 42-18 42-41zM8811 0l0-15c-66-5-74-15-74-87l0-355l-4-3l-155 55l0 15l8-1c12-2 25-3 34-3c24 0 33 16 33 60l0 232c0 72-10 83-79 87l0 15zm-65-590c0-28-22-51-51-51c-28 0-51 23-51 51c0 29 23 51 51 51c29 0 51-22 51-51zM9315 0l0-15c-31 0-51-16-82-60l-128-196l83-120c19-27 49-43 81-44l0-15l-158 0l0 15c30 2 40 8 40 22c0 12-12 34-37 65c-5 6-17 24-30 44l-14-20c-28-42-46-76-46-89c0-14 13-21 43-22l0-15l-207 0l0 15l9 0c30 0 46 13 77 60l94 144l-114 165c-30 41-40 48-73 51l0 15l145 0l0-15c-28 0-40-5-40-18c0-6 7-21 20-41l79-123l91 140c4 6 6 12 6 18c0 18-7 22-40 24l0 15zM9730-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM10241-42l0-16c-18 1-20 1-23 1c-36 0-44-11-44-57l0-567l-5-2c-48 17-83 27-147 44l0 16c8-1 14-1 22-1c37 0 46 10 46 51l0 156c-38-32-65-43-105-43c-115 0-208 113-208 255c0 128 75 215 185 215c56 0 94-20 128-67l0 64l4 3zm-151-60c0 7-7 19-17 30c-18 20-43 30-72 30c-83 0-138-80-138-203c0-113 49-187 125-187c53 0 102 47 102 100zM10753 0l0-15c-66-5-74-15-74-87l0-355l-4-3l-155 55l0 15l8-1c12-2 25-3 34-3c24 0 33 16 33 60l0 232c0 72-10 83-79 87l0 15zm-65-590c0-28-22-51-51-51c-28 0-51 23-51 51c0 29 23 51 51 51c29 0 51-22 51-51zM11263 0l0-15c-49-5-61-17-61-66l0-229c0-94-44-150-118-150c-46 0-77 17-145 81l0-79l-7-2c-49 18-83 29-138 45l0 17c6-3 16-4 27-4c28 0 37 15 37 64l0 248c0 57-11 71-62 75l0 15l212 0l0-15c-51-4-66-16-66-52l0-281c48-45 70-57 103-57c49 0 73 31 73 97l0 209c0 63-13 80-63 84l0 15zM11557-66l-13-11c-22 26-38 35-60 35c-37 0-52-26-52-90l0-286l101 0l0-32l-101 0l0-116c0-10-2-13-7-13c-6 10-13 19-20 28c-37 55-71 92-97 107c-11 7-17 13-17 19c0 3 1 5 4 7l53 0l0 301c0 84 30 127 88 127c50 0 88-24 121-76zM11980-157l-16-7c-48 76-91 105-155 105c-55 0-97-26-126-80c-20-39-28-74-30-138l308 0c-8-65-18-94-43-126c-30-36-76-57-128-57c-124 0-209 100-209 246c0 138 72 224 187 224c96 0 170-59 212-167zm-121-152l-204 0c11-79 45-115 106-115c61 0 85 28 98 115zM12335-407c0-33-21-53-55-53c-42 0-71 23-120 94l0-92l-5-2c-53 22-89 35-148 54l0 16c14-3 23-4 35-4c25 0 34 16 34 60l0 250c0 50-7 57-71 69l0 15l240 0l0-15c-68-3-85-18-85-75l0-225c0-32 43-82 70-82c6 0 15 5 26 15c16 14 27 20 40 20c24 0 39-17 39-45zM12830-435l0-15l-139 0l0 15c32 3 47 13 47 32c0 10-2 20-6 30l-99 259l-102-256c-6-14-9-28-9-37c0-18 11-25 46-28l0-15l-196 0l0 15c38 2 45 12 91 115l120 287c2 6 5 13 8 21c6 18 12 26 18 26c6 0 13-13 28-50l128-321c29-68 35-75 65-78zM13270-40l0-26c-17 14-29 19-44 19c-23 0-30-14-30-58l0-195c0-51-5-79-19-102c-21-38-64-58-125-58c-51 0-99 14-127 37c-25 21-41 50-41 75c0 23 19 43 43 43c24 0 45-20 45-42c0-4-1-9-2-16c-2-9-3-17-3-24c0-27 32-49 72-49c49 0 76 29 76 83l0 61c-154 62-171 70-214 108c-22 20-36 54-36 87c0 63 43 107 105 107c44 0 85-21 146-73c5 53 23 73 64 73c34 0 55-12 90-50zm-155-83c0 31-5 40-26 53c-24 14-52 22-73 22c-35 0-63-34-63-77l0-4c0-59 41-95 162-139zM13529 0l0-15c-64-4-75-14-75-69l0-597l-4-2c-52 17-90 27-159 44l0 16l6 0c11-1 23-2 31-2c32 0 42 14 42 61l0 477c0 54-14 67-77 72l0 15z"/>' + '</g><g transform="translate(360,215)">' + /*text 11 black end 1000 flips*/'<path transform="translate(-44.8,0) scale(0.011)" fill="black" d="M394 0l0-15c-79-1-95-11-95-59l0-600l-8-2l-180 91l0 14c12-5 23-9 27-11c18-7 35-11 45-11c21 0 30 15 30 47l0 453c0 33-8 56-24 65c-15 9-29 12-71 13l0 15zM976-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322zM1476-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322zM1976-330c0-205-91-346-222-346c-55 0-97 17-134 52c-58 56-96 171-96 288c0 109 33 226 80 282c37 44 88 68 146 68c51 0 94-17 130-52c58-55 96-171 96-292zm-96 2c0 209-44 316-130 316c-86 0-130-107-130-315c0-212 45-323 131-323c84 0 129 113 129 322zM2633-621c0-36-44-62-104-62c-63 0-115 27-141 72c-26 45-34 81-35 161l-82 0l0 32l82 0l0 314c0 73-11 85-83 89l0 15l260 0l0-15c-82-3-93-14-93-89l0-314l122 0l0-32l-123 0l0-116c0-59 19-89 57-89c22 0 35 10 53 39c16 27 28 36 45 36c24 0 42-18 42-41zM2885 0l0-15c-64-4-75-14-75-69l0-597l-4-2c-52 17-90 27-159 44l0 16l6 0c11-1 23-2 31-2c32 0 42 14 42 61l0 477c0 54-14 67-77 72l0 15zM3159 0l0-15c-66-5-74-15-74-87l0-355l-4-3l-155 55l0 15l8-1c12-2 25-3 34-3c24 0 33 16 33 60l0 232c0 72-10 83-79 87l0 15zm-65-590c0-28-22-51-51-51c-28 0-51 23-51 51c0 29 23 51 51 51c29 0 51-22 51-51zM3654-247c0-124-70-213-167-213c-56 0-100 25-144 79l0-77l-6-2c-54 21-89 34-144 51l0 16c9-1 16-1 25-1c34 0 41 10 41 57l0 468c0 52-11 63-70 69l0 17l242 0l0-18c-75-1-88-12-88-75l0-157c35 33 59 43 101 43c118 0 210-112 210-257zm-86 39c0 111-49 186-121 186c-47 0-104-36-104-66l0-246c0-30 56-66 102-66c74 0 123 76 123 192zM4032-118c0-50-23-83-84-119l-108-64c-28-16-43-41-43-68c0-41 31-68 77-68c57 0 87 33 110 123l15 0l-4-136l-11 0l-2 2c-9 7-10 8-14 8c-6 0-16-2-27-7c-21-8-44-12-68-12c-82 0-138 50-138 123c0 56 32 95 117 144l58 33c35 20 52 44 52 75c0 44-32 72-83 72c-69 0-104-38-127-140l-16 0l0 156l13 0c7-10 11-12 23-12c11 0 22 2 46 8c28 6 53 10 74 10c76 0 140-58 140-128z"/>' + '</g>';
     document.getElementById('csfig').innerHTML = svg + '</svg>';
     const last = rows[rows.length - 1];
-    document.getElementById('csout').textContent = 'After 1,000 flips: confidence sequence [' + last[1].toFixed(3) + ', ' + last[2].toFixed(3) + '], fixed interval [' + last[3].toFixed(3) + ', ' + last[4].toFixed(3) + ']. ' + (miss > 0 ? 'The fixed interval first missed the true mean ' + p + ' after ' + miss + ' flips.' : 'The fixed interval did not miss this time.');
+    document.getElementById('csout').textContent = 'After 1,000 tosses the gamblers say ' + last[1].toFixed(3) + ' to ' + last[2].toFixed(3) + ', and the textbook says ' + last[3].toFixed(3) + ' to ' + last[4].toFixed(3) + '. ' + (miss > 0 ? 'The textbook range was wrong for the first time after ' + miss + ' tosses. The truth is ' + p + '.' : 'This time the textbook range was never wrong.');
 }
 function csRepeat() {
     const p = Number(document.getElementById('csp').value); let a = 0, b = 0;
@@ -178,13 +201,13 @@ function csRepeat() {
         for (let t = 1; t <= 500; t++) { const x = Math.random() < p ? 1 : 0; cs.push(x); sum += x; sq += x; if (t % 10 === 0) { const [u, v] = cs.interval(); if (p < u || p > v) m1 = true; if (t >= 30) { const [c, d] = cltInterval(sum, sq, t); if (p < c || p > d) m2 = true; } } }
         if (m1) a++; if (m2) b++;
     }
-    document.getElementById('csout').textContent = 'Of 100 streams of 500 flips, checked every 10: the confidence sequence ever missed ' + a + ', the fixed interval ' + b + '.';
+    document.getElementById('csout').textContent = '100 coins, 500 tosses each, and a look after every 10: the gamblers were wrong with ' + a + ' of them, the textbook range with ' + b + '.';
 }
 
 </script>
 <div id="demo">
-  <p><label>Probability <select id="csp" onchange="csRun()"><option>0.1</option><option>0.3</option><option selected>0.5</option></select></label>
-  <button onClick="csRun()">New stream</button> <button onClick="csRepeat()">Repeat 100 times</button></p>
+  <p><label>heads <select id="csp" onchange="csRun()"><option>0.1</option><option>0.3</option><option selected>0.5</option></select></label>
+  <button onClick="csRun()">New coin</button> <button onClick="csRepeat()">Repeat 100 times</button></p>
   <div id="csfig"></div>
   <p id="csout"></p>
 </div>
@@ -202,13 +225,13 @@ csRun();
 </ul>
 
 <h3 id="recall">Check Yourself</h3>
-<p class="remember">Somebody bets against every value. Whoever gets rich has disproved it, and in a fair game nobody gets rich.</p>
-<details class="recall"><summary>How likely is it that a gambler in a fair game ever turns $1$ into $20$?</summary>
-<p>At most $1/20$, however long he plays. That is where the $95\%$ comes from.</p></details>
-<details class="recall"><summary>Why is the interval wider than the usual one?</summary>
+<p class="remember">Somebody bets against every number. Whoever gets rich has shown that it is wrong, and in a fair game nobody gets rich.</p>
+<details class="recall"><summary>How likely is it that a gambler in a fair game ever turns $1$ euro into $20$?</summary>
+<p>At most one in twenty, however long he plays. If $1{,}000$ people play, more than $50$ with $20$ euros would own more than there is.</p></details>
+<details class="recall"><summary>Why is the range wider than the usual one?</summary>
 <p>It has to be right at every moment and not only at one that was fixed beforehand. At the end of the test here it is about twice as wide.</p></details>
-<details class="recall"><summary>Why must the bet be placed before the next value is known?</summary>
-<p>Otherwise the gambler could always bet on the right side and would get rich in a fair game too. The proof would no longer hold.</p></details>
+<details class="recall"><summary>Why must the bet be placed before the next toss?</summary>
+<p>Otherwise the gambler could always bet on the right side and would get rich in a fair game too. Then his money would prove nothing.</p></details>
 
 <h3 id="further-reading">Further Reading</h3>
 <ul>
@@ -222,7 +245,7 @@ csRun();
 
     </div>
 <aside class="cues" hidden>
-<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 156" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="10.0" y1="48.0" x2="210.0" y2="48.0" stroke="red" stroke-width="1" stroke-dasharray="4 3"/><path transform="translate(179.18,44.00) scale(0.012)" fill="red" d="M234-636l-14 6q-15 5-44 11t-64 7h-21v-50h21q52-2 96-17t62-26t30-24q2-4 14-4q9 0 18 7v329l1 330q8 8 13 10t27 4t68 2h29v51h-12q-23-3-175-3q-150 0-173 3h-13v-51h28q25 0 42 0t28-1t17-3t9-2t7-6t6-4v-569zM1015-825q10 0 17 7t6 15q0 5-190 530t-197 537q-7 11-19 11q-7 0-14-5t-6-16q0-11 191-537t195-531q4-11 17-11zM1137-172q0-125 95-220t208-94q77 0 123 44t63 108q6 32 8 73v32q53-81 82-182q4-16 7-18t17-3q23 0 23 8q0 10-10 43t-39 94t-67 110l-12 15l1 27q2 61 8 83t21 23q16-2 29-12t19-25q2-8 5-9t17-2q22 0 22 9q0 6-7 21q-13 26-38 41t-49 17h-7q-74 0-101-79l-3-8l-12 9q-11 9-33 22t-49 25t-64 22t-71 10q-87 0-136-55t-50-129zm192 143q54 0 108-23t80-47l26-24q-2-157-7-196q-16-127-102-127q-76 0-133 81q-29 44-48 119t-20 114q0 54 28 78t68 25z"/><polyline points="10.0,100.0 13.3,96.8 16.7,100.7 20.0,104.6 23.3,108.5 26.7,112.3 30.0,109.2 33.3,106.0 36.7,109.9 40.0,106.7 43.3,103.5 46.7,107.4 50.0,111.3 53.3,115.2 56.7,119.1 60.0,122.9 63.3,119.8 66.7,116.6 70.0,120.5 73.3,117.3 76.7,121.2 80.0,118.0 83.3,121.9 86.7,118.7 90.0,122.6 93.3,126.5 96.7,123.3 100.0,127.2 103.3,131.1 106.7,134.9 110.0,131.8 113.3,135.6 116.7,132.5 120.0,136.4 123.3,140.2 126.7,137.1 130.0,133.9 133.3,137.8 136.7,134.6 140.0,138.5 143.3,135.3 146.7,139.2 150.0,143.1 153.3,146.9 156.7,150.8 160.0,152.0 163.3,152.0 166.7,152.0 170.0,152.0 173.3,152.0 176.7,152.0 180.0,152.0 183.3,152.0 186.7,152.0 190.0,152.0 193.3,152.0 196.7,152.0 200.0,152.0 203.3,152.0 206.7,152.0 210.0,152.0" fill="none" stroke="blue" stroke-width="1.5"/><polyline points="10.0,100.0 13.3,102.2 16.7,97.9 20.0,93.6 23.3,89.4 26.7,85.1 30.0,87.3 33.3,89.5 36.7,85.2 40.0,87.4 43.3,89.7 46.7,85.4 50.0,81.1 53.3,76.8 56.7,72.5 60.0,68.2 63.3,70.4 66.7,72.7 70.0,68.4 73.3,70.6 76.7,66.3 80.0,68.5 83.3,64.2 86.7,66.5 90.0,62.2 93.3,57.9 96.7,60.1 100.0,55.8 103.3,51.5 106.7,47.2 110.0,49.5 113.3,45.2 116.7,47.4 120.0,43.1 123.3,40.9 126.7,41.0 130.0,43.3 133.3,40.9 136.7,41.2 140.0,40.9 143.3,40.9 146.7,40.9 150.0,40.9 153.3,40.9 156.7,40.9 160.0,40.9 163.3,40.9 166.7,40.9 170.0,40.9 173.3,40.9 176.7,40.9 180.0,40.9 183.3,40.9 186.7,40.9 190.0,40.9 193.3,40.9 196.7,40.9 200.0,40.9 203.3,40.9 206.7,40.9 210.0,40.9" fill="none" stroke="black" stroke-width="1.5"/></svg><figcaption>Wealth of a gambler betting against the true mean $0.5$ (blue) stays low; against the wrong $0.3$ (black) it soon passes $1/\alpha = 20$ (red) and $0.3$ leaves the sequence.</figcaption></figure>
+<figure class="cue" data-anchor="0" data-section="intuition"><svg class="fig" viewBox="0 0 220 122" xmlns="http://www.w3.org/2000/svg"><defs><marker id="cue-ar-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="black"/></marker><marker id="cue-ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="red"/></marker><marker id="cue-ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="blue"/></marker><marker id="cue-ar-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="gray"/></marker><marker id="cue-ar-darkgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkgreen"/></marker><marker id="cue-ar-darkorange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="darkorange"/></marker><marker id="cue-ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="purple"/></marker></defs><line x1="22.0" y1="25.1" x2="211.5" y2="25.1" stroke="red" stroke-width="1.2" stroke-dasharray="4 3"/><path transform="translate(22.00,19.10) scale(0.013)" fill="red" d="M75 0l0-67l242-262q40-44 67-77q27-33 41-63q13-31 13-64q0-38-18-66q-18-28-48-43q-31-15-70-15q-42 0-72 17q-31 17-47 47q-17 31-17 72l-89 0q0-64 30-113q30-49 81-76q51-27 116-27q65 0 115 27q50 27 79 73q28 46 28 103q0 39-14 77q-14 37-50 84q-35 48-100 116l-159 170l0 5l336 0l0 82zM925 10q-81 0-138-44q-57-44-87-127q-30-84-30-202q0-118 30-202q31-83 88-128q57-44 137-44q81 0 138 44q58 45 88 128q30 84 30 202q0 118-30 201q-30 84-87 128q-57 44-139 44zm0-81q54 0 91-35q37-35 56-100q20-65 20-157q0-93-20-159q-19-65-56-100q-37-35-91-35q-53 0-90 35q-37 35-57 101q-19 65-19 158q0 92 19 157q20 65 57 100q37 35 90 35z"/><line x1="22.0" y1="100.0" x2="211.5" y2="100.0" stroke="#999999" stroke-width="1"/><polyline points="22.0,100.0 38.5,89.9 55.0,79.7 71.5,69.6 88.0,86.9 104.5,76.8 121.0,66.6 137.5,56.5 154.0,46.4 170.5,36.2 187.0,26.1 203.5,16.0" fill="none" stroke="blue" stroke-width="2"/><circle cx="22.0" cy="100.0" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="38.5" cy="89.9" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="55.0" cy="79.7" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="71.5" cy="69.6" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="88.0" cy="86.9" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="104.5" cy="76.8" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="121.0" cy="66.6" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="137.5" cy="56.5" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="154.0" cy="46.4" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="170.5" cy="36.2" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="187.0" cy="26.1" r="3.2" fill="blue" stroke="blue" stroke-width="1.2"/><circle cx="203.5" cy="16.0" r="3.2" fill="red" stroke="red" stroke-width="1.2"/><path transform="translate(80.56,104.90) scale(0.012)" fill="gray" d="M292-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM562 13q-52 0-94-20q-42-19-67-57q-25-38-25-91q0-47 18-76q19-30 50-47q31-16 69-25q37-8 75-13q49-6 80-10q31-3 46-11q14-9 14-29l0-3q0-34-12-58q-13-23-38-36q-26-13-64-13q-39 0-67 13q-27 12-45 30q-17 18-26 37l-84-27q21-50 56-78q36-28 79-40q43-12 85-12q27 0 62 7q35 6 67 26q33 20 54 58q21 38 21 102l0 360l-86 0l0-74l-6 0q-9 19-30 39q-20 20-53 34q-33 14-79 14zm15-78q49 0 83-19q33-19 51-50q17-30 17-63l0-76q-5 6-23 12q-18 5-41 9q-23 3-45 6q-22 3-35 4q-31 4-59 14q-27 9-44 28q-17 18-17 49q0 28 15 47q15 20 40 29q25 10 58 10zM971 0l0-546l88 0l0 546zm45-635q-25 0-43-17q-18-17-18-41q0-25 18-42q18-16 43-16q25 0 43 16q18 17 18 42q0 24-18 41q-18 17-43 17zM1301-728l0 728l-88 0l0-728zM1641 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/><path transform="translate(153.35,116.00) scale(0.012)" fill="gray" d="M319-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM726-728l0 728l-91 0l0-642l-5 0l-176 131l0-100l158-117zM1387-546l0 75l-282 0l0-75zm-200-130l88 0l0 534q0 37 15 54q14 17 49 17q8 0 21-2q13-2 24-4l18 74q-14 5-31 7q-17 3-34 3q-71 0-111-38q-39-37-39-104zM1711 12q-74 0-130-35q-56-36-87-99q-31-64-31-148q0-85 31-149q31-63 87-99q56-35 130-35q75 0 131 35q56 36 88 99q31 64 31 149q0 84-31 148q-32 63-88 99q-56 35-131 35zm0-79q55 0 91-28q36-29 53-75q17-46 17-100q0-54-17-100q-17-47-53-76q-36-28-91-28q-54 0-90 28q-35 29-52 75q-17 47-17 101q0 54 17 100q17 46 52 75q36 28 90 28zM2275 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM2803 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22zM3375 12q-79 0-137-35q-57-36-88-99q-31-63-31-147q0-84 30-148q30-63 86-100q55-36 129-36q44 0 86 15q42 14 77 46q34 32 55 84q20 53 20 128l0 37l-424 0l0-74l377 0l-41 27q0-54-17-95q-17-42-50-66q-33-24-83-24q-49 0-84 25q-35 24-54 63q-18 38-18 83l0 49q0 61 21 103q21 42 58 64q38 22 88 22q32 0 59-10q26-9 45-28q19-19 29-46l85 23q-12 41-43 72q-30 32-75 49q-44 18-100 18zM3914 12q-56 0-100-17q-44-16-72-48q-29-32-38-79l83-20q12 45 44 66q33 21 82 21q57 0 91-25q34-24 34-58q0-28-20-47q-20-19-60-28l-91-22q-74-17-111-54q-36-37-36-95q0-46 27-82q26-36 72-56q45-21 103-21q57 0 96 17q39 17 64 46q25 30 37 69l-80 20q-11-29-37-53q-26-24-79-24q-49 0-81 22q-33 23-33 57q0 30 22 49q22 18 70 29l83 20q74 17 109 54q36 37 36 93q0 48-27 85q-27 38-76 59q-48 22-112 22z"/></svg><figcaption>Heads makes your euro $1.5$ times as large, tails halves it. After $11$ tosses you have more than $20$, and you no longer believe that the coin is fair.</figcaption></figure>
 </aside>
 </article>
       </div>

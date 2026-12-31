@@ -38,4 +38,10 @@ module.exports = (C, { R }) => {
         }
     }
     return n + ' random expressions with minimal parentheses: both parsers rebuild the exact tree; ' + errs / 2 + ' malformed inputs rejected by both';
+    {
+    // the post's formulas: the outputs of the shunting yard and the results
+    const yard = s => C.shuntingYard(C.tokenize(s)).map(C.show).join(' '), worth = s => C.evaluate(C.prattParse(C.tokenize(s)));
+    ok(yard('3 + 4 * 2') === '3 4 2 * +' && yard('(3 + 4) * 2') === '3 4 + 2 *', 'outputs ' + yard('3 + 4 * 2'));
+    ok(['3 + 4 * 2', '(3 + 4) * 2', '8 - 3 - 2', '2 ^ 3 ^ 2', '-2 ^ 2'].map(worth).join() === '11,14,3,512,-4', 'results');
+    }
 };

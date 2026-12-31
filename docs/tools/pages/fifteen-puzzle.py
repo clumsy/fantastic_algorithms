@@ -2,64 +2,67 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>A thousand dollars for whoever solves this: fifteen tiles in a frame,
-all in order except that $14$ and $15$ have changed places. Slide them
-back. People are said to have lost sleep over it. The prize was safe,
-because it can't be done, and a little counting shows it.</p>
-<p>This post describes how to tell whether a position of the 15 puzzle can
-be solved, without searching. The puzzle has fifteen numbered tiles
-and one gap in a $4 \times 4$ frame, and a move slides a tile into the
-gap. Of the $16!$ ways to arrange it, about $2 \times 10^{13}$, exactly
-half can be put in order and half cannot, and a parity count decides
-which in $O(n^2)$ time (or $O(n \log n)$ with a merge sort count).</p>
-<p>In 1880
-a craze swept America and Europe, and Sam Loyd later claimed to have
-offered that prize. Johnson and Story had already proved in 1879 that it is impossible. The
-same argument applies to any sliding puzzle and to Rubik's cube style
-puzzles, and solvers check it before starting an expensive search.</p>
-<p>I like
-it because one swap turns a puzzle into an impossible one, and parity
-says why.</p>
+<p>A thousand dollars for whoever solves this. Fifteen tiles lie in a frame, all in order, only $14$ and $15$ have changed places. Slide them back.</p>
+<p>In 1880 half of America tried. People are said to have lost sleep over it. The prize was safe, because it can't be done.</p>
+<p>How can anyone know that? There are ten trillion positions that you can reach, and nobody has looked at all of them. You don't have to. It is enough to count one small thing that no move can change.</p>
+<p>Programs that solve such puzzles count it first. Otherwise they might search for ever for something that doesn't exist. William Johnson and William Story published the proof in 1879, just before the craze began.</p>
+<p>I like it because a few minutes of counting settle what years of sliding could not.</p>
 
-<h3 id="parity">Parity</h3>
-<p>Read the tiles row by row, skipping the gap, and count the
-<em>inversions</em>: pairs of tiles in the wrong order. The solved board
-has none. Sliding a tile left or right does not change the reading order,
-so it keeps the count. Sliding a tile up or down moves it past the
-$w - 1$ other tiles between its old and new place in the reading order,
-changing the count by an odd or even amount depending on the width $w$:
-</p>
-<ul>
-<li><b>Odd width</b> ($3 \times 3$, the 8 puzzle): $w - 1$ is even, so every
-move keeps the parity of the inversions. Solvable exactly when the count
-is even.</li>
-<li><b>Even width</b> ($4 \times 4$): $w - 1$ is odd, so a vertical move flips the
-parity, and it also moves the gap one row. The sum of the inversions and
-the gap's row, counted from the bottom starting at $1$, keeps its parity.
-The solved board has $0 + 1$, odd, so a position is solvable exactly
-when that sum is odd.</li>
-</ul>
-<p>That shows a position failing the test cannot be solved. That every
-position passing it can be solved takes more work: one shows that
-$3$-cycles of tiles can be made by moves, and $3$-cycles generate all even
-permutations. The tests check the rule against breadth-first search over
-every position of the $2 \times 2$, $2 \times 3$, $3 \times 2$ and
-$3 \times 3$ boards.</p>
-<img src="img/boards.svg" alt="the solved 15 puzzle with 0 inversions and the gap in the bottom row, solvable; and Loyd's position with 14 and 15 swapped, 1 inversion and the gap in the bottom row, unsolvable" style="display: block; width: 70%; margin: 2em auto;"/>
+<h3 id="three-moves">Three Moves</h3>
+<p>Take the solved board, with the gap at the bottom right. Read the tiles row by row and leave out the gap. Now count how many pairs are in the wrong order, the larger one before the smaller one. At the beginning there are none.</p>
+<p>Then make three moves and count again after each:</p>
+<table class="steps">
+<thead><tr><th>move</th><th>last tiles, read in order</th><th>wrong pairs</th><th>row of the gap</th><th>sum</th></tr></thead>
+<tbody>
+<tr><td></td><td>9 10 11 12 13 14 15</td><td>0</td><td>1</td><td class="result">1</td></tr>
+<tr><td>12 down</td><td>9 10 11 13 14 15 12</td><td>3</td><td>2</td><td class="result">5</td></tr>
+<tr><td>11 right</td><td>9 10 11 13 14 15 12</td><td>3</td><td>2</td><td class="result">5</td></tr>
+<tr><td>15 up</td><td>9 10 15 11 13 14 12</td><td>6</td><td>1</td><td class="result">7</td></tr>
+</tbody>
+</table>
+<p>The rows are counted from below. Look at the last column. $1$, $5$, $5$, $7$. <b>The sum is always odd.</b></p>
+<p>And in the puzzle with the prize? One pair is wrong, $15$ before $14$. The gap is in row $1$. The sum is $2$, and that is even. No move leads from even to odd, so nobody can ever solve it.</p>
+<img src="img/boards.svg" alt="on the left the solved board, with no wrong pair and the sum 1, which is odd; on the right the puzzle with the prize, where 15 comes before 14, with the sum 2, which is even"/>
+
+<h3 id="parity">Why the Sum Stays Odd</h3>
+<p><b>A tile moves sideways.</b> Read row by row, nothing changes, because only the gap has moved. The gap stays in its row. So the sum stays the same.</p>
+<p><b>A tile moves up or down.</b> In the order of reading it jumps over three other tiles. When the $12$ went down, these were $13$, $14$ and $15$. With each of the three, a right pair becomes wrong or a wrong one becomes right. So the count changes by an odd number, such as $3$ or $1$. The gap also changes its row by one. Odd plus odd is even, so the sum goes up or down by an even number.</p>
+<p>That is all. Every move changes the sum by an even number or not at all.</p>
+<p><b>What about the others?</b> Exactly half of all positions have an odd sum. All of them can be solved. To prove that takes a bit longer. You show that you can move any three tiles round in a circle, and with that you can reach every one of them.</p>
+
+<h3 id="other-sizes">Other Sizes</h3>
+<p>On a board with three columns a tile jumps over two others when it moves up or down. Then the count of wrong pairs changes by an even number, and you don't need the row of the gap. So the rule depends on the width:</p>
+<table class="steps words">
+<thead><tr><th>width</th><th>look at</th><th>can be solved if it is</th></tr></thead>
+<tbody>
+<tr><td>3, 5, 7</td><td>wrong pairs</td><td>even</td></tr>
+<tr><td>2, 4, 6</td><td>wrong pairs plus row of the gap</td><td>odd</td></tr>
+</tbody>
+</table>
+<p>We let a computer visit every position of all boards up to $3 \times 3$. The rule was right each time.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p><b>To check before you search.</b> A program that looks for the shortest solution of a random board, for example with <a href="../a-star/index.html">A*</a>, would run for ever on half of them. The count takes no time at all.</p>
+<p><b>To make puzzles.</b> If you mix the tiles at random, half of your puzzles are impossible. Count, and if it is wrong, swap any two tiles. Then it can be solved.</p>
+<p><b>For other puzzles.</b> Take a Rubik's cube apart and put it together at random. Only one time in twelve can it be solved. If a friend turns one single corner by hand, you will never finish it.</p>
+<p><b>The idea itself.</b> To show that something is impossible, find a thing that no step can change. Then compare the beginning with the end. If they differ, you can stop trying.</p>
+<p>In books a wrong pair is called an inversion, and whether a number is even or odd is its parity. How to count inversions quickly in long lists is in <a href="../counting-inversions/index.html">Counting Inversions</a>.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>solvable(tiles, w) {                     # tiles row by row, 0 = gap
-  inv <- number of pairs i < j with tiles[i] > tiles[j], both nonzero
-  if w is odd: return inv is even
-  row <- the gap's row counted from the bottom, starting at 1
-  return inv + row is odd
+<pre><code>can_be_solved(tiles, width) {
+  # tiles row by row, 0 is the gap
+  wrong <- 0
+  for each pair with a before b, both not 0:
+    if a > b: wrong <- wrong + 1
+  if width is odd:
+    return wrong is even
+  row <- the row of the gap, counted from below
+  return wrong + row is odd
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Play: click a tile next to the gap to slide it. The test is recomputed
-after every move and never changes. Swap two tiles by hand to make the
-puzzle impossible, or shuffle to get a random position of either kind.</p>
+<p>Click a tile next to the gap to slide it. Watch the sum while you play. It jumps up and down, but it never goes from odd to even. Then take two tiles out by hand, swap them, and it does.</p>
 '''
 demo_js = ESC + r'''
 
@@ -71,7 +74,7 @@ function fpDraw() {
     fpT.forEach((v, i) => { if (!v) return; const r = Math.floor(i / w), c = i % w, sel = i === fpSel; svg += '<rect data-i="' + i + '" x="' + (7 + c * S) + '" y="' + (7 + r * S) + '" width="' + (S - 4) + '" height="' + (S - 4) + '" fill="' + (sel ? '#dde6ff' : '#eeeeee') + '" stroke="' + (sel ? 'blue' : 'black') + '" style="cursor: pointer;"/><text x="' + (5 + c * S + S / 2) + '" y="' + (5 + r * S + S / 2 + 7) + '" text-anchor="middle" font-size="' + Math.floor(S / 2.8) + '" pointer-events="none">' + v + '</text>'; });
     document.getElementById('fpfig').innerHTML = svg + '</svg>';
     const inv = inversions(fpT), row = h - Math.floor(fpT.indexOf(0) / w), ok = solvable(fpT, w), done = fpT.every((v, i) => v === (i === fpT.length - 1 ? 0 : i + 1));
-    document.getElementById('fpnote').textContent = (done ? 'Solved! ' : '') + fpMoves + (fpMoves === 1 ? ' move. ' : ' moves. ') + inv + (inv === 1 ? ' inversion' : ' inversions') + (w % 2 ? '' : ' + gap in row ' + row + ' from the bottom = ' + (inv + row)) + ': ' + (ok ? 'solvable.' : 'unsolvable; no sequence of moves can put it in order.');
+    document.getElementById('fpnote').textContent = (done ? 'Solved! ' : '') + fpMoves + (fpMoves === 1 ? ' move. ' : ' moves. ') + inv + (inv === 1 ? ' wrong pair' : ' wrong pairs') + (w % 2 ? '' : ' + row ' + row + ' of the gap = ' + (inv + row)) + ', and that is ' + ((w % 2 ? inv : inv + row) % 2 ? 'odd' : 'even') + '. ' + (ok ? 'It can be solved.' : 'It can never be solved.');
 }
 function fpClick(ev) {
     const t = ev.target; if (!t.dataset || t.dataset.i === undefined) return;
@@ -95,9 +98,9 @@ function fpInit() { document.getElementById('fpfig').addEventListener('click', f
 demo_html = r'''
 <div id="demo">
   <label>size <select id="fpw" onchange="fpNew('random')"><option value="3">3 x 3</option><option value="4" selected>4 x 4</option><option value="5">5 x 5</option></select></label>
-  <button onClick="fpNew('random')">Shuffle (solvable)</button>
-  <button onClick="fpNew('impossible')">Shuffle (impossible)</button>
-  <button onClick="fpNew('loyd')">Loyd's 14-15</button>
+  <button onClick="fpNew('random')">Mix</button>
+  <button onClick="fpNew('impossible')">Mix, but impossible</button>
+  <button onClick="fpNew('loyd')">The one with the prize</button>
   <label><input type="checkbox" id="fpswap" /> swap two tiles by hand</label>
   <div id="fpfig"></div>
   <p id="fpnote"></p>

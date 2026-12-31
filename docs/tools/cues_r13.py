@@ -2,7 +2,7 @@
 import math, random, itertools
 from richlib import (hbars, pic, lab, arrow, node, edge, net, boxes, row, rowx, cw, arc, brace, vbars, btree,
                      B, Rd, G, O, Pu, Gy, LB, LR, LG, FILL)
-from cuelib import C, L, R, P, T, W, plot, Tex
+from cuelib import Plain, C, L, R, P, T, W, plot, Tex
 
 
 def inner(s):
@@ -227,41 +227,6 @@ def chaos():
     return pic(*out, h=118)
 
 
-# ---------------------------------------------------------------- L-systems
-def ls_rewrite():
-    out = [lab(10, 18, "X", B, anchor="start", mono=True)]
-    rows_ = [("gen 0", "1"), ("gen 1", "18"), ("gen 2", "89"), ("gen 3", "379")]
-    for k, (g, n) in enumerate(rows_):
-        out.append(lab(70, 40 + k * 18, g, Gy, anchor="end")); out.append(lab(80, 40 + k * 18, n + " symbols", B, anchor="start"))
-    return pic(*out, h=40 + 4 * 18 - 6)
-
-
-def ls_plant():
-    s = "X"
-    rules = {"X": "F+[[X]-X]-F[-FX]+X", "F": "FF"}
-    for _ in range(4):
-        s = "".join(rules.get(c, c) for c in s)
-    x, y, a = 110, 116, -90; st = []; segs = []
-    step = 2.6
-    for c in s:
-        if c == "F":
-            nx, ny = x + step * math.cos(math.radians(a)), y + step * math.sin(math.radians(a))
-            segs.append((x, y, nx, ny)); x, y = nx, ny
-        elif c == "+":
-            a += 25
-        elif c == "-":
-            a -= 25
-        elif c == "[":
-            st.append((x, y, a))
-        elif c == "]":
-            x, y, a = st.pop()
-    xs = [v for sgm in segs for v in (sgm[0], sgm[2])]; ys = [v for sgm in segs for v in (sgm[1], sgm[3])]
-    sx = 200 / (max(xs) - min(xs)); sy = 112 / (max(ys) - min(ys)); k = min(sx, sy)
-    ox = 110 - (max(xs) + min(xs)) / 2 * k; oy = 4 - min(ys) * k
-    d = "".join(f"M{ox + a1 * k:.1f},{oy + b1 * k:.1f}L{ox + a2 * k:.1f},{oy + b2 * k:.1f}" for a1, b1, a2, b2 in segs)
-    return pic(f'<path d="{d}" stroke="darkgreen" stroke-width="0.8" fill="none"/>', h=120)
-
-
 # ---------------------------------------------------------------- Mandelbrot
 def mb_orbits():
     out = [L(10, 56, 210, 56, color="#dddddd", w=1), L(140, 6, 140, 106, color="#dddddd", w=1)]
@@ -369,7 +334,40 @@ def mk_four():
     return pic(*out, h=114)
 
 
+# ---------------------------------------------------------------- Diamond-Square Terrain
+def ds_string():
+    # the post's coin tosses: rounds 1, 2 and 3 over each other
+    v = [[0, None, None, None, 8, None, None, None, 0], [0, None, 8, None, 8, None, 0, None, 0], [0, 2, 8, 10, 8, 6, 0, -2, 0]]
+    X = lambda k: 14 + k * 24; Y = lambda h: 84 - h * 6.6; out = [L(X(0), Y(0), X(8), Y(0), color="#dddddd", w=1)]
+    for r, (row_, col, w) in enumerate(zip(v, ("#bbbbbb", Gy, B), (1.2, 1.2, 2))):
+        out.append(P([(X(k), Y(h)) for k, h in enumerate(row_) if h is not None], color=col, w=w))
+    for k, h in enumerate(v[2]): out.append(C(X(k), Y(h), 3, fill=B if k % 2 else "black", stroke=B if k % 2 else "black"))
+    return pic(*out, lab(X(3), Y(10) - 8, "10", B), lab(X(5) + 10, Y(6) - 4, "6", B), lab(X(7), Y(-2) + 16, Plain("−2"), B), h=118)
+
+
+# ---------------------------------------------------------------- L-Systems
+def ls_twig():
+    # F -> F[+F]F after one, two and three rounds, drawn by the turtle with turns of 28 degrees
+    out = []
+    for k, n in enumerate((1, 2, 3)):
+        s = "F"
+        for _ in range(n): s = s.replace("F", "F[+F]F")
+        st, segs = [], []; x = y = 0.0; a = math.pi / 2
+        for c in s:
+            if c == "F": u, v = x + math.cos(a), y + math.sin(a); segs.append((x, y, u, v)); x, y = u, v
+            elif c == "+": a += math.radians(28)
+            elif c == "[": st.append((x, y, a))
+            elif c == "]": x, y, a = st.pop()
+        q = 92 / 2 ** n; x0 = 40 + k * 74
+        for x1, y1, x2, y2 in segs: out.append(L(x0 + x1 * q, 100 - y1 * q, x0 + x2 * q, 100 - y2 * q, color=G, w=2.4 - 0.5 * k))
+        out.append(lab(x0, 118, str(len(segs)), Gy, size=14))
+    return pic(*out, h=124)
+
+
 CUES = {
+"l-systems": [
+    ("intuition", ls_twig(), "One rule: every stick becomes a stick with a twig and one more stick. After one, two and three rounds."),
+],
 "merkle-tree": [
     ("intuition", mk_four(), "Four fingerprints and their root. For the third piece you need the blue ones, and you compute the red ones."),
 ],
@@ -400,19 +398,16 @@ CUES = {
     ("gradient-noise", fn_gradient(), "A random gradient at each lattice corner; a point inside blends the four dot products with its offsets.", "Place a lattice on the plane"),
 ],
 "diamond-square": [
-    ("intuition", ds_steps(), "The square step sets the centre from four corners; the diamond step sets the edge midpoints; then the same on squares half the size."),
-    ("diamonds-and-squares", ds_noise(), "Each round halves the spacing and shrinks the noise by $2^{-H}$, here $H = 1$.", "Then halve the size"),
+    ("intuition", ds_string(), "The string after three rounds. The blue points came last and moved only by $2$."),
+    ("diamonds-and-squares", ds_steps(), "First the middle, then the middles of the sides. Then the same in four smaller squares.", "For a landscape you begin"),
+    ("diamonds-and-squares", ds_noise(), "The nudges get smaller with every round, here by half.", "Now you have four small squares."),
 ],
 "box-counting": [
     ("intuition", bc_three(), "The boxes that a line, a coast and a patch touch."),
     ("choosing-the-scales", bc_scales(), "Counts for smaller and smaller boxes. When every point has a box of its own, the line gets flat.", "Not too small."),
 ],
 "chaos-game": [
-    ("intuition", chaos(), "Jump halfway to a random corner $1800$ times: the points fill in the Sierpinski triangle."),
-],
-"l-systems": [
-    ("intuition", ls_plant(), "Four generations of $X \\to F{+}[[X]{-}X]{-}F[{-}FX]{+}X$, $F \\to FF$, drawn by a turtle turning $25°$."),
-    ("rewriting", ls_rewrite(), "Every symbol is rewritten at once: the string grows from $1$ symbol to $18$, $89$ and $379$.", "Start from an axiom"),
+    ("intuition", chaos(), "After $1800$ jumps, each halfway to a random corner."),
 ],
 "mandelbrot": [
     ("intuition", mb_orbits(), "Orbits of $z \\mapsto z^2 + c$ from $0$: for $c = -0.5 + 0.5i$ it settles (blue); for $c = 0.3 + 0.6i$ it leaves the circle $|z| = 2$ (red)."),

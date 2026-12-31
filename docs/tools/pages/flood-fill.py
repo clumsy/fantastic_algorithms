@@ -2,66 +2,90 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>You click into the sky with the paint bucket, and the sky turns pink, right up to
-the edge of the roofs. Behind it are four lines: colour this pixel, then do the same
-with its four neighbours. On a large picture these four lines crash the program.
-Why, and what can you do about it?</p>
-<p>This post describes flood fill, the paint bucket of every drawing program: recolour the connected region of same-coloured pixels around a
-clicked pixel. It is graph search on the grid of pixels, with each pixel joined to its four or eight neighbours, so it is
-<a href="../bfs-dfs/index.html">Breadth-First and Depth-First Search</a> in disguise; the scanline variant makes it fast by filling whole runs of a
-row at once, and labelling all regions at once turns it into connected components.</p>
-<p>The same algorithm counts islands on a map, finds the
-cells of a game board a move reaches, segments objects in a binary image, and selects regions with the magic wand.</p>
-<p>I like it because the
-textbook version, a recursive function of four lines, is exactly the one that crashes on a large image, and the fix teaches how to turn recursion
-into an explicit stack.</p>
+<p>You click into the sky with the paint bucket, and the whole sky turns pink, right up to the edge of the roofs. How does the program know where the sky ends?</p>
+<p>It doesn't. It paints one pixel, then its neighbours, then theirs, as long as they have the same blue. Every beginner writes that in four lines. On a large picture these four lines crash the program.</p>
+<p>So this is a small story about why they crash and how to repair it. The repair is useful far beyond painting. The same method counts islands on a map, opens the empty fields in Minesweeper, and finds cells in a photo from a microscope.</p>
+<p>I like it because the first idea is right, it breaks, and you learn something when you mend it.</p>
 
-<h3 id="a-stack-of-pixels">A Stack of Pixels</h3>
-<p>Recolour the seed and push it. Then repeatedly pop a pixel and push each neighbour that still has the old colour, recolouring it at once so
-it is not pushed twice. Every pixel of the region is pushed exactly once, so the fill takes time proportional to the region. A recursive
-version does the same with the call stack, but a region of a million pixels can need a million nested calls, far more than most languages
-allow; an explicit stack or a queue has no such limit.</p>
-<p>A stack fills depth-first, in long snaking paths, and a queue breadth-first, in rings
-around the seed: the result is the same region.</p>
-<p>Which pixels count as connected matters. With four neighbours, regions touching only at a corner stay separate; with eight, a diagonal
-line of pixels no longer stops a fill. Image analysis usually pairs the two: 4-connectivity for regions and 8-connectivity for the background around them, or the other way round, so that a closed curve really separates an inside from an outside.</p>
+<h3 id="a-stack-of-pixels">Six Pixels</h3>
+<p>Here is a tiny picture with six white pixels and three black ones. You click on $A$:</p>
+<table class="steps">
+<tbody>
+<tr><td>A</td><td>B</td><td>&#9632;</td></tr>
+<tr><td>C</td><td>&#9632;</td><td>E</td></tr>
+<tr><td>D</td><td>&#9632;</td><td>F</td></tr>
+</tbody>
+</table>
+<p>Keep a list of pixels that you still have to look at. Paint a pixel at the moment you put it on the list. Then take one off, look at its four neighbours, and go on until the list is empty:</p>
+<table class="steps">
+<thead><tr><th>take off</th><th>paint and put on</th><th>list</th></tr></thead>
+<tbody>
+<tr><td></td><td>A</td><td>A</td></tr>
+<tr><td>A</td><td>B, C</td><td>B, C</td></tr>
+<tr><td>C</td><td>D</td><td>B, D</td></tr>
+<tr><td>D</td><td></td><td>B</td></tr>
+<tr><td>B</td><td></td><td class="result">empty</td></tr>
+</tbody>
+</table>
+<p>$A$, $B$, $C$ and $D$ are painted. $E$ and $F$ are white too, but nobody came to them, because the black pixels are in the way.</p>
+<p><b>Why paint when you put it on, and not when you take it off?</b> Otherwise a neighbour could put the same pixel on again, up to four times.</p>
 
-<h3 id="scanlines">Scanlines</h3>
-<p>Heckbert's scanline fill pops a pixel and fills its whole horizontal run, left and right until the colour changes. Then it scans the rows
-just above and below that run and pushes one pixel for every run of the old colour it finds there:</p>
-<img src="img/runs.svg" alt="a maze-like region bounded by dark walls, filled from a red star; each of its 19 horizontal runs is outlined in blue, each pushed once instead of its pixels one by one" style="display: block; width: 60%; margin: 2em auto;"/>
-<p>Runs are usually much longer than one pixel, so the stack holds far less, and the inner loop walks along memory in order, which is fast. In the
-demo's tests the scanline fill pushed $3{,}183$ runs where the pixel fill pushed $8{,}870$ pixels, on the same regions of random images.</p>
+<h3 id="why-it-crashes">Why the Four Lines Crash</h3>
+<p>The short version looks like this. Paint the pixel, then call the same function for each of the four neighbours. It is right, and for small pictures it works.</p>
+<p>But each call waits until the calls that it made are finished. In a blue sky of a million pixels, a million calls can be waiting inside each other. The computer keeps only a small space for that, and Python stops after about a thousand.</p>
+<p><b>Your own list has no such limit.</b> It lies in the normal memory, and a million numbers there are a few megabytes. It is the same method. Only now you do the waiting yourself.</p>
+<p>If you always take the pixel that came last, the paint runs along long snaking ways. If you take the one that came first, it spreads in rings, like a drop of ink. The result is the same.</p>
 
-<h3 id="all-regions-at-once">All Regions at Once</h3>
-<p>To label every region, filling from every unlabelled pixel works, but two passes are enough. The first pass goes row by row and gives each pixel
-the label of its upper or left neighbour of the same colour, or a new label; when both match with different labels, the two labels are the same
-region, which a <a href="../union-find/index.html">Union-Find</a> structure records. The second pass replaces every label by its union-find root.
-This is how connected components are counted in image analysis, and it touches every pixel twice, whatever the shapes of the regions.</p>
+<h3 id="scanlines">Whole Rows at a Time</h3>
+<p>Most areas are wide. So why put each pixel on the list alone? Paint the whole row at once, to the left and to the right, until something is in the way. Then look at the row above and the row below, and put on the list only one pixel for each piece that is still open:</p>
+<img src="img/runs.svg" alt="a small maze with dark walls, filled from a red star; the area consists of 19 horizontal pieces, each with a blue outline"/>
+<p>This maze has $19$ pieces, so there are $19$ entries on the list and not one for each pixel. On random pictures it was $3{,}183$ against $8{,}870$, and on real pictures with large areas you save much more. It is also faster because the computer reads memory best in a straight line.</p>
+<p>Paul Heckbert described it in 1990, and paint programs do it in this way.</p>
+
+<h3 id="all-regions-at-once">Counting Islands</h3>
+<p>How many islands are on this map? Go over it pixel by pixel. Whenever you come to land that isn't painted yet, count one more and fill it. At the end you have the number, and each island has its own colour.</p>
+<p>There is also a way without filling, in two passes. In the first pass each pixel takes the number of the neighbour on the left or above. If both have a number and the two differ, write down that they belong together. In the second pass, give all that belong together the same number. For the notes you take a <a href="../union-find/index.html">union-find</a>. This is good when the picture comes in row by row, as from a scanner.</p>
+
+<h3 id="what-to-watch-out-for">What to Watch Out For</h3>
+<p><b>Same colour as before.</b> If you click with pink into something that is pink already, stop at once. Otherwise the program never notices that a pixel is done, and it runs for ever.</p>
+<p><b>Is a corner enough?</b> With four neighbours a thin diagonal line stops the paint. With eight it slips through, between two pixels that touch only at a corner. For painting take four.</p>
+<p><b>Photos have no equal colours.</b> In a real sky no two pixels are quite the same. So paint everything that is close enough to the pixel you clicked on. Compare with that one, and not with the neighbour, or the paint creeps slowly from blue to white to grey.</p>
+<p><b>Soft edges.</b> Letters have grey pixels at the rim, so a thin halo stays. Paint programs mix the new colour in there.</p>
+<p>In general this is <a href="../bfs-dfs/index.html">breadth-first or depth-first search</a>. The pixels are the places, and two of them are joined if they touch and have the same colour. An area that hangs together is a connected component.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>fill(img, seed, colour) {
-  old <- img[seed]; if old = colour: return
-  img[seed] <- colour; stack <- [seed]
-  while stack is not empty {
-    p <- pop(stack)
-    for each neighbour q of p with img[q] = old: img[q] <- colour; push(stack, q)
+<pre><code>fill(picture, start, colour) {
+  old <- colour of start
+  if old = colour: return
+  paint start
+  list <- start
+  while list is not empty {
+    p <- take one off the list
+    for each of the 4 neighbours q of p {
+      if q has the colour old {
+        paint q
+        put q on the list
+      }
+    }
   }
 }
 
-scanline_fill(img, seed, colour) {
-  stack <- [seed]
-  while stack is not empty {
-    (y, x) <- pop(stack); if img[y][x] != old: continue
-    extend x left and right to the run [l, r] of old colour; colour it
-    for each row y - 1 and y + 1: push one pixel of every run of old colour within [l, r]
+fill_rows(picture, start, colour) {
+  list <- start
+  while list is not empty {
+    p <- take one off the list
+    if p doesn't have the colour old: continue
+    go left and right from p while it is old,
+      and paint that piece
+    in the row above and in the row below:
+      for each open piece next to it,
+        put one of its pixels on the list
   }
 }
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Click anywhere on the picture to fill that region with the chosen colour. The line below counts the pixels recoloured and the pushes each method
-would make.</p>
+<p>Choose a colour and click into the picture. You see how many pixels were painted, and how long the list would have been in both versions. Try a large open area and then a small one.</p>
 '''
 demo_js = ESC + r'''
 
@@ -72,7 +96,7 @@ function ffNew() {
     ffImg = Array.from({ length: H }, () => new Array(W).fill(0));
     for (let k = 0; k < 18; k++) { const cx = Math.random() * W, cy = Math.random() * H, r = 6 + Math.random() * 18; for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) if (Math.abs(Math.hypot(i - cy, j - cx) - r) < 1.2) ffImg[i][j] = 1; }
     for (let k = 0; k < 6; k++) { const y = Math.floor(Math.random() * H); for (let j = 0; j < W; j++) if (Math.random() < 0.97) ffImg[y][j] = 1; }
-    ffPaint(); document.getElementById('ffnote').textContent = 'Click a region.';
+    ffPaint(); document.getElementById('ffnote').textContent = 'Click into the picture.';
 }
 function ffPaint() {
     const c = document.getElementById('ffc'), H = ffImg.length, W = ffImg[0].length, ctx = c.getContext('2d'), d = ctx.createImageData(W, H);
@@ -84,7 +108,7 @@ function ffClickAt(y, x) {
     const a = fillStack(ffImg, y, x, ffColour), b = fillScanline(ffImg, y, x, ffColour), n = a.img.flat().filter((v, k) => v !== ffImg.flat()[k]).length;
     ffImg = b.img; ffPaint();
     const { count } = labelRegions(ffImg);
-    document.getElementById('ffnote').textContent = 'Recoloured ' + n.toLocaleString('en-US') + ' pixels: the pixel fill pushed ' + a.pushes.toLocaleString('en-US') + ', the scanline fill ' + b.pushes.toLocaleString('en-US') + ' runs. The picture now has ' + count + ' regions.';
+    document.getElementById('ffnote').textContent = n.toLocaleString('en-US') + ' pixels painted. On the list were ' + a.pushes.toLocaleString('en-US') + ' pixels one by one, or ' + b.pushes.toLocaleString('en-US') + ' with whole rows. The picture now has ' + count + ' separate areas.';
 }
 function ffInit() {
     const c = document.getElementById('ffc');

@@ -23,7 +23,7 @@ def turtle(s, ang):
 
 R = {"X": "F+[[X]-X]-F[-FX]+X", "F": "FF"}
 COL = ["brown", "#2a8a2a", "#3aa03a", "#6abf40", "#9bd14a", "#b5d86a"]
-s = SVG(560, 250)
+s = SVG(560, 254)
 for k, n in enumerate((1, 2, 3, 4)):
     segs = turtle(rewrite("X", R, n), 25)
     xs = [v for g in segs for v in (g[0], g[2])]; ys = [v for g in segs for v in (g[1], g[3])]
@@ -31,5 +31,5 @@ for k, n in enumerate((1, 2, 3, 4)):
     x0 = 20 + k * 138 + 60 - (max(xs) + min(xs)) / 2 * sc
     for a, b, c, d, dep in segs:
         s.line(x0 + a * sc, 225 - b * sc, x0 + c * sc, 225 - d * sc, color=COL[min(dep, 5)], arrow=False, sw=max(0.6, 2.2 - 0.4 * dep))
-    s.text(20 + k * 138 + 60, 244, f"n = {n}: {len(segs)} segments", size=11, color="gray")
+    s.text(20 + k * 138 + 60, 248, f"{len(segs)} sticks", size=17, color="gray")
 s.save("img/plant.svg")

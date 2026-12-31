@@ -20,23 +20,6 @@ def db_index():
     return pic(*out, h=104)
 
 
-# ---------------------------------------------------------------- Knuth-Yao
-def ky_tree():
-    p = {"": (110, 12), "0": (60, 44), "1": (160, 44), "10": (130, 76), "11": (190, 76), "110": (170, 108), "111": (206, 108)}
-    leaves = {"0": ("a", B), "10": ("b", G), "110": ("c", O), "111": ("…", Gy)}
-    out = []
-    for k in p:
-        if k:
-            out.append(edge(*p[k[:-1]], *p[k], r=9, color="#999999", label=k[-1], lcol=Gy, off=8))
-    for k, (x, y) in p.items():
-        if k in leaves:
-            t, c = leaves[k]; out.append(node(x, y, t, r=10, size=12, stroke=c))
-        else:
-            out.append(C(x, y, 4, fill="black", stroke="black"))
-    out.append(lab(16, 90, "½ ¼ ⅛ …", Gy, anchor="start"))
-    return pic(*out, h=122)
-
-
 # ---------------------------------------------------------------- particle filter
 def pf_cycle():
     rnd = random.Random(7)
@@ -197,39 +180,9 @@ def dc_angle():
     return pic(*out, h=116)
 
 
-# ---------------------------------------------------------------- circles
-def ci_line():
-    c = (110, 60); r = 36
-    out = [C(*c, r, fill="none", stroke="black", sw=1.4), L(14, 40, 206, 72, color=B, w=1.6)]
-    d = (192, 32); a = (14, 40)
-    t = ((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2)
-    f = (a[0] + t * d[0], a[1] + t * d[1])
-    hc = math.dist(f, c); half = math.sqrt(r * r - hc * hc); n_ = math.hypot(*d); u = (d[0] / n_, d[1] / n_)
-    for sgn in (-1, 1):
-        out.append(C(f[0] + sgn * half * u[0], f[1] + sgn * half * u[1], 4, fill=Rd, stroke=Rd))
-    out.append(L(*c, *f, color=Gy, w=1, dash=True)); out.append(C(*c, 3, fill="black", stroke="black")); out.append(C(*f, 3, fill=Gy, stroke=Gy))
-    out.append(lab(c[0] + 6, c[1] + 16, "h", Gy, anchor="start")); out.append(lab(206, 100, "± √(r² − h²)", Rd, anchor="end"))
-    return pic(*out, h=106)
-
-
-def ci_radical():
-    c1, r1, c2, r2 = (80, 60), 40, (150, 60), 30
-    d = c2[0] - c1[0]; x = (d * d + r1 * r1 - r2 * r2) / (2 * d)
-    out = [C(*c1, r1, fill="none", stroke=B, sw=1.4), C(*c2, r2, fill="none", stroke=G, sw=1.4)]
-    out.append(L(c1[0] + x, 8, c1[0] + x, 112, color=Rd, w=1.4, dash=True))
-    h = math.sqrt(r1 * r1 - x * x)
-    for sgn in (-1, 1):
-        out.append(C(c1[0] + x, 60 + sgn * h, 4, fill=Rd, stroke=Rd))
-    out.append(lab(c1[0] + x + 6, 114, "radical axis", Rd, anchor="start"))
-    return pic(*out, h=118)
-
-
 CUES = {
 "de-bruijn": [
     ("indexing-a-bit", db_index(), "$x \\,\\&\\, {-x}$ keeps the lowest set bit, $2^3$; multiplying the de Bruijn constant by it shifts a unique $5$-bit window to the top, which a table maps to $3$."),
-],
-"knuth-yao": [
-    ("intuition", ky_tree(), "Each random bit picks a branch: outcome $a$ takes all of probability $\\frac12$, $b$ a quarter, $c$ an eighth, read off the binary digits."),
 ],
 "particle-filter": [
     ("intuition", pf_cycle(), "Predicted particles (gray) are weighted by how well they explain the measurement (red): the circles' sizes; resampling then copies the heavy ones."),
@@ -258,13 +211,9 @@ CUES = {
     ("from-bits-to-numbers", rng_bias(), "How often $0$, $1$ and $2$ come up. The $2$ comes too rarely.", "$0$ and $1$ come three times"),
 ],
 "johnson-lindenstrauss": [
-    ("cheaper-matrices", jl_sparse(), "Achlioptas' sparse matrix: entries $+1$ and $-1$ with chance $\\frac16$ each and $0$ with chance $\\frac23$, scaled by $\\sqrt{3/k}$.", "Random signs"),
+    ("cheaper-matrices", jl_sparse(), "Plus, minus or left out. Two thirds of the work is saved.", "For each mixture you go through"),
 ],
 "dot-and-cross": [
     ("sorting-by-angle", dc_angle(), "You turn to the left. First come the directions of the first half turn (blue), then those of the second."),
-],
-"circles": [
-    ("a-circle-and-a-line", ci_line(), "The foot of the perpendicular from the centre is at distance $h$; the two crossings lie $\\pm\\sqrt{r^2 - h^2}$ along the line from it."),
-    ("two-circles", ci_radical(), "Subtracting the two circle equations leaves the radical axis (dashed), which holds both intersection points."),
 ],
 }

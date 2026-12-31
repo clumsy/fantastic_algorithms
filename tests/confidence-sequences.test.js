@@ -24,4 +24,8 @@ module.exports = (C, { R }) => {
     const f = x => (100 * x).toFixed(1) + '%';
     return S + ' streams of ' + T + ' values in [0, 1], checked every 10: the 95% confidence sequence ever missed the mean in ' + f(csMiss / S) + ' of them, the fixed 95% interval in ' + f(cltMiss / S) +
         '; at the end the sequence was ' + (widthCS / widthCLT).toFixed(2) + ' times as wide';
+    {
+        // the post's gambler: half of the money on heads, 11 tosses with one tail
+        let money = 1; const way = [...'HHHTHHHHHHH'].map(f => (money *= f === 'H' ? 1.5 : 0.5).toFixed(2)); ok([0, 1, 2, 3, 7, 8, 9, 10].map(k => way[k]).join() === '1.50,2.25,3.38,1.69,8.54,12.81,19.22,28.83', 'the gambler ' + way);
+    }
 };

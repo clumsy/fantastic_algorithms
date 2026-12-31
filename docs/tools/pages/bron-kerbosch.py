@@ -2,64 +2,75 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkpage import page, ESC
 body = r'''
 <h3 id="introduction">Introduction</h3>
-<p>At a party you are looking for groups in which everybody knows everybody. You start with
-one person, add another who knows her, then one who knows both, until nobody fits any more.
-That gives one group. Now you want all of them, and none of them twice.</p>
-<p>This post describes the Bron-Kerbosch algorithm, which lists every maximal clique of a graph: every set of
-vertices that are all joined to each other and cannot take one more. The largest of them is a maximum clique, and a
-maximum clique of the complementary graph is a maximum independent set, so the same search answers both questions,
-which are NP-hard.</p>
-<p>Coen Bron and Joep Kerbosch published it in 1973 as "Algorithm 457". It finds groups of friends
-who all know each other in social networks, protein complexes in interaction graphs, and common substructures of
-two molecules, as cliques of a product graph.</p>
-<p>I like it because three sets of vertices and one choice of pivot make
-it as fast as possible in the worst case.</p>
+<p>At a party you look for groups in which everybody knows everybody. You begin with one person, add somebody who knows her, then somebody who knows both, until nobody fits any more. That gives you one group.</p>
+<p>Now you want all of them, none forgotten and none twice. How do you keep track?</p>
+<p>With three lists. Who is in the group, who could still join, and who has been tried already. That is all you need.</p>
+<p>It isn't only for parties. Biologists look for proteins that all stick to each other. Chemists look for the largest part that two molecules have in common. And if you swap knowing and not knowing, you find the most appointments that don't get in each other's way.</p>
+<p>Coen Bron and Joep Kerbosch published it in Eindhoven in 1973. It takes about ten lines.</p>
+<p>I like it because one clever choice of a person saves most of the work.</p>
 
-<h3 id="three-sets">Three Sets</h3>
-<p>The search keeps three disjoint sets: $R$, the clique being grown; $P$, the vertices joined to all of $R$ that
-may still be added; and $X$, the vertices joined to all of $R$ that were already tried in an earlier branch. For
-each $v$ in $P$ it recurses with $R \cup \{v\}$, $P \cap N(v)$ and $X \cap N(v)$, where $N(v)$ are the neighbours
-of $v$, then moves $v$ from $P$ to $X$.</p>
-<p>When $P$ and $X$ are both empty, nothing can extend $R$, so $R$ is a
-maximal clique; when only $P$ is empty, $R$ could still take a vertex of $X$, so it is not maximal, and that
-clique was reported elsewhere. Every maximal clique is found exactly once:</p>
-<img src="img/graph.svg" alt="seven vertices a to g: a, b, c, d all joined, a dashed blue box around them; c, d, e joined, a dashed red triangle; edges e-f, f-g and b-g coloured; the caption lists the maximal cliques abcd, cde, ef, fg, bg" style="display: block; width: 75%; margin: 2em auto;"/>
+<h3 id="a-party-of-seven">A Party of Seven</h3>
+<p>Ann, Bob, Cat, Dan, Eve, Finn and Gus are at the party. A line means that two people know each other:</p>
+<img src="img/graph.svg" alt="seven people A to G; A, B, C and D all know each other and stand in a dashed blue box; C, D and E all know each other and stand in a dashed red triangle; E knows F, F knows G, and B knows G"/>
+<p>There are five groups that can't take anybody else. They are $ABCD$, $CDE$, $EF$, $FG$ and $BG$. A pair counts too, if nobody knows both.</p>
+<p>$ABC$ isn't one of them, because Dan fits in.</p>
 
-<h3 id="pivoting">Pivoting</h3>
-<p>Without more care the search tries every subset of a clique as a prefix. The pivot rule removes most of that
-work. Pick a vertex $u$ of $P \cup X$ and branch only on the vertices of $P$ that are <em>not</em> neighbours of
-$u$. A maximal clique cannot consist only of neighbours of $u$, since it could then take $u$ itself, so it contains
-$u$ or a non-neighbour of $u$, and one of the remaining branches finds it. Choosing the $u$ with the most neighbours
-in $P$ leaves the fewest branches.</p>
-<p>Etsuji Tomita, Akira Tanaka and Haruhisa Takahashi proved in 2006 that the search
-then takes $O(3^{n/3})$ time on $n$ vertices. Moon and Moser had shown in 1965 that no graph has more maximal
-cliques than that: $n/3$ groups of three vertices, joined to every vertex outside their own group, have
-$3^{n/3}$ of them, one vertex from each group. So no algorithm that lists them all can be faster in the worst case.</p>
-<p>For a random graph on $50$ vertices with edge probability $\frac12$, the demo's code found the same $1{,}033$ maximal
-cliques in $2{,}325$ recursive calls with the pivot and $9{,}867$ without it, and the Moon-Moser graph on $18$
-vertices gave its $3^6 = 729$ cliques in $1{,}093$ calls.</p>
-<p>For sparse graphs, David Eppstein, Maarten Löffler and Darren Strash took the outer loop over the vertices in a
-<em>degeneracy order</em>, each vertex having few later neighbours, which bounds the time by $O(d\, n\, 3^{d/3})$
-for degeneracy $d$, small for road networks and most social graphs. The demo's code checked every maximal clique,
-the maximum clique and the maximum independent set against trying all subsets on $400$ random graphs.</p>
+<h3 id="three-sets">Three Lists</h3>
+<p>Start with Ann. She knows $B$, $C$ and $D$, so only they can join:</p>
+<table class="steps">
+<thead><tr><th>in the group</th><th>could join</th><th>tried</th><th></th></tr></thead>
+<tbody>
+<tr><td>A</td><td>B, C, D</td><td></td><td></td></tr>
+<tr><td>A, B</td><td>C, D</td><td></td><td></td></tr>
+<tr><td>A, B, C</td><td>D</td><td></td><td></td></tr>
+<tr><td>A, B, C, D</td><td></td><td></td><td class="result">complete</td></tr>
+<tr><td>A, B, D</td><td></td><td>C</td><td>not complete</td></tr>
+</tbody>
+</table>
+<p>With each new person the second list gets shorter. Keep only those who know the new one as well.</p>
+<p><b>What is the third list for?</b> Look at the last row. We went back to $A, B$ and tried Dan without Cat. Nobody could join any more. But Cat is on the third list, so she knows everybody in the group. The group isn't complete, and the complete one was found before.</p>
+<p><b>So the rule is simple.</b> If both lists are empty, you have a new group. If only the second is empty, you have seen it already.</p>
+
+<h3 id="pivoting">Whom You May Skip</h3>
+<p>For these seven people the search looks at $25$ groups to find five. Much of that is waste. $A, B, D$ and $A, C$ and $A, D$ all lead to nothing new.</p>
+<p><b>Choose one person with many friends</b>, say Bob. He knows $A$, $C$, $D$ and $G$. Now think of any complete group. Can it consist only of friends of Bob? No, because then he would fit in too.</p>
+<p>So every complete group contains Bob or somebody who doesn't know him. Those are only Eve and Finn. It is enough to begin with $B$, $E$ and $F$, and you can leave out the other four.</p>
+<p>Do the same at every step, with the person who knows most of those who could still join. Then it takes $12$ groups instead of $25$. Among $50$ people where every second pair knows each other, it was $2{,}325$ instead of $9{,}867$, to find $1{,}033$ groups.</p>
+
+<h3 id="how-many-can-there-be">How Many Can There Be?</h3>
+<p>Seat $30$ people at ten tables of three. Nobody knows the others at his own table, but everybody knows all people at the other tables. Then you get a complete group whenever you take one person from each table. That makes $3^{10} = 59{,}049$ groups.</p>
+<p>With $60$ people it is three and a half billion. It can't be worse than that, as Leo Moser and John Moon proved in 1965. And the search with the clever choice is never much slower than the list is long.</p>
+<p><b>Real networks are kinder.</b> Most people know few others, compared to the size of a town. If you begin with the person who has the fewest friends, and go on with the fewest among the rest, you can do networks with millions of people.</p>
+
+<h3 id="what-it-is-good-for">What It Is Good For</h3>
+<p>Once you have all groups, you can answer more than one question:</p>
+<ul>
+<li><b>The largest group.</b> Take the largest from the list. If you want only that one, stop as soon as those in the group and those who could join are too few together.</li>
+<li><b>A group where nobody knows anybody.</b> Swap lines and gaps, and do the same.</li>
+<li><b>Two molecules.</b> Make a point for every pair of atoms that could match, and a line where two pairs fit together. The largest group is the largest common part.</li>
+</ul>
+<p><b>Don't expect a miracle.</b> If you need only one large group in a huge and dense network, no method is known that is always fast. Take a good one that you find by chance and improve it.</p>
+<p>In books such a group is called a maximal clique, and the largest one is the maximum clique. The chosen person is the pivot. With it the search takes $O(3^{n/3})$ for $n$ people.</p>
 
 <h3 id="algorithm-pseudocode">Algorithm Pseudocode</h3>
-<pre><code>bron_kerbosch(R, P, X) {
-  if P and X are empty: report R                     # a maximal clique
-  u <- the vertex of P ∪ X with the most neighbours in P
-  for v in P \ N(u) {
-    bron_kerbosch(R ∪ {v}, P ∩ N(v), X ∩ N(v))
-    P <- P \ {v}; X <- X ∪ {v}
+<pre><code>groups(in, could, tried) {
+  if could and tried are both empty:
+    output in
+  p <- the one in could or tried who knows
+       the most people in could
+  for each v in could who doesn't know p {
+    groups(in + v,
+           those in could who know v,
+           those in tried who know v)
+    move v from could to tried
   }
 }
-start: bron_kerbosch({}, all vertices, {})
 
-maximum_independent_set(G) = the largest clique of the complement of G
+groups(nobody, everybody, nobody)
 </code></pre>
 
 <h3 id="demo">Demo</h3>
-<p>Below, a random graph and its maximal cliques; step through them, largest first, and compare the number of
-recursive calls with and without the pivot.</p>
+<p>Here is a new party. Go through its groups one by one, the largest first. Below you see how much work it was with the clever choice and without it. Take more people, and the difference gets larger.</p>
 '''
 demo_js = ESC + r'''
 
@@ -79,15 +90,15 @@ function bkDraw() {
     for (const [u, v] of E) { const a = P(u), b = P(v), on = c.has(u) && c.has(v); svg += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + (on ? 'blue' : '#999999') + '" stroke-width="' + (on ? 2.5 : 0.8) + '"/>'; }
     for (let i = 0; i < n; i++) { const a = P(i); svg += '<circle cx="' + a[0].toFixed(1) + '" cy="' + a[1].toFixed(1) + '" r="11" fill="' + (c.has(i) ? '#dde6ff' : 'white') + '" stroke="' + (c.has(i) ? 'blue' : 'black') + '"/><text x="' + a[0].toFixed(1) + '" y="' + (a[1] + 4).toFixed(1) + '" font-size="11" text-anchor="middle">' + i + '</text>'; }
     document.getElementById('bkfig').innerHTML = svg + '</svg>';
-    document.getElementById('bkout').textContent = cl.length + ' maximal cliques; showing ' + (bkI + 1) + ': {' + cl[bkI].slice().sort((x, y) => x - y).join(', ') + '}, size ' + cl[bkI].length +
-        '. Maximum clique ' + cl[0].length + ', maximum independent set ' + mis.length + '. Recursive calls: ' + s1.calls + ' with the pivot, ' + s2.calls + ' without.';
+    document.getElementById('bkout').textContent = cl.length + ' complete groups. This is number ' + (bkI + 1) + ' with ' + cl[bkI].length + (cl[bkI].length === 1 ? ' person: ' : ' people: ') + cl[bkI].slice().sort((x, y) => x - y).join(', ') +
+        '. The largest group has ' + cl[0].length + ' people. At most ' + mis.length + ' can sit together where nobody knows anybody. The search looked at ' + s1.calls + ' groups, and without the clever choice at ' + s2.calls + '.';
 }
 '''
 demo_html = r'''
 <div id="demo">
-  <p><label>Vertices <select id="bkn" onchange="bkNew()"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
-  <label>Edge probability <select id="bkp" onchange="bkNew()"><option>0.3</option><option selected>0.5</option><option>0.7</option></select></label>
-  <button onClick="bkNew()">New graph</button> <button onClick="bkNext()">Next clique</button></p>
+  <p><label>people <select id="bkn" onchange="bkNew()"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
+  <label>who know <select id="bkp" onchange="bkNew()"><option value="0.3">few others</option><option value="0.5" selected>half of the others</option><option value="0.7">most others</option></select></label>
+  <button onClick="bkNew()">New party</button> <button onClick="bkNext()">Next group</button></p>
   <div id="bkfig"></div>
   <p id="bkout"></p>
 </div>'''

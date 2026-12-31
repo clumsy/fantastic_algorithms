@@ -1,6 +1,9 @@
 'use strict';
 module.exports = C => {
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+    // the post's five jumps from (8, 8), and two starts that come together
+    const jump = (p, k) => [(p[0] + [0, 8, 0][k]) / 2, (p[1] + [0, 0, 8][k]) / 2]; let p5 = [8, 8], away = [1008, 8];
+    [0, 1, 2, 0, 1].forEach(k => { p5 = jump(p5, k); away = jump(away, k); }); ok(p5.join() === '4.75,1.25' && away[0] - p5[0] === 1000 / 32, 'five jumps ' + p5 + ' ' + away);
     // Sierpinski on the right triangle: (x, y) is in the attractor exactly when x and y never have a 1 in the same
     // binary place. Starting at (0, 0), which is in it, every point is in it; check the first 40 binary places
     // (beyond about 50 the additions round).

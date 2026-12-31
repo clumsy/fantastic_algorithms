@@ -27,6 +27,10 @@ module.exports = (C, { R }) => {
         if (r <= qn) naive++; if (r <= q) conf++;
     }
     ok(conf / T2 > 0.87 && naive / T2 < 0.8, 'naive ' + naive / T2 + ', conformal ' + conf / T2);
+    {
+        // the post's nine buses: the eighth error for 80%, the ninth for 90%, nothing for 95%
+        const bus = [2, 0.5, 4, 1, 3, 1.5, 7, 2.5, 0]; ok([0.2, 0.1, 0.05].map(a => C.conformalQuantile(bus, a)).join() === '4,7,Infinity', 'nine buses');
+    }
     return 'coverage over 6,000 random datasets each, three noise shapes and three model degrees: ' + out.join('; ') +
         '; a degree-8 fit on 12 points: training residuals cover ' + (100 * naive / T2).toFixed(1) + '%, conformal ' + (100 * conf / T2).toFixed(1) + '% (target 90%)';
 };
